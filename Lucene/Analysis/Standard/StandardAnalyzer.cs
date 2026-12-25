@@ -15,7 +15,7 @@ public sealed class StandardAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the given stop words.
     /// </summary>
-    /// <param name = "stopWords">stop words</param>
+    /// <param name="stopWords">stop words</param>
     public StandardAnalyzer(CharArraySet stopWords) : base(stopWords)
     {
     }

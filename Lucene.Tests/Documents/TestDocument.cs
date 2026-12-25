@@ -52,7 +52,7 @@ public class TestDocument : LuceneTestCase
     /// Tests {@link Document#removeField(String)} method for a brand new Document that has not been
     /// indexed yet.
     /// </summary>
-    /// <exception cref = "Exception">on error</exception>
+    /// <exception cref="Exception">on error</exception>
     public virtual void TestRemoveForNewDocument()
     {
         Document doc = MakeDocumentWithFields();
@@ -146,7 +146,7 @@ public class TestDocument : LuceneTestCase
     /// Tests {@link Document#getValues(String)} method for a brand new Document that has not been
     /// indexed yet.
     /// </summary>
-    /// <exception cref = "Exception">on error</exception>
+    /// <exception cref="Exception">on error</exception>
     public virtual void TestGetValuesForNewDocument()
     {
         DoAssert(MakeDocumentWithFields(), false);
@@ -155,7 +155,7 @@ public class TestDocument : LuceneTestCase
     /// <summary>
     /// Tests {@link Document#getValues(String)} method for a Document retrieved from an index.
     /// </summary>
-    /// <exception cref = "Exception">on error</exception>
+    /// <exception cref="Exception">on error</exception>
     public virtual void TestGetValuesForIndexedDocument()
     {
         Directory dir = NewDirectory();

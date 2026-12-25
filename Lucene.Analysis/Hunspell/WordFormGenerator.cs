@@ -92,7 +92,7 @@ public class WordFormGenerator
     /// Generate all word forms for all dictionary entries with the given root word. The result order
     /// is stable but not specified. This is equivalent to "unmunch" from the "hunspell-tools" package.
     /// </summary>
-    /// <param name = "checkCanceled">an object that's periodically called, allowing to interrupt the generation
+    /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt the generation
     ///     by throwing an exception</param>
     public virtual IList<AffixedWord> GetAllWordForms(string root, Runnable checkCanceled)
     {
@@ -114,7 +114,7 @@ public class WordFormGenerator
     /// format as the dictionary uses). The result order is stable but not specified. This is
     /// equivalent to "unmunch" from the "hunspell-tools" package.
     /// </summary>
-    /// <param name = "checkCanceled">an object that's periodically called, allowing to interrupt the generation
+    /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt the generation
     ///     by throwing an exception</param>
     public virtual IList<AffixedWord> GetAllWordForms(string stem, string flags, Runnable checkCanceled)
     {

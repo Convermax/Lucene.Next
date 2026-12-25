@@ -62,7 +62,7 @@ public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the given stop words
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
+    /// <param name="stopwords">a stopword set</param>
     public BrazilianAnalyzer(CharArraySet stopwords) : base(stopwords)
     {
     }
@@ -70,7 +70,7 @@ public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the given stop words and stemming exclusion words
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
+    /// <param name="stopwords">a stopword set</param>
     public BrazilianAnalyzer(CharArraySet stopwords, CharArraySet stemExclusionSet) : this(stopwords)
     {
         excltable = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stemExclusionSet));

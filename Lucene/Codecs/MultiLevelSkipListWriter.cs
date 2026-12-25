@@ -112,15 +112,15 @@ public abstract class MultiLevelSkipListWriter
     /// <summary>
     /// Subclasses must implement the actual skip data encoding in this method.
     /// </summary>
-    /// <param name = "level">the level skip data shall be writing for</param>
-    /// <param name = "skipBuffer">the skip buffer to write to</param>
+    /// <param name="level">the level skip data shall be writing for</param>
+    /// <param name="skipBuffer">the skip buffer to write to</param>
     protected abstract void WriteSkipData(int level, DataOutput skipBuffer);
     /// <summary>
     /// Writes the current skip data to the buffers. The current document frequency determines the max
     /// level is skip data is to be written to.
     /// </summary>
-    /// <param name = "df">the current document frequency</param>
-    /// <exception cref = "IOException">If an I/O error occurs</exception>
+    /// <param name="df">the current document frequency</param>
+    /// <exception cref="IOException">If an I/O error occurs</exception>
     public virtual void BufferSkip(int df)
     {
         if (Asserts.Enabled && !(df % skipInterval == 0))
@@ -159,7 +159,7 @@ public abstract class MultiLevelSkipListWriter
     /// <summary>
     /// Writes the buffered skip lists to the given output.
     /// </summary>
-    /// <param name = "output">the IndexOutput the skip lists shall be written to</param>
+    /// <param name="output">the IndexOutput the skip lists shall be written to</param>
     /// <returns>the pointer the skip list starts</returns>
     public virtual long WriteSkip(IndexOutput output)
     {
@@ -184,8 +184,8 @@ public abstract class MultiLevelSkipListWriter
     /// <summary>
     /// Writes the length of a level to the given output.
     /// </summary>
-    /// <param name = "levelLength">the length of a level</param>
-    /// <param name = "output">the IndexOutput the length shall be written to</param>
+    /// <param name="levelLength">the length of a level</param>
+    /// <param name="output">the IndexOutput the length shall be written to</param>
     protected virtual void WriteLevelLength(long levelLength, IndexOutput output)
     {
         output.WriteVLong(levelLength);
@@ -194,8 +194,8 @@ public abstract class MultiLevelSkipListWriter
     /// <summary>
     /// Writes the child pointer of a block to the given output.
     /// </summary>
-    /// <param name = "childPointer">block of higher level point to the lower level</param>
-    /// <param name = "skipBuffer">the skip buffer to write to</param>
+    /// <param name="childPointer">block of higher level point to the lower level</param>
+    /// <param name="skipBuffer">the skip buffer to write to</param>
     protected virtual void WriteChildPointer(long childPointer, DataOutput skipBuffer)
     {
         skipBuffer.WriteVLong(childPointer);

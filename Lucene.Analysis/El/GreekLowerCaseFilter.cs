@@ -12,7 +12,7 @@ public sealed class GreekLowerCaseFilter : TokenFilter
     /// <summary>
     /// Create a GreekLowerCaseFilter that normalizes Greek token text.
     /// </summary>
-    /// <param name = "in">TokenStream to filter</param>
+    /// <param name="in">TokenStream to filter</param>
     public GreekLowerCaseFilter(TokenStream @in) : base(@in)
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

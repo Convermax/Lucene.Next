@@ -56,8 +56,8 @@ public class NeighborQueue
     /// <summary>
     /// Adds a new graph arc, extending the storage as needed.
     /// </summary>
-    /// <param name = "newNode">the neighbor node id</param>
-    /// <param name = "newScore">the score of the neighbor, relative to some other node</param>
+    /// <param name="newNode">the neighbor node id</param>
+    /// <param name="newScore">the score of the neighbor, relative to some other node</param>
     public virtual void Add(int newNode, float newScore)
     {
         heap.Push(Encode(newNode, newScore));
@@ -69,8 +69,8 @@ public class NeighborQueue
     /// score, and replaces the top element if newScore is better than (greater than unless the heap is
     /// reversed), the current top score.
     /// </summary>
-    /// <param name = "newNode">the neighbor node id</param>
-    /// <param name = "newScore">the score of the neighbor, relative to some other node</param>
+    /// <param name="newNode">the neighbor node id</param>
+    /// <param name="newScore">the score of the neighbor, relative to some other node</param>
     public virtual bool InsertWithOverflow(int newNode, float newScore)
     {
         return heap.InsertWithOverflow(Encode(newNode, newScore));

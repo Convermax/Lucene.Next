@@ -31,6 +31,6 @@ public interface IFieldableNode : IQueryNode
     /// <summary>
     /// Associates the node to a field.
     /// </summary>
-    /// <param name = "fieldName">the field name</param>
+    /// <param name="fieldName">the field name</param>
     void SetField(ICharSequence fieldName);
 }

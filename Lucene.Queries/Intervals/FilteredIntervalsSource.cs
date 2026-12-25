@@ -66,8 +66,8 @@ public abstract class FilteredIntervalsSource : IntervalsSource
     /// <summary>
     /// Create a new FilteredIntervalsSource
     /// </summary>
-    /// <param name = "name">the name of the filter</param>
-    /// <param name = "in">the source to filter</param>
+    /// <param name="name">the name of the filter</param>
+    /// <param name="in">the source to filter</param>
     public FilteredIntervalsSource(string name, IntervalsSource @in)
     {
         this.name = name;

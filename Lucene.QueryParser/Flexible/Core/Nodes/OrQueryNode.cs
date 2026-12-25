@@ -20,7 +20,7 @@ public class OrQueryNode : BooleanQueryNode
 {
     /// <summary>
     /// </summary>
-    /// <param name = "clauses">- the query nodes to be or'ed</param>
+    /// <param name="clauses">- the query nodes to be or'ed</param>
     public OrQueryNode(IList<IQueryNode> clauses) : base(clauses)
     {
         if ((clauses == null) || (clauses.Count == 0))

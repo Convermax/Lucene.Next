@@ -25,7 +25,7 @@ public class QueryNodeError : Exception, INLSException
     private IMessage message;
     /// <summary>
     /// </summary>
-    /// <param name = "message">- NLS Message Object</param>
+    /// <param name="message">- NLS Message Object</param>
     public QueryNodeError(IMessage message) : base(message.Key)
     {
         this.message = message;
@@ -40,7 +40,7 @@ public class QueryNodeError : Exception, INLSException
 
     /// <summary>
     /// </summary>
-    /// <param name = "message">- NLS Message Object</param>
+    /// <param name="message">- NLS Message Object</param>
     /// <param name="throwable">see <see cref="Exception"/></param>
     public QueryNodeError(IMessage message, Exception throwable) : base(message.Key, throwable)
     {

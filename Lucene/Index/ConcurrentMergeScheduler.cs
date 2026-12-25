@@ -149,7 +149,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Sets max merges and threads to proper defaults for rotational or non-rotational storage.
     /// </summary>
-    /// <param name = "spins">true to set defaults best for traditional rotational storage (spinning disks),
+    /// <param name="spins">true to set defaults best for traditional rotational storage (spinning disks),
     ///     else false (e.g. for solid-state disks)</param>
     public virtual void SetDefaultMaxMergesAndThreads(bool spins)
     {

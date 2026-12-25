@@ -22,8 +22,8 @@ public class SpanNearQuery : SpanQuery, ICloneable
         /// <summary>
         /// Construct a new builder
         /// </summary>
-        /// <param name = "field">the field to search in</param>
-        /// <param name = "ordered">whether or not clauses must be in-order to match</param>
+        /// <param name="field">the field to search in</param>
+        /// <param name="ordered">whether or not clauses must be in-order to match</param>
         public Builder(string field, bool ordered)
         {
             this.field = field;

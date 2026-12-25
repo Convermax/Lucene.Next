@@ -44,7 +44,7 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, IFla
     /// <summary>
     /// indicates that this writer is done and no new vectors are allowed to be added
     /// </summary>
-    /// <exception cref = "IOException">if an I/O error occurs</exception>
+    /// <exception cref="IOException">if an I/O error occurs</exception>
     public abstract void Finish();
     /// <summary>
     /// </summary>

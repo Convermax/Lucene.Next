@@ -41,7 +41,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, IAccountable
     /// <summary>
     /// New instance with sane defaults.
     /// </summary>
-    /// <param name = "expectedElements">The expected number of elements guaranteed not to cause buffer
+    /// <param name="expectedElements">The expected number of elements guaranteed not to cause buffer
     ///     expansion (inclusive).</param>
     public IntArrayList(int expectedElements)
     {
@@ -282,7 +282,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, IAccountable
     /// Ensure this container can hold at least the given number of elements without resizing its
     /// buffers.
     /// </summary>
-    /// <param name = "expectedElements">The total number of elements, inclusive.</param>
+    /// <param name="expectedElements">The total number of elements, inclusive.</param>
     public virtual void EnsureCapacity(int expectedElements)
     {
         if (expectedElements > buffer.Length)

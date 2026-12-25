@@ -101,11 +101,11 @@ public sealed class WordDelimiterIterator
     /// <summary>
     /// Create a new WordDelimiterIterator operating with the supplied rules.
     /// </summary>
-    /// <param name = "charTypeTable">table containing character types</param>
-    /// <param name = "splitOnCaseChange">if true, causes "PowerShot" to be two tokens; ("Power-Shot" remains
+    /// <param name="charTypeTable">table containing character types</param>
+    /// <param name="splitOnCaseChange">if true, causes "PowerShot" to be two tokens; ("Power-Shot" remains
     ///     two parts regardless)</param>
-    /// <param name = "splitOnNumerics">if true, causes "j2se" to be three tokens; "j" "2" "se"</param>
-    /// <param name = "stemEnglishPossessive">if true, causes trailing "'s" to be removed for each subword:
+    /// <param name="splitOnNumerics">if true, causes "j2se" to be three tokens; "j" "2" "se"</param>
+    /// <param name="stemEnglishPossessive">if true, causes trailing "'s" to be removed for each subword:
     ///     "O'Neil's" =&gt; "O", "Neil"</param>
     internal WordDelimiterIterator(byte[] charTypeTable, bool splitOnCaseChange, bool splitOnNumerics, bool stemEnglishPossessive)
     {
@@ -202,8 +202,8 @@ public sealed class WordDelimiterIterator
     /// <summary>
     /// Reset the text to a new value, and reset all state
     /// </summary>
-    /// <param name = "text">New text</param>
-    /// <param name = "length">length of the text</param>
+    /// <param name="text">New text</param>
+    /// <param name="length">length of the text</param>
     internal void SetText(char[] text, int length)
     {
         this.text = text;
@@ -304,7 +304,7 @@ public sealed class WordDelimiterIterator
     /// <summary>
     /// Determines the type of the given character
     /// </summary>
-    /// <param name = "ch">Character whose type is to be determined</param>
+    /// <param name="ch">Character whose type is to be determined</param>
     /// <returns>Type of the character</returns>
     private int CharType(int ch)
     {
@@ -319,7 +319,7 @@ public sealed class WordDelimiterIterator
     /// <summary>
     /// Computes the type of the given character
     /// </summary>
-    /// <param name = "ch">Character whose type is to be determined</param>
+    /// <param name="ch">Character whose type is to be determined</param>
     /// <returns>Type of the character</returns>
     public static byte GetType(int ch)
     {

@@ -35,37 +35,37 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Writes numeric docvalues for a field.
     /// </summary>
-    /// <param name = "field">field information</param>
-    /// <param name = "valuesProducer">Numeric values to write.</param>
-    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    /// <param name="field">field information</param>
+    /// <param name="valuesProducer">Numeric values to write.</param>
+    /// <exception cref="IOException">if an I/O error occurred.</exception>
     public abstract void AddNumericField(FieldInfo field, DocValuesProducer valuesProducer);
     /// <summary>
     /// Writes binary docvalues for a field.
     /// </summary>
-    /// <param name = "field">field information</param>
-    /// <param name = "valuesProducer">Binary values to write.</param>
-    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    /// <param name="field">field information</param>
+    /// <param name="valuesProducer">Binary values to write.</param>
+    /// <exception cref="IOException">if an I/O error occurred.</exception>
     public abstract void AddBinaryField(FieldInfo field, DocValuesProducer valuesProducer);
     /// <summary>
     /// Writes pre-sorted binary docvalues for a field.
     /// </summary>
-    /// <param name = "field">field information</param>
-    /// <param name = "valuesProducer">produces the values and ordinals to write</param>
-    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    /// <param name="field">field information</param>
+    /// <param name="valuesProducer">produces the values and ordinals to write</param>
+    /// <exception cref="IOException">if an I/O error occurred.</exception>
     public abstract void AddSortedField(FieldInfo field, DocValuesProducer valuesProducer);
     /// <summary>
     /// Writes pre-sorted numeric docvalues for a field
     /// </summary>
-    /// <param name = "field">field information</param>
-    /// <param name = "valuesProducer">produces the values to write</param>
-    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    /// <param name="field">field information</param>
+    /// <param name="valuesProducer">produces the values to write</param>
+    /// <exception cref="IOException">if an I/O error occurred.</exception>
     public abstract void AddSortedNumericField(FieldInfo field, DocValuesProducer valuesProducer);
     /// <summary>
     /// Writes pre-sorted set docvalues for a field
     /// </summary>
-    /// <param name = "field">field information</param>
-    /// <param name = "valuesProducer">produces the values to write</param>
-    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    /// <param name="field">field information</param>
+    /// <param name="valuesProducer">produces the values to write</param>
+    /// <exception cref="IOException">if an I/O error occurred.</exception>
     public abstract void AddSortedSetField(FieldInfo field, DocValuesProducer valuesProducer);
     /// <summary>
     /// Merges in the fields from the readers in <c>mergeState</c>. The default implementation

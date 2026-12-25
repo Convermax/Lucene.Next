@@ -37,7 +37,7 @@ public sealed class KStemFilter : TokenFilter
     /// Returns the next, stemmed, input Token.
     /// </summary>
     /// <returns>The stemmed form of a token.</returns>
-    /// <exception cref = "IOException">If there is a low-level I/O error.</exception>
+    /// <exception cref="IOException">If there is a low-level I/O error.</exception>
     public override bool IncrementToken()
     {
         if (!input.IncrementToken())

@@ -33,8 +33,8 @@ public class SlopQueryNode : QueryNodeImpl, IFieldableNode
     private int value;
     /// <summary>
     /// </summary>
-    /// <param name = "query">- QueryNode Tree with the phrase</param>
-    /// <param name = "value">- slop value</param>
+    /// <param name="query">- QueryNode Tree with the phrase</param>
+    /// <param name="value">- slop value</param>
     public SlopQueryNode(IQueryNode query, int value)
     {
         if (query == null)

@@ -94,7 +94,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
     /// <summary>
     /// Returns true if this state can accept all remaining suffixes from now on.
     /// </summary>
-    /// <param name = "state">the state</param>
+    /// <param name="state">the state</param>
     /// <returns>whether this state can accept all remaining suffixes.</returns>
     public bool IsMatchAllSuffix(int state)
     {
@@ -115,7 +115,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
     /// <summary>
     /// Run through a given codepoint array, return accepted or not, should only be used in test
     /// </summary>
-    /// <param name = "s">String represented by an int array</param>
+    /// <param name="s">String represented by an int array</param>
     /// <returns>accept or not</returns>
     internal virtual bool Run(int[] s)
     {

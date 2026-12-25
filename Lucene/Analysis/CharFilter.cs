@@ -26,7 +26,7 @@ public abstract class CharFilter : TextReader
     /// <summary>
     /// Create a new CharFilter wrapping the provided reader.
     /// </summary>
-    /// <param name = "input">a Reader, can also be a CharFilter for chaining.</param>
+    /// <param name="input">a Reader, can also be a CharFilter for chaining.</param>
     public CharFilter(TextReader input)
     {
         this.input = input;
@@ -48,7 +48,7 @@ public abstract class CharFilter : TextReader
     /// <summary>
     /// Subclasses override to correct the current offset.
     /// </summary>
-    /// <param name = "currentOff">current offset</param>
+    /// <param name="currentOff">current offset</param>
     /// <returns>corrected offset</returns>
     protected abstract int Correct(int currentOff);
     /// <summary>

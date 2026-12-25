@@ -17,8 +17,8 @@ public sealed class TernaryLongHeap
     /// <summary>
     /// Constructs a heap with specified size and initializes all elements with the given value.
     /// </summary>
-    /// <param name = "size">the number of elements to initialize in the heap.</param>
-    /// <param name = "initialValue">the value to fill the heap with.</param>
+    /// <param name="size">the number of elements to initialize in the heap.</param>
+    /// <param name="initialValue">the value to fill the heap with.</param>
     public TernaryLongHeap(int size, long initialValue) : this(size <= 0 ? 1 : size)
     {
         Arrays.Fill(heap, 1, size + 1, initialValue);
@@ -28,7 +28,7 @@ public sealed class TernaryLongHeap
     /// <summary>
     /// Create an empty priority queue of the configured initial size.
     /// </summary>
-    /// <param name = "initialCapacity">the initial capacity of the heap</param>
+    /// <param name="initialCapacity">the initial capacity of the heap</param>
     public TernaryLongHeap(int initialCapacity)
     {
         if (initialCapacity < 1 || initialCapacity >= ArrayUtil.MaxArrayLength)
@@ -182,9 +182,9 @@ public sealed class TernaryLongHeap
     /// Restores heap order by moving an element up the heap until it finds its proper position. Works
     /// with heaps of any arity (number of children per node).
     /// </summary>
-    /// <param name = "heap">the heap array (1-based indexing)</param>
-    /// <param name = "i">the index of the element to move up</param>
-    /// <param name = "arity">the number of children each node can have</param>
+    /// <param name="heap">the heap array (1-based indexing)</param>
+    /// <param name="i">the index of the element to move up</param>
+    /// <param name="arity">the number of children each node can have</param>
     internal static void UpHeap(long[] heap, int i, int arity)
     {
         // save bottom value
@@ -209,10 +209,10 @@ public sealed class TernaryLongHeap
     /// Restores heap order by moving an element down the heap until it finds its proper position.
     /// Works with heaps of any arity (number of children per node).
     /// </summary>
-    /// <param name = "heap">the heap array (1-based indexing)</param>
-    /// <param name = "i">the index of the element to move down</param>
-    /// <param name = "size">the current size of the heap</param>
-    /// <param name = "arity">the number of children each node can have</param>
+    /// <param name="heap">the heap array (1-based indexing)</param>
+    /// <param name="i">the index of the element to move down</param>
+    /// <param name="size">the current size of the heap</param>
+    /// <param name="arity">the number of children each node can have</param>
     internal static void DownHeap(long[] heap, int i, int size, int arity)
     {
         // save top value

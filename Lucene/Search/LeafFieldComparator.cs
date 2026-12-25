@@ -64,13 +64,13 @@ public interface ILeafFieldComparator
     /// This method is called when a new hit is competitive. You should copy any state associated with
     /// this document that will be required for future comparisons, into the specified slot.
     /// </summary>
-    /// <param name = "slot">which slot to copy the hit to</param>
-    /// <param name = "doc">docID relative to current reader</param>
+    /// <param name="slot">which slot to copy the hit to</param>
+    /// <param name="doc">docID relative to current reader</param>
     void Copy(int slot, int doc);
     /// <summary>
     /// Sets the Scorer to use in case a document's score is needed.
     /// </summary>
-    /// <param name = "scorer">Scorer instance that you should use to obtain the current hit's score, if
+    /// <param name="scorer">Scorer instance that you should use to obtain the current hit's score, if
     ///     necessary.</param>
     void SetScorer(Scorable scorer);
     /// <summary>

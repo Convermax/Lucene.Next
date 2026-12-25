@@ -24,8 +24,8 @@ public sealed class MockTokenFilter : TokenFilter
     /// <summary>
     /// Create a new MockTokenFilter.
     /// </summary>
-    /// <param name = "input">TokenStream to filter</param>
-    /// <param name = "filter">DFA representing the terms that should be removed.</param>
+    /// <param name="input">TokenStream to filter</param>
+    /// <param name="filter">DFA representing the terms that should be removed.</param>
     public MockTokenFilter(TokenStream input, CharacterRunAutomaton filter) : base(input)
     {
         this.filter = filter;
@@ -38,9 +38,9 @@ public sealed class MockTokenFilter : TokenFilter
     /// <summary>
     /// Create a new MockTokenFilter that will generate custom term frequencies.
     /// </summary>
-    /// <param name = "input">TokenStream to filter</param>
-    /// <param name = "filter">DFA representing the terms that should be removed.</param>
-    /// <param name = "customTermFreq">optional method mapping term to score</param>
+    /// <param name="input">TokenStream to filter</param>
+    /// <param name="filter">DFA representing the terms that should be removed.</param>
+    /// <param name="customTermFreq">optional method mapping term to score</param>
     public MockTokenFilter(TokenStream input, CharacterRunAutomaton filter, Func<ICharSequence, int> customTermFreq) : base(input)
     {
         this.filter = filter;

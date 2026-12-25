@@ -278,8 +278,8 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
         /// <summary>
         /// Get the copied bytes at the provided hash slot
         /// </summary>
-        /// <param name = "hashSlot">the hash slot to read from</param>
-        /// <param name = "length">the number of bytes to read</param>
+        /// <param name="hashSlot">the hash slot to read from</param>
+        /// <param name="length">the number of bytes to read</param>
         /// <returns>the copied byte array</returns>
         public virtual byte[] GetBytes(long hashSlot, int length)
         {
@@ -294,7 +294,7 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
         /// <summary>
         /// Get the node address from the provided hash slot
         /// </summary>
-        /// <param name = "hashSlot">the hash slot to read</param>
+        /// <param name="hashSlot">the hash slot to read</param>
         /// <returns>the node address</returns>
         public virtual long GetNodeAddress(long hashSlot)
         {
@@ -304,8 +304,8 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
         /// <summary>
         /// Set the node address from the provided hash slot
         /// </summary>
-        /// <param name = "hashSlot">the hash slot to write to</param>
-        /// <param name = "nodeAddress">the node address</param>
+        /// <param name="hashSlot">the hash slot to write to</param>
+        /// <param name="nodeAddress">the node address</param>
         public virtual void SetNodeAddress(long hashSlot, long nodeAddress)
         {
             if (Asserts.Enabled && !(fstNodeAddress[hashSlot] == 0))

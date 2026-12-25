@@ -180,9 +180,9 @@ public abstract class Similarity
     /// Compute any field-level weight (e.g. IDF, average document length, etc) needed for scoring a
     /// query.
     /// </summary>
-    /// <param name = "boost">a multiplicative factor to apply to the produces scores</param>
-    /// <param name = "fieldStats">field-level statistics, such as the number of tokens in the field.</param>
-    /// <param name = "termStats">term-level statistics, such as the document frequency of a term across the
+    /// <param name="boost">a multiplicative factor to apply to the produces scores</param>
+    /// <param name="fieldStats">field-level statistics, such as the number of tokens in the field.</param>
+    /// <param name="termStats">term-level statistics, such as the document frequency of a term across the
     ///     field.</param>
     /// <returns>SimWeight object with the information this Similarity needs to score a query.</returns>
     public abstract Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats);

@@ -364,7 +364,7 @@ public abstract class AbstractAnalysisFactory
     /// Splits file names separated by comma character. File names can contain comma characters escaped
     /// by backslash '\'
     /// </summary>
-    /// <param name = "fileNames">the string containing file names</param>
+    /// <param name="fileNames">the string containing file names</param>
     /// <returns>a list of file names with the escaping backslashed removed</returns>
     protected IList<string> SplitFileNames(string fileNames)
     {
@@ -376,7 +376,7 @@ public abstract class AbstractAnalysisFactory
     /// comma characters escaped by backslash '\'. Whitespace is NOT trimmed from the returned list
     /// items.
     /// </summary>
-    /// <param name = "list">the string containing the split list items</param>
+    /// <param name="list">the string containing the split list items</param>
     /// <returns>a list of items with the escaping backslashes removed</returns>
     protected IList<string> SplitAt(char separator, string list)
     {

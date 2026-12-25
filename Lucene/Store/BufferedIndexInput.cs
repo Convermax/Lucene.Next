@@ -354,7 +354,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
     /// <summary>
     /// Expert: implements buffer refill. Reads bytes from the current position in the input.
     /// </summary>
-    /// <param name = "b">the buffer to read bytes into</param>
+    /// <param name="b">the buffer to read bytes into</param>
     protected abstract void ReadInternal(ByteBuffer b);
     public override long FilePointer => bufferStart + buffer.Position;
 

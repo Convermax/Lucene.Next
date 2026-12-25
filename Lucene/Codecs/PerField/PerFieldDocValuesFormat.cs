@@ -131,10 +131,10 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
         /// <summary>
         /// DocValuesConsumer for the given field.
         /// </summary>
-        /// <param name = "field">- FieldInfo object.</param>
-        /// <param name = "ignoreCurrentFormat">- ignore the existing format attributes.</param>
+        /// <param name="field">- FieldInfo object.</param>
+        /// <param name="ignoreCurrentFormat">- ignore the existing format attributes.</param>
         /// <returns>DocValuesConsumer for the field.</returns>
-        /// <exception cref = "IOException">if there is a low-level IO error</exception>
+        /// <exception cref="IOException">if there is a low-level IO error</exception>
         private DocValuesConsumer GetInstance(FieldInfo field, bool ignoreCurrentFormat)
         {
             DocValuesFormat format = null;

@@ -15,8 +15,8 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name = "in">the iterator, typically an ImpactsEnum</param>
-    /// <param name = "maxScoreCache">the cache of maximum scores, typically computed from the same ImpactsEnum</param>
+    /// <param name="in">the iterator, typically an ImpactsEnum</param>
+    /// <param name="maxScoreCache">the cache of maximum scores, typically computed from the same ImpactsEnum</param>
     public ImpactsDISI(DocIdSetIterator @in, MaxScoreCache maxScoreCache) : base(@in)
     {
         this.maxScoreCache = maxScoreCache;

@@ -16,8 +16,8 @@ public sealed class CommandLineUtil
     /// Creates a specific FSDirectory instance starting from its class name, using the default lock
     /// factory
     /// </summary>
-    /// <param name = "clazzName">The name of the FSDirectory class to load</param>
-    /// <param name = "path">The path to be used as parameter constructor</param>
+    /// <param name="clazzName">The name of the FSDirectory class to load</param>
+    /// <param name="path">The path to be used as parameter constructor</param>
     /// <returns>the new FSDirectory instance</returns>
     public static FSDirectory NewFSDirectory(string clazzName, FileSystemInfo path)
     {
@@ -27,9 +27,9 @@ public sealed class CommandLineUtil
     /// <summary>
     /// Creates a specific FSDirectory instance starting from its class name
     /// </summary>
-    /// <param name = "clazzName">The name of the FSDirectory class to load</param>
-    /// <param name = "path">The path to be used as parameter constructor</param>
-    /// <param name = "lf">The lock factory to be used</param>
+    /// <param name="clazzName">The name of the FSDirectory class to load</param>
+    /// <param name="path">The path to be used as parameter constructor</param>
+    /// <param name="lf">The lock factory to be used</param>
     /// <returns>the new FSDirectory instance</returns>
     public static FSDirectory NewFSDirectory(string clazzName, FileSystemInfo path, LockFactory lf)
     {
@@ -59,9 +59,9 @@ public sealed class CommandLineUtil
     /// <summary>
     /// Loads a specific Directory implementation
     /// </summary>
-    /// <param name = "clazzName">The name of the Directory class to load</param>
+    /// <param name="clazzName">The name of the Directory class to load</param>
     /// <returns>The Directory class loaded</returns>
-    /// <exception cref = "ClassNotFoundException">If the specified class cannot be found.</exception>
+    /// <exception cref="ClassNotFoundException">If the specified class cannot be found.</exception>
     public static Type LoadDirectoryClass(string clazzName)
     {
         return Class.ForName(AdjustDirectoryClassName(clazzName)).AsSubclass(typeof(Directory));
@@ -70,9 +70,9 @@ public sealed class CommandLineUtil
     /// <summary>
     /// Loads a specific FSDirectory implementation
     /// </summary>
-    /// <param name = "clazzName">The name of the FSDirectory class to load</param>
+    /// <param name="clazzName">The name of the FSDirectory class to load</param>
     /// <returns>The FSDirectory class loaded</returns>
-    /// <exception cref = "ClassNotFoundException">If the specified class cannot be found.</exception>
+    /// <exception cref="ClassNotFoundException">If the specified class cannot be found.</exception>
     public static Type LoadFSDirectoryClass(string clazzName)
     {
         return Class.ForName(AdjustDirectoryClassName(clazzName)).AsSubclass(typeof(FSDirectory));

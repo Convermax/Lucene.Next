@@ -22,10 +22,10 @@ public class PrefixWildcardQueryNode : WildcardQueryNode
 {
     /// <summary>
     /// </summary>
-    /// <param name = "field">- field name</param>
-    /// <param name = "text">- value including the wildcard</param>
-    /// <param name = "begin">- position in the query string</param>
-    /// <param name = "end">- position in the query string</param>
+    /// <param name="field">- field name</param>
+    /// <param name="text">- value including the wildcard</param>
+    /// <param name="begin">- position in the query string</param>
+    /// <param name="end">- position in the query string</param>
     public PrefixWildcardQueryNode(ICharSequence field, ICharSequence text, int begin, int end) : base(field, text, begin, end)
     {
     }

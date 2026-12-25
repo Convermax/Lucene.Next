@@ -383,7 +383,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
     /// <summary>
     /// Adds an update that resets the documents value.
     /// </summary>
-    /// <param name = "doc">the doc to update</param>
+    /// <param name="doc">the doc to update</param>
     internal virtual void Reset(int doc)
     {
         lock (this)
@@ -519,7 +519,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
         /// <summary>
         /// Called when the iterator moved to the next document
         /// </summary>
-        /// <param name = "idx">the internal index to set the value to</param>
+        /// <param name="idx">the internal index to set the value to</param>
         protected abstract void Set(long idx);
         public override int DocID => doc;
 

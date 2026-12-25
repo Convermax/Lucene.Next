@@ -55,7 +55,7 @@ public sealed class ArmenianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the given stop words.
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
+    /// <param name="stopwords">a stopword set</param>
     public ArmenianAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }

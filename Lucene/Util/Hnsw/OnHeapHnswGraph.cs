@@ -37,7 +37,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
     /// <summary>
     /// ctor
     /// </summary>
-    /// <param name = "numNodes">number of nodes that will be added to this graph, passing in -1 means unbounded
+    /// <param name="numNodes">number of nodes that will be added to this graph, passing in -1 means unbounded
     ///     while passing in a non-negative value will lock the whole graph and disable the graph from
     ///     growing itself (you cannot add a node with id >= numNodes)</param>
     internal OnHeapHnswGraph(int M, int numNodes)
@@ -201,8 +201,8 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
     /// <summary>
     /// Try to promote the provided node to the entry node
     /// </summary>
-    /// <param name = "level">should be larger than expectedOldLevel</param>
-    /// <param name = "expectOldLevel">is the old entry node level the caller expect to be, the actual graph
+    /// <param name="level">should be larger than expectedOldLevel</param>
+    /// <param name="expectOldLevel">is the old entry node level the caller expect to be, the actual graph
     ///     level can be different due to concurrent modification</param>
     /// <returns>True if the entry node is set to the provided node. False if expectOldLevel is not the
     ///     same as the current entry node level. Even if the provided node's level is still higher

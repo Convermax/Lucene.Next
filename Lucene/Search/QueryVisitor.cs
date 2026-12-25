@@ -12,8 +12,8 @@ public abstract class QueryVisitor
     /// <summary>
     /// Called by leaf queries that match on specific terms
     /// </summary>
-    /// <param name = "query">the leaf query</param>
-    /// <param name = "terms">the terms the query will match on</param>
+    /// <param name="query">the leaf query</param>
+    /// <param name="terms">the terms the query will match on</param>
     public virtual void ConsumeTerms(Query query, params Term[] terms)
     {
     }
@@ -21,9 +21,9 @@ public abstract class QueryVisitor
     /// <summary>
     /// Called by leaf queries that match on a class of terms
     /// </summary>
-    /// <param name = "query">the leaf query</param>
-    /// <param name = "field">the field queried against</param>
-    /// <param name = "automaton">a supplier for a runnable automaton defining which terms match</param>
+    /// <param name="query">the leaf query</param>
+    /// <param name="field">the field queried against</param>
+    /// <param name="automaton">a supplier for a runnable automaton defining which terms match</param>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual void ConsumeTermsMatching(Query query, string field, Func<IByteRunnable> automaton)
     {
@@ -34,7 +34,7 @@ public abstract class QueryVisitor
     /// <summary>
     /// Called by leaf queries that do not match on terms
     /// </summary>
-    /// <param name = "query">the query</param>
+    /// <param name="query">the query</param>
     public virtual void VisitLeaf(Query query)
     {
     }

@@ -152,7 +152,7 @@ public abstract class HnswGraph
         /// <summary>
         /// Consume integers from the iterator and place them into the `dest` array.
         /// </summary>
-        /// <param name = "dest">where to put the integers</param>
+        /// <param name="dest">where to put the integers</param>
         /// <returns>The number of integers written to `dest`</returns>
         public abstract int Consume(int[] dest);
     }

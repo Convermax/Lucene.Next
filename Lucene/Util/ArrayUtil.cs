@@ -772,9 +772,9 @@ public sealed class ArrayUtil
     /// <summary>
     /// Copies the specified range of the given array into a new sub array.
     /// </summary>
-    /// <param name = "array">the input array</param>
-    /// <param name = "from">the initial index of range to be copied (inclusive)</param>
-    /// <param name = "to">the final index of range to be copied (exclusive)</param>
+    /// <param name="array">the input array</param>
+    /// <param name="from">the initial index of range to be copied (inclusive)</param>
+    /// <param name="to">the final index of range to be copied (exclusive)</param>
     public static byte[] CopyOfSubArray(byte[] array, int from, int to)
     {
         if (to > array.Length)
@@ -797,9 +797,9 @@ public sealed class ArrayUtil
     /// <summary>
     /// Copies the specified range of the given array into a new sub array.
     /// </summary>
-    /// <param name = "array">the input array</param>
-    /// <param name = "from">the initial index of range to be copied (inclusive)</param>
-    /// <param name = "to">the final index of range to be copied (exclusive)</param>
+    /// <param name="array">the input array</param>
+    /// <param name="from">the initial index of range to be copied (inclusive)</param>
+    /// <param name="to">the final index of range to be copied (exclusive)</param>
     public static char[] CopyOfSubArray(char[] array, int from, int to)
     {
         if (to > array.Length)
@@ -822,9 +822,9 @@ public sealed class ArrayUtil
     /// <summary>
     /// Copies the specified range of the given array into a new sub array.
     /// </summary>
-    /// <param name = "array">the input array</param>
-    /// <param name = "from">the initial index of range to be copied (inclusive)</param>
-    /// <param name = "to">the final index of range to be copied (exclusive)</param>
+    /// <param name="array">the input array</param>
+    /// <param name="from">the initial index of range to be copied (inclusive)</param>
+    /// <param name="to">the final index of range to be copied (exclusive)</param>
     public static short[] CopyOfSubArray(short[] array, int from, int to)
     {
         if (to > array.Length)
@@ -847,9 +847,9 @@ public sealed class ArrayUtil
     /// <summary>
     /// Copies the specified range of the given array into a new sub array.
     /// </summary>
-    /// <param name = "array">the input array</param>
-    /// <param name = "from">the initial index of range to be copied (inclusive)</param>
-    /// <param name = "to">the final index of range to be copied (exclusive)</param>
+    /// <param name="array">the input array</param>
+    /// <param name="from">the initial index of range to be copied (inclusive)</param>
+    /// <param name="to">the final index of range to be copied (exclusive)</param>
     public static int[] CopyOfSubArray(int[] array, int from, int to)
     {
         if (to > array.Length)
@@ -872,9 +872,9 @@ public sealed class ArrayUtil
     /// <summary>
     /// Copies the specified range of the given array into a new sub array.
     /// </summary>
-    /// <param name = "array">the input array</param>
-    /// <param name = "from">the initial index of range to be copied (inclusive)</param>
-    /// <param name = "to">the final index of range to be copied (exclusive)</param>
+    /// <param name="array">the input array</param>
+    /// <param name="from">the initial index of range to be copied (inclusive)</param>
+    /// <param name="to">the final index of range to be copied (exclusive)</param>
     public static long[] CopyOfSubArray(long[] array, int from, int to)
     {
         if (to > array.Length)
@@ -897,9 +897,9 @@ public sealed class ArrayUtil
     /// <summary>
     /// Copies the specified range of the given array into a new sub array.
     /// </summary>
-    /// <param name = "array">the input array</param>
-    /// <param name = "from">the initial index of range to be copied (inclusive)</param>
-    /// <param name = "to">the final index of range to be copied (exclusive)</param>
+    /// <param name="array">the input array</param>
+    /// <param name="from">the initial index of range to be copied (inclusive)</param>
+    /// <param name="to">the final index of range to be copied (exclusive)</param>
     public static float[] CopyOfSubArray(float[] array, int from, int to)
     {
         if (to > array.Length)
@@ -922,9 +922,9 @@ public sealed class ArrayUtil
     /// <summary>
     /// Copies the specified range of the given array into a new sub array.
     /// </summary>
-    /// <param name = "array">the input array</param>
-    /// <param name = "from">the initial index of range to be copied (inclusive)</param>
-    /// <param name = "to">the final index of range to be copied (exclusive)</param>
+    /// <param name="array">the input array</param>
+    /// <param name="from">the initial index of range to be copied (inclusive)</param>
+    /// <param name="to">the final index of range to be copied (exclusive)</param>
     public static double[] CopyOfSubArray(double[] array, int from, int to)
     {
         if (to > array.Length)
@@ -947,9 +947,9 @@ public sealed class ArrayUtil
     /// <summary>
     /// Copies the specified range of the given array into a new sub array.
     /// </summary>
-    /// <param name = "array">the input array</param>
-    /// <param name = "from">the initial index of range to be copied (inclusive)</param>
-    /// <param name = "to">the final index of range to be copied (exclusive)</param>
+    /// <param name="array">the input array</param>
+    /// <param name="from">the initial index of range to be copied (inclusive)</param>
+    /// <param name="to">the final index of range to be copied (exclusive)</param>
     public static T[] CopyOfSubArray<T>(T[] array, int from, int to)
     {
         if (to > array.Length)

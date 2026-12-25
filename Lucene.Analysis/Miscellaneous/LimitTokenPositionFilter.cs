@@ -36,9 +36,9 @@ public sealed class LimitTokenPositionFilter : TokenFilter
     /// <summary>
     /// Build a filter that limits the maximum position of tokens to emit.
     /// </summary>
-    /// <param name = "in">the stream to wrap</param>
-    /// <param name = "maxTokenPosition">max position of tokens to produce (1st token always has position 1)</param>
-    /// <param name = "consumeAllTokens">whether all tokens from the wrapped input stream must be consumed even
+    /// <param name="in">the stream to wrap</param>
+    /// <param name="maxTokenPosition">max position of tokens to produce (1st token always has position 1)</param>
+    /// <param name="consumeAllTokens">whether all tokens from the wrapped input stream must be consumed even
     ///     if maxTokenPosition is exceeded.</param>
     public LimitTokenPositionFilter(TokenStream @in, int maxTokenPosition, bool consumeAllTokens) : base(@in)
     {

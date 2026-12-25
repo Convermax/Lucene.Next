@@ -15,7 +15,7 @@ public class CaseFoldingFilter : TokenFilter
     /// <summary>
     /// Create a new CaseFoldingFilter.
     /// </summary>
-    /// <param name = "in">TokenStream to filter</param>
+    /// <param name="in">TokenStream to filter</param>
     public CaseFoldingFilter(TokenStream @in) : base(@in)
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

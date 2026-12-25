@@ -396,7 +396,7 @@ internal class WikipediaTokenizerImpl
     /// <summary>
     /// Creates a new scanner
     /// </summary>
-    /// <param name = "in">the java.io.Reader to read input from.</param>
+    /// <param name="in">the java.io.Reader to read input from.</param>
     internal WikipediaTokenizerImpl(TextReader @in)
     {
         this.zzReader = @in;
@@ -575,7 +575,7 @@ internal class WikipediaTokenizerImpl
     /// <summary>
     /// Enters a new lexical state.
     /// </summary>
-    /// <param name = "newState">the new lexical state</param>
+    /// <param name="newState">the new lexical state</param>
     public void Yybegin(int newState)
     {
         zzLexicalState = newState;

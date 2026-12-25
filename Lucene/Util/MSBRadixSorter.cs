@@ -154,8 +154,8 @@ public abstract class MSBRadixSorter : Sorter
 
     /// <summary>
     /// </summary>
-    /// <param name = "k">the character number to compare</param>
-    /// <param name = "l">the level of recursion</param>
+    /// <param name="k">the character number to compare</param>
+    /// <param name="l">the level of recursion</param>
     private void RadixSort(int from, int to, int k, int l)
     {
         int[] histogram = histograms[l];
@@ -353,8 +353,8 @@ public abstract class MSBRadixSorter : Sorter
     /// Reorder based on start/end offsets for each bucket. When this method returns, startOffsets and
     /// endOffsets are equal.
     /// </summary>
-    /// <param name = "startOffsets">start offsets per bucket</param>
-    /// <param name = "endOffsets">end offsets per bucket</param>
+    /// <param name="startOffsets">start offsets per bucket</param>
+    /// <param name="endOffsets">end offsets per bucket</param>
     protected virtual void Reorder(int from, int to, int[] startOffsets, int[] endOffsets, int k)
     {
         // reorder in place, like the dutch flag problem

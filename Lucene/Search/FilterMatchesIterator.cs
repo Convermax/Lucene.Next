@@ -12,7 +12,7 @@ public abstract class FilterMatchesIterator : IMatchesIterator
     /// <summary>
     /// Create a new FilterMatchesIterator
     /// </summary>
-    /// <param name = "in">the delegate</param>
+    /// <param name="in">the delegate</param>
     protected FilterMatchesIterator(IMatchesIterator @in)
     {
         this.@in = @in;

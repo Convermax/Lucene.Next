@@ -25,11 +25,11 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     /// <summary>
     /// Creates a new producer that handles updated docvalues fields
     /// </summary>
-    /// <param name = "si">commit point</param>
-    /// <param name = "dir">directory</param>
-    /// <param name = "coreInfos">fieldinfos for the segment</param>
-    /// <param name = "allInfos">all fieldinfos including updated ones</param>
-    /// <param name = "segDocValues">producer map</param>
+    /// <param name="si">commit point</param>
+    /// <param name="dir">directory</param>
+    /// <param name="coreInfos">fieldinfos for the segment</param>
+    /// <param name="allInfos">all fieldinfos including updated ones</param>
+    /// <param name="segDocValues">producer map</param>
     internal SegmentDocValuesProducer(SegmentCommitInfo si, Directory dir, FieldInfos coreInfos, FieldInfos allInfos, SegmentDocValues segDocValues)
     {
         this.si = si;

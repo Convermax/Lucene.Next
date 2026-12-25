@@ -61,8 +61,8 @@ public class QueryTreeBuilder : IQueryBuilder
     /// <summary>
     /// Associates a field name with a builder.
     /// </summary>
-    /// <param name = "fieldName">the field name</param>
-    /// <param name = "builder">the builder to be associated</param>
+    /// <param name="fieldName">the field name</param>
+    /// <param name="builder">the builder to be associated</param>
     public virtual void SetBuilder(ICharSequence fieldName, IQueryBuilder builder)
     {
         if (this.fieldNameBuilders == null)
@@ -76,8 +76,8 @@ public class QueryTreeBuilder : IQueryBuilder
     /// <summary>
     /// Associates a class with a builder
     /// </summary>
-    /// <param name = "queryNodeClass">the class</param>
-    /// <param name = "builder">the builder to be associated</param>
+    /// <param name="queryNodeClass">the class</param>
+    /// <param name="builder">the builder to be associated</param>
     public virtual void SetBuilder(Type queryNodeClass, IQueryBuilder builder)
     {
         if (this.queryNodeBuilders == null)

@@ -8,8 +8,8 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
     /// Create a new instance, identified by {@code scheme} and passing through operations to {@code
     /// delegate}.
     /// </summary>
-    /// <param name = "scheme">URI scheme for this provider</param>
-    /// <param name = "delegate">delegate filesystem to wrap.</param>
+    /// <param name="scheme">URI scheme for this provider</param>
+    /// <param name="delegate">delegate filesystem to wrap.</param>
     public HandleTrackingFS(string scheme, FileSystem @delegate) : base(scheme, @delegate)
     {
     }
@@ -17,16 +17,16 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
     /// <summary>
     /// Called when {@code path} is opened via {@code stream}.
     /// </summary>
-    /// <param name = "path">Path that was opened</param>
-    /// <param name = "stream">Stream or Channel opened against the path.</param>
-    /// <exception cref = "IOException">if an I/O error occurs.</exception>
+    /// <param name="path">Path that was opened</param>
+    /// <param name="stream">Stream or Channel opened against the path.</param>
+    /// <exception cref="IOException">if an I/O error occurs.</exception>
     protected abstract void OnOpen(FileSystemInfo path, object stream);
     /// <summary>
     /// Called when {@code path} is closed via {@code stream}.
     /// </summary>
-    /// <param name = "path">Path that was closed</param>
-    /// <param name = "stream">Stream or Channel closed against the path.</param>
-    /// <exception cref = "IOException">if an I/O error occurs.</exception>
+    /// <param name="path">Path that was closed</param>
+    /// <param name="stream">Stream or Channel closed against the path.</param>
+    /// <exception cref="IOException">if an I/O error occurs.</exception>
     protected abstract void OnClose(FileSystemInfo path, object stream);
     /// <summary>
     /// Helper method, to deal with onOpen() throwing exception

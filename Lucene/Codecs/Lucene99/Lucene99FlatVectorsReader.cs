@@ -36,8 +36,8 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     /// <summary>
     /// Creates a Lucene99FlatVectorsReader.
     /// </summary>
-    /// <param name = "state">the segment read state</param>
-    /// <param name = "scorer">the flat vectors scorer</param>
+    /// <param name="state">the segment read state</param>
+    /// <param name="scorer">the flat vectors scorer</param>
     public Lucene99FlatVectorsReader(SegmentReadState state, IFlatVectorsScorer scorer)
     {
         this.fields = new IntObjectHashMap<FieldEntry>();

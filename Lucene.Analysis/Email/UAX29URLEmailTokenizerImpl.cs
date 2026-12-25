@@ -11691,7 +11691,7 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// <summary>
     /// Enters a new lexical state.
     /// </summary>
-    /// <param name = "newState">the new lexical state</param>
+    /// <param name="newState">the new lexical state</param>
     public void Yybegin(int newState)
     {
         zzLexicalState = newState;

@@ -150,9 +150,9 @@ public class OrdToDocDISIReaderConfiguration
 
     /// <summary>
     /// </summary>
-    /// <param name = "dataIn">the dataIn</param>
+    /// <param name="dataIn">the dataIn</param>
     /// <returns>the IndexedDISI for sparse values</returns>
-    /// <exception cref = "IOException">thrown when reading data fails</exception>
+    /// <exception cref="IOException">thrown when reading data fails</exception>
     public virtual IndexedDISI GetIndexedDISI(IndexInput dataIn)
     {
         if (Asserts.Enabled && !(docsWithFieldOffset > -1))
@@ -162,9 +162,9 @@ public class OrdToDocDISIReaderConfiguration
 
     /// <summary>
     /// </summary>
-    /// <param name = "dataIn">the dataIn</param>
+    /// <param name="dataIn">the dataIn</param>
     /// <returns>the DirectMonotonicReader for sparse values</returns>
-    /// <exception cref = "IOException">thrown when reading data fails</exception>
+    /// <exception cref="IOException">thrown when reading data fails</exception>
     public virtual DirectMonotonicReader GetDirectMonotonicReader(IndexInput dataIn)
     {
         if (Asserts.Enabled && !(docsWithFieldOffset > -1))

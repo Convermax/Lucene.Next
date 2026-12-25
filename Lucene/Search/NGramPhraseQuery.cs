@@ -14,7 +14,7 @@ public class NGramPhraseQuery : Query
     /// <summary>
     /// Constructor that takes gram size.
     /// </summary>
-    /// <param name = "n">n-gram size</param>
+    /// <param name="n">n-gram size</param>
     public NGramPhraseQuery(int n, PhraseQuery query) : base()
     {
         this.n = n;

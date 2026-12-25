@@ -24,9 +24,9 @@ public sealed class JavaLoggingInfoStream : InfoStream
     /// Gets an implementation that logs using the given log level and adds a prefix to the component
     /// name.
     /// </summary>
-    /// <param name = "namePrefix">Prefix to be applied to all component names. It must be empty or include a
+    /// <param name="namePrefix">Prefix to be applied to all component names. It must be empty or include a
     ///     final dot</param>
-    /// <param name = "level">Requested log level to be used while logging</param>
+    /// <param name="level">Requested log level to be used while logging</param>
     public JavaLoggingInfoStream(string namePrefix, Level level) : this(s => Objects.RequireNonNull(namePrefix, "namePrefix") + s, level)
     {
     }
@@ -35,8 +35,8 @@ public sealed class JavaLoggingInfoStream : InfoStream
     /// Gets an implementation that logs using the given log level with a logger name derived from the
     /// component name.
     /// </summary>
-    /// <param name = "componentToLoggerName">A function to convert a component name to a valid JUL logger name</param>
-    /// <param name = "level">Requested log level to be used while logging</param>
+    /// <param name="componentToLoggerName">A function to convert a component name to a valid JUL logger name</param>
+    /// <param name="level">Requested log level to be used while logging</param>
     public JavaLoggingInfoStream(Func<string, string> componentToLoggerName, Level level)
     {
         this.componentToLoggerName = Objects.RequireNonNull(componentToLoggerName, "componentToLoggerName");

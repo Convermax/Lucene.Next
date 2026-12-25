@@ -22,9 +22,9 @@ public abstract class Column
     /// <summary>
     /// Creates a Column with the given field name, type, and density.
     /// </summary>
-    /// <param name = "name">the field name</param>
-    /// <param name = "fieldType">describes how this field should be indexed</param>
-    /// <param name = "density">whether this column has a value for every document in the batch</param>
+    /// <param name="name">the field name</param>
+    /// <param name="fieldType">describes how this field should be indexed</param>
+    /// <param name="density">whether this column has a value for every document in the batch</param>
     protected Column(string name, IIndexableFieldType fieldType, Density density)
     {
         this.name = Objects.RequireNonNull(name, "field name must not be null");

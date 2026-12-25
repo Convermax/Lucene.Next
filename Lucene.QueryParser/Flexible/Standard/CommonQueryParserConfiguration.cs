@@ -61,7 +61,7 @@ public interface ICommonQueryParserConfiguration
     /// <summary>
     /// Gets or sets the prefix length for fuzzy queries. Default is 0.
     /// </summary>
-    /// <param name = "fuzzyPrefixLength">The fuzzyPrefixLength to set.</param>
+    /// <value>The fuzzyPrefixLength to set.</value>
     int FuzzyPrefixLength { get; set; }
     /// <summary>
     /// Gets or sets the default slop for phrases. If zero, then exact phrase matches are required. Default

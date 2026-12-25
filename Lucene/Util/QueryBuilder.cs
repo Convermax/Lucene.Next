@@ -42,8 +42,8 @@ public class QueryBuilder
         /// <summary>
         /// Creates a new TermAndBoost
         /// </summary>
-        /// <param name = "term">the term</param>
-        /// <param name = "boost">the boost</param>
+        /// <param name="term">the term</param>
+        /// <param name="boost">the boost</param>
         public TermAndBoost(BytesRef term, float boost)
         {
             this.Boost = boost;
@@ -261,11 +261,11 @@ public class QueryBuilder
     /// <summary>
     /// Creates a query from a token stream.
     /// </summary>
-    /// <param name = "source">the token stream to create the query from</param>
-    /// <param name = "operator">default boolean operator used for this query</param>
-    /// <param name = "field">field to create queries against</param>
-    /// <param name = "quoted">true if phrases should be generated when terms occur at more than one position</param>
-    /// <param name = "phraseSlop">slop factor for phrase/multiphrase queries</param>
+    /// <param name="source">the token stream to create the query from</param>
+    /// <param name="operator">default boolean operator used for this query</param>
+    /// <param name="field">field to create queries against</param>
+    /// <param name="quoted">true if phrases should be generated when terms occur at more than one position</param>
+    /// <param name="phraseSlop">slop factor for phrase/multiphrase queries</param>
     protected virtual Query CreateFieldQuery(TokenStream source, Occur @operator, string field, bool quoted, int phraseSlop)
     {
         if (Asserts.Enabled && !(@operator == Occur.Should || @operator == Occur.Must))

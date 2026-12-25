@@ -43,9 +43,9 @@ public class KnnByteVectorField : Field
     /// <summary>
     /// Create a new vector query for the provided field targeting the byte vector
     /// </summary>
-    /// <param name = "field">The field to query</param>
-    /// <param name = "queryVector">The byte vector target</param>
-    /// <param name = "k">The number of nearest neighbors to gather</param>
+    /// <param name="field">The field to query</param>
+    /// <param name="queryVector">The byte vector target</param>
+    /// <param name="k">The number of nearest neighbors to gather</param>
     /// <returns>A new vector query</returns>
     public static Query NewVectorQuery(string field, byte[] queryVector, int k)
     {
@@ -134,7 +134,7 @@ public class KnnByteVectorField : Field
     /// <summary>
     /// Set the vector value of this field
     /// </summary>
-    /// <param name = "value">the value to set; must not be null, and length must match the field type</param>
+    /// <param name="value">the value to set; must not be null, and length must match the field type</param>
     public virtual void SetVectorValue(byte[] value)
     {
         if (value == null)

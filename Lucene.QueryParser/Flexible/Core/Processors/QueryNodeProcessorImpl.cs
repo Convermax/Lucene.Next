@@ -85,8 +85,8 @@ public abstract class QueryNodeProcessorImpl : IQueryNodeProcessor
     /// <summary>
     /// This method is called every time a child is processed.
     /// </summary>
-    /// <param name = "queryTree">the query node child to be processed</param>
-    /// <exception cref = "QueryNodeException">if something goes wrong during the query node processing</exception>
+    /// <param name="queryTree">the query node child to be processed</param>
+    /// <exception cref="QueryNodeException">if something goes wrong during the query node processing</exception>
     protected virtual void ProcessChildren(IQueryNode queryTree)
     {
         IList<IQueryNode> children = queryTree.GetChildren();
@@ -154,16 +154,16 @@ public abstract class QueryNodeProcessorImpl : IQueryNodeProcessor
     /// <summary>
     /// This method is invoked for every node when walking down the tree.
     /// </summary>
-    /// <param name = "node">the query node to be pre-processed</param>
+    /// <param name="node">the query node to be pre-processed</param>
     /// <returns>a query node</returns>
-    /// <exception cref = "QueryNodeException">if something goes wrong during the query node processing</exception>
+    /// <exception cref="QueryNodeException">if something goes wrong during the query node processing</exception>
     protected abstract IQueryNode PreProcessNode(IQueryNode node);
     /// <summary>
     /// This method is invoked for every node when walking up the tree.
     /// </summary>
-    /// <param name = "node">node the query node to be post-processed</param>
+    /// <param name="node">node the query node to be post-processed</param>
     /// <returns>a query node</returns>
-    /// <exception cref = "QueryNodeException">if something goes wrong during the query node processing</exception>
+    /// <exception cref="QueryNodeException">if something goes wrong during the query node processing</exception>
     protected abstract IQueryNode PostProcessNode(IQueryNode node);
     /// <summary>
     /// This method is invoked for every node that has at least on child. It's invoked right before

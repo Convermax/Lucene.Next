@@ -12,8 +12,8 @@ public class AxiomaticF3LOG : Axiomatic
     /// <summary>
     /// Constructor setting s and queryLen, letting k to default
     /// </summary>
-    /// <param name = "s">hyperparam for the growth function</param>
-    /// <param name = "queryLen">the query length</param>
+    /// <param name="s">hyperparam for the growth function</param>
+    /// <param name="queryLen">the query length</param>
     public AxiomaticF3LOG(float s, int queryLen) : base(s, queryLen)
     {
     }

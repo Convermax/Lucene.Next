@@ -35,15 +35,15 @@ public class BlockHeader : IAccountable
     protected int middleLineOffset;
     /// <summary>
     /// </summary>
-    /// <param name = "linesCount">Number of lines in the block.</param>
-    /// <param name = "baseDocsFP">File pointer to the docs of the first term with docs in the block.</param>
-    /// <param name = "basePositionsFP">File pointer to the positions of the first term with positions in the
+    /// <param name="linesCount">Number of lines in the block.</param>
+    /// <param name="baseDocsFP">File pointer to the docs of the first term with docs in the block.</param>
+    /// <param name="basePositionsFP">File pointer to the positions of the first term with positions in the
     ///     block.</param>
-    /// <param name = "basePayloadsFP">File pointer to the payloads of the first term with payloads in the
+    /// <param name="basePayloadsFP">File pointer to the payloads of the first term with payloads in the
     ///     block.</param>
-    /// <param name = "termStatesBaseOffset">Offset to the details region of the block (the term states),
+    /// <param name="termStatesBaseOffset">Offset to the details region of the block (the term states),
     ///     relative to the block start.</param>
-    /// <param name = "middleLineOffset">Offset to the middle term of the block, relative to the block start.</param>
+    /// <param name="middleLineOffset">Offset to the middle term of the block, relative to the block start.</param>
     internal BlockHeader(int linesCount, long baseDocsFP, long basePositionsFP, long basePayloadsFP, int termStatesBaseOffset, int middleLineOffset)
     {
         Reset(linesCount, baseDocsFP, basePositionsFP, basePayloadsFP, termStatesBaseOffset, middleLineOffset);

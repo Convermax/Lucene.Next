@@ -31,8 +31,8 @@ public class BoostQueryNode : QueryNodeImpl
     /// <summary>
     /// Constructs a boost node
     /// </summary>
-    /// <param name = "query">the query to be boosted</param>
-    /// <param name = "value">the boost value, it may vary from 0.0 to 1.0</param>
+    /// <param name="query">the query to be boosted</param>
+    /// <param name="value">the boost value, it may vary from 0.0 to 1.0</param>
     public BoostQueryNode(IQueryNode query, float value)
     {
         if (query == null)

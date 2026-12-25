@@ -225,8 +225,8 @@ public class FuzzyQuery : MultiTermQuery
     /// <summary>
     /// Helper function to convert from "minimumSimilarity" fractions to raw edit distances.
     /// </summary>
-    /// <param name = "minimumSimilarity">scaled similarity</param>
-    /// <param name = "termLen">length (in unicode codepoints) of the term.</param>
+    /// <param name="minimumSimilarity">scaled similarity</param>
+    /// <param name="termLen">length (in unicode codepoints) of the term.</param>
     /// <returns>equivalent number of maxEdits</returns>
     public static int FloatToEdits(float minimumSimilarity, int termLen)
     {

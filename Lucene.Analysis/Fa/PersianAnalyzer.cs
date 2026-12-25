@@ -72,7 +72,7 @@ public sealed class PersianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the given stop words
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
+    /// <param name="stopwords">a stopword set</param>
     public PersianAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }

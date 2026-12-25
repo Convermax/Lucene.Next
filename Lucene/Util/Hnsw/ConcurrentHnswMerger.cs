@@ -13,7 +13,7 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
     private readonly int numWorker;
     /// <summary>
     /// </summary>
-    /// <param name = "fieldInfo">FieldInfo for the field being merged</param>
+    /// <param name="fieldInfo">FieldInfo for the field being merged</param>
     public ConcurrentHnswMerger(FieldInfo fieldInfo, IRandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, TaskExecutor taskExecutor, int numWorker) : this(fieldInfo, scorerSupplier, M, beamWidth, taskExecutor, numWorker, null)
     {
     }

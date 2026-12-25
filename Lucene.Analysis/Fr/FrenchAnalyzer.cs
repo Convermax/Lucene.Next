@@ -69,7 +69,7 @@ public sealed class FrenchAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the given stop words
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
+    /// <param name="stopwords">a stopword set</param>
     public FrenchAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
@@ -77,8 +77,8 @@ public sealed class FrenchAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the given stop words
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
-    /// <param name = "stemExclutionSet">a stemming exclusion set</param>
+    /// <param name="stopwords">a stopword set</param>
+    /// <param name="stemExclutionSet">a stemming exclusion set</param>
     public FrenchAnalyzer(CharArraySet stopwords, CharArraySet stemExclutionSet) : base(stopwords)
     {
         this.excltable = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stemExclutionSet));

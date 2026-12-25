@@ -35,17 +35,17 @@ public sealed class ShingleAnalyzerWrapper : AnalyzerWrapper
     /// <summary>
     /// Creates a new ShingleAnalyzerWrapper
     /// </summary>
-    /// <param name = "delegate">Analyzer whose TokenStream is to be filtered</param>
-    /// <param name = "minShingleSize">Min shingle (token ngram) size</param>
-    /// <param name = "maxShingleSize">Max shingle size</param>
-    /// <param name = "tokenSeparator">Used to separate input stream tokens in output shingles</param>
-    /// <param name = "outputUnigrams">Whether or not the filter shall pass the original tokens to the output
+    /// <param name="delegate">Analyzer whose TokenStream is to be filtered</param>
+    /// <param name="minShingleSize">Min shingle (token ngram) size</param>
+    /// <param name="maxShingleSize">Max shingle size</param>
+    /// <param name="tokenSeparator">Used to separate input stream tokens in output shingles</param>
+    /// <param name="outputUnigrams">Whether or not the filter shall pass the original tokens to the output
     ///     stream</param>
-    /// <param name = "outputUnigramsIfNoShingles">Overrides the behavior of outputUnigrams==false for those
+    /// <param name="outputUnigramsIfNoShingles">Overrides the behavior of outputUnigrams==false for those
     ///     times when no shingles are available (because there are fewer than minShingleSize tokens in
     ///     the input stream)? Note that if outputUnigrams==true, then unigrams are always output,
     ///     regardless of whether any shingles are available.</param>
-    /// <param name = "fillerToken">filler token to use when positionIncrement is more than 1</param>
+    /// <param name="fillerToken">filler token to use when positionIncrement is more than 1</param>
     public ShingleAnalyzerWrapper(Analyzer @delegate, int minShingleSize, int maxShingleSize, string tokenSeparator, bool outputUnigrams, bool outputUnigramsIfNoShingles, string fillerToken) : base(@delegate.ReuseStrategy)
     {
         this.@delegate = @delegate;

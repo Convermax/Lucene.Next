@@ -13,9 +13,9 @@ public class ProtectedTermFilter : ConditionalTokenFilter
     /// <summary>
     /// Creates a new ProtectedTermFilter
     /// </summary>
-    /// <param name = "protectedTerms">the set of terms to skip the wrapped filters for</param>
-    /// <param name = "input">the input TokenStream</param>
-    /// <param name = "inputFactory">a factory function to create the wrapped filter(s)</param>
+    /// <param name="protectedTerms">the set of terms to skip the wrapped filters for</param>
+    /// <param name="input">the input TokenStream</param>
+    /// <param name="inputFactory">a factory function to create the wrapped filter(s)</param>
     public ProtectedTermFilter(CharArraySet protectedTerms, TokenStream input, Func<TokenStream, TokenStream> inputFactory) : base(input, inputFactory)
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

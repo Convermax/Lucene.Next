@@ -32,10 +32,10 @@ public class FingerprintFilter : TokenFilter
     /// <summary>
     /// Create a new FingerprintFilter with control over all settings
     /// </summary>
-    /// <param name = "input">the source of tokens to be summarized into a single token</param>
-    /// <param name = "maxOutputTokenSize">the maximum length of the summarized output token. If exceeded, no
+    /// <param name="input">the source of tokens to be summarized into a single token</param>
+    /// <param name="maxOutputTokenSize">the maximum length of the summarized output token. If exceeded, no
     ///     output token is emitted</param>
-    /// <param name = "separator">the character used to separate tokens combined into the single output token</param>
+    /// <param name="separator">the character used to separate tokens combined into the single output token</param>
     public FingerprintFilter(TokenStream input, int maxOutputTokenSize, char separator) : base(input)
     {
         termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

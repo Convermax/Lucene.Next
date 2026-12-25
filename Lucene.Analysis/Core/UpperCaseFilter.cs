@@ -18,7 +18,7 @@ public sealed class UpperCaseFilter : TokenFilter
     /// <summary>
     /// Create a new UpperCaseFilter, that normalizes token text to upper case.
     /// </summary>
-    /// <param name = "in">TokenStream to filter</param>
+    /// <param name="in">TokenStream to filter</param>
     public UpperCaseFilter(TokenStream @in) : base(@in)
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

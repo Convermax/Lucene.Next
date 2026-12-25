@@ -10,8 +10,8 @@ public class AxiomaticF1EXP : Axiomatic
     /// <summary>
     /// Constructor setting s and k, letting queryLen to default
     /// </summary>
-    /// <param name = "s">hyperparam for the growth function</param>
-    /// <param name = "k">hyperparam for the primitive weighting function</param>
+    /// <param name="s">hyperparam for the growth function</param>
+    /// <param name="k">hyperparam for the primitive weighting function</param>
     public AxiomaticF1EXP(float s, float k) : base(s, 1, k)
     {
     }
@@ -19,7 +19,7 @@ public class AxiomaticF1EXP : Axiomatic
     /// <summary>
     /// Constructor setting s only, letting k and queryLen to default
     /// </summary>
-    /// <param name = "s">hyperparam for the growth function</param>
+    /// <param name="s">hyperparam for the growth function</param>
     public AxiomaticF1EXP(float s) : this(s, 0.35F)
     {
     }

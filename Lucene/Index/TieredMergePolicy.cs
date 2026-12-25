@@ -236,11 +236,11 @@ public class TieredMergePolicy : MergePolicy
     /// <summary>
     /// Segment summary -- size and doc count -- for use when selecting merges.
     /// </summary>
-    /// <param name = "SegInfo">segment this wraps</param>
-    /// <param name = "SizeInBytes">size of all segment files in bytes</param>
-    /// <param name = "DelCount">number of deleted documents in this segment</param>
-    /// <param name = "MaxDoc">maxDoc in this segment</param>
-    /// <param name = "Name">name of the segment</param>
+    /// <param name="SegInfo">segment this wraps</param>
+    /// <param name="SizeInBytes">size of all segment files in bytes</param>
+    /// <param name="DelCount">number of deleted documents in this segment</param>
+    /// <param name="MaxDoc">maxDoc in this segment</param>
+    /// <param name="Name">name of the segment</param>
     internal record SegmentSizeAndDocs(SegmentCommitInfo SegInfo, long SizeInBytes, int DelCount, int MaxDoc, string Name)
     {
         /// <summary>

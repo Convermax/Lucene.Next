@@ -45,8 +45,8 @@ public class PatternParser
     /// <summary>
     /// Parses a hyphenation pattern file.
     /// </summary>
-    /// <param name = "filename">the filename</param>
-    /// <exception cref = "IOException">In case of an exception while parsing</exception>
+    /// <param name="filename">the filename</param>
+    /// <exception cref="IOException">In case of an exception while parsing</exception>
     public virtual void Parse(string filename)
     {
         Parse(new InputSource(filename));
@@ -55,8 +55,8 @@ public class PatternParser
     /// <summary>
     /// Parses a hyphenation pattern file.
     /// </summary>
-    /// <param name = "source">the InputSource for the file</param>
-    /// <exception cref = "IOException">In case of an exception while parsing</exception>
+    /// <param name="source">the InputSource for the file</param>
+    /// <exception cref="IOException">In case of an exception while parsing</exception>
     public virtual void Parse(InputSource source)
     {
         XmlReaderSettings settings = new XmlReaderSettings

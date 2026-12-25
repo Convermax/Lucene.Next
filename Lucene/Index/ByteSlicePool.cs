@@ -100,8 +100,8 @@ internal sealed class ByteSlicePool
     /// Creates a new byte slice in continuation of the provided slice and return its offset into the
     /// pool.
     /// </summary>
-    /// <param name = "slice">the current slice</param>
-    /// <param name = "upto">the offset into the current slice, which is expected to point to the last byte of
+    /// <param name="slice">the current slice</param>
+    /// <param name="upto">the offset into the current slice, which is expected to point to the last byte of
     ///     the slice</param>
     /// <returns>the new slice's offset in the pool</returns>
     public int AllocSlice(byte[] slice, int upto)
@@ -113,8 +113,8 @@ internal sealed class ByteSlicePool
     /// Create a new byte slice in continuation of the provided slice and return its length and offset
     /// into the pool.
     /// </summary>
-    /// <param name = "slice">the current slice</param>
-    /// <param name = "upto">the offset into the current slice, which is expected to point to the last byte of
+    /// <param name="slice">the current slice</param>
+    /// <param name="upto">the offset into the current slice, which is expected to point to the last byte of
     ///     the slice</param>
     /// <returns>the new slice's length on the lower 8 bits and the offset into the pool on the other 24
     ///     bits</returns>

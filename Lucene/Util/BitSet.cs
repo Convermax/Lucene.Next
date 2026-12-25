@@ -59,8 +59,8 @@ public abstract class BitSet : IBits, IAccountable
     /// <summary>
     /// Clears a range of bits.
     /// </summary>
-    /// <param name = "startIndex">lower index</param>
-    /// <param name = "endIndex">one-past the last bit to clear</param>
+    /// <param name="startIndex">lower index</param>
+    /// <param name="endIndex">one-past the last bit to clear</param>
     public abstract void Clear(int startIndex, int endIndex);
     /// <summary>
     /// Return the number of bits that are set. NOTE: this method is likely to run in linear time

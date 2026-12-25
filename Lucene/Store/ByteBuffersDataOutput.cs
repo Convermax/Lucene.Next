@@ -129,10 +129,10 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// <summary>
     /// Expert: Creates a new output with custom parameters.
     /// </summary>
-    /// <param name = "minBitsPerBlock">minimum bits per block</param>
-    /// <param name = "maxBitsPerBlock">maximum bits per block</param>
-    /// <param name = "blockAllocate">block allocator</param>
-    /// <param name = "blockReuse">block recycler</param>
+    /// <param name="minBitsPerBlock">minimum bits per block</param>
+    /// <param name="maxBitsPerBlock">maximum bits per block</param>
+    /// <param name="blockAllocate">block allocator</param>
+    /// <param name="blockReuse">block recycler</param>
     public ByteBuffersDataOutput(int minBitsPerBlock, int maxBitsPerBlock, IntFunction<ByteBuffer> blockAllocate, Action<ByteBuffer> blockReuse)
     {
         if (minBitsPerBlock < LimitMinBitsPerBlock)

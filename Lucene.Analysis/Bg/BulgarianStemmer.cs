@@ -16,8 +16,8 @@ internal class BulgarianStemmer
     /// <summary>
     /// Stem an input buffer of Bulgarian text.
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
     /// <returns>length of input buffer after normalization</returns>
     internal virtual int Stem(char[] s, int len)
     {
@@ -66,8 +66,8 @@ internal class BulgarianStemmer
     /// <summary>
     /// Mainly remove the definite article
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
     /// <returns>new stemmed length</returns>
     private int RemoveArticle(char[] s, int len)
     {

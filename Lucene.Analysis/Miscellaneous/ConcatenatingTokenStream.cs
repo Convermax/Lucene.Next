@@ -29,7 +29,7 @@ public sealed class ConcatenatingTokenStream : TokenStream
     /// <summary>
     /// Create a new ConcatenatingTokenStream from a set of inputs
     /// </summary>
-    /// <param name = "sources">an array of TokenStream inputs to concatenate</param>
+    /// <param name="sources">an array of TokenStream inputs to concatenate</param>
     public ConcatenatingTokenStream(params TokenStream[] sources) : base(CombineSources(sources))
     {
         this.sources = sources;

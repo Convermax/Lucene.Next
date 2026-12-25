@@ -11,7 +11,7 @@ public interface IRandomVectorScorer
     /// <summary>
     /// Returns the score between the query and the provided node.
     /// </summary>
-    /// <param name = "node">a random node in the graph</param>
+    /// <param name="node">a random node in the graph</param>
     /// <returns>the computed score</returns>
     float Score(int node);
     /// <summary>
@@ -45,7 +45,7 @@ public interface IRandomVectorScorer
     /// <summary>
     /// Translates vector ordinal to the correct document ID. By default, this is an identity function.
     /// </summary>
-    /// <param name = "ord">the vector ordinal</param>
+    /// <param name="ord">the vector ordinal</param>
     /// <returns>the document Id for that vector ordinal</returns>
     int OrdToDoc(int ord)
     {
@@ -71,7 +71,7 @@ public interface IRandomVectorScorer
         /// <summary>
         /// Creates a new scorer for the given vector values.
         /// </summary>
-        /// <param name = "values">the vector values</param>
+        /// <param name="values">the vector values</param>
         public AbstractRandomVectorScorer(KnnVectorValues values)
         {
             this.values = values;

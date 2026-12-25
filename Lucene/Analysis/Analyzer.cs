@@ -382,7 +382,7 @@ public abstract class Analyzer : IDisposable
         /// Resets the encapsulated components with the given reader. If the components cannot be reset,
         /// an Exception should be thrown.
         /// </summary>
-        /// <param name = "reader">a reader to reset the source component</param>
+        /// <param name="reader">a reader to reset the source component</param>
         internal void SetReader(TextReader reader)
         {
             source.Accept(reader);
@@ -514,8 +514,8 @@ public abstract class ReuseStrategy
     /// Stores the given TokenStreamComponents as the reusable components for the field with the give
     /// name.
     /// </summary>
-    /// <param name = "fieldName">Name of the field whose TokenStreamComponents are being set</param>
-    /// <param name = "components">TokenStreamComponents which are to be reused for the field</param>
+    /// <param name="fieldName">Name of the field whose TokenStreamComponents are being set</param>
+    /// <param name="components">TokenStreamComponents which are to be reused for the field</param>
     public abstract void SetReusableComponents(Analyzer analyzer, string fieldName, Analyzer.TokenStreamComponents components);
     /// <summary>
     /// Returns the currently stored value.

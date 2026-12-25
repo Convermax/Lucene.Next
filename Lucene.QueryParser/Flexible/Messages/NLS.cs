@@ -74,8 +74,8 @@ public class NLS
     /// Initialize a given class with the message bundle Keys Should be called from a class that
     /// extends NLS in a static block at class load time.
     /// </summary>
-    /// <param name = "bundleName">Property file with that contains the message bundle</param>
-    /// <param name = "clazz">where constants will reside</param>
+    /// <param name="bundleName">Property file with that contains the message bundle</param>
+    /// <param name="clazz">where constants will reside</param>
     protected static void InitializeMessages(string bundleName, Type clazz)
     {
         try
@@ -148,7 +148,7 @@ public class NLS
 
     /// <summary>
     /// </summary>
-    /// <param name = "key">- Message Key</param>
+    /// <param name="key">- Message Key</param>
     private static void ValidateMessage(string key, Type clazz)
     {
         // Test if the message is present in the resource bundle

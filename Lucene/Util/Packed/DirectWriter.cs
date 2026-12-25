@@ -229,7 +229,7 @@ public sealed class DirectWriter
     /// Round a number of bits per value to the next amount of bits per value that is supported by this
     /// writer.
     /// </summary>
-    /// <param name = "bitsRequired">the amount of bits required</param>
+    /// <param name="bitsRequired">the amount of bits required</param>
     /// <returns>the next number of bits per value that is gte the provided value and supported by this
     ///     writer</returns>
     private static int RoundBits(int bitsRequired)

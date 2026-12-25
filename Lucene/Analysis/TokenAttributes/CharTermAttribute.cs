@@ -11,9 +11,9 @@ public interface ICharTermAttribute : Lucene.Util.IAttribute, ICharSequence, IAp
     /// Copies the contents of buffer, starting at offset for length characters, into the termBuffer
     /// array.
     /// </summary>
-    /// <param name = "buffer">the buffer to copy</param>
-    /// <param name = "offset">the index in the buffer of the first character to copy</param>
-    /// <param name = "length">the number of characters to copy</param>
+    /// <param name="buffer">the buffer to copy</param>
+    /// <param name="offset">the index in the buffer of the first character to copy</param>
+    /// <param name="length">the number of characters to copy</param>
     void CopyBuffer(char[] buffer, int offset, int length);
     // Returns the internal termBuffer character array which you can then directly alter. If the array
     // is too small for your token, use {@link #resizeBuffer(int)} to increase it. After altering the

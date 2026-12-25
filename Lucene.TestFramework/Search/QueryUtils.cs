@@ -123,8 +123,8 @@ public class QueryUtils : JUnitAssert
     /// some of which will have deleted documents in them. This new IndexSearcher should behave exactly
     /// the same as the original IndexSearcher.
     /// </summary>
-    /// <param name = "s">the searcher to wrap</param>
-    /// <param name = "edge">if negative, s will be the first sub; if 0, s will be in the middle, if positive s
+    /// <param name="s">the searcher to wrap</param>
+    /// <param name="edge">if negative, s will be the first sub; if 0, s will be in the middle, if positive s
     ///     will be the last sub</param>
     public static IndexSearcher WrapUnderlyingReader(Random random, IndexSearcher s, int edge)
     {

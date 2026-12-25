@@ -104,7 +104,7 @@ public abstract class FunctionValues
 
     /// <summary>
     /// </summary>
-    /// <param name = "doc">The doc to retrieve to sort ordinal for</param>
+    /// <param name="doc">The doc to retrieve to sort ordinal for</param>
     /// <returns>the sort ordinal for the specified doc TODO: Maybe we can just use intVal for this...</returns>
     public virtual int OrdVal(int doc)
     {

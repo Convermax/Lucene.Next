@@ -141,7 +141,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name = "indexCreatedVersionMajor">the Lucene version major at index creation time, or 6 if the
+    /// <param name="indexCreatedVersionMajor">the Lucene version major at index creation time, or 6 if the
     ///     index was created before 7.0</param>
     public SegmentInfos(int indexCreatedVersionMajor)
     {
@@ -170,7 +170,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// Get the generation of the most recent commit to the list of index files (N in the segments_N
     /// file).
     /// </summary>
-    /// <param name = "files">-- array of file names to check</param>
+    /// <param name="files">-- array of file names to check</param>
     public static long GetLastCommitGeneration(string[] files)
     {
         long max = -1;
@@ -193,7 +193,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// Get the generation of the most recent commit to the index in this directory (N in the
     /// segments_N file).
     /// </summary>
-    /// <param name = "directory">-- directory to search for the latest segments_N file</param>
+    /// <param name="directory">-- directory to search for the latest segments_N file</param>
     public static long GetLastCommitGeneration(Directory directory)
     {
         return GetLastCommitGeneration(directory.ListAll());
@@ -202,7 +202,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Get the filename of the segments_N file for the most recent commit in the list of index files.
     /// </summary>
-    /// <param name = "files">-- array of file names to check</param>
+    /// <param name="files">-- array of file names to check</param>
     public static string GetLastCommitSegmentsFileName(string[] files)
     {
         return IndexFileNames.FileNameFromGeneration(IndexFileNames.Segments, "", GetLastCommitGeneration(files));
@@ -212,7 +212,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// Get the filename of the segments_N file for the most recent commit to the index in this
     /// Directory.
     /// </summary>
-    /// <param name = "directory">-- directory to search for the latest segments_N file</param>
+    /// <param name="directory">-- directory to search for the latest segments_N file</param>
     public static string GetLastCommitSegmentsFileName(Directory directory)
     {
         return IndexFileNames.FileNameFromGeneration(IndexFileNames.Segments, "", GetLastCommitGeneration(directory));
@@ -273,10 +273,10 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// Read a particular segmentFileName. Note that this may throw an IOException if a commit is in
     /// process.
     /// </summary>
-    /// <param name = "directory">-- directory containing the segments file</param>
-    /// <param name = "segmentFileName">-- segment file to load</param>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <param name="directory">-- directory containing the segments file</param>
+    /// <param name="segmentFileName">-- segment file to load</param>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadCommit(Directory directory, string segmentFileName)
     {

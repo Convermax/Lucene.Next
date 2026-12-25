@@ -35,7 +35,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name = "slices">Which sub-reader slices we should merge.</param>
+    /// <param name="slices">Which sub-reader slices we should merge.</param>
     public MultiTermsEnum(ReaderSlice[] slices)
     {
         queue = new TermMergeQueue(slices.Length);

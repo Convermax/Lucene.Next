@@ -356,7 +356,7 @@ internal sealed class ReaderPool : IDisposable
     /// <summary>
     /// Commit live docs changes for the segment readers for the provided infos.
     /// </summary>
-    /// <exception cref = "IOException">If there is a low-level I/O error</exception>
+    /// <exception cref="IOException">If there is a low-level I/O error</exception>
     internal bool Commit(SegmentInfos infos)
     {
         lock (this)

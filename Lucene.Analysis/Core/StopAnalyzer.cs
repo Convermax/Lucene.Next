@@ -9,7 +9,7 @@ public sealed class StopAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the stop words from the given set.
     /// </summary>
-    /// <param name = "stopWords">Set of stop words</param>
+    /// <param name="stopWords">Set of stop words</param>
     public StopAnalyzer(CharArraySet stopWords) : base(stopWords)
     {
     }

@@ -29,7 +29,7 @@ public class FieldMetadata
     /// <summary>
     /// Constructs field metadata for writing.
     /// </summary>
-    /// <param name = "maxDoc">The total number of documents in the segment being written.</param>
+    /// <param name="maxDoc">The total number of documents in the segment being written.</param>
     public FieldMetadata(FieldInfo fieldInfo, int maxDoc) : this(fieldInfo, maxDoc, true)
     {
     }
@@ -48,8 +48,8 @@ public class FieldMetadata
     /// <summary>
     /// Constructs field metadata for reading or writing.
     /// </summary>
-    /// <param name = "maxDoc">The total number of documents in the segment being written.</param>
-    /// <param name = "isMutable">Set true if this FieldMetadata is created for writing the index. Set false if
+    /// <param name="maxDoc">The total number of documents in the segment being written.</param>
+    /// <param name="isMutable">Set true if this FieldMetadata is created for writing the index. Set false if
     ///     it is used for reading the index.</param>
     protected FieldMetadata(FieldInfo fieldInfo, int maxDoc, bool isMutable)
     {

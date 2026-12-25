@@ -38,6 +38,6 @@ public abstract class Lock : IDisposable
     /// a number of reasons, for example if a user deletes the lock file manually or when a network
     /// filesystem is in use.
     /// </summary>
-    /// <exception cref = "IOException">if the lock is no longer valid.</exception>
+    /// <exception cref="IOException">if the lock is no longer valid.</exception>
     public abstract void EnsureValid();
 }

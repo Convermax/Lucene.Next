@@ -19,9 +19,9 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.I
     /// "word." <b>NOTE:</b> for better indexing speed you should instead use the char[] termBuffer
     /// methods to set the term text.
     /// </summary>
-    /// <param name = "text">term text</param>
-    /// <param name = "start">start offset in the source text</param>
-    /// <param name = "end">end offset in the source text</param>
+    /// <param name="text">term text</param>
+    /// <param name="start">start offset in the source text</param>
+    /// <param name="end">end offset in the source text</param>
     public Token(ICharSequence text, int start, int end)
     {
         Append(text);
@@ -136,7 +136,7 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.I
     /// <summary>
     /// Copy the prototype token's fields into this one. Note: Payloads are shared.
     /// </summary>
-    /// <param name = "prototype">source Token to copy fields from</param>
+    /// <param name="prototype">source Token to copy fields from</param>
     public virtual void Reinit(Token prototype)
     {
         // this is a bad hack to emulate no cloning of payload!

@@ -36,8 +36,8 @@ public sealed class CommonGramsFilter : TokenFilter
     /// bigrams. Outputs both unigrams with position increment and bigrams with position increment 0
     /// type=gram where one or both of the words in a potential bigram are in the set of common words .
     /// </summary>
-    /// <param name = "input">TokenStream input in filter chain</param>
-    /// <param name = "commonWords">The set of common words.</param>
+    /// <param name="input">TokenStream input in filter chain</param>
+    /// <param name="commonWords">The set of common words.</param>
     public CommonGramsFilter(TokenStream input, CharArraySet commonWords) : base(input)
     {
         this.commonWords = commonWords;

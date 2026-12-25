@@ -51,7 +51,7 @@ public class QueryNodeParseException : QueryNodeException
         }
     }
 
-    /// <param name = "errorToken">the errorToken in the query</param>
+    /// <param name="errorToken">the errorToken in the query</param>
     public virtual string ErrorToken
     {
         get => this.errorToken;
@@ -68,7 +68,7 @@ public class QueryNodeParseException : QueryNodeException
     /// returned For the case where the parser is not able to figure out the line and column number -1
     /// will be returned
     /// </summary>
-    /// <param name = "beginLine">the beginLine to set</param>
+    /// <param name="beginLine">the beginLine to set</param>
     public virtual int BeginLine
     {
         get => this.beginLine;
@@ -80,7 +80,7 @@ public class QueryNodeParseException : QueryNodeException
     /// returned For the case where the parser is not able to figure out the line and column number -1
     /// will be returned
     /// </summary>
-    /// <param name = "beginColumn">the beginColumn to set</param>
+    /// <param name="beginColumn">the beginColumn to set</param>
     public virtual int BeginColumn
     {
         get => this.beginColumn;

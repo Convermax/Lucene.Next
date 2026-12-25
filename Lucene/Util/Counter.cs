@@ -12,7 +12,7 @@ public abstract class Counter
     /// <summary>
     /// Adds the given delta to the counters current value
     /// </summary>
-    /// <param name = "delta">the delta to add</param>
+    /// <param name="delta">the delta to add</param>
     /// <returns>the counters updated value</returns>
     public abstract long AddAndGet(long delta);
     /// <summary>

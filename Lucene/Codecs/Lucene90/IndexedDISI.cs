@@ -707,9 +707,9 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// Note: This does not guarantee a skip up to target, only up to nearest rank boundary. It is the
     /// responsibility of the caller to iterate further to reach target.
     /// </summary>
-    /// <param name = "disi">standard DISI.</param>
-    /// <param name = "targetInBlock">lower 16 bits of the target</param>
-    /// <exception cref = "IOException">if a DISI seek failed.</exception>
+    /// <param name="disi">standard DISI.</param>
+    /// <param name="targetInBlock">lower 16 bits of the target</param>
+    /// <exception cref="IOException">if a DISI seek failed.</exception>
     internal static void RankSkip(IndexedDISI disi, int targetInBlock)
     {
         if (Asserts.Enabled && !(disi.denseRankPower >= 0))

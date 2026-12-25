@@ -55,8 +55,8 @@ public class XYPointField : Field
     /// <summary>
     /// Change the values of this field
     /// </summary>
-    /// <param name = "x">x value.</param>
-    /// <param name = "y">y value.</param>
+    /// <param name="x">x value.</param>
+    /// <param name="y">y value.</param>
     public virtual void SetLocationValue(float x, float y)
     {
         byte[] bytes;
@@ -79,9 +79,9 @@ public class XYPointField : Field
     /// <summary>
     /// Creates a new XYPoint with the specified x and y
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "x">x value.</param>
-    /// <param name = "y">y value.</param>
+    /// <param name="name">field name</param>
+    /// <param name="x">x value.</param>
+    /// <param name="y">y value.</param>
     public XYPointField(string name, float x, float y) : base(name, Type)
     {
         SetLocationValue(x, y);

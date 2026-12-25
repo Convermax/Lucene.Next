@@ -61,9 +61,9 @@ public abstract class DataInput : ICloneable
     /// <summary>
     /// Reads a specified number of shorts into an array at the specified offset.
     /// </summary>
-    /// <param name = "values">the array to read shorts into</param>
-    /// <param name = "offset">the offset in the array to start storing shorts</param>
-    /// <param name = "len">the number of shorts to read</param>
+    /// <param name="values">the array to read shorts into</param>
+    /// <param name="offset">the offset in the array to start storing shorts</param>
+    /// <param name="len">the number of shorts to read</param>
     public virtual void ReadShorts(short[] values, int offset, int len)
     {
         Objects.CheckFromIndexSize(offset, len, values.Length);
@@ -149,9 +149,9 @@ public abstract class DataInput : ICloneable
     /// <summary>
     /// Reads a specified number of ints into an array at the specified offset.
     /// </summary>
-    /// <param name = "dst">the array to read bytes into</param>
-    /// <param name = "offset">the offset in the array to start storing ints</param>
-    /// <param name = "length">the number of ints to read</param>
+    /// <param name="dst">the array to read bytes into</param>
+    /// <param name="offset">the offset in the array to start storing ints</param>
+    /// <param name="length">the number of ints to read</param>
     public virtual void ReadInts(int[] dst, int offset, int length)
     {
         Objects.CheckFromIndexSize(offset, length, dst.Length);
@@ -164,9 +164,9 @@ public abstract class DataInput : ICloneable
     /// <summary>
     /// Reads a specified number of floats into an array at the specified offset.
     /// </summary>
-    /// <param name = "floats">the array to read bytes into</param>
-    /// <param name = "offset">the offset in the array to start storing floats</param>
-    /// <param name = "len">the number of floats to read</param>
+    /// <param name="floats">the array to read bytes into</param>
+    /// <param name="offset">the offset in the array to start storing floats</param>
+    /// <param name="len">the number of floats to read</param>
     public virtual void ReadFloats(float[] floats, int offset, int len)
     {
         Objects.CheckFromIndexSize(offset, len, floats.Length);

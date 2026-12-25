@@ -150,14 +150,14 @@ public class HnswUtil
     /// Count the nodes in a rooted component of the graph and set the bits of its nodes in
     /// connectedNodes bitset. Rooted means nodes that can be reached from a root node.
     /// </summary>
-    /// <param name = "hnswGraph">the graph to check</param>
-    /// <param name = "level">the level of the graph to check</param>
-    /// <param name = "connectedNodes">a bitset the size of the entire graph with 1's indicating nodes that have
+    /// <param name="hnswGraph">the graph to check</param>
+    /// <param name="level">the level of the graph to check</param>
+    /// <param name="connectedNodes">a bitset the size of the entire graph with 1's indicating nodes that have
     ///     been marked as connected. This method updates the bitset.</param>
-    /// <param name = "notFullyConnected">a bitset the size of the entire graph. On output, we mark nodes
+    /// <param name="notFullyConnected">a bitset the size of the entire graph. On output, we mark nodes
     ///     visited having fewer than maxConn connections. May be null.</param>
-    /// <param name = "maxConn">the maximum number of connections for any node (aka M).</param>
-    /// <param name = "entryPoint">a node id to start at</param>
+    /// <param name="maxConn">the maximum number of connections for any node (aka M).</param>
+    /// <param name="entryPoint">a node id to start at</param>
     private static Component MarkRooted(HnswGraph hnswGraph, int level, FixedBitSet connectedNodes, FixedBitSet notFullyConnected, int maxConn, int entryPoint)
     {
         // Start at entry point and search all nodes on this level
@@ -239,8 +239,8 @@ public class HnswUtil
     /// other node in the component. See https://en.wikipedia.org/wiki/Component_(graph_theory). Such a
     /// graph is said to be "fully connected" <i>iff</i> it has a single component, or it is empty.
     /// </summary>
-    /// <param name = "Start">the lowest-numbered node in the component</param>
-    /// <param name = "Size">the number of nodes in the component</param>
+    /// <param name="Start">the lowest-numbered node in the component</param>
+    /// <param name="Size">the number of nodes in the component</param>
     internal record Component(int Start, int Size)
     {
     }

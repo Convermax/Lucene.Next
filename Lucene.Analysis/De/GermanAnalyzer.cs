@@ -72,7 +72,7 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the given stop words
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
+    /// <param name="stopwords">a stopword set</param>
     public GermanAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
@@ -80,8 +80,8 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the given stop words
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
-    /// <param name = "stemExclusionSet">a stemming exclusion set</param>
+    /// <param name="stopwords">a stopword set</param>
+    /// <param name="stemExclusionSet">a stemming exclusion set</param>
     public GermanAnalyzer(CharArraySet stopwords, CharArraySet stemExclusionSet) : base(stopwords)
     {
         exclusionSet = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stemExclusionSet));

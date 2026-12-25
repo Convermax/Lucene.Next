@@ -16,7 +16,7 @@ public interface IVectorScorer
     /// Compute the score for the current document ID.
     /// </summary>
     /// <returns>the score for the current document ID</returns>
-    /// <exception cref = "IOException">if an exception occurs during score computation</exception>
+    /// <exception cref="IOException">if an exception occurs during score computation</exception>
     float Score();
     /// <returns>a <see cref="DocIdSetIterator"/> over the documents.</returns>
     DocIdSetIterator GetIterator();

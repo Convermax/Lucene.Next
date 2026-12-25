@@ -143,7 +143,7 @@ public sealed class ShingleFilter : TokenFilter
     /// <summary>
     /// Construct a ShingleFilter with default shingle size: 2.
     /// </summary>
-    /// <param name = "input">input stream</param>
+    /// <param name="input">input stream</param>
     public ShingleFilter(TokenStream input) : this(input, DefaultMinShingleSize, DefaultMaxShingleSize)
     {
     }
@@ -152,8 +152,8 @@ public sealed class ShingleFilter : TokenFilter
     /// Construct a ShingleFilter with the specified token type for shingle tokens and the default
     /// shingle size: 2
     /// </summary>
-    /// <param name = "input">input stream</param>
-    /// <param name = "tokenType">token type for shingle tokens</param>
+    /// <param name="input">input stream</param>
+    /// <param name="tokenType">token type for shingle tokens</param>
     public ShingleFilter(TokenStream input, string tokenType) : this(input, DefaultMinShingleSize, DefaultMaxShingleSize)
     {
         SetTokenType(tokenType);
@@ -162,7 +162,7 @@ public sealed class ShingleFilter : TokenFilter
     /// <summary>
     /// Set the type of the shingle tokens produced by this filter. (default: "shingle")
     /// </summary>
-    /// <param name = "tokenType">token tokenType</param>
+    /// <param name="tokenType">token tokenType</param>
     public void SetTokenType(string tokenType)
     {
         this.tokenType = Objects.RequireNonNull(tokenType, "tokenType");
@@ -172,7 +172,7 @@ public sealed class ShingleFilter : TokenFilter
     /// Shall the output stream contain the input tokens (unigrams) as well as shingles? (default:
     /// true.)
     /// </summary>
-    /// <param name = "outputUnigrams">Whether or not the output stream shall contain the input tokens
+    /// <param name="outputUnigrams">Whether or not the output stream shall contain the input tokens
     ///     (unigrams)</param>
     public void SetOutputUnigrams(bool outputUnigrams)
     {
@@ -201,7 +201,7 @@ public sealed class ShingleFilter : TokenFilter
     /// <summary>
     /// Set the max shingle size (default: 2)
     /// </summary>
-    /// <param name = "maxShingleSize">max size of output shingles</param>
+    /// <param name="maxShingleSize">max size of output shingles</param>
     public void SetMaxShingleSize(int maxShingleSize)
     {
         if (maxShingleSize < 2)
@@ -244,7 +244,7 @@ public sealed class ShingleFilter : TokenFilter
     /// <summary>
     /// Sets the string to use when joining adjacent tokens to form a shingle
     /// </summary>
-    /// <param name = "tokenSeparator">used to separate input stream tokens in output shingles</param>
+    /// <param name="tokenSeparator">used to separate input stream tokens in output shingles</param>
     public void SetTokenSeparator(string tokenSeparator)
     {
         this.tokenSeparator = null == tokenSeparator ? "" : tokenSeparator;
@@ -254,7 +254,7 @@ public sealed class ShingleFilter : TokenFilter
     /// Sets the string to insert for each position at which there is no token (i.e., when position
     /// increment is greater than one).
     /// </summary>
-    /// <param name = "fillerToken">string to insert at each position where there is no token</param>
+    /// <param name="fillerToken">string to insert at each position where there is no token</param>
     public void SetFillerToken(string fillerToken)
     {
         this.fillerToken = null == fillerToken ? new char[0] : fillerToken.ToCharArray();

@@ -449,8 +449,8 @@ public class BpVectorReorderer : AbstractBPReorderer
     /// <summary>
     /// Adds the second argument to the first
     /// </summary>
-    /// <param name = "u">the destination</param>
-    /// <param name = "v">the vector to add to the destination</param>
+    /// <param name="u">the destination</param>
+    /// <param name="v">the vector to add to the destination</param>
     internal static void VectorSubtract(float[] u, float[] v, float[] result)
     {
         for (int i = 0; i < u.Length; i++)
@@ -625,7 +625,7 @@ public class BpVectorReorderer : AbstractBPReorderer
 
     /// <summary>
     /// </summary>
-    /// <param name = "args">two args: a path containing an index to reorder. the name of the field the contents
+    /// <param name="args">two args: a path containing an index to reorder. the name of the field the contents
     ///     of which to use for reordering</param>
     public static void Main(params string[] args)
     {

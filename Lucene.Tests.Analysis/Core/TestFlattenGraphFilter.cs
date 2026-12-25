@@ -238,9 +238,9 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
     /// <summary>
     /// build CharsRef containing 2-4 tokens
     /// </summary>
-    /// <param name = "tokens">vocabulary of tokens</param>
-    /// <param name = "charsRefBuilder">CharsRefBuilder</param>
-    /// <param name = "random">Random for selecting tokens</param>
+    /// <param name="tokens">vocabulary of tokens</param>
+    /// <param name="charsRefBuilder">CharsRefBuilder</param>
+    /// <param name="random">Random for selecting tokens</param>
     /// <returns>Charsref containing 2-4 tokens.</returns>
     private CharsRef BuildMultiTokenCharsRef(string[] tokens, CharsRefBuilder charsRefBuilder, Random random)
     {
@@ -428,7 +428,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
     /// <summary>
     /// adds PosSep bytes between bytes to match TokenStreamToAutomaton format.
     /// </summary>
-    /// <param name = "acceptStrings">Byte refs of accepted strings. Each byte is a transition</param>
+    /// <param name="acceptStrings">Byte refs of accepted strings. Each byte is a transition</param>
     /// <returns>List of ByteRefs where each byte is separated by a PosSep byte.</returns>
     private IList<BytesRef> CreateAcceptStringsWithPosSep(IList<BytesRef> acceptStrings)
     {
@@ -456,10 +456,10 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
     /// <summary>
     /// Checks if acceptString is accepted by the automaton. Automaton may be an NFA.
     /// </summary>
-    /// <param name = "acceptString">String to test</param>
-    /// <param name = "acceptStringIndex">current index into acceptString, initial value should be 0</param>
-    /// <param name = "state">state to transition from. initial value should be 0</param>
-    /// <param name = "automaton">Automaton to test</param>
+    /// <param name="acceptString">String to test</param>
+    /// <param name="acceptStringIndex">current index into acceptString, initial value should be 0</param>
+    /// <param name="state">state to transition from. initial value should be 0</param>
+    /// <param name="automaton">Automaton to test</param>
     /// <returns>true if acceptString is accepted by the automaton. otherwise false.</returns>
     public virtual bool RecursivelyValidate(BytesRef acceptString, int acceptStringIndex, int state, Automaton automaton)
     {

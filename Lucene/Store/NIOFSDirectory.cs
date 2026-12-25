@@ -28,9 +28,9 @@ public class NIOFSDirectory : FSDirectory
     /// Create a new NIOFSDirectory for the named location. The directory is created at the named
     /// location if it does not yet exist.
     /// </summary>
-    /// <param name = "path">the path of the directory</param>
-    /// <param name = "lockFactory">the lock factory to use</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <param name="path">the path of the directory</param>
+    /// <param name="lockFactory">the lock factory to use</param>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public NIOFSDirectory(FileSystemInfo path, LockFactory lockFactory) : base(path, lockFactory)
     {
     }

@@ -47,7 +47,7 @@ public abstract class FilterLeafReader : LeafReader
         /// <summary>
         /// Creates a new FilterFields.
         /// </summary>
-        /// <param name = "in">the underlying Fields instance.</param>
+        /// <param name="in">the underlying Fields instance.</param>
         protected FilterFields(Fields @in)
         {
             if (@in == null)
@@ -90,7 +90,7 @@ public abstract class FilterLeafReader : LeafReader
         /// <summary>
         /// Creates a new FilterTerms
         /// </summary>
-        /// <param name = "in">the underlying Terms instance.</param>
+        /// <param name="in">the underlying Terms instance.</param>
         protected FilterTerms(Terms @in)
         {
             if (@in == null)
@@ -140,7 +140,7 @@ public abstract class FilterLeafReader : LeafReader
         /// <summary>
         /// Creates a new FilterTermsEnum
         /// </summary>
-        /// <param name = "in">the underlying TermsEnum instance.</param>
+        /// <param name="in">the underlying TermsEnum instance.</param>
         protected FilterTermsEnum(TermsEnum @in)
         {
             if (@in == null)
@@ -219,7 +219,7 @@ public abstract class FilterLeafReader : LeafReader
         /// <summary>
         /// Create a new FilterPostingsEnum
         /// </summary>
-        /// <param name = "in">the underlying PostingsEnum instance.</param>
+        /// <param name="in">the underlying PostingsEnum instance.</param>
         protected FilterPostingsEnum(PostingsEnum @in)
         {
             if (@in == null)

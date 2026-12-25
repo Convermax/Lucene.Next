@@ -16,7 +16,7 @@ public sealed class TaskExecutor
     /// <summary>
     /// Creates a TaskExecutor instance
     /// </summary>
-    /// <param name = "executor">the executor to be used for running tasks concurrently</param>
+    /// <param name="executor">the executor to be used for running tasks concurrently</param>
     public TaskExecutor(Executor executor)
     {
         Objects.RequireNonNull(executor, "Executor is null");

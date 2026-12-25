@@ -35,10 +35,10 @@ public sealed class BayesianScoreQuery : Query
     /// <summary>
     /// Creates a BayesianScoreQuery with base rate.
     /// </summary>
-    /// <param name = "query">the inner query whose scores will be transformed</param>
-    /// <param name = "alpha">sigmoid steepness (must be positive and finite)</param>
-    /// <param name = "beta">sigmoid midpoint (must be finite)</param>
-    /// <param name = "baseRate">corpus-level relevance prior in (0, 1), or 0 to disable. When positive, adds
+    /// <param name="query">the inner query whose scores will be transformed</param>
+    /// <param name="alpha">sigmoid steepness (must be positive and finite)</param>
+    /// <param name="beta">sigmoid midpoint (must be finite)</param>
+    /// <param name="baseRate">corpus-level relevance prior in (0, 1), or 0 to disable. When positive, adds
     ///     logit(baseRate) to the log-odds before sigmoid, shifting scores to account for the rarity
     ///     of relevant documents.</param>
     public BayesianScoreQuery(Query query, float alpha, float beta, float baseRate)
@@ -75,9 +75,9 @@ public sealed class BayesianScoreQuery : Query
     /// <summary>
     /// Creates a BayesianScoreQuery without base rate.
     /// </summary>
-    /// <param name = "query">the inner query whose scores will be transformed</param>
-    /// <param name = "alpha">sigmoid steepness (must be positive and finite)</param>
-    /// <param name = "beta">sigmoid midpoint (must be finite)</param>
+    /// <param name="query">the inner query whose scores will be transformed</param>
+    /// <param name="alpha">sigmoid steepness (must be positive and finite)</param>
+    /// <param name="beta">sigmoid midpoint (must be finite)</param>
     public BayesianScoreQuery(Query query, float alpha, float beta) : this(query, alpha, beta, 0F)
     {
     }

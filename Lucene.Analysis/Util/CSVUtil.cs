@@ -20,7 +20,7 @@ public sealed class CSVUtil
     /// <summary>
     /// Parse CSV line
     /// </summary>
-    /// <param name = "line">line containing csv-encoded data</param>
+    /// <param name="line">line containing csv-encoded data</param>
     /// <returns>Array of values</returns>
     public static string[] Parse(string line)
     {

@@ -54,7 +54,7 @@ public abstract class KnnFieldVectorsWriter<T> : IKnnFieldVectorsWriter, IAccoun
     /// <summary>
     /// Used to copy values being indexed to internal storage.
     /// </summary>
-    /// <param name = "vectorValue">an array containing the vector value to add</param>
+    /// <param name="vectorValue">an array containing the vector value to add</param>
     /// <returns>a copy of the value; a new array</returns>
     public abstract T CopyValue(T vectorValue);
     public abstract long RamBytesUsed { get; }

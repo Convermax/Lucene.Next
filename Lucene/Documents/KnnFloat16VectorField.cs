@@ -60,7 +60,7 @@ public class KnnFloat16VectorField : Field
     /// <summary>
     /// Set the vector value of this field
     /// </summary>
-    /// <param name = "value">the value to set; must not be null, and length must match the field type</param>
+    /// <param name="value">the value to set; must not be null, and length must match the field type</param>
     public virtual void SetVectorValue(short[] value)
     {
         if (value == null)

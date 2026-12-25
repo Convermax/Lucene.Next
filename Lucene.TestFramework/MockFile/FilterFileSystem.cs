@@ -16,7 +16,7 @@ public class FilterFileSystem : FileSystem
     /// <p>Note that base filesystem is closed if this filesystem is closed, however the default
     /// filesystem provider will never be closed, it doesn't support that.
     /// </summary>
-    /// <param name = "delegate">specified base channel.</param>
+    /// <param name="delegate">specified base channel.</param>
     public FilterFileSystem(FilterFileSystemProvider parent, FileSystem @delegate)
     {
         this.parent = Objects.RequireNonNull(parent);

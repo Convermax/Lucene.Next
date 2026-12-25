@@ -1144,8 +1144,8 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     /// <summary>
     /// Constructor
     /// </summary>
-    /// <param name = "in">DirectoryReader that this ExitableDirectoryReader wraps around to make it Exitable.</param>
-    /// <param name = "queryTimeout">The object to periodically check if the query should time out.</param>
+    /// <param name="in">DirectoryReader that this ExitableDirectoryReader wraps around to make it Exitable.</param>
+    /// <param name="queryTimeout">The object to periodically check if the query should time out.</param>
     public ExitableDirectoryReader(DirectoryReader @in, QueryTimeout queryTimeout) : base(@in, new ExitableSubReaderWrapper(queryTimeout))
     {
         this.queryTimeout = Objects.RequireNonNull(queryTimeout);

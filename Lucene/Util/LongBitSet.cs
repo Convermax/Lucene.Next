@@ -69,7 +69,7 @@ public sealed class LongBitSet : IAccountable
     /// Creates a new LongBitSet. The internally allocated long array will be exactly the size needed
     /// to accommodate the numBits specified.
     /// </summary>
-    /// <param name = "numBits">the number of bits needed</param>
+    /// <param name="numBits">the number of bits needed</param>
     public LongBitSet(long numBits)
     {
         this.numBits = numBits;
@@ -82,8 +82,8 @@ public sealed class LongBitSet : IAccountable
     /// must be large enough to accommodate the numBits specified, but may be larger. In that case the
     /// 'extra' or 'ghost' bits must be clear (or they may provoke spurious side-effects)
     /// </summary>
-    /// <param name = "storedBits">the array to use as backing store</param>
-    /// <param name = "numBits">the number of bits actually needed</param>
+    /// <param name="storedBits">the array to use as backing store</param>
+    /// <param name="numBits">the number of bits actually needed</param>
     public LongBitSet(long[] storedBits, long numBits)
     {
         this.numWords = Bits2words(numBits);
@@ -355,8 +355,8 @@ public sealed class LongBitSet : IAccountable
     /// <summary>
     /// Flips a range of bits
     /// </summary>
-    /// <param name = "startIndex">lower index</param>
-    /// <param name = "endIndex">one-past the last bit to flip</param>
+    /// <param name="startIndex">lower index</param>
+    /// <param name="endIndex">one-past the last bit to flip</param>
     public void Flip(long startIndex, long endIndex)
     {
         if (Asserts.Enabled && !(startIndex >= 0 && startIndex < numBits))
@@ -405,8 +405,8 @@ public sealed class LongBitSet : IAccountable
     /// <summary>
     /// Sets a range of bits
     /// </summary>
-    /// <param name = "startIndex">lower index</param>
-    /// <param name = "endIndex">one-past the last bit to set</param>
+    /// <param name="startIndex">lower index</param>
+    /// <param name="endIndex">one-past the last bit to set</param>
     public void Set(long startIndex, long endIndex)
     {
         if (Asserts.Enabled && !(startIndex >= 0 && startIndex < numBits))
@@ -437,8 +437,8 @@ public sealed class LongBitSet : IAccountable
     /// <summary>
     /// Clears a range of bits.
     /// </summary>
-    /// <param name = "startIndex">lower index</param>
-    /// <param name = "endIndex">one-past the last bit to clear</param>
+    /// <param name="startIndex">lower index</param>
+    /// <param name="endIndex">one-past the last bit to clear</param>
     public void Clear(long startIndex, long endIndex)
     {
         if (Asserts.Enabled && !(startIndex >= 0 && startIndex < numBits))

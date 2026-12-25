@@ -26,8 +26,8 @@ public class StatePair
     /// <summary>
     /// Constructs a new state pair.
     /// </summary>
-    /// <param name = "s1">first state</param>
-    /// <param name = "s2">second state</param>
+    /// <param name="s1">first state</param>
+    /// <param name="s2">second state</param>
     public StatePair(int s1, int s2)
     {
         this.S1 = s1;

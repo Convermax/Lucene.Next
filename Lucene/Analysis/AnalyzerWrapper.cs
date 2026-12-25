@@ -47,7 +47,7 @@ public abstract class AnalyzerWrapper : Analyzer
     /// <summary>
     /// Retrieves the wrapped Analyzer appropriate for analyzing the field with the given name
     /// </summary>
-    /// <param name = "fieldName">Name of the field which is to be analyzed</param>
+    /// <param name="fieldName">Name of the field which is to be analyzed</param>
     /// <returns>Analyzer for the field with the given name. Assumed to be non-null</returns>
     protected abstract Analyzer GetWrappedAnalyzer(string fieldName);
     /// <summary>
@@ -55,8 +55,8 @@ public abstract class AnalyzerWrapper : Analyzer
     /// components. It is through this method that new TokenFilters can be added by AnalyzerWrappers.
     /// By default, the given components are returned.
     /// </summary>
-    /// <param name = "fieldName">Name of the field which is to be analyzed</param>
-    /// <param name = "components">TokenStreamComponents taken from the wrapped Analyzer</param>
+    /// <param name="fieldName">Name of the field which is to be analyzed</param>
+    /// <param name="components">TokenStreamComponents taken from the wrapped Analyzer</param>
     /// <returns>Wrapped / altered TokenStreamComponents.</returns>
     protected virtual TokenStreamComponents WrapComponents(string fieldName, TokenStreamComponents components)
     {
@@ -68,8 +68,8 @@ public abstract class AnalyzerWrapper : Analyzer
     /// Analyzer, to form new components. It is through this method that new TokenFilters can be added
     /// by AnalyzerWrappers. By default, the given token stream are returned.
     /// </summary>
-    /// <param name = "fieldName">Name of the field which is to be analyzed</param>
-    /// <param name = "in">TokenStream taken from the wrapped Analyzer</param>
+    /// <param name="fieldName">Name of the field which is to be analyzed</param>
+    /// <param name="in">TokenStream taken from the wrapped Analyzer</param>
     /// <returns>Wrapped / altered TokenStreamComponents.</returns>
     protected virtual TokenStream WrapTokenStreamForNormalization(string fieldName, TokenStream @in)
     {

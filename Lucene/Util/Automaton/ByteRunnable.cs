@@ -9,21 +9,21 @@ public interface IByteRunnable
     /// Returns the state obtained by reading the given char from the given state. Returns -1 if not
     /// obtaining any such state.
     /// </summary>
-    /// <param name = "state">the last state</param>
-    /// <param name = "c">the input codepoint</param>
+    /// <param name="state">the last state</param>
+    /// <param name="c">the input codepoint</param>
     /// <returns>the next state, -1 if no such transaction</returns>
     int Step(int state, int c);
     /// <summary>
     /// Returns acceptance status for given state.
     /// </summary>
-    /// <param name = "state">the state</param>
+    /// <param name="state">the state</param>
     /// <returns>whether the state is accepted</returns>
     bool IsAccept(int state);
 
     /// <summary>
     /// Returns true if this state can accept all remaining suffixes from now on.
     /// </summary>
-    /// <param name = "state">the state</param>
+    /// <param name="state">the state</param>
     /// <returns>whether this state can accept all remaining suffixes.</returns>
     bool IsMatchAllSuffix(int state)
     {

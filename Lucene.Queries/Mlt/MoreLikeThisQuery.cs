@@ -21,7 +21,7 @@ public class MoreLikeThisQuery : Query
     private int minDocFreq = -1;
     /// <summary>
     /// </summary>
-    /// <param name = "moreLikeFields">fields used for similarity measure</param>
+    /// <param name="moreLikeFields">fields used for similarity measure</param>
     public MoreLikeThisQuery(string likeText, string[] moreLikeFields, Analyzer analyzer, string fieldName)
     {
         this.likeText = Objects.RequireNonNull(likeText);

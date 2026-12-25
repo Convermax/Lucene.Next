@@ -62,9 +62,9 @@ public class KnnFloatVectorField : Field
     /// <summary>
     /// Create a new vector query for the provided field targeting the float vector
     /// </summary>
-    /// <param name = "field">The field to query</param>
-    /// <param name = "queryVector">The float vector target</param>
-    /// <param name = "k">The number of nearest neighbors to gather</param>
+    /// <param name="field">The field to query</param>
+    /// <param name="queryVector">The float vector target</param>
+    /// <param name="k">The number of nearest neighbors to gather</param>
     /// <returns>A new vector query</returns>
     public static Query NewVectorQuery(string field, float[] queryVector, int k)
     {
@@ -139,7 +139,7 @@ public class KnnFloatVectorField : Field
     /// <summary>
     /// Set the vector value of this field
     /// </summary>
-    /// <param name = "value">the value to set; must not be null, and length must match the field type</param>
+    /// <param name="value">the value to set; must not be null, and length must match the field type</param>
     public virtual void SetVectorValue(float[] value)
     {
         if (value == null)

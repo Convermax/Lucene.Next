@@ -18,7 +18,7 @@ public abstract class Normalization
     /// <summary>
     /// Returns the normalized term frequency.
     /// </summary>
-    /// <param name = "len">the field length.</param>
+    /// <param name="len">the field length.</param>
     public abstract double Tfn(BasicStats stats, double tf, double len);
     /// <summary>
     /// <para>

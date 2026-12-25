@@ -13,8 +13,8 @@ public sealed class HumanReadableQuery : Query
     /// <summary>
     /// Create a new HumanReadableQuery
     /// </summary>
-    /// <param name = "in">the query to wrap</param>
-    /// <param name = "description">a human-readable description, used in toString()</param>
+    /// <param name="in">the query to wrap</param>
+    /// <param name="description">a human-readable description, used in toString()</param>
     public HumanReadableQuery(Query @in, string description)
     {
         this.@in = @in;

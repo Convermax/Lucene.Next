@@ -24,6 +24,6 @@ public interface IFieldConfigListener
     /// <summary>
     /// This method is called ever time a field configuration is requested.
     /// </summary>
-    /// <param name = "fieldConfig">the field configuration requested, should never be null</param>
+    /// <param name="fieldConfig">the field configuration requested, should never be null</param>
     void BuildFieldConfig(FieldConfig fieldConfig);
 }

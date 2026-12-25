@@ -17,8 +17,8 @@ public sealed class ByteWritesTrackingDirectoryWrapper : FilterDirectory
     /// <summary>
     /// Constructor with option to track tempOutput
     /// </summary>
-    /// <param name = "in">input Directory</param>
-    /// <param name = "trackTempOutput">if true, will also track temporary outputs created by this directory</param>
+    /// <param name="in">input Directory</param>
+    /// <param name="trackTempOutput">if true, will also track temporary outputs created by this directory</param>
     public ByteWritesTrackingDirectoryWrapper(Directory @in, bool trackTempOutput) : base(@in)
     {
         this.TrackTempOutput = trackTempOutput;

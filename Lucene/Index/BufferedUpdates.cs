@@ -159,7 +159,7 @@ internal class BufferedUpdates : IAccountable
         /// <summary>
         /// Get the newest doc id of the deleted term.
         /// </summary>
-        /// <param name = "term">The deleted term.</param>
+        /// <param name="term">The deleted term.</param>
         /// <returns>The newest doc id of this deleted term.</returns>
         internal virtual int Get(Term term)
         {
@@ -175,8 +175,8 @@ internal class BufferedUpdates : IAccountable
         /// <summary>
         /// Put the newest doc id of the deleted term.
         /// </summary>
-        /// <param name = "term">The deleted term.</param>
-        /// <param name = "value">The newest doc id of the deleted term.</param>
+        /// <param name="term">The deleted term.</param>
+        /// <param name="value">The newest doc id of the deleted term.</param>
         internal virtual void Put(Term term, int value)
         {
             BytesRefIntMap hash = deleteTerms.ComputeIfAbsent(term.field, (_) =>

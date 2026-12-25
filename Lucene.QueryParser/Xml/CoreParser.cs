@@ -34,7 +34,7 @@ public class CoreParser : ISpanQueryBuilder
     /// Construct an XML parser that uses a single instance QueryParser for handling UserQuery tags -
     /// all parse operations are synchronised on this parser
     /// </summary>
-    /// <param name = "parser">A QueryParser which will be synchronized on during parse calls.</param>
+    /// <param name="parser">A QueryParser which will be synchronized on during parse calls.</param>
     public CoreParser(Analyzer analyzer, QueryParser parser) : this(null, analyzer, parser)
     {
     }
@@ -42,7 +42,7 @@ public class CoreParser : ISpanQueryBuilder
     /// <summary>
     /// Constructs an XML parser that creates a QueryParser for each UserQuery request.
     /// </summary>
-    /// <param name = "defaultField">The default field name used by QueryParsers constructed for UserQuery tags</param>
+    /// <param name="defaultField">The default field name used by QueryParsers constructed for UserQuery tags</param>
     public CoreParser(string defaultField, Analyzer analyzer) : this(defaultField, analyzer, null)
     {
     }

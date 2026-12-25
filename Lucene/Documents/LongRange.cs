@@ -42,9 +42,9 @@ public class LongRange : Field
     /// <summary>
     /// Create a new LongRange type, from min/max parallel arrays
     /// </summary>
-    /// <param name = "name">field name. must not be null.</param>
-    /// <param name = "min">range min values; each entry is the min value for the dimension</param>
-    /// <param name = "max">range max values; each entry is the max value for the dimension</param>
+    /// <param name="name">field name. must not be null.</param>
+    /// <param name="min">range min values; each entry is the min value for the dimension</param>
+    /// <param name="max">range max values; each entry is the max value for the dimension</param>
     public LongRange(string name, long[] min, long[] max) : base(name, GetType(min.Length))
     {
         SetRangeValues(min, max);
@@ -160,7 +160,7 @@ public class LongRange : Field
     /// <summary>
     /// Get the min value for the given dimension
     /// </summary>
-    /// <param name = "dimension">the dimension, always positive</param>
+    /// <param name="dimension">the dimension, always positive</param>
     /// <returns>the decoded min value</returns>
     public virtual long GetMin(int dimension)
     {
@@ -171,7 +171,7 @@ public class LongRange : Field
     /// <summary>
     /// Get the max value for the given dimension
     /// </summary>
-    /// <param name = "dimension">the dimension, always positive</param>
+    /// <param name="dimension">the dimension, always positive</param>
     /// <returns>the decoded max value</returns>
     public virtual long GetMax(int dimension)
     {
@@ -298,8 +298,8 @@ public class LongRange : Field
     /// <summary>
     /// Returns the String representation for the range at the given dimension
     /// </summary>
-    /// <param name = "ranges">the encoded ranges, never null</param>
-    /// <param name = "dimension">the dimension of interest</param>
+    /// <param name="ranges">the encoded ranges, never null</param>
+    /// <param name="dimension">the dimension of interest</param>
     /// <returns>The string representation for the range at the provided dimension</returns>
     private static string ToString(byte[] ranges, int dimension)
     {

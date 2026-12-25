@@ -11,7 +11,7 @@ public class FilterInputStream2 : Stream, IDisposable
     ///
     /// <p>Note that base stream is closed if this stream is closed.
     /// </summary>
-    /// <param name = "delegate">specified base stream.</param>
+    /// <param name="delegate">specified base stream.</param>
     public FilterInputStream2(Stream @delegate)
     {
         this.@delegate = Objects.RequireNonNull(@delegate);

@@ -86,9 +86,9 @@ public class OptimizedScalarQuantizer
     /// Create a new scalar quantizer with the given similarity function, lambda, and number of
     /// iterations.
     /// </summary>
-    /// <param name = "similarityFunction">similarity function to use</param>
-    /// <param name = "lambda">lambda value to use</param>
-    /// <param name = "iters">number of iterations to use</param>
+    /// <param name="similarityFunction">similarity function to use</param>
+    /// <param name="lambda">lambda value to use</param>
+    /// <param name="iters">number of iterations to use</param>
     public OptimizedScalarQuantizer(VectorSimilarityFunction similarityFunction, float lambda, int iters)
     {
         this.similarityFunction = similarityFunction;
@@ -99,7 +99,7 @@ public class OptimizedScalarQuantizer
     /// <summary>
     /// Create a new scalar quantizer with the default lambda and number of iterations.
     /// </summary>
-    /// <param name = "similarityFunction">similarity function to use</param>
+    /// <param name="similarityFunction">similarity function to use</param>
     public OptimizedScalarQuantizer(VectorSimilarityFunction similarityFunction) : this(similarityFunction, DefaultLambda, DefaultIters)
     {
     }
@@ -107,10 +107,10 @@ public class OptimizedScalarQuantizer
     /// <summary>
     /// Quantization result containing the lower and upper interval bounds, the additional correction
     /// </summary>
-    /// <param name = "LowerInterval">the lower interval bound</param>
-    /// <param name = "UpperInterval">the upper interval bound</param>
-    /// <param name = "AdditionalCorrection">the additional correction</param>
-    /// <param name = "QuantizedComponentSum">the sum of the quantized components</param>
+    /// <param name="LowerInterval">the lower interval bound</param>
+    /// <param name="UpperInterval">the upper interval bound</param>
+    /// <param name="AdditionalCorrection">the additional correction</param>
+    /// <param name="QuantizedComponentSum">the sum of the quantized components</param>
     public record QuantizationResult(float LowerInterval, float UpperInterval, float AdditionalCorrection, int QuantizedComponentSum)
     {
     }
@@ -118,10 +118,10 @@ public class OptimizedScalarQuantizer
     /// <summary>
     /// Quantize the vector to the multiple bit levels.
     /// </summary>
-    /// <param name = "vector">raw vector</param>
-    /// <param name = "destinations">array of destinations to store the quantized vector</param>
-    /// <param name = "bits">array of bits to quantize the vector</param>
-    /// <param name = "centroid">centroid to center the vector</param>
+    /// <param name="vector">raw vector</param>
+    /// <param name="destinations">array of destinations to store the quantized vector</param>
+    /// <param name="bits">array of bits to quantize the vector</param>
+    /// <param name="centroid">centroid to center the vector</param>
     /// <returns>array of quantization results</returns>
     public virtual QuantizationResult[] MultiScalarQuantize(float[] vector, byte[][] destinations, byte[] bits, float[] centroid)
     {
@@ -190,10 +190,10 @@ public class OptimizedScalarQuantizer
     /// <summary>
     /// Quantize the vector to the given bit level.
     /// </summary>
-    /// <param name = "vector">raw vector</param>
-    /// <param name = "destination">destination to store the quantized vector</param>
-    /// <param name = "bits">number of bits to quantize the vector</param>
-    /// <param name = "centroid">centroid to center the vector</param>
+    /// <param name="vector">raw vector</param>
+    /// <param name="destination">destination to store the quantized vector</param>
+    /// <param name="bits">number of bits to quantize the vector</param>
+    /// <param name="centroid">centroid to center the vector</param>
     /// <returns>quantization result</returns>
     public virtual QuantizationResult ScalarQuantize(float[] vector, byte[] destination, byte bits, float[] centroid)
     {
@@ -315,10 +315,10 @@ public class OptimizedScalarQuantizer
     /// Compute the loss of the vector given the interval. Effectively, we are computing the MSE of a
     /// dequantized vector with the raw vector.
     /// </summary>
-    /// <param name = "vector">raw vector</param>
-    /// <param name = "interval">interval to quantize the vector</param>
-    /// <param name = "points">number of quantization points</param>
-    /// <param name = "norm2">squared norm of the vector</param>
+    /// <param name="vector">raw vector</param>
+    /// <param name="interval">interval to quantize the vector</param>
+    /// <param name="points">number of quantization points</param>
+    /// <param name="norm2">squared norm of the vector</param>
     /// <returns>the loss</returns>
     private double Loss(float[] vector, float[] interval, int points, float norm2)
     {
@@ -345,10 +345,10 @@ public class OptimizedScalarQuantizer
     /// trying to minimize the quantization loss. Note, the loss is not always guaranteed to decrease,
     /// so we have a maximum number of iterations and will exit early if the loss increases.
     /// </summary>
-    /// <param name = "initInterval">initial interval, the optimized interval will be stored here</param>
-    /// <param name = "vector">raw vector</param>
-    /// <param name = "norm2">squared norm of the vector</param>
-    /// <param name = "points">number of quantization points</param>
+    /// <param name="initInterval">initial interval, the optimized interval will be stored here</param>
+    /// <param name="vector">raw vector</param>
+    /// <param name="norm2">squared norm of the vector</param>
+    /// <param name="points">number of quantization points</param>
     private void OptimizeIntervals(float[] initInterval, float[] vector, float norm2, int points)
     {
         double initialLoss = Loss(vector, initInterval, points, norm2);
@@ -469,8 +469,8 @@ public class OptimizedScalarQuantizer
     /// <summary>
     /// Pack the vector as a binary array.
     /// </summary>
-    /// <param name = "vector">the vector to pack</param>
-    /// <param name = "packed">the packed vector</param>
+    /// <param name="vector">the vector to pack</param>
+    /// <param name="packed">the packed vector</param>
     public static void PackAsBinary(byte[] vector, byte[] packed)
     {
         for (int i = 0; i < vector.Length;)
@@ -494,8 +494,8 @@ public class OptimizedScalarQuantizer
     /// <summary>
     /// Unpack a binary array back to a vector.
     /// </summary>
-    /// <param name = "packed">the packed binary array</param>
-    /// <param name = "vector">the unpacked vector (each byte will be 0 or 1)</param>
+    /// <param name="packed">the packed binary array</param>
+    /// <param name="vector">the unpacked vector (each byte will be 0 or 1)</param>
     public static void UnpackBinary(byte[] packed, byte[] vector)
     {
         int vectorIndex = 0;

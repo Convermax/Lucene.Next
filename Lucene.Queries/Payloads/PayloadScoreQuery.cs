@@ -20,10 +20,10 @@ public class PayloadScoreQuery : SpanQuery
     /// <summary>
     /// Creates a new PayloadScoreQuery
     /// </summary>
-    /// <param name = "wrappedQuery">the query to wrap</param>
-    /// <param name = "function">a PayloadFunction to use to modify the scores</param>
-    /// <param name = "decoder">a PayloadDecoder to convert payloads into float values</param>
-    /// <param name = "includeSpanScore">include both span score and payload score in the scoring algorithm</param>
+    /// <param name="wrappedQuery">the query to wrap</param>
+    /// <param name="function">a PayloadFunction to use to modify the scores</param>
+    /// <param name="decoder">a PayloadDecoder to convert payloads into float values</param>
+    /// <param name="includeSpanScore">include both span score and payload score in the scoring algorithm</param>
     public PayloadScoreQuery(SpanQuery wrappedQuery, PayloadFunction function, IPayloadDecoder.ComputePayloadFactor decoder, bool includeSpanScore)
     {
         this.wrappedQuery = Objects.RequireNonNull(wrappedQuery);
@@ -35,8 +35,8 @@ public class PayloadScoreQuery : SpanQuery
     /// <summary>
     /// Creates a new PayloadScoreQuery that includes the underlying span scores
     /// </summary>
-    /// <param name = "wrappedQuery">the query to wrap</param>
-    /// <param name = "function">a PayloadFunction to use to modify the scores</param>
+    /// <param name="wrappedQuery">the query to wrap</param>
+    /// <param name="function">a PayloadFunction to use to modify the scores</param>
     public PayloadScoreQuery(SpanQuery wrappedQuery, PayloadFunction function, IPayloadDecoder.ComputePayloadFactor decoder) : this(wrappedQuery, function, decoder, true)
     {
     }

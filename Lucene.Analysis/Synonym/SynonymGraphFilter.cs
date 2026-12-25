@@ -82,7 +82,7 @@ public sealed class SynonymGraphFilter : TokenFilter
 
     /// <summary>
     /// </summary>
-    /// <param name = "State">Non-null if this was an incoming token:</param>
+    /// <param name="State">Non-null if this was an incoming token:</param>
     record BufferedOutputToken(State State, string Term, int StartNode, int EndNode)
     {
     }

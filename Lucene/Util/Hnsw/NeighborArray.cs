@@ -218,7 +218,7 @@ public class NeighborArray
     /// <summary>
     /// Get the score at the given index
     /// </summary>
-    /// <param name = "i">index of the score to get</param>
+    /// <param name="i">index of the score to get</param>
     /// <returns>the score at the given index</returns>
     public virtual float GetScores(int i)
     {

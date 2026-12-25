@@ -54,7 +54,7 @@ public abstract class CompoundFormat
     /// Gets or sets the document count threshold for using compound files with LogDocMergePolicy. Segments
     /// with document count less than or equal to this threshold will use compound files.
     /// </summary>
-    /// <param name = "threshold">the document count threshold</param>
+    /// <value>The document count threshold</value>
     public virtual int CfsThresholdDocSize
     {
         get => this.cfsThresholdDocSize;
@@ -66,7 +66,7 @@ public abstract class CompoundFormat
     /// LogDocMergePolicy. Segments with size less than or equal to this threshold will use compound
     /// files.
     /// </summary>
-    /// <param name = "thresholdBytes">the byte size threshold in bytes</param>
+    /// <value>The byte size threshold in bytes</value>
     public virtual long CfsThresholdByteSize
     {
         get => this.cfsThresholdByteSize;
@@ -77,7 +77,7 @@ public abstract class CompoundFormat
     /// Enables or disables the use of compound files entirely. When disabled, no segments will use
     /// compound files regardless of other settings.
     /// </summary>
-    /// <param name = "useCompoundFile">true to enable compound files, false to disable</param>
+    /// <value>True to enable compound files, false to disable</value>
     public virtual bool ShouldUseCompoundFile
     {
         get => this.shouldUseCompoundFile;

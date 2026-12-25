@@ -82,8 +82,8 @@ public class Suggester
     /// <summary>
     /// Compute suggestions for the given misspelled word
     /// </summary>
-    /// <param name = "word">the misspelled word to calculate suggestions for</param>
-    /// <param name = "checkCanceled">an object that's periodically called, allowing to interrupt or suggestion
+    /// <param name="word">the misspelled word to calculate suggestions for</param>
+    /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt or suggestion
     ///     generation by throwing an exception</param>
     public virtual IList<string> SuggestNoTimeout(string word, Runnable checkCanceled)
     {

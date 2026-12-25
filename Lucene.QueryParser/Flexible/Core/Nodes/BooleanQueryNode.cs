@@ -22,7 +22,7 @@ public class BooleanQueryNode : QueryNodeImpl
 {
     /// <summary>
     /// </summary>
-    /// <param name = "clauses">- the query nodes to be and'ed</param>
+    /// <param name="clauses">- the query nodes to be and'ed</param>
     public BooleanQueryNode(IList<IQueryNode> clauses)
     {
         IsLeaf = false;

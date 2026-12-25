@@ -473,8 +473,8 @@ public sealed class Intervals
     /// <summary>
     /// Returns intervals from a source that overlap with intervals from another source
     /// </summary>
-    /// <param name = "source">the source to filter</param>
-    /// <param name = "reference">the source to filter by</param>
+    /// <param name="source">the source to filter</param>
+    /// <param name="reference">the source to filter by</param>
     public static IntervalsSource Overlapping(IntervalsSource source, IntervalsSource reference)
     {
         return OverlappingIntervalsSource.Build(source, reference);
@@ -610,7 +610,7 @@ public sealed class Intervals
     /// <summary>
     /// Returns a source that produces no intervals
     /// </summary>
-    /// <param name = "reason">A reason string that will appear in the toString output of this source</param>
+    /// <param name="reason">A reason string that will appear in the toString output of this source</param>
     public static IntervalsSource NoIntervals(string reason)
     {
         return new NoMatchIntervalsSource(reason);

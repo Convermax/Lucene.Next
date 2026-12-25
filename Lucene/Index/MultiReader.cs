@@ -38,8 +38,8 @@ public class MultiReader : BaseCompositeReader<IndexReader>
     /// <summary>
     /// Construct a MultiReader aggregating the named set of (sub)readers.
     /// </summary>
-    /// <param name = "subReaders">set of (sub)readers; this array will be cloned.</param>
-    /// <param name = "closeSubReaders">indicates whether the subreaders should be closed when this MultiReader
+    /// <param name="subReaders">set of (sub)readers; this array will be cloned.</param>
+    /// <param name="closeSubReaders">indicates whether the subreaders should be closed when this MultiReader
     ///     is closed</param>
     public MultiReader(IndexReader[] subReaders, bool closeSubReaders) : this(subReaders, null, closeSubReaders)
     {

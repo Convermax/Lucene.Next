@@ -86,7 +86,7 @@ public abstract class Query : IEquatable<Query>
     /// <summary>
     /// Recurse through the query tree, visiting any child queries.
     /// </summary>
-    /// <param name = "visitor">a QueryVisitor to be called by each query in the tree</param>
+    /// <param name="visitor">a QueryVisitor to be called by each query in the tree</param>
     public abstract void Visit(QueryVisitor visitor);
     /// <summary>
     /// <para>

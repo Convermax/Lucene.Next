@@ -41,8 +41,8 @@ internal class PersianStemmer
     /// <summary>
     /// Stem an input buffer of Persian text.
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
     /// <returns>length of input buffer after normalization</returns>
     internal virtual int Stem(char[] s, int len)
     {
@@ -53,8 +53,8 @@ internal class PersianStemmer
     /// <summary>
     /// Stem suffix(es) off a Persian word.
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
     /// <returns>new length of input buffer after stemming</returns>
     private int StemSuffix(char[] s, int len)
     {
@@ -72,9 +72,9 @@ internal class PersianStemmer
     /// <summary>
     /// Returns true if the suffix matches and can be stemmed
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
-    /// <param name = "suffix">suffix to check</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
+    /// <param name="suffix">suffix to check</param>
     /// <returns>true if the suffix matches and can be stemmed</returns>
     private bool EndsWithCheckLength(char[] s, int len, char[] suffix)
     {

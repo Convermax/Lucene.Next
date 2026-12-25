@@ -134,7 +134,7 @@ public abstract class FSDirectory : BaseDirectory
     /// <summary>
     /// Lists all files (including subdirectories) in the directory.
     /// </summary>
-    /// <exception cref = "IOException">if there was an I/O error during listing</exception>
+    /// <exception cref="IOException">if there was an I/O error during listing</exception>
     public static string[] ListAll(FileSystemInfo dir)
     {
         return ListAll(dir, null);

@@ -56,8 +56,8 @@ internal class ArabicStemmer
     /// <summary>
     /// Stem an input buffer of Arabic text.
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
     /// <returns>length of input buffer after normalization</returns>
     internal virtual int Stem(char[] s, int len)
     {
@@ -69,8 +69,8 @@ internal class ArabicStemmer
     /// <summary>
     /// Stem a prefix off an Arabic word.
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
     /// <returns>new length of input buffer after stemming.</returns>
     internal virtual int StemPrefix(char[] s, int len)
     {
@@ -83,8 +83,8 @@ internal class ArabicStemmer
     /// <summary>
     /// Stem suffix(es) off an Arabic word.
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
     /// <returns>new length of input buffer after stemming</returns>
     internal virtual int StemSuffix(char[] s, int len)
     {
@@ -97,9 +97,9 @@ internal class ArabicStemmer
     /// <summary>
     /// Returns true if the prefix matches and can be stemmed
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
-    /// <param name = "prefix">prefix to check</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
+    /// <param name="prefix">prefix to check</param>
     /// <returns>true if the prefix matches and can be stemmed</returns>
     internal virtual bool StartsWithCheckLength(char[] s, int len, char[] prefix)
     {
@@ -130,9 +130,9 @@ internal class ArabicStemmer
     /// <summary>
     /// Returns true if the suffix matches and can be stemmed
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
-    /// <param name = "suffix">suffix to check</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
+    /// <param name="suffix">suffix to check</param>
     /// <returns>true if the suffix matches and can be stemmed</returns>
     internal virtual bool EndsWithCheckLength(char[] s, int len, char[] suffix)
     {

@@ -23,8 +23,8 @@ public class HandleLimitFS : HandleTrackingFS
     /// <summary>
     /// Create a new instance, limiting the maximum number of open files to {@code limit}
     /// </summary>
-    /// <param name = "delegate">delegate filesystem to wrap.</param>
-    /// <param name = "limit">maximum number of open files.</param>
+    /// <param name="delegate">delegate filesystem to wrap.</param>
+    /// <param name="limit">maximum number of open files.</param>
     public HandleLimitFS(FileSystem @delegate, int limit) : base("handlelimit://", @delegate)
     {
         this.limit = limit;

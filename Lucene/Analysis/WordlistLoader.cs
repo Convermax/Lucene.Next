@@ -123,8 +123,8 @@ public class WordlistLoader
     /// word. The words need to be in lowercase if you make use of an Analyzer which uses
     /// LowerCaseFilter (like StandardAnalyzer).
     /// </summary>
-    /// <param name = "reader">Reader containing the wordlist</param>
-    /// <param name = "comment">The string representing a comment.</param>
+    /// <param name="reader">Reader containing the wordlist</param>
+    /// <param name="comment">The string representing a comment.</param>
     /// <returns>An unmodifiable CharArraySet with the reader's words</returns>
     public static CharArraySet GetWordSet(TextReader reader, string comment)
     {
@@ -137,8 +137,8 @@ public class WordlistLoader
     /// contain only one word. The words need to be in lowercase if you make use of an Analyzer which
     /// uses LowerCaseFilter (like StandardAnalyzer).
     /// </summary>
-    /// <param name = "stream">InputStream in UTF-8 encoding containing the wordlist</param>
-    /// <param name = "comment">The string representing a comment.</param>
+    /// <param name="stream">InputStream in UTF-8 encoding containing the wordlist</param>
+    /// <param name="comment">The string representing a comment.</param>
     /// <returns>An unmodifiable CharArraySet with the reader's words</returns>
     public static CharArraySet GetWordSet(Stream stream, string comment)
     {
@@ -151,9 +151,9 @@ public class WordlistLoader
     /// should contain only one word. The words need to be in lowercase if you make use of an Analyzer
     /// which uses LowerCaseFilter (like StandardAnalyzer).
     /// </summary>
-    /// <param name = "stream">InputStream containing the wordlist</param>
-    /// <param name = "charset">Charset of the wordlist</param>
-    /// <param name = "comment">The string representing a comment.</param>
+    /// <param name="stream">InputStream containing the wordlist</param>
+    /// <param name="charset">Charset of the wordlist</param>
+    /// <param name="comment">The string representing a comment.</param>
     /// <returns>An unmodifiable CharArraySet with the reader's words</returns>
     public static CharArraySet GetWordSet(Stream stream, Encoding charset, string comment)
     {

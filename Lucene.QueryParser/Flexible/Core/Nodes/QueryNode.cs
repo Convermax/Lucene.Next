@@ -81,6 +81,6 @@ public interface IQueryNode
     /// <summary>
     /// Remove a child node
     /// </summary>
-    /// <param name = "childNode">Which child to remove</param>
+    /// <param name="childNode">Which child to remove</param>
     void RemoveChildren(IQueryNode childNode);
 }

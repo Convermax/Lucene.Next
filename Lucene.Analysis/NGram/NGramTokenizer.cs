@@ -110,8 +110,8 @@ public class NGramTokenizer : Tokenizer
     /// <summary>
     /// Creates NGramTokenizer with given min and max n-grams.
     /// </summary>
-    /// <param name = "minGram">the smallest n-gram to generate</param>
-    /// <param name = "maxGram">the largest n-gram to generate</param>
+    /// <param name="minGram">the smallest n-gram to generate</param>
+    /// <param name="maxGram">the largest n-gram to generate</param>
     public NGramTokenizer(int minGram, int maxGram) : this(minGram, maxGram, false)
     {
     }

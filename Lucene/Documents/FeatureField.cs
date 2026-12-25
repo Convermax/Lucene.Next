@@ -94,10 +94,10 @@ public sealed class FeatureField : Field
     /// <summary>
     /// Create a feature.
     /// </summary>
-    /// <param name = "fieldName">The name of the field to store the information into. All features may be
+    /// <param name="fieldName">The name of the field to store the information into. All features may be
     ///     stored in the same field.</param>
-    /// <param name = "featureName">The name of the feature, eg. 'pagerank`. It will be indexed as a term.</param>
-    /// <param name = "featureValue">The value of the feature, must be a positive, finite, normal float.</param>
+    /// <param name="featureName">The name of the feature, eg. 'pagerank`. It will be indexed as a term.</param>
+    /// <param name="featureValue">The value of the feature, must be a positive, finite, normal float.</param>
     public FeatureField(string fieldName, string featureName, float featureValue) : this(fieldName, featureName, featureValue, false)
     {
     }
@@ -105,11 +105,11 @@ public sealed class FeatureField : Field
     /// <summary>
     /// Create a feature.
     /// </summary>
-    /// <param name = "fieldName">The name of the field to store the information into. All features may be
+    /// <param name="fieldName">The name of the field to store the information into. All features may be
     ///     stored in the same field.</param>
-    /// <param name = "featureName">The name of the feature, eg. 'pagerank`. It will be indexed as a term.</param>
-    /// <param name = "featureValue">The value of the feature, must be a positive, finite, normal float.</param>
-    /// <param name = "storeTermVectors">Whether term vectors should be stored.</param>
+    /// <param name="featureName">The name of the feature, eg. 'pagerank`. It will be indexed as a term.</param>
+    /// <param name="featureValue">The value of the feature, must be a positive, finite, normal float.</param>
+    /// <param name="storeTermVectors">Whether term vectors should be stored.</param>
     public FeatureField(string fieldName, string featureName, float featureValue, bool storeTermVectors) : base(fieldName, featureName, storeTermVectors ? FieldTypeStoreTermVectors : fieldType)
     {
         SetFeatureValue(featureValue);

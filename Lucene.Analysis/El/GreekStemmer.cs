@@ -17,8 +17,8 @@ internal class GreekStemmer
     /// Stems a word contained in a leading portion of a char[] array. The word is passed through a
     /// number of rules that modify its length.
     /// </summary>
-    /// <param name = "s">A char[] array that contains the word to be stemmed.</param>
-    /// <param name = "len">The length of the char[] array.</param>
+    /// <param name="s">A char[] array that contains the word to be stemmed.</param>
+    /// <param name="len">The length of the char[] array.</param>
     /// <returns>The new length of the stemmed word.</returns>
     internal virtual int Stem(char[] s, int len)
     {
@@ -584,8 +584,8 @@ internal class GreekStemmer
     /// <summary>
     /// Checks if the word contained in the leading portion of char[] array , ends with a Greek vowel.
     /// </summary>
-    /// <param name = "s">A char[] array that represents a word.</param>
-    /// <param name = "len">The length of the char[] array.</param>
+    /// <param name="s">A char[] array that represents a word.</param>
+    /// <param name="len">The length of the char[] array.</param>
     /// <returns>True if the word contained in the leading portion of char[] array , ends with a vowel ,
     ///     false otherwise.</returns>
     private bool EndsWithVowel(char[] s, int len)
@@ -610,8 +610,8 @@ internal class GreekStemmer
     /// <summary>
     /// Checks if the word contained in the leading portion of char[] array , ends with a Greek vowel.
     /// </summary>
-    /// <param name = "s">A char[] array that represents a word.</param>
-    /// <param name = "len">The length of the char[] array.</param>
+    /// <param name="s">A char[] array that represents a word.</param>
+    /// <param name="len">The length of the char[] array.</param>
     /// <returns>True if the word contained in the leading portion of char[] array , ends with a vowel ,
     ///     false otherwise.</returns>
     private bool EndsWithVowelNoY(char[] s, int len)

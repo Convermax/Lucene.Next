@@ -21,7 +21,7 @@ internal sealed class StateSet : IntSet
     /// <summary>
     /// Add the state into this set, if it is already there, increase its reference count by 1
     /// </summary>
-    /// <param name = "state">an integer representing this state</param>
+    /// <param name="state">an integer representing this state</param>
     internal void Incr(int state)
     {
         if (inner.AddTo(state, 1) == 1)
@@ -34,7 +34,7 @@ internal sealed class StateSet : IntSet
     /// Decrease the reference count of the state, if the count down to 0, remove the state from this
     /// set
     /// </summary>
-    /// <param name = "state">an integer representing this state</param>
+    /// <param name="state">an integer representing this state</param>
     internal void Decr(int state)
     {
         if (Asserts.Enabled && !inner.ContainsKey(state))
@@ -62,7 +62,7 @@ internal sealed class StateSet : IntSet
     /// Create a snapshot of this int set associated with a given state. The snapshot will not retain
     /// any frequency information about the elements of this set, only existence.
     /// </summary>
-    /// <param name = "state">the state to associate with the frozen set.</param>
+    /// <param name="state">the state to associate with the frozen set.</param>
     /// <returns>A new FrozenIntSet with the same values as this set.</returns>
     internal FrozenIntSet Freeze(int state)
     {

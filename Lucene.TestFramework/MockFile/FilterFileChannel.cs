@@ -11,7 +11,7 @@ public abstract class FilterFileChannel : FileChannel
     ///
     /// <p>Note that base channel is closed if this channel is closed.
     /// </summary>
-    /// <param name = "delegate">specified base channel.</param>
+    /// <param name="delegate">specified base channel.</param>
     public FilterFileChannel(FileChannel @delegate)
     {
         this.@delegate = Objects.RequireNonNull(@delegate);

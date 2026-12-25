@@ -50,8 +50,8 @@ public class StopFilter : FilteringTokenFilter
     /// <summary>
     /// Creates a stopword set from the given stopword array.
     /// </summary>
-    /// <param name = "stopWords">An array of stopwords</param>
-    /// <param name = "ignoreCase">If true, all words are lower cased first.</param>
+    /// <param name="stopWords">An array of stopwords</param>
+    /// <param name="ignoreCase">If true, all words are lower cased first.</param>
     /// <returns>a Set containing the words</returns>
     public static CharArraySet MakeStopSet(string[] stopWords, bool ignoreCase)
     {

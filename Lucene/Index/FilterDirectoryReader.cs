@@ -65,7 +65,7 @@ public abstract class FilterDirectoryReader : DirectoryReader
         /// <summary>
         /// Wrap one of the parent DirectoryReader's subreaders
         /// </summary>
-        /// <param name = "reader">the subreader to wrap</param>
+        /// <param name="reader">the subreader to wrap</param>
         /// <returns>a wrapped/filtered LeafReader</returns>
         public abstract LeafReader Wrap(LeafReader reader);
     }
@@ -78,8 +78,8 @@ public abstract class FilterDirectoryReader : DirectoryReader
     /// Create a new FilterDirectoryReader that filters a passed in DirectoryReader, using the supplied
     /// SubReaderWrapper to wrap its subreader.
     /// </summary>
-    /// <param name = "in">the DirectoryReader to filter</param>
-    /// <param name = "wrapper">the SubReaderWrapper to use to wrap subreaders</param>
+    /// <param name="in">the DirectoryReader to filter</param>
+    /// <param name="wrapper">the SubReaderWrapper to use to wrap subreaders</param>
     public FilterDirectoryReader(DirectoryReader @in, FilterDirectoryReader.SubReaderWrapper wrapper) : base(@in.Directory, wrapper.Wrap(@in.SequentialSubReaders), null)
     {
         this.@in = @in;
@@ -164,7 +164,7 @@ public abstract class FilterDirectoryReader : DirectoryReader
         /// Create a new DelegatingCacheHelper that delegates the cache onClose listener to another
         /// CacheHelper, but with its own unique CacheKey.
         /// </summary>
-        /// <param name = "delegate">the CacheHelper to delegate the close listener to</param>
+        /// <param name="delegate">the CacheHelper to delegate the close listener to</param>
         internal DelegatingCacheHelper(ICacheHelper @delegate)
         {
             this.@delegate = @delegate;

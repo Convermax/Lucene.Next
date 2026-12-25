@@ -13,7 +13,7 @@ public abstract class AcceptDocs
     /// Random access to the accepted documents.
     /// </summary>
     /// <returns>Bits instance for random access, or null if all documents are accepted</returns>
-    /// <exception cref = "IOException">if an I/O error occurs</exception>
+    /// <exception cref="IOException">if an I/O error occurs</exception>
     public abstract IBits GetBits();
     /// <summary>
     /// <para>

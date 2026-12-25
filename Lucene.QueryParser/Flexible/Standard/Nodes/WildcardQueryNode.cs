@@ -22,10 +22,10 @@ public class WildcardQueryNode : FieldQueryNode
 {
     /// <summary>
     /// </summary>
-    /// <param name = "field">- field name</param>
-    /// <param name = "text">- value that contains one or more wild card characters (? or *)</param>
-    /// <param name = "begin">- position in the query string</param>
-    /// <param name = "end">- position in the query string</param>
+    /// <param name="field">- field name</param>
+    /// <param name="text">- value that contains one or more wild card characters (? or *)</param>
+    /// <param name="begin">- position in the query string</param>
+    /// <param name="end">- position in the query string</param>
     public WildcardQueryNode(ICharSequence field, ICharSequence text, int begin, int end) : base(field, text, begin, end)
     {
     }

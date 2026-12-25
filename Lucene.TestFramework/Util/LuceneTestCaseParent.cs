@@ -1404,10 +1404,10 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// Convenience method for logging an iterator.
     /// </summary>
-    /// <param name = "label">String logged before/after the items in the iterator</param>
-    /// <param name = "iter">Each next() is toString()ed and logged on its own line. If iter is null this is
+    /// <param name="label">String logged before/after the items in the iterator</param>
+    /// <param name="iter">Each next() is toString()ed and logged on its own line. If iter is null this is
     ///     logged differently then an empty iterator.</param>
-    /// <param name = "stream">Stream to log messages to.</param>
+    /// <param name="stream">Stream to log messages to.</param>
     public static void DumpIterator(string label, IEnumerator<object> iter, Stream stream)
     {
         stream.Println("*** BEGIN " + label + " ***");

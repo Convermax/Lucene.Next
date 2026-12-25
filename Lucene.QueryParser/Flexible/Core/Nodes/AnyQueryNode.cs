@@ -22,7 +22,7 @@ public class AnyQueryNode : AndQueryNode
     private int minimumMatchingElements;
     /// <summary>
     /// </summary>
-    /// <param name = "clauses">- the query nodes to be or'ed</param>
+    /// <param name="clauses">- the query nodes to be or'ed</param>
     public AnyQueryNode(IList<IQueryNode> clauses, ICharSequence field, int minimumMatchingElements) : base(clauses)
     {
         this.field = field;
@@ -63,7 +63,7 @@ public class AnyQueryNode : AndQueryNode
 
     /// <summary>
     /// </summary>
-    /// <param name = "field">- the field to set</param>
+    /// <param name="field">- the field to set</param>
     public virtual void SetField(ICharSequence field)
     {
         this.field = field;

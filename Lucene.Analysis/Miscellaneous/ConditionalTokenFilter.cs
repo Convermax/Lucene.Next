@@ -104,8 +104,8 @@ public abstract class ConditionalTokenFilter : TokenFilter
     /// <summary>
     /// Create a new ConditionalTokenFilter
     /// </summary>
-    /// <param name = "input">the input TokenStream</param>
-    /// <param name = "inputFactory">a factory function to create the wrapped filter(s)</param>
+    /// <param name="input">the input TokenStream</param>
+    /// <param name="inputFactory">a factory function to create the wrapped filter(s)</param>
     protected ConditionalTokenFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory) : base(input)
     {
         posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));

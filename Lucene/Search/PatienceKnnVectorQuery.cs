@@ -24,9 +24,9 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <summary>
     /// Construct a new PatienceKnnVectorQuery instance for a float vector field
     /// </summary>
-    /// <param name = "knnQuery">the knn query to be wrapped</param>
-    /// <param name = "saturationThreshold">the early exit saturation threshold</param>
-    /// <param name = "patience">the patience parameter</param>
+    /// <param name="knnQuery">the knn query to be wrapped</param>
+    /// <param name="saturationThreshold">the early exit saturation threshold</param>
+    /// <param name="patience">the patience parameter</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromFloatQuery(KnnFloatVectorQuery knnQuery, double saturationThreshold, int patience)
@@ -37,7 +37,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <summary>
     /// Construct a new PatienceKnnVectorQuery instance for a float vector field
     /// </summary>
-    /// <param name = "knnQuery">the knn query to be wrapped</param>
+    /// <param name="knnQuery">the knn query to be wrapped</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromFloatQuery(KnnFloatVectorQuery knnQuery)
@@ -48,9 +48,9 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <summary>
     /// Construct a new PatienceKnnVectorQuery instance for a byte vector field
     /// </summary>
-    /// <param name = "knnQuery">the knn query to be wrapped</param>
-    /// <param name = "saturationThreshold">the early exit saturation threshold</param>
-    /// <param name = "patience">the patience parameter</param>
+    /// <param name="knnQuery">the knn query to be wrapped</param>
+    /// <param name="saturationThreshold">the early exit saturation threshold</param>
+    /// <param name="patience">the patience parameter</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromByteQuery(KnnByteVectorQuery knnQuery, double saturationThreshold, int patience)
@@ -61,7 +61,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <summary>
     /// Construct a new PatienceKnnVectorQuery instance for a byte vector field
     /// </summary>
-    /// <param name = "knnQuery">the knn query to be seeded</param>
+    /// <param name="knnQuery">the knn query to be seeded</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromByteQuery(KnnByteVectorQuery knnQuery)
@@ -72,9 +72,9 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <summary>
     /// Construct a new PatienceKnnVectorQuery instance for seeded vector field
     /// </summary>
-    /// <param name = "knnQuery">the knn query to be seeded</param>
-    /// <param name = "saturationThreshold">the early exit saturation threshold</param>
-    /// <param name = "patience">the patience parameter</param>
+    /// <param name="knnQuery">the knn query to be seeded</param>
+    /// <param name="saturationThreshold">the early exit saturation threshold</param>
+    /// <param name="patience">the patience parameter</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromSeededQuery(SeededKnnVectorQuery knnQuery, double saturationThreshold, int patience)
@@ -85,7 +85,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <summary>
     /// Construct a new PatienceKnnVectorQuery instance for seeded vector field
     /// </summary>
-    /// <param name = "knnQuery">the knn query to be seeded</param>
+    /// <param name="knnQuery">the knn query to be seeded</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromSeededQuery(SeededKnnVectorQuery knnQuery)

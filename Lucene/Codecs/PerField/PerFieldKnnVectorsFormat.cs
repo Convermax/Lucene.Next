@@ -183,8 +183,8 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
         /// Create a FieldsReader over a segment, opening VectorReaders for each KnnVectorsFormat
         /// specified by the indexed numeric vector fields.
         /// </summary>
-        /// <param name = "readState">defines the fields</param>
-        /// <exception cref = "IOException">if one of the delegate readers throws</exception>
+        /// <param name="readState">defines the fields</param>
+        /// <exception cref="IOException">if one of the delegate readers throws</exception>
         public FieldsReader(SegmentReadState readState)
         {
             this.fieldInfos = readState.FieldInfos;

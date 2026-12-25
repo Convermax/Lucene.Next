@@ -77,9 +77,9 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <summary>
     /// For a given query and field, check that expected matches are retrieved
     /// </summary>
-    /// <param name = "q">the query</param>
-    /// <param name = "field">the field to pull matches from</param>
-    /// <param name = "expected">an array of arrays of ints; for each entry, the first int is the expected
+    /// <param name="q">the query</param>
+    /// <param name="field">the field to pull matches from</param>
+    /// <param name="expected">an array of arrays of ints; for each entry, the first int is the expected
     ///     docid, followed by pairs of start and end positions</param>
     protected virtual void CheckMatches(Query q, string field, int[][] expected)
     {
@@ -112,9 +112,9 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <summary>
     /// For a given query and field, check that the expected numbers of query labels were found
     /// </summary>
-    /// <param name = "q">the query</param>
-    /// <param name = "field">the field to pull matches from</param>
-    /// <param name = "expected">an array of expected label counts, one entry per document</param>
+    /// <param name="q">the query</param>
+    /// <param name="field">the field to pull matches from</param>
+    /// <param name="expected">an array of expected label counts, one entry per document</param>
     protected virtual void CheckLabelCount(Query q, string field, int[] expected)
     {
         Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);
@@ -154,8 +154,8 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <summary>
     /// Given a MatchesIterator, check that it has the expected set of start and end positions
     /// </summary>
-    /// <param name = "it">an iterator</param>
-    /// <param name = "expected">an array of expected start and end pairs and start and end offsets; the entry
+    /// <param name="it">an iterator</param>
+    /// <param name="expected">an array of expected start and end pairs and start and end offsets; the entry
     ///     at position 0 is ignored</param>
     protected virtual void CheckFieldMatches(IMatchesIterator it, int[] expected)
     {
@@ -178,9 +178,9 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// Given a query and field, check that matches are returned from expected documents and that they
     /// return -1 for start and end positions
     /// </summary>
-    /// <param name = "q">the query</param>
-    /// <param name = "field">the field to pull matches from</param>
-    /// <param name = "expected">an array of booleans indicating if matches are expected from each document</param>
+    /// <param name="q">the query</param>
+    /// <param name="field">the field to pull matches from</param>
+    /// <param name="expected">an array of booleans indicating if matches are expected from each document</param>
     protected virtual void CheckNoPositionsMatches(Query q, string field, bool[] expected)
     {
         Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);
@@ -210,8 +210,8 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <summary>
     /// Given a query, check that matches contain the expected NamedQuery wrapper names
     /// </summary>
-    /// <param name = "q">the query</param>
-    /// <param name = "expectedNames">an array of arrays of Strings; for each document, an array of expected
+    /// <param name="q">the query</param>
+    /// <param name="expectedNames">an array of arrays of Strings; for each document, an array of expected
     ///     query names that match</param>
     protected virtual void CheckSubMatches(Query q, string[][] expectedNames)
     {
@@ -242,8 +242,8 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <summary>
     /// Assert that query matches from a field are all leaf matches and do not contain sub matches
     /// </summary>
-    /// <param name = "q">the query</param>
-    /// <param name = "field">the field</param>
+    /// <param name="q">the query</param>
+    /// <param name="field">the field</param>
     protected virtual void AssertIsLeafMatch(Query q, string field)
     {
         Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);
@@ -274,9 +274,9 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <summary>
     /// For a query and field, check that each document's submatches conform to an expected TermMatch
     /// </summary>
-    /// <param name = "q">the query</param>
-    /// <param name = "field">the field to pull matches for</param>
-    /// <param name = "expected">an array per doc of arrays per match of an array of expected submatches</param>
+    /// <param name="q">the query</param>
+    /// <param name="field">the field to pull matches for</param>
+    /// <param name="expected">an array per doc of arrays per match of an array of expected submatches</param>
     protected virtual void CheckTermMatches(Query q, string field, TermMatch[][][] expected)
     {
         Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);

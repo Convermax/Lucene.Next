@@ -20,9 +20,9 @@ public class TopKnnCollector : AbstractKnnCollector
 
     /// <summary>
     /// </summary>
-    /// <param name = "k">the number of neighbors to collect</param>
-    /// <param name = "visitLimit">how many vector nodes the results are allowed to visit</param>
-    /// <param name = "searchStrategy">the search strategy to use</param>
+    /// <param name="k">the number of neighbors to collect</param>
+    /// <param name="visitLimit">how many vector nodes the results are allowed to visit</param>
+    /// <param name="searchStrategy">the search strategy to use</param>
     public TopKnnCollector(int k, int visitLimit, KnnSearchStrategy searchStrategy) : base(k, visitLimit, searchStrategy)
     {
         this.queue = new NeighborQueue(k, false);

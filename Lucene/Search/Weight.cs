@@ -37,7 +37,7 @@ public abstract class Weight /*: SegmentCacheable*/
     /// <summary>
     /// Sole constructor, typically invoked by sub-classes.
     /// </summary>
-    /// <param name = "query">the parent query</param>
+    /// <param name="query">the parent query</param>
     protected Weight(Query query)
     {
         this.parentQuery = query;

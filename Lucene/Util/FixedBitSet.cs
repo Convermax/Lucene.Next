@@ -154,7 +154,7 @@ public sealed class FixedBitSet : BitSet, IBits
     /// Creates a new FixedBitSet. The internally allocated long array will be exactly the size needed
     /// to accommodate the numBits specified.
     /// </summary>
-    /// <param name = "numBits">the number of bits needed</param>
+    /// <param name="numBits">the number of bits needed</param>
     public FixedBitSet(int numBits)
     {
         this.numBits = numBits;
@@ -167,8 +167,8 @@ public sealed class FixedBitSet : BitSet, IBits
     /// array must be large enough to accommodate the numBits specified, but may be larger. In that
     /// case the 'extra' or 'ghost' bits must be clear (or they may provoke spurious side-effects)
     /// </summary>
-    /// <param name = "storedBits">the array to use as backing store</param>
-    /// <param name = "numBits">the number of bits actually needed</param>
+    /// <param name="storedBits">the array to use as backing store</param>
+    /// <param name="numBits">the number of bits actually needed</param>
     public FixedBitSet(long[] storedBits, int numBits)
     {
         this.numWords = Bits2words(numBits);
@@ -819,8 +819,8 @@ public sealed class FixedBitSet : BitSet, IBits
     /// <summary>
     /// Flips a range of bits
     /// </summary>
-    /// <param name = "startIndex">lower index</param>
-    /// <param name = "endIndex">one-past the last bit to flip</param>
+    /// <param name="startIndex">lower index</param>
+    /// <param name="endIndex">one-past the last bit to flip</param>
     public void Flip(int startIndex, int endIndex)
     {
         if (Asserts.Enabled && !(startIndex >= 0 && startIndex < numBits))
@@ -868,8 +868,8 @@ public sealed class FixedBitSet : BitSet, IBits
     /// <summary>
     /// Sets a range of bits
     /// </summary>
-    /// <param name = "startIndex">lower index</param>
-    /// <param name = "endIndex">one-past the last bit to set</param>
+    /// <param name="startIndex">lower index</param>
+    /// <param name="endIndex">one-past the last bit to set</param>
     public void Set(int startIndex, int endIndex)
     {
         if (Asserts.Enabled && !(startIndex >= 0 && startIndex < numBits))

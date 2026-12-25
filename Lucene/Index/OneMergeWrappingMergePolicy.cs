@@ -11,8 +11,8 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
     /// <summary>
     /// Constructor
     /// </summary>
-    /// <param name = "in">- the wrapped merge policy</param>
-    /// <param name = "wrapOneMerge">- operator for wrapping OneMerge objects</param>
+    /// <param name="in">- the wrapped merge policy</param>
+    /// <param name="wrapOneMerge">- operator for wrapping OneMerge objects</param>
     public OneMergeWrappingMergePolicy(MergePolicy @in, UnaryOperator<MergePolicy.OneMerge> wrapOneMerge) : base(@in)
     {
         this.wrapOneMerge = wrapOneMerge;

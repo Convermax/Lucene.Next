@@ -620,9 +620,9 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         }
     }
 
-    /// <param name = "blocks">one {child id, child value, parent id, parent value} per block; a negative value
+    /// <param name="blocks">one {child id, child value, parent id, parent value} per block; a negative value
     /// means the document has no value</param>
-    /// <param name = "valuesById">the value of each document, by id, with -1 for none</param>
+    /// <param name="valuesById">the value of each document, by id, with -1 for none</param>
     private void DoTestBlocks(bool withPoints, long[][] blocks, long[] valuesById, long minValue, long maxValue)
     {
         Directory dir = NewDirectory();

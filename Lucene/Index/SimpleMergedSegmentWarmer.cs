@@ -11,7 +11,7 @@ public class SimpleMergedSegmentWarmer /*: Lucene.Index.IndexWriter.IndexReaderW
     /// <summary>
     /// Creates a new SimpleMergedSegmentWarmer
     /// </summary>
-    /// <param name = "infoStream">InfoStream to log statistics about warming.</param>
+    /// <param name="infoStream">InfoStream to log statistics about warming.</param>
     public SimpleMergedSegmentWarmer(InfoStream infoStream)
     {
         this.infoStream = infoStream;

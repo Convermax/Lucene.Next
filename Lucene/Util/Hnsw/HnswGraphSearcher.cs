@@ -22,8 +22,8 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// HNSW search is roughly logarithmic. This doesn't take maxConn into account, but it is a pretty
     /// good approximation.
     /// </summary>
-    /// <param name = "k">neighbors to find</param>
-    /// <param name = "graphSize">size of the graph</param>
+    /// <param name="k">neighbors to find</param>
+    /// <param name="graphSize">size of the graph</param>
     /// <returns>expected number of visited nodes</returns>
     public static int ExpectedVisitedNodes(int k, int graphSize)
     {
@@ -45,8 +45,8 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// <summary>
     /// Creates a new graph searcher.
     /// </summary>
-    /// <param name = "candidates">max heap that will track the candidate nodes to explore</param>
-    /// <param name = "visited">bit set that will track nodes that have already been visited</param>
+    /// <param name="candidates">max heap that will track the candidate nodes to explore</param>
+    /// <param name="visited">bit set that will track nodes that have already been visited</param>
     public HnswGraphSearcher(NeighborQueue candidates, BitSet visited)
     {
         this.candidates = candidates;
@@ -174,12 +174,12 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// <summary>
     /// Function to find the best entry point from which to search the zeroth graph layer.
     /// </summary>
-    /// <param name = "scorer">the scorer to compare the query with the nodes</param>
-    /// <param name = "graph">the HNSWGraph</param>
-    /// <param name = "collector">the knn result collector</param>
+    /// <param name="scorer">the scorer to compare the query with the nodes</param>
+    /// <param name="graph">the HNSWGraph</param>
+    /// <param name="collector">the knn result collector</param>
     /// <returns>the best entry point, `-1` indicates graph entry node not set, or visitation limit
     ///     exceeded</returns>
-    /// <exception cref = "IOException">When accessing the vector fails</exception>
+    /// <exception cref="IOException">When accessing the vector fails</exception>
     internal override int[] FindBestEntryPoint(IRandomVectorScorer scorer, HnswGraph graph, IKnnCollector collector)
     {
         int currentEp = graph.EntryNode;

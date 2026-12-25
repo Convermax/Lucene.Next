@@ -28,10 +28,10 @@ public abstract class PayloadFunction
     /// <summary>
     /// Calculate the final score for all the payloads seen so far for this doc/field
     /// </summary>
-    /// <param name = "docId">The current doc</param>
-    /// <param name = "field">The current field</param>
-    /// <param name = "numPayloadsSeen">The total number of payloads seen on this document</param>
-    /// <param name = "payloadScore">The raw score for those payloads</param>
+    /// <param name="docId">The current doc</param>
+    /// <param name="field">The current field</param>
+    /// <param name="numPayloadsSeen">The total number of payloads seen on this document</param>
+    /// <param name="payloadScore">The raw score for those payloads</param>
     /// <returns>The final score for the payloads</returns>
     public abstract float GetDocScore(int docId, string field, int numPayloadsSeen, float payloadScore);
     public virtual Explanation Explain(int docId, string field, int numPayloadsSeen, float payloadScore)

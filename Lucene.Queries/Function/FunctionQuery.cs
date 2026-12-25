@@ -14,7 +14,7 @@ public class FunctionQuery : Query
     internal readonly ValueSource func;
     /// <summary>
     /// </summary>
-    /// <param name = "func">defines the function to be used for scoring</param>
+    /// <param name="func">defines the function to be used for scoring</param>
     public FunctionQuery(ValueSource func)
     {
         this.func = func;

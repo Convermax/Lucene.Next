@@ -41,13 +41,13 @@ public class BayesianScoreEstimator
     /// <summary>
     /// Estimates BayesianScoreQuery parameters from the given index.
     /// </summary>
-    /// <param name = "searcher">the index searcher to sample from</param>
-    /// <param name = "field">the indexed text field to create pseudo-queries for</param>
-    /// <param name = "nSamples">number of pseudo-queries to sample (default 50)</param>
-    /// <param name = "tokensPerQuery">number of indexed terms per pseudo-query (default 5)</param>
-    /// <param name = "seed">random seed for reproducible sampling</param>
+    /// <param name="searcher">the index searcher to sample from</param>
+    /// <param name="field">the indexed text field to create pseudo-queries for</param>
+    /// <param name="nSamples">number of pseudo-queries to sample (default 50)</param>
+    /// <param name="tokensPerQuery">number of indexed terms per pseudo-query (default 5)</param>
+    /// <param name="seed">random seed for reproducible sampling</param>
     /// <returns>estimated alpha, beta, and base rate</returns>
-    /// <exception cref = "IOException">if an I/O error occurs reading the index</exception>
+    /// <exception cref="IOException">if an I/O error occurs reading the index</exception>
     public static Parameters Estimate(IndexSearcher searcher, string field, int nSamples, int tokensPerQuery, int seed)
     {
         if (nSamples <= 0)
@@ -169,10 +169,10 @@ public class BayesianScoreEstimator
     /// <summary>
     /// Estimates parameters with default settings (50 samples, 5 tokens per query, seed 42).
     /// </summary>
-    /// <param name = "searcher">the index searcher</param>
-    /// <param name = "field">the text field</param>
+    /// <param name="searcher">the index searcher</param>
+    /// <param name="field">the text field</param>
     /// <returns>estimated parameters</returns>
-    /// <exception cref = "IOException">if an I/O error occurs</exception>
+    /// <exception cref="IOException">if an I/O error occurs</exception>
     public static Parameters Estimate(IndexSearcher searcher, string field)
     {
         return Estimate(searcher, field, DefaultNSamples, DefaultTokensPerQuery, 42);

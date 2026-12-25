@@ -16,9 +16,9 @@ public class BinaryRangeDocValues : BinaryDocValues
     /// <summary>
     /// Constructor for BinaryRangeDocValues
     /// </summary>
-    /// <param name = "in">the binary doc values source field</param>
-    /// <param name = "numDims">the number of dimensions in each doc values field</param>
-    /// <param name = "numBytesPerDimension">size of each dimension (2 * encoded value size)</param>
+    /// <param name="in">the binary doc values source field</param>
+    /// <param name="numDims">the number of dimensions in each doc values field</param>
+    /// <param name="numBytesPerDimension">size of each dimension (2 * encoded value size)</param>
     public BinaryRangeDocValues(BinaryDocValues @in, int numDims, int numBytesPerDimension)
     {
         if (Asserts.Enabled && !(@in != null))

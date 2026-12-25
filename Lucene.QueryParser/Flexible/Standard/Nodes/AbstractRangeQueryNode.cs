@@ -56,7 +56,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
     /// <summary>
     /// Sets the field associated with this node.
     /// </summary>
-    /// <param name = "fieldName">the field associated with this node</param>
+    /// <param name="fieldName">the field associated with this node</param>
     public virtual void SetField(ICharSequence fieldName)
     {
         T lower = LowerBound;

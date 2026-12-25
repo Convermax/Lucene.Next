@@ -26,8 +26,8 @@ public class LimitedFiniteStringsIterator : FiniteStringsIterator
     /// <summary>
     /// Constructor.
     /// </summary>
-    /// <param name = "a">Automaton to create finite string from.</param>
-    /// <param name = "limit">Maximum number of finite strings to create, or -1 for infinite.</param>
+    /// <param name="a">Automaton to create finite string from.</param>
+    /// <param name="limit">Maximum number of finite strings to create, or -1 for infinite.</param>
     public LimitedFiniteStringsIterator(Automaton a, int limit) : base(a)
     {
         if (limit != -1 && limit <= 0)

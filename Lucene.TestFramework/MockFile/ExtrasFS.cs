@@ -8,8 +8,8 @@ public class ExtrasFS : FilterFileSystemProvider
     /// <summary>
     /// Create a new instance, wrapping {@code delegate}.
     /// </summary>
-    /// <param name = "active">{@code true} if we should create extra files</param>
-    /// <param name = "createDirectory">{@code true} if we should create directories instead of files. Ignored
+    /// <param name="active">{@code true} if we should create extra files</param>
+    /// <param name="createDirectory">{@code true} if we should create directories instead of files. Ignored
     ///     if {@code active} is {@code false}.</param>
     public ExtrasFS(FileSystem @delegate, bool active, bool createDirectory) : base("extras://", @delegate)
     {

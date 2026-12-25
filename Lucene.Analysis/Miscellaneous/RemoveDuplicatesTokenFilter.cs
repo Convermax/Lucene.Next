@@ -14,7 +14,7 @@ public sealed class RemoveDuplicatesTokenFilter : TokenFilter
     /// <summary>
     /// Creates a new RemoveDuplicatesTokenFilter
     /// </summary>
-    /// <param name = "in">TokenStream that will be filtered</param>
+    /// <param name="in">TokenStream that will be filtered</param>
     public RemoveDuplicatesTokenFilter(TokenStream @in) : base(@in)
     {
         termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

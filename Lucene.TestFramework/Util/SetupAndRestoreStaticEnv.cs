@@ -254,7 +254,7 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
     /// <summary>
     /// Check codec restrictions.
     /// </summary>
-    /// <exception cref = "AssumptionViolatedException">if the class does not work with a given codec.</exception>
+    /// <exception cref="AssumptionViolatedException">if the class does not work with a given codec.</exception>
     private void CheckCodecRestrictions(Codec codec)
     {
         AssumeFalse("Class not allowed to use codec: " + codec.Name + ".", ShouldAvoidCodec(codec.Name));

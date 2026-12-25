@@ -481,7 +481,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Set the comparator for sorting leaf readers. A DirectoryReader opened from a IndexWriter with
     /// this configuration will have its leaf readers sorted with the provided leaf sorter.
     /// </summary>
-    /// <param name = "leafSorter">– a comparator for sorting leaf readers</param>
+    /// <param name="leafSorter">– a comparator for sorting leaf readers</param>
     /// <returns>IndexWriterConfig with leafSorter set.</returns>
     public IndexWriterConfig SetLeafSorter(IComparer<LeafReader> leafSorter)
     {

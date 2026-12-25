@@ -99,8 +99,8 @@ public class PayloadHelper
     /// Sets up a RAM-resident Directory, and adds documents (using English.intToEnglish()) with two
     /// fields: field and multiField and analyzes them using the PayloadAnalyzer
     /// </summary>
-    /// <param name = "similarity">The Similarity class to use in the Searcher</param>
-    /// <param name = "numDocs">The num docs to add</param>
+    /// <param name="similarity">The Similarity class to use in the Searcher</param>
+    /// <param name="numDocs">The num docs to add</param>
     /// <returns>An IndexSearcher</returns>
      // TODO: randomize
     public virtual IndexSearcher SetUp(Random random, Similarity similarity, int numDocs)

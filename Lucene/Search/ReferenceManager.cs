@@ -36,7 +36,7 @@ public abstract class ReferenceManager<G> : IDisposable
     /// <summary>
     /// Decrement reference counting on the given reference.
     /// </summary>
-    /// <exception cref = "IOException">if reference decrement on the given resource failed.</exception>
+    /// <exception cref="IOException">if reference decrement on the given resource failed.</exception>
     protected abstract void DecRef(G reference);
     /// <summary>
     /// Refresh the given reference if needed. Returns <c>null</c> if no refresh was needed, otherwise
@@ -252,7 +252,7 @@ public abstract class ReferenceManager<G> : IDisposable
     /// Called after a refresh was attempted, regardless of whether a new reference was in fact
     /// created.
     /// </summary>
-    /// <exception cref = "IOException">if a low level I/O exception occurs</exception>
+    /// <exception cref="IOException">if a low level I/O exception occurs</exception>
     protected virtual void AfterMaybeRefresh()
     {
     }

@@ -51,7 +51,7 @@ internal sealed class GrowableByteArrayDataOutput : DataOutput, IAccountable
     /// <summary>
     /// Ensure we can write additional capacityToWrite bytes.
     /// </summary>
-    /// <param name = "capacityToWrite">the additional bytes to write</param>
+    /// <param name="capacityToWrite">the additional bytes to write</param>
     private void EnsureCapacity(int capacityToWrite)
     {
         if (Asserts.Enabled && !(capacityToWrite > 0))

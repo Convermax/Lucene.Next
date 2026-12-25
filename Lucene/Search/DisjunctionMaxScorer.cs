@@ -17,9 +17,9 @@ internal sealed class DisjunctionMaxScorer : DisjunctionScorer
     /// <summary>
     /// Creates a new instance of DisjunctionMaxScorer
     /// </summary>
-    /// <param name = "tieBreakerMultiplier">Multiplier applied to non-maximum-scoring subqueries for a document
+    /// <param name="tieBreakerMultiplier">Multiplier applied to non-maximum-scoring subqueries for a document
     ///     as they are summed into the result.</param>
-    /// <param name = "subScorers">The sub scorers this Scorer should iterate on</param>
+    /// <param name="subScorers">The sub scorers this Scorer should iterate on</param>
     internal DisjunctionMaxScorer(float tieBreakerMultiplier, IList<Scorer> subScorers, ScoreMode scoreMode, long leadCost) : base(subScorers, scoreMode, leadCost)
     {
         this.subScorers = subScorers;

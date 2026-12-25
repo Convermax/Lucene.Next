@@ -67,11 +67,11 @@ public class MinHashFilter : TokenFilter
     /// <summary>
     /// create a MinHash filter
     /// </summary>
-    /// <param name = "input">the token stream</param>
-    /// <param name = "hashCount">the no. of hashes</param>
-    /// <param name = "bucketCount">the no. of buckets for hashing</param>
-    /// <param name = "hashSetSize">the no. of min hashes to keep</param>
-    /// <param name = "withRotation">whether rotate or not hashes while incrementing tokens</param>
+    /// <param name="input">the token stream</param>
+    /// <param name="hashCount">the no. of hashes</param>
+    /// <param name="bucketCount">the no. of buckets for hashing</param>
+    /// <param name="hashSetSize">the no. of min hashes to keep</param>
+    /// <param name="withRotation">whether rotate or not hashes while incrementing tokens</param>
     public MinHashFilter(TokenStream input, int hashCount, int bucketCount, int hashSetSize, bool withRotation) : base(input)
     {
         termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

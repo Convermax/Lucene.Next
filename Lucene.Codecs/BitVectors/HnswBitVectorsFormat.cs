@@ -44,8 +44,8 @@ public sealed class HnswBitVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Constructs a format using the given graph construction parameters.
     /// </summary>
-    /// <param name = "maxConn">the maximum number of connections to a node in the HNSW graph</param>
-    /// <param name = "beamWidth">the size of the queue maintained during graph construction.</param>
+    /// <param name="maxConn">the maximum number of connections to a node in the HNSW graph</param>
+    /// <param name="beamWidth">the size of the queue maintained during graph construction.</param>
     public HnswBitVectorsFormat(int maxConn, int beamWidth) : this(maxConn, beamWidth, DefaultNumMergeWorker, null)
     {
     }

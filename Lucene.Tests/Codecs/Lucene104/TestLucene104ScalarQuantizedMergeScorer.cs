@@ -461,8 +461,8 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     /// <summary>
     /// Indexes two segments, merges them, and reports what the merge read and what it created.
     /// </summary>
-    /// <param name = "expectGraph">whether the merge is expected to build a graph</param>
-    /// <param name = "hnsw">whether the format is an HNSW format at all (a flat format builds no graph and has
+    /// <param name="expectGraph">whether the merge is expected to build a graph</param>
+    /// <param name="hnsw">whether the format is an HNSW format at all (a flat format builds no graph and has
     /// no reader to ask about one)</param>
     private MergeCounts RunMerge(KnnVectorsFormat format, VectorSimilarityFunction similarity, bool expectGraph, bool hnsw, int docsPerSegment)
     {

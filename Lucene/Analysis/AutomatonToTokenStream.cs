@@ -19,7 +19,7 @@ public class AutomatonToTokenStream
     /// position nodes for the TokenStream. The resulting TokenStream releases edges from the automaton
     /// as tokens in order from the position nodes. This requires the automaton be a finite DAG.
     /// </summary>
-    /// <param name = "automaton">automaton to convert. Must be a finite DAG to avoid infinite loops!</param>
+    /// <param name="automaton">automaton to convert. Must be a finite DAG to avoid infinite loops!</param>
     /// <returns>TokenStream representation of automaton.</returns>
     public static TokenStream ToTokenStream(Automaton automaton)
     {

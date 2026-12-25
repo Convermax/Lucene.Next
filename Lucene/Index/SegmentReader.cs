@@ -42,8 +42,8 @@ public sealed class SegmentReader : CodecReader
     /// <summary>
     /// Constructs a new SegmentReader with a new core.
     /// </summary>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     internal SegmentReader(SegmentCommitInfo si, int createdVersionMajor, IOContext context)
     {
         this.si = si.Clone();

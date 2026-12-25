@@ -26,16 +26,16 @@ public class DocAndScoreQuery : Query
     /// <summary>
     /// Constructor
     /// </summary>
-    /// <param name = "docs">the global docids of documents that match, in ascending order</param>
-    /// <param name = "scores">the scores of the matching documents</param>
-    /// <param name = "maxScore">the max of those scores? why do we need to pass in?</param>
-    /// <param name = "segmentStarts">the indexes in docs and scores corresponding to the first matching
+    /// <param name="docs">the global docids of documents that match, in ascending order</param>
+    /// <param name="scores">the scores of the matching documents</param>
+    /// <param name="maxScore">the max of those scores? why do we need to pass in?</param>
+    /// <param name="segmentStarts">the indexes in docs and scores corresponding to the first matching
     ///     document in each segment. If a segment has no matching documents, it should be assigned the
     ///     index of the next segment that does. There should be a final entry that is always
     ///     docs.length-1.</param>
-    /// <param name = "visited">the number of graph nodes that were visited, and for which vector distance
+    /// <param name="visited">the number of graph nodes that were visited, and for which vector distance
     ///     scores were evaluated.</param>
-    /// <param name = "contextIdentity">an object identifying the reader context that was used to build this
+    /// <param name="contextIdentity">an object identifying the reader context that was used to build this
     ///     query</param>
     internal DocAndScoreQuery(int[] docs, float[] scores, float maxScore, int[] segmentStarts, long visited, object contextIdentity, int reentryCount) : this(docs, scores, maxScore, segmentStarts, visited, contextIdentity, reentryCount, null)
     {

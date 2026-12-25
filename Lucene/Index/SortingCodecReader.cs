@@ -173,8 +173,8 @@ public sealed class SortingCodecReader : FilterCodecReader
     /// Creates a factory for SortingValuesIterator. Does the work of computing the (new docId to old
     /// ordinal) mapping, and caches the result, enabling it to create new iterators cheaply.
     /// </summary>
-    /// <param name = "values">the values over which to iterate</param>
-    /// <param name = "docMap">the mapping from "old" docIds to "new" (sorted) docIds.</param>
+    /// <param name="values">the values over which to iterate</param>
+    /// <param name="docMap">the mapping from "old" docIds to "new" (sorted) docIds.</param>
     internal static SortingIteratorSupplier IteratorSupplier(KnnVectorValues values, Sorter.DocMap docMap)
     {
         int[] docToOrd = new int[docMap.Count];

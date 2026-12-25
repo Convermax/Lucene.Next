@@ -28,9 +28,9 @@ public abstract class FlatVectorsWriter : KnnVectorsWriter
     /// <summary>
     /// Add a new field for indexing
     /// </summary>
-    /// <param name = "fieldInfo">fieldInfo of the field to add</param>
+    /// <param name="fieldInfo">fieldInfo of the field to add</param>
     /// <returns>a writer for the field</returns>
-    /// <exception cref = "IOException">if an I/O error occurs when adding the field</exception>
+    /// <exception cref="IOException">if an I/O error occurs when adding the field</exception>
     public abstract override IFlatFieldVectorsWriter AddField(FieldInfo fieldInfo);
     public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
     {

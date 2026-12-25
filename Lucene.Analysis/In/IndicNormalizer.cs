@@ -660,8 +660,8 @@ internal class IndicNormalizer
     /// Normalizes input text, and returns the new length. The length will always be less than or equal
     /// to the existing length.
     /// </summary>
-    /// <param name = "text">input text</param>
-    /// <param name = "len">valid length</param>
+    /// <param name="text">input text</param>
+    /// <param name="len">valid length</param>
     /// <returns>normalized length</returns>
     internal virtual int Normalize(char[] text, int len)
     {

@@ -238,9 +238,9 @@ public class SynonymMap
         /// separated with character zero (U+0000). Empty words (two U+0000s in a row) are not allowed in
         /// the input nor the output!
         /// </summary>
-        /// <param name = "input">input phrase</param>
-        /// <param name = "output">output phrase</param>
-        /// <param name = "includeOrig">true if the original should be included</param>
+        /// <param name="input">input phrase</param>
+        /// <param name="output">output phrase</param>
+        /// <param name="includeOrig">true if the original should be included</param>
         public virtual void Add(CharsRef input, CharsRef output, bool includeOrig)
         {
             Add(input, CountWords(input), output, CountWords(output), includeOrig);

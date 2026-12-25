@@ -35,10 +35,10 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
     /// <summary>
     /// Creates a new SkipBlockRangeIterator
     /// </summary>
-    /// <param name = "skipper">the DocValuesSkipper to use to check block bounds</param>
-    /// <param name = "minValue">only return documents that lie within a block with a maximum value greater than
+    /// <param name="skipper">the DocValuesSkipper to use to check block bounds</param>
+    /// <param name="minValue">only return documents that lie within a block with a maximum value greater than
     ///     this</param>
-    /// <param name = "maxValue">only return documents that lie within a block with a minimum value less than
+    /// <param name="maxValue">only return documents that lie within a block with a minimum value less than
     ///     this</param>
     public SkipBlockRangeIterator(DocValuesSkipper skipper, long minValue, long maxValue)
     {

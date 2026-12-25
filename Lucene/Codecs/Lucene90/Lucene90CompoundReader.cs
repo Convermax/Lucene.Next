@@ -206,7 +206,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     /// <summary>
     /// Returns the length of a file in the directory.
     /// </summary>
-    /// <exception cref = "IOException">if the file does not exist</exception>
+    /// <exception cref="IOException">if the file does not exist</exception>
     public override long GetFileLength(string name)
     {
         EnsureOpen();

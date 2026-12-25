@@ -150,8 +150,8 @@ public sealed class ValidatingTokenFilter : TokenFilter
     /// <summary>
     /// Prints details about consumed tokens stored in any ValidatingTokenFilters in the input chain
     /// </summary>
-    /// <param name = "in">the input token stream</param>
-    /// <param name = "out">the output print stream</param>
+    /// <param name="in">the input token stream</param>
+    /// <param name="out">the output print stream</param>
     public static void DumpValidatingTokenFilters(TokenStream @in, TextWriter @out)
     {
         if (@in is TokenFilter)

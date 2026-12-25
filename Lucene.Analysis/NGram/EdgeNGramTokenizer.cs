@@ -20,8 +20,8 @@ public class EdgeNGramTokenizer : NGramTokenizer
     /// <summary>
     /// Creates EdgeNGramTokenizer that can generate n-grams in the sizes of the given range
     /// </summary>
-    /// <param name = "minGram">the smallest n-gram to generate</param>
-    /// <param name = "maxGram">the largest n-gram to generate</param>
+    /// <param name="minGram">the smallest n-gram to generate</param>
+    /// <param name="maxGram">the largest n-gram to generate</param>
     public EdgeNGramTokenizer(int minGram, int maxGram) : base(minGram, maxGram, true)
     {
     }

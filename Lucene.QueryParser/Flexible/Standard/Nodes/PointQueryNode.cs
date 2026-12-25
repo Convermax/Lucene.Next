@@ -47,7 +47,7 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
     /// <summary>
     /// Sets the field associated with this node.
     /// </summary>
-    /// <param name = "fieldName">the field associated with this node</param>
+    /// <param name="fieldName">the field associated with this node</param>
     public virtual void SetField(ICharSequence fieldName)
     {
         this.field = fieldName;
@@ -89,7 +89,7 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
     /// <summary>
     /// Sets the numeric value.
     /// </summary>
-    /// <param name = "value">the numeric value</param>
+    /// <param name="value">the numeric value</param>
     public override void SetValue(Number value)
     {
         this.value = value;

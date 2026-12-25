@@ -156,8 +156,8 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Constructs a format using the given graph construction parameters.
     /// </summary>
-    /// <param name = "maxConn">the maximum number of connections to a node in the HNSW graph</param>
-    /// <param name = "beamWidth">the size of the queue maintained during graph construction.</param>
+    /// <param name="maxConn">the maximum number of connections to a node in the HNSW graph</param>
+    /// <param name="beamWidth">the size of the queue maintained during graph construction.</param>
     public Lucene99HnswVectorsFormat(int maxConn, int beamWidth) : this(maxConn, beamWidth, DefaultNumMergeWorker, null, HnswGraphThreshold, VersionCurrent)
     {
     }
@@ -165,9 +165,9 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Constructs a format using the given graph construction parameters.
     /// </summary>
-    /// <param name = "maxConn">the maximum number of connections to a node in the HNSW graph</param>
-    /// <param name = "beamWidth">the size of the queue maintained during graph construction.</param>
-    /// <param name = "tinySegmentsThreshold">the expected number of vector operations to return k nearest
+    /// <param name="maxConn">the maximum number of connections to a node in the HNSW graph</param>
+    /// <param name="beamWidth">the size of the queue maintained during graph construction.</param>
+    /// <param name="tinySegmentsThreshold">the expected number of vector operations to return k nearest
     ///     neighbors of the current graph size</param>
     public Lucene99HnswVectorsFormat(int maxConn, int beamWidth, int tinySegmentsThreshold) : this(maxConn, beamWidth, DefaultNumMergeWorker, null, tinySegmentsThreshold, VersionCurrent)
     {

@@ -22,11 +22,11 @@ public class FuzzyQueryNode : FieldQueryNode
     private int prefixLength;
     /// <summary>
     /// </summary>
-    /// <param name = "field">- Field name</param>
-    /// <param name = "term">- Value</param>
-    /// <param name = "minSimilarity">- similarity value</param>
-    /// <param name = "begin">- position in the query string</param>
-    /// <param name = "end">- position in the query string</param>
+    /// <param name="field">- Field name</param>
+    /// <param name="term">- Value</param>
+    /// <param name="minSimilarity">- similarity value</param>
+    /// <param name="begin">- position in the query string</param>
+    /// <param name="end">- position in the query string</param>
     public FuzzyQueryNode(ICharSequence field, ICharSequence term, float minSimilarity, int begin, int end) : base(field, term, begin, end)
     {
         this.similarity = minSimilarity;

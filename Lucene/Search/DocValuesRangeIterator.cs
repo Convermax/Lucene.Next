@@ -14,10 +14,10 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <summary>
     /// Creates a DocValuesRangeIterator over a NumericDocValues instance
     /// </summary>
-    /// <param name = "values">the doc values</param>
-    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
-    /// <param name = "min">skip documents with values lower than this</param>
-    /// <param name = "max">skip documents with values higher than this</param>
+    /// <param name="values">the doc values</param>
+    /// <param name="skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name="min">skip documents with values lower than this</param>
+    /// <param name="max">skip documents with values higher than this</param>
     public static DocValuesRangeIterator ForRange(NumericDocValues values, DocValuesSkipper skipper, long min, long max)
     {
         IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
@@ -31,10 +31,10 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <summary>
     /// Creates a DocValuesRangeIterator over a SortedNumericDocValues instance
     /// </summary>
-    /// <param name = "values">the doc values</param>
-    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
-    /// <param name = "min">skip documents with all values lower than this</param>
-    /// <param name = "max">skip documents with all values higher than this</param>
+    /// <param name="values">the doc values</param>
+    /// <param name="skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name="min">skip documents with all values lower than this</param>
+    /// <param name="max">skip documents with all values higher than this</param>
     public static DocValuesRangeIterator ForRange(SortedNumericDocValues values, DocValuesSkipper skipper, long min, long max)
     {
         IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
@@ -56,10 +56,10 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <summary>
     /// Creates a DocValuesRangeIterator over a SortedDocValues instance
     /// </summary>
-    /// <param name = "values">the doc values</param>
-    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
-    /// <param name = "min">skip documents with ordinal values lower than this</param>
-    /// <param name = "max">skip documents with ordinal values higher than this</param>
+    /// <param name="values">the doc values</param>
+    /// <param name="skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name="min">skip documents with ordinal values lower than this</param>
+    /// <param name="max">skip documents with ordinal values higher than this</param>
     public static DocValuesRangeIterator ForOrdinalRange(SortedDocValues values, DocValuesSkipper skipper, long min, long max)
     {
         IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
@@ -73,10 +73,10 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <summary>
     /// Creates a DocValuesRangeIterator over a SortedSetDocValues instance
     /// </summary>
-    /// <param name = "values">the doc values</param>
-    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
-    /// <param name = "min">skip documents with all ordinal values lower than this</param>
-    /// <param name = "max">skip documents with all ordinal values higher than this</param>
+    /// <param name="values">the doc values</param>
+    /// <param name="skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name="min">skip documents with all ordinal values lower than this</param>
+    /// <param name="max">skip documents with all ordinal values higher than this</param>
     public static DocValuesRangeIterator ForOrdinalRange(SortedSetDocValues values, DocValuesSkipper skipper, long min, long max)
     {
         IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
@@ -161,9 +161,9 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <summary>
     /// Creates a DocValuesRangeIterator over a SortedDocValues instance
     /// </summary>
-    /// <param name = "values">the doc values</param>
-    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
-    /// <param name = "terms">a TermsEnum containing the ordinal values to match</param>
+    /// <param name="values">the doc values</param>
+    /// <param name="skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name="terms">a TermsEnum containing the ordinal values to match</param>
     public static DocValuesRangeIterator ForOrdinalSet(SortedDocValues values, DocValuesSkipper skipper, TermsEnum terms)
     {
         OrdinalSet ordinalSet = BuildOrdinalSet(terms);
@@ -184,9 +184,9 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <summary>
     /// Creates a DocValuesRangeIterator over a SortedSetDocValues instance
     /// </summary>
-    /// <param name = "values">the doc values</param>
-    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
-    /// <param name = "terms">a TermsEnum containing the ordinal values to match</param>
+    /// <param name="values">the doc values</param>
+    /// <param name="skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name="terms">a TermsEnum containing the ordinal values to match</param>
     public static DocValuesRangeIterator ForOrdinalSet(SortedSetDocValues values, DocValuesSkipper skipper, TermsEnum terms)
     {
         OrdinalSet ordinalSet = BuildOrdinalSet(terms);
@@ -196,11 +196,11 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <summary>
     /// Creates a DocValuesRangeIterator over a SortedSetDocValues instance
     /// </summary>
-    /// <param name = "values">the doc values</param>
-    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
-    /// <param name = "minOrd">skip documents with all ordinal values lower than this</param>
-    /// <param name = "maxOrd">skip documents with all ordinal values higher than this</param>
-    /// <param name = "ords">skip documents with all values not in this set</param>
+    /// <param name="values">the doc values</param>
+    /// <param name="skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name="minOrd">skip documents with all ordinal values lower than this</param>
+    /// <param name="maxOrd">skip documents with all ordinal values higher than this</param>
+    /// <param name="ords">skip documents with all values not in this set</param>
     public static DocValuesRangeIterator ForOrdinalSet(SortedSetDocValues values, DocValuesSkipper skipper, long minOrd, long maxOrd, LongBitSet ords)
     {
         // Pass contiguous=false: callers of this overload aren't required by the javadoc to keep all

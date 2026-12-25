@@ -17,8 +17,8 @@ internal class BengaliNormalizer
     /// <summary>
     /// Normalize an input buffer of Bengali text
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
     /// <returns>length of input buffer after normalization</returns>
     internal virtual int Normalize(char[] s, int len)
     {

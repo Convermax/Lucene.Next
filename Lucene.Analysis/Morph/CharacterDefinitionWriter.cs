@@ -30,8 +30,8 @@ public sealed class CharacterDefinitionWriter<T>
     /// <summary>
     /// Put mapping from unicode code point to character class.
     /// </summary>
-    /// <param name = "codePoint">code point</param>
-    /// <param name = "characterClassName">character class name</param>
+    /// <param name="codePoint">code point</param>
+    /// <param name="characterClassName">character class name</param>
     public void PutCharacterCategory(int codePoint, string characterClassName)
     {
         // use first

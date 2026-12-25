@@ -12,9 +12,9 @@ public class AxiomaticF3EXP : Axiomatic
     /// <summary>
     /// Constructor setting all Axiomatic hyperparameters
     /// </summary>
-    /// <param name = "s">hyperparam for the growth function</param>
-    /// <param name = "queryLen">the query length</param>
-    /// <param name = "k">hyperparam for the primitive weighting function</param>
+    /// <param name="s">hyperparam for the growth function</param>
+    /// <param name="queryLen">the query length</param>
+    /// <param name="k">hyperparam for the primitive weighting function</param>
     public AxiomaticF3EXP(float s, int queryLen, float k) : base(s, queryLen, k)
     {
     }
@@ -22,8 +22,8 @@ public class AxiomaticF3EXP : Axiomatic
     /// <summary>
     /// Constructor setting s and queryLen, letting k to default
     /// </summary>
-    /// <param name = "s">hyperparam for the growth function</param>
-    /// <param name = "queryLen">the query length</param>
+    /// <param name="s">hyperparam for the growth function</param>
+    /// <param name="queryLen">the query length</param>
     public AxiomaticF3EXP(float s, int queryLen) : this(s, queryLen, 0.35F)
     {
     }

@@ -20,7 +20,7 @@ public class Word2VecSynonymProvider
     /// <summary>
     /// Word2VecSynonymProvider constructor
     /// </summary>
-    /// <param name = "model">containing the set of TermAndVector entries</param>
+    /// <param name="model">containing the set of TermAndVector entries</param>
     public Word2VecSynonymProvider(Word2VecModel model)
     {
         this.word2VecModel = model;

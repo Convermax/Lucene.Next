@@ -256,8 +256,8 @@ public sealed class VectorUtil
     /// <summary>
     /// Adds the second argument to the first
     /// </summary>
-    /// <param name = "u">the destination</param>
-    /// <param name = "v">the vector to add to the destination</param>
+    /// <param name="u">the destination</param>
+    /// <param name="v">the vector to add to the destination</param>
     public static void Add(float[] u, float[] v)
     {
         for (int i = 0; i < u.Length; i++)
@@ -269,8 +269,8 @@ public sealed class VectorUtil
     /// <summary>
     /// Dot product computed over signed bytes.
     /// </summary>
-    /// <param name = "a">bytes containing a vector</param>
-    /// <param name = "b">bytes containing another vector, of the same dimension</param>
+    /// <param name="a">bytes containing a vector</param>
+    /// <param name="b">bytes containing another vector, of the same dimension</param>
     /// <returns>the value of the dot product of the two vectors</returns>
     public static int DotProduct(byte[] a, byte[] b)
     {
@@ -285,8 +285,8 @@ public sealed class VectorUtil
     /// <summary>
     /// Dot product over bytes assuming that the values are actually unsigned.
     /// </summary>
-    /// <param name = "a">uint8 byte vector</param>
-    /// <param name = "b">another uint8 byte vector of the same dimension</param>
+    /// <param name="a">uint8 byte vector</param>
+    /// <param name="b">another uint8 byte vector of the same dimension</param>
     /// <returns>the value of the dot product of the two vectors</returns>
     public static int Uint8DotProduct(byte[] a, byte[] b)
     {
@@ -301,8 +301,8 @@ public sealed class VectorUtil
     /// <summary>
     /// Dot product computed over uint4 (values between [0,15]) bytes.
     /// </summary>
-    /// <param name = "a">bytes containing a vector</param>
-    /// <param name = "b">bytes containing another vector, of the same dimension</param>
+    /// <param name="a">bytes containing a vector</param>
+    /// <param name="b">bytes containing another vector, of the same dimension</param>
     /// <returns>the value of the dot product of the two vectors</returns>
     public static int Int4DotProduct(byte[] a, byte[] b)
     {
@@ -356,8 +356,8 @@ public sealed class VectorUtil
     /// Dot product computed over uint4 (values between [0,15]) bytes. Both vectors are considered
     /// "packed" (i.e. every byte representing two values).
     /// </summary>
-    /// <param name = "a">bytes containing a packed vector</param>
-    /// <param name = "b">bytes containing another packed vector, of the same dimension</param>
+    /// <param name="a">bytes containing a packed vector</param>
+    /// <param name="b">bytes containing another packed vector, of the same dimension</param>
     /// <returns>the value of the dot product of the two vectors</returns>
     public static int Int4DotProductBothPacked(byte[] a, byte[] b)
     {
@@ -372,8 +372,8 @@ public sealed class VectorUtil
     /// <summary>
     /// Dot product computed over int4 (values between [0,15]) bytes and a binary vector.
     /// </summary>
-    /// <param name = "q">the int4 query vector</param>
-    /// <param name = "d">the binary document vector</param>
+    /// <param name="q">the int4 query vector</param>
+    /// <param name="d">the binary document vector</param>
     /// <returns>the dot product</returns>
     public static long Int4BitDotProduct(byte[] q, byte[] d)
     {
@@ -418,8 +418,8 @@ public sealed class VectorUtil
     /// <summary>
     /// XOR bit count computed over signed bytes.
     /// </summary>
-    /// <param name = "a">bytes containing a vector</param>
-    /// <param name = "b">bytes containing another vector, of the same dimension</param>
+    /// <param name="a">bytes containing a vector</param>
+    /// <param name="b">bytes containing another vector, of the same dimension</param>
     /// <returns>the value of the XOR bit count of the two vectors</returns>
     public static int XorBitCount(byte[] a, byte[] b)
     {
@@ -564,8 +564,8 @@ public sealed class VectorUtil
     /// <summary>
     /// Dot product score computed over signed bytes, scaled to be in [0, 1].
     /// </summary>
-    /// <param name = "a">bytes containing a vector</param>
-    /// <param name = "b">bytes containing another vector, of the same dimension</param>
+    /// <param name="a">bytes containing a vector</param>
+    /// <param name="b">bytes containing another vector, of the same dimension</param>
     /// <returns>the value of the similarity function applied to the two vectors</returns>
     public static float DotProductScore(byte[] a, byte[] b)
     {
@@ -576,7 +576,7 @@ public sealed class VectorUtil
 
     /// <summary>
     /// </summary>
-    /// <param name = "vectorDotProductSimilarity">the raw similarity between two vectors</param>
+    /// <param name="vectorDotProductSimilarity">the raw similarity between two vectors</param>
     /// <returns>A scaled score preventing negative scores for maximum-inner-product</returns>
     public static float ScaleMaxInnerProductScore(float vectorDotProductSimilarity)
     {
@@ -784,7 +784,7 @@ public sealed class VectorUtil
     /// Expands 64 integers in-place into a 256-element array by extracting individual bytes. Each
     /// 32-bit integer is split into 4 bytes. Only works on arrays with 256 length.
     /// </summary>
-    /// <param name = "arr">the array to expand in-place</param>
+    /// <param name="arr">the array to expand in-place</param>
     public static void Expand8(int[] arr)
     {
         Impl.Expand8(arr);

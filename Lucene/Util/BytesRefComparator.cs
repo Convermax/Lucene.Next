@@ -36,7 +36,7 @@ public abstract class BytesRefComparator : IComparer<BytesRef>
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name = "comparedBytesCount">the maximum number of bytes to compare.</param>
+    /// <param name="comparedBytesCount">the maximum number of bytes to compare.</param>
     protected BytesRefComparator(int comparedBytesCount)
     {
         this.comparedBytesCount = comparedBytesCount;

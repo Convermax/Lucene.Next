@@ -32,7 +32,7 @@ public abstract class BinaryDictionaryWriter<T>
     /// <summary>
     /// Write whole dictionary in a directory.
     /// </summary>
-    /// <exception cref = "IOException">if an I/O error occurs writing the dictionary files</exception>
+    /// <exception cref="IOException">if an I/O error occurs writing the dictionary files</exception>
     public abstract void Write(DirectoryInfo baseDir);
     protected virtual void AddMapping(int sourceId, int wordId)
     {
@@ -66,7 +66,7 @@ public abstract class BinaryDictionaryWriter<T>
     /// id(short)}{right id(short)}{word cost(short)}{length of pos info(short)}{pos info(char)}],
     /// [entry...], [entry...].....
     /// </summary>
-    /// <exception cref = "IOException">if an I/O error occurs writing the dictionary files</exception>
+    /// <exception cref="IOException">if an I/O error occurs writing the dictionary files</exception>
     protected virtual void Write(DirectoryInfo baseDir, string targetMapCodecHeader, string posDictCodecHeader, string dictCodecHeader, int dictCodecVersion)
     {
         string baseName = BaseFileName;

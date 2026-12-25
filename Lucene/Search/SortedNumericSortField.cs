@@ -35,8 +35,8 @@ public class SortedNumericSortField : SortField
     /// <summary>
     /// Creates a sort, by the minimum value in the set for the document.
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Must not be null.</param>
-    /// <param name = "type">Type of values</param>
+    /// <param name="field">Name of field to sort by. Must not be null.</param>
+    /// <param name="type">Type of values</param>
     public SortedNumericSortField(string field, SortFieldType type) : this(field, type, false)
     {
     }
@@ -44,9 +44,9 @@ public class SortedNumericSortField : SortField
     /// <summary>
     /// Creates a sort, possibly in reverse, by the minimum value in the set for the document.
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Must not be null.</param>
-    /// <param name = "type">Type of values</param>
-    /// <param name = "reverse">True if natural order should be reversed.</param>
+    /// <param name="field">Name of field to sort by. Must not be null.</param>
+    /// <param name="type">Type of values</param>
+    /// <param name="reverse">True if natural order should be reversed.</param>
     public SortedNumericSortField(string field, SortFieldType type, bool reverse) : this(field, type, reverse, SortedNumericSelector.Type.Min, null)
     {
     }
@@ -55,10 +55,10 @@ public class SortedNumericSortField : SortField
     /// Creates a sort, possibly in reverse, specifying how the sort value from the document's set is
     /// selected.
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Must not be null.</param>
-    /// <param name = "type">Type of values</param>
-    /// <param name = "reverse">True if natural order should be reversed.</param>
-    /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
+    /// <param name="field">Name of field to sort by. Must not be null.</param>
+    /// <param name="type">Type of values</param>
+    /// <param name="reverse">True if natural order should be reversed.</param>
+    /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public SortedNumericSortField(string field, SortFieldType type, bool reverse, SortedNumericSelector.Type selector) : this(field, type, reverse, selector, null)
     {
     }
@@ -67,11 +67,11 @@ public class SortedNumericSortField : SortField
     /// Creates a sort, possibly in reverse, specifying how the sort value from the document's set is
     /// selected.
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Must not be null.</param>
-    /// <param name = "type">Type of values</param>
-    /// <param name = "reverse">True if natural order should be reversed.</param>
-    /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
-    /// <param name = "missingValue">the sort value to use for documents with no value in the field</param>
+    /// <param name="field">Name of field to sort by. Must not be null.</param>
+    /// <param name="type">Type of values</param>
+    /// <param name="reverse">True if natural order should be reversed.</param>
+    /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
+    /// <param name="missingValue">the sort value to use for documents with no value in the field</param>
     public SortedNumericSortField(string field, SortFieldType type, bool reverse, SortedNumericSelector.Type selector, object missingValue) : base(field, SortFieldType.Custom, reverse, missingValue)
     {
         this.selector = selector;

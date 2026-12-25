@@ -184,8 +184,8 @@ public class InetAddressRange : Field
     /// <summary>
     /// Returns the String representation for the range at the given dimension
     /// </summary>
-    /// <param name = "ranges">the encoded ranges, never null</param>
-    /// <param name = "dimension">the dimension of interest (not used for this field)</param>
+    /// <param name="ranges">the encoded ranges, never null</param>
+    /// <param name="dimension">the dimension of interest (not used for this field)</param>
     /// <returns>The string representation for the range at the provided dimension</returns>
     private static string ToString(byte[] ranges, int dimension)
     {

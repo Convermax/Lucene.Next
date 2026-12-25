@@ -31,9 +31,9 @@ public abstract class NormsConsumer : IDisposable
     /// <summary>
     /// Writes normalization values for a field.
     /// </summary>
-    /// <param name = "field">field information</param>
-    /// <param name = "normsProducer">NormsProducer of the numeric norm values</param>
-    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    /// <param name="field">field information</param>
+    /// <param name="normsProducer">NormsProducer of the numeric norm values</param>
+    /// <exception cref="IOException">if an I/O error occurred.</exception>
     public abstract void AddNormsField(FieldInfo field, NormsProducer normsProducer);
     /// <summary>
     /// Merges in the fields from the readers in <c>mergeState</c>. The default implementation

@@ -66,7 +66,7 @@ public class PointsConfig
     /// <summary>
     /// Sets the numeric type used to index the numeric values
     /// </summary>
-    /// <param name = "type">the numeric type used to index the numeric values</param>
+    /// <param name="type">the numeric type used to index the numeric values</param>
     public virtual void SetType(Type type)
     {
         if (type == null)

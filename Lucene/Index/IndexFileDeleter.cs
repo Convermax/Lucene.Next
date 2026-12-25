@@ -68,7 +68,7 @@ internal sealed class IndexFileDeleter : IDisposable
     /// reference, call the policy to let it delete commits. This will remove any files not referenced
     /// by any of the commits.
     /// </summary>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public IndexFileDeleter(string[] files, Directory directoryOrig, Directory directory, IndexDeletionPolicy policy, SegmentInfos segmentInfos, InfoStream infoStream, IndexWriter writer, bool initialIndexExists, bool isReaderInit)
     {
         Objects.RequireNonNull(writer);

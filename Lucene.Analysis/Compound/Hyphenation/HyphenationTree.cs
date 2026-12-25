@@ -45,7 +45,7 @@ public class HyphenationTree : TernaryTree, IPatternConsumer
     /// Packs the values by storing them in 4 bits, two values into a byte Values range is from 0 to 9.
     /// We use zero as terminator, so we'll add 1 to the value.
     /// </summary>
-    /// <param name = "values">a string of digits from '0' to '9' representing the interletter values.</param>
+    /// <param name="values">a string of digits from '0' to '9' representing the interletter values.</param>
     /// <returns>the index into the vspace array where the packed values are stored.</returns>
     protected virtual int PackValues(string values)
     {
@@ -98,8 +98,8 @@ public class HyphenationTree : TernaryTree, IPatternConsumer
     /// <summary>
     /// Read hyphenation patterns from an XML file.
     /// </summary>
-    /// <param name = "source">the InputSource for the file</param>
-    /// <exception cref = "IOException">In case the parsing fails</exception>
+    /// <param name="source">the InputSource for the file</param>
+    /// <exception cref="IOException">In case the parsing fails</exception>
     public virtual void LoadPatterns(InputSource source)
     {
         PatternParser pp = new PatternParser(this);

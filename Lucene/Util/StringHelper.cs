@@ -310,7 +310,7 @@ public abstract class StringHelper
     /// <summary>
     /// Performs the final avalanche mix step of the 64-bit hash function.
     /// </summary>
-    /// <param name = "hash">The current hash</param>
+    /// <param name="hash">The current hash</param>
     /// <returns>The final hash</returns>
     private static long Fmix64(long hash)
     {

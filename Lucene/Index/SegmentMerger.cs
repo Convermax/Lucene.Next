@@ -76,8 +76,8 @@ internal sealed class SegmentMerger
     /// Merges the readers into the directory passed to the constructor
     /// </summary>
     /// <returns>The number of documents that were merged</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal MergeState Merge()
     {
@@ -235,8 +235,8 @@ internal sealed class SegmentMerger
     /// Merge stored fields from each of the segments into the new one.
     /// </summary>
     /// <returns>The number of documents in all of the readers</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     private int MergeFields()
     {
         MergeState mergeState = MergeState();
@@ -259,7 +259,7 @@ internal sealed class SegmentMerger
     /// <summary>
     /// Merge the TermVectors from each of the segments into the new one.
     /// </summary>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     private int MergeTermVectors()
     {
         MergeState mergeState = MergeState();

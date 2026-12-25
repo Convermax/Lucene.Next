@@ -42,10 +42,10 @@ public class TestStopFilter : BaseTokenStreamTestCase
     /// <summary>
     /// Randomly generate a document and a list of stopwords to apply
     /// </summary>
-    /// <param name = "numberOfTokens">max number of tokens in the document</param>
-    /// <param name = "sb">will contain the text at the end of the method</param>
-    /// <param name = "stopwords">will contain the list of the stopwords at the end of the method</param>
-    /// <param name = "stopwordPositions">will contain the position of the stopwords at the end of the method</param>
+    /// <param name="numberOfTokens">max number of tokens in the document</param>
+    /// <param name="sb">will contain the text at the end of the method</param>
+    /// <param name="stopwords">will contain the list of the stopwords at the end of the method</param>
+    /// <param name="stopwordPositions">will contain the position of the stopwords at the end of the method</param>
     private static void GenerateTestSetWithStopwordsAndStopwordPositions(int numberOfTokens, StringBuilder sb, IList<string> stopwords, IList<int> stopwordPositions)
     {
         Random rand = Random();

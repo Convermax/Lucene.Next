@@ -412,8 +412,8 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         /// <summary>
         /// Create a new BypassingTokenFilter
         /// </summary>
-        /// <param name = "input">the input TokenStream</param>
-        /// <param name = "inputFactory">a factory function to create a new instance of the TokenFilter to wrap</param>
+        /// <param name="input">the input TokenStream</param>
+        /// <param name="inputFactory">a factory function to create a new instance of the TokenFilter to wrap</param>
         public NonRandomSkippingFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory, params bool[] shouldFilters) : base(input, inputFactory)
         {
             this.shouldFilters = shouldFilters;

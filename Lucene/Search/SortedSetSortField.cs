@@ -29,8 +29,8 @@ public class SortedSetSortField : SortField
     /// <summary>
     /// Creates a sort, possibly in reverse, by the minimum value in the set for the document.
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Must not be null.</param>
-    /// <param name = "reverse">True if natural order should be reversed.</param>
+    /// <param name="field">Name of field to sort by. Must not be null.</param>
+    /// <param name="reverse">True if natural order should be reversed.</param>
     public SortedSetSortField(string field, bool reverse) : this(field, reverse, SortedSetSelector.Type.Min, null)
     {
     }

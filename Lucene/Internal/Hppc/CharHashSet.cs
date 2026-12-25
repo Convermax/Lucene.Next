@@ -60,7 +60,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
     /// <summary>
     /// New instance with sane defaults.
     /// </summary>
-    /// <param name = "expectedElements">The expected number of elements guaranteed not to cause a rehash
+    /// <param name="expectedElements">The expected number of elements guaranteed not to cause a rehash
     ///     (inclusive).</param>
     public CharHashSet(int expectedElements) : this(expectedElements, HashContainers.DefaultLoadFactor)
     {
@@ -321,7 +321,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
     /// Ensure this container can hold at least the given number of elements without resizing its
     /// buffers.
     /// </summary>
-    /// <param name = "expectedElements">The total number of elements, inclusive.</param>
+    /// <param name="expectedElements">The total number of elements, inclusive.</param>
     public virtual void EnsureCapacity(int expectedElements)
     {
         if (expectedElements > resizeAt || keys == null)

@@ -40,10 +40,10 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
     protected int positionIncrement;
     /// <summary>
     /// </summary>
-    /// <param name = "field">- field name</param>
-    /// <param name = "text">- value</param>
-    /// <param name = "begin">- position in the query string</param>
-    /// <param name = "end">- position in the query string</param>
+    /// <param name="field">- field name</param>
+    /// <param name="text">- value</param>
+    /// <param name="begin">- position in the query string</param>
+    /// <param name="end">- position in the query string</param>
     public FieldQueryNode(ICharSequence field, ICharSequence text, int begin, int end)
     {
         this.field = field;
@@ -134,7 +134,7 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
         set => this.positionIncrement = value;
     }
 
-    /// <param name = "text">the text to set</param>
+    /// <param name="text">the text to set</param>
     public virtual ICharSequence Text
     {
         get => this.text;

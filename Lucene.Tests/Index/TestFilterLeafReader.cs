@@ -126,7 +126,7 @@ public class TestFilterLeafReader : LuceneTestCase
     /// <summary>
     /// Tests the IndexReader.getFieldNames implementation
     /// </summary>
-    /// <exception cref = "Exception">on error</exception>
+    /// <exception cref="Exception">on error</exception>
     public virtual void TestFilterIndexReader()
     {
         Directory directory = NewDirectory();

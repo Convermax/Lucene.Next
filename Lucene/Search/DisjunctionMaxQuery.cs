@@ -29,8 +29,8 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     /// <summary>
     /// Creates a new DisjunctionMaxQuery
     /// </summary>
-    /// <param name = "disjuncts">a collection of all the disjunct queries to add</param>
-    /// <param name = "tieBreakerMultiplier">the score of each non-maximum disjunct for a document is multiplied
+    /// <param name="disjuncts">a collection of all the disjunct queries to add</param>
+    /// <param name="tieBreakerMultiplier">the score of each non-maximum disjunct for a document is multiplied
     ///     by this weight and added into the final score. If non-zero, the value should be small, on
     ///     the order of 0.1, which says that 10 occurrences of word in a lower-scored field that is
     ///     also in a higher scored field is just as good as a unique word in the lower scored field
@@ -357,7 +357,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     /// <summary>
     /// Prettyprint us.
     /// </summary>
-    /// <param name = "field">the field to which we are applied</param>
+    /// <param name="field">the field to which we are applied</param>
     /// <returns>a string that shows what we do, of the form "(disjunct1 | disjunct2 | ... |
     ///     disjunctn)^boost"</returns>
     public override string ToString(string field)
@@ -377,7 +377,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     /// <summary>
     /// Return true if we represent the same query as other
     /// </summary>
-    /// <param name = "other">another object</param>
+    /// <param name="other">another object</param>
     /// <returns>true if other is a DisjunctionMaxQuery with the same boost and the same subqueries, in
     ///     the same order, as us</returns>
     public override bool Equals(Query other)

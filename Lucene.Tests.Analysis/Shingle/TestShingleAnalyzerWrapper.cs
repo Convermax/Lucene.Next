@@ -15,7 +15,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
     /// <summary>
     /// Set up a new index in RAM with three test phrases and the supplied Analyzer.
     /// </summary>
-    /// <exception cref = "Exception">if an error occurs with index writer or searcher</exception>
+    /// <exception cref="Exception">if an error occurs with index writer or searcher</exception>
     public override void SetUp()
     {
         base.SetUp();

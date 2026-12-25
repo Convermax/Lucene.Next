@@ -25,7 +25,7 @@ public class DocValuesStatsCollectorManager<T, S> : ICollectorManager<DocValuesS
     /// <summary>
     /// Creates a new DocValuesStatsCollectorManager.
     /// </summary>
-    /// <param name = "statsSupplier">a supplier that creates new stats instances for each collector</param>
+    /// <param name="statsSupplier">a supplier that creates new stats instances for each collector</param>
     public DocValuesStatsCollectorManager(Func<S> statsSupplier)
     {
         this.statsSupplier = statsSupplier;

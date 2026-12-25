@@ -107,8 +107,8 @@ public class DirectIODirectory : FilterDirectory
     /// <summary>
     /// Create a new DirectIODirectory for the named location.
     /// </summary>
-    /// <param name = "delegate">Directory for non-merges, also used as reference to file system path.</param>
-    /// <exception cref = "IOException">If there is a low-level I/O error</exception>
+    /// <param name="delegate">Directory for non-merges, also used as reference to file system path.</param>
+    /// <exception cref="IOException">If there is a low-level I/O error</exception>
     public DirectIODirectory(FSDirectory @delegate) : this(@delegate, DefaultMergeBufferSize, DefaultMinBytesDirect)
     {
     }

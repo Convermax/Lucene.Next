@@ -102,7 +102,7 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
     /// <summary>
     /// Removes the given number of byte blocks from the buffer if possible.
     /// </summary>
-    /// <param name = "num">the number of byte blocks to remove</param>
+    /// <param name="num">the number of byte blocks to remove</param>
     /// <returns>the number of actually removed buffers</returns>
     public int FreeBlocks(int num)
     {

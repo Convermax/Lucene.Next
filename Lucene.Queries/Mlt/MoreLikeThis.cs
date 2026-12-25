@@ -274,7 +274,7 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Gets or sets the frequency below which terms will be ignored in the source doc.
     /// </summary>
-    /// <param name = "minTermFreq">the frequency below which terms will be ignored in the source doc.</param>
+    /// <value>The frequency below which terms will be ignored in the source doc.</value>
     public int MinTermFreq
     {
         get => minTermFreq;
@@ -285,8 +285,8 @@ public sealed class MoreLikeThis
     /// Gets or sets the frequency at which words will be ignored which do not occur in at least this many
     /// docs.
     /// </summary>
-    /// <param name = "minDocFreq">the frequency at which words will be ignored which do not occur in at least
-    /// this many docs.</param>
+    /// <value>The frequency at which words will be ignored which do not occur in at least
+    /// this many docs.</value>
     public int MinDocFreq
     {
         get => minDocFreq;
@@ -297,8 +297,8 @@ public sealed class MoreLikeThis
     /// Gets or sets the maximum frequency in which words may still appear. Words that appear in more than this
     /// many docs will be ignored.
     /// </summary>
-    /// <param name = "maxFreq">the maximum count of documents that a term may appear in to be still considered
-    /// relevant</param>
+    /// <value>The maximum count of documents that a term may appear in to be still considered
+    /// relevant</value>
     public int MaxDocFreq
     {
         get => maxDocFreq;
@@ -347,7 +347,7 @@ public sealed class MoreLikeThis
     /// null for the field names to be determined at runtime from the IndexReader provided in the
     /// constructor.
     /// </summary>
-    /// <param name = "fieldNames">the field names that will be used when generating the 'More Like This' query.</param>
+    /// <param name="fieldNames">the field names that will be used when generating the 'More Like This' query.</param>
     public void SetFieldNames(string[] fieldNames)
     {
         this.fieldNames = fieldNames;
@@ -356,7 +356,7 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Gets or sets the minimum word length below which words will be ignored.
     /// </summary>
-    /// <param name = "minWordLen">the minimum word length below which words will be ignored.</param>
+    /// <value>The minimum word length below which words will be ignored.</value>
     public int MinWordLen
     {
         get => minWordLen;
@@ -366,7 +366,7 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Gets or sets the maximum word length above which words will be ignored.
     /// </summary>
-    /// <param name = "maxWordLen">the maximum word length above which words will be ignored.</param>
+    /// <value>The maximum word length above which words will be ignored.</value>
     public int MaxWordLen
     {
         get => maxWordLen;
@@ -398,8 +398,8 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Gets or sets the maximum number of query terms that will be included in any generated query.
     /// </summary>
-    /// <param name = "maxQueryTerms">the maximum number of query terms that will be included in any generated
-    /// query.</param>
+    /// <value>The maximum number of query terms that will be included in any generated
+    /// query.</value>
     public int MaxQueryTerms
     {
         get => maxQueryTerms;
@@ -407,8 +407,8 @@ public sealed class MoreLikeThis
     }
 
     /// <seealso cref="DefaultMaxNumTokensParsed"/>
-    /// <param name = "i">The maximum number of tokens to parse in each example doc field that is not stored
-    /// with TermVector support</param>
+    /// <value>The maximum number of tokens to parse in each example doc field that is not stored
+    /// with TermVector support</value>
     public int MaxNumTokensParsed
     {
         get => maxNumTokensParsed;
@@ -418,7 +418,7 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Return a query that will return docs like the passed lucene document ID.
     /// </summary>
-    /// <param name = "docNum">the documentID of the lucene doc to generate the 'More Like This" query for.</param>
+    /// <param name="docNum">the documentID of the lucene doc to generate the 'More Like This" query for.</param>
     /// <returns>a query that will return docs like the passed lucene document ID.</returns>
     public Query Like(int docNum)
     {
@@ -434,7 +434,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// </summary>
-    /// <param name = "filteredDocument">Document with field values extracted for selected fields.</param>
+    /// <param name="filteredDocument">Document with field values extracted for selected fields.</param>
     /// <returns>More Like This query for the passed document.</returns>
     public Query Like(Dictionary<string, ICollection<object>> filteredDocument)
     {
@@ -502,7 +502,7 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Create a PriorityQueue from a word-&gt;tf map.
     /// </summary>
-    /// <param name = "perFieldTermFrequencies">a per field map of words keyed on the word(String) with Int
+    /// <param name="perFieldTermFrequencies">a per field map of words keyed on the word(String) with Int
     ///     objects as the values.</param>
     private PriorityQueue<ScoreTerm> CreateQueue(Dictionary<string, Dictionary<string, Int>> perFieldTermFrequencies)
     {
@@ -612,7 +612,7 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Find words for a more-like-this query former.
     /// </summary>
-    /// <param name = "docNum">the id of the lucene document from which to find terms</param>
+    /// <param name="docNum">the id of the lucene document from which to find terms</param>
     private PriorityQueue<ScoreTerm> RetrieveTerms(int docNum)
     {
         Dictionary<string, Dictionary<string, Int>> field2termFreqMap = new Dictionary<string, Dictionary<string, Int>>();
@@ -679,8 +679,8 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Adds terms and frequencies found in vector into the Map termFreqMap
     /// </summary>
-    /// <param name = "field2termFreqMap">a Map of terms and their frequencies per field</param>
-    /// <param name = "vector">List of terms and their frequencies for a doc/field</param>
+    /// <param name="field2termFreqMap">a Map of terms and their frequencies per field</param>
+    /// <param name="vector">List of terms and their frequencies for a doc/field</param>
     private void AddTermFrequencies(Dictionary<string, Dictionary<string, Int>> field2termFreqMap, Terms vector, string fieldName)
     {
         Dictionary<string, Int> termFreqMap = field2termFreqMap.ComputeIfAbsent(fieldName, (_) => new Dictionary<string, Int>());
@@ -715,9 +715,9 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Adds term frequencies found by tokenizing text from reader into the Map words
     /// </summary>
-    /// <param name = "r">a source of text to be tokenized</param>
-    /// <param name = "perFieldTermFrequencies">a Map of terms and their frequencies per field</param>
-    /// <param name = "fieldName">Used by analyzer for any special per-field analysis</param>
+    /// <param name="r">a source of text to be tokenized</param>
+    /// <param name="perFieldTermFrequencies">a Map of terms and their frequencies per field</param>
+    /// <param name="fieldName">Used by analyzer for any special per-field analysis</param>
     private void AddTermFrequencies(TextReader r, Dictionary<string, Dictionary<string, Int>> perFieldTermFrequencies, string fieldName)
     {
         if (analyzer == null)
@@ -774,7 +774,7 @@ public sealed class MoreLikeThis
     /// <summary>
     /// determines if the passed term is likely to be of interest in "more like" comparisons
     /// </summary>
-    /// <param name = "term">The word being considered</param>
+    /// <param name="term">The word being considered</param>
     /// <returns>true if should be ignored, false if should be used in further analysis</returns>
     private bool IsNoiseWord(string term)
     {

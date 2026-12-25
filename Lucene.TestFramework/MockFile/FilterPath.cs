@@ -16,8 +16,8 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ I
     /// Construct a {@code FilterPath} with parent {@code fileSystem}, based on the specified base
     /// path.
     /// </summary>
-    /// <param name = "delegate">specified base path.</param>
-    /// <param name = "fileSystem">parent fileSystem.</param>
+    /// <param name="delegate">specified base path.</param>
+    /// <param name="fileSystem">parent fileSystem.</param>
     public FilterPath(FileSystemInfo @delegate, FilterFileSystem fileSystem)
     {
         this.@delegate = @delegate;
@@ -256,7 +256,7 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ I
     ///
     /// <p>WARNING: this is exposed for testing only!
     /// </summary>
-    /// <param name = "path">specified path.</param>
+    /// <param name="path">specified path.</param>
     /// <returns>innermost Path instance</returns>
     public static FileSystemInfo Unwrap(FileSystemInfo path)
     {

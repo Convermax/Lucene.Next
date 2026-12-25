@@ -104,7 +104,7 @@ public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
     /// <summary>
     /// Removes the given number of int blocks from the buffer if possible.
     /// </summary>
-    /// <param name = "num">the number of int blocks to remove</param>
+    /// <param name="num">the number of int blocks to remove</param>
     /// <returns>the number of actually removed buffers</returns>
     public int FreeBlocks(int num)
     {

@@ -22,9 +22,9 @@ internal class ExtendedIntervalIterator : IntervalIterator
     /// <summary>
     /// Create a new ExtendedIntervalIterator
     /// </summary>
-    /// <param name = "in">the iterator to wrap</param>
-    /// <param name = "before">the number of positions to extend before the delegated interval</param>
-    /// <param name = "after">the number of positions to extend beyond the delegated interval</param>
+    /// <param name="in">the iterator to wrap</param>
+    /// <param name="before">the number of positions to extend before the delegated interval</param>
+    /// <param name="after">the number of positions to extend beyond the delegated interval</param>
     internal ExtendedIntervalIterator(IntervalIterator @in, int before, int after)
     {
         this.@in = @in;

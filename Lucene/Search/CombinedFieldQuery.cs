@@ -70,7 +70,7 @@ public sealed class CombinedFieldQuery : Query, IAccountable
         /// <summary>
         /// Adds a field to this builder.
         /// </summary>
-        /// <param name = "field">The field name.</param>
+        /// <param name="field">The field name.</param>
         public virtual Builder AddField(string field)
         {
             return AddField(field, 1F);
@@ -79,8 +79,8 @@ public sealed class CombinedFieldQuery : Query, IAccountable
         /// <summary>
         /// Adds a field to this builder.
         /// </summary>
-        /// <param name = "field">The field name.</param>
-        /// <param name = "weight">The weight associated to this field.</param>
+        /// <param name="field">The field name.</param>
+        /// <param name="weight">The weight associated to this field.</param>
         public virtual Builder AddField(string field, float weight)
         {
             if (weight < 1)

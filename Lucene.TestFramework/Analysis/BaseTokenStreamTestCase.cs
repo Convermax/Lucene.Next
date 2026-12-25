@@ -591,7 +591,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     /// <summary>
     /// utility method for blasting tokenstreams with data to make sure they don't do anything crazy
     /// </summary>
-    /// <param name = "simple">true if only ascii strings will be used (try to avoid)</param>
+    /// <param name="simple">true if only ascii strings will be used (try to avoid)</param>
     public static void CheckRandomData(Random random, Analyzer a, int iterations, bool simple)
     {
         CheckRandomData(random, a, iterations, 20, simple, true);
@@ -1196,9 +1196,9 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     /// TokenStreamToAutomaton} to create an automaton. Asserts the finite strings of the automaton are
     /// all and only the given valid strings.
     /// </summary>
-    /// <param name = "analyzer">analyzer containing the SynonymFilter under test.</param>
-    /// <param name = "text">text to be analyzed.</param>
-    /// <param name = "expectedStrings">all expected finite strings.</param>
+    /// <param name="analyzer">analyzer containing the SynonymFilter under test.</param>
+    /// <param name="text">text to be analyzed.</param>
+    /// <param name="expectedStrings">all expected finite strings.</param>
     public static void AssertGraphStrings(Analyzer analyzer, string text, params string[] expectedStrings)
     {
         CheckAnalysisConsistency(Random(), analyzer, true, text, true);

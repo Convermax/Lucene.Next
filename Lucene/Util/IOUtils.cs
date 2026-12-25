@@ -294,8 +294,8 @@ public sealed class IOUtils
     /// everything is deleted, the method either throws the first exception it hit while deleting, or
     /// completes normally if there were no exceptions.
     /// </summary>
-    /// <param name = "dir">Directory to delete files from</param>
-    /// <param name = "names">file names to delete</param>
+    /// <param name="dir">Directory to delete files from</param>
+    /// <param name="names">file names to delete</param>
     public static void DeleteFiles(Directory dir, IEnumerable<string> names)
     {
         Exception th = null;
@@ -441,7 +441,7 @@ public sealed class IOUtils
     /// <summary>
     /// Deletes one or more files or directories (and everything underneath it).
     /// </summary>
-    /// <exception cref = "IOException">if any of the given files (or their subhierarchy files in case of
+    /// <exception cref="IOException">if any of the given files (or their subhierarchy files in case of
     ///     directories) cannot be removed.</exception>
     public static void Rm(params FileSystemInfo[] locations)
     {
@@ -573,8 +573,8 @@ public sealed class IOUtils
     /// <summary>
     /// Ensure that any writes to the given file is written to the storage device that contains it.
     /// </summary>
-    /// <param name = "fileToSync">the file to fsync</param>
-    /// <param name = "isDir">if true, the given file is a directory (we open for read and ignore IOExceptions,
+    /// <param name="fileToSync">the file to fsync</param>
+    /// <param name="isDir">if true, the given file is a directory (we open for read and ignore IOExceptions,
     ///     because not all file systems and operating systems allow to fsync on a directory)</param>
     public static void Fsync(FileSystemInfo fileToSync, bool isDir)
     {

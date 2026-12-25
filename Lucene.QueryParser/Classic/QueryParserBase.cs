@@ -60,8 +60,8 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <summary>
     /// Initializes a query parser. Called by the QueryParser constructor
     /// </summary>
-    /// <param name = "f">the default field for query terms.</param>
-    /// <param name = "a">used to find terms in the query text.</param>
+    /// <param name="f">the default field for query terms.</param>
+    /// <param name="a">used to find terms in the query text.</param>
     public virtual void Init(string f, Analyzer a)
     {
         Analyzer = a;
@@ -138,7 +138,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <summary>
     /// Gets or sets the prefix length for fuzzy queries. Default is 0.
     /// </summary>
-    /// <param name = "fuzzyPrefixLength">The fuzzyPrefixLength to set.</param>
+    /// <value>The fuzzyPrefixLength to set.</value>
     public virtual int FuzzyPrefixLength
     {
         get => fuzzyPrefixLength;
@@ -221,8 +221,8 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <summary>
     /// Sets the date resolution used by RangeQueries for a specific field.
     /// </summary>
-    /// <param name = "fieldName">field for which the date resolution is to be set</param>
-    /// <param name = "dateResolution">date resolution to set</param>
+    /// <param name="fieldName">field for which the date resolution is to be set</param>
+    /// <param name="dateResolution">date resolution to set</param>
     public virtual void SetDateResolution(string fieldName, DateTools.Resolution dateResolution)
     {
         if (fieldName == null)
@@ -420,8 +420,8 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <summary>
     /// Builds a new BooleanClause instance
     /// </summary>
-    /// <param name = "q">sub query</param>
-    /// <param name = "occur">how this clause should occur when matching documents</param>
+    /// <param name="q">sub query</param>
+    /// <param name="occur">how this clause should occur when matching documents</param>
     /// <returns>new BooleanClause instance</returns>
     protected virtual BooleanClause NewBooleanClause(Query q, Occur occur)
     {
@@ -431,7 +431,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <summary>
     /// Builds a new PrefixQuery instance
     /// </summary>
-    /// <param name = "prefix">Prefix term</param>
+    /// <param name="prefix">Prefix term</param>
     /// <returns>new PrefixQuery instance</returns>
     protected virtual Query NewPrefixQuery(Term prefix)
     {
@@ -441,7 +441,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <summary>
     /// Builds a new RegexpQuery instance
     /// </summary>
-    /// <param name = "regexp">Regexp term</param>
+    /// <param name="regexp">Regexp term</param>
     /// <returns>new RegexpQuery instance</returns>
     protected virtual Query NewRegexpQuery(Term regexp)
     {
@@ -451,9 +451,9 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <summary>
     /// Builds a new FuzzyQuery instance
     /// </summary>
-    /// <param name = "term">Term</param>
-    /// <param name = "minimumSimilarity">minimum similarity</param>
-    /// <param name = "prefixLength">prefix length</param>
+    /// <param name="term">Term</param>
+    /// <param name="minimumSimilarity">minimum similarity</param>
+    /// <param name="prefixLength">prefix length</param>
     /// <returns>new FuzzyQuery Instance</returns>
     protected virtual Query NewFuzzyQuery(Term term, float minimumSimilarity, int prefixLength)
     {
@@ -509,7 +509,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <summary>
     /// Builds a new WildcardQuery instance
     /// </summary>
-    /// <param name = "t">wildcard term</param>
+    /// <param name="t">wildcard term</param>
     /// <returns>new WildcardQuery instance</returns>
     protected virtual Query NewWildcardQuery(Term t)
     {

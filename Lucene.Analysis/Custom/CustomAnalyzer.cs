@@ -257,8 +257,8 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Uses the given tokenizer.
         /// </summary>
-        /// <param name = "factory">class that is used to create the tokenizer.</param>
-        /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
+        /// <param name="factory">class that is used to create the tokenizer.</param>
+        /// <param name="params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
         public Builder WithTokenizer(Type factory, params string[] @params)
         {
@@ -268,8 +268,8 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Uses the given tokenizer.
         /// </summary>
-        /// <param name = "factory">class that is used to create the tokenizer.</param>
-        /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
+        /// <param name="factory">class that is used to create the tokenizer.</param>
+        /// <param name="params">the map of parameters to be passed to factory. The map must be modifiable.</param>
         public Builder WithTokenizer(Type factory, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(factory, "Tokenizer factory may not be null");
@@ -322,8 +322,8 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given token filter.
         /// </summary>
-        /// <param name = "factory">class that is used to create the token filter.</param>
-        /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
+        /// <param name="factory">class that is used to create the token filter.</param>
+        /// <param name="params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
         public Builder AddTokenFilter(Type factory, params string[] @params)
         {
@@ -333,8 +333,8 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given token filter.
         /// </summary>
-        /// <param name = "factory">class that is used to create the token filter.</param>
-        /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
+        /// <param name="factory">class that is used to create the token filter.</param>
+        /// <param name="params">the map of parameters to be passed to factory. The map must be modifiable.</param>
         public Builder AddTokenFilter(Type factory, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(factory, "TokenFilter name may not be null");
@@ -395,8 +395,8 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given char filter.
         /// </summary>
-        /// <param name = "factory">class that is used to create the char filter.</param>
-        /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
+        /// <param name="factory">class that is used to create the char filter.</param>
+        /// <param name="params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
         public Builder AddCharFilter(Type factory, params string[] @params)
         {
@@ -406,8 +406,8 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given char filter.
         /// </summary>
-        /// <param name = "factory">class that is used to create the char filter.</param>
-        /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
+        /// <param name="factory">class that is used to create the char filter.</param>
+        /// <param name="params">the map of parameters to be passed to factory. The map must be modifiable.</param>
         public Builder AddCharFilter(Type factory, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(factory, "CharFilter name may not be null");
@@ -696,8 +696,8 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given token filter.
         /// </summary>
-        /// <param name = "factory">class that is used to create the token filter.</param>
-        /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
+        /// <param name="factory">class that is used to create the token filter.</param>
+        /// <param name="params">the map of parameters to be passed to factory. The map must be modifiable.</param>
         public virtual ConditionBuilder AddTokenFilter(Type factory, Dictionary<string, string> @params)
         {
             innerFilters.Add(NewFactoryClassInstance<TokenFilterFactory>(factory, parent.ApplyDefaultParams(@params)));
@@ -707,8 +707,8 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given token filter.
         /// </summary>
-        /// <param name = "factory">class that is used to create the token filter.</param>
-        /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
+        /// <param name="factory">class that is used to create the token filter.</param>
+        /// <param name="params">the map of parameters to be passed to factory. The map must be modifiable.</param>
         public virtual ConditionBuilder AddTokenFilter(Type factory, params string[] @params)
         {
             return AddTokenFilter(factory, parent.ParamsToMap(@params));

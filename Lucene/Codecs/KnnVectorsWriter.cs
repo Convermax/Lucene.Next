@@ -241,11 +241,11 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
     /// Given old doc ids and an id mapping, maps old ordinal to new ordinal. Note: this method return
     /// nothing and output are written to parameters
     /// </summary>
-    /// <param name = "oldDocIds">the old or current document ordinals. Must not be null.</param>
-    /// <param name = "sortMap">the document sorting map for how to make the new ordinals. Must not be null.</param>
-    /// <param name = "old2NewOrd">int[] maps from old ord to new ord</param>
-    /// <param name = "new2OldOrd">int[] maps from new ord to old ord</param>
-    /// <param name = "newDocsWithField">set of new doc ids which has the value</param>
+    /// <param name="oldDocIds">the old or current document ordinals. Must not be null.</param>
+    /// <param name="sortMap">the document sorting map for how to make the new ordinals. Must not be null.</param>
+    /// <param name="old2NewOrd">int[] maps from old ord to new ord</param>
+    /// <param name="new2OldOrd">int[] maps from new ord to old ord</param>
+    /// <param name="newDocsWithField">set of new doc ids which has the value</param>
     public static void MapOldOrdToNewOrd(DocsWithFieldSet oldDocIds, Lucene.Index.Sorter.DocMap sortMap, int[] old2NewOrd, int[] new2OldOrd, DocsWithFieldSet newDocsWithField)
     {
         // TODO: a similar function exists in IncrementalHnswGraphMerger#getNewOrdMapping
@@ -317,8 +317,8 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
         /// <summary>
         /// Returns true if the fieldInfos has vector values for the field.
         /// </summary>
-        /// <param name = "fieldInfos">fieldInfos for the segment</param>
-        /// <param name = "fieldName">field name</param>
+        /// <param name="fieldInfos">fieldInfos for the segment</param>
+        /// <param name="fieldName">field name</param>
         /// <returns>true if the fieldInfos has vector values for the field.</returns>
         public static bool HasVectorValues(FieldInfos fieldInfos, string fieldName)
         {

@@ -54,8 +54,8 @@ public class Lucene104HnswScalarQuantizedVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Constructs a format using the given graph construction parameters.
     /// </summary>
-    /// <param name = "maxConn">the maximum number of connections to a node in the HNSW graph</param>
-    /// <param name = "beamWidth">the size of the queue maintained during graph construction.</param>
+    /// <param name="maxConn">the maximum number of connections to a node in the HNSW graph</param>
+    /// <param name="beamWidth">the size of the queue maintained during graph construction.</param>
     public Lucene104HnswScalarQuantizedVectorsFormat(int maxConn, int beamWidth) : this(ScalarEncoding.UnsignedByte, maxConn, beamWidth, DefaultNumMergeWorker, null, HnswGraphThreshold)
     {
     }
@@ -63,9 +63,9 @@ public class Lucene104HnswScalarQuantizedVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Constructs a format using the given graph construction parameters.
     /// </summary>
-    /// <param name = "encoding">the quantization encoding used to encode the vectors</param>
-    /// <param name = "maxConn">the maximum number of connections to a node in the HNSW graph</param>
-    /// <param name = "beamWidth">the size of the queue maintained during graph construction.</param>
+    /// <param name="encoding">the quantization encoding used to encode the vectors</param>
+    /// <param name="maxConn">the maximum number of connections to a node in the HNSW graph</param>
+    /// <param name="beamWidth">the size of the queue maintained during graph construction.</param>
     public Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding encoding, int maxConn, int beamWidth) : this(encoding, maxConn, beamWidth, DefaultNumMergeWorker, null, HnswGraphThreshold)
     {
     }

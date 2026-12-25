@@ -183,7 +183,7 @@ public class FuzzySet : IAccountable
     /// https://www.eecs.harvard.edu/~michaelm/postscripts/rsa2008.pdf). Finally, each generated hash
     /// is modulo n'd where n is the chosen size of the internal bitset.
     /// </summary>
-    /// <param name = "value">the key value to be hashed</param>
+    /// <param name="value">the key value to be hashed</param>
     public virtual void AddValue(BytesRef value)
     {
         long[] hash = StringHelper.Murmurhash3_x64_128(value);
@@ -199,7 +199,7 @@ public class FuzzySet : IAccountable
 
     /// <summary>
     /// </summary>
-    /// <param name = "targetMaxSaturation">A number between 0 and 1 describing the % of bits that would ideally
+    /// <param name="targetMaxSaturation">A number between 0 and 1 describing the % of bits that would ideally
     ///     be set in the result. Lower values have better accuracy but require more space.</param>
     /// <returns>a smaller FuzzySet or null if the current set is already over-saturated</returns>
     public virtual FuzzySet Downsize(float targetMaxSaturation)

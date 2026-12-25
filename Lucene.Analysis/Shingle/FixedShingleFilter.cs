@@ -40,8 +40,8 @@ public sealed class FixedShingleFilter : GraphTokenFilter
     /// <summary>
     /// Creates a FixedShingleFilter over an input token stream
     /// </summary>
-    /// <param name = "input">the input stream</param>
-    /// <param name = "shingleSize">the shingle size</param>
+    /// <param name="input">the input stream</param>
+    /// <param name="shingleSize">the shingle size</param>
     public FixedShingleFilter(TokenStream input, int shingleSize) : this(input, shingleSize, " ", "_")
     {
     }
@@ -49,10 +49,10 @@ public sealed class FixedShingleFilter : GraphTokenFilter
     /// <summary>
     /// Creates a FixedShingleFilter over an input token stream
     /// </summary>
-    /// <param name = "input">the input tokenstream</param>
-    /// <param name = "shingleSize">the shingle size</param>
-    /// <param name = "tokenSeparator">a String to use as a token separator</param>
-    /// <param name = "fillerToken">a String to use to represent gaps in the input stream (due to eg stopwords)</param>
+    /// <param name="input">the input tokenstream</param>
+    /// <param name="shingleSize">the shingle size</param>
+    /// <param name="tokenSeparator">a String to use as a token separator</param>
+    /// <param name="fillerToken">a String to use to represent gaps in the input stream (due to eg stopwords)</param>
     public FixedShingleFilter(TokenStream input, int shingleSize, string tokenSeparator, string fillerToken) : base(input)
     {
         incAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));

@@ -21,8 +21,8 @@ public sealed class GroupVIntUtil
     /// <summary>
     /// Read all the group varints, including the tail vints.
     /// </summary>
-    /// <param name = "dst">the array to read ints into.</param>
-    /// <param name = "limit">the number of int values to read.</param>
+    /// <param name="dst">the array to read ints into.</param>
+    /// <param name="limit">the number of int values to read.</param>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static void ReadGroupVInts(DataInput @in, int[] dst, int limit)
     {

@@ -200,8 +200,8 @@ public abstract class DocValuesSkipper
     /// <summary>
     /// Returns the total skipper document count for a field across all segments
     /// </summary>
-    /// <param name = "reader">the index reader to be queried</param>
-    /// <param name = "field">the field to retrieve values for</param>
+    /// <param name="reader">the index reader to be queried</param>
+    /// <param name="field">the field to retrieve values for</param>
     public static int GetGlobalDocCount(IndexReader reader, string field)
     {
         int docCount = 0;

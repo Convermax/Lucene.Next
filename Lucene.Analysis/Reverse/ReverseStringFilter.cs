@@ -87,7 +87,7 @@ public sealed class ReverseStringFilter : TokenFilter
     /// <summary>
     /// Reverses the given input string
     /// </summary>
-    /// <param name = "input">the string to reverse</param>
+    /// <param name="input">the string to reverse</param>
     /// <returns>the given input string in reversed order</returns>
     public static string Reverse(string input)
     {
@@ -99,7 +99,7 @@ public sealed class ReverseStringFilter : TokenFilter
     /// <summary>
     /// Reverses the given input buffer in-place
     /// </summary>
-    /// <param name = "buffer">the input char array to reverse</param>
+    /// <param name="buffer">the input char array to reverse</param>
     public static void Reverse(char[] buffer)
     {
         Reverse(buffer, 0, buffer.Length);
@@ -108,8 +108,8 @@ public sealed class ReverseStringFilter : TokenFilter
     /// <summary>
     /// Partially reverses the given input buffer in-place from offset 0 up to the given length.
     /// </summary>
-    /// <param name = "buffer">the input char array to reverse</param>
-    /// <param name = "len">the length in the buffer up to where the buffer should be reversed</param>
+    /// <param name="buffer">the input char array to reverse</param>
+    /// <param name="len">the length in the buffer up to where the buffer should be reversed</param>
     public static void Reverse(char[] buffer, int len)
     {
         Reverse(buffer, 0, len);
@@ -119,9 +119,9 @@ public sealed class ReverseStringFilter : TokenFilter
     /// Partially reverses the given input buffer in-place from the given offset up to the given
     /// length.
     /// </summary>
-    /// <param name = "buffer">the input char array to reverse</param>
-    /// <param name = "start">the offset from where to reverse the buffer</param>
-    /// <param name = "len">the length in the buffer up to where the buffer should be reversed</param>
+    /// <param name="buffer">the input char array to reverse</param>
+    /// <param name="start">the offset from where to reverse the buffer</param>
+    /// <param name="len">the length in the buffer up to where the buffer should be reversed</param>
     public static void Reverse(char[] buffer, int start, int len)
     {
         /* modified version of Apache Harmony AbstractStringBuilder reverse0() */

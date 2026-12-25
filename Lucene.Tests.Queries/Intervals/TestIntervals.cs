@@ -73,7 +73,7 @@ public class TestIntervals : LuceneTestCase
 
     /// <summary>
     /// </summary>
-    /// <param name = "expectedIntervals">An array of expected position intervals for each document. Each
+    /// <param name="expectedIntervals">An array of expected position intervals for each document. Each
     ///     sub-array contains a number of pairs corresponding to (start, end) positions of each
     ///     interval.</param>
     private void CheckIntervals(IntervalsSource source, string field, int expectedMatchCount, int[][] expectedIntervals)

@@ -20,8 +20,8 @@ public sealed class FunctionScoreQuery : Query
     /// <summary>
     /// Create a new FunctionScoreQuery
     /// </summary>
-    /// <param name = "in">the query to wrap</param>
-    /// <param name = "source">a source of scores</param>
+    /// <param name="in">the query to wrap</param>
+    /// <param name="source">a source of scores</param>
     public FunctionScoreQuery(Query @in, DoubleValuesSource source)
     {
         this.@in = @in;

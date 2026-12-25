@@ -14,8 +14,8 @@ public abstract class DualFloatFunction : ValueSource
     protected readonly ValueSource b;
     /// <summary>
     /// </summary>
-    /// <param name = "a">the base.</param>
-    /// <param name = "b">the exponent.</param>
+    /// <param name="a">the base.</param>
+    /// <param name="b">the exponent.</param>
     public DualFloatFunction(ValueSource a, ValueSource b)
     {
         this.a = a;

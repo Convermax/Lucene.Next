@@ -42,8 +42,8 @@ internal class Packed64 : PackedInts.MutableImpl
     /// Creates an array with the internal structures adjusted for the given limits and initialized to
     /// 0.
     /// </summary>
-    /// <param name = "valueCount">the number of elements.</param>
-    /// <param name = "bitsPerValue">the number of bits available for any given value.</param>
+    /// <param name="valueCount">the number of elements.</param>
+    /// <param name="bitsPerValue">the number of bits available for any given value.</param>
     public Packed64(int valueCount, int bitsPerValue) : base(valueCount, bitsPerValue)
     {
         PackedInts.Format format = PackedInts.Format.Packed;
@@ -55,7 +55,7 @@ internal class Packed64 : PackedInts.MutableImpl
 
     /// <summary>
     /// </summary>
-    /// <param name = "index">the position of the value.</param>
+    /// <param name="index">the position of the value.</param>
     /// <returns>the value at the given index.</returns>
     public override long Get(int index)
     {

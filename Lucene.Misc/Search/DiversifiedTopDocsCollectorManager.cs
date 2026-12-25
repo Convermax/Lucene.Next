@@ -16,8 +16,8 @@ public abstract class DiversifiedTopDocsCollectorManager<C> : ICollectorManager<
     private readonly int maxHitsPerKey;
     /// <summary>
     /// </summary>
-    /// <param name = "numHits">maximum number of results to return</param>
-    /// <param name = "maxHitsPerKey">maximum number of results per key allowed in the final results</param>
+    /// <param name="numHits">maximum number of results to return</param>
+    /// <param name="maxHitsPerKey">maximum number of results per key allowed in the final results</param>
     protected DiversifiedTopDocsCollectorManager(int numHits, int maxHitsPerKey)
     {
         this.numHits = numHits;

@@ -90,11 +90,11 @@ public class ProximityQueryNode : BooleanQueryNode
     private ICharSequence field;
     /// <summary>
     /// </summary>
-    /// <param name = "clauses">- QueryNode children</param>
-    /// <param name = "field">- field name</param>
-    /// <param name = "type">- type of proximity query</param>
-    /// <param name = "distance">- positive integer that specifies the distance</param>
-    /// <param name = "inorder">- true, if the tokens should be matched in the order of the clauses</param>
+    /// <param name="clauses">- QueryNode children</param>
+    /// <param name="field">- field name</param>
+    /// <param name="type">- type of proximity query</param>
+    /// <param name="distance">- positive integer that specifies the distance</param>
+    /// <param name="inorder">- true, if the tokens should be matched in the order of the clauses</param>
     public ProximityQueryNode(IList<IQueryNode> clauses, ICharSequence field, Type type, int distance, bool inorder) : base(clauses)
     {
         IsLeaf = false;
@@ -118,10 +118,10 @@ public class ProximityQueryNode : BooleanQueryNode
 
     /// <summary>
     /// </summary>
-    /// <param name = "clauses">- QueryNode children</param>
-    /// <param name = "field">- field name</param>
-    /// <param name = "type">- type of proximity query</param>
-    /// <param name = "inorder">- true, if the tokens should be matched in the order of the clauses</param>
+    /// <param name="clauses">- QueryNode children</param>
+    /// <param name="field">- field name</param>
+    /// <param name="type">- type of proximity query</param>
+    /// <param name="inorder">- true, if the tokens should be matched in the order of the clauses</param>
     public ProximityQueryNode(IList<IQueryNode> clauses, ICharSequence field, Type type, bool inorder) : this(clauses, field, type, -1, inorder)
     {
     }
@@ -203,7 +203,7 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <summary>
     /// returns null if the field was not specified in the query string
     /// </summary>
-    /// <param name = "field">the field to set</param>
+    /// <param name="field">the field to set</param>
     public virtual ICharSequence Field
     {
         get => this.field;

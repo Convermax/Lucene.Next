@@ -50,7 +50,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     /// Construct an enumerator based upon an automaton, enumerating the specified field, working on a
     /// supplied TermsEnum
     /// </summary>
-    /// <param name = "compiled">CompiledAutomaton</param>
+    /// <param name="compiled">CompiledAutomaton</param>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public AutomatonTermsEnum(TermsEnum tenum, CompiledAutomaton compiled) : base(tenum)
     {

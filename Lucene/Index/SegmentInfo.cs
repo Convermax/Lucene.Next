@@ -116,7 +116,7 @@ public sealed class SegmentInfo
     /// <summary>
     /// Mark whether this segment is stored as a compound file.
     /// </summary>
-    /// <param name = "isCompoundFile">true if this is a compound file; else, false</param>
+    /// <value>True if this is a compound file; else, false</value>
     public bool UseCompoundFile
     {
         get => isCompoundFile;

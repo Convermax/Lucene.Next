@@ -10,8 +10,8 @@ internal class SoraniStemmer
     /// <summary>
     /// Stem an input buffer of Sorani text.
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
     /// <returns>length of input buffer after normalization</returns>
     internal virtual int Stem(char[] s, int len)
     {

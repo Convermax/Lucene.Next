@@ -30,7 +30,7 @@ public class UserInputQueryBuilder : IQueryBuilder
     /// <summary>
     /// This constructor has the disadvantage of not being able to change choice of default field name
     /// </summary>
-    /// <param name = "parser">thread un-safe query parser</param>
+    /// <param name="parser">thread un-safe query parser</param>
     public UserInputQueryBuilder(QueryParser parser)
     {
         this.unSafeParser = parser;

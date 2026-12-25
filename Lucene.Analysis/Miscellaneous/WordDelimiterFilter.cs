@@ -167,10 +167,10 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <summary>
     /// Creates a new WordDelimiterFilter
     /// </summary>
-    /// <param name = "in">TokenStream to be filtered</param>
-    /// <param name = "charTypeTable">table containing character types</param>
-    /// <param name = "configurationFlags">Flags configuring the filter</param>
-    /// <param name = "protWords">If not null is the set of tokens to protect from being delimited</param>
+    /// <param name="in">TokenStream to be filtered</param>
+    /// <param name="charTypeTable">table containing character types</param>
+    /// <param name="configurationFlags">Flags configuring the filter</param>
+    /// <param name="protWords">If not null is the set of tokens to protect from being delimited</param>
     public WordDelimiterFilter(TokenStream @in, byte[] charTypeTable, int configurationFlags, CharArraySet protWords) : base(@in)
     {
         concat = new WordDelimiterConcatenation(this);
@@ -488,7 +488,7 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <summary>
     /// Concatenates the saved buffer to the given WordDelimiterConcatenation
     /// </summary>
-    /// <param name = "concatenation">WordDelimiterConcatenation to concatenate the buffer to</param>
+    /// <param name="concatenation">WordDelimiterConcatenation to concatenate the buffer to</param>
     private void Concatenate(WordDelimiterConcatenation concatenation)
     {
         if (concatenation.IsEmpty)
@@ -535,7 +535,7 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <summary>
     /// Get the position increment gap for a subword or concatenation
     /// </summary>
-    /// <param name = "inject">true if this token wants to be injected</param>
+    /// <param name="inject">true if this token wants to be injected</param>
     /// <returns>position increment gap</returns>
     private int Position(bool inject)
     {
@@ -622,9 +622,9 @@ public sealed class WordDelimiterFilter : TokenFilter
         /// <summary>
         /// Appends the given text of the given length, to the concetenation at the given offset
         /// </summary>
-        /// <param name = "text">Text to append</param>
-        /// <param name = "offset">Offset in the concetenation to add the text</param>
-        /// <param name = "length">Length of the text to append</param>
+        /// <param name="text">Text to append</param>
+        /// <param name="offset">Offset in the concetenation to add the text</param>
+        /// <param name="length">Length of the text to append</param>
         internal void Append(char[] text, int offset, int length)
         {
             buffer.Append(text, offset, length);

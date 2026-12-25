@@ -42,8 +42,8 @@ public sealed class SparseLiveDocs : ILiveDocs
     /// <summary>
     /// Creates a builder for constructing SparseLiveDocs instances.
     /// </summary>
-    /// <param name = "deletedDocs">bit set where set bits represent DELETED documents</param>
-    /// <param name = "maxDoc">the maximum document ID (exclusive)</param>
+    /// <param name="deletedDocs">bit set where set bits represent DELETED documents</param>
+    /// <param name="maxDoc">the maximum document ID (exclusive)</param>
     /// <returns>a new builder instance</returns>
     public static Builder CreateBuilder(SparseFixedBitSet deletedDocs, int maxDoc)
     {
@@ -67,7 +67,7 @@ public sealed class SparseLiveDocs : ILiveDocs
         /// <summary>
         /// Sets the pre-computed deleted document count, avoiding cardinality computation.
         /// </summary>
-        /// <param name = "deletedCount">the number of deleted documents</param>
+        /// <param name="deletedCount">the number of deleted documents</param>
         /// <returns>this builder</returns>
         public Builder WithDeletedCount(int deletedCount)
         {

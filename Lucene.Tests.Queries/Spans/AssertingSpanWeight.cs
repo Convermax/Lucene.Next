@@ -10,8 +10,8 @@ public class AssertingSpanWeight : SpanWeight
     /// <summary>
     /// Create an AssertingSpanWeight
     /// </summary>
-    /// <param name = "in">the SpanWeight to wrap</param>
-    /// <exception cref = "IOException">on error</exception>
+    /// <param name="in">the SpanWeight to wrap</param>
+    /// <exception cref="IOException">on error</exception>
     public AssertingSpanWeight(IndexSearcher searcher, SpanWeight @in) : base((SpanQuery)@in.Query, searcher, null, 1F)
     {
         this.@in = @in;

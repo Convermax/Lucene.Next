@@ -36,7 +36,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     /// <summary>
     /// Create a new SpanMultiTermQueryWrapper.
     /// </summary>
-    /// <param name = "query">Query to wrap.</param>
+    /// <param name="query">Query to wrap.</param>
     public SpanMultiTermQueryWrapper(Q query)
     {
         this.query = Objects.RequireNonNull(query);

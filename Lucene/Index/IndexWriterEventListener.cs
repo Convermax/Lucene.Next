@@ -19,7 +19,7 @@ public interface IIndexWriterEventListener
     /// <summary>
     /// Invoked at the start of merge on commit
     /// </summary>
-    /// <param name = "merge">specification to be tracked</param>
+    /// <param name="merge">specification to be tracked</param>
     void BeginMergeOnFullFlush(MergePolicy.MergeSpecification merge);
     /// <summary>
     /// Invoked at the end of merge on commit, due to either merge completed, or merge timed out

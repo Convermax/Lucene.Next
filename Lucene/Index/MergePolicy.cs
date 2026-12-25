@@ -907,8 +907,8 @@ public abstract class MergePolicy
     /// Determine what set of merge operations is necessary in order to expunge all deletes from the
     /// index.
     /// </summary>
-    /// <param name = "segmentInfos">the total set of segments in the index</param>
-    /// <param name = "mergeContext">the MergeContext to find the merges on</param>
+    /// <param name="segmentInfos">the total set of segments in the index</param>
+    /// <param name="mergeContext">the MergeContext to find the merges on</param>
     public abstract MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext);
     /// <summary>
     /// <para>

@@ -10,7 +10,7 @@ public abstract class FilteredDocIdSetIterator : AbstractDocIdSetIterator
     /// <summary>
     /// Constructor.
     /// </summary>
-    /// <param name = "innerIter">Underlying DocIdSetIterator.</param>
+    /// <param name="innerIter">Underlying DocIdSetIterator.</param>
     public FilteredDocIdSetIterator(DocIdSetIterator innerIter)
     {
         if (innerIter == null)

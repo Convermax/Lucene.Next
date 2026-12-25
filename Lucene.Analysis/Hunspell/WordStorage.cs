@@ -266,7 +266,7 @@ internal abstract class WordStorage
         internal int maxEntryLength;
         /// <summary>
         /// </summary>
-        /// <param name = "wordCount">an approximate number of the words in the resulting dictionary, used to
+        /// <param name="wordCount">an approximate number of the words in the resulting dictionary, used to
         ///     pre-size the hash table. This argument can be a bit larger than the actual word count,
         ///     but not smaller.</param>
         internal Builder(int wordCount, double hashFactor, bool hasCustomMorphData, FlagEnumerator flagEnumerator, char[] noSuggestFlags)

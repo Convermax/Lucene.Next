@@ -727,7 +727,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     /// <summary>
     /// Test that attributes with {@code '>'} or {@code '< ' } characters  are  parsed  correctly.
     /// </summary>
-    /// <exception cref = "IOException">on IO error</exception>
+    /// <exception cref="IOException">on IO error</exception>
     /// <remarks>@see<a href="https://github.com/apache/lucene/issues/11556">GITHUB#11556</a></remarks>
     public virtual void TestForIssue10520()
     {

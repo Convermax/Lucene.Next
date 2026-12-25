@@ -435,9 +435,9 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     /// <summary>
     /// </summary>
-    /// <param name = "graph">Write the graph in a compressed format</param>
+    /// <param name="graph">Write the graph in a compressed format</param>
     /// <returns>The non-cumulative offsets for the nodes. Should be used to create cumulative offsets.</returns>
-    /// <exception cref = "IOException">if writing to vectorIndex fails</exception>
+    /// <exception cref="IOException">if writing to vectorIndex fails</exception>
     private int[][] WriteGraph(OnHeapHnswGraph graph)
     {
         if (graph == null)

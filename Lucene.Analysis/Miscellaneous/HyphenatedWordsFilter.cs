@@ -45,7 +45,7 @@ public sealed class HyphenatedWordsFilter : TokenFilter
     /// <summary>
     /// Creates a new HyphenatedWordsFilter
     /// </summary>
-    /// <param name = "in">TokenStream that will be filtered</param>
+    /// <param name="in">TokenStream that will be filtered</param>
     public HyphenatedWordsFilter(TokenStream @in) : base(@in)
     {
         termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

@@ -22,7 +22,7 @@ public abstract class StopwordAnalyzerBase : Analyzer
     /// <summary>
     /// Creates a new instance initialized with the given stopword set
     /// </summary>
-    /// <param name = "stopwords">the analyzer's stopword set</param>
+    /// <param name="stopwords">the analyzer's stopword set</param>
     protected StopwordAnalyzerBase(CharArraySet stopwords)
     {
         // analyzers should use char array set for stopwords!

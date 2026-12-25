@@ -4878,9 +4878,9 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     /// <summary>
     /// Flush all in-memory buffered updates (adds and deletes) to the Directory.
     /// </summary>
-    /// <param name = "triggerMerge">if true, we may merge segments (if deletes or docs were flushed) if
+    /// <param name="triggerMerge">if true, we may merge segments (if deletes or docs were flushed) if
     ///     necessary</param>
-    /// <param name = "applyAllDeletes">whether pending deletes should also</param>
+    /// <param name="applyAllDeletes">whether pending deletes should also</param>
     internal void Flush(bool triggerMerge, bool applyAllDeletes)
     {
         // NOTE: this method cannot be sync'd because
@@ -5486,8 +5486,8 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     /// inserted, which is why the two cases are the same code -- an ordinary merge is the case where
     /// either every output survives or the only one does not.
     /// </summary>
-    /// <param name = "outputs">every segment this merge produced, in the order they should appear in the index</param>
-    /// <param name = "docMapsPerOutput">each output's document maps, so a delete that arrived while merging is
+    /// <param name="outputs">every segment this merge produced, in the order they should appear in the index</param>
+    /// <param name="docMapsPerOutput">each output's document maps, so a delete that arrived while merging is
     /// carried over to the one output that owns the document</param>
     private bool CommitMerge(MergePolicy.OneMerge merge, IList<SegmentCommitInfo> outputs, IList<MergeState.DocMap[]> docMapsPerOutput)
     {
@@ -7473,7 +7473,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     /// <summary>
     /// Processes all events and might trigger a merge if the given seqNo is negative
     /// </summary>
-    /// <param name = "seqNo">if the seqNo is less than 0 this method will process events otherwise it's a
+    /// <param name="seqNo">if the seqNo is less than 0 this method will process events otherwise it's a
     ///     no-op.</param>
     /// <returns>the given seqId inverted if negative.</returns>
     private long MaybeProcessEvents(long seqNo)

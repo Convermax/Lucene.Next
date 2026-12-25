@@ -30,9 +30,9 @@ public interface IEscapeQuerySyntax
 
     /// <summary>
     /// </summary>
-    /// <param name = "text">- text to be escaped</param>
-    /// <param name = "locale">- locale for the current query</param>
-    /// <param name = "type">- select the type of escape operation to use</param>
+    /// <param name="text">- text to be escaped</param>
+    /// <param name="locale">- locale for the current query</param>
+    /// <param name="type">- select the type of escape operation to use</param>
     /// <returns>escaped text</returns>
     ICharSequence Escape(ICharSequence text, Locale locale, Type type);
 }

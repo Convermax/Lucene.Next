@@ -9,7 +9,7 @@ public class LeakFS : HandleTrackingFS
     /// <summary>
     /// Create a new instance, tracking file handle leaks for the specified delegate filesystem.
     /// </summary>
-    /// <param name = "delegate">delegate filesystem to wrap.</param>
+    /// <param name="delegate">delegate filesystem to wrap.</param>
     public LeakFS(FileSystem @delegate) : base("leakfs://", @delegate)
     {
     }

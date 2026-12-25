@@ -263,8 +263,8 @@ public class SparseFixedBitSet : BitSet, IBits
     /// <summary>
     /// Sets a range of bits
     /// </summary>
-    /// <param name = "startIndex">lower index</param>
-    /// <param name = "endIndex">one-past the last bit to set</param>
+    /// <param name="startIndex">lower index</param>
+    /// <param name="endIndex">one-past the last bit to set</param>
     public virtual void Set(int startIndex, int endIndex)
     {
         if (Asserts.Enabled && !(startIndex >= 0 && startIndex < length))

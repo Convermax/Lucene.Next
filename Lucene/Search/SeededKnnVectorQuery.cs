@@ -25,8 +25,8 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
     /// <summary>
     /// Construct a new SeededKnnVectorQuery instance for a float vector field
     /// </summary>
-    /// <param name = "knnQuery">the knn query to be seeded</param>
-    /// <param name = "seed">a query seed to initiate the vector format search</param>
+    /// <param name="knnQuery">the knn query to be seeded</param>
+    /// <param name="seed">a query seed to initiate the vector format search</param>
     /// <returns>a new SeededKnnVectorQuery instance</returns>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static SeededKnnVectorQuery FromFloatQuery(KnnFloatVectorQuery knnQuery, Query seed)
@@ -37,8 +37,8 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
     /// <summary>
     /// Construct a new SeededKnnVectorQuery instance for a byte vector field
     /// </summary>
-    /// <param name = "knnQuery">the knn query to be seeded</param>
-    /// <param name = "seed">a query seed to initiate the vector format search</param>
+    /// <param name="knnQuery">the knn query to be seeded</param>
+    /// <param name="seed">a query seed to initiate the vector format search</param>
     /// <returns>a new SeededKnnVectorQuery instance</returns>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static SeededKnnVectorQuery FromByteQuery(KnnByteVectorQuery knnQuery, Query seed)

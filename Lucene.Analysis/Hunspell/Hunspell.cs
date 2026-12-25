@@ -35,8 +35,8 @@ public class Hunspell
 
     /// <summary>
     /// </summary>
-    /// <param name = "policy">a strategy determining what to do when API calls take too much time</param>
-    /// <param name = "checkCanceled">an object that's periodically called, allowing to interrupt spell-checking
+    /// <param name="policy">a strategy determining what to do when API calls take too much time</param>
+    /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt spell-checking
     ///     or suggestion generation by throwing an exception</param>
     public Hunspell(Dictionary dictionary, TimeoutPolicy policy, Runnable checkCanceled)
     {

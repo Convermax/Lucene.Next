@@ -20,9 +20,9 @@ public abstract class CharArrayIterator : CharacterIterator
     /// <summary>
     /// Set a new region of text to be examined by this iterator
     /// </summary>
-    /// <param name = "array">text buffer to examine</param>
-    /// <param name = "start">offset into buffer</param>
-    /// <param name = "length">maximum length to examine</param>
+    /// <param name="array">text buffer to examine</param>
+    /// <param name="start">offset into buffer</param>
+    /// <param name="length">maximum length to examine</param>
     public virtual void SetText(char[] array, int start, int length)
     {
         this.array = array;

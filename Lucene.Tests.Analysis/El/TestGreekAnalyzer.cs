@@ -7,7 +7,7 @@ public class TestGreekAnalyzer : BaseTokenStreamTestCase
     /// <summary>
     /// Test the analysis of various greek strings.
     /// </summary>
-    /// <exception cref = "Exception">in case an error occurs</exception>
+    /// <exception cref="Exception">in case an error occurs</exception>
     public virtual void TestAnalyzer()
     {
         Analyzer a = new GreekAnalyzer();

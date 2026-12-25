@@ -66,7 +66,7 @@ public abstract class VectorizationProvider
     /// Returns the default instance of the provider matching vectorization possibilities of actual
     /// runtime.
     /// </summary>
-    /// <exception cref = "IllegalCallerException">if the singleton getter is not called from known Lucene classes.</exception>
+    /// <exception cref="IllegalCallerException">if the singleton getter is not called from known Lucene classes.</exception>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static VectorizationProvider GetInstance()
     {

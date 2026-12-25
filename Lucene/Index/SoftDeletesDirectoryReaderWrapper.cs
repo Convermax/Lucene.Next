@@ -18,8 +18,8 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
     /// <summary>
     /// Creates a new soft deletes wrapper.
     /// </summary>
-    /// <param name = "in">the incoming directory reader</param>
-    /// <param name = "field">the soft deletes field</param>
+    /// <param name="in">the incoming directory reader</param>
+    /// <param name="field">the soft deletes field</param>
     public SoftDeletesDirectoryReaderWrapper(DirectoryReader @in, string field) : this(@in, new SoftDeletesSubReaderWrapper(Collections.EmptyMap<CacheKey, LeafReader>(), field))
     {
     }

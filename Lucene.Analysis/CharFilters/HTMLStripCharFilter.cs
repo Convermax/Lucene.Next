@@ -930,8 +930,8 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// Creates a new HTMLStripCharFilter over the provided Reader
     /// with the specified start and end tags.
     /// </summary>
-    /// <param name = "in">Reader to strip html tags from.</param>
-    /// <param name = "escapedTags">Tags in this set (both start and end tags)
+    /// <param name="in">Reader to strip html tags from.</param>
+    /// <param name="escapedTags">Tags in this set (both start and end tags)
     ///  will not be filtered out.</param>
     public HTMLStripCharFilter(TextReader @in, HashSet<string> escapedTags) : this(@in)
     {
@@ -1248,7 +1248,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <summary>
     /// Enters a new lexical state.
     /// </summary>
-    /// <param name = "newState">the new lexical state</param>
+    /// <param name="newState">the new lexical state</param>
     private void Yybegin(int newState)
     {
         zzLexicalState = newState;

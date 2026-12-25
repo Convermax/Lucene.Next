@@ -52,7 +52,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
     /// <summary>
     /// Create a sort field based on the value of this producer
     /// </summary>
-    /// <param name = "reverse">true if the sort should be decreasing</param>
+    /// <param name="reverse">true if the sort should be decreasing</param>
     public virtual SortField GetSortField(bool reverse)
     {
         return new LongValuesSortField(this, reverse, 0);
@@ -61,8 +61,8 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
     /// <summary>
     /// Create a sort field based on the value of this producer
     /// </summary>
-    /// <param name = "reverse">true if the sort should be decreasing</param>
-    /// <param name = "missingValue">a placeholder to use for documents with no value</param>
+    /// <param name="reverse">true if the sort should be decreasing</param>
+    /// <param name="missingValue">a placeholder to use for documents with no value</param>
     public virtual SortField GetSortField(bool reverse, long missingValue)
     {
         return new LongValuesSortField(this, reverse, missingValue);

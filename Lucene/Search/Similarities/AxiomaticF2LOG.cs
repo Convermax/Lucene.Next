@@ -10,7 +10,7 @@ public class AxiomaticF2LOG : Axiomatic
     /// <summary>
     /// Constructor setting s only, letting k and queryLen to default
     /// </summary>
-    /// <param name = "s">hyperparam for the growth function</param>
+    /// <param name="s">hyperparam for the growth function</param>
     public AxiomaticF2LOG(float s) : base(s)
     {
     }

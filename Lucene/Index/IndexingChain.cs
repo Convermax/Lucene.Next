@@ -746,9 +746,9 @@ internal sealed class IndexingChain : IAccountable
     /// Process a column-oriented batch of documents. Iterates the batch's columns, validates each
     /// column's field type, and feeds values to the appropriate DocValuesWriter.
     /// </summary>
-    /// <param name = "baseDocID">the segment-level doc ID for the first document in the batch (batch-local doc
+    /// <param name="baseDocID">the segment-level doc ID for the first document in the batch (batch-local doc
     ///     0 maps to this value)</param>
-    /// <param name = "columnBatch">the column-oriented batch</param>
+    /// <param name="columnBatch">the column-oriented batch</param>
     internal void ProcessBatch(int baseDocID, ColumnBatch columnBatch)
     {
         int numDocs = columnBatch.NumDocs;

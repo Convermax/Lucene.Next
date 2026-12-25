@@ -100,13 +100,13 @@ public class HnswGraphBuilder : IHnswBuilder
     /// Reads all the vectors from vector values, builds a graph connecting them by their dense
     /// ordinals, using the given hyperparameter settings, and returns the resulting graph.
     /// </summary>
-    /// <param name = "scorerSupplier">a supplier to create vector scorer from ordinals.</param>
-    /// <param name = "M">– graph fanout parameter used to calculate the maximum number of connections a node
+    /// <param name="scorerSupplier">a supplier to create vector scorer from ordinals.</param>
+    /// <param name="M">– graph fanout parameter used to calculate the maximum number of connections a node
     ///     can have – M on upper layers, and M * 2 on the lowest level.</param>
-    /// <param name = "beamWidth">the size of the beam search to use when finding nearest neighbors.</param>
-    /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
+    /// <param name="beamWidth">the size of the beam search to use when finding nearest neighbors.</param>
+    /// <param name="seed">the seed for a random number generator used during graph construction. Provide this
     ///     to ensure repeatable construction.</param>
-    /// <param name = "graphSize">size of graph, if unknown, pass in -1</param>
+    /// <param name="graphSize">size of graph, if unknown, pass in -1</param>
     protected internal HnswGraphBuilder(IRandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, int graphSize) : this(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(M, graphSize))
     {
     }
@@ -119,11 +119,11 @@ public class HnswGraphBuilder : IHnswBuilder
     /// Reads all the vectors from vector values, builds a graph connecting them by their dense
     /// ordinals, using the given hyperparameter settings, and returns the resulting graph.
     /// </summary>
-    /// <param name = "scorerSupplier">a supplier to create vector scorer from ordinals.</param>
-    /// <param name = "beamWidth">the size of the beam search to use when finding nearest neighbors.</param>
-    /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
+    /// <param name="scorerSupplier">a supplier to create vector scorer from ordinals.</param>
+    /// <param name="beamWidth">the size of the beam search to use when finding nearest neighbors.</param>
+    /// <param name="seed">the seed for a random number generator used during graph construction. Provide this
     ///     to ensure repeatable construction.</param>
-    /// <param name = "hnsw">the graph to build, can be previously initialized</param>
+    /// <param name="hnsw">the graph to build, can be previously initialized</param>
     internal HnswGraphBuilder(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, HnswGraphSearcher graphSearcher)
     {
         if (hnsw.MaxConn <= 0)
@@ -543,9 +543,9 @@ public class HnswGraphBuilder : IHnswBuilder
 
     /// <summary>
     /// </summary>
-    /// <param name = "score">the score of the new candidate and node n, to be compared with scores of the
+    /// <param name="score">the score of the new candidate and node n, to be compared with scores of the
     ///     candidate and n's neighbors</param>
-    /// <param name = "neighbors">the neighbors selected so far</param>
+    /// <param name="neighbors">the neighbors selected so far</param>
     /// <returns>whether the candidate is diverse given the existing neighbors</returns>
     private bool DiversityCheck(float score, NeighborArray neighbors, IRandomVectorScorer scorer)
     {
@@ -862,7 +862,7 @@ public class HnswGraphBuilder : IHnswBuilder
         private long visitedCount;
         /// <summary>
         /// </summary>
-        /// <param name = "k">the number of neighbors to collect</param>
+        /// <param name="k">the number of neighbors to collect</param>
         public GraphBuilderKnnCollector(int k)
         {
             this.queue = new NeighborQueue(k, false);

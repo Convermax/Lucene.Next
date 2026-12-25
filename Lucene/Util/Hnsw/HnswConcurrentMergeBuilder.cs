@@ -42,7 +42,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
     /// Creates a builder that, when the pruned source graph had deletes, repairs its disconnected
     /// nodes across the worker pool and rebalances it before inserting the remaining vectors.
     /// </summary>
-    /// <param name = "prunedGraph">the deferred repair state, or null when the reused graph had no deletes</param>
+    /// <param name="prunedGraph">the deferred repair state, or null when the reused graph had no deletes</param>
     internal HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, IRandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, BitSet initializedNodes, InitializedHnswGraphBuilder.PrunedGraph prunedGraph) : this(taskExecutor, numWorker, scorerSupplier, beamWidth, hnsw, initializedNodes, prunedGraph, ListUtils.Of<IOSupplier<HnswGraph>>(), new int[0][])
     {
     }
@@ -246,8 +246,8 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
     /// <summary>
     /// How a graph is joined.
     /// </summary>
-    /// <param name = "OrdMap">maps ordinals of the graph being joined to ordinals of the merged graph</param>
-    /// <param name = "JoinSet">the join set of the graph being joined; its other nodes are the clear bits</param>
+    /// <param name="OrdMap">maps ordinals of the graph being joined to ordinals of the merged graph</param>
+    /// <param name="JoinSet">the join set of the graph being joined; its other nodes are the clear bits</param>
     private record JoinPlan(int[] OrdMap, FixedBitSet JoinSet)
     {
         internal static JoinPlan Create(HnswGraph graph, int[] ordMap)

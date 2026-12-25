@@ -37,10 +37,10 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// Creates a new QueryAutoStopWordAnalyzer with stopwords calculated for all indexed fields from
     /// terms with a document frequency greater than the given maxDocFreq
     /// </summary>
-    /// <param name = "delegate">Analyzer whose TokenStream will be filtered</param>
-    /// <param name = "indexReader">IndexReader to identify the stopwords from</param>
-    /// <param name = "maxDocFreq">Document frequency terms should be above in order to be stopwords</param>
-    /// <exception cref = "IOException">Can be thrown while reading from the IndexReader</exception>
+    /// <param name="delegate">Analyzer whose TokenStream will be filtered</param>
+    /// <param name="indexReader">IndexReader to identify the stopwords from</param>
+    /// <param name="maxDocFreq">Document frequency terms should be above in order to be stopwords</param>
+    /// <exception cref="IOException">Can be thrown while reading from the IndexReader</exception>
     public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, int maxDocFreq) : this(@delegate, indexReader, FieldInfos.GetIndexedFields(indexReader), maxDocFreq)
     {
     }
@@ -49,11 +49,11 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// Creates a new QueryAutoStopWordAnalyzer with stopwords calculated for all indexed fields from
     /// terms with a document frequency percentage greater than the given maxPercentDocs
     /// </summary>
-    /// <param name = "delegate">Analyzer whose TokenStream will be filtered</param>
-    /// <param name = "indexReader">IndexReader to identify the stopwords from</param>
-    /// <param name = "maxPercentDocs">The maximum percentage (between 0.0 and 1.0) of index documents which
+    /// <param name="delegate">Analyzer whose TokenStream will be filtered</param>
+    /// <param name="indexReader">IndexReader to identify the stopwords from</param>
+    /// <param name="maxPercentDocs">The maximum percentage (between 0.0 and 1.0) of index documents which
     ///     contain a term, after which the word is considered to be a stop word</param>
-    /// <exception cref = "IOException">Can be thrown while reading from the IndexReader</exception>
+    /// <exception cref="IOException">Can be thrown while reading from the IndexReader</exception>
     public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, float maxPercentDocs) : this(@delegate, indexReader, FieldInfos.GetIndexedFields(indexReader), maxPercentDocs)
     {
     }
@@ -62,12 +62,12 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// Creates a new QueryAutoStopWordAnalyzer with stopwords calculated for the given selection of
     /// fields from terms with a document frequency percentage greater than the given maxPercentDocs
     /// </summary>
-    /// <param name = "delegate">Analyzer whose TokenStream will be filtered</param>
-    /// <param name = "indexReader">IndexReader to identify the stopwords from</param>
-    /// <param name = "fields">Selection of fields to calculate stopwords for</param>
-    /// <param name = "maxPercentDocs">The maximum percentage (between 0.0 and 1.0) of index documents which
+    /// <param name="delegate">Analyzer whose TokenStream will be filtered</param>
+    /// <param name="indexReader">IndexReader to identify the stopwords from</param>
+    /// <param name="fields">Selection of fields to calculate stopwords for</param>
+    /// <param name="maxPercentDocs">The maximum percentage (between 0.0 and 1.0) of index documents which
     ///     contain a term, after which the word is considered to be a stop word</param>
-    /// <exception cref = "IOException">Can be thrown while reading from the IndexReader</exception>
+    /// <exception cref="IOException">Can be thrown while reading from the IndexReader</exception>
     public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, ICollection<string> fields, float maxPercentDocs) : this(@delegate, indexReader, fields, (int)(indexReader.NumDocs * maxPercentDocs))
     {
     }
@@ -76,11 +76,11 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// Creates a new QueryAutoStopWordAnalyzer with stopwords calculated for the given selection of
     /// fields from terms with a document frequency greater than the given maxDocFreq
     /// </summary>
-    /// <param name = "delegate">Analyzer whose TokenStream will be filtered</param>
-    /// <param name = "indexReader">IndexReader to identify the stopwords from</param>
-    /// <param name = "fields">Selection of fields to calculate stopwords for</param>
-    /// <param name = "maxDocFreq">Document frequency terms should be above in order to be stopwords</param>
-    /// <exception cref = "IOException">Can be thrown while reading from the IndexReader</exception>
+    /// <param name="delegate">Analyzer whose TokenStream will be filtered</param>
+    /// <param name="indexReader">IndexReader to identify the stopwords from</param>
+    /// <param name="fields">Selection of fields to calculate stopwords for</param>
+    /// <param name="maxDocFreq">Document frequency terms should be above in order to be stopwords</param>
+    /// <exception cref="IOException">Can be thrown while reading from the IndexReader</exception>
     public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, ICollection<string> fields, int maxDocFreq) : base(@delegate.ReuseStrategy)
     {
         this.@delegate = @delegate;
@@ -126,7 +126,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// <summary>
     /// Provides information on which stop words have been identified for a field
     /// </summary>
-    /// <param name = "fieldName">The field for which stop words identified in "addStopWords" method calls will
+    /// <param name="fieldName">The field for which stop words identified in "addStopWords" method calls will
     ///     be returned</param>
     /// <returns>the stop words identified for a field</returns>
     public string[] GetStopWords(string fieldName)

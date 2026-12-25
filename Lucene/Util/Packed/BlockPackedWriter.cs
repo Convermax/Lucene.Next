@@ -39,7 +39,7 @@ public sealed class BlockPackedWriter : AbstractBlockPackedWriter
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name = "blockSize">the number of values of a single block, must be a power of 2</param>
+    /// <param name="blockSize">the number of values of a single block, must be a power of 2</param>
     public BlockPackedWriter(DataOutput @out, int blockSize) : base(@out, blockSize)
     {
     }

@@ -14,7 +14,7 @@ public class WindowsFS : HandleTrackingFS
     /// <summary>
     /// Create a new instance, wrapping the delegate filesystem to act like Windows.
     /// </summary>
-    /// <param name = "delegate">delegate filesystem to wrap.</param>
+    /// <param name="delegate">delegate filesystem to wrap.</param>
     public WindowsFS(FileSystem @delegate) : base("windows://", @delegate)
     {
     }

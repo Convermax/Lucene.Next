@@ -119,7 +119,7 @@ public class TestDirectoryReader : LuceneTestCase
     /// <summary>
     /// Tests the IndexReader.getFieldNames implementation
     /// </summary>
-    /// <exception cref = "Exception">on error</exception>
+    /// <exception cref="Exception">on error</exception>
     public virtual void TestGetFieldNames()
     {
         Directory d = NewDirectory();

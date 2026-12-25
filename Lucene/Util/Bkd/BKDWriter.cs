@@ -1357,9 +1357,9 @@ public class BKDWriter : IDisposable
     /// <summary>
     /// Pick the next dimension to split.
     /// </summary>
-    /// <param name = "minPackedValue">the min values for all dimensions</param>
-    /// <param name = "maxPackedValue">the max values for all dimensions</param>
-    /// <param name = "parentSplits">how many times each dim has been split on the parent levels</param>
+    /// <param name="minPackedValue">the min values for all dimensions</param>
+    /// <param name="maxPackedValue">the max values for all dimensions</param>
+    /// <param name="parentSplits">how many times each dim has been split on the parent levels</param>
     /// <returns>the dimension to split</returns>
     protected virtual int Split(byte[] minPackedValue, byte[] maxPackedValue, int[] parentSplits)
     {

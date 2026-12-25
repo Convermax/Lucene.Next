@@ -24,8 +24,8 @@ public sealed class TypeAsSynonymFilter : TokenFilter
 
     /// <summary>
     /// </summary>
-    /// <param name = "input">input tokenstream</param>
-    /// <param name = "prefix">Prepend this string to every token type emitted as token text. If null, nothing
+    /// <param name="input">input tokenstream</param>
+    /// <param name="prefix">Prepend this string to every token type emitted as token text. If null, nothing
     ///     will be prepended.</param>
     public TypeAsSynonymFilter(TokenStream input, string prefix) : this(input, prefix, null, ~0)
     {
@@ -33,11 +33,11 @@ public sealed class TypeAsSynonymFilter : TokenFilter
 
     /// <summary>
     /// </summary>
-    /// <param name = "input">input tokenstream</param>
-    /// <param name = "prefix">Prepend this string to every token type emitted as token text. If null, nothing
+    /// <param name="input">input tokenstream</param>
+    /// <param name="prefix">Prepend this string to every token type emitted as token text. If null, nothing
     ///     will be prepended.</param>
-    /// <param name = "ignore">types to ignore (and not convert to a synonym)</param>
-    /// <param name = "synFlagsMask">a mask to control what flags are propagated to the synonym.</param>
+    /// <param name="ignore">types to ignore (and not convert to a synonym)</param>
+    /// <param name="synFlagsMask">a mask to control what flags are propagated to the synonym.</param>
     public TypeAsSynonymFilter(TokenStream input, string prefix, ISet<string> ignore, int synFlagsMask) : base(input)
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

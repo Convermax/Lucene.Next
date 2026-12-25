@@ -197,8 +197,8 @@ public class SearcherLifetimeManager : IDisposable
         /// <summary>
         /// Return true if this searcher should be removed.
         /// </summary>
-        /// <param name = "ageSec">how much time has passed since this searcher was the current (live) searcher</param>
-        /// <param name = "searcher">Searcher</param>
+        /// <param name="ageSec">how much time has passed since this searcher was the current (live) searcher</param>
+        /// <param name="searcher">Searcher</param>
         bool DoPrune(double ageSec, IndexSearcher searcher);
     }
 

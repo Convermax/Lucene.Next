@@ -167,7 +167,7 @@ public abstract class RunAutomaton : IAccountable
     /// <summary>
     /// Returns acceptance status for given state.
     /// </summary>
-    /// <param name = "state">the state</param>
+    /// <param name="state">the state</param>
     /// <returns>whether the state is accepted</returns>
     public bool IsAccept(int state)
     {

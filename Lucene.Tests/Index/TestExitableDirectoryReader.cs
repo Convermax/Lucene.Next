@@ -71,7 +71,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
     /// <summary>
     /// Tests timing out of TermsEnum iterations
     /// </summary>
-    /// <exception cref = "Exception">on error</exception>
+    /// <exception cref="Exception">on error</exception>
     public virtual void TestExitableFilterTermsIndexReader()
     {
         Directory directory = NewDirectory();
@@ -131,7 +131,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
     ///
     /// <p>TODO: incredibly slow
     /// </summary>
-    /// <exception cref = "Exception">on error</exception>
+    /// <exception cref="Exception">on error</exception>
     [Nightly]
     public virtual void TestExitableTermsEnumSampleTimeoutCheck()
     {
@@ -175,7 +175,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
     /// <summary>
     /// Tests timing out of PointValues queries
     /// </summary>
-    /// <exception cref = "Exception">on error</exception>
+    /// <exception cref="Exception">on error</exception>
     public virtual void TestExitablePointValuesIndexReader()
     {
         Directory directory = NewDirectory();

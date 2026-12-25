@@ -137,7 +137,7 @@ public class TestTimSorterWorstCase : LuceneTestCase
     /// These conditions guarantee that TimSort merges all x_j's one by one (resulting in X) using only
     /// merges on the second-to-last element.
     /// </summary>
-    /// <param name = "X">The sum of the sequence that should be added to runs.</param>
+    /// <param name="X">The sum of the sequence that should be added to runs.</param>
     private static void GenerateWrongElem(int X, int minRun, IList<int> runs)
     {
         for (int newTotal; X >= 2 * minRun + 1; X = newTotal)

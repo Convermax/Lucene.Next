@@ -142,8 +142,8 @@ public abstract class RadixSelector : Selector
 
     /// <summary>
     /// </summary>
-    /// <param name = "d">the character number to compare</param>
-    /// <param name = "l">the level of recursion</param>
+    /// <param name="d">the character number to compare</param>
+    /// <param name="l">the level of recursion</param>
     private void RadixSelect(int from, int to, int k, int d, int l)
     {
         int[] histogram = this.histogram;

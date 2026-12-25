@@ -38,10 +38,10 @@ public class CheckHits : JUnitAssert
     /// <p>Note that when using the HitCollector API, documents will be collected if they "match"
     /// regardless of what their score is.
     /// </summary>
-    /// <param name = "query">the query to test</param>
-    /// <param name = "searcher">the searcher to test the query against</param>
-    /// <param name = "defaultFieldName">used for displaying the query in assertion messages</param>
-    /// <param name = "results">a list of documentIds that must match the query</param>
+    /// <param name="query">the query to test</param>
+    /// <param name="searcher">the searcher to test the query against</param>
+    /// <param name="defaultFieldName">used for displaying the query in assertion messages</param>
+    /// <param name="results">a list of documentIds that must match the query</param>
     /// <remarks>@see#checkHits</remarks>
     public static void CheckHitCollector(Random random, Query query, string defaultFieldName, IndexSearcher searcher, int[] results)
     {
@@ -117,10 +117,10 @@ public class CheckHits : JUnitAssert
     /// <p>Note that when using the Hits API, documents will only be returned if they have a positive
     /// normalized score.
     /// </summary>
-    /// <param name = "query">the query to test</param>
-    /// <param name = "searcher">the searcher to test the query against</param>
-    /// <param name = "defaultFieldName">used for displaying the query in assertion messages</param>
-    /// <param name = "results">a list of documentIds that must match the query</param>
+    /// <param name="query">the query to test</param>
+    /// <param name="searcher">the searcher to test the query against</param>
+    /// <param name="defaultFieldName">used for displaying the query in assertion messages</param>
+    /// <param name="results">a list of documentIds that must match the query</param>
     /// <remarks>@see#checkHitCollector</remarks>
     public static void DoCheckHits(Random random, Query query, string defaultFieldName, IndexSearcher searcher, int[] results)
     {
@@ -248,9 +248,9 @@ public class CheckHits : JUnitAssert
     /// Asserts that the explanation value for every document matching a query corresponds with the
     /// true score.
     /// </summary>
-    /// <param name = "query">the query to test</param>
-    /// <param name = "searcher">the searcher to test the query against</param>
-    /// <param name = "defaultFieldName">used for displaying the query in assertion messages</param>
+    /// <param name="query">the query to test</param>
+    /// <param name="searcher">the searcher to test the query against</param>
+    /// <param name="defaultFieldName">used for displaying the query in assertion messages</param>
     /// <remarks>
     /// @seeExplanationAsserter
     /// @see#checkExplanations(Query, String, IndexSearcher, boolean) for a "deep" testing of the
@@ -265,10 +265,10 @@ public class CheckHits : JUnitAssert
     /// Asserts that the explanation value for every document matching a query corresponds with the
     /// true score. Optionally does "deep" testing of the explanation details.
     /// </summary>
-    /// <param name = "query">the query to test</param>
-    /// <param name = "searcher">the searcher to test the query against</param>
-    /// <param name = "defaultFieldName">used for displaying the query in assertion messages</param>
-    /// <param name = "deep">indicates whether a deep comparison of sub-Explanation details should be executed</param>
+    /// <param name="query">the query to test</param>
+    /// <param name="searcher">the searcher to test the query against</param>
+    /// <param name="defaultFieldName">used for displaying the query in assertion messages</param>
+    /// <param name="deep">indicates whether a deep comparison of sub-Explanation details should be executed</param>
     /// <remarks>@seeExplanationAsserter</remarks>
     public static void CheckExplanations(Query query, string defaultFieldName, IndexSearcher searcher, bool deep)
     {
@@ -305,8 +305,8 @@ public class CheckHits : JUnitAssert
     /// Asserts that the result of calling {@link Weight#matches(LeafReaderContext, int)} for every
     /// document matching a query returns a non-null {@link Matches}
     /// </summary>
-    /// <param name = "query">the query to test</param>
-    /// <param name = "searcher">the search to test against</param>
+    /// <param name="query">the query to test</param>
+    /// <param name="searcher">the search to test against</param>
     public static void CheckMatches(Query query, IndexSearcher searcher)
     {
         searcher.Search(query, new AnonymousCollectorManager1(query, searcher));
@@ -339,11 +339,11 @@ public class CheckHits : JUnitAssert
     /// Assert that an explanation has the expected score, and optionally that its sub-details
     /// max/sum/factor match to that score.
     /// </summary>
-    /// <param name = "q">String representation of the query for assertion messages</param>
-    /// <param name = "doc">Document ID for assertion messages</param>
-    /// <param name = "score">Real score value of doc with query q</param>
-    /// <param name = "deep">indicates whether a deep comparison of sub-Explanation details should be executed</param>
-    /// <param name = "expl">The Explanation to match against score</param>
+    /// <param name="q">String representation of the query for assertion messages</param>
+    /// <param name="doc">Document ID for assertion messages</param>
+    /// <param name="score">Real score value of doc with query q</param>
+    /// <param name="deep">indicates whether a deep comparison of sub-Explanation details should be executed</param>
+    /// <param name="expl">The Explanation to match against score</param>
      // TODO: speed up this method to not be so slow
     public static void VerifyExplanation(string q, int doc, float score, bool deep, Explanation expl)
     {

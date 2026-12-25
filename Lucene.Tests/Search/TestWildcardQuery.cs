@@ -196,7 +196,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// <summary>
     /// Tests Wildcard queries with a question mark.
     /// </summary>
-    /// <exception cref = "IOException">if an error occurs</exception>
+    /// <exception cref="IOException">if an error occurs</exception>
     public virtual void TestQuestionmark()
     {
         Directory indexStore = GetIndexStore("body", new string[] { "metal", "metals", "mXtals", "mXtXls" });

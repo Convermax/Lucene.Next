@@ -23,9 +23,9 @@ public sealed class LimitTokenCountAnalyzer : AnalyzerWrapper
     /// <summary>
     /// Build an analyzer that limits the maximum number of tokens per field.
     /// </summary>
-    /// <param name = "delegate">the analyzer to wrap</param>
-    /// <param name = "maxTokenCount">max number of tokens to produce</param>
-    /// <param name = "consumeAllTokens">whether all tokens from the delegate should be consumed even if
+    /// <param name="delegate">the analyzer to wrap</param>
+    /// <param name="maxTokenCount">max number of tokens to produce</param>
+    /// <param name="consumeAllTokens">whether all tokens from the delegate should be consumed even if
     ///     maxTokenCount is reached.</param>
     public LimitTokenCountAnalyzer(Analyzer @delegate, int maxTokenCount, bool consumeAllTokens) : base(@delegate.ReuseStrategy)
     {

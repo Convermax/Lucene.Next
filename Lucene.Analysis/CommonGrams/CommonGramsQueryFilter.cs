@@ -31,7 +31,7 @@ public sealed class CommonGramsQueryFilter : TokenFilter
     /// <summary>
     /// Constructs a new CommonGramsQueryFilter based on the provided CommonGramsFilter
     /// </summary>
-    /// <param name = "input">CommonGramsFilter the QueryFilter will use</param>
+    /// <param name="input">CommonGramsFilter the QueryFilter will use</param>
     public CommonGramsQueryFilter(CommonGramsFilter input) : base(input)
     {
         typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));

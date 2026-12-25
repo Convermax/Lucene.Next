@@ -47,10 +47,10 @@ public sealed class HunspellStemFilter : TokenFilter
     /// Creates a new HunspellStemFilter that will stem tokens from the given TokenStream using affix
     /// rules in the provided Dictionary
     /// </summary>
-    /// <param name = "input">TokenStream whose tokens will be stemmed</param>
-    /// <param name = "dictionary">HunspellDictionary containing the affix rules and words that will be used to
+    /// <param name="input">TokenStream whose tokens will be stemmed</param>
+    /// <param name="dictionary">HunspellDictionary containing the affix rules and words that will be used to
     ///     stem the tokens</param>
-    /// <param name = "longestOnly">true if only the longest term should be output.</param>
+    /// <param name="longestOnly">true if only the longest term should be output.</param>
     public HunspellStemFilter(TokenStream input, Dictionary dictionary, bool dedup, bool longestOnly) : base(input)
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

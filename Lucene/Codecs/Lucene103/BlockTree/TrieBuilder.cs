@@ -31,9 +31,9 @@ internal class TrieBuilder
     /// <summary>
     /// The output describing the term block the prefix point to.
     /// </summary>
-    /// <param name = "Fp">the file pointer to the on-disk terms block which a trie node points to.</param>
-    /// <param name = "HasTerms">false if this on-disk block consists entirely of pointers to child blocks.</param>
-    /// <param name = "FloorData">will be non-null when a large block of terms sharing a single trie prefix is
+    /// <param name="Fp">the file pointer to the on-disk terms block which a trie node points to.</param>
+    /// <param name="HasTerms">false if this on-disk block consists entirely of pointers to child blocks.</param>
+    /// <param name="FloorData">will be non-null when a large block of terms sharing a single trie prefix is
     ///     split into multiple on-disk blocks.</param>
     internal record Output(long Fp, bool HasTerms, BytesRef FloorData)
     {

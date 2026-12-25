@@ -18,8 +18,8 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
     /// Construct a {@code FilterFileSystemProvider} indicated by the specified {@code scheme} and
     /// wrapping functionality of the provider of the specified base filesystem.
     /// </summary>
-    /// <param name = "scheme">URI scheme</param>
-    /// <param name = "delegateInstance">specified base filesystem.</param>
+    /// <param name="scheme">URI scheme</param>
+    /// <param name="delegateInstance">specified base filesystem.</param>
     public FilterFileSystemProvider(string scheme, FileSystem delegateInstance)
     {
         this.scheme = Objects.RequireNonNull(scheme);
@@ -32,8 +32,8 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
     /// Construct a {@code FilterFileSystemProvider} indicated by the specified {@code scheme} and
     /// wrapping functionality of the provider. You must set the singleton {@code filesystem} yourself.
     /// </summary>
-    /// <param name = "scheme">URI scheme</param>
-    /// <param name = "delegate">specified base provider.</param>
+    /// <param name="scheme">URI scheme</param>
+    /// <param name="delegate">specified base provider.</param>
     public FilterFileSystemProvider(string scheme, FileSystemProvider @delegate)
     {
         this.scheme = Objects.RequireNonNull(scheme);

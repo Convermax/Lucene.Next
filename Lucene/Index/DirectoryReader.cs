@@ -29,8 +29,8 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <summary>
     /// Returns a IndexReader reading the index in the given Directory
     /// </summary>
-    /// <param name = "directory">the index directory</param>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <param name="directory">the index directory</param>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public static DirectoryReader Open(Directory directory)
     {
         return StandardDirectoryReader.Open(directory, null, null);
@@ -39,9 +39,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <summary>
     /// Returns a IndexReader reading the index in the given Directory
     /// </summary>
-    /// <param name = "directory">the index directory</param>
-    /// <param name = "executorService">used to open segment readers in parallel</param>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <param name="directory">the index directory</param>
+    /// <param name="executorService">used to open segment readers in parallel</param>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public static DirectoryReader Open(Directory directory, ExecutorService executorService)
     {
         return StandardDirectoryReader.Open(directory, null, null, executorService);

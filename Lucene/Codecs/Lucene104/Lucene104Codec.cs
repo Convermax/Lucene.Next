@@ -114,7 +114,7 @@ public class Lucene104Codec : Codec
     /// <summary>
     /// Instantiates a new codec, specifying the stored fields compression mode to use.
     /// </summary>
-    /// <param name = "mode">stored fields compression mode to use for newly flushed/merged segments.</param>
+    /// <param name="mode">stored fields compression mode to use for newly flushed/merged segments.</param>
     public Lucene104Codec(Mode mode) : base("Lucene104")
     {
         this.storedFieldsFormat = new Lucene90StoredFieldsFormat(Objects.RequireNonNull(mode).StoredMode);

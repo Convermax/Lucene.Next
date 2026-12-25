@@ -35,7 +35,7 @@ public abstract class FilterCodecReader : CodecReader
     /// <summary>
     /// Creates a new FilterCodecReader.
     /// </summary>
-    /// <param name = "in">the underlying CodecReader instance.</param>
+    /// <param name="in">the underlying CodecReader instance.</param>
     public FilterCodecReader(CodecReader @in)
     {
         this.@in = Objects.RequireNonNull(@in);

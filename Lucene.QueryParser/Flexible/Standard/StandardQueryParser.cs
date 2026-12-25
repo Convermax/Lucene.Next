@@ -423,7 +423,7 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     /// <summary>
     /// Gets or sets the prefix length for fuzzy queries. Default is 0.
     /// </summary>
-    /// <param name = "fuzzyPrefixLength">The fuzzyPrefixLength to set.</param>
+    /// <param name="fuzzyPrefixLength">The fuzzyPrefixLength to set.</param>
     public virtual int FuzzyPrefixLength
     {
         get
@@ -476,7 +476,7 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     /// <summary>
     /// Gets or sets the boost used for each field.
     /// </summary>
-    /// <param name = "boosts">a collection that maps a field to its boost</param>
+    /// <param name="boosts">a collection that maps a field to its boost</param>
     public virtual Dictionary<string, float> FieldsBoost
     {
         get => QueryConfigHandler[ConfigurationKeys.FieldBoostMap];

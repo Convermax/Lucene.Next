@@ -92,8 +92,8 @@ public class NGramFragmentChecker : IFragmentChecker
     /// themselves or full words of the language. The words are case-sensitive, so be sure to include
     /// upper-case and title-case variants if they're accepted by the spellchecker.
     /// </summary>
-    /// <param name = "n">the length of the ngrams to consider.</param>
-    /// <param name = "words">the strings to extract n-grams from</param>
+    /// <param name="n">the length of the ngrams to consider.</param>
+    /// <param name="words">the strings to extract n-grams from</param>
     public static NGramFragmentChecker FromWords(int n, Collection<ICharSequence> words)
     {
         JavaBitSet hashes = new JavaBitSet(Integer.HighestOneBit(words.Count) * 4);

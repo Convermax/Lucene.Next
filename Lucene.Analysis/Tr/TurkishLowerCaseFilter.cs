@@ -22,7 +22,7 @@ public sealed class TurkishLowerCaseFilter : TokenFilter
     /// <summary>
     /// Create a new TurkishLowerCaseFilter, that normalizes Turkish token text to lower case.
     /// </summary>
-    /// <param name = "in">TokenStream to filter</param>
+    /// <param name="in">TokenStream to filter</param>
     public TurkishLowerCaseFilter(TokenStream @in) : base(@in)
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

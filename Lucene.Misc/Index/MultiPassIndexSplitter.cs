@@ -29,12 +29,12 @@ public class MultiPassIndexSplitter
     /// <summary>
     /// Split source index into multiple parts.
     /// </summary>
-    /// <param name = "in">source index, can have deletions, can have multiple segments (or multiple readers).</param>
-    /// <param name = "outputs">list of directories where the output parts will be stored.</param>
-    /// <param name = "seq">if true, then the source index will be split into equal increasing ranges of
+    /// <param name="in">source index, can have deletions, can have multiple segments (or multiple readers).</param>
+    /// <param name="outputs">list of directories where the output parts will be stored.</param>
+    /// <param name="seq">if true, then the source index will be split into equal increasing ranges of
     ///     document id-s. If false, source document id-s will be assigned in a deterministic
     ///     round-robin fashion to one of the output splits.</param>
-    /// <exception cref = "IOException">If there is a low-level I/O error</exception>
+    /// <exception cref="IOException">If there is a low-level I/O error</exception>
     public virtual void Split(IndexReader @in, Directory[] outputs, bool seq)
     {
         if (outputs == null || outputs.Length < 2)

@@ -140,14 +140,14 @@ public abstract class SpanWeight : Weight
     /// <summary>
     /// Collect all TermStates used by this Weight
     /// </summary>
-    /// <param name = "contexts">a map to add the TermStates to</param>
+    /// <param name="contexts">a map to add the TermStates to</param>
     public abstract void ExtractTermStates(IDictionary<Term, TermStates> contexts);
     /// <summary>
     /// Expert: Return a Spans object iterating over matches from this Weight
     /// </summary>
-    /// <param name = "ctx">a LeafReaderContext for this Spans</param>
+    /// <param name="ctx">a LeafReaderContext for this Spans</param>
     /// <returns>a Spans</returns>
-    /// <exception cref = "IOException">on error</exception>
+    /// <exception cref="IOException">on error</exception>
     public abstract Spans GetSpans(LeafReaderContext ctx, Postings requiredPostings);
     public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
     {

@@ -30,7 +30,7 @@ public sealed class PerFieldAnalyzerWrapper : DelegatingAnalyzerWrapper
     /// <summary>
     /// Constructs with default analyzer.
     /// </summary>
-    /// <param name = "defaultAnalyzer">Any fields not specifically defined to use a different analyzer will use
+    /// <param name="defaultAnalyzer">Any fields not specifically defined to use a different analyzer will use
     ///     the one provided here.</param>
     public PerFieldAnalyzerWrapper(Analyzer defaultAnalyzer) : this(defaultAnalyzer, null)
     {
@@ -39,9 +39,9 @@ public sealed class PerFieldAnalyzerWrapper : DelegatingAnalyzerWrapper
     /// <summary>
     /// Constructs with default analyzer and a map of analyzers to use for specific fields.
     /// </summary>
-    /// <param name = "defaultAnalyzer">Any fields not specifically defined to use a different analyzer will use
+    /// <param name="defaultAnalyzer">Any fields not specifically defined to use a different analyzer will use
     ///     the one provided here.</param>
-    /// <param name = "fieldAnalyzers">a Map (String field name to the Analyzer) to be used for those fields</param>
+    /// <param name="fieldAnalyzers">a Map (String field name to the Analyzer) to be used for those fields</param>
     public PerFieldAnalyzerWrapper(Analyzer defaultAnalyzer, Dictionary<string, Analyzer> fieldAnalyzers) : base(PerFieldReuseStrategy)
     {
         this.defaultAnalyzer = defaultAnalyzer;

@@ -21,8 +21,8 @@ public interface ISyntaxParser
 {
     /// <summary>
     /// </summary>
-    /// <param name = "query">- query data to be parsed</param>
-    /// <param name = "field">- default field name</param>
+    /// <param name="query">- query data to be parsed</param>
+    /// <param name="field">- default field name</param>
     /// <returns>QueryNode tree</returns>
     IQueryNode Parse(ICharSequence query, ICharSequence field);
 }

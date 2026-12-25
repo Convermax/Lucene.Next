@@ -145,8 +145,8 @@ public static class VectorSimilarityFunctionExtensions
     /// Calculates a similarity score between the two vectors with a specified function. Higher
     /// similarity scores correspond to closer vectors. Each short represents a vector dimension.
     /// </summary>
-    /// <param name = "v1">a vector</param>
-    /// <param name = "v2">another vector, of the same dimension</param>
+    /// <param name="v1">a vector</param>
+    /// <param name="v2">another vector, of the same dimension</param>
     /// <returns>the value of the similarity function applied to the two vectors</returns>
     public static float Compare(this VectorSimilarityFunction vsf, short[] v1, short[] v2)
     {

@@ -15,8 +15,8 @@ public sealed class LongHeap
     /// <summary>
     /// Constructs a heap with specified size and initializes all elements with the given value.
     /// </summary>
-    /// <param name = "size">the number of elements to initialize in the heap.</param>
-    /// <param name = "initialValue">the value to fill the heap with.</param>
+    /// <param name="size">the number of elements to initialize in the heap.</param>
+    /// <param name="initialValue">the value to fill the heap with.</param>
     public LongHeap(int size, long initialValue) : this(size)
     {
         Arrays.Fill(heap, 1, size + 1, initialValue);
@@ -26,7 +26,7 @@ public sealed class LongHeap
     /// <summary>
     /// Create an empty priority queue of the configured initial size.
     /// </summary>
-    /// <param name = "initialCapacity">the initial capacity of the heap</param>
+    /// <param name="initialCapacity">the initial capacity of the heap</param>
     public LongHeap(int initialCapacity)
     {
         int heapSize;

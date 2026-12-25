@@ -65,7 +65,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, I
     /// <summary>
     /// New instance with sane defaults.
     /// </summary>
-    /// <param name = "expectedElements">The expected number of elements guaranteed not to cause buffer
+    /// <param name="expectedElements">The expected number of elements guaranteed not to cause buffer
     ///     expansion (inclusive).</param>
     public IntDoubleHashMap(int expectedElements) : this(expectedElements, DefaultLoadFactor)
     {
@@ -493,7 +493,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, I
     /// Ensure this container can hold at least the given number of keys (entries) without resizing its
     /// buffers.
     /// </summary>
-    /// <param name = "expectedElements">The total number of keys, inclusive.</param>
+    /// <param name="expectedElements">The total number of keys, inclusive.</param>
     public virtual void EnsureCapacity(int expectedElements)
     {
         if (expectedElements > resizeAt || keys == null)

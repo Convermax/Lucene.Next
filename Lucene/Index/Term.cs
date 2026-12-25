@@ -68,7 +68,7 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, IAccountable
     /// Constructs a Term with the given field and empty text. This serves two purposes: 1) reuse of a
     /// Term with the same field. 2) pattern for a query.
     /// </summary>
-    /// <param name = "fld">field's name</param>
+    /// <param name="fld">field's name</param>
     public Term(string fld) : this(fld, new BytesRef())
     {
     }

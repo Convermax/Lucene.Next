@@ -9,11 +9,11 @@ public abstract class BaseSynonymParserTestCase : BaseTokenStreamTestCase
     /// <summary>
     /// Helper method to validate synonym parsing.
     /// </summary>
-    /// <param name = "synonymMap">the generated synonym map after parsing</param>
-    /// <param name = "word">word (phrase) we are validating the synonyms for. Should be the value that comes
+    /// <param name="synonymMap">the generated synonym map after parsing</param>
+    /// <param name="word">word (phrase) we are validating the synonyms for. Should be the value that comes
     ///     out of the analyzer. All spaces will be replaced by word separators.</param>
-    /// <param name = "includeOrig">if synonyms should include original</param>
-    /// <param name = "synonyms">actual synonyms. All word separators are replaced with a single space.</param>
+    /// <param name="includeOrig">if synonyms should include original</param>
+    /// <param name="synonyms">actual synonyms. All word separators are replaced with a single space.</param>
     public static void AssertEntryEquals(SynonymMap synonymMap, string word, bool includeOrig, string[] synonyms)
     {
         word = word.Replace(' ', SynonymMap.WordSeparator);
@@ -38,8 +38,8 @@ public abstract class BaseSynonymParserTestCase : BaseTokenStreamTestCase
     /// <summary>
     /// Validates that there are no synonyms for the given word.
     /// </summary>
-    /// <param name = "synonymMap">the generated synonym map after parsing</param>
-    /// <param name = "word">word (phrase) we are validating the synonyms for. Should be the value that comes
+    /// <param name="synonymMap">the generated synonym map after parsing</param>
+    /// <param name="word">word (phrase) we are validating the synonyms for. Should be the value that comes
     ///     out of the analyzer. All spaces will be replaced by word separators.</param>
     public static void AssertEntryAbsent(SynonymMap synonymMap, string word)
     {

@@ -11,7 +11,7 @@ public class FilterAsynchronousFileChannel : AsynchronousFileChannel
     ///
     /// <p>Note that base channel is closed if this channel is closed.
     /// </summary>
-    /// <param name = "delegate">specified base channel.</param>
+    /// <param name="delegate">specified base channel.</param>
     public FilterAsynchronousFileChannel(AsynchronousFileChannel @delegate)
     {
         this.@delegate = Objects.RequireNonNull(@delegate);

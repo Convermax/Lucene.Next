@@ -209,7 +209,7 @@ public class DocHelper
     /// <summary>
     /// Adds the fields above to a document
     /// </summary>
-    /// <param name = "doc">The document to write</param>
+    /// <param name="doc">The document to write</param>
     public static void SetupDoc(Document doc)
     {
         foreach (Field field in fields)

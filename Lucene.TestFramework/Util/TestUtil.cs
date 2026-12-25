@@ -400,9 +400,9 @@ public sealed class TestUtil
     ///
     /// <p>github: https://github.com/apache/commons-numbers release 1.2
     /// </summary>
-    /// <param name = "x">first value</param>
-    /// <param name = "y">second value</param>
-    /// <param name = "maxUlps">{@code (maxUlps - 1)} is the number of floating point values between {@code x}
+    /// <param name="x">first value</param>
+    /// <param name="y">second value</param>
+    /// <param name="maxUlps">{@code (maxUlps - 1)} is the number of floating point values between {@code x}
     ///     and {@code y}.</param>
     /// <returns>{@code true} if there are fewer than {@code maxUlps} floating point values between
     ///     {@code x} and {@code y}.</returns>
@@ -440,9 +440,9 @@ public sealed class TestUtil
     ///
     /// <p>github: https://github.com/apache/commons-numbers release 1.2
     /// </summary>
-    /// <param name = "x">first value</param>
-    /// <param name = "y">second value</param>
-    /// <param name = "maxUlps">{@code (maxUlps - 1)} is the number of floating point values between {@code x}
+    /// <param name="x">first value</param>
+    /// <param name="y">second value</param>
+    /// <param name="maxUlps">{@code (maxUlps - 1)} is the number of floating point values between {@code x}
     ///     and {@code y}.</param>
     /// <returns>{@code true} if there are fewer than {@code maxUlps} floating point values between
     ///     {@code x} and {@code y}.</returns>
@@ -645,7 +645,7 @@ public sealed class TestUtil
     /// <p>Note: to avoid practically endless backtracking patterns we replace asterisk and plus
     /// operators with bounded repetitions. See LUCENE-4111 for more info.
     /// </summary>
-    /// <param name = "maxLength">A hint about maximum length of the regexpish string. It may be exceeded by a
+    /// <param name="maxLength">A hint about maximum length of the regexpish string. It may be exceeded by a
     ///     few characters.</param>
     public static string RandomRegexpishString(Random r, int maxLength)
     {
@@ -1920,7 +1920,7 @@ public sealed class TestUtil
     /// <summary>
     /// Checks some basic behaviour of an AttributeImpl
     /// </summary>
-    /// <param name = "reflectedValues">contains a map with "AttributeClass#key" as values</param>
+    /// <param name="reflectedValues">contains a map with "AttributeClass#key" as values</param>
     public static void AssertAttributeReflection<T>(AttributeImpl att, IDictionary<string, T> reflectedValues)
         where T : class
     {
@@ -1930,7 +1930,7 @@ public sealed class TestUtil
     }  /// <summary>
        /// Checks some basic behaviour of an AttributeImpl
        /// </summary>
-       /// <param name = "reflectedValues">contains a map with "AttributeClass#key" as values</param>
+       /// <param name="reflectedValues">contains a map with "AttributeClass#key" as values</param>
     public static void AssertAttributeReflection<T>(AttributeImpl att, IDictionary<string, T> reflectedValues, T? dummy = null)
         where T : struct
     {

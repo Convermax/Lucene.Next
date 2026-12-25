@@ -227,7 +227,7 @@ public class TestOperations : LuceneTestCase
     /// added from the first state of the last level back to the initial state to create a cycle in the
     /// Automaton..
     /// </summary>
-    /// <param name = "hasCycle">if true, the generated Automaton will have a cycle; if false, it won't have a
+    /// <param name="hasCycle">if true, the generated Automaton will have a cycle; if false, it won't have a
     ///     cycle.</param>
     /// <returns>a randomly generated Automaton instance.</returns>
     private Automaton GenerateRandomAutomaton(bool hasCycle)

@@ -370,8 +370,8 @@ public class PackedInts
         /// <summary>
         /// Set the value at the given index in the array.
         /// </summary>
-        /// <param name = "index">where the value should be positioned.</param>
-        /// <param name = "value">a value conforming to the constraints set by the array.</param>
+        /// <param name="index">where the value should be positioned.</param>
+        /// <param name="value">a value conforming to the constraints set by the array.</param>
         public abstract void Set(int index, long value);
         /// <summary>
         /// Bulk set: set at least one and at most <c>len</c> longs starting at <c>off</c> in
@@ -699,7 +699,7 @@ public class PackedInts
     /// Returns how many bits are required to hold values up to and including maxValue NOTE: This
     /// method returns at least 1.
     /// </summary>
-    /// <param name = "maxValue">the maximum value that should be representable.</param>
+    /// <param name="maxValue">the maximum value that should be representable.</param>
     /// <returns>the amount of bits needed to represent values from 0 to maxValue.</returns>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static int BitsRequired(long maxValue)
@@ -726,7 +726,7 @@ public class PackedInts
     /// Returns how many bits are required to hold values up to and including maxValue NOTE: This
     /// method returns at least 1.
     /// </summary>
-    /// <param name = "maxValue">the maximum int value that should be representable.</param>
+    /// <param name="maxValue">the maximum int value that should be representable.</param>
     /// <returns>the amount of bits needed to represent values from 0 to maxValue.</returns>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static int BitsRequired(int maxValue)
@@ -754,7 +754,7 @@ public class PackedInts
     /// <summary>
     /// Calculates the maximum unsigned long that can be expressed with the given number of bits.
     /// </summary>
-    /// <param name = "bitsPerValue">the number of bits available for any given value.</param>
+    /// <param name="bitsPerValue">the number of bits available for any given value.</param>
     /// <returns>the maximum value for the given bits.</returns>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static long GetMaxValue(int bitsPerValue)

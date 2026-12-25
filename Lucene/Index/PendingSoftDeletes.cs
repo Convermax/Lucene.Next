@@ -114,8 +114,8 @@ public sealed class PendingSoftDeletes : PendingDeletes
     /// <summary>
     /// Clears all bits in the given bitset that are set and are also in the given DocIdSetIterator.
     /// </summary>
-    /// <param name = "iterator">the doc ID set iterator for apply</param>
-    /// <param name = "bits">the bit set to apply the deletes to</param>
+    /// <param name="iterator">the doc ID set iterator for apply</param>
+    /// <param name="bits">the bit set to apply the deletes to</param>
     /// <returns>the number of bits changed by this function</returns>
     internal static int ApplySoftDeletes(DocIdSetIterator iterator, FixedBitSet bits)
     {

@@ -56,7 +56,7 @@ public abstract class QueryConfigHandler : AbstractQueryConfig
     /// <summary>
     /// Adds a listener. The added listeners are called in the order they are added.
     /// </summary>
-    /// <param name = "listener">the listener to be added</param>
+    /// <param name="listener">the listener to be added</param>
     public virtual void AddFieldConfigListener(IFieldConfigListener listener)
     {
         this.listeners.Add(listener);

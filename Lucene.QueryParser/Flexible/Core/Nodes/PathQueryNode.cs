@@ -49,9 +49,9 @@ public class PathQueryNode : QueryNodeImpl
         internal int end;
         /// <summary>
         /// </summary>
-        /// <param name = "value">- text value</param>
-        /// <param name = "begin">- position in the query string</param>
-        /// <param name = "end">- position in the query string</param>
+        /// <param name="value">- text value</param>
+        /// <param name="begin">- position in the query string</param>
+        /// <param name="end">- position in the query string</param>
         public QueryText(ICharSequence value, int begin, int end) : base()
         {
             this.value = value;
@@ -97,7 +97,7 @@ public class PathQueryNode : QueryNodeImpl
     private IList<QueryText> values;
     /// <summary>
     /// </summary>
-    /// <param name = "pathElements">- List of QueryText objects</param>
+    /// <param name="pathElements">- List of QueryText objects</param>
     public PathQueryNode(IList<QueryText> pathElements)
     {
         this.values = pathElements;

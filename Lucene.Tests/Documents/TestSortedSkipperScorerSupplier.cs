@@ -13,9 +13,9 @@ public class TestSortedSkipperScorerSupplier : LuceneTestCase
     /// Build a single-segment sorted index with contiguous blocks of numeric doc values and return the
     /// cost for an exact-match query on each value.
     /// </summary>
-    /// <param name = "blockSizes">number of docs per value (value i gets blockSizes[i] docs)</param>
-    /// <param name = "skipIntervalSize">skip index interval size for the codec</param>
-    /// <param name = "reverse">whether the index sort is reversed</param>
+    /// <param name="blockSizes">number of docs per value (value i gets blockSizes[i] docs)</param>
+    /// <param name="skipIntervalSize">skip index interval size for the codec</param>
+    /// <param name="reverse">whether the index sort is reversed</param>
     /// <returns>array of costs, one per value</returns>
     private long[] BuildIndexAndGetCosts(int[] blockSizes, int skipIntervalSize, bool reverse)
     {

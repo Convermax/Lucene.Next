@@ -10,7 +10,7 @@ public class MapOfSets<K, V>
     private readonly Dictionary<K, HashSet<V>> theMap;
     /// <summary>
     /// </summary>
-    /// <param name = "m">the backing store for this object</param>
+    /// <param name="m">the backing store for this object</param>
     public MapOfSets(Dictionary<K, HashSet<V>> m)
     {
         theMap = m;

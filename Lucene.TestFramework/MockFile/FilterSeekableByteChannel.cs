@@ -11,7 +11,7 @@ public class FilterSeekableByteChannel : SeekableByteChannel
     ///
     /// <p>Note that base channel is closed if this channel is closed.
     /// </summary>
-    /// <param name = "delegate">specified base channel.</param>
+    /// <param name="delegate">specified base channel.</param>
     public FilterSeekableByteChannel(SeekableByteChannel @delegate)
     {
         this.@delegate = @delegate;

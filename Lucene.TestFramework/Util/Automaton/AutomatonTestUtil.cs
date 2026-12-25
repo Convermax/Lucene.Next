@@ -20,9 +20,9 @@ public class AutomatonTestUtil : JUnitAssert
     /// Operations#complement}. It is provided here for testing purposes as the minus operation can be
     /// slow and is not recommended for production use.
     /// </summary>
-    /// <param name = "a1">the first automaton</param>
-    /// <param name = "a2">the second automaton</param>
-    /// <param name = "determinizeWorkLimit">maximum effort to spend determinizing the complement</param>
+    /// <param name="a1">the first automaton</param>
+    /// <param name="a2">the second automaton</param>
+    /// <param name="determinizeWorkLimit">maximum effort to spend determinizing the complement</param>
     /// <returns>automaton accepting the difference</returns>
     public static Lucene.Util.Automaton.Automaton Minus(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2, int determinizeWorkLimit)
     {

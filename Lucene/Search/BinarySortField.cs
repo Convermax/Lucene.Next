@@ -34,8 +34,8 @@ public class BinarySortField : SortField
     /// <summary>
     /// Creates a sort, possibly in reverse, by the unsigned byte order of the field's value.
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Must not be null.</param>
-    /// <param name = "reverse">True if natural order should be reversed.</param>
+    /// <param name="field">Name of field to sort by. Must not be null.</param>
+    /// <param name="reverse">True if natural order should be reversed.</param>
     public BinarySortField(string field, bool reverse) : this(field, reverse, null)
     {
     }

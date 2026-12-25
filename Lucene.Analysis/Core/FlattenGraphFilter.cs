@@ -261,7 +261,7 @@ public sealed class FlattenGraphFilter : TokenFilter
     /// <summary>
     /// Free inputs nodes before the minimum input node for the given output.
     /// </summary>
-    /// <param name = "output">target output node</param>
+    /// <param name="output">target output node</param>
     private void FreeBefore(OutputNode output)
     {
         /* We've released all the tokens that end at the current output, so free all output nodes before this.

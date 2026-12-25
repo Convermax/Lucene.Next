@@ -18,7 +18,7 @@ internal sealed class Stemmer
     /// <summary>
     /// Constructs a new Stemmer which will use the provided Dictionary to create its stems.
     /// </summary>
-    /// <param name = "dictionary">Dictionary that will be used to create the stems</param>
+    /// <param name="dictionary">Dictionary that will be used to create the stems</param>
     public Stemmer(Dictionary dictionary)
     {
         this.dictionary = dictionary;
@@ -28,7 +28,7 @@ internal sealed class Stemmer
     /// <summary>
     /// Find the stem(s) of the provided word.
     /// </summary>
-    /// <param name = "word">Word to find the stems for</param>
+    /// <param name="word">Word to find the stems for</param>
     /// <returns>List of stems for the word</returns>
     public IList<CharsRef> Stem(string word)
     {
@@ -38,7 +38,7 @@ internal sealed class Stemmer
     /// <summary>
     /// Find the stem(s) of the provided word
     /// </summary>
-    /// <param name = "word">Word to find the stems for</param>
+    /// <param name="word">Word to find the stems for</param>
     /// <returns>List of stems for the word</returns>
     public IList<CharsRef> Stem(char[] word, int length)
     {
@@ -344,7 +344,7 @@ internal sealed class Stemmer
     /// <summary>
     /// Find the unique stem(s) of the provided word
     /// </summary>
-    /// <param name = "word">Word to find the stems for</param>
+    /// <param name="word">Word to find the stems for</param>
     /// <returns>List of stems for the word</returns>
     public IList<CharsRef> UniqueStems(char[] word, int length)
     {

@@ -15,7 +15,7 @@ public class FilterDirectoryStream : DirectoryStream<FileSystemInfo>
     ///
     /// <p>Note that base stream is closed if this stream is closed.
     /// </summary>
-    /// <param name = "delegate">specified base stream.</param>
+    /// <param name="delegate">specified base stream.</param>
     public FilterDirectoryStream(DirectoryStream<FileSystemInfo> @delegate, FilterFileSystem fileSystem)
     {
         this.@delegate = Objects.RequireNonNull(@delegate);

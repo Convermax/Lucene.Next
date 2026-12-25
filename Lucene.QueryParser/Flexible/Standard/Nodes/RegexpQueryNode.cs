@@ -25,10 +25,10 @@ public class RegexpQueryNode : QueryNodeImpl, ITextableQueryNode, IFieldableNode
     private ICharSequence field;
     /// <summary>
     /// </summary>
-    /// <param name = "field">- field name</param>
-    /// <param name = "text">- value that contains a regular expression</param>
-    /// <param name = "begin">- position in the query string</param>
-    /// <param name = "end">- position in the query string</param>
+    /// <param name="field">- field name</param>
+    /// <param name="text">- value that contains a regular expression</param>
+    /// <param name="begin">- position in the query string</param>
+    /// <param name="end">- position in the query string</param>
     public RegexpQueryNode(ICharSequence field, ICharSequence text, int begin, int end)
     {
         this.field = field;
@@ -37,8 +37,8 @@ public class RegexpQueryNode : QueryNodeImpl, ITextableQueryNode, IFieldableNode
 
     /// <summary>
     /// </summary>
-    /// <param name = "field">- field name</param>
-    /// <param name = "text">- value that contains a regular expression</param>
+    /// <param name="field">- field name</param>
+    /// <param name="text">- value that contains a regular expression</param>
     public RegexpQueryNode(ICharSequence field, ICharSequence text) : this(field, text, 0, text.length())
     {
     }

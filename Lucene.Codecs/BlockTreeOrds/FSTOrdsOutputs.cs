@@ -14,8 +14,8 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
     private static readonly BytesRef NoBytes = new BytesRef();
     /// <summary>
     /// </summary>
-    /// <param name = "StartOrd">Inclusive:</param>
-    /// <param name = "EndOrd">Inclusive:</param>
+    /// <param name="StartOrd">Inclusive:</param>
+    /// <param name="EndOrd">Inclusive:</param>
     public record Output(BytesRef Bytes, long StartOrd, long EndOrd) : ValidatedRecord
     {
         protected override void Validate()

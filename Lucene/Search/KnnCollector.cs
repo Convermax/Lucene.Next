@@ -23,7 +23,7 @@ public interface IKnnCollector
     bool EarlyTerminated { get; }
     /// <summary>
     /// </summary>
-    /// <param name = "count">increments the visited vector count, must be greater than 0.</param>
+    /// <param name="count">increments the visited vector count, must be greater than 0.</param>
     void IncVisitedCount(int count);
     /// <summary>
     /// </summary>
@@ -40,8 +40,8 @@ public interface IKnnCollector
     /// <summary>
     /// Collect the provided docId and include in the result set.
     /// </summary>
-    /// <param name = "docId">of the vector to collect</param>
-    /// <param name = "similarity">its calculated similarity</param>
+    /// <param name="docId">of the vector to collect</param>
+    /// <param name="similarity">its calculated similarity</param>
     /// <returns>true if the vector is collected</returns>
     bool Collect(int docId, float similarity);
     /// <summary>

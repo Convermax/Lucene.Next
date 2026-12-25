@@ -7,8 +7,8 @@ public class PowFloatFunction : DualFloatFunction
 {
     /// <summary>
     /// </summary>
-    /// <param name = "a">the base.</param>
-    /// <param name = "b">the exponent.</param>
+    /// <param name="a">the base.</param>
+    /// <param name="b">the exponent.</param>
     public PowFloatFunction(ValueSource a, ValueSource b) : base(a, b)
     {
     }

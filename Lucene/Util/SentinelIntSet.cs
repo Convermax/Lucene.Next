@@ -36,9 +36,9 @@ public class SentinelIntSet
     public int RehashCount;
     /// <summary>
     /// </summary>
-    /// <param name = "size">The minimum number of elements this set should be able to hold without rehashing
+    /// <param name="size">The minimum number of elements this set should be able to hold without rehashing
     ///     (i.e. the slots are guaranteed not to change)</param>
-    /// <param name = "emptyVal">The integer value to use for EMPTY</param>
+    /// <param name="emptyVal">The integer value to use for EMPTY</param>
     public SentinelIntSet(int size, int emptyVal)
     {
         this.EmptyVal = emptyVal;

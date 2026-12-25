@@ -45,12 +45,12 @@ public class IndexRearranger
     /// <summary>
     /// All args constructor
     /// </summary>
-    /// <param name = "input">input dir</param>
-    /// <param name = "output">output dir</param>
-    /// <param name = "config">index writer config</param>
-    /// <param name = "segmentSelectors">specify which documents are desired in the rearranged index segments;
+    /// <param name="input">input dir</param>
+    /// <param name="output">output dir</param>
+    /// <param name="config">index writer config</param>
+    /// <param name="segmentSelectors">specify which documents are desired in the rearranged index segments;
     ///     each selector corresponds to one segment</param>
-    /// <param name = "deletedDocsSelector">specify which documents are to be marked for deletion in the
+    /// <param name="deletedDocsSelector">specify which documents are to be marked for deletion in the
     ///     rearranged index; this selector should be thread-safe</param>
     public IndexRearranger(Directory input, Directory output, IndexWriterConfig config, IList<IDocumentSelector> segmentSelectors, IDocumentSelector deletedDocsSelector)
     {

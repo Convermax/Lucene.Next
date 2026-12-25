@@ -120,7 +120,7 @@ public class BlockLine : IAccountable
         /// <summary>
         /// Writes the term state details of a line in the details region.
         /// </summary>
-        /// <param name = "termStatesOutput">The output pointing to the details region.</param>
+        /// <param name="termStatesOutput">The output pointing to the details region.</param>
         protected internal virtual void WriteLineTermState(DataOutput termStatesOutput, BlockLine line, FieldInfo fieldInfo, DeltaBaseTermStateSerializer encoder)
         {
             if (Asserts.Enabled && !(line.termState != null))

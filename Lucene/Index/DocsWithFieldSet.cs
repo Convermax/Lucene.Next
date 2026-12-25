@@ -23,7 +23,7 @@ public sealed class DocsWithFieldSet : DocIdSet
     /// <summary>
     /// Add a document to the set
     /// </summary>
-    /// <param name = "docID">– document ID to be added</param>
+    /// <param name="docID">– document ID to be added</param>
     public void Add(int docID)
     {
         if (docID <= lastDocId)
@@ -51,8 +51,8 @@ public sealed class DocsWithFieldSet : DocIdSet
     /// <summary>
     /// Add a contiguous range of document IDs to the set.
     /// </summary>
-    /// <param name = "from">first document ID (inclusive)</param>
-    /// <param name = "toExclusive">one past the last document ID (exclusive)</param>
+    /// <param name="from">first document ID (inclusive)</param>
+    /// <param name="toExclusive">one past the last document ID (exclusive)</param>
     public void AddRange(int from, int toExclusive)
     {
         if (from >= toExclusive)

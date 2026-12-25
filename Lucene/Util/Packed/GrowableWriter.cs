@@ -20,9 +20,9 @@ public class GrowableWriter : PackedInts.Mutable
     private readonly float acceptableOverheadRatio;
     /// <summary>
     /// </summary>
-    /// <param name = "startBitsPerValue">the initial number of bits per value, may grow depending on the data</param>
-    /// <param name = "valueCount">the number of values</param>
-    /// <param name = "acceptableOverheadRatio">an acceptable overhead ratio</param>
+    /// <param name="startBitsPerValue">the initial number of bits per value, may grow depending on the data</param>
+    /// <param name="valueCount">the number of values</param>
+    /// <param name="acceptableOverheadRatio">an acceptable overhead ratio</param>
     public GrowableWriter(int startBitsPerValue, int valueCount, float acceptableOverheadRatio)
     {
         this.acceptableOverheadRatio = acceptableOverheadRatio;

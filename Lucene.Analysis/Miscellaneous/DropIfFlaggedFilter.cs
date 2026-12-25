@@ -13,8 +13,8 @@ public sealed class DropIfFlaggedFilter : FilteringTokenFilter
     /// <summary>
     /// Construct a token stream filtering the given input.
     /// </summary>
-    /// <param name = "input">the source stream</param>
-    /// <param name = "dropFlags">a combination of flags that indicates that the token should be dropped.</param>
+    /// <param name="input">the source stream</param>
+    /// <param name="dropFlags">a combination of flags that indicates that the token should be dropped.</param>
     public DropIfFlaggedFilter(TokenStream input, int dropFlags) : base(input)
     {
         flagsAtt = AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));

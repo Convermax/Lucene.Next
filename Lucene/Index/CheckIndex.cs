@@ -4445,7 +4445,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Actually perform the index check
     /// </summary>
-    /// <param name = "opts">The options to use for this check</param>
+    /// <param name="opts">The options to use for this check</param>
     /// <returns>0 iff the index is clean, 1 otherwise</returns>
     [SuppressForbidden(reason: "Thread sleep")]
     public int DoCheck(Options opts)
@@ -4536,7 +4536,7 @@ public sealed class CheckIndex : IDisposable
         /// <summary>
         /// Constructs a new CheckIndexException with the error message
         /// </summary>
-        /// <param name = "message">the detailed error message.</param>
+        /// <param name="message">the detailed error message.</param>
         public CheckIndexException(string message) : base(message)
         {
         }
@@ -4544,8 +4544,8 @@ public sealed class CheckIndex : IDisposable
         /// <summary>
         /// Constructs a new CheckIndexException with the error message, and the root cause
         /// </summary>
-        /// <param name = "message">the detailed error message.</param>
-        /// <param name = "cause">the underlying cause.</param>
+        /// <param name="message">the detailed error message.</param>
+        /// <param name="cause">the underlying cause.</param>
         public CheckIndexException(string message, Exception cause) : base(message, cause)
         {
         }

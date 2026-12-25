@@ -137,8 +137,8 @@ public class SuggestibleEntryCache
 
     /// <summary>
     /// </summary>
-    /// <param name = "Meta">The lengths of the entry sub-arrays in formData plus the case information</param>
-    /// <param name = "Roots">original roots if they're not all-lowercase</param>
+    /// <param name="Meta">The lengths of the entry sub-arrays in formData plus the case information</param>
+    /// <param name="Roots">original roots if they're not all-lowercase</param>
     private record Section(int RootLength, short[] Meta, char[] Roots, char[] LowRoots, int[] FormData)
     {
         internal virtual void ProcessWords(Action<FlyweightEntry> processor)

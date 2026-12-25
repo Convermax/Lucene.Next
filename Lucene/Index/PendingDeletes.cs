@@ -231,8 +231,8 @@ public class PendingDeletes
     /// <summary>
     /// Called for every field update for the given field at flush time
     /// </summary>
-    /// <param name = "info">the field info of the field that's updated</param>
-    /// <param name = "iterator">the values to apply</param>
+    /// <param name="info">the field info of the field that's updated</param>
+    /// <param name="iterator">the values to apply</param>
     internal virtual void OnDocValuesUpdate(FieldInfo info, DocValuesFieldUpdates.Iterator iterator)
     {
     }

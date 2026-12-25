@@ -70,9 +70,9 @@ public class StemmerUtil
     /// <summary>
     /// Delete a character in-place
     /// </summary>
-    /// <param name = "s">Input Buffer</param>
-    /// <param name = "pos">Position of character to delete</param>
-    /// <param name = "len">length of input buffer</param>
+    /// <param name="s">Input Buffer</param>
+    /// <param name="pos">Position of character to delete</param>
+    /// <param name="len">length of input buffer</param>
     /// <returns>length of input buffer after deletion</returns>
     public static int Delete(char[] s, int pos, int len)
     {
@@ -90,10 +90,10 @@ public class StemmerUtil
     /// <summary>
     /// Delete n characters in-place
     /// </summary>
-    /// <param name = "s">Input Buffer</param>
-    /// <param name = "pos">Position of character to delete</param>
-    /// <param name = "len">Length of input buffer</param>
-    /// <param name = "nChars">number of characters to delete</param>
+    /// <param name="s">Input Buffer</param>
+    /// <param name="pos">Position of character to delete</param>
+    /// <param name="len">Length of input buffer</param>
+    /// <param name="nChars">number of characters to delete</param>
     /// <returns>length of input buffer after deletion</returns>
     public static int DeleteN(char[] s, int pos, int len, int nChars)
     {

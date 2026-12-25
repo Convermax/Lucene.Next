@@ -13,8 +13,8 @@ public class FilterFileStore : FileStore
     /// <summary>
     /// Construct a {@code FilterFileStore} based on the specified base store.
     /// </summary>
-    /// <param name = "delegate">specified base store.</param>
-    /// <param name = "scheme">URI scheme identifying this instance.</param>
+    /// <param name="delegate">specified base store.</param>
+    /// <param name="scheme">URI scheme identifying this instance.</param>
     public FilterFileStore(FileStore @delegate, string scheme)
     {
         this.@delegate = Objects.RequireNonNull(@delegate);

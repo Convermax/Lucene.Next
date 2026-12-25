@@ -362,8 +362,8 @@ internal sealed class DefaultVectorUtilSupport : IVectorUtilSupport
     /// document vector. The dibit vector has 2 stripes (lower bits first, then upper bits), so the
     /// scoring is two passes of int4-bit dot product with results shifted appropriately.
     /// </summary>
-    /// <param name = "q">transposed 4-bit query vector (4 stripes, each of size q.length/4)</param>
-    /// <param name = "d">transposed 2-bit document vector (2 stripes, each of size d.length/2)</param>
+    /// <param name="q">transposed 4-bit query vector (4 stripes, each of size q.length/4)</param>
+    /// <param name="d">transposed 2-bit document vector (2 stripes, each of size d.length/2)</param>
     /// <returns>the dot product</returns>
     public static long Int4DibitDotProductImpl(byte[] q, byte[] d)
     {
@@ -378,10 +378,10 @@ internal sealed class DefaultVectorUtilSupport : IVectorUtilSupport
     /// <summary>
     /// Helper method to compute int4-bit dot product with a specific stripe of the document vector.
     /// </summary>
-    /// <param name = "q">transposed 4-bit query vector (4 stripes)</param>
-    /// <param name = "d">transposed document vector</param>
-    /// <param name = "dOffset">offset into d for the stripe to use</param>
-    /// <param name = "stripeSize">size of each stripe</param>
+    /// <param name="q">transposed 4-bit query vector (4 stripes)</param>
+    /// <param name="d">transposed document vector</param>
+    /// <param name="dOffset">offset into d for the stripe to use</param>
+    /// <param name="stripeSize">size of each stripe</param>
     /// <returns>the dot product for this stripe</returns>
     private static long Int4BitDotProductImpl(byte[] q, byte[] d, int dOffset, int stripeSize)
     {

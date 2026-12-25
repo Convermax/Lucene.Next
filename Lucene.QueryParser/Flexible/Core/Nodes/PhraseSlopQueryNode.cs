@@ -26,7 +26,7 @@ public class PhraseSlopQueryNode : QueryNodeImpl, IFieldableNode
     private int value;
     /// <summary>
     /// </summary>
-    /// <exception cref = "QueryNodeError">throw in overridden method to disallow</exception>
+    /// <exception cref="QueryNodeError">throw in overridden method to disallow</exception>
     public PhraseSlopQueryNode(IQueryNode query, int value)
     {
         if (query == null)

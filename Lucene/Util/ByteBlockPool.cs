@@ -294,7 +294,7 @@ public sealed class ByteBlockPool : IAccountable
     /// <summary>
     /// Append the provided byte array at the current position.
     /// </summary>
-    /// <param name = "bytes">the byte array to write</param>
+    /// <param name="bytes">the byte array to write</param>
     public void Append(byte[] bytes)
     {
         Append(bytes, 0, bytes.Length);
@@ -303,9 +303,9 @@ public sealed class ByteBlockPool : IAccountable
     /// <summary>
     /// Append some portion of the provided byte array at the current position.
     /// </summary>
-    /// <param name = "bytes">the byte array to write</param>
-    /// <param name = "offset">the offset of the byte array</param>
-    /// <param name = "length">the number of bytes to write</param>
+    /// <param name="bytes">the byte array to write</param>
+    /// <param name="offset">the offset of the byte array</param>
+    /// <param name="length">the number of bytes to write</param>
     public void Append(byte[] bytes, int offset, int length)
     {
         int bytesLeft = length;
@@ -364,7 +364,7 @@ public sealed class ByteBlockPool : IAccountable
     /// <summary>
     /// Read a single byte at the given offset
     /// </summary>
-    /// <param name = "offset">the offset to read</param>
+    /// <param name="offset">the offset to read</param>
     /// <returns>the byte</returns>
     public byte ReadByte(long offset)
     {

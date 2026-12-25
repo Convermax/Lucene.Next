@@ -66,7 +66,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// <summary>
     /// New instance with sane defaults.
     /// </summary>
-    /// <param name = "expectedElements">The expected number of elements guaranteed not to cause buffer
+    /// <param name="expectedElements">The expected number of elements guaranteed not to cause buffer
     ///     expansion (inclusive).</param>
     public IntObjectHashMap(int expectedElements) : this(expectedElements, DefaultLoadFactor)
     {
@@ -456,7 +456,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// Ensure this container can hold at least the given number of keys (entries) without resizing its
     /// buffers.
     /// </summary>
-    /// <param name = "expectedElements">The total number of keys, inclusive.</param>
+    /// <param name="expectedElements">The total number of keys, inclusive.</param>
     public virtual void EnsureCapacity(int expectedElements)
     {
         if (expectedElements > resizeAt || keys == null)

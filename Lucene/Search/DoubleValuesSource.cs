@@ -84,7 +84,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// <summary>
     /// Create a sort field based on the value of this producer
     /// </summary>
-    /// <param name = "reverse">true if the sort should be decreasing</param>
+    /// <param name="reverse">true if the sort should be decreasing</param>
     public virtual SortField GetSortField(bool reverse)
     {
         return new DoubleValuesSortField(this, reverse, 0);
@@ -93,8 +93,8 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// <summary>
     /// Create a sort field based on the value of this producer
     /// </summary>
-    /// <param name = "reverse">true if the sort should be decreasing</param>
-    /// <param name = "missingValue">a placeholder to use for documents with no value</param>
+    /// <param name="reverse">true if the sort should be decreasing</param>
+    /// <param name="missingValue">a placeholder to use for documents with no value</param>
     public virtual SortField GetSortField(bool reverse, double missingValue)
     {
         return new DoubleValuesSortField(this, reverse, missingValue);
@@ -303,8 +303,8 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// Creates a DoubleValuesSource that wraps a generic NumericDocValues field. Assumes no monotonic
     /// direction by default (Monotonicity.NONE).
     /// </summary>
-    /// <param name = "field">the field to wrap, must have NumericDocValues</param>
-    /// <param name = "decoder">a function to convert the long-valued doc values to doubles</param>
+    /// <param name="field">the field to wrap, must have NumericDocValues</param>
+    /// <param name="decoder">a function to convert the long-valued doc values to doubles</param>
     public static DoubleValuesSource FromField(string field, Func<long, double> decoder)
     {
         return FromField(field, decoder, Monotonicity.None);
@@ -313,9 +313,9 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// <summary>
     /// Creates a DoubleValuesSource that wraps a generic NumericDocValues field
     /// </summary>
-    /// <param name = "field">the field to wrap, must have NumericDocValues</param>
-    /// <param name = "decoder">a function to convert the long-valued doc values to doubles</param>
-    /// <param name = "monotonicity">the monotonicity direction of the decoder function</param>
+    /// <param name="field">the field to wrap, must have NumericDocValues</param>
+    /// <param name="decoder">a function to convert the long-valued doc values to doubles</param>
+    /// <param name="monotonicity">the monotonicity direction of the decoder function</param>
     public static DoubleValuesSource FromField(string field, Func<long, double> decoder, Monotonicity monotonicity)
     {
         return new FieldValuesSource(field, decoder, monotonicity);

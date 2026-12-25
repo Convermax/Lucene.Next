@@ -25,7 +25,7 @@ public class UniformSplitTerms : Terms
     protected readonly IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier;
     /// <summary>
     /// </summary>
-    /// <param name = "blockDecoder">Optional block decoder, may be null if none. It can be used for
+    /// <param name="blockDecoder">Optional block decoder, may be null if none. It can be used for
     ///     decompression or decryption.</param>
     protected internal UniformSplitTerms(IndexInput blockInput, FieldMetadata fieldMetadata, PostingsReaderBase postingsReader, BlockDecoder blockDecoder, IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier)
     {

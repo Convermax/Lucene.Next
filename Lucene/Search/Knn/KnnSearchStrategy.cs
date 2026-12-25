@@ -32,7 +32,7 @@ public abstract class KnnSearchStrategy
         /// <summary>
         /// Create a new Hnsw strategy
         /// </summary>
-        /// <param name = "filteredSearchThreshold">threshold for filtered search, a percentage value from 0 to
+        /// <param name="filteredSearchThreshold">threshold for filtered search, a percentage value from 0 to
         ///     100 where 0 means never use filtered search and 100 means always use filtered search.</param>
         public Hnsw(int filteredSearchThreshold)
         {
@@ -49,7 +49,7 @@ public abstract class KnnSearchStrategy
         /// <summary>
         /// Whether to use filtered search based on the ratio of vectors that pass the filter
         /// </summary>
-        /// <param name = "ratioPassingFilter">ratio of vectors that pass the filter</param>
+        /// <param name="ratioPassingFilter">ratio of vectors that pass the filter</param>
         /// <returns>true if filtered search should be used</returns>
         public bool UseFilteredSearch(float ratioPassingFilter)
         {

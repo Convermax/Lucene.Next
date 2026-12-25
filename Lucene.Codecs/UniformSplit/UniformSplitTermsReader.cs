@@ -22,9 +22,9 @@ public class UniformSplitTermsReader : FieldsProducer
     protected readonly ICollection<string> sortedFieldNames;
     /// <summary>
     /// </summary>
-    /// <param name = "blockDecoder">Optional block decoder, may be null if none. It can be used for
+    /// <param name="blockDecoder">Optional block decoder, may be null if none. It can be used for
     ///     decompression or decryption.</param>
-    /// <param name = "dictionaryOnHeap">Whether to force loading the terms dictionary on-heap. By default it is
+    /// <param name="dictionaryOnHeap">Whether to force loading the terms dictionary on-heap. By default it is
     ///     kept off-heap without impact on performance. If block encoding/decoding is used, then the
     ///     dictionary is always loaded on-heap whatever this parameter value is.</param>
     public UniformSplitTermsReader(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(postingsReader, state, blockDecoder, dictionaryOnHeap, FieldMetadata.Serializer.Instance, FormatName, VersionStart, VersionCurrent, TermsBlocksExtension, TermsDictionaryExtension)

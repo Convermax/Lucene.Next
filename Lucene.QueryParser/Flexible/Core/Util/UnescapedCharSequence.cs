@@ -87,7 +87,7 @@ public sealed class UnescapedCharSequence : ICharSequence
     /// <summary>
     /// Return a escaped String
     /// </summary>
-    /// <param name = "enabledChars">- array of chars to be escaped</param>
+    /// <param name="enabledChars">- array of chars to be escaped</param>
     /// <returns>a escaped String</returns>
     public string ToStringEscaped(char[] enabledChars)
     {

@@ -102,7 +102,7 @@ public partial class FSTCompiler
     /// Get an on-heap DataOutput that allows the FST to be read immediately after writing, and also
     /// optionally saved to an external DataOutput.
     /// </summary>
-    /// <param name = "blockBits">how many bits wide to make each block of the DataOutput</param>
+    /// <param name="blockBits">how many bits wide to make each block of the DataOutput</param>
     /// <returns>the DataOutput</returns>
     public static DataOutput GetOnHeapReaderWriter(int blockBits)
     {
@@ -1098,7 +1098,7 @@ public partial class FSTCompiler<T> : FSTCompiler
         internal readonly int depth;
         /// <summary>
         /// </summary>
-        /// <param name = "depth">The node's depth starting from the automaton root. Needed for LUCENE-2934 (node
+        /// <param name="depth">The node's depth starting from the automaton root. Needed for LUCENE-2934 (node
         ///     expansion based on conditions other than the fanout size).</param>
         internal UnCompiledNode(FSTCompiler<T> owner, int depth)
         {

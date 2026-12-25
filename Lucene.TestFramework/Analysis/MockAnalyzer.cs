@@ -19,10 +19,10 @@ public sealed class MockAnalyzer : Analyzer
     /// <summary>
     /// Creates a new MockAnalyzer.
     /// </summary>
-    /// <param name = "random">Random for payloads behavior</param>
-    /// <param name = "runAutomaton">DFA describing how tokenization should happen (e.g. [a-zA-Z]+)</param>
-    /// <param name = "lowerCase">true if the tokenizer should lowercase terms</param>
-    /// <param name = "filter">DFA describing how terms should be filtered (set of stopwords, etc)</param>
+    /// <param name="random">Random for payloads behavior</param>
+    /// <param name="runAutomaton">DFA describing how tokenization should happen (e.g. [a-zA-Z]+)</param>
+    /// <param name="lowerCase">true if the tokenizer should lowercase terms</param>
+    /// <param name="filter">DFA describing how terms should be filtered (set of stopwords, etc)</param>
     public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase, CharacterRunAutomaton filter, Func<ICharSequence, int> customTermFreq) : base(PerFieldReuseStrategy)
     {
         // TODO: this should be solved in a different way; Random should not be shared (!).
@@ -158,7 +158,7 @@ public sealed class MockAnalyzer : Analyzer
     /// Set a new offset gap which will then be added to the offset when several fields with the same
     /// name are indexed
     /// </summary>
-    /// <param name = "offsetGap">The offset gap that should be used.</param>
+    /// <param name="offsetGap">The offset gap that should be used.</param>
     public void SetOffsetGap(int offsetGap)
     {
         this.offsetGap = offsetGap;
@@ -167,7 +167,7 @@ public sealed class MockAnalyzer : Analyzer
     /// <summary>
     /// Get the offset gap between tokens in fields if several fields with the same name were added.
     /// </summary>
-    /// <param name = "fieldName">Currently not used, the same offset gap is returned for each field.</param>
+    /// <param name="fieldName">Currently not used, the same offset gap is returned for each field.</param>
     public override int GetOffsetGap(string fieldName)
     {
         return offsetGap == null ? base.GetOffsetGap(fieldName) : offsetGap.Value;

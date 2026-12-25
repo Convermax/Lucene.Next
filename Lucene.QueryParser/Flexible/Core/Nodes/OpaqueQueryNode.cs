@@ -24,8 +24,8 @@ public class OpaqueQueryNode : QueryNodeImpl
     private ICharSequence value;
     /// <summary>
     /// </summary>
-    /// <param name = "schema">- schema identifier</param>
-    /// <param name = "value">- value that was not parsed</param>
+    /// <param name="schema">- schema identifier</param>
+    /// <param name="value">- value that was not parsed</param>
     public OpaqueQueryNode(ICharSequence schema, ICharSequence value)
     {
         this.IsLeaf = true;

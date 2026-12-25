@@ -34,9 +34,9 @@ public class RAFDirectory : FSDirectory
     /// Create a new RAFDirectory for the named location. The directory is created at the named
     /// location if it does not yet exist.
     /// </summary>
-    /// <param name = "path">the path of the directory</param>
-    /// <param name = "lockFactory">the lock factory to use</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <param name="path">the path of the directory</param>
+    /// <param name="lockFactory">the lock factory to use</param>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public RAFDirectory(System.IO.DirectoryInfo path, LockFactory lockFactory) : base(path, lockFactory)
     {
         // throw exception if we can't get a File

@@ -37,17 +37,17 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
     /// <summary>
     /// Represents a vector reader that contains graph info.
     /// </summary>
-    /// <param name = "Reader">the vectors reader that provides the graph</param>
-    /// <param name = "InitDocMap">maps the reader's doc IDs to doc IDs in the merged segment</param>
-    /// <param name = "GraphSize">total number of nodes in the graph, including deleted ones</param>
-    /// <param name = "LiveVectorCount">number of nodes in the graph whose documents are live</param>
+    /// <param name="Reader">the vectors reader that provides the graph</param>
+    /// <param name="InitDocMap">maps the reader's doc IDs to doc IDs in the merged segment</param>
+    /// <param name="GraphSize">total number of nodes in the graph, including deleted ones</param>
+    /// <param name="LiveVectorCount">number of nodes in the graph whose documents are live</param>
     protected internal record GraphReader(KnnVectorsReader Reader, MergeState.DocMap InitDocMap, int GraphSize, int LiveVectorCount)
     {
     }
 
     /// <summary>
     /// </summary>
-    /// <param name = "fieldInfo">FieldInfo for the field being merged</param>
+    /// <param name="fieldInfo">FieldInfo for the field being merged</param>
     public IncrementalHnswGraphMerger(FieldInfo fieldInfo, IRandomVectorScorerSupplier scorerSupplier, int M, int beamWidth) : this(fieldInfo, scorerSupplier, M, beamWidth, null)
     {
     }
@@ -110,10 +110,10 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
     /// <summary>
     /// Builds a new HnswGraphBuilder
     /// </summary>
-    /// <param name = "mergedVectorValues">vector values in the merged segment</param>
-    /// <param name = "maxOrd">max num of vectors that will be merged into the graph</param>
+    /// <param name="mergedVectorValues">vector values in the merged segment</param>
+    /// <param name="maxOrd">max num of vectors that will be merged into the graph</param>
     /// <returns>HnswGraphBuilder</returns>
-    /// <exception cref = "IOException">If an error occurs while reading from the merge state</exception>
+    /// <exception cref="IOException">If an error occurs while reading from the merge state</exception>
     protected virtual IHnswBuilder CreateBuilder(KnnVectorValues mergedVectorValues, int maxOrd)
     {
         if (largestGraphReader == null)

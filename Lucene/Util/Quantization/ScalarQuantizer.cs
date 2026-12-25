@@ -56,9 +56,9 @@ public class ScalarQuantizer
     private readonly float minQuantile, maxQuantile;
     /// <summary>
     /// </summary>
-    /// <param name = "minQuantile">the lower quantile of the distribution</param>
-    /// <param name = "maxQuantile">the upper quantile of the distribution</param>
-    /// <param name = "bits">the number of bits to use for quantization</param>
+    /// <param name="minQuantile">the lower quantile of the distribution</param>
+    /// <param name="maxQuantile">the upper quantile of the distribution</param>
+    /// <param name="bits">the number of bits to use for quantization</param>
     public ScalarQuantizer(float minQuantile, float maxQuantile, byte bits)
     {
         if (float.IsNaN(minQuantile) || float.IsInfinity(minQuantile) || float.IsNaN(maxQuantile) || float.IsInfinity(maxQuantile))
@@ -91,9 +91,9 @@ public class ScalarQuantizer
     /// <summary>
     /// Quantize a float vector into a byte vector
     /// </summary>
-    /// <param name = "src">the source vector</param>
-    /// <param name = "dest">the destination vector</param>
-    /// <param name = "similarityFunction">the similarity function used to calculate the quantile</param>
+    /// <param name="src">the source vector</param>
+    /// <param name="dest">the destination vector</param>
+    /// <param name="similarityFunction">the similarity function used to calculate the quantile</param>
     /// <returns>the corrective offset that needs to be applied to the score</returns>
     public virtual float Quantize(float[] src, byte[] dest, VectorSimilarityFunction similarityFunction)
     {
@@ -113,9 +113,9 @@ public class ScalarQuantizer
     /// <summary>
     /// Recalculate the old score corrective value given new current quantiles
     /// </summary>
-    /// <param name = "quantizedVector">the old vector</param>
-    /// <param name = "oldQuantizer">the old quantizer</param>
-    /// <param name = "similarityFunction">the similarity function used to calculate the quantile</param>
+    /// <param name="quantizedVector">the old vector</param>
+    /// <param name="oldQuantizer">the old quantizer</param>
+    /// <param name="similarityFunction">the similarity function used to calculate the quantile</param>
     /// <returns>the new offset</returns>
     public virtual float RecalculateCorrectiveOffset(byte[] quantizedVector, ScalarQuantizer oldQuantizer, VectorSimilarityFunction similarityFunction)
     {
@@ -130,8 +130,8 @@ public class ScalarQuantizer
     /// <summary>
     /// Dequantize a byte vector into a float vector
     /// </summary>
-    /// <param name = "src">the source vector</param>
-    /// <param name = "dest">the destination vector</param>
+    /// <param name="src">the source vector</param>
+    /// <param name="dest">the destination vector</param>
     public virtual void DeQuantize(byte[] src, float[] dest)
     {
         if (Asserts.Enabled && !(src.Length == dest.Length))
@@ -474,8 +474,8 @@ public class ScalarQuantizer
 
     /// <summary>
     /// </summary>
-    /// <param name = "vectors">The vectors to find the nearest neighbors for each other</param>
-    /// <param name = "similarityFunction">The similarity function to use</param>
+    /// <param name="vectors">The vectors to find the nearest neighbors for each other</param>
+    /// <param name="similarityFunction">The similarity function to use</param>
     /// <returns>The top 10 nearest neighbors for each vector from the vectors list</returns>
     private static IList<ScoreDocsAndScoreVariance> FindNearestNeighbors(IList<float[]> vectors, VectorSimilarityFunction similarityFunction)
     {
@@ -527,8 +527,8 @@ public class ScalarQuantizer
     /// percentiles. Example: providing floats `[0..100]` and asking for `90` quantiles will return `5`
     /// and `95`.
     /// </summary>
-    /// <param name = "arr">array of floats</param>
-    /// <param name = "confidenceInterval">the configured confidence interval</param>
+    /// <param name="arr">array of floats</param>
+    /// <param name="confidenceInterval">the configured confidence interval</param>
     /// <returns>lower and upper quantile values</returns>
     internal static float[] GetUpperAndLowerQuantile(float[] arr, float confidenceInterval)
     {

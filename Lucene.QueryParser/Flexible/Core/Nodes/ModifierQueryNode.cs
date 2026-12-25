@@ -82,8 +82,8 @@ public class ModifierQueryNode : QueryNodeImpl
     /// <summary>
     /// Used to store the modifier value on the original query string
     /// </summary>
-    /// <param name = "query">- QueryNode subtree</param>
-    /// <param name = "mod">- Modifier Value</param>
+    /// <param name="query">- QueryNode subtree</param>
+    /// <param name="mod">- Modifier Value</param>
     public ModifierQueryNode(IQueryNode query, Modifier mod)
     {
         if (query == null)

@@ -137,7 +137,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
     /// Creates a new LogOddsFusionQuery with default alpha=0.5, uniform weighting, and softplus
     /// gating.
     /// </summary>
-    /// <param name = "clauses">the sub-queries to combine</param>
+    /// <param name="clauses">the sub-queries to combine</param>
     public LogOddsFusionQuery(ICollection<Query> clauses) : this(clauses, 0.5F, null, null, null)
     {
     }

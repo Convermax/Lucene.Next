@@ -158,14 +158,14 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// Prunes deleted nodes and edges from the initializer graph without repairing or rebalancing it,
     /// returning the pruned graph plus the state a caller needs to run those phases itself.
     /// </summary>
-    /// <param name = "scorerSupplier">provides vector similarity scoring for graph operations</param>
-    /// <param name = "beamWidth">the search beam width for graph construction</param>
-    /// <param name = "initializerGraph">the source graph to prune</param>
-    /// <param name = "newOrdMap">maps old ordinals to new ordinals; -1 indicates deleted documents</param>
-    /// <param name = "totalNumberOfVectors">the total number of vectors in the merged graph</param>
-    /// <param name = "abortCheck">optional check invoked during pruning; may be null</param>
+    /// <param name="scorerSupplier">provides vector similarity scoring for graph operations</param>
+    /// <param name="beamWidth">the search beam width for graph construction</param>
+    /// <param name="initializerGraph">the source graph to prune</param>
+    /// <param name="newOrdMap">maps old ordinals to new ordinals; -1 indicates deleted documents</param>
+    /// <param name="totalNumberOfVectors">the total number of vectors in the merged graph</param>
+    /// <param name="abortCheck">optional check invoked during pruning; may be null</param>
     /// <returns>the pruned graph and its deferred repair/rebalance state</returns>
-    /// <exception cref = "IOException">if an I/O error occurs while pruning</exception>
+    /// <exception cref="IOException">if an I/O error occurs while pruning</exception>
     internal static PrunedGraph PruneGraph(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, IORunnable abortCheck)
     {
         InitializedHnswGraphBuilder builder = new InitializedHnswGraphBuilder(scorerSupplier, beamWidth, RandSeed, new OnHeapHnswGraph(initializerGraph.MaxConn, totalNumberOfVectors), null);
@@ -309,10 +309,10 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// Repairs disconnected nodes at all levels by finding additional neighbors to restore
     /// connectivity.
     /// </summary>
-    /// <param name = "disconnectedNodesByLevel">disconnected node ordinals by level; a null entry means no
+    /// <param name="disconnectedNodesByLevel">disconnected node ordinals by level; a null entry means no
     /// nodes need repair at that level</param>
-    /// <param name = "numLevels">total number of levels in the graph hierarchy</param>
-    /// <exception cref = "IOException">if an I/O error occurs during repair operations</exception>
+    /// <param name="numLevels">total number of levels in the graph hierarchy</param>
+    /// <exception cref="IOException">if an I/O error occurs during repair operations</exception>
     private void RepairDisconnectedNodes(IntsRef[] disconnectedNodesByLevel, int numLevels)
     {
         for (int level = numLevels - 1; level >= 0; level--)

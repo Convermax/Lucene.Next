@@ -48,7 +48,7 @@ public class FiniteStringsIterator
     /// <summary>
     /// Constructor.
     /// </summary>
-    /// <param name = "a">Automaton to create finite string from.</param>
+    /// <param name="a">Automaton to create finite string from.</param>
     public FiniteStringsIterator(Automaton a) : this(a, 0, -1)
     {
     }
@@ -56,9 +56,9 @@ public class FiniteStringsIterator
     /// <summary>
     /// Constructor.
     /// </summary>
-    /// <param name = "a">Automaton to create finite string from.</param>
-    /// <param name = "startState">The starting state for each path.</param>
-    /// <param name = "endState">The state where each path should stop or -1 if only accepted states should be
+    /// <param name="a">Automaton to create finite string from.</param>
+    /// <param name="startState">The starting state for each path.</param>
+    /// <param name="endState">The state where each path should stop or -1 if only accepted states should be
     ///     final.</param>
     public FiniteStringsIterator(Automaton a, int startState, int endState)
     {

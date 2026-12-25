@@ -11,7 +11,7 @@ public class LowerCaseFilter : TokenFilter
     /// <summary>
     /// Create a new LowerCaseFilter, that normalizes token text to lower case.
     /// </summary>
-    /// <param name = "in">TokenStream to filter</param>
+    /// <param name="in">TokenStream to filter</param>
     public LowerCaseFilter(TokenStream @in) : base(@in)
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

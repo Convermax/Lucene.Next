@@ -65,9 +65,9 @@ public sealed class CharacterUtils
     /// <summary>
     /// Applies Unicode simple case folding to each codepoint starting at the given offset.
     /// </summary>
-    /// <param name = "buffer">the char buffer to fold</param>
-    /// <param name = "offset">the offset to start at</param>
-    /// <param name = "limit">the max char in the buffer to fold</param>
+    /// <param name="buffer">the char buffer to fold</param>
+    /// <param name="offset">the offset to start at</param>
+    /// <param name="limit">the max char in the buffer to fold</param>
     public static void SimpleCaseFold(char[] buffer, int offset, int limit)
     {
         if (Asserts.Enabled && !(buffer.Length >= limit))

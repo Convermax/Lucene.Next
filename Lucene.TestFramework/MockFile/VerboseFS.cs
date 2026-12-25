@@ -10,8 +10,8 @@ public class VerboseFS : FilterFileSystemProvider
     /// Create a new instance, recording major filesystem write activities (create, delete, etc) to the
     /// specified {@code InfoStream}.
     /// </summary>
-    /// <param name = "delegate">delegate filesystem to wrap.</param>
-    /// <param name = "infoStream">infoStream to send messages to. The component for messages is named "FS".</param>
+    /// <param name="delegate">delegate filesystem to wrap.</param>
+    /// <param name="infoStream">infoStream to send messages to. The component for messages is named "FS".</param>
     public VerboseFS(FileSystem @delegate, InfoStream infoStream) : base("verbose://", @delegate)
     {
         this.infoStream = infoStream;

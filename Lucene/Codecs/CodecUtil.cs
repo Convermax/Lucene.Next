@@ -624,8 +624,8 @@ public sealed class CodecUtil
     /// <summary>
     /// Reads CRC32 value as a 64-bit long from the input.
     /// </summary>
-    /// <exception cref = "CorruptIndexException">if CRC is formatted incorrectly (wrong bits set)</exception>
-    /// <exception cref = "IOException">if an i/o error occurs</exception>
+    /// <exception cref="CorruptIndexException">if CRC is formatted incorrectly (wrong bits set)</exception>
+    /// <exception cref="IOException">if an i/o error occurs</exception>
     internal static long ReadCRC(IndexInput input)
     {
         long value = ReadBELong(input);

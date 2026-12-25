@@ -113,7 +113,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
     /// Attempts to obtain the lock without blocking.
     /// </summary>
     /// <returns>a NativeFSLock if successful</returns>
-    /// <exception cref = "IOException">if not successful</exception>
+    /// <exception cref="IOException">if not successful</exception>
     private static NativeFSLock TryLock(FileSystemInfo path, FileTime creationTime)
     {
         FileChannel channel = null;

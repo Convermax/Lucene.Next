@@ -39,17 +39,17 @@ public sealed class CapitalizationFilter : TokenFilter
     /// <summary>
     /// Creates a CapitalizationFilter with the specified parameters.
     /// </summary>
-    /// <param name = "in">input tokenstream</param>
-    /// <param name = "onlyFirstWord">should each word be capitalized or all of the words?</param>
-    /// <param name = "keep">a keep word list. Each word that should be kept separated by whitespace.</param>
-    /// <param name = "forceFirstLetter">Force the first letter to be capitalized even if it is in the keep
+    /// <param name="in">input tokenstream</param>
+    /// <param name="onlyFirstWord">should each word be capitalized or all of the words?</param>
+    /// <param name="keep">a keep word list. Each word that should be kept separated by whitespace.</param>
+    /// <param name="forceFirstLetter">Force the first letter to be capitalized even if it is in the keep
     ///     list.</param>
-    /// <param name = "okPrefix">do not change word capitalization if a word begins with something in this list.</param>
-    /// <param name = "minWordLength">how long the word needs to be to get capitalization applied. If the
+    /// <param name="okPrefix">do not change word capitalization if a word begins with something in this list.</param>
+    /// <param name="minWordLength">how long the word needs to be to get capitalization applied. If the
     ///     minWordLength is 3, "and" &gt; "And" but "or" stays "or".</param>
-    /// <param name = "maxWordCount">if the token contains more then maxWordCount words, the capitalization is
+    /// <param name="maxWordCount">if the token contains more then maxWordCount words, the capitalization is
     ///     assumed to be correct.</param>
-    /// <param name = "maxTokenLength">???</param>
+    /// <param name="maxTokenLength">???</param>
     public CapitalizationFilter(TokenStream @in, bool onlyFirstWord, CharArraySet keep, bool forceFirstLetter, ICollection<char[]> okPrefix, int minWordLength, int maxWordCount, int maxTokenLength) : base(@in)
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

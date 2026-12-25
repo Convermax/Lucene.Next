@@ -203,8 +203,8 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
     /// <summary>
     /// escape all tokens that are part of the parser syntax on a given string
     /// </summary>
-    /// <param name = "str">string to get replaced</param>
-    /// <param name = "locale">locale to be used when performing string compares</param>
+    /// <param name="str">string to get replaced</param>
+    /// <param name="locale">locale to be used when performing string compares</param>
     /// <returns>the new String</returns>
     private static ICharSequence EscapeWhiteChar(ICharSequence str, Locale locale)
     {

@@ -42,19 +42,19 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
     /// <summary>
     /// Creates a new LogOddsFusionScorer.
     /// </summary>
-    /// <param name = "subScorers">the sub scorers to combine</param>
-    /// <param name = "totalClauses">the total number of clauses (including non-matching)</param>
-    /// <param name = "alpha">confidence scaling exponent (0.5 = sqrt(n) law)</param>
-    /// <param name = "signalWeights">per-signal weights parallel to subScorers (null for uniform weighting).
+    /// <param name="subScorers">the sub scorers to combine</param>
+    /// <param name="totalClauses">the total number of clauses (including non-matching)</param>
+    /// <param name="alpha">confidence scaling exponent (0.5 = sqrt(n) law)</param>
+    /// <param name="signalWeights">per-signal weights parallel to subScorers (null for uniform weighting).
     ///     When provided, the scoring formula uses weighted sum instead of mean. Weights must be
     ///     non-negative and should sum to 1.</param>
-    /// <param name = "logitMin">per-signal logit lower bounds for normalization (null to use softplus gating).
+    /// <param name="logitMin">per-signal logit lower bounds for normalization (null to use softplus gating).
     ///     When provided together with logitMax, logit values are normalized to [0, 1] instead of
     ///     applying softplus. This ensures non-negative contributions while preserving learned signal
     ///     scale calibration.</param>
-    /// <param name = "logitMax">per-signal logit upper bounds for normalization (null to use softplus gating)</param>
-    /// <param name = "scoreMode">the score mode</param>
-    /// <param name = "leadCost">the lead cost for iteration</param>
+    /// <param name="logitMax">per-signal logit upper bounds for normalization (null to use softplus gating)</param>
+    /// <param name="scoreMode">the score mode</param>
+    /// <param name="leadCost">the lead cost for iteration</param>
     internal LogOddsFusionScorer(IList<Scorer> subScorers, int totalClauses, float alpha, float[] signalWeights, float[] logitMin, float[] logitMax, ScoreMode scoreMode, long leadCost) : base(subScorers, scoreMode, leadCost)
     {
         this.subScorers = subScorers;

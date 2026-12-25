@@ -38,10 +38,10 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
     /// <summary>
     /// Creates a new filtered graph searcher.
     /// </summary>
-    /// <param name = "k">the number of nearest neighbors to find</param>
-    /// <param name = "graph">the graph to search</param>
-    /// <param name = "filterSize">the number of vectors that pass the accepted ords filter</param>
-    /// <param name = "acceptOrds">the accepted ords filter</param>
+    /// <param name="k">the number of nearest neighbors to find</param>
+    /// <param name="graph">the graph to search</param>
+    /// <param name="filterSize">the number of vectors that pass the accepted ords filter</param>
+    /// <param name="acceptOrds">the accepted ords filter</param>
     /// <returns>a new graph searcher optimized for filtered search</returns>
     public static FilteredHnswGraphSearcher Create(int k, HnswGraph graph, int filterSize, IBits acceptOrds)
     {

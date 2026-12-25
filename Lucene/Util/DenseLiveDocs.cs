@@ -43,8 +43,8 @@ public sealed class DenseLiveDocs : ILiveDocs
     /// <summary>
     /// Creates a builder for constructing DenseLiveDocs instances.
     /// </summary>
-    /// <param name = "liveDocs">bit set where set bits represent LIVE documents</param>
-    /// <param name = "maxDoc">the maximum document ID (exclusive)</param>
+    /// <param name="liveDocs">bit set where set bits represent LIVE documents</param>
+    /// <param name="maxDoc">the maximum document ID (exclusive)</param>
     /// <returns>a new builder instance</returns>
     public static Builder CreateBuilder(FixedBitSet liveDocs, int maxDoc)
     {
@@ -68,7 +68,7 @@ public sealed class DenseLiveDocs : ILiveDocs
         /// <summary>
         /// Sets the pre-computed deleted document count, avoiding cardinality computation.
         /// </summary>
-        /// <param name = "deletedCount">the number of deleted documents</param>
+        /// <param name="deletedCount">the number of deleted documents</param>
         /// <returns>this builder</returns>
         public Builder WithDeletedCount(int deletedCount)
         {

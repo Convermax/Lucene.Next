@@ -18,9 +18,9 @@ public abstract class DoubleValuesSourceRescorer : Rescorer
     /// Implement this in a subclass to combine the first pass scores with values from the
     /// DoubleValuesSource
     /// </summary>
-    /// <param name = "firstPassScore">Score from firstPassTopDocs</param>
-    /// <param name = "valuePresent">true if DoubleValuesSource has a value for the hit from first pass</param>
-    /// <param name = "sourceValue">Value returned from DoubleValuesSource</param>
+    /// <param name="firstPassScore">Score from firstPassTopDocs</param>
+    /// <param name="valuePresent">true if DoubleValuesSource has a value for the hit from first pass</param>
+    /// <param name="sourceValue">Value returned from DoubleValuesSource</param>
     protected abstract float Combine(float firstPassScore, bool valuePresent, double sourceValue);
     public override TopDocs Rescore(IndexSearcher searcher, TopDocs firstPassTopDocs, int topN)
     {

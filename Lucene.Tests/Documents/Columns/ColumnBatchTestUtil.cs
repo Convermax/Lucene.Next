@@ -251,9 +251,9 @@ public class ColumnBatchTestUtil
         private readonly int n;
         /// <summary>
         /// </summary>
-        /// <param name = "packed">flat array of {@code n * width} bytes; {@code packed[i*width..(i+1)*width)} is
+        /// <param name="packed">flat array of {@code n * width} bytes; {@code packed[i*width..(i+1)*width)} is
         ///     the value for batch-local doc-id {@code i}.</param>
-        /// <param name = "width">number of bytes per value</param>
+        /// <param name="width">number of bytes per value</param>
         public ContiguousDenseBinaryColumn(string name, IIndexableFieldType fieldType, byte[] packed, int width) : base(name, fieldType, Density.Dense)
         {
             if (Asserts.Enabled && !(packed.Length % width == 0))

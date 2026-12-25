@@ -354,7 +354,7 @@ public abstract class IndexReader : IDisposable
     /// Closes files associated with this index. Also saves any new deletions to disk. No other methods
     /// should be called after this has been called.
     /// </summary>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public void Dispose()
     {
         lock (this)

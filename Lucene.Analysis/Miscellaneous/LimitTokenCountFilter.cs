@@ -31,9 +31,9 @@ public sealed class LimitTokenCountFilter : TokenFilter
     /// <summary>
     /// Build an filter that limits the maximum number of tokens per field.
     /// </summary>
-    /// <param name = "in">the stream to wrap</param>
-    /// <param name = "maxTokenCount">max number of tokens to produce</param>
-    /// <param name = "consumeAllTokens">whether all tokens from the input must be consumed even if
+    /// <param name="in">the stream to wrap</param>
+    /// <param name="maxTokenCount">max number of tokens to produce</param>
+    /// <param name="consumeAllTokens">whether all tokens from the input must be consumed even if
     ///     maxTokenCount is reached.</param>
     public LimitTokenCountFilter(TokenStream @in, int maxTokenCount, bool consumeAllTokens) : base(@in)
     {

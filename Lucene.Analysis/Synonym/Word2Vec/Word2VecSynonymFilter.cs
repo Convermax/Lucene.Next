@@ -21,10 +21,10 @@ public sealed class Word2VecSynonymFilter : TokenFilter
     /// <summary>
     /// Apply previously built synonymProvider to incoming tokens.
     /// </summary>
-    /// <param name = "input">input tokenstream</param>
-    /// <param name = "synonymProvider">synonym provider</param>
-    /// <param name = "maxSynonymsPerTerm">maximum number of result returned by the synonym search</param>
-    /// <param name = "minAcceptedSimilarity">minimal value of cosine similarity between the searched vector and
+    /// <param name="input">input tokenstream</param>
+    /// <param name="synonymProvider">synonym provider</param>
+    /// <param name="maxSynonymsPerTerm">maximum number of result returned by the synonym search</param>
+    /// <param name="minAcceptedSimilarity">minimal value of cosine similarity between the searched vector and
     ///     the retrieved ones</param>
     public Word2VecSynonymFilter(TokenStream input, Word2VecSynonymProvider synonymProvider, int maxSynonymsPerTerm, float minAcceptedSimilarity) : base(input)
     {

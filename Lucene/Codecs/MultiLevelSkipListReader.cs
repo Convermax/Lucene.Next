@@ -246,8 +246,8 @@ public abstract class MultiLevelSkipListReader : IDisposable
     /// <summary>
     /// Subclasses must implement the actual skip data encoding in this method.
     /// </summary>
-    /// <param name = "level">the level skip data shall be read from</param>
-    /// <param name = "skipStream">the skip stream to read from</param>
+    /// <param name="level">the level skip data shall be read from</param>
+    /// <param name="skipStream">the skip stream to read from</param>
     protected abstract int ReadSkipData(int level, IndexInput skipStream);
     /// <summary>
     /// read the length of the current level written via <see cref="MultiLevelSkipListWriter.WriteLevelLength(long, IndexOutput)"/>.

@@ -91,7 +91,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     protected readonly IndexOutput dictionaryOutput;
     /// <summary>
     /// </summary>
-    /// <param name = "blockEncoder">Optional block encoder, may be null if none. It can be used for compression
+    /// <param name="blockEncoder">Optional block encoder, may be null if none. It can be used for compression
     ///     or encryption.</param>
     public UniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, BlockEncoder blockEncoder) : this(postingsWriter, state, DefaultTargetNumBlockLines, DefaultDeltaNumLines, blockEncoder)
     {
@@ -99,7 +99,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
 
     /// <summary>
     /// </summary>
-    /// <param name = "blockEncoder">Optional block encoder, may be null if none. It can be used for compression
+    /// <param name="blockEncoder">Optional block encoder, may be null if none. It can be used for compression
     ///     or encryption.</param>
     public UniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder) : this(postingsWriter, state, targetNumBlockLines, deltaNumLines, blockEncoder, FieldMetadata.Serializer.Instance, FormatName, VersionCurrent, TermsBlocksExtension, TermsDictionaryExtension)
     {

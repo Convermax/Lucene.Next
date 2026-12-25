@@ -15,7 +15,7 @@ public interface IPatternConsumer
     /// Add a character class. A character class defines characters that are considered equivalent for
     /// the purpose of hyphenation (e.g. "aA"). It usually means to ignore case.
     /// </summary>
-    /// <param name = "chargroup">character group</param>
+    /// <param name="chargroup">character group</param>
     void AddClass(string chargroup);
     /// <summary>
     /// Add a hyphenation exception. An exception replaces the result obtained by the algorithm for
@@ -26,7 +26,7 @@ public interface IPatternConsumer
     /// <summary>
     /// Add hyphenation patterns.
     /// </summary>
-    /// <param name = "pattern">the pattern</param>
-    /// <param name = "values">interletter values expressed as a string of digit characters.</param>
+    /// <param name="pattern">the pattern</param>
+    /// <param name="values">interletter values expressed as a string of digit characters.</param>
     void AddPattern(string pattern, string values);
 }

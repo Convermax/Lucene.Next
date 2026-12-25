@@ -158,7 +158,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
     /// <summary>
     /// Indicates whether the searched term is beyond the last term of the field.
     /// </summary>
-    /// <param name = "blockStartFP">The current block start file pointer.</param>
+    /// <param name="blockStartFP">The current block start file pointer.</param>
     protected virtual bool IsBeyondLastTerm(BytesRef searchedTerm, long blockStartFP)
     {
         return blockStartFP == fieldMetadata.LastBlockStartFP && searchedTerm.CompareTo(fieldMetadata.LastTerm) > 0;

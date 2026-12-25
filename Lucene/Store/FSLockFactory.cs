@@ -25,6 +25,6 @@ public abstract class FSLockFactory : LockFactory
     /// <summary>
     /// Implement this method to obtain a lock for a FSDirectory instance.
     /// </summary>
-    /// <exception cref = "IOException">if the lock could not be obtained.</exception>
+    /// <exception cref="IOException">if the lock could not be obtained.</exception>
     protected abstract Lock ObtainFSLock(FSDirectory dir, string lockName);
 }

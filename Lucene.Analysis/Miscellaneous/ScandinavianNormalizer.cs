@@ -17,7 +17,7 @@ public sealed class ScandinavianNormalizer
     /// Create the instance, while choosing which foldings to apply. This may differ between Norwegian,
     /// Danish and Swedish.
     /// </summary>
-    /// <param name = "foldings">a Set of Foldings to apply (i.e. AE, OE, AA, AO, OO)</param>
+    /// <param name="foldings">a Set of Foldings to apply (i.e. AE, OE, AA, AO, OO)</param>
     public ScandinavianNormalizer(ISet<Foldings> foldings)
     {
         this.foldings = foldings;

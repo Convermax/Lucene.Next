@@ -56,8 +56,8 @@ public class Automaton : IAccountable, ITransitionAccessor
     /// Constructor which creates an automaton with enough space for the given number of states and
     /// transitions.
     /// </summary>
-    /// <param name = "numStates">Number of states.</param>
-    /// <param name = "numTransitions">Number of transitions.</param>
+    /// <param name="numStates">Number of states.</param>
+    /// <param name="numTransitions">Number of transitions.</param>
     public Automaton(int numStates, int numTransitions)
     {
         states = new int[numStates * 2];
@@ -784,8 +784,8 @@ public class Automaton : IAccountable, ITransitionAccessor
     /// <summary>
     /// Performs lookup in transitions, assuming determinism.
     /// </summary>
-    /// <param name = "state">starting state</param>
-    /// <param name = "label">codepoint to look up</param>
+    /// <param name="state">starting state</param>
+    /// <param name="label">codepoint to look up</param>
     /// <returns>destination state, -1 if no matching outgoing transition</returns>
     public virtual int Step(int state, int label)
     {
@@ -815,11 +815,11 @@ public class Automaton : IAccountable, ITransitionAccessor
     /// <summary>
     /// Looks for the next transition that matches the provided label, assuming determinism.
     /// </summary>
-    /// <param name = "state">The source state.</param>
-    /// <param name = "fromTransitionIndex">The transition index to start the lookup from (inclusive); negative
+    /// <param name="state">The source state.</param>
+    /// <param name="fromTransitionIndex">The transition index to start the lookup from (inclusive); negative
     ///     interpreted as 0.</param>
-    /// <param name = "label">The codepoint to look up.</param>
-    /// <param name = "transition">The output transition to update with the matching transition; or null for no
+    /// <param name="label">The codepoint to look up.</param>
+    /// <param name="transition">The output transition to update with the matching transition; or null for no
     ///     update.</param>
     /// <returns>The destination state; or -1 if no matching outgoing transition.</returns>
     private int Next(int state, int fromTransitionIndex, int label, Transition transition)
@@ -929,8 +929,8 @@ public class Automaton : IAccountable, ITransitionAccessor
         /// Constructor which creates a builder with enough space for the given number of states and
         /// transitions.
         /// </summary>
-        /// <param name = "numStates">Number of states.</param>
-        /// <param name = "numTransitions">Number of transitions.</param>
+        /// <param name="numStates">Number of states.</param>
+        /// <param name="numTransitions">Number of transitions.</param>
         public Builder(int numStates, int numTransitions)
         {
             isAccept = new JavaBitSet(numStates);

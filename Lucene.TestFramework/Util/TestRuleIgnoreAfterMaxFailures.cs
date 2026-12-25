@@ -8,7 +8,7 @@ public sealed class TestRuleIgnoreAfterMaxFailures : TestRule
     internal int maxFailures;
     /// <summary>
     /// </summary>
-    /// <param name = "maxFailures">The number of failures after which all tests are ignored. Must be greater or
+    /// <param name="maxFailures">The number of failures after which all tests are ignored. Must be greater or
     ///     equal 1.</param>
     public TestRuleIgnoreAfterMaxFailures(int maxFailures)
     {

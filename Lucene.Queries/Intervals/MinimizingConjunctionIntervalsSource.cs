@@ -85,7 +85,7 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
     /// <summary>
     /// Called when the parent iterator has found a candidate match
     /// </summary>
-    /// <param name = "gaps">the number of gaps in the candidate</param>
+    /// <param name="gaps">the number of gaps in the candidate</param>
     /// <returns>whether to accept the candidate. An iterator that minimizes returns the narrowest
     ///     candidate that is accepted, so one that is not cannot hide a wider one that is</returns>
     internal delegate bool MatchCallback(int gaps);

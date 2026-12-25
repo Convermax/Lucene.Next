@@ -45,7 +45,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
     /// <summary>
     /// Group of fields written by one PostingsFormat
     /// </summary>
-    /// <param name = "State">Custom SegmentWriteState for this group of fields, with the segmentSuffix
+    /// <param name="State">Custom SegmentWriteState for this group of fields, with the segmentSuffix
     ///     uniqueified for this PostingsFormat</param>
     record FieldsGroup(IList<string> Fields, int Suffix, SegmentWriteState State)
     {

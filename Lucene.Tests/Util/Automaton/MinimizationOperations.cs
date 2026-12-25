@@ -12,7 +12,7 @@ public sealed class MinimizationOperations
     /// Minimizes (and determinizes if not already deterministic) the given automaton using Hopcroft's
     /// algorithm.
     /// </summary>
-    /// <param name = "determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
+    /// <param name="determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
     ///     allow more complex queries and lower to prevent memory exhaustion. Use {@link
     ///     Operations#DefaultDeterminizeWorkLimit} as a decent default if you don't otherwise know
     ///     what to specify.</param>

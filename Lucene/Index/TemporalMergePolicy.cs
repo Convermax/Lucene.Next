@@ -687,9 +687,9 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Extract date range (min/max timestamps) from a single segment by reading point values.
     /// </summary>
-    /// <param name = "segmentInfo">the segment to read from</param>
+    /// <param name="segmentInfo">the segment to read from</param>
     /// <returns>the date range, or null if the temporal field is not present or has no values</returns>
-    /// <exception cref = "IOException">if there's an error reading the segment</exception>
+    /// <exception cref="IOException">if there's an error reading the segment</exception>
     private SegmentDateRange ExtractDateRangeFromSegment(SegmentCommitInfo segmentInfo)
     {
         SegmentInfo si = segmentInfo.Info;

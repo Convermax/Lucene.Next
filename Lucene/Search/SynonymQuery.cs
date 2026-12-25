@@ -30,7 +30,7 @@ public sealed class SynonymQuery : Query
         /// <summary>
         /// Sole constructor
         /// </summary>
-        /// <param name = "field">The target field name</param>
+        /// <param name="field">The target field name</param>
         public Builder(string field)
         {
             this.field = field;

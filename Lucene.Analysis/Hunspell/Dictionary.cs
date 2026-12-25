@@ -280,9 +280,9 @@ public class Dictionary
     /// <summary>
     /// Reads the affix file through the provided InputStream, building up the prefix and suffix maps
     /// </summary>
-    /// <param name = "affixStream">InputStream to read the content of the affix file from</param>
-    /// <param name = "decoder">CharsetDecoder to decode the content of the file</param>
-    /// <exception cref = "IOException">Can be thrown while reading from the InputStream</exception>
+    /// <param name="affixStream">InputStream to read the content of the affix file from</param>
+    /// <param name="decoder">CharsetDecoder to decode the content of the file</param>
+    /// <exception cref="IOException">Can be thrown while reading from the InputStream</exception>
     private void ReadAffixFile(Stream affixStream, Encoding decoder, FlagEnumerator flags)
     {
         TreeMap<string, IntArrayList> prefixes = new TreeMap<string, IntArrayList>();
@@ -735,11 +735,11 @@ public class Dictionary
     /// <summary>
     /// Parses a specific affix rule putting the result into the provided affix map
     /// </summary>
-    /// <param name = "affixes">Map where the result of the parsing will be put</param>
-    /// <param name = "header">Header line of the affix rule</param>
-    /// <param name = "reader">BufferedReader to read the content of the rule from</param>
-    /// <param name = "seenPatterns">map from condition -&gt; index of patterns, for deduplication.</param>
-    /// <exception cref = "IOException">Can be thrown while reading the rule</exception>
+    /// <param name="affixes">Map where the result of the parsing will be put</param>
+    /// <param name="header">Header line of the affix rule</param>
+    /// <param name="reader">BufferedReader to read the content of the rule from</param>
+    /// <param name="seenPatterns">map from condition -&gt; index of patterns, for deduplication.</param>
+    /// <exception cref="IOException">Can be thrown while reading the rule</exception>
     private void ParseAffix(TreeMap<string, IntArrayList> affixes, CharHashSet secondStageFlags, string header, LineNumberReader reader, AffixKind kind, Dictionary<string, int> seenPatterns, Dictionary<string, int> seenStrips, FlagEnumerator flags)
     {
         StringBuilder sb = new StringBuilder();
@@ -996,7 +996,7 @@ public class Dictionary
     /// Retrieves the CharsetDecoder for the given encoding. Note, This isn't perfect as I think
     /// ISCII-DEVANAGARI and MICROSOFT-CP1251 etc are allowed...
     /// </summary>
-    /// <param name = "encoding">Encoding to retrieve the CharsetDecoder for</param>
+    /// <param name="encoding">Encoding to retrieve the CharsetDecoder for</param>
     /// <returns>CharSetDecoder for the given encoding</returns>
     private Encoding GetDecoder(string encoding)
     {
@@ -1572,7 +1572,7 @@ public class Dictionary
         /// <summary>
         /// Parses the given String into a single flag
         /// </summary>
-        /// <param name = "rawFlag">String to parse into a flag</param>
+        /// <param name="rawFlag">String to parse into a flag</param>
         /// <returns>Parsed flag</returns>
         internal virtual char ParseFlag(string rawFlag)
         {
@@ -1588,7 +1588,7 @@ public class Dictionary
         /// <summary>
         /// Parses the given String into multiple flags
         /// </summary>
-        /// <param name = "rawFlags">String to parse into flags</param>
+        /// <param name="rawFlags">String to parse into flags</param>
         /// <returns>Parsed flags</returns>
         internal abstract char[] ParseFlags(string rawFlags);
         /// <returns>the original string representation of the given flag encoded by <see cref="ParseFlags"/>.</returns>

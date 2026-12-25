@@ -49,7 +49,7 @@ public abstract class FieldComparator<T> : FieldComparator
     /// <summary>
     /// Return the actual value in the slot.
     /// </summary>
-    /// <param name = "slot">the value</param>
+    /// <param name="slot">the value</param>
     /// <returns>value in this slot</returns>
     public abstract T GetValue(int slot);
     /// <summary>

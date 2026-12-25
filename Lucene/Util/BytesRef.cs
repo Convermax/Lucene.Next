@@ -84,7 +84,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// <summary>
     /// Initialize the byte[] from the UTF8 bytes for the provided String.
     /// </summary>
-    /// <param name = "text">This must be well-formed unicode text, with no unpaired surrogates.</param>
+    /// <param name="text">This must be well-formed unicode text, with no unpaired surrogates.</param>
     public BytesRef(ICharSequence text) : this(UnicodeUtil.MaxUTF8Length(text.Length))
     {
         Length = UnicodeUtil.UTF16toUTF8(text, 0, text.Length, Bytes);
@@ -93,7 +93,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// <summary>
     /// Expert: compares the bytes against another BytesRef, returning true if the bytes are equal.
     /// </summary>
-    /// <param name = "other">Another BytesRef, should not be null.</param>
+    /// <param name="other">Another BytesRef, should not be null.</param>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public bool BytesEquals(BytesRef other)
     {

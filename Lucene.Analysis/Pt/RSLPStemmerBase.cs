@@ -74,9 +74,9 @@ public abstract class RSLPStemmerBase
         /// <summary>
         /// Create a rule.
         /// </summary>
-        /// <param name = "suffix">suffix to remove</param>
-        /// <param name = "min">minimum stem length</param>
-        /// <param name = "replacement">replacement string</param>
+        /// <param name="suffix">suffix to remove</param>
+        /// <param name="min">minimum stem length</param>
+        /// <param name="replacement">replacement string</param>
         public Rule(string suffix, int min, string replacement)
         {
             this.suffix = suffix.ToCharArray();
@@ -172,10 +172,10 @@ public abstract class RSLPStemmerBase
         /// <summary>
         /// Create a new step
         /// </summary>
-        /// <param name = "name">Step's name.</param>
-        /// <param name = "rules">an ordered list of rules.</param>
-        /// <param name = "min">minimum word size. if this is 0 it is automatically calculated.</param>
-        /// <param name = "suffixes">optional list of conditional suffixes. may be null.</param>
+        /// <param name="name">Step's name.</param>
+        /// <param name="rules">an ordered list of rules.</param>
+        /// <param name="min">minimum word size. if this is 0 it is automatically calculated.</param>
+        /// <param name="suffixes">optional list of conditional suffixes. may be null.</param>
         public Step(string name, Rule[] rules, int min, string[] suffixes)
         {
             this.name = name;

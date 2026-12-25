@@ -115,8 +115,8 @@ public sealed class ASCIIFoldingFilter : TokenFilter
     /// Converts characters above ASCII to their ASCII equivalents. For example, accents are removed
     /// from accented characters.
     /// </summary>
-    /// <param name = "input">The string to fold</param>
-    /// <param name = "length">The number of characters in the input string</param>
+    /// <param name="input">The string to fold</param>
+    /// <param name="length">The number of characters in the input string</param>
     public void FoldToASCII(char[] input, int length)
     {
         // Worst-case length required:
@@ -136,8 +136,8 @@ public sealed class ASCIIFoldingFilter : TokenFilter
     /// <summary>
     /// Check if foldToASCII generated a different token.
     /// </summary>
-    /// <param name = "input">original term</param>
-    /// <param name = "inputLength">length of the original term</param>
+    /// <param name="input">original term</param>
+    /// <param name="inputLength">length of the original term</param>
     /// <returns>true if foldToASCII generated a different token</returns>
     private bool NeedToPreserve(char[] input, int inputLength)
     {

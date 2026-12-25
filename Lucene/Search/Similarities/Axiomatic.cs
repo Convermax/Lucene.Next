@@ -32,9 +32,9 @@ public abstract class Axiomatic : SimilarityBase
     /// <summary>
     /// Constructor setting all Axiomatic hyperparameters and using default discountOverlaps value.
     /// </summary>
-    /// <param name = "s">hyperparam for the growth function</param>
-    /// <param name = "queryLen">the query length</param>
-    /// <param name = "k">hyperparam for the primitive weighting function</param>
+    /// <param name="s">hyperparam for the growth function</param>
+    /// <param name="queryLen">the query length</param>
+    /// <param name="k">hyperparam for the primitive weighting function</param>
     public Axiomatic(float s, int queryLen, float k) : this(true, s, queryLen, k)
     {
     }
@@ -42,10 +42,10 @@ public abstract class Axiomatic : SimilarityBase
     /// <summary>
     /// Constructor setting all Axiomatic hyperparameters
     /// </summary>
-    /// <param name = "discountOverlaps">true if overlap tokens should not impact document length for scoring.</param>
-    /// <param name = "s">hyperparam for the growth function</param>
-    /// <param name = "queryLen">the query length</param>
-    /// <param name = "k">hyperparam for the primitive weighting function</param>
+    /// <param name="discountOverlaps">true if overlap tokens should not impact document length for scoring.</param>
+    /// <param name="s">hyperparam for the growth function</param>
+    /// <param name="queryLen">the query length</param>
+    /// <param name="k">hyperparam for the primitive weighting function</param>
     public Axiomatic(bool discountOverlaps, float s, int queryLen, float k) : base(discountOverlaps)
     {
         if (float.IsFinite(s) == false || float.IsNaN(s) || s < 0 || s > 1)
@@ -71,7 +71,7 @@ public abstract class Axiomatic : SimilarityBase
     /// <summary>
     /// Constructor setting only s, letting k and queryLen to default
     /// </summary>
-    /// <param name = "s">hyperparam for the growth function</param>
+    /// <param name="s">hyperparam for the growth function</param>
     public Axiomatic(float s) : this(s, 1, 0.35F)
     {
     }
@@ -79,8 +79,8 @@ public abstract class Axiomatic : SimilarityBase
     /// <summary>
     /// Constructor setting s and queryLen, letting k to default
     /// </summary>
-    /// <param name = "s">hyperparam for the growth function</param>
-    /// <param name = "queryLen">the query length</param>
+    /// <param name="s">hyperparam for the growth function</param>
+    /// <param name="queryLen">the query length</param>
     public Axiomatic(float s, int queryLen) : this(s, queryLen, 0.35F)
     {
     }
@@ -165,34 +165,34 @@ public abstract class Axiomatic : SimilarityBase
     /// <summary>
     /// Explain the score of the term frequency component for a single document
     /// </summary>
-    /// <param name = "stats">the corpus level statistics</param>
-    /// <param name = "freq">number of occurrences of term in the document</param>
-    /// <param name = "docLen">the document length</param>
+    /// <param name="stats">the corpus level statistics</param>
+    /// <param name="freq">number of occurrences of term in the document</param>
+    /// <param name="docLen">the document length</param>
     /// <returns>Explanation of how the tf component was computed</returns>
     protected abstract Explanation TfExplain(BasicStats stats, double freq, double docLen);
     /// <summary>
     /// Explain the score of the document length component for a single document
     /// </summary>
-    /// <param name = "stats">the corpus level statistics</param>
-    /// <param name = "freq">number of occurrences of term in the document</param>
-    /// <param name = "docLen">the document length</param>
+    /// <param name="stats">the corpus level statistics</param>
+    /// <param name="freq">number of occurrences of term in the document</param>
+    /// <param name="docLen">the document length</param>
     /// <returns>Explanation of how the ln component was computed</returns>
     protected abstract Explanation LnExplain(BasicStats stats, double freq, double docLen);
     /// <summary>
     /// Explain the score of the mixed term frequency and document length component for a single
     /// document
     /// </summary>
-    /// <param name = "stats">the corpus level statistics</param>
-    /// <param name = "freq">number of occurrences of term in the document</param>
-    /// <param name = "docLen">the document length</param>
+    /// <param name="stats">the corpus level statistics</param>
+    /// <param name="freq">number of occurrences of term in the document</param>
+    /// <param name="docLen">the document length</param>
     /// <returns>Explanation of how the tfln component was computed</returns>
     protected abstract Explanation TflnExplain(BasicStats stats, double freq, double docLen);
     /// <summary>
     /// Explain the score of the inverted document frequency component for a single document
     /// </summary>
-    /// <param name = "stats">the corpus level statistics</param>
-    /// <param name = "freq">number of occurrences of term in the document</param>
-    /// <param name = "docLen">the document length</param>
+    /// <param name="stats">the corpus level statistics</param>
+    /// <param name="freq">number of occurrences of term in the document</param>
+    /// <param name="docLen">the document length</param>
     /// <returns>Explanation of how the idf component was computed</returns>
     protected abstract Explanation IdfExplain(BasicStats stats, double freq, double docLen);
 }

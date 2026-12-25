@@ -172,11 +172,11 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// <summary>
     /// Creates a new WordDelimiterGraphFilter
     /// </summary>
-    /// <param name = "in">TokenStream to be filtered</param>
-    /// <param name = "adjustInternalOffsets">if the offsets of partial terms should be adjusted</param>
-    /// <param name = "charTypeTable">table containing character types</param>
-    /// <param name = "configurationFlags">Flags configuring the filter</param>
-    /// <param name = "protWords">If not null is the set of tokens to protect from being delimited</param>
+    /// <param name="in">TokenStream to be filtered</param>
+    /// <param name="adjustInternalOffsets">if the offsets of partial terms should be adjusted</param>
+    /// <param name="charTypeTable">table containing character types</param>
+    /// <param name="configurationFlags">Flags configuring the filter</param>
+    /// <param name="protWords">If not null is the set of tokens to protect from being delimited</param>
     public WordDelimiterGraphFilter(TokenStream @in, bool adjustInternalOffsets, byte[] charTypeTable, int configurationFlags, CharArraySet protWords) : base(@in)
     {
         concat = new WordDelimiterConcatenation(this);
@@ -532,7 +532,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// Flushes the given WordDelimiterConcatenation by either writing its concat and then clearing, or
     /// just clearing.
     /// </summary>
-    /// <param name = "concat">WordDelimiterConcatenation that will be flushed</param>
+    /// <param name="concat">WordDelimiterConcatenation that will be flushed</param>
     private void FlushConcatenation(WordDelimiterConcatenation concat)
     {
         if (wordPos == concat.startPos)
@@ -573,7 +573,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// <summary>
     /// Concatenates the saved buffer to the given WordDelimiterConcatenation
     /// </summary>
-    /// <param name = "concatenation">WordDelimiterConcatenation to concatenate the buffer to</param>
+    /// <param name="concatenation">WordDelimiterConcatenation to concatenate the buffer to</param>
     private void Concatenate(WordDelimiterConcatenation concatenation)
     {
         if (concatenation.IsEmpty)
@@ -611,9 +611,9 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         /// <summary>
         /// Appends the given text of the given length, to the concetenation at the given offset
         /// </summary>
-        /// <param name = "text">Text to append</param>
-        /// <param name = "offset">Offset in the concetenation to add the text</param>
-        /// <param name = "length">Length of the text to append</param>
+        /// <param name="text">Text to append</param>
+        /// <param name="offset">Offset in the concetenation to add the text</param>
+        /// <param name="length">Length of the text to append</param>
         internal void Append(char[] text, int offset, int length)
         {
             buffer.Append(text, offset, length);

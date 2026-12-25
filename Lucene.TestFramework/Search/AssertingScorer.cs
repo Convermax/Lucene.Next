@@ -16,10 +16,10 @@ public class AssertingScorer : Scorer
     /// <summary>
     /// Wrap the given scorer with additional checks.
     /// </summary>
-    /// <param name = "other">the scorer</param>
-    /// <param name = "canScore">whether the scorer is allowed to compute scores, typically true for scoring
+    /// <param name="other">the scorer</param>
+    /// <param name="canScore">whether the scorer is allowed to compute scores, typically true for scoring
     ///     clauses of the query if the collector needs scores</param>
-    /// <param name = "canSetMinCompetitiveScore">whether the scorer is allowed to set min competitive scores,
+    /// <param name="canSetMinCompetitiveScore">whether the scorer is allowed to set min competitive scores,
     ///     typically true if the score mode is TopScores and this scorer is the top-level scoring
     ///     clause</param>
     public static Scorer Wrap(Scorer other, bool canScore, bool canSetMinCompetitiveScore)

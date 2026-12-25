@@ -25,7 +25,7 @@ public class CorePlusQueriesParser : CoreParser
     /// Construct an XML parser that uses a single instance QueryParser for handling UserQuery tags -
     /// all parse operations are synchronized on this parser
     /// </summary>
-    /// <param name = "parser">A QueryParser which will be synchronized on during parse calls.</param>
+    /// <param name="parser">A QueryParser which will be synchronized on during parse calls.</param>
     public CorePlusQueriesParser(Analyzer analyzer, QueryParser parser) : this(null, analyzer, parser)
     {
     }
@@ -33,7 +33,7 @@ public class CorePlusQueriesParser : CoreParser
     /// <summary>
     /// Constructs an XML parser that creates a QueryParser for each UserQuery request.
     /// </summary>
-    /// <param name = "defaultField">The default field name used by QueryParsers constructed for UserQuery tags</param>
+    /// <param name="defaultField">The default field name used by QueryParsers constructed for UserQuery tags</param>
     public CorePlusQueriesParser(string defaultField, Analyzer analyzer) : this(defaultField, analyzer, null)
     {
     }

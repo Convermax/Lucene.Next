@@ -500,8 +500,8 @@ public sealed partial class FST<T> : FST, IAccountable
     /// <summary>
     /// Save the FST to DataOutput.
     /// </summary>
-    /// <param name = "metaOut">the DataOutput to write the metadata to</param>
-    /// <param name = "out">the DataOutput to write the FST bytes to</param>
+    /// <param name="metaOut">the DataOutput to write the metadata to</param>
+    /// <param name="out">the DataOutput to write the FST bytes to</param>
     public void Save(DataOutput metaOut, DataOutput @out)
     {
         metadata.Save(metaOut);
@@ -929,7 +929,7 @@ public sealed partial class FST<T> : FST, IAccountable
     /// <summary>
     /// Reads a Continuous node arc, with the provided index in the label range.
     /// </summary>
-    /// <param name = "rangeIndex">The index of the arc in the label range. It must be within the label range.</param>
+    /// <param name="rangeIndex">The index of the arc in the label range. It must be within the label range.</param>
     public Arc<T> ReadArcByContinuous(Arc<T> arc, FST.BytesReader @in, int rangeIndex)
     {
         if (Asserts.Enabled && !(rangeIndex >= 0 && rangeIndex < arc.NumArcs))
@@ -943,7 +943,7 @@ public sealed partial class FST<T> : FST, IAccountable
     /// <summary>
     /// Reads a present direct addressing node arc, with the provided index in the label range.
     /// </summary>
-    /// <param name = "rangeIndex">The index of the arc in the label range. It must be present. The real arc
+    /// <param name="rangeIndex">The index of the arc in the label range. It must be present. The real arc
     ///     offset is computed based on the presence bits of the direct addressing node.</param>
     public Arc<T> ReadArcByDirectAddressing(Arc<T> arc, FST.BytesReader @in, int rangeIndex)
     {
@@ -1374,7 +1374,7 @@ public partial class FST
         /// <summary>
         /// Save the metadata to a DataOutput
         /// </summary>
-        /// <param name = "metaOut">the DataOutput to write the metadata to</param>
+        /// <param name="metaOut">the DataOutput to write the metadata to</param>
         public void Save(DataOutput metaOut)
         {
             CodecUtil.WriteHeader(metaOut, FileFormatName, VersionCurrent);

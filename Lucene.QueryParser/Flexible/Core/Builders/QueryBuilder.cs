@@ -23,7 +23,7 @@ public interface IQueryBuilder
     /// <summary>
     /// Builds some kind of object from a query tree.
     /// </summary>
-    /// <param name = "queryNode">the query tree root node</param>
+    /// <param name="queryNode">the query tree root node</param>
     /// <returns>some object generated from the query tree</returns>
     object Build(IQueryNode queryNode);
 }
