@@ -598,7 +598,6 @@ final class Group2Numbers {
         out.line("srBadBound", out.catchEx(() -> sr.nextInt(5, 5)));
         out.line("srBadBound2", out.catchEx(() -> sr.nextInt(6, 5)));
 
-        // RandomUtils bounds validation (don't compare PRNG stream)
         Random r = new Random(42);
         out.line("rNextInt0", out.catchEx(() -> r.nextInt(0)));
         out.line("rNextIntNeg", out.catchEx(() -> r.nextInt(-1)));
@@ -612,21 +611,45 @@ final class Group2Numbers {
         out.line("rNextFloatInf", out.catchEx(() -> r.nextFloat(Float.POSITIVE_INFINITY)));
         out.line("rNextFloatEq", out.catchEx(() -> r.nextFloat(5.0f, 5.0f)));
 
-        boolean sawNegI = false, sawPosI = false, sawNegL = false, sawPosL = false;
-        boolean floatRangeOk = true;
-        float up1 = Math.nextUp(1.0f);
-        for (int i = 0; i < 10000; i++) {
-            int iv = r.nextInt();
-            if (iv < 0) sawNegI = true; else sawPosI = true;
-            long lv = r.nextLong();
-            if (lv < 0) sawNegL = true; else sawPosL = true;
-            float fv = r.nextFloat(1.0f, up1);
-            if (!(fv >= 1.0f && fv < up1)) floatRangeOk = false;
-            out.count(3);
+        // The numbers themselves, method by method
+        for (long seed : new long[] { 0, 1, 42, -1, Long.MAX_VALUE, Long.MIN_VALUE, 0x123456789ABCDEFL }) {
+            Random x = new Random(seed);
+            for (int i = 0; i < 300; i++) {
+                out.mix(x.nextInt());
+                out.mix(x.nextInt(1 + i * 7));
+                out.mix(x.nextInt(1 << (i % 31)));
+                out.mix(x.nextInt(Integer.MAX_VALUE - i));
+                out.mix(x.nextInt(-i, i + 1));
+                out.mix(x.nextInt(100, 100 + (1 << (i % 30))));
+                out.mix(x.nextInt(Integer.MIN_VALUE + i, Integer.MAX_VALUE - i));
+                out.mix(x.nextLong());
+                out.mix(x.nextLong(1 + i * 1_000_000_007L));
+                out.mix(x.nextLong(1L << (i % 63)));
+                out.mix(x.nextLong(Long.MAX_VALUE - i));
+                out.mix(x.nextLong(-i, i + 1));
+                out.mix(x.nextLong(Long.MIN_VALUE + i, Long.MAX_VALUE - i));
+                out.mix(x.nextBoolean());
+                out.mixFloat(x.nextFloat());
+                out.mixFloat(x.nextFloat(0.1f + i));
+                out.mixFloat(x.nextFloat(-i, i + 0.5f));
+                out.mixFloat(x.nextFloat(-Float.MAX_VALUE, Float.MAX_VALUE));
+                out.mixDouble(x.nextDouble());
+                out.mix((long) (x.nextGaussian() * 1e9)); // its last digits depend on the logarithm of the platform
+                byte[] bytes = new byte[i % 11];
+                x.nextBytes(bytes);
+                for (byte b : bytes) out.mix((long) b);
+                out.count(21);
+            }
+
+            for (int v : x.ints(100, -50, 1000).toArray()) out.mix(v);
+            java.util.List<Integer> list = new java.util.ArrayList<>();
+            for (int v = 0; v < 100; v++) list.add(v);
+            java.util.Collections.shuffle(list, x);
+            for (int v : list) out.mix(v);
+            out.count(2);
+            out.digestLine("random " + seed);
         }
-        out.line("rFullIntRange", sawNegI && sawPosI);
-        out.line("rFullLongRange", sawNegL && sawPosL);
-        out.line("rTinyFloatRange", floatRangeOk);
+
         out.endSection("Randoms");
     }
 }

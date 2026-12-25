@@ -28,6 +28,7 @@
   <ItemGroup Condition="$(MSBuildProjectName.StartsWith('Lucene'))">
     <!-- The classes of the JDK that the ported code calls, where .NET has nothing like them. In every file, as Java has java.lang. -->
     <Using Include="Lucene.Support" />
+    <Using Include="Lucene.Support.JavaRandom" Alias="Random" />
   </ItemGroup>
   <ItemGroup Condition="$(MSBuildProjectName.StartsWith('Lucene')) And !$(MSBuildProjectName.EndsWith('Support')) And '$(MSBuildProjectName)' != 'Lucene.Next'">
     <!-- In every file these are Lucene's, although System and System.IO have classes of the same name -->

@@ -20,25 +20,7 @@ internal sealed class MaxCallCountRandom : Random
         }
     }
 
-    public override int Next()
-    {
-        IncrementUseCount();
-        return @delegate.Next();
-    }
-
-    public override int Next(int maxValue)
-    {
-        IncrementUseCount();
-        return @delegate.Next(maxValue);
-    }
-
-    public override int Next(int minValue, int maxValue)
-    {
-        IncrementUseCount();
-        return @delegate.Next(minValue, maxValue);
-    }
-
-    public bool NextBoolean()
+    public override bool NextBoolean()
     {
         IncrementUseCount();
         return @delegate.NextBoolean();
@@ -56,31 +38,31 @@ internal sealed class MaxCallCountRandom : Random
         return @delegate.NextDouble();
     }
 
-    public float NextFloat()
+    public override float NextFloat()
     {
         IncrementUseCount();
         return @delegate.NextFloat();
     }
 
-    public double NextGaussian()
+    public override double NextGaussian()
     {
         IncrementUseCount();
         return @delegate.NextGaussian();
     }
 
-    public int NextInt()
+    public override int NextInt()
     {
         IncrementUseCount();
         return @delegate.NextInt();
     }
 
-    public int NextInt(int n)
+    public override int NextInt(int n)
     {
         IncrementUseCount();
         return @delegate.NextInt(n);
     }
 
-    public long NextLong()
+    public override long NextLong()
     {
         IncrementUseCount();
         return @delegate.NextLong();

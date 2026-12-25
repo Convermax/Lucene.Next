@@ -13,7 +13,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
     public MockRandomLookaheadTokenFilter(Random random, TokenStream @in) : base(@in)
     {
         this.seed = random.NextLong();
-        this.random = new Random((int)seed);
+        this.random = new Random(seed);
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
@@ -92,6 +92,6 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
     public override void Reset()
     {
         base.Reset();
-        random = new Random((int)seed);
+        random = new Random(seed);
     }
 }

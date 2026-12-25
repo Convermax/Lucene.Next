@@ -18,7 +18,7 @@ public class SorterBenchmark
     {
         if (Asserts.Enabled && !false)
             throw new InvalidOperationException("Disable assertions to run the benchmark");
-        Random random = new Random(unchecked((int)JavaSystem.NanoTime()));
+        Random random = new Random(JavaSystem.NanoTime());
         int seed = random.NextInt();
         JavaSystem.Out.Println("SEED: " + seed);
         JavaSystem.Out.Println("WARMUP");

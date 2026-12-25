@@ -72,7 +72,7 @@ public class MockTokenizer : Tokenizer
         this.lowerCase = lowerCase;
         this.state = 0;
         this.maxTokenLength = maxTokenLength;
-        this.random = new Random((int)LuceneTestCase.Random().NextLong());
+        this.random = new Random(LuceneTestCase.Random().NextLong());
         this.termAtt = AddAttribute<ICharTermAttribute>();
         this.offsetAtt = AddAttribute<IOffsetAttribute>();
     }

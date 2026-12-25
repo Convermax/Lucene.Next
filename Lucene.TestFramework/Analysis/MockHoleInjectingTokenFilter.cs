@@ -22,7 +22,7 @@ public sealed class MockHoleInjectingTokenFilter : TokenFilter
     public override void Reset()
     {
         base.Reset();
-        random = new Random((int)randomSeed);
+        random = new Random(randomSeed);
         maxPos = -1;
         pos = -1;
     }

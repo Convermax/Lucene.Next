@@ -221,7 +221,7 @@ public class TestLongObjectHashMap : LuceneTestCase
     public virtual void TestPutWithExpansions()
     {
         int COUNT = 10000;
-        Random rnd = new Random(unchecked((int)Random().NextLong()));
+        Random rnd = new Random(Random().NextLong());
         HashSet<object> values = new HashSet<object>();
         for (int i = 0; i < COUNT; i++)
         {

@@ -74,7 +74,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
         // NOTE: must be "deterministically random" because
         // BaseTokenStreamTestCase pulls tokens twice on the
         // same input and asserts they are the same:
-        this.random = new Random((int)seed);
+        this.random = new Random(seed);
     }
 
     public override void Dispose()

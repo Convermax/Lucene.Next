@@ -80,7 +80,7 @@ internal class AssertingWeight : FilterWeight
                     throw new InvalidOperationException("getCalled");
             }
 
-            return AssertingBulkScorer.Wrap(new Random((int)this.pclass.random.NextLong()), inScorer, context.Reader.MaxDoc);
+            return AssertingBulkScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorer, context.Reader.MaxDoc);
         }
 
         public override long Cost

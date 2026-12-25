@@ -27,7 +27,7 @@ How Java became C# here, where the translation goes wrong, and what is different
 | JDK and JUnit classes | `Lucene.Support/`, and `Lucene.TestSupport/` for JUnit and what only tests call, both in the namespace `Lucene.Support`, which every project imports (`Directory.Build.props`) |
 | `Runnable`, `Callable<T>`, `IntFunction<T>`, `UnaryOperator<T>`, `BiPredicate<A, B>`, `IntPredicate`, `LongPredicate`, `LongConsumer`, `LongSupplier`, `ToLongFunction<T>`, `DoubleToLongFunction` | `Action`, `Func<T>`, `Func<int, T>`, `Func<T, T>`, `Func<A, B, bool>`, `Func<int, bool>`, `Func<long, bool>`, `Action<long>`, `Func<long>`, `Func<T, long>`, `Func<double, long>`. `Predicate<T>` is .NET's own |
 | `ClassLoader`, `Optional<T>`, `Duration` or `(long, TimeUnit)`, `CompletableFuture<Void>`, `Stream<T>`, `Enumeration<T>`, where a program sees them | `Assembly`; `T?` for a value, or an object that its comment says may be `null`; `TimeSpan`; `Task`; `IEnumerable<T>`; `IEnumerator<T>`. `Executor`, `ExecutorService` and what belongs to them stay. Modules have no counterpart |
-| `System`, `Arrays`, `Number`, `BitSet` and `PriorityQueue` of `java.util`, where another class has the name | `JavaSystem`, `Arrays`, `Number`, `JavaBitSet`, `JavaPriorityQueue`; `Support.Semaphore` |
+| `System`, `Arrays`, `Number`, `BitSet`, `PriorityQueue` and `Random` of `java.util`, where another class has the name | `JavaSystem`, `Arrays`, `Number`, `JavaBitSet`, `JavaPriorityQueue`, `JavaRandom`; `Support.Semaphore` |
 | `System.getProperty("tests.locale")` | The environment variable of the same name, dots included |
 
 ## Where the translation goes wrong
@@ -117,6 +117,7 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `iterator.remove()` | Commented out | A loop that removes from the collection itself |
 | `list.remove(i)`, `iterator.remove()` on a list | `Remove(object)`, which looks for an equal element and may find none | `RemoveAt(i)` |
 | `Collections.synchronizedX`, `CopyOnWriteArrayX` | Plain collections | The stand-ins of that name: they lock per call and enumerate a copy |
+| `Random`, shared by threads | .NET's `Random` with a seed. Once two threads have drawn at the same moment, it may say 0 for ever, and "one time in 200" becomes "always" | `Random` means `JavaRandom` in our projects (`Directory.Build.props`): the numbers of the JDK, for any number of threads |
 | `new ArrayList<>(concurrentMap.keySet())` | `ToList` or `ToArray` over an interface: they ask for the count, then copy, and fail when it grows in between | The copy the collection makes itself, `ConcurrentDictionary.Keys` or `.ToArray()`, or a copy under the lock |
 | `Collections.unmodifiableMap(m)`, `Map.of(...)` | The map itself, which a caller can change | `Collections.UnmodifiableMap(m)` |
 | `list.sort(comparator)` | `List.Sort`, which is not stable | A stable sort where equal elements can be told apart |

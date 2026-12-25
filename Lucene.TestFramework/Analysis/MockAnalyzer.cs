@@ -26,7 +26,7 @@ public sealed class MockAnalyzer : Analyzer
     public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase, CharacterRunAutomaton filter, Func<ICharSequence, int> customTermFreq) : base(PerFieldReuseStrategy)
     {
         // TODO: this should be solved in a different way; Random should not be shared (!).
-        this.random = new Random((int)random.NextLong());
+        this.random = new Random(random.NextLong());
         this.runAutomaton = runAutomaton;
         this.lowerCase = lowerCase;
         this.filter = filter;

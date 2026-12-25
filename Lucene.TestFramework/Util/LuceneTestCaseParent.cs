@@ -2004,7 +2004,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
     public static AlcoholicMergePolicy NewAlcoholicMergePolicy(Random r, TimeZoneInfo tz)
     {
-        return new AlcoholicMergePolicy(tz, new Random((int)r.NextLong()));
+        return new AlcoholicMergePolicy(tz, new Random(r.NextLong()));
     }
 
     public static LogMergePolicy NewLogMergePolicy(Random r)

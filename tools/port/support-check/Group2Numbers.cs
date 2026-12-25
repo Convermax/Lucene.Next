@@ -678,8 +678,8 @@ internal static class Group2Numbers
         o.Line("biSignPosZero", NumberUtils.CreateBigInteger(1, [0, 0]).ToString(CultureInfo.InvariantCulture));
         o.Line("biSignZeroBad", CatchArith(o, () => _ = NumberUtils.CreateBigInteger(0, [0, 1])));
         o.Line("biSignBad", CatchArith(o, () => _ = NumberUtils.CreateBigInteger(2, [1])));
-        o.Line("biNegBits", o.Catch(() => _ = NumberUtils.CreateBigInteger(-1, new Random(1))));
-        o.Line("biZeroBits", NumberUtils.CreateBigInteger(0, new Random(1)).ToString(CultureInfo.InvariantCulture));
+        o.Line("biNegBits", o.Catch(() => _ = NumberUtils.CreateBigInteger(-1, new JavaRandom(1))));
+        o.Line("biZeroBits", NumberUtils.CreateBigInteger(0, new JavaRandom(1)).ToString(CultureInfo.InvariantCulture));
         BigInteger[] bcVals =
         [
             BigInteger.Zero, BigInteger.One, new(-1),
@@ -720,7 +720,7 @@ internal static class Group2Numbers
         o.Line("srBadBound", o.Catch(() => sr.NextInt(5, 5)));
         o.Line("srBadBound2", o.Catch(() => sr.NextInt(6, 5)));
 
-        var r = new Random(42);
+        var r = new JavaRandom(42);
         o.Line("rNextInt0", o.Catch(() => r.NextInt(0)));
         o.Line("rNextIntNeg", o.Catch(() => r.NextInt(-1)));
         o.Line("rNextIntEq", o.Catch(() => r.NextInt(5, 5)));
@@ -733,22 +733,46 @@ internal static class Group2Numbers
         o.Line("rNextFloatInf", o.Catch(() => r.NextFloat(float.PositiveInfinity)));
         o.Line("rNextFloatEq", o.Catch(() => r.NextFloat(5.0f, 5.0f)));
 
-        bool sawNegI = false, sawPosI = false, sawNegL = false, sawPosL = false;
-        bool floatRangeOk = true;
-        float up1 = MathUtils.NextUp(1.0f);
-        for (int i = 0; i < 10000; i++)
+        // The numbers themselves, method by method
+        foreach (long seed in new[] { 0, 1, 42, -1, long.MaxValue, long.MinValue, 0x123456789ABCDEFL })
         {
-            int iv = r.NextInt();
-            if (iv < 0) sawNegI = true; else sawPosI = true;
-            long lv = r.NextLong();
-            if (lv < 0) sawNegL = true; else sawPosL = true;
-            float fv = r.NextFloat(1.0f, up1);
-            if (!(fv >= 1.0f && fv < up1)) floatRangeOk = false;
-            o.Count(3);
+            var x = new JavaRandom(seed);
+            for (int i = 0; i < 300; i++)
+            {
+                o.Mix(x.NextInt());
+                o.Mix(x.NextInt(1 + i * 7));
+                o.Mix(x.NextInt(1 << (i % 31)));
+                o.Mix(x.NextInt(int.MaxValue - i));
+                o.Mix(x.NextInt(-i, i + 1));
+                o.Mix(x.NextInt(100, 100 + (1 << (i % 30))));
+                o.Mix(x.NextInt(int.MinValue + i, int.MaxValue - i));
+                o.Mix(x.NextLong());
+                o.Mix(x.NextLong(1 + i * 1_000_000_007L));
+                o.Mix(x.NextLong(1L << (i % 63)));
+                o.Mix(x.NextLong(long.MaxValue - i));
+                o.Mix(x.NextLong(-i, i + 1));
+                o.Mix(x.NextLong(long.MinValue + i, long.MaxValue - i));
+                o.Mix(x.NextBoolean());
+                o.MixFloat(x.NextFloat());
+                o.MixFloat(x.NextFloat(0.1f + i));
+                o.MixFloat(x.NextFloat(-i, i + 0.5f));
+                o.MixFloat(x.NextFloat(-float.MaxValue, float.MaxValue));
+                o.MixDouble(x.NextDouble());
+                o.Mix((long)(x.NextGaussian() * 1e9)); // its last digits depend on the logarithm of the platform
+                byte[] bytes = new byte[i % 11];
+                x.NextBytes(bytes);
+                foreach (byte b in bytes) o.Mix((sbyte)b);
+                o.Count(21);
+            }
+
+            foreach (int v in x.Ints(100, -50, 1000).ToArray()) o.Mix(v);
+            List<int> list = [.. Enumerable.Range(0, 100)];
+            Collections.Shuffle(list, x);
+            foreach (int v in list) o.Mix(v);
+            o.Count(2);
+            o.DigestLine("random " + seed);
         }
-        o.Line("rFullIntRange", sawNegI && sawPosI);
-        o.Line("rFullLongRange", sawNegL && sawPosL);
-        o.Line("rTinyFloatRange", floatRangeOk);
+
         o.EndSection("Randoms");
     }
 }

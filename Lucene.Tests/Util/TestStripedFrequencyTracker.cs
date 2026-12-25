@@ -224,7 +224,7 @@ public class TestStripedFrequencyTracker : LuceneTestCase
             long seed = Random().NextLong();
             threads[t] = new ThreadWrapper(() =>
             {
-                Random r = new Random(unchecked((int)seed));
+                Random r = new Random(seed);
                 try
                 {
                     start.Await();

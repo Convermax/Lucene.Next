@@ -107,7 +107,7 @@ public class RandomizedContext
         var entry = random.Value;
         if (entry.Rng is null || entry.Seed != seed)
         {
-            var rng = new Random(unchecked((int)(seed ^ (seed >> 32))));
+            var rng = new Random(seed);
             random.Value = (seed, rng);
             return rng;
         }

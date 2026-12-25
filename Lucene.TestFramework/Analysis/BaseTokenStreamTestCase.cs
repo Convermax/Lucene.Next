@@ -649,7 +649,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 latch.Await();
                 // see the part in checkRandomData where it replays the same text again
                 // to verify reproducability/reuse: hopefully this would catch thread hazards.
-                CheckRandomData(new Random((int)seed), a, iterations, maxWordLength, useCharFilter, simple, graphOffsetsAreCorrect, iw);
+                CheckRandomData(new Random(seed), a, iterations, maxWordLength, useCharFilter, simple, graphOffsetsAreCorrect, iw);
                 success = true;
             }
             catch (Exception e)
@@ -680,13 +680,13 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         if (Rarely(random) && codecOk)
         {
             dir = NewFSDirectory(CreateTempDir("bttc"));
-            iw = new RandomIndexWriter(new Random((int)seed), dir, a);
+            iw = new RandomIndexWriter(new Random(seed), dir, a);
         }
 
         bool success = false;
         try
         {
-            CheckRandomData(new Random((int)seed), a, iterations, maxWordLength, useCharFilter, simple, graphOffsetsAreCorrect, iw);
+            CheckRandomData(new Random(seed), a, iterations, maxWordLength, useCharFilter, simple, graphOffsetsAreCorrect, iw);
             // now test with multiple threads: note we do the EXACT same thing we did before in each
             // thread,
             // so this should only really fail from another thread if it's an actual thread problem
@@ -1036,7 +1036,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         reader = new StringReader(text);
         long seed = random.NextLong();
-        random = new Random((int)seed);
+        random = new Random(seed);
         if (random.NextInt(30) == 7)
         {
             if (Verbose)
@@ -1083,7 +1083,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         if (field != null)
         {
             reader = new StringReader(text);
-            random = new Random((int)seed);
+            random = new Random(seed);
             if (random.NextInt(30) == 7)
             {
                 if (Verbose)

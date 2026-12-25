@@ -27,17 +27,17 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         }
         else
         {
-            this.seedRandom = new Random((int)random.NextLong());
+            this.seedRandom = new Random(random.NextLong());
         }
     }
 
     private sealed class AnonymousRandom : Random
     {
-        public AnonymousRandom(int Seed) : base(Seed)
+        public AnonymousRandom(long seed) : base(seed)
         {
         }
 
-        public override int Next(int arg0)
+        protected override int NextBits(int arg0)
         {
             throw new InvalidOperationException("Please use MockRandomPostingsFormat(Random)");
         }
@@ -80,7 +80,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
             CodecUtil.WriteFooter(@out);
         }
 
-        Random random = new Random((int)seed);
+        Random random = new Random(seed);
         // consume a random for buffersize
         random.NextInt();
         PostingsWriterBase postingsWriter = new Lucene104PostingsWriter(state);
@@ -264,7 +264,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         public AnonymousIndexTermSelector(long seed2, int gap)
         {
             this.gap = gap;
-            rand = new Random((int)seed2);
+            rand = new Random(seed2);
         }
     }
 
@@ -281,7 +281,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         }
 
         @in.Dispose();
-        Random random = new Random((int)seed);
+        Random random = new Random(seed);
         int readBufferSize = TestUtil.NextInt(random, 1, 4096);
         if (LuceneTestCase.Verbose)
         {
