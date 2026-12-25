@@ -381,6 +381,9 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     // SPARSE variables
     internal bool exists;
     internal int nextExistDocInBlock = -1;
+    // HotSpot inlines the read of a single number, .NET does not: fetch the ones that follow too.
+    private short[] docsAhead;
+    private int docsAheadUpto, docsAheadCount;
     // DENSE variables
     internal long word;
     internal int wordIndex = -1;
@@ -389,6 +392,9 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     // Used with rank for jumps inside of DENSE as they are absolute instead of relative
     internal int denseOrigoIndex;
     internal FixedBitSet bitSet;
+    // As for the documents above. Eight words are what lies between two ranks.
+    private long[] wordsAhead;
+    private int wordsAheadUpto, wordsAheadCount;
     // ALL variables
     internal int gap;
     /// <summary>
@@ -465,6 +471,20 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
 
     public bool AdvanceExact(int target)
     {
+        // HotSpot inlines all that follows, .NET only what is short. Mostly the target is in the same word as the last one.
+        if (method == Method.Dense && target >> 6 == (block >> 6) + wordIndex)
+        {
+            long leftBits = word >>> target;
+            index = numberOfOnes - LongUtils.BitCount(leftBits);
+            doc = target;
+            return (leftBits & 1L) != 0;
+        }
+
+        return AdvanceExactToWord(target);
+    }
+
+    private bool AdvanceExactToWord(int target)
+    {
         int targetBlock = (int)(target & 0xFFFF0000);
         if (block < targetBlock)
         {
@@ -516,6 +536,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
             method = Method.Sparse;
             blockEnd = slice.FilePointer + (numValues << 1);
             nextExistDocInBlock = -1;
+            docsAheadUpto = docsAheadCount = 0;
         }
         else if (numValues == BlockSize)
         {
@@ -545,8 +566,10 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
             }
 
             wordIndex = -1;
+            word = 0; // AdvanceExact can ask here for a document right before the block, of which there is none
             numberOfOnes = index + 1;
             denseOrigoIndex = numberOfOnes;
+            wordsAheadUpto = wordsAheadCount = 0;
         }
     }
 
@@ -560,6 +583,81 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     public override long Cost => cost;
 
     public override int DocIDRunEnd => method.DocIDRunEnd(this);
+
+    /// <summary>
+    /// The next document of a SPARSE block that is not before the target, or -1 if the block has none.
+    /// </summary>
+    internal int NextSparse(int targetInBlock)
+    {
+        while (docsAheadUpto == docsAheadCount || ShortUtils.ToUnsignedInt(docsAhead[docsAheadCount - 1]) < targetInBlock)
+        {
+            index += docsAheadCount - docsAheadUpto;
+            docsAheadUpto = docsAheadCount = 0;
+            if (index == nextBlockIndex)
+            {
+                return -1;
+            }
+
+            docsAhead ??= new short[64];
+            int count = Math.Min(docsAhead.Length, nextBlockIndex - index);
+            slice.ReadShorts(docsAhead, 0, count);
+            docsAheadCount = count;
+        }
+
+        int docInBlock;
+        do
+        {
+            docInBlock = ShortUtils.ToUnsignedInt(docsAhead[docsAheadUpto++]);
+            index++;
+        }
+        while (docInBlock < targetInBlock);
+        return docInBlock;
+    }
+
+    /// <summary>
+    /// Goes back to before the document that <see cref="NextSparse"/> has returned.
+    /// </summary>
+    internal void StepBackSparse()
+    {
+        docsAheadUpto--;
+        index--;
+    }
+
+    /// <summary>
+    /// How many documents of a SPARSE block are in memory behind the current one, 0 if one is missing between them.
+    /// </summary>
+    internal int RunOfSparse()
+    {
+        int count = docsAheadCount - docsAheadUpto;
+        return count > 0 && ShortUtils.ToUnsignedInt(docsAhead[docsAheadCount - 1]) - (doc & 0xFFFF) == count ? count : 0;
+    }
+
+    /// <summary>
+    /// The next word of a DENSE block.
+    /// </summary>
+    internal long NextWord()
+    {
+        if (wordsAheadUpto == wordsAheadCount)
+        {
+            wordsAhead ??= new long[8];
+            wordsAheadUpto = wordsAheadCount = 0; // nothing, if the read fails
+            int count = (int)Math.Min(wordsAhead.Length, (blockEnd - slice.FilePointer) / sizeof(long));
+            slice.ReadLongs(wordsAhead, 0, count);
+            wordsAheadCount = count;
+        }
+
+        return wordsAhead[wordsAheadUpto++];
+    }
+
+    /// <summary>
+    /// Forgets the words that were fetched ahead, and returns where the next one is in the file.
+    /// </summary>
+    internal long DropWordsAhead()
+    {
+        long next = slice.FilePointer - (wordsAheadCount - wordsAheadUpto) * (long)sizeof(long);
+        wordsAheadUpto = wordsAheadCount = 0;
+        return next;
+    }
 
     internal enum Method
     {
@@ -587,8 +685,9 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         int rank = (disi.denseRankTable[rankIndex << 1] & 0xFF) << 8 | (disi.denseRankTable[(rankIndex << 1) + 1] & 0xFF);
         // Position the counting logic just after the rank point
         int rankAlignedWordIndex = rankIndex << disi.denseRankPower >> 6;
+        disi.DropWordsAhead();
         disi.slice.Seek(disi.denseBitmapOffset + rankAlignedWordIndex * (long)sizeof(long));
-        long rankWord = disi.slice.ReadLong();
+        long rankWord = disi.NextWord();
         int denseNOO = rank + LongUtils.BitCount(rankWord);
         disi.wordIndex = rankAlignedWordIndex;
         disi.word = rankWord;
@@ -606,17 +705,13 @@ internal static class MethodExtensions
                 {
                     int targetInBlock = target & 0xFFFF;
                     // TODO: binary search
-                    for (; disi.index < disi.nextBlockIndex;)
+                    int doc = disi.NextSparse(targetInBlock);
+                    if (doc != -1)
                     {
-                        int doc = ShortUtils.ToUnsignedInt(disi.slice.ReadShort());
-                        disi.index++;
-                        if (doc >= targetInBlock)
-                        {
-                            disi.doc = disi.block | doc;
-                            disi.exists = true;
-                            disi.nextExistDocInBlock = doc;
-                            return true;
-                        }
+                        disi.doc = disi.block | doc;
+                        disi.exists = true;
+                        disi.nextExistDocInBlock = doc;
+                        return true;
                     }
                     return false;
                 }
@@ -633,7 +728,7 @@ internal static class MethodExtensions
                     }
                     for (int i = disi.wordIndex + 1; i <= targetWordIndex; ++i)
                     {
-                        disi.word = disi.slice.ReadLong();
+                        disi.word = disi.NextWord();
                         disi.numberOfOnes += LongUtils.BitCount(disi.word);
                     }
                     disi.wordIndex = targetWordIndex;
@@ -650,7 +745,7 @@ internal static class MethodExtensions
                         // This could use the rank cache to skip empty spaces >= 512 bits, but it seems
                         // unrealistic
                         // that such blocks would be DENSE
-                        disi.word = disi.slice.ReadLong();
+                        disi.word = disi.NextWord();
                         if (disi.word != 0)
                         {
                             disi.index = disi.numberOfOnes;
@@ -691,22 +786,16 @@ internal static class MethodExtensions
                     {
                         return disi.exists;
                     }
-                    for (; disi.index < disi.nextBlockIndex;)
+                    int doc = disi.NextSparse(targetInBlock);
+                    if (doc != -1)
                     {
-                        int doc = ShortUtils.ToUnsignedInt(disi.slice.ReadShort());
-                        disi.index++;
-                        if (doc >= targetInBlock)
+                        disi.nextExistDocInBlock = doc;
+                        if (doc == targetInBlock)
                         {
-                            disi.nextExistDocInBlock = doc;
-                            if (doc != targetInBlock)
-                            {
-                                disi.index--;
-                                disi.slice.Seek(disi.slice.FilePointer - sizeof(short));
-                                break;
-                            }
                             disi.exists = true;
                             return true;
                         }
+                        disi.StepBackSparse();
                     }
                     disi.exists = false;
                     return false;
@@ -724,7 +813,7 @@ internal static class MethodExtensions
                     }
                     for (int i = disi.wordIndex + 1; i <= targetWordIndex; ++i)
                     {
-                        disi.word = disi.slice.ReadLong();
+                        disi.word = disi.NextWord();
                         disi.numberOfOnes += LongUtils.BitCount(disi.word);
                     }
                     disi.wordIndex = targetWordIndex;
@@ -749,11 +838,9 @@ internal static class MethodExtensions
             case IndexedDISI.Method.Sparse:
                 {
                     bitSet.Set(disi.doc - offset);
-                    for (; disi.index < disi.nextBlockIndex;)
+                    for (int docInBlock; (docInBlock = disi.NextSparse(0)) != -1;)
                     {
-                        int docInBlock = disi.slice.ReadShort() & 0xFFFF;
                         int doc = disi.block | docInBlock;
-                        disi.index++;
                         if (doc >= upTo)
                         {
                             disi.doc = doc;
@@ -775,7 +862,7 @@ internal static class MethodExtensions
                     int destTo = MathUtil.UnsignedMin(upTo, offset + bitSet.Length);
                     int sourceFrom = disi.doc & 0xFFFF;
                     int sourceTo = Math.Min(destTo - disi.block, IndexedDISI.BlockSize);
-                    long fp = disi.slice.FilePointer;
+                    long fp = disi.DropWordsAhead();
                     // seek back a long to include current word (disi.word).
                     disi.slice.Seek(fp - sizeof(long));
                     int numWords = FixedBitSet.Bits2words(sourceTo) - disi.wordIndex;
@@ -825,7 +912,7 @@ internal static class MethodExtensions
         {
             case IndexedDISI.Method.Sparse:
                 {
-                    return disi.doc + 1;
+                    return disi.doc + 1 + disi.RunOfSparse();
                 }
             case IndexedDISI.Method.Dense:
                 {
