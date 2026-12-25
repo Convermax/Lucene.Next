@@ -1,3 +1,5 @@
+using Lucene.Codecs.Lucene104;
+
 namespace Lucene.Search;
 
 /// <summary>
@@ -9,6 +11,8 @@ namespace Lucene.Search;
 public sealed class ImpactsDISI : FilterDocIdSetIterator
 {
     private readonly MaxScoreCache maxScoreCache;
+    // The same as in, if they are the usual postings and not those of a phrase
+    private readonly Lucene104PostingsReader.BlockPostingsEnum postings;
     private float minCompetitiveScore = 0;
     private int upTo = DocIdSetIterator.NoMoreDocs;
     private float maxScore = float.MaxValue;
@@ -20,6 +24,7 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
     public ImpactsDISI(DocIdSetIterator @in, MaxScoreCache maxScoreCache) : base(@in)
     {
         this.maxScoreCache = maxScoreCache;
+        postings = @in as Lucene104PostingsReader.BlockPostingsEnum;
     }
 
     /// <summary>
@@ -110,6 +115,12 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
 
     public override int NextDoc()
     {
+        // HotSpot remembers at each call which class it was, .NET is asked directly.
+        if (postings != null && postings.DocID < upTo)
+        {
+            return postings.NextDoc();
+        }
+
         DocIdSetIterator @in = this.@in;
         if (@in.DocID < upTo)
         {
