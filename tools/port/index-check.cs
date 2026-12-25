@@ -1,0 +1,485 @@
+#!/usr/bin/env dotnet
+#:project ../../Lucene/Lucene.csproj
+
+// Compares this library with Java's own Lucene, by the files of an index and by what is found in them. index-check/IndexCheck.java is the same
+// program in Java: both write 6,000 made-up documents with every kind of field, once plain, once sorted, compressed and merged into one compound
+// file, with deleted documents and updated values; both put everything that an index holds into checksums and ask 33 queries, each in four orders.
+//
+// usage: dotnet index-check.cs write <folder>                          writes the two indexes
+//        dotnet index-check.cs read <folder>                           checks them, prints the checksums and the hits
+//        dotnet index-check.cs analyze <file>                          the checksum of the tokens of a file of texts
+//        dotnet index-check.cs java <jdk 25> <lucene checkout> <folder>
+//             compiles Java's core and lets both write and read. Whatever they find has to be the same in both indexes, whoever reads
+//
+// The checkout is Java's at the commit we mirror. Only the vectors of one, four and eight bits may differ, in the last digit: how Java adds up
+// floats depends on the processor too. So do the files: most are the same to the byte, the rest is listed.
+
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Text;
+using Lucene.Analysis;
+using Lucene.Analysis.Standard;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene104;
+using Lucene.Documents;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Support;
+using Lucene.Util;
+using Lucene.Util.Quantization;
+using LDir = Lucene.Store.Directory;
+using IODir = System.IO.Directory;
+
+Console.OutputEncoding = Encoding.UTF8;
+switch (args)
+{
+    case ["write", var folder]: foreach (string kind in new[] { "plain", "sorted" }) Writing.Write(Path.Combine(folder, kind), kind == "sorted"); return 0;
+    case ["read", var folder]: foreach (string kind in new[] { "plain", "sorted" }) { Console.WriteLine("=== " + kind); Reading.Read(Path.Combine(folder, kind)); } return 0;
+    case ["analyze", var file]: Reading.Analyze(file); return 0;
+    case ["java", var jdk, var lucene, var folder]: return Both.Compare(jdk, lucene, folder);
+    default: Console.Error.WriteLine("index-check write | read | analyze | java"); return 1;
+}
+
+// ---- what both languages count alike
+
+sealed class Dice(long seed)
+{
+    private long x = seed;
+    public int Next(int bound) { x = unchecked(x * 6364136223846793005L + 1442695040888963407L); return (int)((x >>> 33) % bound); }
+    public long Big() => ((long)Next(1 << 30) << 32 | (uint)Next(1 << 30)) * (Next(2) == 0 ? 1 : -1);
+    public byte[] Bytes(int length) { byte[] b = new byte[length]; for (int i = 0; i < length; i++) b[i] = (byte)Next(256); return b; }
+    public float[] Floats(int length) { float[] v = new float[length]; for (int i = 0; i < length; i++) v[i] = (Next(256) - 128) / 64f + (i % 3 == 0 ? 0.5f : 0); return v; }
+
+    public static string Word(int n)
+    {
+        StringBuilder s = new();
+        for (int x = n * 7 + 3; x > 0; x /= 13) s.Append("abcdefghiklmn"[x % 13]);
+        if (n % 11 == 0) s.Append("\u00e9");
+        if (n % 29 == 0) s.Append("\u6f22\u5b57");
+        if (n % 53 == 0) s.Append("\ud83d\ude00");
+        return s.ToString();
+    }
+}
+
+sealed class Sum
+{
+    private ulong h = 0xcbf29ce484222325; private long n;
+    private void One(int b) => h = unchecked((h ^ (byte)b) * 0x100000001b3);
+    public void Add(int v) { for (int s = 0; s < 32; s += 8) One(v >>> s); n++; }
+    public void Add(long v) { for (int s = 0; s < 64; s += 8) One((int)(v >>> s)); n++; }
+    public void Add(ReadOnlySpan<byte> b) { Add(b.Length); foreach (byte x in b) One(x); }
+    public void Add(BytesRef? b) { if (b == null) Add(-1); else Add(b.Bytes.AsSpan(b.Offset, b.Length)); }
+    public void Add(string s) => Add(Encoding.UTF8.GetBytes(s));
+    public override string ToString() => $"{n} {h:x}";
+}
+
+// ---- writing
+
+sealed class Words : TokenStream
+{
+    private readonly ICharTermAttribute term; private readonly IPositionIncrementAttribute gap; private readonly IOffsetAttribute offset; private readonly IPayloadAttribute payload;
+    private readonly string[] words; private int i, at;
+    public Words(string[] words)
+    {
+        this.words = words; term = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute)); gap = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        offset = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)); payload = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+    }
+
+    public override bool IncrementToken()
+    {
+        if (i == words.Length) return false;
+        ClearAttributes();
+        string w = words[i];
+        term.Append(w);
+        offset.SetOffset(at, at + w.Length);
+        at += w.Length + 1;
+        gap.PositionIncrement = i % 11 == 10 ? 3 : 1;
+        if (i % 3 == 0) payload.Payload = new BytesRef([(byte)i, (byte)w.Length]);
+        i++;
+        return true;
+    }
+
+    public override void Reset() => i = at = 0;
+}
+
+static class Writing
+{
+    private const int Documents = 6000, Vocabulary = 3000;
+
+    private static FieldType Type(IndexOptions options, bool stored, bool vectors, bool tokenized)
+    {
+        FieldType t = new() { IndexOptions = options, IsStored = stored, IsTokenized = tokenized, OmitNorms = !tokenized, StoreTermVectors = vectors, StoreTermVectorPositions = vectors, StoreTermVectorOffsets = vectors, StoreTermVectorPayloads = vectors };
+        t.Freeze();
+        return t;
+    }
+
+    private static readonly FieldType Full = Type(IndexOptions.DocsAndFreqsAndPositionsAndOffsets, false, true, true), Title = Type(IndexOptions.DocsAndFreqs, true, false, true),
+        Body = Type(IndexOptions.DocsAndFreqsAndPositions, false, false, true), Tag = Type(IndexOptions.Docs, true, false, false);
+
+    private static Document Document(int i, Dice d)
+    {
+        Document doc = new();
+        doc.Add(new StringField("id", $"{i}", Field.Store.Yes));
+        string[] words = new string[1 + d.Next(i % 97 == 0 ? 3000 : 40)];
+        for (int k = 0; k < words.Length; k++) words[k] = Dice.Word((int)((long)d.Next(Vocabulary) * d.Next(Vocabulary) / Vocabulary));
+        doc.Add(new Field("text", new Words(words), Full));
+        doc.Add(new Field("title", string.Join(" ", words.Take(6)), Title));
+        if (i % 3 != 0) doc.Add(new Field("body", string.Join(", ", words), Body));
+        doc.Add(new Field("tag", Dice.Word(d.Next(20)), Tag));
+        if (d.Next(4) == 0) doc.Add(new Field("tag", Dice.Word(20 + d.Next(200)), Tag));
+
+        if (d.Next(3) > 0) doc.Add(new StoredField("s-int", d.Next(1 << 30) - (1 << 29)));
+        doc.Add(new StoredField("s-long", d.Next(2) == 0 ? d.Big() : d.Next(1 << 20) * 3_600_000L));
+        doc.Add(new StoredField("s-float", d.Next(2) == 0 ? d.Next(200) - 100 : d.Next(1 << 24) / 1024f));
+        doc.Add(new StoredField("s-double", d.Next(2) == 0 ? d.Next(200) - 100 : d.Next(1 << 30) / 4096d));
+        doc.Add(new StoredField("s-bytes", d.Bytes(d.Next(30))));
+
+        doc.Add(new NumericDocValuesField("n-all", d.Big()));
+        doc.Add(new NumericDocValuesField("n-few", new[] { -5, 1, 77, 1 << 20, 1L << 40 }[d.Next(5)]));
+        doc.Add(new NumericDocValuesField("n-gcd", 1000L * d.Next(5000) - 7));
+        doc.Add(new NumericDocValuesField("n-same", 42));
+        if (i % 7 == 0) doc.Add(new NumericDocValuesField("n-sparse", d.Next(1000)));
+        doc.Add(NumericDocValuesField.IndexedField("n-skip", i / 10 + d.Next(5)));
+        doc.Add(new BinaryDocValuesField("b-any", new BytesRef(d.Bytes(d.Next(20)))));
+        doc.Add(new BinaryDocValuesField("b-fixed", new BytesRef(d.Bytes(8))));
+        doc.Add(new SortedDocValuesField("o-few", new BytesRef(Dice.Word(d.Next(12)))));
+        if (d.Next(5) > 0) doc.Add(new SortedDocValuesField("o-many", new BytesRef(Dice.Word(d.Next(Vocabulary)))));
+        for (int k = d.Next(5); k > 0; k--) doc.Add(new SortedSetDocValuesField("set", new BytesRef(Dice.Word(d.Next(300)))));
+        for (int k = d.Next(4); k > 0; k--) doc.Add(new SortedNumericDocValuesField("nums", d.Next(100000) - 50000));
+
+        doc.Add(new IntPoint("p-int", d.Next(2000) - 1000));
+        doc.Add(new LongPoint("p-long", d.Big(), d.Next(50)));
+        if (i % 4 != 0) doc.Add(new FloatPoint("p-float", d.Next(1 << 20) / 256f));
+        doc.Add(new DoublePoint("p-double", d.Next(100), d.Next(1 << 28) / 1024d, -d.Next(9)));
+
+        if (i % 5 != 0) doc.Add(new KnnByteVectorField("v-byte", d.Bytes(24), VectorSimilarityFunction.Euclidean));
+        doc.Add(new KnnFloatVectorField("v-float", d.Floats(16), VectorSimilarityFunction.Euclidean));
+        if (i % 2 == 0) doc.Add(new KnnFloatVectorField("v-8", d.Floats(40), VectorSimilarityFunction.Euclidean));
+        if (i % 2 == 0) doc.Add(new KnnFloatVectorField("v-4", d.Floats(41), VectorSimilarityFunction.MaximumInnerProduct));
+        if (i % 2 == 0) doc.Add(new KnnFloatVectorField("v-1", d.Floats(64), VectorSimilarityFunction.Cosine));
+        return doc;
+    }
+
+    private sealed class PerField(Lucene104Codec.Mode mode) : Lucene104Codec(mode)
+    {
+        private readonly KnnVectorsFormat eight = new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.UnsignedByte, 16, 100), four = new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.PackedNibble, 16, 100),
+            one = new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.SingleBitQueryNibble, 16, 100);
+        public override KnnVectorsFormat GetKnnVectorsFormatForField(string field) => field switch { "v-8" => eight, "v-4" => four, "v-1" => one, _ => base.GetKnnVectorsFormatForField(field) };
+    }
+
+    private static IndexWriter Writer(LDir dir, bool sorted)
+    {
+        IndexWriterConfig c = new(new StandardAnalyzer());
+        c.SetMaxBufferedDocs(512);
+        c.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
+        c.SetMergePolicy(new LogDocMergePolicy { MergeFactor = 5 });
+        c.SetUseCompoundFile(sorted);
+        c.SetMergeScheduler(new SerialMergeScheduler());
+        if (sorted) c.SetIndexSort(new Sort(new SortField("n-few", SortFieldType.Long), new SortField("o-few", SortFieldType.String, true), new SortField("n-skip", SortFieldType.Long)));
+        c.SetCodec(new PerField(sorted ? Lucene104Codec.Mode.BestCompression : Lucene104Codec.Mode.BestSpeed));
+        c.Codec.CompoundFormat.ShouldUseCompoundFile = sorted;
+        return new IndexWriter(dir, c);
+    }
+
+    public static void Write(string path, bool sorted)
+    {
+        Dice d = new(sorted ? 11 : 7);
+        using LDir dir = FSDirectory.Open(new DirectoryInfo(path));
+        using IndexWriter w = Writer(dir, sorted);
+        for (int i = 0; i < Documents; i++)
+        {
+            w.AddDocument(Document(i, d));
+            if (i == Documents * 2 / 3) w.Commit();
+        }
+
+        for (int i = 0; i < Documents; i += 17) w.DeleteDocuments(new Term("id", $"{i}"));
+        w.Commit();
+        for (int i = 5; i < Documents; i += 23) w.UpdateNumericDocValue(new Term("id", $"{i}"), "n-all", i * 3L);
+        for (int i = 6; i < Documents; i += 29) w.UpdateBinaryDocValue(new Term("id", $"{i}"), "b-any", new BytesRef(Dice.Word(i)));
+        w.Commit();
+        if (sorted) w.ForceMerge(1);
+    }
+}
+
+// ---- reading
+
+static class Reading
+{
+    private const int End = DocIdSetIterator.NoMoreDocs, Vocabulary = 3000;
+
+    public static void Read(string path)
+    {
+        using LDir dir = FSDirectory.Open(new DirectoryInfo(path)); using DirectoryReader reader = DirectoryReader.Open(dir);
+        using (CheckIndex check = new(dir)) Console.WriteLine("clean " + (check.DoCheckIndex().Clean ? "true" : "false"));
+        foreach (LeafReaderContext leaf in reader.Leaves) Dump(leaf.Reader);
+        Ask(reader);
+    }
+
+    private static string Java(bool b) => b ? "true" : "false";
+
+    private static void Dump(LeafReader r)
+    {
+        Console.WriteLine($"--- segment: {r.MaxDoc} documents, {r.NumDocs} alive, sorted by {r.MetaData.Sort?.ToString() ?? "null"}");
+        Sum alive = new(); if (r.LiveDocs is { } live) for (int i = 0; i < live.Length; i++) alive.Add(live.Get(i) ? 1 : 0);
+        Console.WriteLine("alive " + alive);
+        foreach (FieldInfo f in r.FieldInfos)
+        {
+            Console.WriteLine($"field {f.Number} {f.Name} {f.IndexOptions.Name()} {f.DocValuesType.Name()} {f.DocValuesSkipIndexType.Name()} {f.PointDimensionCount}/{f.PointIndexDimensionCount}/{f.PointNumBytes}"
+                + $" {f.VectorDimension} {f.VectorEncoding.Name()} {f.VectorSimilarityFunction.Name()} {Java(f.OmitsNorms)} {Java(f.HasPayloads)} {Java(f.HasTermVectors)} {f.DocValuesGen}");
+            Postings(r, f); DocValues(r, f); Points(r, f); Vectors(r, f);
+        }
+
+        Sum stored = new(); StoredFields fields = r.GetStoredFields();
+        for (int doc = 0; doc < r.MaxDoc; doc++)
+        {
+            foreach (IIndexableField f in fields.GetDocument(doc))
+            {
+                stored.Add(f.Name);
+                switch (f.StoredValue.Type)
+                {
+                    case StoredValueType.Integer: stored.Add(f.StoredValue.IntValue); break;
+                    case StoredValueType.Long: stored.Add(f.StoredValue.LongValue); break;
+                    case StoredValueType.Float: stored.Add(BitConverter.SingleToInt32Bits(f.StoredValue.FloatValue)); break;
+                    case StoredValueType.Double: stored.Add(BitConverter.DoubleToInt64Bits(f.StoredValue.DoubleValue)); break;
+                    case StoredValueType.Binary: stored.Add(f.BinaryValue); break;
+                    default: stored.Add(f.StringValue); break;
+                }
+            }
+        }
+
+        Console.WriteLine("stored " + stored);
+        Sum vectors = new(); TermVectors all = r.GetTermVectors();
+        for (int doc = 0; doc < r.MaxDoc; doc++)
+        {
+            Fields one = all.Get(doc);
+            if (one == null) { vectors.Add(-1); continue; }
+            foreach (string name in one) { vectors.Add(name); All(one.GetTerms(name), vectors); }
+        }
+
+        Console.WriteLine("term vectors " + vectors);
+    }
+
+    private static void All(Terms terms, Sum sum)
+    {
+        TermsEnum t = terms.GetIterator(); PostingsEnum? p = null;
+        for (BytesRef term = t.Next(); term != null; term = t.Next())
+        {
+            sum.Add(term); sum.Add(t.DocFreq); sum.Add(t.TotalTermFreq);
+            p = t.GetPostings(p, PostingsEnum.All);
+            for (int doc = p.NextDoc(); doc != End; doc = p.NextDoc())
+            {
+                sum.Add(doc); int freq = p.Freq; sum.Add(freq);
+                if (terms.HasPositions) for (int i = 0; i < freq; i++) { sum.Add(p.NextPosition()); sum.Add(p.StartOffset); sum.Add(p.EndOffset); sum.Add(p.GetPayload()); }
+            }
+        }
+    }
+
+    private static void Postings(LeafReader r, FieldInfo f)
+    {
+        Terms terms = r.GetTerms(f.Name); if (terms == null) return;
+        Sum sum = new(); All(terms, sum);
+        Console.WriteLine($"  terms {terms.Count} {terms.SumTotalTermFreq} {terms.SumDocFreq} {terms.DocCount} {terms.Min.Utf8ToString()} {terms.Max.Utf8ToString()}: {sum}");
+        Sum seeks = new(); TermsEnum t = terms.GetIterator(); Dice d = new(3); PostingsEnum? p = null;
+        for (int i = 0; i < 300; i++)
+        {
+            TermsEnum.SeekStatus status = t.SeekCeil(new BytesRef(Dice.Word(d.Next(Vocabulary * 2))));
+            seeks.Add(status == TermsEnum.SeekStatus.End ? 2 : status == TermsEnum.SeekStatus.Found ? 1 : 0);
+            if (status == TermsEnum.SeekStatus.End) continue;
+            seeks.Add(t.Term);
+            p = t.GetPostings(p, PostingsEnum.Freqs);
+            for (int doc = p.Advance(d.Next(r.MaxDoc)); doc != End; doc = doc + 40 < r.MaxDoc ? p.Advance(doc + 40) : End) { seeks.Add(doc); seeks.Add(p.Freq); }
+        }
+
+        Console.WriteLine("  seeks " + seeks);
+        if (r.GetNormValues(f.Name) is { } norms) { Sum n = new(); Numbers(norms, n); Console.WriteLine("  norms " + n); }
+    }
+
+    private static void Numbers(NumericDocValues v, Sum sum) { for (int doc = v.NextDoc(); doc != End; doc = v.NextDoc()) { sum.Add(doc); sum.Add(v.LongValue); } }
+
+    private static void DocValues(LeafReader r, FieldInfo f)
+    {
+        Sum sum = new();
+        switch (f.DocValuesType)
+        {
+            case DocValuesType.None: return;
+            case DocValuesType.Numeric: Numbers(r.GetNumericDocValues(f.Name), sum); break;
+            case DocValuesType.Binary: { BinaryDocValues v = r.GetBinaryDocValues(f.Name); for (int doc = v.NextDoc(); doc != End; doc = v.NextDoc()) { sum.Add(doc); sum.Add(v.BinaryValue); } break; }
+            case DocValuesType.Sorted: { SortedDocValues v = r.GetSortedDocValues(f.Name); for (int doc = v.NextDoc(); doc != End; doc = v.NextDoc()) { sum.Add(doc); sum.Add(v.OrdValue); } for (int i = 0; i < v.ValueCount; i++) sum.Add(v.LookupOrd(i)); break; }
+            case DocValuesType.SortedNumeric: { SortedNumericDocValues v = r.GetSortedNumericDocValues(f.Name); for (int doc = v.NextDoc(); doc != End; doc = v.NextDoc()) { sum.Add(doc); for (int i = v.DocValueCount; i > 0; i--) sum.Add(v.NextValue()); } break; }
+            case DocValuesType.SortedSet: { SortedSetDocValues v = r.GetSortedSetDocValues(f.Name); for (int doc = v.NextDoc(); doc != End; doc = v.NextDoc()) { sum.Add(doc); for (int i = v.DocValueCount; i > 0; i--) sum.Add(v.NextOrd()); } for (long i = 0; i < v.ValueCount; i++) sum.Add(v.LookupOrd(i)); break; }
+        }
+
+        Console.WriteLine("  doc values " + sum);
+        if (r.GetDocValuesSkipper(f.Name) is not { } s) return;
+        Sum skips = new(); skips.Add(s.MinValue); skips.Add(s.MaxValue); skips.Add(s.DocCount);
+        for (s.Advance(0); s.GetMinDocID(0) != End; s.Advance(s.GetMaxDocID(0) + 1)) for (int l = 0; l < s.NumLevels; l++) { skips.Add(s.GetMinDocID(l)); skips.Add(s.GetMaxDocID(l)); skips.Add(s.GetMinValue(l)); skips.Add(s.GetMaxValue(l)); skips.Add(s.GetDocCount(l)); }
+        Console.WriteLine("  skips " + skips);
+    }
+
+    private sealed class Visitor(Sum sum) : PointValues.IntersectVisitor
+    {
+        public override void Visit(int doc) => throw new InvalidOperationException();
+        public override void Visit(int doc, byte[] value) { sum.Add(doc); sum.Add(value); }
+        public override PointValues.Relation Compare(byte[] min, byte[] max) { sum.Add(min); sum.Add(max); return PointValues.Relation.CellCrossesQuery; }
+    }
+
+    private static void Points(LeafReader r, FieldInfo f)
+    {
+        if (r.GetPointValues(f.Name) is not { } v) return;
+        Sum sum = new(); sum.Add(v.MinPackedValue); sum.Add(v.MaxPackedValue); v.Intersect(new Visitor(sum));
+        Console.WriteLine($"  points {v.Count} {v.DocCount}: {sum}");
+    }
+
+    private static void Vectors(LeafReader r, FieldInfo f)
+    {
+        if (f.VectorDimension == 0) return;
+        Sum sum = new();
+        if (f.VectorEncoding == VectorEncoding.Byte)
+        {
+            ByteVectorValues v = r.GetByteVectorValues(f.Name); var it = v.GetIterator();
+            for (int doc = it.NextDoc(); doc != End; doc = it.NextDoc()) { sum.Add(doc); sum.Add(v.GetVectorValue(it.Index)); }
+        }
+        else
+        {
+            FloatVectorValues v = r.GetFloatVectorValues(f.Name); var it = v.GetIterator();
+            for (int doc = it.NextDoc(); doc != End; doc = it.NextDoc()) { sum.Add(doc); foreach (float x in v.GetVectorValue(it.Index)) sum.Add(BitConverter.SingleToInt32Bits(x)); }
+        }
+
+        Console.WriteLine("  vectors " + sum);
+    }
+
+    private static void Ask(DirectoryReader reader)
+    {
+        IndexSearcher s = new(reader) { QueryCache = null! };
+        string a = Dice.Word(1), b = Dice.Word(4), c = Dice.Word(33), rare = Dice.Word(2000);
+        Dice d = new(99); float[] near16 = d.Floats(16), near40 = d.Floats(40), near41 = d.Floats(41), near64 = d.Floats(64); byte[] nearBytes = d.Bytes(24);
+        static Query Is(string field, string word) => new TermQuery(new Term(field, word));
+        Query[] queries =
+        [
+            Is("text", a), Is("title", b), Is("text", rare),
+            new BooleanQuery.Builder().Add(Is("text", a), Occur.Must).Add(Is("text", b), Occur.Must).Add(Is("title", c), Occur.Should).Build(),
+            new BooleanQuery.Builder().Add(Is("text", a), Occur.Should).Add(Is("text", b), Occur.Should).Add(Is("body", c), Occur.Should).SetMinimumNumberShouldMatch(2).Build(),
+            new BooleanQuery.Builder().Add(Is("text", a), Occur.Must).Add(Is("tag", Dice.Word(3)), Occur.MustNot).Add(IntPoint.NewRangeQuery("p-int", -200, 300), Occur.Filter).Build(),
+            new PhraseQuery("text", a, b), new PhraseQuery(4, "text", a, b), new PhraseQuery("body", Dice.Word(2), Dice.Word(5)),
+            new PrefixQuery(new Term("text", "da")), new WildcardQuery(new Term("text", "?b*")), new FuzzyQuery(new Term("text", Dice.Word(300)), 1), new RegexpQuery(new Term("text", "[a-c]+d.*")),
+            new DisjunctionMaxQuery([Is("text", a), Is("title", a)], 0.1f), new BoostQuery(Is("text", c), 2.5f),
+            new SynonymQuery.Builder("text").AddTerm(new Term("text", a)).AddTerm(new Term("text", c), 0.5f).Build(),
+            new TermInSetQuery("tag", [new BytesRef(Dice.Word(1)), new BytesRef(Dice.Word(25)), new BytesRef(Dice.Word(99))]), new ConstantScoreQuery(Is("text", b)),
+            LongPoint.NewRangeQuery("p-long", [long.MinValue / 2, 3], [long.MaxValue / 3, 20]), DoublePoint.NewRangeQuery("p-double", [10, 0, -5], [60, 1e5, 0]), FloatPoint.NewRangeQuery("p-float", 100f, 900f),
+            NumericDocValuesField.NewSlowRangeQuery("n-skip", 100, 180), SortedNumericDocValuesField.NewSlowRangeQuery("nums", -100, 900), SortedSetDocValuesField.NewSlowRangeQuery("set", new BytesRef("b"), new BytesRef("d"), true, false),
+            new FieldExistsQuery("n-sparse"), new FieldExistsQuery("text"), MatchAllDocsQuery.Instance,
+            new KnnByteVectorQuery("v-byte", nearBytes, 20), new KnnByteVectorQuery("v-byte", nearBytes, 20, Is("text", a)), new KnnFloatVectorQuery("v-float", near16, 20),
+            new KnnFloatVectorQuery("v-8", near40, 20), new KnnFloatVectorQuery("v-4", near41, 20), new KnnFloatVectorQuery("v-1", near64, 20),
+        ];
+        Sort[] sorts = [new(new SortField("n-gcd", SortFieldType.Long, true), SortField.FieldDoc), new(new SortField("o-few", SortFieldType.String), new SortField("n-all", SortFieldType.Long)), new(new SortedNumericSortField("nums", SortFieldType.Long), SortField.FieldScore, SortField.FieldDoc)];
+        for (int i = 0; i < queries.Length; i++)
+        {
+            StringBuilder line = new($"query {i} {s.Count(queries[i])}:");
+            foreach (ScoreDoc hit in s.Search(queries[i], 15).ScoreDocs) line.Append($" {hit.Doc}/{BitConverter.SingleToInt32Bits(hit.Score):x}");
+            foreach (Sort sort in sorts) { line.Append(" |"); foreach (ScoreDoc hit in s.Search(queries[i], 8, sort).ScoreDocs) line.Append($" {hit.Doc}"); }
+            Console.WriteLine(line);
+        }
+
+        Console.WriteLine(s.Explain(queries[3], s.Search(queries[3], 1).ScoreDocs[0].Doc).ToString().Trim());
+    }
+
+    public static void Analyze(string file)
+    {
+        using StandardAnalyzer analyzer = new(); Sum all = new();
+        foreach (string line in File.ReadLines(file))
+        {
+            using TokenStream t = analyzer.GetTokenStream("f", new StringReader(line));
+            var term = t.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute)); var offset = t.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)); var gap = t.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)); var type = t.AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+            t.Reset();
+            while (t.IncrementToken()) { all.Add(term.ToString()!); all.Add(offset.StartOffset); all.Add(offset.EndOffset); all.Add(gap.PositionIncrement); all.Add(type.Type); }
+            t.End();
+            all.Add(offset.EndOffset);
+        }
+
+        Console.WriteLine("tokens " + all);
+    }
+}
+
+// ---- both languages in turn
+
+static class Both
+{
+    // the ids of segments are random numbers, unless a test gives them a seed: with the same one the files can be the same, to the byte
+    private const string Seed = "1234abcd";
+
+    private static string[] Run(string program, params string[] arguments)
+    {
+        ProcessStartInfo start = new(program, arguments) { RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, Environment = { ["tests.seed"] = Seed } };
+        using Process process = Process.Start(start)!;
+        Task<string> errors = process.StandardError.ReadToEndAsync(); string output = process.StandardOutput.ReadToEnd(); process.WaitForExit();
+        if (process.ExitCode != 0) throw new InvalidOperationException($"{Path.GetFileName(program)} {string.Join(' ', arguments)} ended with {process.ExitCode}: {errors.Result}");
+        return output.TrimEnd().Split('\n').Select(line => line.TrimEnd('\r')).ToArray();
+    }
+
+    /// <summary>Java's core without Gradle: it needs no other library.</summary>
+    private static void Compile(string jdk, string lucene, string classes)
+    {
+        string core = Path.Combine(lucene, "lucene", "core", "src"), list = classes + ".txt";
+        File.WriteAllLines(list, new[] { "java", "java25" }.SelectMany(part => IODir.GetFiles(Path.Combine(core, part), "*.java", SearchOption.AllDirectories))
+            .Where(file => Path.GetFileName(file) is not ("module-info.java" or "package-info.java")).Select(file => '"' + file.Replace('\\', '/') + '"'));
+        Run(Path.Combine(jdk, "bin", "javac"), "-nowarn", "-proc:none", "--add-modules", "jdk.incubator.vector,jdk.management,java.logging", "-encoding", "UTF-8", "-d", classes, "@" + list);
+        foreach (string file in IODir.GetFiles(Path.Combine(core, "resources"), "*", SearchOption.AllDirectories))
+        {
+            string to = Path.Combine(classes, Path.GetRelativePath(Path.Combine(core, "resources"), file)); IODir.CreateDirectory(Path.GetDirectoryName(to)!); File.Copy(file, to, true);
+        }
+    }
+
+    public static int Compare(string jdk, string lucene, string folder, [CallerFilePath] string self = "")
+    {
+        string classes = Path.Combine(folder, "classes"), check = Path.Combine(folder, "check"), byJava = Path.Combine(folder, "java"), byUs = Path.Combine(folder, "dotnet");
+        foreach (string old in new[] { check, byJava, byUs }) if (IODir.Exists(old)) IODir.Delete(old, true);
+        IODir.CreateDirectory(check);
+        if (!IODir.Exists(classes)) Compile(jdk, lucene, classes);
+        string source = Path.Combine(Path.GetDirectoryName(self)!, "index-check", "IndexCheck.java"), java = Path.Combine(jdk, "bin", "java");
+        Run(Path.Combine(jdk, "bin", "javac"), "-nowarn", "-encoding", "UTF-8", "-cp", classes, "-d", check, source);
+        string[] Java(params string[] a) => Run(java, ["-Dtests.seed=" + Seed, "--add-modules", "jdk.incubator.vector", "--enable-native-access=ALL-UNNAMED", "-cp", classes + Path.PathSeparator + check, "IndexCheck", .. a]);
+        string program = Environment.ProcessPath!; bool byDotnet = Path.GetFileNameWithoutExtension(program) == "dotnet"; // or by a starter of its own
+        string[] Ours(params string[] a) => Run(program, byDotnet ? [typeof(Both).Assembly.Location, .. a] : a);
+        Java("write", byJava); Ours("write", byUs);
+
+        int different = 0;
+        void Same(string what, string[] left, string[] right, bool exactly)
+        {
+            List<string> lines = [.. Enumerable.Range(0, Math.Max(left.Length, right.Length)).Select(i => (Line: i + 1, Left: left.ElementAtOrDefault(i) ?? "", Right: right.ElementAtOrDefault(i) ?? ""))
+                .Where(l => l.Left != l.Right && (exactly || !Near(l.Left, l.Right))).Select(l => $"  line {l.Line}\n    {l.Left}\n    {l.Right}")];
+            Console.WriteLine($"{(lines.Count == 0 ? $"same, {left.Length} lines" : $"{lines.Count} of {left.Length} lines differ")}: {what}"); different += lines.Count;
+            foreach (string line in lines.Take(6)) Console.WriteLine(line[..Math.Min(line.Length, 600)]);
+        }
+
+        string[] javaByJava = Java("read", byJava), oursByOurs = Ours("read", byUs);
+        Same("Java's index, read by Java and by us", javaByJava, Ours("read", byJava), true);
+        Same("our index, read by Java and by us", Java("read", byUs), oursByOurs, true);
+        Same("Java's index and ours, each read by its own", javaByJava, oursByOurs, false);
+        foreach (string kind in new[] { "plain", "sorted" }) Files(kind, Path.Combine(byJava, kind), Path.Combine(byUs, kind));
+        Console.WriteLine(different == 0 ? "ALL THE SAME" : $"{different} lines differ");
+        return different == 0 ? 0 : 1;
+    }
+
+    /// <summary>The same hits, with scores that differ in the last digits: how quantized vectors end up when their centre was added up in another order.</summary>
+    private static bool Near(string left, string right)
+    {
+        string[] l = left.Split(' '), r = right.Split(' ');
+        return left.StartsWith("query ") && l.Length == r.Length && l.Zip(r).All(pair => pair.First == pair.Second
+            || pair.First.Split('/') is [var hit, var score] && pair.Second.Split('/') is [var other, var theirs] && hit == other && Math.Abs(Score(score) / Score(theirs) - 1) < 1e-5);
+        static float Score(string bits) => BitConverter.Int32BitsToSingle(Convert.ToInt32(bits, 16));
+    }
+
+    private static void Files(string kind, string java, string ours)
+    {
+        List<string> same = [], order = [], other = [];
+        foreach (string name in IODir.GetFiles(java).Concat(IODir.GetFiles(ours)).Select(f => Path.GetFileName(f)!).Distinct().Order(StringComparer.Ordinal))
+        {
+            byte[] l = File.Exists(Path.Combine(java, name)) ? File.ReadAllBytes(Path.Combine(java, name)) : [], r = File.Exists(Path.Combine(ours, name)) ? File.ReadAllBytes(Path.Combine(ours, name)) : [];
+            (l.AsSpan().SequenceEqual(r) ? same : l.Length > 8 && r.Length > 8 && l[..^8].Order().SequenceEqual(r[..^8].Order()) ? order : other).Add(name);
+        }
+
+        Console.WriteLine($"files of the {kind} index: {same.Count} the same to the byte; {order.Count} where a map is written in another order: {string.Join(' ', order)}; others: {string.Join(' ', other)}");
+    }
+}

@@ -24,6 +24,24 @@ docker run --rm --cpus 6 --memory 3g -v "$(pwd -W)/.tmp/writer-check:/app:ro" mc
 
 Built with `-p:LucenePackage=<version>` they test that package instead of the checkout ([releasing.md](releasing.md)). This goes from beta.2 on: before, the namespaces had other names.
 
+## Against Java's own Lucene
+
+```
+dotnet tools/port/index-check.cs java <jdk 25> <lucene checkout> <empty folder>
+```
+
+compiles Java's core from the checkout, which has to be at the commit we mirror, and lets both write and read. Each writes 6,000 documents with every kind of field, once plain, once sorted, compressed and merged into one file, with deletions and updated values. Then each reads both indexes: every term, position, payload, value, point, vector and stored field goes into a checksum, and 33 queries are asked in four orders. All 477 lines have to be the same, whoever wrote and whoever reads. Only the scores of quantized vectors may differ in the last digit between the two indexes, because the order in which floats are added up depends on the processor, in Java too.
+
+Run it after a change to a codec, to a stand-in that reads or writes files, and before a release. It takes half a minute. On a server ([workspace.md](workspace.md)), with the JDK in `out/java/jdk` and the sources in `out/java/src`:
+
+```
+bash tools/port/server.sh run <name> 'dotnet tools/port/index-check.cs java /out/java/jdk /out/java/src /out/index'
+```
+
+`git -C <lucene checkout> archive <commit> lucene/core/src` gives the sources. When the mirrored commit changes, renew them and delete `out/index`.
+
+`index-check analyze <file>` gives the checksum of the tokens that `StandardAnalyzer` makes of a file of texts, in both languages (`IndexCheck analyze`).
+
 ## The ported tests
 
 Seven projects, 10,000 tests and more. They run as plain programs, one process per class, so that a class that hangs costs only its own time.
