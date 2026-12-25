@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -6,10 +5,8 @@ using System.Runtime.InteropServices;
 
 namespace Lucene.Support;
 
-public class ByteBuffer : IDisposable
+public class ByteBuffer
 {
-    private static ArrayPool<byte> pool = ArrayPool<byte>.Create();
-    private bool pooled;
     private ByteOrder order = ByteOrder.BigEndian;
     protected int limit = 0;
     protected int position = 0;
@@ -21,11 +18,6 @@ public class ByteBuffer : IDisposable
     {
         if (!BitConverter.IsLittleEndian)
             throw new NotImplementedException("We make big assumption here that all platforms we host code a little endian for performance reason");
-    }
-
-    public ByteBuffer(byte[] bytes, int length, bool pooled) : this(bytes, 0, length)
-    {
-        this.pooled = pooled;
     }
 
     public ByteBuffer(byte[] bytes, int bytesOffset, int bytesLimit, bool isReadOnly = false)
@@ -114,12 +106,12 @@ public class ByteBuffer : IDisposable
     {
         if (byteSize < 0)
             throw new ArgumentException("capacity < 0: " + byteSize);
-        return new ByteBuffer(pool.Rent(byteSize), byteSize, true);
+        return Wrap(new byte[byteSize]);
     }
 
     public static ByteBuffer Wrap(byte[] bytes)
     {
-        return new ByteBuffer(bytes, bytes.Length, false);
+        return new ByteBuffer(bytes, 0, bytes.Length);
     }
 
     public static ByteBuffer Wrap(byte[] array, int startIndex, int length)
@@ -475,13 +467,5 @@ public class ByteBuffer : IDisposable
         System.Buffer.BlockCopy(src, offset * destElemSize, Array, ArrayOffset + position, byteLength);
 
         position = newPosition;
-    }
-
-    public void Dispose()
-    {
-        if (pooled)
-        {
-            pool.Return(Array, true);
-        }
     }
 }

@@ -88,8 +88,8 @@ final class Group3BuffersFiles {
         out.line("wrap.overflow", out.catchEx(() -> ByteBuffer.wrap(raw, 30, 5)));
         out.line("wrap.null", out.catchEx(() -> ByteBuffer.wrap(null, 0, 0)));
         out.line("alloc.neg", out.catchEx(() -> ByteBuffer.allocate(-1)));
-        ByteBuffer a0 = ByteBuffer.allocate(16);
-        byte[] zeros = new byte[16];
+        ByteBuffer a0 = ByteBuffer.allocate(5);
+        byte[] zeros = new byte[5];
         a0.get(zeros);
         boolean allZero = true;
         for (byte b : zeros) if (b != 0) allZero = false;

@@ -162,8 +162,8 @@ internal static class Group3BuffersFiles
         @out.Line("wrap.overflow", @out.Catch(() => ByteBuffer.Wrap(raw, 30, 5)));
         @out.Line("wrap.null", @out.Catch(() => ByteBuffer.Wrap(null!, 0, 0)));
         @out.Line("alloc.neg", @out.Catch(() => ByteBuffer.Allocate(-1)));
-        ByteBuffer a0 = ByteBuffer.Allocate(16);
-        byte[] zeros = new byte[16];
+        ByteBuffer a0 = ByteBuffer.Allocate(5);
+        byte[] zeros = new byte[5];
         a0.Get(zeros);
         bool allZero = true;
         foreach (byte bt in zeros) if (bt != 0) allZero = false;
