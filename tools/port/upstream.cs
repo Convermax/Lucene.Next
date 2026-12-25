@@ -8,7 +8,7 @@
 // decided about each. docs/port/upstream.md says what to do with it.
 //
 // usage, from the root of a checkout of the port:
-//   dotnet tools/port/upstream.cs fetch                               the open issues, the open pull requests with their code, both Java lines: a minute
+//   dotnet tools/port/upstream.cs fetch                               the open issues, the open pull requests with their code, both Java lines: a minute, but for the first time
 //   dotnet tools/port/upstream.cs news                                what the next round has to do; writes the verdicts that need nobody
 //   dotnet tools/port/upstream.cs show <id>...                        all there is about an item, to judge it
 //   dotnet tools/port/upstream.cs note <id> <what> <verdict> <note>   writes a verdict into docs/port/upstream.tsv
@@ -24,7 +24,6 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 const string Mirrored = "branch_11x", Main = "main", Mark = "Ahead of Java: #";
-const string History = "../lucene"; // only saves downloading it again
 string data = Path.GetFullPath(Path.Combine(Git("rev-parse", "--path-format=absolute", "--git-common-dir").Trim(), "../.tmp/port/upstream"));
 string clone = Path.Combine(data, "lucene.git");
 JsonSerializerOptions json = new(JsonSerializerDefaults.Web) { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -45,8 +44,7 @@ void Fetch()
     if (!Directory.Exists(clone))
     {
         Directory.CreateDirectory(data);
-        Git("clone", "-q", "--bare", "--shared", "--no-tags", History, clone);
-        Java("remote", "add", "github", "https://github.com/apache/lucene.git");
+        Git("clone", "-q", "--bare", "--no-tags", "-o", "github", "https://github.com/apache/lucene.git", clone);
     }
 
     Dictionary<string, Item> found = GitHub.Open();
