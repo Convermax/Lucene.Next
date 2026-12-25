@@ -23,7 +23,7 @@ The Java is written for HotSpot. Translated line by line it is correct and often
 
 Leave the code that mirrors Java where it is, and put the fast path next to it with a line that says what HotSpot does there. The files have to stay comparable.
 
-## Against Java's own Lucene
+## Against Java's own Lucene, and Lucene.NET 4.8
 
 `speed-check` keeps its index if it is told where, and `index-check/SpeedCheck.java` measures the same searches on it by the same names. It shows where we are slower than we have to be, which no comparison with our own last version does. On a server that has the JDK and Java's sources ([testing.md](testing.md)):
 
@@ -37,6 +37,15 @@ CPUS=<a core of its own> MEMORY=8g bash tools/port/server.sh run <name> 'cd /out
 ```
 
 The first command compiles the Java, the second measures. As always, run both in turn, twice or more, and compare all runs of each. [port/STATUS.md](port/STATUS.md) has the last result.
+
+`speed-check-4.8.cs` asks Lucene.NET 4.8 the same. Neither can read the files of the other, so it builds an index of its own from the same products:
+
+```
+dotnet build tools/port/speed-check-4.8.cs -o .tmp/speed/4.8
+dotnet .tmp/speed/4.8/speed-check-4.8.dll --index .tmp/speed/index-4.8 --mmap --out 4.8-1.tsv
+```
+
+To compare how fast they index, leave out the vectors, which 4.8 does not have: give `speed-check` an index of its own with `--no-vectors --only "index again"`, and `SpeedCheck` that index.
 
 ## What the JIT leaves undone
 
@@ -77,7 +86,7 @@ Tried for the walk over matches, measured and dropped:
 ## What a program can do
 
 - **Use `MMapDirectory`.** Most searches take a fifth to a half less time than with `NIOFSDirectory`, rare terms a third and vectors a tenth of it. Reading doc values one by one takes about the same. On Windows `NIOFSDirectory` also slows down with more threads, because there reads of one file wait for each other.
-- **Get `reader.StoredFields()` once per request**, not per document, and load each document once. Documents that lie next to each other come from the same compressed block, and only the object that decompressed it knows that.
+- **Get `reader.GetStoredFields()` once per request**, not per document, and load each document once. Documents that lie next to each other come from the same compressed block, and only the object that decompressed it knows that.
 - **A program that walks the matches itself**, with `weight.GetScorer(leaf)`, should give prefix and wildcard queries `MultiTermQuery.ConstantScoreRewrite`. The default keeps sixteen terms apart and merges them for each document: three to four times slower there.
 - **Let the cheapest iterator lead** when you intersect some of your own, and leave out one that matches everything.
 - **Vectors.** Give the search more candidates than you want hits, 100 or so: with 20 it misses near ones. More than 1,024 dimensions need a format whose `GetMaxDimensions` allows them; whoever reads the index needs nothing. 8 bits for each number (`Lucene104HnswScalarQuantizedVectorsFormat`) take up to half the time of floats, if a distance may be off in its second digit. Numbers: [port/STATUS.md](port/STATUS.md).

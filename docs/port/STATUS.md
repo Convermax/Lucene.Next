@@ -69,6 +69,52 @@ Vectors of bytes and of four bits, which the table leaves out, are compared 8 to
 
 [../performance.md](../performance.md) says what made the difference and how to measure.
 
+### Side by side with Java and Lucene.NET 4.8
+
+On 2026-12-25, all with the same 200,000 made-up products, in turn on one core of a Linux server, each the best of three runs that nobody disturbed. Java 25 with its vector module, the others on .NET 11.0.1. Java and this library share an index, in `MMapDirectory`. Lucene.NET has its own, scores with BM25 too, and leaves out no words. It is 4.8.0-beta00018 of June 2026, and in the last column its sources of 10 December 2026, `f629f54f4`, which read mapped files in a new way and are not released. Both libraries give the same number of hits for each search, and the same first twenty where a field decides the order. Microseconds:
+
+| | Java | Here | 4.8, `MMapDirectory` | 4.8, `NIOFSDirectory` | Its sources of December |
+| --- | --- | --- | --- | --- | --- |
+| Indexing a document | 22 | 17 | 23 | 22 | 21 |
+| Merging, per document | 3.7 | 2.2 | 7.3 | 7.2 | 7.0 |
+| A rare word | 2.7 | 4.2 | 5.4 | 8.5 | 4.1 |
+| A frequent word | 50 | 55 | 345 | 423 | 327 |
+| Three words, all required | 48 | 55 | 174 | 305 | 129 |
+| Five words, any of them | 102 | 142 | 1,012 | 1,045 | 859 |
+| A phrase | 399 | 458 | 729 | 908 | 604 |
+| Words that start with a text | 443 | 534 | 3,184 | 3,338 | 2,287 |
+| A word with a typo | 77 | 101 | 120 | 227 | 106 |
+| A price range | 16 | 21 | 60 | 87 | 49 |
+| A frequent word within a price range | 253 | 312 | 619 | 804 | 558 |
+| A frequent word, sorted by price | 58 | 82 | 1,448 | 1,579 | 708 |
+| A frequent word, sorted by brand | 239 | 279 | 1,331 | 1,486 | 699 |
+| Counting what two words match | 39 | 56 | 548 | 665 | 478 |
+| A price range without an index on it | 50 | 127 | 5,216 | 2,726 | 2,113 |
+| Loading twenty stored documents | 238 | 143 | 634 | 495 | 324 |
+| The twenty nearest vectors | 19 | 21 | n/a | n/a | n/a |
+| All documents | 439 | 273 | 876 | 867 | 876 |
+| Two frequent words, both required | 130 | 156 | 614 | 732 | 545 |
+| A frequent and a rare word, both required | 7.9 | 14 | 41 | 112 | 27 |
+| Two frequent words, either of them | 128 | 160 | 930 | 956 | 785 |
+| A phrase with up to three words between | 536 | 627 | 922 | 1,199 | 830 |
+| Each match with its score: a frequent word | 194 | 205 | 366 | 440 | 340 |
+| ... two words, both required | 199 | 251 | 612 | 726 | 537 |
+| ... five words, any of them | 1,355 | 1,276 | 1,776 | 1,911 | 1,718 |
+| ... a phrase | 408 | 432 | 725 | 899 | 596 |
+| ... all documents, with a word as the filter | 211 | 162 | 366 | 440 | 339 |
+| ... words that start with a text | 4,383 | 4,183 | 2,868 | 2,983 | 1,933 |
+| ... the same with `ConstantScoreRewrite` | 1,131 | 1,022 | 2,876 | 2,976 | 1,924 |
+| Every number of a field | 160 | 211 | 4,416 | 1,994 | 1,504 |
+| Every text of a field, by its number | 129 | 212 | 3,879 | 1,750 | 1,527 |
+| Every position of a frequent word | 307 | 354 | 298 | 439 | 236 |
+| Every fifth document of a frequent word | 68 | 70 | 163 | 219 | 132 |
+| A term vector | 13 | 14 | 14 | 19 | 11 |
+| Taking a page of 150 words apart | 5.3 | 4.9 | 6.0 | 6.1 | 6.3 |
+
+- **Indexing is without vectors here,** which 4.8 does not have. The next table has it with them.
+- **4.8 looks at every match and counts them all.** Since then Lucene skips what cannot get among the best twenty, and stops counting at 1,000.
+- **4.8 is faster in two places:** where a program walks over all words that start with a text without `ConstantScoreRewrite` ([../performance.md](../performance.md), "What a program can do"), and where it reads every position of a word. Its sources of December also read a term vector faster.
+
 ### Against Java's own Lucene
 
 On 2026-12-25, both on the same index of 200,000 made-up products, with `MMapDirectory`, on one core of a Linux server, each the best of three runs that nobody disturbed. Java 25 with its vector module, .NET 11. "Before" is the state before the walk over matches was gone through, that is before "Look for the next bit in the same word first". Microseconds per operation:
