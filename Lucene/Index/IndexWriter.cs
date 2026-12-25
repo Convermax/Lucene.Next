@@ -3957,7 +3957,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                 runningAddIndexesMerges.Add(merger);
             }
 
-            merge.mergeStartNS = JavaSystem.NanoTime();
+            Volatile.Write(ref merge.mergeStartNS, JavaSystem.NanoTime());
             try
             {
                 // merge 'em
@@ -5802,7 +5802,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                     throw new InvalidOperationException("delCount<=info.info.MaxDoc()");
                 double delRatio = ((double)delCount) / info.Info.MaxDoc;
                 merge.EstimatedMergeBytes += (long)(info.SizeInBytes * (1.0 - delRatio));
-                merge.totalMergeBytes += info.SizeInBytes;
+                Volatile.Write(ref merge.totalMergeBytes, merge.totalMergeBytes + info.SizeInBytes);
             }
         }
     }
@@ -6484,7 +6484,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             merge.MarkInputsVerified();
             Executor intraMergeExecutor = mergeScheduler.GetIntraMergeExecutor(merge);
             IList<MergeState.DocMap[]> docMapsPerOutput = new List<MergeState.DocMap[]>(outputCount);
-            merge.mergeStartNS = JavaSystem.NanoTime();
+            Volatile.Write(ref merge.mergeStartNS, JavaSystem.NanoTime());
             IList<SegmentCommitInfo> outInfos = new List<SegmentCommitInfo>(outputCount);
             IList<TrackingDirectoryWrapper> dirWrappers = new List<TrackingDirectoryWrapper>(outputCount);
             // Phase A: merge each output.
@@ -6738,7 +6738,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                     }
                 }
 
-                merge.mergeStartNS = JavaSystem.NanoTime();
+                Volatile.Write(ref merge.mergeStartNS, JavaSystem.NanoTime());
                 // This is where all the work happens:
                 if (merger.ShouldMerge)
                 {

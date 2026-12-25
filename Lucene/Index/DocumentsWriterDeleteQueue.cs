@@ -637,8 +637,8 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
     public long GetNextSequenceNumber()
     {
         long seqNo = nextSeqNo.GetAndIncrement();
-        if (Asserts.Enabled && !(seqNo <= maxSeqNo))
-            throw new InvalidOperationException("seqNo=" + seqNo + " vs maxSeqNo=" + maxSeqNo);
+        if (Asserts.Enabled && !(seqNo <= Volatile.Read(ref maxSeqNo)))
+            throw new InvalidOperationException("seqNo=" + seqNo + " vs maxSeqNo=" + Volatile.Read(ref maxSeqNo));
         return seqNo;
     }
 

@@ -542,7 +542,7 @@ public abstract class MergePolicy
         /// the merged segment, but the input total size. This is only set once the merge is initialized
         /// by IndexWriter.
         /// </summary>
-        public virtual long TotalBytesSize => totalMergeBytes;
+        public virtual long TotalBytesSize => Volatile.Read(ref totalMergeBytes);
 
         /// <summary>
         /// Returns the total number of documents that are included with this merge. Note that this does

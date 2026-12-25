@@ -455,7 +455,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// </summary>
     public IndexWriterConfig SetMaxFullFlushMergeWaitMillis(long maxFullFlushMergeWaitMillis)
     {
-        this.maxFullFlushMergeWaitMillis = maxFullFlushMergeWaitMillis;
+        Volatile.Write(ref this.maxFullFlushMergeWaitMillis, maxFullFlushMergeWaitMillis);
         return this;
     }
 
