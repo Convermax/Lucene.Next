@@ -7,6 +7,7 @@ internal class ConjunctionScorer : Scorer
 {
     internal readonly DocIdSetIterator disi;
     internal readonly Scorer[] scorers;
+    private readonly TermScorer onlyScorer;
     internal readonly ICollection<Scorer> required;
     /// <summary>
     /// Create a new <see cref="ConjunctionScorer"/>, note that <c>scorers</c> must be a subset of <c>required</c>.
@@ -17,6 +18,7 @@ internal class ConjunctionScorer : Scorer
             throw new InvalidOperationException("required.ContainsAll(scorers)");
         this.disi = ConjunctionUtils.IntersectScorers(required);
         this.scorers = scorers.ToArray();
+        onlyScorer = this.scorers.Length == 1 ? this.scorers[0] as TermScorer : null;
         this.required = required;
     }
 
@@ -33,6 +35,12 @@ internal class ConjunctionScorer : Scorer
     public override int DocID => disi.DocID;
 
     public override float Score()
+    {
+        // A word with its filters is the usual case, and has nothing to add up. .NET would save registers for the loop and the calls in it all the same.
+        return onlyScorer != null ? onlyScorer.Score() : SumOfScores();
+    }
+
+    private float SumOfScores()
     {
         double sum = 0.0D;
         foreach (Scorer scorer in scorers)
