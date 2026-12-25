@@ -1,28 +1,15 @@
+using System.Globalization;
 using Lucene.Analysis;
 using Lucene.Analysis.TokenAttributes;
 using Lucene.Documents;
 using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Standard.Config;
-using Lucene.QueryParsers.Flexible.Standard.Parser;
-// javadocs
-using Lucene.QueryParsers.Util;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
+using ParseException = Lucene.QueryParsers.Flexible.Standard.Parser.ParseException;
+using Calendar = Lucene.Support.Calendar;
 
 namespace Lucene.QueryParsers.Flexible.Precedence;
 
@@ -49,13 +36,15 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         /// </summary>
         public QPTestFilter(TokenStream @in) : base(@in)
         {
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         }
 
         private bool inPhrase = false;
         private int savedStart = 0;
         private int savedEnd = 0;
-        private readonly ICharTermAttribute termAtt = AddAttribute(typeof(ICharTermAttribute));
-        private readonly IOffsetAttribute offsetAtt = AddAttribute(typeof(IOffsetAttribute));
+        private readonly ICharTermAttribute termAtt;
+        private readonly IOffsetAttribute offsetAtt;
         public override bool IncrementToken()
         {
             if (inPhrase)
@@ -355,15 +344,15 @@ public class TestPrecedenceQueryParser : LuceneTestCase
     public virtual string GetDate(string s)
     {
         // we use the default Locale since LuceneTestCase randomizes it
-        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.Default);
+        DateFormat df = DateFormat.GetDateInstance(DateFormat.Short, CultureInfo.CurrentCulture);
         return DateTools.DateToString(df.Parse(s), DateTools.Resolution.Day);
     }
 
     private string GetLocalizedDate(int year, int month, int day, bool extendLastDate)
     {
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.Default);
-        Calendar calendar = new GregorianCalendar(TimeZone.GetDefault(), Locale.Default);
+        DateFormat df = DateFormat.GetDateInstance(DateFormat.Short, CultureInfo.CurrentCulture);
+        Calendar calendar = Calendar.GetInstance(TimeZoneInfo.Local, CultureInfo.CurrentCulture);
         calendar.Set(year, month, day);
         if (extendLastDate)
         {
@@ -381,21 +370,21 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         string startDate = GetLocalizedDate(2002, 1, 1, false);
         string endDate = GetLocalizedDate(2002, 1, 4, false);
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        Calendar endDateExpected = new GregorianCalendar(TimeZone.GetDefault(), Locale.Default);
+        Calendar endDateExpected = Calendar.GetInstance(TimeZoneInfo.Local, CultureInfo.CurrentCulture);
         endDateExpected.Set(2002, 1, 4, 23, 59, 59);
         endDateExpected[Calendar.Millisecond] = 999;
         string defaultField = "default";
         string monthField = "month";
         string hourField = "hour";
         PrecedenceQueryParser qp = new PrecedenceQueryParser(new MockAnalyzer(Random()));
-        Dictionary<CharSequence, DateTools.Resolution> fieldMap = new Dictionary();
+        Dictionary<ICharSequence, DateTools.Resolution> fieldMap = new();
         // set a field specific date resolution
-        fieldMap.Put(monthField, DateTools.Resolution.Month);
+        fieldMap[CharBuffer.Wrap(monthField)] = DateTools.Resolution.Month;
         qp.DateResolutionMap = fieldMap;
         // set default date resolution to MILLISECOND
         qp.SetDateResolution(DateTools.Resolution.Millisecond);
         // set second field specific date resolution
-        fieldMap.Put(hourField, DateTools.Resolution.Hour);
+        fieldMap[CharBuffer.Wrap(hourField)] = DateTools.Resolution.Hour;
         qp.DateResolutionMap = fieldMap;
         // for this field no field specific date resolution has been set,
         // so verify if the default resolution is used
@@ -411,14 +400,14 @@ public class TestPrecedenceQueryParser : LuceneTestCase
     private string GetDate(string s, DateTools.Resolution resolution)
     {
         // we use the default Locale since LuceneTestCase randomizes it
-        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.Default);
+        DateFormat df = DateFormat.GetDateInstance(DateFormat.Short, CultureInfo.CurrentCulture);
         return GetDate(df.Parse(s), resolution);
     }
 
     /// <summary>
     /// for testing DateTools support
     /// </summary>
-    private string GetDate(Date d, DateTools.Resolution resolution)
+    private string GetDate(DateTime d, DateTools.Resolution resolution)
     {
         return DateTools.DateToString(d, resolution);
     }
@@ -433,7 +422,7 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         }
     }
 
-    public virtual void AssertDateRangeQueryEquals(PrecedenceQueryParser qp, string field, string startDate, string endDate, Date endDateInclusive, DateTools.Resolution resolution)
+    public virtual void AssertDateRangeQueryEquals(PrecedenceQueryParser qp, string field, string startDate, string endDate, DateTime endDateInclusive, DateTools.Resolution resolution)
     {
         AssertQueryEquals(qp, field, field + ":[" + EscapeDateString(startDate) + " TO " + EscapeDateString(endDate) + "]", "[" + GetDate(startDate, resolution) + " TO " + GetDate(endDateInclusive, resolution) + "]");
         AssertQueryEquals(qp, field, field + ":{" + EscapeDateString(startDate) + " TO " + EscapeDateString(endDate) + "}", "{" + GetDate(startDate, resolution) + " TO " + GetDate(endDate, resolution) + "}");

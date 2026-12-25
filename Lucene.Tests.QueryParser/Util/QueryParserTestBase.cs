@@ -555,14 +555,14 @@ public abstract class QueryParserTestBase : LuceneTestCase
         }
         else
         {
-            throw new NotImplementedException();
-            //TestRangeQueryRequiresTOExceptions<Lucene.QueryParsers.Classic.ParseException>(typeof(Lucene.QueryParsers.Flexible.Standard.ParseException));
+            TestRangeQueryRequiresTOExceptions<Lucene.QueryParsers.Flexible.Standard.Parser.ParseException>(typeof(Lucene.QueryParsers.Flexible.Standard.Parser.ParseException));
         }
     }
 
     public void TestRangeQueryRequiresTOExceptions<T>(Type exceptionClass)
         where T : Exception
     {
+        ExpectThrows<T>(exceptionClass, () => GetQuery("{A B}"));
         ExpectThrows<T>(exceptionClass, () => GetQuery("[A B}"));
         ExpectThrows<T>(exceptionClass, () => GetQuery("{A B]"));
         ExpectThrows<T>(exceptionClass, () => GetQuery("[A B]"));

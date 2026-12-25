@@ -7,11 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Flexible\Standard\Config\NumberDateFormat.cs" />
-    <Compile Remove="Flexible\**" />
     <!-- Needs FuzzyLikeThisQuery from Lucene's sandbox module, which is not ported. -->
     <Compile Remove="Xml\CorePlusExtensionsParser.cs" />
     <Compile Remove="Xml\Builders\FuzzyLikeThisQueryBuilder.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Flexible\Core\Messages\QueryParserMessages.properties" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,17 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Flexible\Standard\Config\NumberDateFormat.cs" />
-    <None Include="Flexible\**" />
     <None Include="Xml\CorePlusExtensionsParser.cs" />
     <None Include="Xml\Builders\FuzzyLikeThisQueryBuilder.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Remove="Flexible\Standard\CommonQueryParserConfiguration.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="Flexible\Standard\CommonQueryParserConfiguration.cs" />
   </ItemGroup>
 </Project>

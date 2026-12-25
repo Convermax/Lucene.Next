@@ -1,4 +1,4 @@
-using static Lucene.QueryParsers.Flexible.Standard.Parser.EscapeQuerySyntaxImpl;
+using System.Globalization;
 using Lucene.QueryParsers.CharStreams;
 using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Messages;
@@ -7,20 +7,10 @@ using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.QueryParsers.Flexible.Messages;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
-using Lucene.QueryParsers.CharStreams;
+using Lucene.Search;
+using Modifier = Lucene.QueryParsers.Flexible.Core.Nodes.Modifier;
 using static Lucene.QueryParsers.Flexible.Standard.Parser.EscapeQuerySyntaxImpl;
 using static Lucene.QueryParsers.Flexible.Standard.Parser.IStandardSyntaxParserConstants;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
@@ -29,7 +19,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 /// </summary>
 public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstants
 {
-    public StandardSyntaxParser() : this(new FastCharStream(Reader.NullReader()))
+    public StandardSyntaxParser() : this(new FastCharStream(TextReader.Null))
     {
     }
 
@@ -40,7 +30,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     /// <exception cref="FormatException">if the parsing fails</exception>
     public virtual IQueryNode Parse(ICharSequence query, ICharSequence field)
     {
-        ReInit(new FastCharStream(new System.IO.StringReader(query.ToString())));
+        ReInit(new FastCharStream(new StringReader(query.ToString())));
         try
         {
             return TopLevelQuery(field);
@@ -50,9 +40,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
             tme.Query = query;
             throw;
         }
-        catch (Exception tme)
+        catch (Exception tme) when (tme is TokenMgrError || tme.IsBad())
         {
-            IMessage message = new MessageImpl(QueryParserMessages.InvalidSyntaxCannotParse, query, tme.GetMessage());
+            IMessage message = new MessageImpl(QueryParserMessages.InvalidSyntaxCannotParse, query, tme.Message);
             QueryNodeParseException e = new QueryNodeParseException(tme);
             e.Query = query;
             e.SetNonLocalizedMessage(message);
@@ -62,12 +52,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     public static float ParseFloat(Token token)
     {
-        return Float.ParseFloat(token.Image);
+        return float.Parse(token.Image, CultureInfo.InvariantCulture);
     }
 
     public static int ParseInt(Token token)
     {
-        return int.Parse(token.Image);
+        return int.Parse(token.Image, CultureInfo.InvariantCulture);
     }
 
     public IQueryNode TopLevelQuery(ICharSequence field)
@@ -85,7 +75,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private IQueryNode Query(ICharSequence field)
     {
-        List<IQueryNode> clauses = new List();
+        List<IQueryNode> clauses = new List<IQueryNode>();
         IQueryNode node;
         while (true)
         {
@@ -122,7 +112,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         if (clauses.Count == 1)
         {
             IQueryNode first = clauses[0];
-            if (first is ModifierQueryNode && ((ModifierQueryNode)(first)).Modifier == ModifierQueryNode.Modifier.ModNot)
+            if (first is ModifierQueryNode && ((ModifierQueryNode)(first)).Modifier == Modifier.ModNot)
             {
                 clauses[0] = new BooleanQueryNode(Collections.SingletonList(first));
             }
@@ -138,7 +128,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private IQueryNode DisjQuery(ICharSequence field)
     {
-        List<IQueryNode> clauses = new List();
+        List<IQueryNode> clauses = new List<IQueryNode>();
         IQueryNode node;
         node = ConjQuery(field);
         clauses.Add(node);
@@ -173,7 +163,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private IQueryNode ConjQuery(ICharSequence field)
     {
-        List<IQueryNode> clauses = new List();
+        List<IQueryNode> clauses = new List<IQueryNode>();
         IQueryNode node;
         node = ModClause(field);
         clauses.Add(node);
@@ -209,7 +199,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private IQueryNode ModClause(ICharSequence field)
     {
         IQueryNode q;
-        ModifierQueryNode.Modifier modifier = ModifierQueryNode.Modifier.ModNone;
+        Modifier modifier = Modifier.ModNone;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case Not:
@@ -221,7 +211,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                         case Plus:
                             {
                                 JjConsumeToken(Plus);
-                                modifier = ModifierQueryNode.Modifier.ModReq;
+                                modifier = Modifier.ModReq;
                                 break;
                             }
 
@@ -246,10 +236,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                                         jj_la1[3] = jj_gen;
                                         JjConsumeToken(-1);
                                         throw new ParseException();
-                                        break;
                                 }
 
-                                modifier = ModifierQueryNode.Modifier.ModNot;
+                                modifier = Modifier.ModNot;
                                 break;
                             }
 
@@ -257,7 +246,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                             jj_la1[4] = jj_gen;
                             JjConsumeToken(-1);
                             throw new ParseException();
-                            break;
                     }
 
                     break;
@@ -269,7 +257,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         }
 
         q = Clause(field);
-        if (modifier != ModifierQueryNode.Modifier.ModNone)
+        if (modifier != Modifier.ModNone)
         {
             q = new ModifierQueryNode(q, modifier);
         }
@@ -323,7 +311,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                                     jj_la1[6] = jj_gen;
                                     JjConsumeToken(-1);
                                     throw new ParseException();
-                                    break;
                             }
                         }
                         else
@@ -357,7 +344,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                                     jj_la1[7] = jj_gen;
                                     JjConsumeToken(-1);
                                     throw new ParseException();
-                                    break;
                             }
                         }
 
@@ -368,7 +354,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                     jj_la1[8] = jj_gen;
                     JjConsumeToken(-1);
                     throw new ParseException();
-                    break;
             }
         }
 
@@ -386,7 +371,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         name = JjConsumeToken(term);
         {
             if ("" != null)
-                return DiscardEscapeChar(name.Image);
+                return DiscardEscapeChar(CharBuffer.Wrap(name.Image));
         }
 
         throw new Exception("Missing return statement in function");
@@ -395,7 +380,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private IQueryNode GroupingExpr(ICharSequence field)
     {
         IQueryNode q;
-        Token boost, minShouldMatch = null;
+        Token minShouldMatch = null;
         JjConsumeToken(Lparen);
         q = Query(field);
         JjConsumeToken(Rparen);
@@ -1117,7 +1102,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                             jj_la1[16] = jj_gen;
                             JjConsumeToken(-1);
                             throw new ParseException();
-                            break;
                     }
 
                     wildcard = Token.Image;
@@ -1127,7 +1111,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
             case Quoted:
                 {
                     JjConsumeToken(Quoted);
-                    wildcard = Token.Image.Substring(1, Token.Image.Length() - 1);
+                    wildcard = Token.Image.SubstringFromTo(1, Token.Image.Length - 1);
                     break;
                 }
 
@@ -1135,7 +1119,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 jj_la1[17] = jj_gen;
                 JjConsumeToken(-1);
                 throw new ParseException();
-                break;
         }
 
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
@@ -1191,7 +1174,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                             jj_la1[19] = jj_gen;
                             JjConsumeToken(-1);
                             throw new ParseException();
-                            break;
                     }
 
                     term = Token.Image;
@@ -1201,7 +1183,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
             case Quoted:
                 {
                     JjConsumeToken(Quoted);
-                    term = Token.Image.Substring(1, Token.Image.Length() - 1);
+                    term = Token.Image.SubstringFromTo(1, Token.Image.Length - 1);
                     break;
                 }
 
@@ -1209,7 +1191,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 jj_la1[20] = jj_gen;
                 JjConsumeToken(-1);
                 throw new ParseException();
-                break;
         }
 
         if (Jj_2_26(2))
@@ -1231,7 +1212,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         JjConsumeToken(Rparen);
         {
             if ("" != null)
-                return new FuzzyTerm(term, maxEdits == null ? null : ParseInt(maxEdits), maxExpansions == null ? null : ParseInt(maxExpansions));
+                return new FuzzyTerm(term, maxEdits == null ? null : (int?)ParseInt(maxEdits), maxExpansions == null ? null : (int?)ParseInt(maxExpansions));
         }
 
         throw new Exception("Missing return statement in function");
@@ -1246,10 +1227,8 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                     JjConsumeToken(Quoted);
                     {
                         if ("" != null)
-                            return new AnalyzedText(Token.Image.Substring(1, Token.Image.Length() - 1));
+                            return new AnalyzedText(Token.Image.SubstringFromTo(1, Token.Image.Length - 1));
                     }
-
-                    break;
                 }
 
             case number:
@@ -1273,22 +1252,18 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                             jj_la1[21] = jj_gen;
                             JjConsumeToken(-1);
                             throw new ParseException();
-                            break;
                     }
 
                     {
                         if ("" != null)
                             return new AnalyzedText(Token.Image);
                     }
-
-                    break;
                 }
 
             default:
                 jj_la1[22] = jj_gen;
                 JjConsumeToken(-1);
                 throw new ParseException();
-                break;
         }
 
         throw new Exception("Missing return statement in function");
@@ -1319,7 +1294,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
         }
 
-        float fms = org.apache.lucene.search.FuzzyQuery.defaultMaxEdits;
+        float fms = FuzzyQuery.DefaultMaxEdits;
         if (similarity != null)
         {
             fms = ParseFloat(similarity);
@@ -1341,7 +1316,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
         {
             if ("" != null)
-                return new FuzzyQueryNode(field, DiscardEscapeChar(term.Image), fms, term.BeginColumn, term.EndColumn);
+                return new FuzzyQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), fms, term.BeginColumn, term.EndColumn);
         }
 
         throw new Exception("Missing return statement in function");
@@ -1383,7 +1358,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 jj_la1[23] = jj_gen;
                 JjConsumeToken(-1);
                 throw new ParseException();
-                break;
         }
 
         @operator = Token;
@@ -1411,13 +1385,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 jj_la1[24] = jj_gen;
                 JjConsumeToken(-1);
                 throw new ParseException();
-                break;
         }
 
         term = Token;
         if (term.Kind == Quoted)
         {
-            term.Image = term.Image.Substring(1, term.Image.Length() - 1);
+            term.Image = term.Image.SubstringFromTo(1, term.Image.Length - 1);
         }
 
         switch (@operator.Kind)
@@ -1425,34 +1398,32 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
             case OpLessthan:
                 lowerInclusive = true;
                 upperInclusive = false;
-                qLower = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
-                qUpper = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
+                qLower = new FieldQueryNode(field, CharBuffer.Wrap("*"), term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), term.BeginColumn, term.EndColumn);
                 break;
             case OpLessthaneq:
                 lowerInclusive = true;
                 upperInclusive = true;
-                qLower = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
-                qUpper = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
+                qLower = new FieldQueryNode(field, CharBuffer.Wrap("*"), term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), term.BeginColumn, term.EndColumn);
                 break;
             case OpMorethan:
                 lowerInclusive = false;
                 upperInclusive = true;
-                qLower = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
-                qUpper = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
+                qLower = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, CharBuffer.Wrap("*"), term.BeginColumn, term.EndColumn);
                 break;
             case OpMorethaneq:
                 lowerInclusive = true;
                 upperInclusive = true;
-                qLower = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
-                qUpper = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
+                qLower = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, CharBuffer.Wrap("*"), term.BeginColumn, term.EndColumn);
                 break;
             default:
                 {
                     if (true)
                         throw new Exception("Unhandled case, operator=" + @operator);
                 }
-
-                break;
         }
 
         {
@@ -1466,14 +1437,14 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private IQueryNode Term(ICharSequence field)
     {
         IQueryNode q;
-        Token term, fuzzySlop = null;
+        Token term;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case Regexpterm:
                 {
                     term = JjConsumeToken(Regexpterm);
-                    string v = term.Image.Substring(1, term.Image.Length() - 1);
-                    q = new RegexpQueryNode(field, v, 0, v.Length());
+                    string v = term.Image.SubstringFromTo(1, term.Image.Length - 1);
+                    q = new RegexpQueryNode(field, CharBuffer.Wrap(v), 0, v.Length);
                     break;
                 }
 
@@ -1498,10 +1469,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                             jj_la1[25] = jj_gen;
                             JjConsumeToken(-1);
                             throw new ParseException();
-                            break;
                     }
 
-                    q = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
+                    q = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), term.BeginColumn, term.EndColumn);
                     switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case Tilde:
@@ -1535,7 +1505,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 jj_la1[27] = jj_gen;
                 JjConsumeToken(-1);
                 throw new ParseException();
-                break;
         }
 
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
@@ -1564,8 +1533,8 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         IQueryNode q;
         Token term, slop;
         term = JjConsumeToken(Quoted);
-        string image = term.Image.Substring(1, term.Image.Length() - 1);
-        q = new QuotedFieldQueryNode(field, DiscardEscapeChar(image), term.BeginColumn + 1, term.EndColumn - 1);
+        string image = term.Image.SubstringFromTo(1, term.Image.Length - 1);
+        q = new QuotedFieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(image)), term.BeginColumn + 1, term.EndColumn - 1);
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case Tilde:
@@ -1613,7 +1582,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 jj_la1[30] = jj_gen;
                 JjConsumeToken(-1);
                 throw new ParseException();
-                break;
         }
 
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
@@ -1640,7 +1608,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 jj_la1[31] = jj_gen;
                 JjConsumeToken(-1);
                 throw new ParseException();
-                break;
         }
 
         left = Token;
@@ -1669,7 +1636,6 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 jj_la1[32] = jj_gen;
                 JjConsumeToken(-1);
                 throw new ParseException();
-                break;
         }
 
         right = Token;
@@ -1692,21 +1658,20 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 jj_la1[33] = jj_gen;
                 JjConsumeToken(-1);
                 throw new ParseException();
-                break;
         }
 
         if (left.Kind == RangeQuoted)
         {
-            left.Image = left.Image.Substring(1, left.Image.Length() - 1);
+            left.Image = left.Image.SubstringFromTo(1, left.Image.Length - 1);
         }
 
         if (right.Kind == RangeQuoted)
         {
-            right.Image = right.Image.Substring(1, right.Image.Length() - 1);
+            right.Image = right.Image.SubstringFromTo(1, right.Image.Length - 1);
         }
 
-        FieldQueryNode qLower = new FieldQueryNode(field, DiscardEscapeChar(left.Image), left.BeginColumn, left.EndColumn);
-        FieldQueryNode qUpper = new FieldQueryNode(field, DiscardEscapeChar(right.Image), right.BeginColumn, right.EndColumn);
+        FieldQueryNode qLower = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(left.Image)), left.BeginColumn, left.EndColumn);
+        FieldQueryNode qUpper = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(right.Image)), right.BeginColumn, right.EndColumn);
         {
             if ("" != null)
                 return new TermRangeQueryNode(qLower, qUpper, leftInclusive, rightInclusive);
@@ -1723,7 +1688,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_1());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1741,7 +1706,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_2());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1759,7 +1724,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_3());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1777,7 +1742,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_4());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1795,7 +1760,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_5());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1813,7 +1778,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_6());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1831,7 +1796,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_7());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1849,7 +1814,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_8());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1867,7 +1832,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_9());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1885,7 +1850,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_10());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1903,7 +1868,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_11());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1921,7 +1886,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_12());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1939,7 +1904,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_13());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1957,7 +1922,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_14());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1975,7 +1940,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_15());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1993,7 +1958,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_16());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2011,7 +1976,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_17());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2029,7 +1994,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_18());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2047,7 +2012,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_19());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2065,7 +2030,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_20());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2083,7 +2048,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_21());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2101,7 +2066,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_22());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2119,7 +2084,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_23());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2137,7 +2102,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_24());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2155,7 +2120,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_25());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2173,7 +2138,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_26());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2191,7 +2156,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_27());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -2209,7 +2174,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             return (!Jj_3_28());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -3207,8 +3172,8 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         jj_endpos = 0;
         JjRescanToken();
         JjAddErrorToken(0, 0);
-        int[][] exptokseq = new int[jj_expentries.Count()][];
-        for (int i = 0; i < jj_expentries.Count(); i++)
+        int[][] exptokseq = new int[jj_expentries.Count][];
+        for (int i = 0; i < jj_expentries.Count; i++)
         {
             exptokseq[i] = jj_expentries[i];
         }
@@ -3216,7 +3181,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         return new ParseException(Token, exptokseq, tokenImage);
     }
 
-    private bool trace_enabled;
+    private bool trace_enabled = false;
     /// <summary>
     /// Trace enabled.
     /// </summary>
@@ -3343,7 +3308,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 }
                 while (p != null);
             }
-            catch (LookaheadSuccess ls)
+            catch (LookaheadSuccess)
             {
             }
         }

@@ -113,6 +113,8 @@ namespace Lucene.Support
         public char this[int index] => chars.Span[index];
         public int Length => chars.Length;
         public ICharSequence Subsequence(int startIndex, int length) => new CharBuffer(chars.Slice(startIndex, length));
+        public override bool Equals(object? obj) => obj is CharBuffer other && chars.Span.SequenceEqual(other.chars.Span);
+        public override int GetHashCode() => string.GetHashCode(chars.Span, StringComparison.Ordinal);
         public override string ToString() => chars.ToString();
     }
 }

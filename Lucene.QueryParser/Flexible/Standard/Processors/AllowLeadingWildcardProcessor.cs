@@ -5,20 +5,9 @@ using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
 using Lucene.QueryParsers.Flexible.Core.Util;
 using Lucene.QueryParsers.Flexible.Messages;
-using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.QueryParsers.Flexible.Standard.Parser;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
@@ -37,10 +26,10 @@ public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
 
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        bool allowsLeadingWildcard = QueryConfigHandler[ConfigurationKeys.AllowLeadingWildcard];
+        bool? allowsLeadingWildcard = QueryConfigHandler.Get(ConfigurationKeys.AllowLeadingWildcard);
         if (allowsLeadingWildcard != null)
         {
-            if (!allowsLeadingWildcard)
+            if (!allowsLeadingWildcard.Value)
             {
                 return base.Process(queryTree);
             }
@@ -53,7 +42,7 @@ public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
     {
         if (node is WildcardQueryNode wildcardNode)
         {
-            if (!wildcardNode.Text.IsEmpty())
+            if (wildcardNode.Text.Length != 0)
             {
                 // Validate if the wildcard was escaped
                 if (UnescapedCharSequence.WasEscaped(wildcardNode.Text, 0))

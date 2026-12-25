@@ -1,16 +1,6 @@
 using Lucene.QueryParsers.Flexible.Core.Parser;
-using static Lucene.QueryParsers.Flexible.Core.Parser.IEscapeQuerySyntax;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
+using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
@@ -61,7 +51,7 @@ public class PathQueryNode : QueryNodeImpl
 
         public virtual QueryText Clone()
         {
-            QueryText clone = (QueryText)(base.Clone());
+            QueryText clone = (QueryText)MemberwiseClone();
             clone.value = this.value;
             clone.begin = this.begin;
             clone.end = this.end;
@@ -85,10 +75,10 @@ public class PathQueryNode : QueryNodeImpl
 
         public override string ToString()
         {
-            return value + ", " + begin + ", " + end;
+            return value + ", " + JavaText.Format(begin) + ", " + JavaText.Format(end);
         }
 
-        object System.ICloneable.Clone()
+        object ICloneable.Clone()
         {
             return Clone();
         }
@@ -138,16 +128,10 @@ public class PathQueryNode : QueryNodeImpl
     /// <returns>a List QueryText element from position startIndex</returns>
     public virtual IList<QueryText> GetPathElements(int startIndex)
     {
-        IList<PathQueryNode.QueryText> rValues = new List();
+        IList<PathQueryNode.QueryText> rValues = new List<QueryText>();
         for (int i = startIndex; i < this.values.Count; i++)
         {
-            try
-            {
-                rValues.Add(this.values[i].Clone());
-            }
-            catch (CloneNotSupportedException e)
-            {
-            }
+            rValues.Add(this.values[i].Clone());
         }
 
         return rValues;
@@ -161,7 +145,7 @@ public class PathQueryNode : QueryNodeImpl
             path.Append("/").Append(pathelement.value);
         }
 
-        return path.ToString();
+        return CharBuffer.Wrap(path.ToString());
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
@@ -170,17 +154,17 @@ public class PathQueryNode : QueryNodeImpl
         path.Append("/").Append(FirstPathElement);
         foreach (QueryText pathelement in GetPathElements(1))
         {
-            ICharSequence value = escaper.Escape(pathelement.value, Locale.Default, Type.STRING);
+            ICharSequence value = escaper.Escape(pathelement.value, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.String);
             path.Append("/\"").Append(value).Append("\"");
         }
 
-        return path.ToString();
+        return CharBuffer.Wrap(path.ToString());
     }
 
     public override string ToString()
     {
         QueryText text = this.values[0];
-        return "<path start='" + text.begin + "' end='" + text.end + "' path='" + GetPathString() + "'/>";
+        return "<path start='" + JavaText.Format(text.begin) + "' end='" + JavaText.Format(text.end) + "' path='" + GetPathString() + "'/>";
     }
 
     public override IQueryNode CloneTree()
@@ -189,7 +173,7 @@ public class PathQueryNode : QueryNodeImpl
         // copy children
         if (this.values != null)
         {
-            IList<QueryText> localValues = new List();
+            IList<QueryText> localValues = new List<QueryText>();
             foreach (QueryText value in this.values)
             {
                 localValues.Add(value.Clone());

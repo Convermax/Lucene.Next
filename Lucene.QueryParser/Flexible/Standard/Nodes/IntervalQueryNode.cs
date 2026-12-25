@@ -5,17 +5,7 @@ using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 using Lucene.QueryParsers.Flexible.Standard.Parser;
 using Lucene.Search;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using System.Globalization;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
@@ -45,15 +35,15 @@ public class IntervalQueryNode : QueryNodeImpl, IFieldableNode
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        return String.Format(Locale.Root, "{0}:{1}", field, source);
+        return CharBuffer.Wrap(string.Format(CultureInfo.InvariantCulture, "{0}:{1}", field, source));
     }
 
     public override string ToString()
     {
-        return ToQueryString(new EscapeQuerySyntaxImpl());
+        return ToQueryString(new EscapeQuerySyntaxImpl()).ToString();
     }
 
-    public virtual ICharSequence Field => this.field;
+    public virtual ICharSequence Field => this.field == null ? null : CharBuffer.Wrap(this.field);
 
     public virtual void SetField(ICharSequence fieldName)
     {

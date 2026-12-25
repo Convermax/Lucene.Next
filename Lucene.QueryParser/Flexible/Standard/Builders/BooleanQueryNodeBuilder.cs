@@ -6,17 +6,7 @@ using Lucene.QueryParsers.Flexible.Messages;
 using Lucene.QueryParsers.Flexible.Standard.Parser;
 using Lucene.Search;
 using static Lucene.Search.IndexSearcher;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using Modifier = Lucene.QueryParsers.Flexible.Core.Nodes.Modifier;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
@@ -66,11 +56,11 @@ public class BooleanQueryNodeBuilder : IStandardQueryBuilder
         {
             switch (mNode.Modifier)
             {
-                case MOD_REQ:
+                case Modifier.ModReq:
                     return Occur.Must;
-                case MOD_NOT:
+                case Modifier.ModNot:
                     return Occur.MustNot;
-                case MOD_NONE:
+                case Modifier.ModNone:
                     return Occur.Should;
             }
         }

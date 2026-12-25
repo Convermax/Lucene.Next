@@ -1,14 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
@@ -17,11 +7,6 @@ namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 /// </summary>
 public class TokenMgrError : Exception
 {
-    /// <summary>
-    /// The version identifier for this Serializable class. Increment only if the <i>serialized</i>
-    /// form of the class changes.
-    /// </summary>
-    private static readonly long serialVersionUID = 1L;
     /*
      * Ordinals for various reasons why an Error of this type can be thrown.
      */
@@ -53,9 +38,9 @@ public class TokenMgrError : Exception
     {
         StringBuilder retval = new StringBuilder();
         char ch;
-        for (int i = 0; i < str.Length(); i++)
+        for (int i = 0; i < str.Length; i++)
         {
-            switch (str.CharAt(i))
+            switch (str[i])
             {
                 case '\b':
                     retval.Append("\\b");
@@ -82,10 +67,10 @@ public class TokenMgrError : Exception
                     retval.Append("\\\\");
                     continue;
                 default:
-                    if ((ch = str.CharAt(i)) < 0x20 || ch > 0x7e)
+                    if ((ch = str[i]) < 0x20 || ch > 0x7e)
                     {
                         string s = "0000" + Convert.ToString(ch, 16);
-                        retval.Append("\\u" + s.Substring(s.Length() - 4, s.Length()));
+                        retval.Append("\\u" + s.SubstringFromTo(s.Length - 4, s.Length));
                     }
                     else
                     {
@@ -93,7 +78,6 @@ public class TokenMgrError : Exception
                     }
 
                     continue;
-                    break;
             }
         }
 
@@ -110,7 +94,7 @@ public class TokenMgrError : Exception
     /// </summary>
     protected static string LexicalErr(bool EOFSeen, int lexState, int errorLine, int errorColumn, string errorAfter, int curChar)
     {
-        return ("Lexical error at line " + errorLine + ", column " + errorColumn + ".  Encountered: " + (EOFSeen ? "<EOF>" : ("'" + AddEscapes(String.ValueOf((char)(curChar))) + "' (" + curChar + "),")) + (errorAfter == null || errorAfter.Length() == 0 ? "" : " after prefix \"" + AddEscapes(errorAfter) + "\"")) + (lexState == 0 ? "" : " (in lexical state " + lexState + ")");
+        return ("Lexical error at line " + errorLine + ", column " + errorColumn + ".  Encountered: " + (EOFSeen ? "<EOF>" : ("'" + AddEscapes(((char)curChar).ToString()) + "' (" + curChar + "),")) + (errorAfter == null || errorAfter.Length == 0 ? "" : " after prefix \"" + AddEscapes(errorAfter) + "\"")) + (lexState == 0 ? "" : " (in lexical state " + lexState + ")");
     }
 
     /*

@@ -1,15 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-
 namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
 /// <summary>
@@ -17,11 +5,6 @@ namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 /// </summary>
 public class Token
 {
-    /// <summary>
-    /// The version identifier for this Serializable class. Increment only if the <i>serialized</i>
-    /// form of the class changes.
-    /// </summary>
-    private static readonly long serialVersionUID = 1L;
     /// <summary>
     /// An integer that describes the kind of this token. This numbering system is determined by
     /// JavaCCParser, and a table of these numbers is stored in the file ...Constants.java.
@@ -98,7 +81,7 @@ public class Token
     /// <summary>
     /// Returns the image.
     /// </summary>
-    public virtual string ToString()
+    public override string ToString()
     {
         return Image;
     }
@@ -124,7 +107,6 @@ public class Token
         {
             default:
                 return new Token(ofKind, image);
-                break;
         }
     }
 

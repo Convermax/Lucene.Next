@@ -1,20 +1,8 @@
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Config;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
-using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
@@ -29,6 +17,7 @@ public class DefaultPhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private bool processChildren = true;
     private int defaultPhraseSlop;
+
     public DefaultPhraseSlopQueryNodeProcessor()
     {
     }
@@ -38,10 +27,10 @@ public class DefaultPhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
         QueryConfigHandler queryConfig = QueryConfigHandler;
         if (queryConfig != null)
         {
-            int defaultPhraseSlop = queryConfig[ConfigurationKeys.PhraseSlop];
+            int? defaultPhraseSlop = queryConfig.Get(ConfigurationKeys.PhraseSlop);
             if (defaultPhraseSlop != null)
             {
-                this.defaultPhraseSlop = defaultPhraseSlop;
+                this.defaultPhraseSlop = defaultPhraseSlop.Value;
                 return base.Process(queryTree);
             }
         }

@@ -1,15 +1,5 @@
-using Lucene.QueryParsers.CharStreams;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using Lucene.QueryParsers.CharStreams;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
@@ -45,7 +35,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                 return -1;
             default:
                 return -1;
-                break;
         }
     }
 
@@ -97,7 +86,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                 return JjStopAtPos(0, 22);
             default:
                 return JjMoveNfa_2(0, 0);
-                break;
         }
     }
 
@@ -107,7 +95,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_2(0, active0);
             return 1;
@@ -138,7 +126,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_2(1, active0);
             return 2;
@@ -166,24 +154,24 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     };
     internal static readonly long[] jjbitVec1 = new[]
     {
-        0xfffffffffffffffeL,
-        0xffffffffffffffffL,
-        0xffffffffffffffffL,
-        0xffffffffffffffffL
+        unchecked((long)0xfffffffffffffffeL),
+        unchecked((long)0xffffffffffffffffL),
+        unchecked((long)0xffffffffffffffffL),
+        unchecked((long)0xffffffffffffffffL)
     };
     internal static readonly long[] jjbitVec3 = new[]
     {
         0x0L,
         0x0L,
-        0xffffffffffffffffL,
-        0xffffffffffffffffL
+        unchecked((long)0xffffffffffffffffL),
+        unchecked((long)0xffffffffffffffffL)
     };
     internal static readonly long[] jjbitVec4 = new[]
     {
-        0xfffefffffffffffeL,
-        0xffffffffffffffffL,
-        0xffffffffffffffffL,
-        0xffffffffffffffffL
+        unchecked((long)0xfffefffffffffffeL),
+        unchecked((long)0xffffffffffffffffL),
+        unchecked((long)0xffffffffffffffffL),
+        unchecked((long)0xffffffffffffffffL)
     };
     private int JjMoveNfa_2(int startState, int curPos)
     {
@@ -205,7 +193,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                     {
                         case 32:
                         case 23:
-                            if ((0x8bff7cf8ffffd9ffL & l) == 0L)
+                            if ((unchecked((long)0x8bff7cf8ffffd9ffL) & l) == 0L)
                                 break;
                             if (kind > 25)
                                 kind = 25;
@@ -215,7 +203,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 
                             break;
                         case 0:
-                            if ((0x8bff54f8ffffd9ffL & l) != 0L)
+                            if ((unchecked((long)0x8bff54f8ffffd9ffL) & l) != 0L)
                             {
                                 if (kind > 25)
                                     kind = 25;
@@ -273,7 +261,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 
                             break;
                         case 15:
-                            if ((0xfffffffbffffffffL & l) != 0L)
+                            if ((unchecked((long)0xfffffffbffffffffL) & l) != 0L)
                             {
                                 JjCheckNAddStates(3, 5);
                             }
@@ -317,7 +305,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 
                             break;
                         case 22:
-                            if ((0x8bff54f8ffffd9ffL & l) == 0L)
+                            if ((unchecked((long)0x8bff54f8ffffd9ffL) & l) == 0L)
                                 break;
                             if (kind > 25)
                                 kind = 25;
@@ -343,7 +331,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 
                             break;
                         case 28:
-                            if ((0xffff7fffffffffffL & l) != 0L)
+                            if ((unchecked((long)0xffff7fffffffffffL) & l) != 0L)
                             {
                                 JjCheckNAddStates(0, 2);
                             }
@@ -367,7 +355,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                     switch (jjstateSet[--i])
                     {
                         case 32:
-                            if ((0x97ffffff87fffffeL & l) != 0L)
+                            if ((unchecked((long)0x97ffffff87fffffeL) & l) != 0L)
                             {
                                 if (kind > 25)
                                     kind = 25;
@@ -382,7 +370,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 
                             break;
                         case 0:
-                            if ((0x97ffffff87fffffeL & l) != 0L)
+                            if ((unchecked((long)0x97ffffff87fffffeL) & l) != 0L)
                             {
                                 if (kind > 25)
                                     kind = 25;
@@ -445,7 +433,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                                 jjstateSet[jjnewStateCnt++] = 11;
                             break;
                         case 15:
-                            if ((0xffffffffefffffffL & l) != 0L)
+                            if ((unchecked((long)0xffffffffefffffffL) & l) != 0L)
                             {
                                 JjCheckNAddStates(3, 5);
                             }
@@ -462,7 +450,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 
                             break;
                         case 22:
-                            if ((0x97ffffff87fffffeL & l) == 0L)
+                            if ((unchecked((long)0x97ffffff87fffffeL) & l) == 0L)
                                 break;
                             if (kind > 25)
                                 kind = 25;
@@ -472,7 +460,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 
                             break;
                         case 23:
-                            if ((0x97ffffff87fffffeL & l) == 0L)
+                            if ((unchecked((long)0x97ffffff87fffffeL) & l) == 0L)
                                 break;
                             if (kind > 25)
                                 kind = 25;
@@ -598,7 +586,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                                 break;
                             else
                                 break;
-                            break;
                     }
                 }
                 while (i != startsAt);
@@ -618,7 +605,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
             {
                 curChar = input_stream.ReadChar();
             }
-            catch (java.io.IOException e)
+            catch (IOException)
             {
                 return curPos;
             }
@@ -683,7 +670,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                 return -1;
             default:
                 return -1;
-                break;
         }
     }
 
@@ -716,7 +702,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                 return JjMoveStringLiteralDfa1_0(0x6000000000000L);
             default:
                 return JjMoveNfa_0(0, 0);
-                break;
         }
     }
 
@@ -726,7 +711,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_0(0, active0);
             return 1;
@@ -773,7 +758,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_0(1, active0);
             return 2;
@@ -812,7 +797,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_0(2, active0);
             return 3;
@@ -849,7 +834,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_0(3, active0);
             return 4;
@@ -890,7 +875,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_0(4, active0);
             return 5;
@@ -931,7 +916,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_0(5, active0);
             return 6;
@@ -964,7 +949,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_0(6, active0);
             return 7;
@@ -997,7 +982,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_0(7, active0);
             return 8;
@@ -1028,7 +1013,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_0(8, active0);
             return 9;
@@ -1057,7 +1042,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_0(9, active0);
             return 10;
@@ -1084,7 +1069,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             return pos + 1;
         }
@@ -2036,7 +2021,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                                 break;
                             else
                                 break;
-                            break;
                     }
                 }
                 while (i != startsAt);
@@ -2056,7 +2040,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
             {
                 curChar = input_stream.ReadChar();
             }
-            catch (java.io.IOException e)
+            catch (IOException)
             {
                 return curPos;
             }
@@ -2077,7 +2061,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                 return -1;
             default:
                 return -1;
-                break;
         }
     }
 
@@ -2098,7 +2081,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                 return JjStopAtPos(0, 53);
             default:
                 return JjMoveNfa_1(0, 0);
-                break;
         }
     }
 
@@ -2108,7 +2090,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_1(0, active0);
             return 1;
@@ -2135,7 +2117,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException)
         {
             return pos + 1;
         }
@@ -2162,7 +2144,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                     switch (jjstateSet[--i])
                     {
                         case 0:
-                            if ((0xfffffffeffffffffL & l) != 0L)
+                            if ((unchecked((long)0xfffffffeffffffffL) & l) != 0L)
                             {
                                 if (kind > 55)
                                     kind = 55;
@@ -2190,7 +2172,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 
                             break;
                         case 2:
-                            if ((0xfffffffbffffffffL & l) != 0L)
+                            if ((unchecked((long)0xfffffffbffffffffL) & l) != 0L)
                             {
                                 JjCheckNAddStates(26, 28);
                             }
@@ -2208,7 +2190,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                                 kind = 54;
                             break;
                         case 6:
-                            if ((0xfffffffeffffffffL & l) == 0L)
+                            if ((unchecked((long)0xfffffffeffffffffL) & l) == 0L)
                                 break;
                             if (kind > 55)
                                 kind = 55;
@@ -2232,7 +2214,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                     {
                         case 0:
                         case 6:
-                            if ((0xdfffffffdfffffffL & l) == 0L)
+                            if ((unchecked((long)0xdfffffffdfffffffL) & l) == 0L)
                                 break;
                             if (kind > 55)
                                 kind = 55;
@@ -2307,7 +2289,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                                 break;
                             else
                                 break;
-                            break;
                     }
                 }
                 while (i != startsAt);
@@ -2327,7 +2308,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
             {
                 curChar = input_stream.ReadChar();
             }
-            catch (java.io.IOException e)
+            catch (IOException)
             {
                 return curPos;
             }
@@ -2459,7 +2440,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                 return ((jjbitVec0[i2] & l2) != 0L);
             default:
                 return false;
-                break;
         }
     }
 
@@ -2473,7 +2453,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                 if ((jjbitVec1[i1] & l1) != 0L)
                     return true;
                 return false;
-                break;
         }
     }
 
@@ -2489,7 +2468,6 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                 if ((jjbitVec4[i1] & l1) != 0L)
                     return true;
                 return false;
-                break;
         }
     }
 
@@ -2506,14 +2484,13 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         Token matchedToken;
         int curPos = 0;
-    EOFLoop:
         for (; ; )
         {
             try
             {
                 curChar = input_stream.BeginToken();
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 jjmatchedKind = 0;
                 jjmatchedPos = -1;
@@ -2568,7 +2545,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                 input_stream.ReadChar();
                 input_stream.Backup(1);
             }
-            catch (java.io.IOException e1)
+            catch (IOException)
             {
                 EOFSeen = true;
                 error_after = curPos <= 1 ? "" : input_stream.Image;
@@ -2657,6 +2634,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     /// </summary>
     public StandardSyntaxParserTokenManager(ICharStream stream)
     {
+        image = jjimage;
         input_stream = stream;
     }
 
@@ -2665,6 +2643,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     /// </summary>
     public StandardSyntaxParserTokenManager(ICharStream stream, int lexState)
     {
+        image = jjimage;
         ReInit(stream);
         SwitchTo(lexState);
     }
@@ -2683,9 +2662,9 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     private void ReInitRounds()
     {
         int i;
-        jjround = 0x80000001;
+        jjround = unchecked((int)0x80000001);
         for (i = 199; i-- > 0;)
-            jjrounds[i] = 0x80000000;
+            jjrounds[i] = unchecked((int)0x80000000);
     }
 
     /// <summary>
@@ -2800,7 +2779,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     private readonly int[] jjrounds = new int[199];
     private readonly int[] jjstateSet = new int[2 * 199];
     private readonly StringBuilder jjimage = new StringBuilder();
-    private StringBuilder image = jjimage;
+    private StringBuilder image;
     private int jjimageLen;
     private int lengthOfMatch;
     protected int curChar;

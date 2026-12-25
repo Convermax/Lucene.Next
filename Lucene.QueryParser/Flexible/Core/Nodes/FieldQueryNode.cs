@@ -1,15 +1,5 @@
 using Lucene.QueryParsers.Flexible.Core.Parser;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using System.Globalization;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
@@ -53,14 +43,14 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
         this.IsLeaf = true;
     }
 
-    public virtual CharSequence GetTermEscaped(IEscapeQuerySyntax escaper)
+    public virtual ICharSequence GetTermEscaped(IEscapeQuerySyntax escaper)
     {
-        return escaper.Escape(this.text, Locale.Default, IEscapeQuerySyntax.Type.Normal);
+        return escaper.Escape(this.text, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.Normal);
     }
 
     protected virtual ICharSequence GetTermEscapeQuoted(IEscapeQuerySyntax escaper)
     {
-        return escaper.Escape(this.text, Locale.Default, IEscapeQuerySyntax.Type.String);
+        return escaper.Escape(this.text, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.String);
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
@@ -71,13 +61,13 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
         }
         else
         {
-            return this.field + ":" + GetTermEscaped(escaper);
+            return CharBuffer.Wrap(this.field + ":" + GetTermEscaped(escaper));
         }
     }
 
     public override string ToString()
     {
-        return "<field start='" + this.begin + "' end='" + this.end + "' field='" + this.field + "' text='" + this.text + "'/>";
+        return "<field start='" + JavaText.Format(this.begin) + "' end='" + JavaText.Format(this.end) + "' field='" + this.field + "' text='" + this.text + "'/>";
     }
 
     /// <summary>
@@ -134,7 +124,6 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
         set => this.positionIncrement = value;
     }
 
-    /// <param name="text">the text to set</param>
     public virtual ICharSequence Text
     {
         get => this.text;

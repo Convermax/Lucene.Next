@@ -1,16 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Queries.Intervals;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using System.Globalization;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
@@ -27,11 +17,11 @@ public class Phrase : IntervalFunction
 
     public override IntervalsSource ToIntervalSource(string field, Analyzer analyzer)
     {
-        return Intervals.Phrase(sources.Stream().Map(((intervalFunction) => intervalFunction.ToIntervalSource(field, analyzer))).ToArray<IntervalsSource[]>());
+        return Intervals.Phrase(sources.Select(intervalFunction => intervalFunction.ToIntervalSource(field, analyzer)).ToArray());
     }
 
     public override string ToString()
     {
-        return String.Format(Locale.Root, "fn:phrase({0})", sources.Stream().Map(IntervalFunction.ToString()).Collect(Collectors.Joining(" ")));
+        return string.Format(CultureInfo.InvariantCulture, "fn:phrase({0})", string.Join(" ", sources.Select(s => s.ToString())));
     }
 }

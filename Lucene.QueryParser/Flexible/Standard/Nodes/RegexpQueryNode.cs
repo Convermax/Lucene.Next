@@ -2,17 +2,6 @@ using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.Search;
 using Lucene.Util;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
@@ -32,14 +21,14 @@ public class RegexpQueryNode : QueryNodeImpl, ITextableQueryNode, IFieldableNode
     public RegexpQueryNode(ICharSequence field, ICharSequence text, int begin, int end)
     {
         this.field = field;
-        this.text = text.SubSequence(begin, end);
+        this.text = text.Subsequence(begin, end - begin);
     }
 
     /// <summary>
     /// </summary>
     /// <param name="field">- field name</param>
     /// <param name="text">- value that contains a regular expression</param>
-    public RegexpQueryNode(ICharSequence field, ICharSequence text) : this(field, text, 0, text.length())
+    public RegexpQueryNode(ICharSequence field, ICharSequence text) : this(field, text, 0, text.Length)
     {
     }
 
@@ -78,6 +67,6 @@ public class RegexpQueryNode : QueryNodeImpl, ITextableQueryNode, IFieldableNode
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        return IsDefaultField(field) ? "/" + text + "/" : field + ":/" + text + "/";
+        return CharBuffer.Wrap(IsDefaultField(field) ? "/" + text + "/" : field + ":/" + text + "/");
     }
 }

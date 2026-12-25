@@ -5,21 +5,7 @@ using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.QueryParsers.Flexible.Core.Processors;
 using Lucene.QueryParsers.Flexible.Standard.Parser;
 using Lucene.QueryParsers.Flexible.Standard.Processors;
-using Lucene.Search;
 using Lucene.Tests.Util;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Spans;
 
@@ -46,40 +32,40 @@ public class TestSpanQueryParser : LuceneTestCase
         this.spanProcessorPipeline.Add(new UniqueFieldQueryNodeProcessor());
     }
 
-    public virtual SpanQuery GetSpanQuery(CharSequence query)
+    public virtual SpanQuery GetSpanQuery(ICharSequence query)
     {
         return GetSpanQuery("", query);
     }
 
-    public virtual SpanQuery GetSpanQuery(string uniqueField, CharSequence query)
+    public virtual SpanQuery GetSpanQuery(string uniqueField, ICharSequence query)
     {
-        this.spanQueryConfigHandler[SpansQueryConfigHandler.UniqueField] = uniqueField;
-        IQueryNode queryTree = this.queryParser.Parse(query, "defaultField");
+        this.spanQueryConfigHandler.Set(SpansQueryConfigHandler.UniqueField, uniqueField);
+        IQueryNode queryTree = this.queryParser.Parse(query, CharBuffer.Wrap("defaultField"));
         queryTree = this.spanProcessorPipeline.Process(queryTree);
         return this.spansQueryTreeBuilder.Build(queryTree);
     }
 
     public virtual void TestTermSpans()
     {
-        AssertEquals(GetSpanQuery("field:term").ToString(), "term");
-        AssertEquals(GetSpanQuery("term").ToString(), "term");
-        AssertTrue(GetSpanQuery("field:term") is SpanTermQuery);
-        AssertTrue(GetSpanQuery("term") is SpanTermQuery);
+        AssertEquals(GetSpanQuery(CharBuffer.Wrap("field:term")).ToString(), "term");
+        AssertEquals(GetSpanQuery(CharBuffer.Wrap("term")).ToString(), "term");
+        AssertTrue(GetSpanQuery(CharBuffer.Wrap("field:term")) is SpanTermQuery);
+        AssertTrue(GetSpanQuery(CharBuffer.Wrap("term")) is SpanTermQuery);
     }
 
     public virtual void TestUniqueField()
     {
-        AssertEquals(GetSpanQuery("field", "term").ToString(), "field:term");
-        AssertEquals(GetSpanQuery("field", "field:term").ToString(), "field:term");
-        AssertEquals(GetSpanQuery("field", "anotherField:term").ToString(), "field:term");
+        AssertEquals(GetSpanQuery("field", CharBuffer.Wrap("term")).ToString(), "field:term");
+        AssertEquals(GetSpanQuery("field", CharBuffer.Wrap("field:term")).ToString(), "field:term");
+        AssertEquals(GetSpanQuery("field", CharBuffer.Wrap("anotherField:term")).ToString(), "field:term");
     }
 
     public virtual void TestOrSpans()
     {
-        AssertEquals(GetSpanQuery("term1 term2").ToString(), "spanOr([term1, term2])");
-        AssertEquals(GetSpanQuery("term1 OR term2").ToString(), "spanOr([term1, term2])");
-        AssertTrue(GetSpanQuery("term1 term2") is SpanOrQuery);
-        AssertTrue(GetSpanQuery("term1 term2") is SpanOrQuery);
+        AssertEquals(GetSpanQuery(CharBuffer.Wrap("term1 term2")).ToString(), "spanOr([term1, term2])");
+        AssertEquals(GetSpanQuery(CharBuffer.Wrap("term1 OR term2")).ToString(), "spanOr([term1, term2])");
+        AssertTrue(GetSpanQuery(CharBuffer.Wrap("term1 term2")) is SpanOrQuery);
+        AssertTrue(GetSpanQuery(CharBuffer.Wrap("term1 term2")) is SpanOrQuery);
     }
 
     public virtual void TestQueryValidator()
@@ -87,37 +73,37 @@ public class TestSpanQueryParser : LuceneTestCase
         ExpectThrows(typeof(QueryNodeException), (() =>
         {
             // wildcard queries should not be supported
-            GetSpanQuery("term*");
+            GetSpanQuery(CharBuffer.Wrap("term*"));
         }));
         ExpectThrows(typeof(QueryNodeException), (() =>
         {
             // range queries should not be supported
-            GetSpanQuery("[a TO z]");
+            GetSpanQuery(CharBuffer.Wrap("[a TO z]"));
         }));
         ExpectThrows(typeof(QueryNodeException), (() =>
         {
             // boost queries should not be supported
-            GetSpanQuery("a~0.5");
+            GetSpanQuery(CharBuffer.Wrap("a~0.5"));
         }));
         ExpectThrows(typeof(QueryNodeException), (() =>
         {
             // fuzzy queries should not be supported
-            GetSpanQuery("a^0.5");
+            GetSpanQuery(CharBuffer.Wrap("a^0.5"));
         }));
         ExpectThrows(typeof(QueryNodeException), (() =>
         {
             // quoted queries should not be supported
-            GetSpanQuery("\"a b\"");
+            GetSpanQuery(CharBuffer.Wrap("\"a b\""));
         }));
         ExpectThrows(typeof(QueryNodeException), (() =>
         {
             // parenthesized queries should not be supported
-            GetSpanQuery("(a b)");
+            GetSpanQuery(CharBuffer.Wrap("(a b)"));
         }));
         ExpectThrows(typeof(QueryNodeException), (() =>
         {
             // AND queries should not be supported
-            GetSpanQuery("a AND b");
+            GetSpanQuery(CharBuffer.Wrap("a AND b"));
         }));
     }
 }

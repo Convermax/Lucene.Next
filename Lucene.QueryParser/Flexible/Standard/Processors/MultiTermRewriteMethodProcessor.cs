@@ -1,35 +1,25 @@
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
-using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.Search;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
-/// This processor instates the default <c>Lucene.Search.MultiTermQuery.RewriteMethod</c>, <c>MultiTermQuery.ConstantScoreBlendedRewrite</c>, for multi-term query nodes.
+/// This processor instates the default <see cref="RewriteMethod"/>, <see cref="MultiTermQuery.ConstantScoreBlendedRewrite"/>, for multi-term query nodes.
 /// </summary>
 public class MultiTermRewriteMethodProcessor : QueryNodeProcessorImpl
 {
     public static readonly string TagId = "MultiTermRewriteMethodConfiguration";
+
     protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         // set setMultiTermRewriteMethod for WildcardQueryNode and
         // PrefixWildcardQueryNode
-        if (node is WildcardQueryNode || node is AbstractRangeQueryNode || node is RegexpQueryNode)
+        if (node is WildcardQueryNode || node is IRangeQueryNode || node is RegexpQueryNode)
         {
-            RewriteMethod rewriteMethod = QueryConfigHandler[ConfigurationKeys.MultiTermRewriteMethod];
+            RewriteMethod rewriteMethod = QueryConfigHandler.Get(ConfigurationKeys.MultiTermRewriteMethod);
             if (rewriteMethod == null)
             {
                 // This should not happen, this configuration is set in the

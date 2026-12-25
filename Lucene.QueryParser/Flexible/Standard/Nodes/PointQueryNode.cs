@@ -1,18 +1,7 @@
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Parser;
-using static Lucene.QueryParsers.Flexible.Core.Parser.IEscapeQuerySyntax;
 using Lucene.QueryParsers.Flexible.Standard.Config;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using System.Globalization;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
@@ -53,9 +42,9 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
         this.field = fieldName;
     }
 
-    public virtual CharSequence GetTermEscaped(IEscapeQuerySyntax escaper)
+    public virtual ICharSequence GetTermEscaped(IEscapeQuerySyntax escaper)
     {
-        return escaper.Escape(numberFormat.Format(this.value), Locale.Root, Type.NORMAL);
+        return escaper.Escape(CharBuffer.Wrap(numberFormat.Format(this.value)), CultureInfo.InvariantCulture, IEscapeQuerySyntax.Type.Normal);
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
@@ -66,7 +55,7 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
         }
         else
         {
-            return this.field + ":" + GetTermEscaped(escapeSyntaxParser);
+            return CharBuffer.Wrap(this.field + ":" + GetTermEscaped(escapeSyntaxParser));
         }
     }
 
@@ -90,7 +79,7 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
     /// Sets the numeric value.
     /// </summary>
     /// <param name="value">the numeric value</param>
-    public override void SetValue(Number value)
+    public virtual void SetValue(Number value)
     {
         this.value = value;
     }

@@ -1,17 +1,4 @@
 using Lucene.Tests.Util;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Core.Util;
 
@@ -70,13 +57,13 @@ public class TestUnescapedCharSequence : LuceneTestCase
 
     public virtual void TestSubSequence()
     {
-        UnescapedCharSequence sequence = new UnescapedCharSequence("abcdef");
-        AssertEquals("bc", sequence.SubSequence(1, 3).ToString());
+        UnescapedCharSequence sequence = new UnescapedCharSequence(CharBuffer.Wrap("abcdef"));
+        AssertEquals("bc", sequence.Subsequence(1, 2).ToString());
     }
 
     public virtual void TestToLowerCase()
     {
-        UnescapedCharSequence sequence = new UnescapedCharSequence("ABC");
+        UnescapedCharSequence sequence = new UnescapedCharSequence(CharBuffer.Wrap("ABC"));
         AssertEquals("abc", UnescapedCharSequence.ToLowerCase(sequence, Locale.Default).ToString());
         AssertFalse(sequence.WasEscaped(0));
         AssertFalse(sequence.WasEscaped(1));

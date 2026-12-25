@@ -1,20 +1,51 @@
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Messages;
 using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.QueryParsers.Flexible.Messages;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
+
+/// <summary>
+/// Modifier type: such as required (REQ), prohibited (NOT)
+/// </summary>
+public enum Modifier
+{
+    ModNone,
+    ModNot,
+    ModReq
+}
+
+public static class ModifierExtensions
+{
+    public static string ToDigitString(this Modifier modifier)
+    {
+        switch (modifier)
+        {
+            case Modifier.ModNone:
+                return "";
+            case Modifier.ModNot:
+                return "-";
+            case Modifier.ModReq:
+                return "+";
+        }
+        // this code is never executed
+        return "";
+    }
+
+    public static string ToLargeString(this Modifier modifier)
+    {
+        switch (modifier)
+        {
+            case Modifier.ModNone:
+                return "";
+            case Modifier.ModNot:
+                return "NOT ";
+            case Modifier.ModReq:
+                return "+";
+        }
+        // this code is never executed
+        return "";
+    }
+}
 
 /// <summary>
 /// A <see cref="ModifierQueryNode"/> indicates the modifier value (+,-,?,NONE) for each term on the query
@@ -28,16 +59,6 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// </summary>
 public class ModifierQueryNode : QueryNodeImpl
 {
-    /// <summary>
-    /// Modifier type: such as required (REQ), prohibited (NOT)
-    /// </summary>
-    public enum Modifier
-    {
-        ModNone,
-        ModNot,
-        ModReq
-    }
-
     private Modifier modifier;
     /// <summary>
     /// Used to store the modifier value on the original query string
@@ -62,7 +83,7 @@ public class ModifierQueryNode : QueryNodeImpl
         get => GetChildren()[0];
         set
         {
-            IList<IQueryNode> list = new List();
+            IList<IQueryNode> list = new List<IQueryNode>();
             list.Add(value);
             this.Set(list);
         }
@@ -78,7 +99,7 @@ public class ModifierQueryNode : QueryNodeImpl
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (Child == null)
-            return "";
+            return CharBuffer.Wrap("");
         string leftParenthensis = "";
         string rightParenthensis = "";
         if (Child != null && Child is ModifierQueryNode)
@@ -89,11 +110,11 @@ public class ModifierQueryNode : QueryNodeImpl
 
         if (Child is BooleanQueryNode)
         {
-            return this.modifier.ToLargeString() + leftParenthensis + Child.ToQueryString(escapeSyntaxParser) + rightParenthensis;
+            return CharBuffer.Wrap(this.modifier.ToLargeString() + leftParenthensis + Child.ToQueryString(escapeSyntaxParser) + rightParenthensis);
         }
         else
         {
-            return this.modifier.ToDigitString() + leftParenthensis + Child.ToQueryString(escapeSyntaxParser) + rightParenthensis;
+            return CharBuffer.Wrap(this.modifier.ToDigitString() + leftParenthensis + Child.ToQueryString(escapeSyntaxParser) + rightParenthensis);
         }
     }
 

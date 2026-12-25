@@ -1,17 +1,5 @@
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
@@ -25,7 +13,8 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// <seealso cref="MatchNoDocsQueryNode"/>
 public class RemoveEmptyNonLeafQueryNodeProcessor : QueryNodeProcessorImpl
 {
-    private readonly Collection<IQueryNode> childrenBuffer = new List();
+    private readonly ICollection<IQueryNode> childrenBuffer = new List<IQueryNode>();
+
     public RemoveEmptyNonLeafQueryNodeProcessor()
     {
     }

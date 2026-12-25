@@ -7,19 +7,6 @@ using Lucene.QueryParsers.Flexible.Standard.Parser;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Standard;
 
@@ -32,13 +19,13 @@ public class TestStandardQPEnhancements : LuceneTestCase
         var analyzer = new AnonymousAnalyzer();
         var qp = new StandardQueryParser(analyzer);
         qp.DefaultOperator = StandardQueryConfigHandler.Operator.And;
-        qp.MultiFields = new string[] { };
+        qp.MultiFields = Array.Empty<ICharSequence>();
         return qp;
     }
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer(MockTokenizer.Whitespace, true));
         }
@@ -46,8 +33,8 @@ public class TestStandardQPEnhancements : LuceneTestCase
 
     public virtual void TestMinShouldMatchOperator()
     {
-        Query parsed = ParsedQuery(String.Format(Locale.Root, "({0}:foo OR {1}:bar OR {2}:baz)@2", FldWhitespace, FldWhitespace, FldWhitespace));
-        MatcherAssert.AssertThat(((BooleanQuery)(parsed)).MinimumNumberShouldMatch, Matchers.EqualTo(2));
+        Query parsed = ParsedQuery(string.Format(Locale.Root, "({0}:foo OR {1}:bar OR {2}:baz)@2", FldWhitespace, FldWhitespace, FldWhitespace));
+        MatcherAssert.AssertThat(((BooleanQuery)parsed).MinimumNumberShouldMatch, MatcherAssert.Matchers.EqualTo(2));
     }
 
     public virtual void TestAtLeast()
@@ -169,14 +156,14 @@ public class TestStandardQPEnhancements : LuceneTestCase
     protected virtual void CheckIntervalQueryNode(string query)
     {
         // Check raw parser first.
-        var syntaxParser = new StandardSyntaxParser(new FastCharStream(new System.IO.StringReader(query)));
-        IQueryNode queryNode = syntaxParser.TopLevelQuery(FldDefault);
-        MatcherAssert.AssertThat(queryNode, Matchers.InstanceOf(typeof(IntervalQueryNode)));
+        var syntaxParser = new StandardSyntaxParser(new FastCharStream(new StringReader(query)));
+        IQueryNode queryNode = syntaxParser.TopLevelQuery(CharBuffer.Wrap(FldDefault));
+        MatcherAssert.AssertThat(queryNode, MatcherAssert.Matchers.InstanceOf(typeof(IntervalQueryNode)));
         var queryParser = GetQueryParser();
         Query parsedQuery;
-        if (RandomizedTest.RandomBoolean())
+        if (RandomBoolean())
         {
-            queryParser.MultiFields = new string[] { FldDefault };
+            queryParser.MultiFields = new ICharSequence[] { CharBuffer.Wrap(FldDefault) };
             parsedQuery = queryParser.Parse(query, null);
         }
         else
@@ -184,11 +171,11 @@ public class TestStandardQPEnhancements : LuceneTestCase
             parsedQuery = queryParser.Parse(query, FldDefault);
         }
 
-        MatcherAssert.AssertThat(parsedQuery, Matchers.NotNullValue());
+        MatcherAssert.AssertThat(parsedQuery, MatcherAssert.Matchers.NotNullValue());
         // Emit toString() for visual diagnostics.
-        IntervalQueryNode intervalQueryNode = (IntervalQueryNode)(queryNode);
+        IntervalQueryNode intervalQueryNode = (IntervalQueryNode)queryNode;
         intervalQueryNode.SetAnalyzer(queryParser.Analyzer);
-        System.@out.Printf(Locale.Root, "query: %s%n  node: %s%n  query: %s%n", query, queryNode, parsedQuery);
+        Console.Write(string.Format(Locale.Root, "query: {0}\n  node: {1}\n  query: {2}\n", query, queryNode, parsedQuery));
     }
 
     protected virtual string Parsed(string query)

@@ -1,20 +1,6 @@
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Config;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Spans;
 
@@ -40,8 +26,8 @@ public class UniqueFieldQueryNodeProcessor : QueryNodeProcessorImpl
                 throw new ArgumentException("UniqueFieldAttribute should be defined in the config handler!");
             }
 
-            string uniqueField = queryConfig[SpansQueryConfigHandler.UniqueField];
-            fieldNode.SetField(uniqueField);
+            string uniqueField = queryConfig.Get(SpansQueryConfigHandler.UniqueField);
+            fieldNode.SetField(CharBuffer.Wrap(uniqueField));
         }
 
         return node;

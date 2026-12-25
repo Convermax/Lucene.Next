@@ -1,45 +1,16 @@
-using Lucene.Index;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-
 namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
-/// <summary>
-/// This class holds the configuration used to parse numeric queries and create <see cref="PointValues"/>
-/// queries.
-/// </summary>
-/// <seealso cref="PointValues"/>
-/// <seealso cref="NumberFormat"/>
 public class PointsConfig
 {
     private NumberFormat format;
     private Type type;
-    /// <summary>
-    /// Constructs a <see cref="PointsConfig"/> object.
-    /// </summary>
-    /// <param name="format">the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/></param>
-    /// <param name="type">the numeric type used to index the numeric values</param>
-    /// <seealso cref="PointsConfig.NumberFormat"/>
+
     public PointsConfig(NumberFormat format, Type type)
     {
         NumberFormat = format;
-        SetType(type);
+        Type = type;
     }
 
-    /// <summary>
-    /// Gets or sets the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/>
-    /// </summary>
-    /// <value>The <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/>, must
-    /// not be <c>null</c></value>
     public virtual NumberFormat NumberFormat
     {
         get => format;
@@ -54,32 +25,23 @@ public class PointsConfig
         }
     }
 
-    /// <summary>
-    /// Returns the numeric type used to index the numeric values
-    /// </summary>
-    /// <returns>the numeric type used to index the numeric values</returns>
-    public virtual Type GetType()
+    public virtual Type Type
     {
-        return type;
-    }
-
-    /// <summary>
-    /// Sets the numeric type used to index the numeric values
-    /// </summary>
-    /// <param name="type">the numeric type used to index the numeric values</param>
-    public virtual void SetType(Type type)
-    {
-        if (type == null)
+        get => type;
+        set
         {
-            throw new ArgumentException("type must not be null!");
-        }
+            if (value == null)
+            {
+                throw new ArgumentException("type must not be null!");
+            }
 
-        if (typeof(int).Equals(type) == false && typeof(long).Equals(type) == false && typeof(float).Equals(type) == false && typeof(double).Equals(type) == false)
-        {
-            throw new ArgumentException("unsupported numeric type: " + type);
-        }
+            if (typeof(int) != value && typeof(long) != value && typeof(float) != value && typeof(double) != value)
+            {
+                throw new ArgumentException("unsupported numeric type: " + value);
+            }
 
-        this.type = type;
+            this.type = value;
+        }
     }
 
     public override int GetHashCode()
@@ -99,7 +61,7 @@ public class PointsConfig
             return false;
         if (GetType() != obj.GetType())
             return false;
-        PointsConfig other = (PointsConfig)(obj);
+        PointsConfig other = (PointsConfig)obj;
         if (!format.Equals(other.format))
             return false;
         if (!type.Equals(other.type))

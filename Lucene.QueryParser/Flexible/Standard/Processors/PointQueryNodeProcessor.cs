@@ -5,19 +5,8 @@ using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
 using Lucene.QueryParsers.Flexible.Messages;
 using Lucene.QueryParsers.Flexible.Standard.Config;
-using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
@@ -28,7 +17,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// upper and lower inclusive and lower and upper equals to the value represented by the <see cref="FieldQueryNode"/> converted to <see cref="Number"/>. It means that <b>field:1</b> is converted to
 /// <b>field:[1 TO 1]</b>. <br/>
 /// <br/>
-/// Note that <see cref="FieldQueryNode"/>s children of a <see cref="IRangeQueryNode{T}"/> are ignored.
+/// Note that <see cref="FieldQueryNode"/>s children of a <see cref="IRangeQueryNode"/> are ignored.
 /// </summary>
 /// <remarks>See <c>ConfigurationKeys.PointsConfig</c></remarks>
 /// <seealso cref="FieldQueryNode"/>
@@ -50,17 +39,17 @@ public class PointQueryNodeProcessor : QueryNodeProcessorImpl
             QueryConfigHandler config = QueryConfigHandler;
             if (config != null)
             {
-                FieldQueryNode fieldNode = (FieldQueryNode)(node);
+                FieldQueryNode fieldNode = (FieldQueryNode)node;
                 FieldConfig fieldConfig = config.GetFieldConfig(fieldNode.FieldAsString);
                 if (fieldConfig != null)
                 {
-                    PointsConfig numericConfig = fieldConfig[ConfigurationKeys.PointsConfig];
+                    PointsConfig numericConfig = fieldConfig.Get(ConfigurationKeys.PointsConfig);
                     if (numericConfig != null)
                     {
                         NumberFormat numberFormat = numericConfig.NumberFormat;
                         string text = fieldNode.TextAsString;
                         Number number = null;
-                        if (text.Length() > 0)
+                        if (text.Length > 0)
                         {
                             try
                             {
@@ -71,19 +60,19 @@ public class PointQueryNodeProcessor : QueryNodeProcessorImpl
                                 throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.CouldNotParseNumber, fieldNode.TextAsString, numberFormat.GetType().GetCanonicalName()), e);
                             }
 
-                            if (typeof(int).Equals(numericConfig.GetType()))
+                            if (typeof(int).Equals(numericConfig.Type))
                             {
                                 number = number.IntValue;
                             }
-                            else if (typeof(long).Equals(numericConfig.GetType()))
+                            else if (typeof(long).Equals(numericConfig.Type))
                             {
                                 number = number.LongValue;
                             }
-                            else if (typeof(double).Equals(numericConfig.GetType()))
+                            else if (typeof(double).Equals(numericConfig.Type))
                             {
                                 number = number.DoubleValue;
                             }
-                            else if (typeof(float).Equals(numericConfig.GetType()))
+                            else if (typeof(float).Equals(numericConfig.Type))
                             {
                                 number = number.FloatValue;
                             }

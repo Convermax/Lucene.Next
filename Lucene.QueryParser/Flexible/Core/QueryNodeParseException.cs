@@ -1,34 +1,15 @@
 using Lucene.QueryParsers.Flexible.Core.Messages;
-using Lucene.QueryParsers.Flexible.Core.Nodes;
-using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.QueryParsers.Flexible.Messages;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core;
 
-/// <summary>
-/// This should be thrown when an exception happens during the query parsing from string to the query
-/// node tree.
-/// </summary>
-/// <seealso cref="QueryNodeException"/>
-/// <seealso cref="ISyntaxParser"/>
-/// <seealso cref="IQueryNode"/>
 public class QueryNodeParseException : QueryNodeException
 {
     private ICharSequence query;
     private int beginColumn = -1;
     private int beginLine = -1;
     private string errorToken = "";
+
     public QueryNodeParseException(IMessage message) : base(message)
     {
     }
@@ -51,7 +32,6 @@ public class QueryNodeParseException : QueryNodeException
         }
     }
 
-    /// <param name="errorToken">the errorToken in the query</param>
     public virtual string ErrorToken
     {
         get => this.errorToken;
@@ -63,24 +43,12 @@ public class QueryNodeParseException : QueryNodeException
         this.message = message;
     }
 
-    /// <summary>
-    /// For EndOfLine and EndOfFile ("&lt;EOF&gt;") parsing problems the last char in the string is
-    /// returned For the case where the parser is not able to figure out the line and column number -1
-    /// will be returned
-    /// </summary>
-    /// <param name="beginLine">the beginLine to set</param>
     public virtual int BeginLine
     {
         get => this.beginLine;
         protected set => this.beginLine = value;
     }
 
-    /// <summary>
-    /// For EndOfLine and EndOfFile ("&lt;EOF&gt;") parsing problems the last char in the string is
-    /// returned For the case where the parser is not able to figure out the line and column number -1
-    /// will be returned
-    /// </summary>
-    /// <param name="beginColumn">the beginColumn to set</param>
     public virtual int BeginColumn
     {
         get => this.beginColumn;

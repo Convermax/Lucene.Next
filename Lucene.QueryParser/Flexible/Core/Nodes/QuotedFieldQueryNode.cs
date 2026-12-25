@@ -1,15 +1,4 @@
 using Lucene.QueryParsers.Flexible.Core.Parser;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
@@ -32,17 +21,17 @@ public class QuotedFieldQueryNode : FieldQueryNode
     {
         if (IsDefaultField(this.field))
         {
-            return "\"" + GetTermEscapeQuoted(escaper) + "\"";
+            return CharBuffer.Wrap("\"" + GetTermEscapeQuoted(escaper) + "\"");
         }
         else
         {
-            return this.field + ":" + "\"" + GetTermEscapeQuoted(escaper) + "\"";
+            return CharBuffer.Wrap(this.field + ":" + "\"" + GetTermEscapeQuoted(escaper) + "\"");
         }
     }
 
     public override string ToString()
     {
-        return "<quotedfield start='" + this.begin + "' end='" + this.end + "' field='" + this.field + "' term='" + this.text + "'/>";
+        return "<quotedfield start='" + JavaText.Format(this.begin) + "' end='" + JavaText.Format(this.end) + "' field='" + this.field + "' term='" + this.text + "'/>";
     }
 
     public override QuotedFieldQueryNode CloneTree()

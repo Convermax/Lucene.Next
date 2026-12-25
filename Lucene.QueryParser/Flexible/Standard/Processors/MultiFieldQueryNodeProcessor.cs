@@ -1,19 +1,7 @@
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Config;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
 using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
@@ -32,6 +20,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private bool processChildren = true;
+
     public MultiFieldQueryNodeProcessor()
     {
     }
@@ -58,10 +47,10 @@ public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
         if (node is IFieldableNode)
         {
             this.processChildren = false;
-            IFieldableNode fieldNode = (IFieldableNode)(node);
+            IFieldableNode fieldNode = (IFieldableNode)node;
             if (fieldNode.Field == null)
             {
-                ICharSequence[] fields = QueryConfigHandler[ConfigurationKeys.MultiFields];
+                ICharSequence[] fields = QueryConfigHandler.Get(ConfigurationKeys.MultiFields);
                 if (fields == null)
                 {
                     throw new ArgumentException("StandardQueryConfigHandler.ConfigurationKeys.MULTI_FIELDS should be set on the QueryConfigHandler");
@@ -76,19 +65,19 @@ public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
                     }
                     else
                     {
-                        IList<IQueryNode> children = new List(fields.Length);
+                        IList<IQueryNode> children = new List<IQueryNode>(fields.Length);
                         children.Add(fieldNode);
                         for (int i = 1; i < fields.Length; i++)
                         {
                             try
                             {
-                                fieldNode = (IFieldableNode)(fieldNode.CloneTree());
+                                fieldNode = (IFieldableNode)fieldNode.CloneTree();
                                 fieldNode.SetField(fields[i]);
                                 children.Add(fieldNode);
                             }
                             catch (CloneNotSupportedException e)
                             {
-                                throw new Exception(e);
+                                throw new Exception(e.Message, e);
                             }
                         }
 

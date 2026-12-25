@@ -1,16 +1,5 @@
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Standard.Config;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
@@ -59,7 +48,7 @@ public class PointRangeQueryNode : AbstractRangeQueryNode<PointQueryNode>
         Type lowerNumberType, upperNumberType;
         if (lower != null && lower.Value != null)
         {
-            lowerNumberType = lower.Value.GetType();
+            lowerNumberType = lower.Value.UnderlyingType;
         }
         else
         {
@@ -68,21 +57,21 @@ public class PointRangeQueryNode : AbstractRangeQueryNode<PointQueryNode>
 
         if (upper != null && upper.Value != null)
         {
-            upperNumberType = upper.Value.GetType();
+            upperNumberType = upper.Value.UnderlyingType;
         }
         else
         {
             upperNumberType = null;
         }
 
-        if (lowerNumberType != null && !lowerNumberType.Equals(pointsConfig.GetType()))
+        if (lowerNumberType != null && !lowerNumberType.Equals(pointsConfig.Type))
         {
-            throw new ArgumentException("lower value's type should be the same as numericConfig type: " + lowerNumberType + " != " + pointsConfig.GetType());
+            throw new ArgumentException("lower value's type should be the same as numericConfig type: " + lowerNumberType + " != " + pointsConfig.Type);
         }
 
-        if (upperNumberType != null && !upperNumberType.Equals(pointsConfig.GetType()))
+        if (upperNumberType != null && !upperNumberType.Equals(pointsConfig.Type))
         {
-            throw new ArgumentException("upper value's type should be the same as numericConfig type: " + upperNumberType + " != " + pointsConfig.GetType());
+            throw new ArgumentException("upper value's type should be the same as numericConfig type: " + upperNumberType + " != " + pointsConfig.Type);
         }
 
         base.SetBounds(lower, upper, lowerInclusive, upperInclusive);
@@ -103,7 +92,7 @@ public class PointRangeQueryNode : AbstractRangeQueryNode<PointQueryNode>
         sb.Append("' upperInclusive='");
         sb.Append(JavaText.Format(IsUpperInclusive));
         sb.Append("' type='");
-        sb.Append(NumericConfig.GetType().GetSimpleName());
+        sb.Append(NumericConfig.Type.GetSimpleName());
         sb.Append("'>\n");
         sb.Append(LowerBound).Append('\n');
         sb.Append(UpperBound).Append('\n');

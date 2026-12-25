@@ -1,17 +1,7 @@
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.Search;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
@@ -45,7 +35,7 @@ public class MultiPhraseQueryNode : QueryNodeImpl, IFieldableNode
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChildren() == null || GetChildren().Count == 0)
-            return "";
+            return CharBuffer.Wrap("");
         StringBuilder sb = new StringBuilder();
         string filler = "";
         foreach (IQueryNode child in GetChildren())
@@ -54,7 +44,7 @@ public class MultiPhraseQueryNode : QueryNodeImpl, IFieldableNode
             filler = ",";
         }
 
-        return "[MTP[" + sb.ToString() + "]]";
+        return CharBuffer.Wrap("[MTP[" + sb.ToString() + "]]");
     }
 
     public override IQueryNode CloneTree()

@@ -1,24 +1,14 @@
+using System.Text;
+using System.Text.RegularExpressions;
 using Lucene.Analysis;
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
 using Lucene.QueryParsers.Flexible.Core.Util;
-using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.QueryParsers.Flexible.Standard.Parser;
 using Lucene.Search;
 using Lucene.Util;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
@@ -31,7 +21,8 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// <seealso cref="PrefixWildcardQueryNode"/>
 public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
 {
-    private static readonly Regex WildcardPattern = Pattern.Compile("(\\.)|([?*]+)");
+    private static readonly Regex WildcardPattern = new Regex("(\\.)|([?*]+)", RegexOptions.Compiled);
+
     // because we call utf8ToString, this will only work with the default TermToBytesRefAttribute
     private static string AnalyzeWildcard(Analyzer a, string field, string wildcard)
     {
@@ -49,7 +40,7 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
 
             if (wildcardMatcher.Start > 0)
             {
-                string chunk = wildcard.Substring(last, wildcardMatcher.Start);
+                string chunk = wildcard.SubstringFromTo(last, wildcardMatcher.Start);
                 BytesRef normalized = a.Normalize(field, chunk);
                 sb.Append(normalized.Utf8ToString());
             }
@@ -80,7 +71,7 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
         // we do the same here, also ignore empty terms
         if (node is FieldQueryNode || node is FuzzyQueryNode)
         {
-            FieldQueryNode fqn = (FieldQueryNode)(node);
+            FieldQueryNode fqn = (FieldQueryNode)node;
             ICharSequence text = fqn.Text;
             // do not process wildcards for TermRangeQueryNode children and
             // QuotedFieldQueryNode to reproduce the old parser behavior
@@ -92,10 +83,10 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
 
             if (IsWildcard(text))
             {
-                Analyzer analyzer = QueryConfigHandler[ConfigurationKeys.Analyzer];
+                Analyzer analyzer = QueryConfigHandler.Get(ConfigurationKeys.Analyzer);
                 if (analyzer != null)
                 {
-                    text = AnalyzeWildcard(analyzer, fqn.FieldAsString, text.ToString());
+                    text = CharBuffer.Wrap(AnalyzeWildcard(analyzer, fqn.FieldAsString, text.ToString()));
                 }
 
                 if (IsPrefixWildcard(text))

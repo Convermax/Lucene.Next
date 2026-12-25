@@ -1,22 +1,8 @@
 using Lucene.Analysis;
 using Lucene.Analysis.TokenAttributes;
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Standard.Config;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Standard;
 
@@ -26,7 +12,7 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
     public virtual void TestMultiAnalyzer()
     {
         StandardQueryParser qp = new StandardQueryParser();
-        qp.Analyzer = new MultiAnalyzer();
+        qp.Analyzer = new MultiAnalyzer(this);
         // trivial, no multiple tokens:
         AssertEquals("foo", qp.Parse("foo", "").ToString());
         AssertEquals("foo", qp.Parse("\"foo\"", "").ToString());
@@ -79,10 +65,17 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
     /// </summary>
     private class MultiAnalyzer : Analyzer
     {
+        private readonly TestMultiAnalyzerQPHelper pclass;
+
+        public MultiAnalyzer(TestMultiAnalyzerQPHelper pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer result = new MockTokenizer(MockTokenizer.Whitespace, true);
-            return new TokenStreamComponents(result, new TestFilter(result));
+            return new TokenStreamComponents(result, new TestFilter(pclass, result));
         }
     }
 
@@ -91,12 +84,17 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
         private string prevType;
         private int prevStartOffset;
         private int prevEndOffset;
-        private readonly ICharTermAttribute termAtt = AddAttribute(typeof(ICharTermAttribute));
-        private readonly IPositionIncrementAttribute posIncrAtt = AddAttribute(typeof(IPositionIncrementAttribute));
-        private readonly IOffsetAttribute offsetAtt = AddAttribute(typeof(IOffsetAttribute));
-        private readonly ITypeAttribute typeAtt = AddAttribute(typeof(ITypeAttribute));
-        public TestFilter(TokenStream @in) : base(@in)
+        private readonly ICharTermAttribute termAtt;
+        private readonly IPositionIncrementAttribute posIncrAtt;
+        private readonly IOffsetAttribute offsetAtt;
+        private readonly ITypeAttribute typeAtt;
+        public TestFilter(TestMultiAnalyzerQPHelper pclass, TokenStream @in) : base(@in)
         {
+            this.pclass = pclass;
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         }
 
         public override bool IncrementToken()
@@ -165,10 +163,12 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
 
     private class TestPosIncrementFilter : TokenFilter
     {
-        private readonly ICharTermAttribute termAtt = AddAttribute(typeof(ICharTermAttribute));
-        private readonly IPositionIncrementAttribute posIncrAtt = AddAttribute(typeof(IPositionIncrementAttribute));
+        private readonly ICharTermAttribute termAtt;
+        private readonly IPositionIncrementAttribute posIncrAtt;
         public TestPosIncrementFilter(TokenStream @in) : base(@in)
         {
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override bool IncrementToken()

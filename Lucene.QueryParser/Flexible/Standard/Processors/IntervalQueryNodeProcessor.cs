@@ -5,32 +5,22 @@ using Lucene.QueryParsers.Flexible.Core.Messages;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
 using Lucene.QueryParsers.Flexible.Messages;
-using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
-/// This processor makes sure that <c>ConfigurationKeys.ANALYZER</c> is defined in the <see cref="QueryConfigHandler"/> and injects this analyzer into <c>Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalQueryNode</c>s.
+/// This processor makes sure that <c>ConfigurationKeys.Analyzer</c> is defined in the <see cref="QueryConfigHandler"/> and injects this analyzer into <see cref="IntervalQueryNode"/>s.
 /// </summary>
-/// <remarks>See <c>ConfigurationKeys.ANALYZER</c></remarks>
+/// <remarks>See <c>ConfigurationKeys.Analyzer</c></remarks>
 public class IntervalQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private Analyzer analyzer;
+
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        this.analyzer = QueryConfigHandler[ConfigurationKeys.Analyzer];
+        this.analyzer = QueryConfigHandler.Get(ConfigurationKeys.Analyzer);
         return base.Process(queryTree);
     }
 

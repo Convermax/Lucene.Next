@@ -1,59 +1,23 @@
-using Lucene.QueryParsers.Flexible.Core;
+using System.Collections;
 using Lucene.QueryParsers.Flexible.Core.Config;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Processors;
 
-/// <summary>
-/// <para>
-/// A <see cref="QueryNodeProcessorPipeline"/> class should be used to build a query node processor
-/// pipeline.
-/// </para>
-/// <para>
-/// When a query node tree is processed using this class, it passes the query node tree to each
-/// processor on the pipeline and the result from each processor is passed to the next one, always
-/// following the order the processors were on the pipeline.
-/// </para>
-/// <para>
-/// When a <see cref="QueryConfigHandler"/> object is set on a <see cref="QueryNodeProcessorPipeline"/>, it
-/// also takes care of setting this <see cref="QueryConfigHandler"/> on all processor on pipeline.
-/// </para>
-/// </summary>
 public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeProcessor>
 {
-    private IList<IQueryNodeProcessor> processors = new List();
+    private readonly List<IQueryNodeProcessor> processors = new();
     private QueryConfigHandler queryConfig;
-    /// <summary>
-    /// Constructs an empty query node processor pipeline.
-    /// </summary>
+
     public QueryNodeProcessorPipeline()
     {
     }
 
-    /// <summary>
-    /// Constructs with a <see cref="QueryConfigHandler"/> object.
-    /// </summary>
     public QueryNodeProcessorPipeline(QueryConfigHandler queryConfigHandler)
     {
         this.queryConfig = queryConfigHandler;
     }
 
-    /// <summary>
-    /// For reference about this method check: <c>QueryNodeProcessor.GetQueryConfigHandler()</c>.
-    /// <para>For reference about this method check: <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c>.</para>
-    /// </summary>
-    /// <value>The query configuration handler to be set.</value>
     public virtual QueryConfigHandler QueryConfigHandler
     {
         get => this.queryConfig;
@@ -67,12 +31,6 @@ public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeP
         }
     }
 
-    /// <summary>
-    /// For reference about this method check: <c>QueryNodeProcessor.Process(QueryNode)</c>.
-    /// </summary>
-    /// <param name="queryTree">the query node tree to be processed</param>
-    /// <exception cref="QueryNodeException">if something goes wrong during the query node processing</exception>
-    /// <seealso cref="IQueryNode"/>
     public virtual IQueryNode Process(IQueryNode queryTree)
     {
         foreach (IQueryNodeProcessor processor in this.processors)
@@ -83,220 +41,81 @@ public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeP
         return queryTree;
     }
 
-    /// <remarks>See <c>IList.Add(object)</c></remarks>
-    public virtual bool Add(IQueryNodeProcessor processor)
+    public virtual void Add(IQueryNodeProcessor processor)
     {
-        bool added = this.processors.Add(processor);
-        if (added)
-        {
-            processor.QueryConfigHandler = this.queryConfig;
-        }
-
-        return added;
-    }
-
-    /// <remarks>See <c>IList.Add(int, object)</c></remarks>
-    public virtual void Add(int index, IQueryNodeProcessor processor)
-    {
-        this.processors.Add(index, processor);
+        this.processors.Add(processor);
         processor.QueryConfigHandler = this.queryConfig;
     }
 
-    /// <remarks>See <c>IList.AddAll(ICollection)</c></remarks>
-    public virtual bool AddAll(Collection<IQueryNodeProcessor> c)
+    public virtual void Insert(int index, IQueryNodeProcessor processor)
     {
-        bool anyAdded = this.processors.AddAll(c);
-        foreach (IQueryNodeProcessor processor in c)
-        {
-            processor.QueryConfigHandler = this.queryConfig;
-        }
-
-        return anyAdded;
+        this.processors.Insert(index, processor);
+        processor.QueryConfigHandler = this.queryConfig;
     }
 
-    /// <remarks>See <c>IList.AddAll(int, ICollection)</c></remarks>
-    public virtual bool AddAll(int index, Collection<IQueryNodeProcessor> c)
+    public virtual void AddRange(IEnumerable<IQueryNodeProcessor> c)
     {
-        bool anyAdded = this.processors.AddAll(index, c);
         foreach (IQueryNodeProcessor processor in c)
         {
-            processor.QueryConfigHandler = this.queryConfig;
+            Add(processor);
         }
-
-        return anyAdded;
     }
 
-    /// <remarks>See <c>IList.Clear()</c></remarks>
     public virtual void Clear()
     {
         this.processors.Clear();
     }
 
-    /// <remarks>See <c>IList.Contains(object)</c></remarks>
-    public virtual bool Contains(object o)
+    public virtual bool Contains(IQueryNodeProcessor item)
     {
-        return this.processors.Contains(o);
+        return this.processors.Contains(item);
     }
 
-    /// <remarks>See <c>IList.ContainsAll(ICollection)</c></remarks>
-    public virtual bool ContainsAll(Collection<object> c)
+    public virtual void CopyTo(IQueryNodeProcessor[] array, int arrayIndex)
     {
-        return this.processors.ContainsAll(c);
+        this.processors.CopyTo(array, arrayIndex);
     }
 
-    /// <remarks>See <c>IList.Get(int)</c></remarks>
-    public virtual IQueryNodeProcessor Get(int index)
+    public virtual IQueryNodeProcessor this[int index]
     {
-        return this.processors[index];
+        get => this.processors[index];
+        set
+        {
+            IQueryNodeProcessor oldProcessor = this.processors[index];
+            this.processors[index] = value;
+            if (!ReferenceEquals(oldProcessor, value))
+            {
+                value.QueryConfigHandler = this.queryConfig;
+            }
+        }
     }
 
-    /// <remarks>See <c>IList.IndexOf(object)</c></remarks>
-    public virtual int IndexOf(object o)
+    public virtual int IndexOf(IQueryNodeProcessor item)
     {
-        return this.processors.IndexOf(o);
+        return this.processors.IndexOf(item);
     }
 
-    /// <remarks>See <c>IList.IsEmpty()</c></remarks>
-    public virtual bool IsEmpty => this.processors.IsEmpty();
+    public virtual bool IsReadOnly => false;
 
-    /// <remarks>See <c>IList.GetEnumerator()</c></remarks>
     public virtual IEnumerator<IQueryNodeProcessor> GetEnumerator()
     {
         return this.processors.GetEnumerator();
     }
 
-    /// <remarks>See <c>IList.LastIndexOf(object)</c></remarks>
-    public virtual int LastIndexOf(object o)
-    {
-        return this.processors.LastIndexOf(o);
-    }
-
-    /// <remarks>See <c>IList.Remove(object)</c></remarks>
-    public virtual bool Remove(object o)
-    {
-        return this.processors.Remove(o);
-    }
-
-    /// <remarks>See <c>IList.Remove(int)</c></remarks>
-    public virtual IQueryNodeProcessor Remove(int index)
-    {
-        return this.processors.Remove(index);
-    }
-
-    /// <remarks>See <c>IList.RemoveAll(ICollection)</c></remarks>
-    public virtual bool RemoveAll(Collection<object> c)
-    {
-        return this.processors.RemoveAll(c);
-    }
-
-    /// <remarks>See <c>IList.RetainAll(ICollection)</c></remarks>
-    public virtual bool RetainAll(Collection<object> c)
-    {
-        return this.processors.RetainAll(c);
-    }
-
-    /// <remarks>See <c>IList.Set(int, object)</c></remarks>
-    public virtual IQueryNodeProcessor Set(int index, IQueryNodeProcessor processor)
-    {
-        IQueryNodeProcessor oldProcessor = this.processors[index] = processor;
-        if (oldProcessor != processor)
-        {
-            processor.QueryConfigHandler = this.queryConfig;
-        }
-
-        return oldProcessor;
-    }
-
-    /// <remarks>See <c>IList.Size()</c></remarks>
-    public virtual int Count => this.processors.Count;
-
-    /// <remarks>See <c>IList.SubList(int, int)</c></remarks>
-    public virtual IList<IQueryNodeProcessor> SubList(int fromIndex, int toIndex)
-    {
-        return this.processors.SubList(fromIndex, toIndex);
-    }
-
-    /// <remarks>See <c>IList.ToArray(object[])</c></remarks>
-    public virtual T[] ToArray<T>(T[] array)
-    {
-        return this.processors.ToArray(array);
-    }
-
-    /// <remarks>See <c>IList.ToArray()</c></remarks>
-    public virtual object[] ToArray()
-    {
-        return this.processors.ToArray();
-    }
-
-    /// <remarks>See <c>IList.IndexOf(object)</c></remarks>
-    public int IndexOf(Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor item)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Insert(int index, Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor item)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void RemoveAt(int index)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor this[int index]
-    {
-        get
-        {
-            throw new NotImplementedException();
-        }
-        set
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    /// <remarks>See <c>IList.Contains(object)</c></remarks>
-    public bool Contains(Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor item)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void CopyTo(Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor[] array, int arrayIndex)
-    {
-        throw new NotImplementedException();
-    }
-
-    public bool Remove(Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor item)
-    {
-        throw new NotImplementedException();
-    }
-
-    int System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor>.Count
-    {
-        get
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    bool System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor>.IsReadOnly
-    {
-        get
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    /// <remarks>See <c>IList.Add(object)</c></remarks>
-    void System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor>.Add(Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor item)
-    {
-        return Add(item);
-    }
-
-    /// <remarks>See <c>IList.GetEnumerator()</c></remarks>
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }
+
+    public virtual bool Remove(IQueryNodeProcessor item)
+    {
+        return this.processors.Remove(item);
+    }
+
+    public virtual void RemoveAt(int index)
+    {
+        this.processors.RemoveAt(index);
+    }
+
+    public virtual int Count => this.processors.Count;
 }

@@ -1,17 +1,6 @@
-using Lucene.Analysis;
-using Lucene.QueryParsers.Flexible.Core;
-using Lucene.Search;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using Lucene.Analysis;
+using Lucene.Search;
 
 namespace Lucene.QueryParsers.Flexible.Standard;
 
@@ -159,11 +148,11 @@ public sealed class QueryParserUtil
     public static string Escape(string s)
     {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < s.Length(); i++)
+        for (int i = 0; i < s.Length; i++)
         {
-            char c = s.CharAt(i);
+            char c = s[i];
             // These characters are part of the query syntax and must be escaped
-            if (c == '\\' || c == '+' || c == '-' || c == '!' || c == '(' || c == ')' || c == ':' || c == '^' || c == '[' || c == ']' || c == '"' || c == '{' || c == '}' || c == '~' || c == '*' || c == '?' || c == '|' || c == '&' || c == '/')
+            if (c == '\\' || c == '+' || c == '-' || c == '!' || c == '(' || c == ')' || c == ':' || c == '^' || c == '[' || c == ']' || c == '"' || c == '{' || c == '}' || c == '~' || c == '*' || c == '?' || c == '|' || c == '&' || c == '/' || c == '=' || c == '<' || c == '>' || c == '@')
             {
                 sb.Append('\\');
             }

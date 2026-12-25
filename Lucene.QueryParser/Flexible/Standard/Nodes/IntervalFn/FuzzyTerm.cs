@@ -1,17 +1,7 @@
 using Lucene.Analysis;
 using Lucene.Queries.Intervals;
 using Lucene.Search;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using System.Globalization;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
@@ -26,11 +16,11 @@ public class FuzzyTerm : IntervalFunction
     private readonly string term;
     private readonly int maxEdits;
     private readonly int maxExpansions;
-    public FuzzyTerm(string term, int maxEdits, int maxExpansions)
+    public FuzzyTerm(string term, int? maxEdits, int? maxExpansions)
     {
         this.term = term;
-        this.maxEdits = maxEdits == null ? FuzzyQuery.DefaultMaxEdits : maxEdits;
-        this.maxExpansions = maxExpansions == null ? Intervals.DefaultMaxExpansions : maxExpansions;
+        this.maxEdits = maxEdits ?? FuzzyQuery.DefaultMaxEdits;
+        this.maxExpansions = maxExpansions ?? Intervals.DefaultMaxExpansions;
     }
 
     public override IntervalsSource ToIntervalSource(string field, Analyzer analyzer)
@@ -40,6 +30,6 @@ public class FuzzyTerm : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.Root, "fn:fuzzyTerm({0} {1}{2})", AnalyzedText.RequiresQuotes(term) ? '"' + term + '"' : term, maxEdits, maxExpansions);
+        return string.Format(CultureInfo.InvariantCulture, "fn:fuzzyTerm({0} {1}{2})", AnalyzedText.RequiresQuotes(term) ? '"' + term + '"' : term, maxEdits, maxExpansions);
     }
 }

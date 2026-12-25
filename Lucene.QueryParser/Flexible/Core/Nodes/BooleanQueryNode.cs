@@ -1,15 +1,5 @@
 using Lucene.QueryParsers.Flexible.Core.Parser;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
@@ -49,7 +39,7 @@ public class BooleanQueryNode : QueryNodeImpl
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChildren() == null || GetChildren().IsEmpty())
-            return "";
+            return CharBuffer.Wrap("");
         StringBuilder sb = new StringBuilder();
         string filler = "";
         foreach (IQueryNode child in GetChildren())
@@ -60,9 +50,9 @@ public class BooleanQueryNode : QueryNodeImpl
 
         // in case is root or the parent is a group node avoid parenthesis
         if ((Parent != null && Parent is GroupQueryNode) || IsRoot)
-            return sb.ToString();
+            return CharBuffer.Wrap(sb.ToString());
         else
-            return "( " + sb + " )";
+            return CharBuffer.Wrap("( " + sb + " )");
     }
 
     public override IQueryNode CloneTree()

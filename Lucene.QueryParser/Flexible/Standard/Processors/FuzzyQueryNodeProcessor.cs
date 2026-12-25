@@ -1,22 +1,10 @@
 using Lucene.Analysis;
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Config;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
 using Lucene.QueryParsers.Flexible.Standard.Config;
-using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using Lucene.Search;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
@@ -40,18 +28,18 @@ public class FuzzyQueryNodeProcessor : QueryNodeProcessorImpl
         if (node is FuzzyQueryNode fuzzyNode)
         {
             QueryConfigHandler config = QueryConfigHandler;
-            Analyzer analyzer = QueryConfigHandler[ConfigurationKeys.Analyzer];
+            Analyzer analyzer = QueryConfigHandler.Get(ConfigurationKeys.Analyzer);
             if (analyzer != null)
             {
                 // because we call utf8ToString, this will only work with the default
                 // TermToBytesRefAttribute
                 string text = fuzzyNode.TextAsString;
                 text = analyzer.Normalize(fuzzyNode.FieldAsString, text).Utf8ToString();
-                fuzzyNode.Text = text;
+                fuzzyNode.Text = CharBuffer.Wrap(text);
             }
 
             FuzzyConfig fuzzyConfig = null;
-            if ((fuzzyConfig = config[ConfigurationKeys.FuzzyConfig]) != null)
+            if ((fuzzyConfig = config.Get(ConfigurationKeys.FuzzyConfig)) != null)
             {
                 fuzzyNode.PrefixLength = fuzzyConfig.PrefixLength;
                 if (fuzzyNode.Similarity < 0)

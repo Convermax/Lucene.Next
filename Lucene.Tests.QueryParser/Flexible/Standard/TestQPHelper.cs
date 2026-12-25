@@ -1,3 +1,5 @@
+using System.Globalization;
+using Calendar = Lucene.Support.Calendar;
 using Lucene.Analysis;
 using Lucene.Analysis.TokenAttributes;
 using Lucene.Documents;
@@ -12,24 +14,9 @@ using Lucene.QueryParsers.Flexible.Standard.Config;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.QueryParsers.Flexible.Standard.Parser;
 using Lucene.Search;
-using static Lucene.Search.BooleanClause;
-using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Standard;
 
@@ -50,14 +37,16 @@ public class TestQPHelper : LuceneTestCase
 
     public sealed class QPTestFilter : TokenFilter
     {
-        private readonly ICharTermAttribute termAtt = AddAttribute(typeof(ICharTermAttribute));
-        private readonly IOffsetAttribute offsetAtt = AddAttribute(typeof(IOffsetAttribute));
+        private readonly ICharTermAttribute termAtt;
+        private readonly IOffsetAttribute offsetAtt;
         /// <summary>
         /// Filter which discards the token 'stop' and which expands the token 'phrase' into 'phrase1
         /// phrase2'
         /// </summary>
         public QPTestFilter(TokenStream @in) : base(@in)
         {
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         }
 
         private bool inPhrase = false;
@@ -294,9 +283,10 @@ public class TestQPHelper : LuceneTestCase
     // individual CJK chars as terms, like StandardAnalyzer
     private class SimpleCJKTokenizer : Tokenizer
     {
-        private ICharTermAttribute termAtt = AddAttribute(typeof(ICharTermAttribute));
+        private ICharTermAttribute termAtt;
         public SimpleCJKTokenizer() : base()
         {
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -415,8 +405,8 @@ public class TestQPHelper : LuceneTestCase
     public virtual void TestParse()
     {
         StandardSyntaxParser p = new StandardSyntaxParser(new FastCharStream(new System.IO.StringReader("")));
-        p.ReInit(new FastCharStream(new System.IO.StringReader("title:(dog OR cat)")));
-        System.@out.Println(p.TopLevelQuery("_fld_"));
+        p.ReInit(new FastCharStream(new StringReader("title:(dog OR cat)")));
+        Console.WriteLine(p.TopLevelQuery(CharBuffer.Wrap("_fld_")));
     }
 
     public virtual void TestPunct()
@@ -613,14 +603,14 @@ public class TestQPHelper : LuceneTestCase
     private string GetDate(string s, DateTools.Resolution resolution)
     {
         // we use the default Locale since LuceneTestCase randomizes it
-        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.Default);
+        DateFormat df = DateFormat.GetDateInstance(DateFormat.Short, CultureInfo.CurrentCulture);
         return GetDate(df.Parse(s), resolution);
     }
 
     /// <summary>
     /// for testing DateTools support
     /// </summary>
-    private string GetDate(Date d, DateTools.Resolution resolution)
+    private string GetDate(DateTime d, DateTools.Resolution resolution)
     {
         return DateTools.DateToString(d, resolution);
     }
@@ -640,8 +630,8 @@ public class TestQPHelper : LuceneTestCase
     private string GetLocalizedDate(int year, int month, int day)
     {
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.Default);
-        Calendar calendar = new GregorianCalendar(TimeZone.GetDefault(), Locale.Default);
+        DateFormat df = DateFormat.GetDateInstance(DateFormat.Short, CultureInfo.CurrentCulture);
+        Calendar calendar = Calendar.GetInstance(TimeZoneInfo.Local, CultureInfo.CurrentCulture);
         calendar.Clear();
         calendar.Set(year, month, day);
         calendar[Calendar.HourOfDay] = 23;
@@ -656,7 +646,7 @@ public class TestQPHelper : LuceneTestCase
         string startDate = GetLocalizedDate(2002, 1, 1);
         string endDate = GetLocalizedDate(2002, 1, 4);
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        Calendar endDateExpected = new GregorianCalendar(TimeZone.GetDefault(), Locale.Default);
+        Calendar endDateExpected = Calendar.GetInstance(TimeZoneInfo.Local, CultureInfo.CurrentCulture);
         endDateExpected.Clear();
         endDateExpected.Set(2002, 1, 4, 23, 59, 59);
         endDateExpected[Calendar.Millisecond] = 999;
@@ -664,14 +654,14 @@ public class TestQPHelper : LuceneTestCase
         string monthField = "month";
         string hourField = "hour";
         StandardQueryParser qp = new StandardQueryParser();
-        Dictionary<CharSequence, DateTools.Resolution> dateRes = new Dictionary();
+        Dictionary<ICharSequence, DateTools.Resolution> dateRes = new();
         // set a field specific date resolution
-        dateRes.Put(monthField, DateTools.Resolution.Month);
+        dateRes[CharBuffer.Wrap(monthField)] = DateTools.Resolution.Month;
         qp.DateResolutionMap = dateRes;
         // set default date resolution to MILLISECOND
         qp.SetDateResolution(DateTools.Resolution.Millisecond);
         // set second field specific date resolution
-        dateRes.Put(hourField, DateTools.Resolution.Hour);
+        dateRes[CharBuffer.Wrap(hourField)] = DateTools.Resolution.Hour;
         qp.DateResolutionMap = dateRes;
         // for this field no field specific date resolution has been set,
         // so verify if the default resolution is used
@@ -682,7 +672,7 @@ public class TestQPHelper : LuceneTestCase
         AssertDateRangeQueryEquals(qp, hourField, startDate, endDate, endDateExpected.Time, DateTools.Resolution.Hour);
     }
 
-    public virtual void AssertDateRangeQueryEquals(StandardQueryParser qp, string field, string startDate, string endDate, Date endDateInclusive, DateTools.Resolution resolution)
+    public virtual void AssertDateRangeQueryEquals(StandardQueryParser qp, string field, string startDate, string endDate, DateTime endDateInclusive, DateTools.Resolution resolution)
     {
         AssertQueryEquals(qp, field, field + ":[" + EscapeDateString(startDate) + " TO " + EscapeDateString(endDate) + "]", "[" + GetDate(startDate, resolution) + " TO " + GetDate(endDateInclusive, resolution) + "]");
         AssertQueryEquals(qp, field, field + ":{" + EscapeDateString(startDate) + " TO " + EscapeDateString(endDate) + "}", "{" + GetDate(startDate, resolution) + " TO " + GetDate(endDate, resolution) + "}");
@@ -780,6 +770,16 @@ public class TestQPHelper : LuceneTestCase
         // LUCENE-881
         AssertEscapedQueryEquals("|| abc ||", a, "\\|\\| abc \\|\\|");
         AssertEscapedQueryEquals("&& abc &&", a, "\\&\\& abc \\&\\&");
+        // '=', '<', '>' and '@' are syntax characters in this parser
+        AssertEscapedQueryEquals("a=b", a, "a\\=b");
+        AssertEscapedQueryEquals("a<b", a, "a\\<b");
+        AssertEscapedQueryEquals("a>=b", a, "a\\>\\=b");
+        AssertEscapedQueryEquals("a@b", a, "a\\@b");
+        StandardQueryParser qp = GetParser(a);
+        foreach (string text in new string[] { "secret=x", "price<10", "price>=10", "a@b" })
+        {
+            AssertEquals(new TermQuery(new Term("field", text)), qp.Parse(QueryParserUtil.Escape(text), "field"));
+        }
     }
 
     [SkippableFact("flexible queryparser shouldn't escape wildcard terms")]
@@ -1004,7 +1004,7 @@ public class TestQPHelper : LuceneTestCase
         BooleanQuery bq = (BooleanQuery)(qp.Parse("+*:* -*:*", "field"));
         foreach (BooleanClause c in bq)
         {
-            AssertTrue(c.Query().GetType() == typeof(MatchAllDocsQuery));
+            AssertTrue(c.Query.GetType() == typeof(MatchAllDocsQuery));
         }
     }
 
@@ -1017,10 +1017,12 @@ public class TestQPHelper : LuceneTestCase
     private class CannedTokenizer : Tokenizer
     {
         private int upto = 0;
-        private readonly IPositionIncrementAttribute posIncr = AddAttribute(typeof(IPositionIncrementAttribute));
-        private readonly ICharTermAttribute term = AddAttribute(typeof(ICharTermAttribute));
+        private readonly IPositionIncrementAttribute posIncr;
+        private readonly ICharTermAttribute term;
         public CannedTokenizer() : base()
         {
+            posIncr = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            term = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -1073,19 +1075,16 @@ public class TestQPHelper : LuceneTestCase
 
     public virtual void TestMultiPhraseQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new CannedAnalyzer()));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        using Directory dir = NewDirectory();
+        using IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new CannedAnalyzer()));
+        Document doc = new Document();
         doc.Add(NewTextField("field", "", Field.Store.No));
         w.AddDocument(doc);
-        IndexReader r = DirectoryReader.Open(w);
+        using IndexReader r = DirectoryReader.Open(w);
         IndexSearcher s = NewSearcher(r);
         Query q = new StandardQueryParser(new CannedAnalyzer()).Parse("\"a\"", "field");
         AssertTrue(q is MultiPhraseQuery);
-        AssertEquals(1, s.Search(q, 10).TotalHits.Value());
-        r.Dispose();
-        w.Dispose();
-        dir.Dispose();
+        AssertEquals(1, s.Search(q, 10).TotalHits.Value);
     }
 
     public virtual void TestRegexQueryParsing()
@@ -1096,7 +1095,7 @@ public class TestQPHelper : LuceneTestCase
             "t"
         };
         StandardQueryParser parser = new StandardQueryParser();
-        parser.MultiFields = fields;
+        parser.MultiFields = Array.ConvertAll(fields, CharBuffer.Wrap);
         parser.DefaultOperator = StandardQueryConfigHandler.Operator.And;
         parser.Analyzer = new MockAnalyzer(Random());
         BooleanQuery.Builder exp = new BooleanQuery.Builder();

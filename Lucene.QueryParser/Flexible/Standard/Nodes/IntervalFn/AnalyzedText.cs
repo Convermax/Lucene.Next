@@ -1,16 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Queries.Intervals;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
@@ -33,9 +23,9 @@ public class AnalyzedText : IntervalFunction
         {
             return Intervals.AnalyzedText(term, analyzer, field, gaps, ordered);
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new Exception(e);
+            throw new Exception(e.Message, e);
         }
     }
 
@@ -53,6 +43,6 @@ public class AnalyzedText : IntervalFunction
 
     internal static bool RequiresQuotes(string term)
     {
-        return Pattern.Compile("[\\s]").Matcher(term).Find();
+        return Regex.IsMatch(term, "[ \t\n\x0B\f\r]");
     }
 }

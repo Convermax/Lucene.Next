@@ -3,22 +3,11 @@ using Lucene.QueryParsers.Flexible.Core.Config;
 using Lucene.QueryParsers.Flexible.Core.Messages;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
-using Lucene.QueryParsers.Flexible.Core.Util;
 using Lucene.QueryParsers.Flexible.Messages;
 using Lucene.QueryParsers.Flexible.Standard.Config;
-using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
+using StringUtils = Lucene.QueryParsers.Flexible.Core.Util.StringUtils;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
@@ -50,7 +39,7 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
                 FieldConfig fieldConfig = config.GetFieldConfig(StringUtils.ToString(termRangeNode.Field));
                 if (fieldConfig != null)
                 {
-                    PointsConfig numericConfig = fieldConfig[ConfigurationKeys.PointsConfig];
+                    PointsConfig numericConfig = fieldConfig.Get(ConfigurationKeys.PointsConfig);
                     if (numericConfig != null)
                     {
                         FieldQueryNode lower = termRangeNode.LowerBound;
@@ -59,7 +48,7 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
                         string upperText = upper.TextAsString;
                         NumberFormat numberFormat = numericConfig.NumberFormat;
                         Number lowerNumber = null, upperNumber = null;
-                        if (lowerText.Length() > 0)
+                        if (lowerText.Length > 0)
                         {
                             try
                             {
@@ -71,7 +60,7 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
                             }
                         }
 
-                        if (upperText.Length() > 0)
+                        if (upperText.Length > 0)
                         {
                             try
                             {
@@ -83,28 +72,28 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
                             }
                         }
 
-                        if (typeof(int).Equals(numericConfig.GetType()))
+                        if (typeof(int).Equals(numericConfig.Type))
                         {
                             if (upperNumber != null)
                                 upperNumber = upperNumber.IntValue;
                             if (lowerNumber != null)
                                 lowerNumber = lowerNumber.IntValue;
                         }
-                        else if (typeof(long).Equals(numericConfig.GetType()))
+                        else if (typeof(long).Equals(numericConfig.Type))
                         {
                             if (upperNumber != null)
                                 upperNumber = upperNumber.LongValue;
                             if (lowerNumber != null)
                                 lowerNumber = lowerNumber.LongValue;
                         }
-                        else if (typeof(double).Equals(numericConfig.GetType()))
+                        else if (typeof(double).Equals(numericConfig.Type))
                         {
                             if (upperNumber != null)
                                 upperNumber = upperNumber.DoubleValue;
                             if (lowerNumber != null)
                                 lowerNumber = lowerNumber.DoubleValue;
                         }
-                        else if (typeof(float).Equals(numericConfig.GetType()))
+                        else if (typeof(float).Equals(numericConfig.Type))
                         {
                             if (upperNumber != null)
                                 upperNumber = upperNumber.FloatValue;

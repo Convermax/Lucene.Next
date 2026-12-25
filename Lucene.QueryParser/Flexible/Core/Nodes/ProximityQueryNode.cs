@@ -1,20 +1,41 @@
-using Lucene.QueryParsers.Flexible.Core;
+using System.Text;
 using Lucene.QueryParsers.Flexible.Core.Messages;
 using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.QueryParsers.Flexible.Messages;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
+
+/// <summary>
+/// utility class containing the distance condition and number
+/// </summary>
+public class ProximityType
+{
+    internal int pDistance;
+    internal ProximityQueryNode.Type pType;
+    public ProximityType(ProximityQueryNode.Type type) : this(type, 0)
+    {
+    }
+
+    public ProximityType(ProximityQueryNode.Type type, int distance)
+    {
+        this.pType = type;
+        this.pDistance = distance;
+    }
+}
+
+internal static class ProximityQueryNodeTypeExtensions
+{
+    internal static ICharSequence ToQueryString(this ProximityQueryNode.Type type)
+    {
+        return type switch
+        {
+            ProximityQueryNode.Type.Paragraph => CharBuffer.Wrap("WITHIN PARAGRAPH"),
+            ProximityQueryNode.Type.Sentence => CharBuffer.Wrap("WITHIN SENTENCE"),
+            ProximityQueryNode.Type.Number => CharBuffer.Wrap("WITHIN"),
+            _ => throw new ArgumentException($"Invalid ProximityQueryNode.Type: {type}")
+        };
+    }
+}
 
 /// <summary>
 /// <para>
@@ -36,24 +57,6 @@ public class ProximityQueryNode : BooleanQueryNode
         Paragraph,
         Sentence,
         Number
-    }
-
-    /// <summary>
-    /// utility class containing the distance condition and number
-    /// </summary>
-    public class ProximityType
-    {
-        internal int pDistance;
-        internal Type pType;
-        public ProximityType(Type type) : this(type, 0)
-        {
-        }
-
-        public ProximityType(Type type, int distance)
-        {
-            this.pType = type;
-            this.pDistance = distance;
-        }
     }
 
     private Type proximityType;
@@ -116,7 +119,7 @@ public class ProximityQueryNode : BooleanQueryNode
 
     public override string ToString()
     {
-        string distanceSTR = ((this.distance == -1) ? ("") : (" distance='" + this.distance) + "'");
+        string distanceSTR = ((this.distance == -1) ? ("") : (" distance='" + JavaText.Format(this.distance)) + "'");
         if (GetChildren() == null || GetChildren().Count == 0)
             return "<proximity field='" + this.field + "' inorder='" + JavaText.Format(this.inorder) + "' type='" + this.proximityType.Name() + "'" + distanceSTR + "/>";
         StringBuilder sb = new StringBuilder();
@@ -133,7 +136,7 @@ public class ProximityQueryNode : BooleanQueryNode
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        string withinSTR = this.proximityType.ToQueryString() + ((this.distance == -1) ? ("") : (" " + this.distance)) + ((this.inorder) ? (" INORDER") : (""));
+        string withinSTR = this.proximityType.ToQueryString() + ((this.distance == -1) ? ("") : (" " + JavaText.Format(this.distance))) + ((this.inorder) ? (" INORDER") : (""));
         StringBuilder sb = new StringBuilder();
         if (GetChildren() == null || GetChildren().Count == 0)
         {
@@ -150,11 +153,11 @@ public class ProximityQueryNode : BooleanQueryNode
 
         if (IsDefaultField(this.field))
         {
-            return "( " + sb.ToString() + " ) " + withinSTR;
+            return CharBuffer.Wrap("( " + sb.ToString() + " ) " + withinSTR);
         }
         else
         {
-            return this.field + ":(( " + sb.ToString() + " ) " + withinSTR + ")";
+            return CharBuffer.Wrap(this.field + ":(( " + sb.ToString() + " ) " + withinSTR + ")");
         }
     }
 
@@ -175,7 +178,6 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <summary>
     /// returns null if the field was not specified in the query string
     /// </summary>
-    /// <param name="field">the field to set</param>
     public virtual ICharSequence Field
     {
         get => this.field;

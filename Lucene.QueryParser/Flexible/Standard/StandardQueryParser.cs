@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lucene.Analysis;
 using Lucene.Documents;
 using static Lucene.Documents.DateTools;
@@ -9,17 +10,6 @@ using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHan
 using Lucene.QueryParsers.Flexible.Standard.Parser;
 using Lucene.QueryParsers.Flexible.Standard.Processors;
 using Lucene.Search;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard;
 
@@ -272,10 +262,10 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     /// In <c>Operator.AND</c> mode terms are considered to be in conjunction: the above mentioned
     /// query is parsed as <c>capital AND of AND Hungary</c>
     /// </summary>
-    public virtual StandardQueryConfigHandler.Operator DefaultOperator
+    public virtual StandardQueryConfigHandler.Operator? DefaultOperator
     {
-        get => QueryConfigHandler[ConfigurationKeys.DefaultOperator];
-        set => QueryConfigHandler[ConfigurationKeys.DefaultOperator] = value;
+        get => QueryConfigHandler.Get(ConfigurationKeys.DefaultOperator);
+        set => QueryConfigHandler.Set(ConfigurationKeys.DefaultOperator, value);
     }
 
     /// <summary>
@@ -295,24 +285,17 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     {
         get
         {
-            bool enablePositionsIncrements = QueryConfigHandler[ConfigurationKeys.EnablePositionIncrements];
-            if (enablePositionsIncrements == null)
-            {
-                return false;
-            }
-            else
-            {
-                return enablePositionsIncrements;
-            }
+            bool? enablePositionsIncrements = QueryConfigHandler.Get(ConfigurationKeys.EnablePositionIncrements);
+            return enablePositionsIncrements ?? false;
         }
-        set => QueryConfigHandler[ConfigurationKeys.EnablePositionIncrements] = value;
+        set => QueryConfigHandler.Set(ConfigurationKeys.EnablePositionIncrements, value);
     }
 
     /// <seealso cref="MultiTermRewriteMethod"/>
     public virtual RewriteMethod MultiTermRewriteMethod
     {
-        get => QueryConfigHandler[ConfigurationKeys.MultiTermRewriteMethod];
-        set => QueryConfigHandler[ConfigurationKeys.MultiTermRewriteMethod] = value;
+        get => QueryConfigHandler.Get(ConfigurationKeys.MultiTermRewriteMethod);
+        set => QueryConfigHandler.Set(ConfigurationKeys.MultiTermRewriteMethod, value);
     }
 
     /// <summary>
@@ -321,43 +304,43 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     /// <value>The fields used to expand the query</value>
     public virtual ICharSequence[] MultiFields
     {
-        get => QueryConfigHandler[ConfigurationKeys.MultiFields];
+        get => QueryConfigHandler.Get(ConfigurationKeys.MultiFields);
         set
         {
             if (value == null)
             {
-                value = new ICharSequence[0];
+                value = Array.Empty<ICharSequence>();
             }
 
-            QueryConfigHandler[ConfigurationKeys.MultiFields] = value;
+            QueryConfigHandler.Set(ConfigurationKeys.MultiFields, value);
         }
     }
 
-    public virtual Dictionary<string, PointsConfig> PointsConfigMap
+    public virtual IDictionary<string, PointsConfig> PointsConfigMap
     {
-        get => QueryConfigHandler[ConfigurationKeys.PointsConfigMap];
-        set => QueryConfigHandler[ConfigurationKeys.PointsConfigMap] = value;
+        get => QueryConfigHandler.Get(ConfigurationKeys.PointsConfigMap);
+        set => QueryConfigHandler.Set(ConfigurationKeys.PointsConfigMap, value);
     }
 
     /// <summary>
     /// Gets or sets locale used by date range parsing.
     /// </summary>
-    public virtual Locale Locale
+    public virtual CultureInfo Locale
     {
-        get => QueryConfigHandler[ConfigurationKeys.Locale];
-        set => QueryConfigHandler[ConfigurationKeys.Locale] = value;
+        get => QueryConfigHandler.Get(ConfigurationKeys.Locale);
+        set => QueryConfigHandler.Set(ConfigurationKeys.Locale, value);
     }
 
-    public virtual TimeZone TimeZone
+    public virtual TimeZoneInfo TimeZone
     {
-        get => QueryConfigHandler[ConfigurationKeys.Timezone];
-        set => QueryConfigHandler[ConfigurationKeys.Timezone] = value;
+        get => QueryConfigHandler.Get(ConfigurationKeys.Timezone);
+        set => QueryConfigHandler.Set(ConfigurationKeys.Timezone, value);
     }
 
     public virtual Analyzer Analyzer
     {
-        get => QueryConfigHandler[ConfigurationKeys.Analyzer];
-        set => QueryConfigHandler[ConfigurationKeys.Analyzer] = value;
+        get => QueryConfigHandler.Get(ConfigurationKeys.Analyzer);
+        set => QueryConfigHandler.Set(ConfigurationKeys.Analyzer, value);
     }
 
     /// <summary>
@@ -376,17 +359,10 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     {
         get
         {
-            bool allowLeadingWildcard = QueryConfigHandler[ConfigurationKeys.AllowLeadingWildcard];
-            if (allowLeadingWildcard == null)
-            {
-                return false;
-            }
-            else
-            {
-                return allowLeadingWildcard;
-            }
+            bool? allowLeadingWildcard = QueryConfigHandler.Get(ConfigurationKeys.AllowLeadingWildcard);
+            return allowLeadingWildcard ?? false;
         }
-        set => QueryConfigHandler[ConfigurationKeys.AllowLeadingWildcard] = value;
+        set => QueryConfigHandler.Set(ConfigurationKeys.AllowLeadingWildcard, value);
     }
 
     /// <summary>
@@ -396,7 +372,7 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     {
         get
         {
-            FuzzyConfig fuzzyConfig = QueryConfigHandler[ConfigurationKeys.FuzzyConfig];
+            FuzzyConfig fuzzyConfig = QueryConfigHandler.Get(ConfigurationKeys.FuzzyConfig);
             if (fuzzyConfig == null)
             {
                 return FuzzyQuery.DefaultMaxEdits;
@@ -409,11 +385,11 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
         set
         {
             QueryConfigHandler config = QueryConfigHandler;
-            FuzzyConfig fuzzyConfig = config[ConfigurationKeys.FuzzyConfig];
+            FuzzyConfig fuzzyConfig = config.Get(ConfigurationKeys.FuzzyConfig);
             if (fuzzyConfig == null)
             {
                 fuzzyConfig = new FuzzyConfig();
-                config[ConfigurationKeys.FuzzyConfig] = fuzzyConfig;
+                config.Set(ConfigurationKeys.FuzzyConfig, fuzzyConfig);
             }
 
             fuzzyConfig.MinSimilarity = value;
@@ -423,12 +399,12 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     /// <summary>
     /// Gets or sets the prefix length for fuzzy queries. Default is 0.
     /// </summary>
-    /// <param name="fuzzyPrefixLength">The fuzzyPrefixLength to set.</param>
+    /// <value>The fuzzyPrefixLength to set.</value>
     public virtual int FuzzyPrefixLength
     {
         get
         {
-            FuzzyConfig fuzzyConfig = QueryConfigHandler[ConfigurationKeys.FuzzyConfig];
+            FuzzyConfig fuzzyConfig = QueryConfigHandler.Get(ConfigurationKeys.FuzzyConfig);
             if (fuzzyConfig == null)
             {
                 return FuzzyQuery.DefaultPrefixLength;
@@ -441,11 +417,11 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
         set
         {
             QueryConfigHandler config = QueryConfigHandler;
-            FuzzyConfig fuzzyConfig = config[ConfigurationKeys.FuzzyConfig];
+            FuzzyConfig fuzzyConfig = config.Get(ConfigurationKeys.FuzzyConfig);
             if (fuzzyConfig == null)
             {
                 fuzzyConfig = new FuzzyConfig();
-                config[ConfigurationKeys.FuzzyConfig] = fuzzyConfig;
+                config.Set(ConfigurationKeys.FuzzyConfig, fuzzyConfig);
             }
 
             fuzzyConfig.PrefixLength = value;
@@ -460,27 +436,20 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     {
         get
         {
-            int phraseSlop = QueryConfigHandler[ConfigurationKeys.PhraseSlop];
-            if (phraseSlop == null)
-            {
-                return 0;
-            }
-            else
-            {
-                return phraseSlop;
-            }
+            int? phraseSlop = QueryConfigHandler.Get(ConfigurationKeys.PhraseSlop);
+            return phraseSlop ?? 0;
         }
-        set => QueryConfigHandler[ConfigurationKeys.PhraseSlop] = value;
+        set => QueryConfigHandler.Set(ConfigurationKeys.PhraseSlop, value);
     }
 
     /// <summary>
     /// Gets or sets the boost used for each field.
     /// </summary>
-    /// <param name="boosts">a collection that maps a field to its boost</param>
-    public virtual Dictionary<string, float> FieldsBoost
+    /// <value>a collection that maps a field to its boost</value>
+    public virtual IDictionary<string, float> FieldsBoost
     {
-        get => QueryConfigHandler[ConfigurationKeys.FieldBoostMap];
-        set => QueryConfigHandler[ConfigurationKeys.FieldBoostMap] = value;
+        get => QueryConfigHandler.Get(ConfigurationKeys.FieldBoostMap);
+        set => QueryConfigHandler.Set(ConfigurationKeys.FieldBoostMap, value);
     }
 
     /// <summary>
@@ -490,7 +459,7 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     /// <param name="dateResolution">the default <see cref="Resolution"/></param>
     public virtual void SetDateResolution(DateTools.Resolution dateResolution)
     {
-        QueryConfigHandler[ConfigurationKeys.DateResolution] = dateResolution;
+        QueryConfigHandler.Set(ConfigurationKeys.DateResolution, dateResolution);
     }
 
     /// <summary>
@@ -498,15 +467,15 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     /// defined for this field.
     /// </summary>
     /// <returns>the default <see cref="Resolution"/></returns>
-    public virtual DateTools.Resolution DateResolution => QueryConfigHandler[ConfigurationKeys.DateResolution];
+    public virtual DateTools.Resolution? DateResolution => QueryConfigHandler.Get(ConfigurationKeys.DateResolution);
 
     /// <summary>
     /// Gets or sets the <see cref="Resolution"/> used for each field
     /// </summary>
     /// <value>A collection that maps a field to its <see cref="Resolution"/></value>
-    public virtual Dictionary<ICharSequence, DateTools.Resolution> DateResolutionMap
+    public virtual IDictionary<ICharSequence, DateTools.Resolution> DateResolutionMap
     {
-        get => QueryConfigHandler[ConfigurationKeys.FieldDateResolutionMap];
-        set => QueryConfigHandler[ConfigurationKeys.FieldDateResolutionMap] = value;
+        get => QueryConfigHandler.Get(ConfigurationKeys.FieldDateResolutionMap);
+        set => QueryConfigHandler.Set(ConfigurationKeys.FieldDateResolutionMap, value);
     }
 }

@@ -4,21 +4,7 @@ using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.QueryParsers.Flexible.Core.Processors;
 using Lucene.QueryParsers.Flexible.Standard.Parser;
-using Lucene.Search;
 using Lucene.Tests.Util;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Spans;
 
@@ -28,11 +14,11 @@ public class TestSpanQueryParserSimpleSample : LuceneTestCase
     {
         ISyntaxParser queryParser = new StandardSyntaxParser();
         // convert the CharSequence into a QueryNode tree
-        IQueryNode queryTree = queryParser.Parse("body:text", null);
+        IQueryNode queryTree = queryParser.Parse(CharBuffer.Wrap("body:text"), null);
         // create a config handler with a attribute used in
         // UniqueFieldQueryNodeProcessor
         QueryConfigHandler spanQueryConfigHandler = new SpansQueryConfigHandler();
-        spanQueryConfigHandler[SpansQueryConfigHandler.UniqueField] = "index";
+        spanQueryConfigHandler.Set(SpansQueryConfigHandler.UniqueField, "index");
         // set up the processor pipeline with the ConfigHandler
         // and create the pipeline for this simple demo
         QueryNodeProcessorPipeline spanProcessorPipeline = new QueryNodeProcessorPipeline(spanQueryConfigHandler);
@@ -42,12 +28,12 @@ public class TestSpanQueryParserSimpleSample : LuceneTestCase
         spanProcessorPipeline.Add(new UniqueFieldQueryNodeProcessor());
         // print to show out the QueryNode tree before being processed
         if (Verbose)
-            System.@out.Println(queryTree);
+            Console.WriteLine(queryTree);
         // Process the QueryTree using our new Processors
         queryTree = spanProcessorPipeline.Process(queryTree);
         // print to show out the QueryNode tree after being processed
         if (Verbose)
-            System.@out.Println(queryTree);
+            Console.WriteLine(queryTree);
         // create a instance off the Builder
         SpansQueryTreeBuilder spansQueryTreeBuilder = new SpansQueryTreeBuilder();
         // convert QueryNode tree to span query Objects

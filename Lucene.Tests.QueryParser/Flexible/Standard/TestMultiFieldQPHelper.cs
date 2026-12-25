@@ -1,27 +1,11 @@
 using Lucene.Analysis;
 using Lucene.Documents;
 using Lucene.Index;
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Standard.Config;
 using Lucene.Search;
-using static Lucene.Search.BooleanClause;
-using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Standard;
 
@@ -52,7 +36,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         };
         TestQPHelper.QPTestAnalyzer a = new TestQPHelper.QPTestAnalyzer();
         StandardQueryParser mfqp = new StandardQueryParser();
-        mfqp.MultiFields = fields;
+        mfqp.MultiFields = Array.ConvertAll(fields, CharBuffer.Wrap);
         mfqp.Analyzer = a;
         Query q = mfqp.Parse(qtxt, null);
         AssertTrue(q is MatchNoDocsQuery);
@@ -66,14 +50,14 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             "b",
             "t"
         };
-        Lucene.Search.Occur[] occur = new[]
+        Occur[] occur = new[]
         {
             Occur.Should,
             Occur.Should
         };
         TestQPHelper.QPTestAnalyzer a = new TestQPHelper.QPTestAnalyzer();
         StandardQueryParser mfqp = new StandardQueryParser();
-        mfqp.MultiFields = fields;
+        mfqp.MultiFields = Array.ConvertAll(fields, CharBuffer.Wrap);
         mfqp.Analyzer = a;
         Query q = mfqp.Parse(qtxt, null);
         AssertEquals(expectedRes, q.ToString().Trim());
@@ -89,7 +73,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             "t"
         };
         StandardQueryParser mfqp = new StandardQueryParser();
-        mfqp.MultiFields = fields;
+        mfqp.MultiFields = Array.ConvertAll(fields, CharBuffer.Wrap);
         mfqp.Analyzer = new MockAnalyzer(Random());
         Query q = mfqp.Parse("one", null);
         AssertEquals("b:one t:one", q.ToString());
@@ -134,16 +118,16 @@ public class TestMultiFieldQPHelper : LuceneTestCase
 
     public virtual void TestBoostsSimple()
     {
-        Dictionary<string, float> boosts = new Dictionary();
-        boosts.Put("b", Float.ValueOf(5));
-        boosts.Put("t", Float.ValueOf(10));
+        Dictionary<string, float> boosts = new();
+        boosts["b"] = 5f;
+        boosts["t"] = 10f;
         string[] fields = new[]
         {
             "b",
             "t"
         };
         StandardQueryParser mfqp = new StandardQueryParser();
-        mfqp.MultiFields = fields;
+        mfqp.MultiFields = Array.ConvertAll(fields, CharBuffer.Wrap);
         mfqp.FieldsBoost = boosts;
         mfqp.Analyzer = new MockAnalyzer(Random());
         // Check for simple
@@ -264,7 +248,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             Occur.MustNot
         };
         StandardQueryParser parser = new StandardQueryParser();
-        parser.MultiFields = fields;
+        parser.MultiFields = Array.ConvertAll(fields, CharBuffer.Wrap);
         parser.Analyzer = new MockAnalyzer(Random());
         Query q = QueryParserUtil.Parse("one", fields, flags, new MockAnalyzer(Random())); // , fields, flags, new
         // MockAnalyzer());
@@ -354,7 +338,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             "f3"
         };
         StandardQueryParser parser = new StandardQueryParser();
-        parser.MultiFields = fields;
+        parser.MultiFields = Array.ConvertAll(fields, CharBuffer.Wrap);
         parser.Analyzer = new AnalyzerReturningNull();
         Query q = parser.Parse("bla AND blo", null);
         AssertEquals("+(f2:bla f3:bla) +(f2:blo f3:blo)", q.ToString());
@@ -371,23 +355,22 @@ public class TestMultiFieldQPHelper : LuceneTestCase
     public virtual void TestStopWordSearching()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory ramDir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(ramDir, NewIndexWriterConfig(analyzer));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(NewTextField("body", "blah the footest blah", Field.Store.No));
-        iw.AddDocument(doc);
-        iw.Dispose();
+        using Directory ramDir = NewDirectory();
+        using (IndexWriter iw = new IndexWriter(ramDir, NewIndexWriterConfig(analyzer)))
+        {
+            Document doc = new Document();
+            doc.Add(NewTextField("body", "blah the footest blah", Field.Store.No));
+            iw.AddDocument(doc);
+        }
         StandardQueryParser mfqp = new StandardQueryParser();
-        mfqp.MultiFields = new string[] { "body" };
+        mfqp.MultiFields = new ICharSequence[] { CharBuffer.Wrap("body") };
         mfqp.Analyzer = analyzer;
         mfqp.DefaultOperator = StandardQueryConfigHandler.Operator.And;
         Query q = mfqp.Parse("the footest", null);
-        IndexReader ir = DirectoryReader.Open(ramDir);
+        using IndexReader ir = DirectoryReader.Open(ramDir);
         IndexSearcher @is = NewSearcher(ir);
         ScoreDoc[] hits = @is.Search(q, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
-        ir.Dispose();
-        ramDir.Dispose();
     }
 
     /// <summary>

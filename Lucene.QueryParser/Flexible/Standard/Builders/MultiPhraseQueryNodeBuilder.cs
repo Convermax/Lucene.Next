@@ -1,20 +1,8 @@
 using Lucene.Index;
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Builders;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.Search;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
@@ -34,19 +22,19 @@ public class MultiPhraseQueryNodeBuilder : IStandardQueryBuilder
         IList<IQueryNode> children = phraseNode.GetChildren();
         if (children != null)
         {
-            TreeMap<int, IList<Term>> positionTermMap = new TreeMap();
+            TreeMap<int, IList<Term>> positionTermMap = new TreeMap<int, IList<Term>>();
             foreach (IQueryNode child in children)
             {
                 FieldQueryNode termNode = (FieldQueryNode)(child);
                 TermQuery termQuery = (TermQuery)(termNode.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
-                IList<Term> termList = positionTermMap.ComputeIfAbsent(termNode.PositionIncrement, ((_) => new List()));
+                IList<Term> termList = positionTermMap.ComputeIfAbsent(termNode.PositionIncrement, _ => new List<Term>());
                 termList.Add(termQuery.Term);
             }
 
-            foreach (KeyValuePair<int, IList<Term>> entry in positionTermMap.GetEntrySet())
+            foreach (KeyValuePair<int, IList<Term>> entry in positionTermMap)
             {
-                IList<Term> termList = entry.GetValue();
-                phraseQueryBuilder.Add(termList.ToArray<Term[]>(), entry.GetKey());
+                IList<Term> termList = entry.Value;
+                phraseQueryBuilder.Add(termList.ToArray(), entry.Key);
             }
         }
 

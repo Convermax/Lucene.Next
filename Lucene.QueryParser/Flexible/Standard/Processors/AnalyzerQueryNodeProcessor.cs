@@ -1,29 +1,18 @@
 using Lucene.Analysis;
 using Lucene.Analysis.TokenAttributes;
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Config;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
-using static Lucene.QueryParsers.Flexible.Core.Nodes.ModifierQueryNode;
 using Lucene.QueryParsers.Flexible.Core.Processors;
-using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using Lucene.Util;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
+using Modifier = Lucene.QueryParsers.Flexible.Core.Nodes.Modifier;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
-/// This processor verifies if <c>ConfigurationKeys.ANALYZER</c> is defined in the <see cref="QueryConfigHandler"/>. If it is and the analyzer is not <c>null</c>, it looks for every
-/// <see cref="FieldQueryNode"/> that is not <see cref="WildcardQueryNode"/>, <see cref="FuzzyQueryNode"/> or <see cref="IRangeQueryNode{T}"/> contained in the query node tree, then it applies the analyzer to that <see cref="FieldQueryNode"/> object. <br/>
+/// This processor verifies if <c>ConfigurationKeys.Analyzer</c> is defined in the <see cref="QueryConfigHandler"/>. If it is and the analyzer is not <c>null</c>, it looks for every
+/// <see cref="FieldQueryNode"/> that is not <see cref="WildcardQueryNode"/>, <see cref="FuzzyQueryNode"/> or <see cref="IRangeQueryNode"/> contained in the query node tree, then it applies the analyzer to that <see cref="FieldQueryNode"/> object. <br/>
 /// <br/>
 /// If the analyzer return only one term, the returned term is set to the <see cref="FieldQueryNode"/> and
 /// it's returned. <br/>
@@ -33,7 +22,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// <br/>
 /// If no term is returned by the analyzer a <see cref="NoTokenFoundQueryNode"/> object is returned.
 /// </summary>
-/// <remarks>See <c>ConfigurationKeys.ANALYZER</c></remarks>
+/// <remarks>See <c>ConfigurationKeys.Analyzer</c></remarks>
 /// <seealso cref="Analyzer"/>
 /// <seealso cref="TokenStream"/>
 public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
@@ -41,23 +30,24 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
     private Analyzer analyzer;
     private bool positionIncrementsEnabled;
     private Operator defaultOperator;
+
     public AnalyzerQueryNodeProcessor()
     {
     }
 
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        Analyzer analyzer = QueryConfigHandler[ConfigurationKeys.Analyzer];
+        Analyzer analyzer = QueryConfigHandler.Get(ConfigurationKeys.Analyzer);
         if (analyzer != null)
         {
             this.analyzer = analyzer;
             this.positionIncrementsEnabled = false;
-            bool positionIncrementsEnabled = QueryConfigHandler[ConfigurationKeys.EnablePositionIncrements];
-            Operator defaultOperator = QueryConfigHandler[ConfigurationKeys.DefaultOperator];
-            this.defaultOperator = defaultOperator != null ? defaultOperator : Operator.Or;
+            bool? positionIncrementsEnabled = QueryConfigHandler.Get(ConfigurationKeys.EnablePositionIncrements);
+            Operator? defaultOperator = QueryConfigHandler.Get(ConfigurationKeys.DefaultOperator);
+            this.defaultOperator = defaultOperator != null ? defaultOperator.Value : Operator.Or;
             if (positionIncrementsEnabled != null)
             {
-                this.positionIncrementsEnabled = positionIncrementsEnabled;
+                this.positionIncrementsEnabled = positionIncrementsEnabled.Value;
             }
 
             if (this.analyzer != null)
@@ -73,9 +63,10 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
     {
         if (node is FieldQueryNode && !(node is WildcardQueryNode) && !(node is FuzzyQueryNode) && !(node.Parent is IRangeQueryNode))
         {
-            FieldQueryNode fieldNode = ((FieldQueryNode)(node));
+            FieldQueryNode fieldNode = (FieldQueryNode)node;
             string text = fieldNode.TextAsString;
             string field = fieldNode.FieldAsString;
+            ICharSequence fieldCs = field == null ? null : CharBuffer.Wrap(field);
             CachingTokenFilter buffer = null;
             IPositionIncrementAttribute posIncrAtt = null;
             int numTokens = 0;
@@ -85,13 +76,14 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
             {
                 try
                 {
-                    using (TokenStream source = this.analyzer.GetTokenStream(field, text))
+                    TokenStream source = this.analyzer.GetTokenStream(field, text);
+                    try
                     {
                         buffer = new CachingTokenFilter(source);
                         buffer.Reset();
                         if (buffer.HasAttribute(typeof(IPositionIncrementAttribute)))
                         {
-                            posIncrAtt = buffer.GetAttribute(typeof(IPositionIncrementAttribute));
+                            posIncrAtt = buffer.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
                         }
 
                         try
@@ -110,18 +102,26 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                 }
                             }
                         }
-                        catch (System.IO.IOException e)
+                        catch (IOException)
                         {
+                            // ignore
                         }
 
                         // rewind the buffer stream
-                        // will never through on subsequent reset calls
+                        // will never throw on subsequent reset calls
                         buffer.Reset();
                     }
+                    catch (Exception t)
+                    {
+                        IOUtils.CloseWhileSuppressingExceptions(t, source);
+                        throw;
+                    }
+
+                    source.Dispose();
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
-                    throw new Exception(e);
+                    throw new Exception(e.Message, e);
                 }
 
                 if (!buffer.HasAttribute(typeof(ICharTermAttribute)))
@@ -129,7 +129,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                     return new NoTokenFoundQueryNode();
                 }
 
-                ICharTermAttribute termAtt = buffer.GetAttribute(typeof(ICharTermAttribute));
+                ICharTermAttribute termAtt = buffer.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
                 if (numTokens == 0)
                 {
                     return new NoTokenFoundQueryNode();
@@ -139,17 +139,17 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                     string term = null;
                     try
                     {
-                        bool hasNext;
-                        hasNext = buffer.IncrementToken();
+                        bool hasNext = buffer.IncrementToken();
                         if (Asserts.Enabled && !(hasNext == true))
                             throw new InvalidOperationException("hasNext==true");
                         term = termAtt.ToString();
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException)
                     {
+                        // safe to ignore, because we know the number of tokens
                     }
 
-                    fieldNode.Text = term;
+                    fieldNode.Text = term == null ? null : CharBuffer.Wrap(term);
                     return fieldNode;
                 }
                 else if (severalTokensAtSamePosition || !(node is QuotedFieldQueryNode))
@@ -159,7 +159,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                         if (positionCount == 1)
                         {
                             // simple case: only one position, with synonyms
-                            IList<IQueryNode> children = new List();
+                            IList<IQueryNode> children = new List<IQueryNode>();
                             for (int i = 0; i < numTokens; i++)
                             {
                                 string term = null;
@@ -170,11 +170,12 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                         throw new InvalidOperationException("hasNext==true");
                                     term = termAtt.ToString();
                                 }
-                                catch (System.IO.IOException e)
+                                catch (IOException)
                                 {
+                                    // safe to ignore, because we know the number of tokens
                                 }
 
-                                children.Add(new FieldQueryNode(field, term, -1, -1));
+                                children.Add(new FieldQueryNode(fieldCs, term == null ? null : CharBuffer.Wrap(term), -1, -1));
                             }
 
                             return new GroupQueryNode(new SynonymQueryNode(children));
@@ -182,7 +183,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                         else
                         {
                             // multiple positions
-                            IQueryNode q = new BooleanQueryNode(Collections.EmptyList());
+                            IQueryNode q = new BooleanQueryNode(Collections.EmptyList<IQueryNode>());
                             IQueryNode currentQuery = null;
                             for (int i = 0; i < numTokens; i++)
                             {
@@ -194,8 +195,9 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                         throw new InvalidOperationException("hasNext==true");
                                     term = termAtt.ToString();
                                 }
-                                catch (System.IO.IOException e)
+                                catch (IOException)
                                 {
+                                    // safe to ignore, because we know the number of tokens
                                 }
 
                                 if (posIncrAtt != null && posIncrAtt.PositionIncrement == 0)
@@ -203,11 +205,11 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                     if (!(currentQuery is BooleanQueryNode))
                                     {
                                         IQueryNode t = currentQuery;
-                                        currentQuery = new SynonymQueryNode(Collections.EmptyList());
-                                        ((BooleanQueryNode)(currentQuery)).Add(t);
+                                        currentQuery = new SynonymQueryNode(Collections.EmptyList<IQueryNode>());
+                                        ((BooleanQueryNode)currentQuery).Add(t);
                                     }
 
-                                    ((BooleanQueryNode)(currentQuery)).Add(new FieldQueryNode(field, term, -1, -1));
+                                    ((BooleanQueryNode)currentQuery).Add(new FieldQueryNode(fieldCs, term == null ? null : CharBuffer.Wrap(term), -1, -1));
                                 }
                                 else
                                 {
@@ -219,11 +221,11 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                         }
                                         else
                                         {
-                                            q.Add(new ModifierQueryNode(currentQuery, Modifier.MOD_REQ));
+                                            q.Add(new ModifierQueryNode(currentQuery, Modifier.ModReq));
                                         }
                                     }
 
-                                    currentQuery = new FieldQueryNode(field, term, -1, -1);
+                                    currentQuery = new FieldQueryNode(fieldCs, term == null ? null : CharBuffer.Wrap(term), -1, -1);
                                 }
                             }
 
@@ -233,7 +235,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                             }
                             else
                             {
-                                q.Add(new ModifierQueryNode(currentQuery, Modifier.MOD_REQ));
+                                q.Add(new ModifierQueryNode(currentQuery, Modifier.ModReq));
                             }
 
                             if (q is BooleanQueryNode)
@@ -248,7 +250,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                     {
                         // phrase query:
                         MultiPhraseQueryNode mpq = new MultiPhraseQueryNode();
-                        IList<FieldQueryNode> multiTerms = new List();
+                        IList<FieldQueryNode> multiTerms = new List<FieldQueryNode>();
                         int position = -1;
                         int i = 0;
                         int termGroupCount = 0;
@@ -267,8 +269,9 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                     positionIncrement = posIncrAtt.PositionIncrement;
                                 }
                             }
-                            catch (System.IO.IOException e)
+                            catch (IOException)
                             {
+                                // safe to ignore, because we know the number of tokens
                             }
 
                             if (positionIncrement > 0 && multiTerms.Count > 0)
@@ -294,7 +297,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                             }
 
                             position += positionIncrement;
-                            multiTerms.Add(new FieldQueryNode(field, term, -1, -1));
+                            multiTerms.Add(new FieldQueryNode(fieldCs, term == null ? null : CharBuffer.Wrap(term), -1, -1));
                         }
 
                         foreach (FieldQueryNode termNode in multiTerms)
@@ -333,11 +336,12 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                 positionIncrement = posIncrAtt.PositionIncrement;
                             }
                         }
-                        catch (System.IO.IOException e)
+                        catch (IOException)
                         {
+                            // safe to ignore, because we know the number of tokens
                         }
 
-                        FieldQueryNode newFieldNode = new FieldQueryNode(field, term, -1, -1);
+                        FieldQueryNode newFieldNode = new FieldQueryNode(fieldCs, term == null ? null : CharBuffer.Wrap(term), -1, -1);
                         if (this.positionIncrementsEnabled)
                         {
                             position += positionIncrement;
@@ -362,8 +366,9 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                     {
                         buffer.Dispose();
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException)
                     {
+                        // safe to ignore
                     }
                 }
             }

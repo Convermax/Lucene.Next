@@ -1,20 +1,8 @@
 using Lucene.Index;
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.QueryParsers.Flexible.Standard.Processors;
 using Lucene.Search;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
@@ -36,7 +24,7 @@ public class PrefixWildcardQueryNodeBuilder : IStandardQueryBuilder
             method = MultiTermQuery.ConstantScoreBlendedRewrite;
         }
 
-        string text = wildcardNode.Text.SubSequence(0, wildcardNode.Text.length() - 1).ToString();
+        string text = wildcardNode.Text.Subsequence(0, wildcardNode.Text.Length - 1).ToString();
         return new PrefixQuery(new Term(wildcardNode.FieldAsString, text), method);
     }
 

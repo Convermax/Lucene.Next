@@ -1,14 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
+using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Messages;
 
@@ -18,8 +9,9 @@ namespace Lucene.QueryParsers.Flexible.Messages;
 /// </summary>
 public class MessageImpl : IMessage
 {
-    private string key;
-    private object[] arguments = new object[0];
+    private readonly string key;
+    private readonly object[] arguments = Array.Empty<object>();
+
     public MessageImpl(string key)
     {
         this.key = key;
@@ -34,9 +26,9 @@ public class MessageImpl : IMessage
 
     public virtual string Key => this.key;
 
-    public virtual string LocalizedMessage => GetLocalizedMessage(Locale.Default);
+    public virtual string LocalizedMessage => GetLocalizedMessage(CultureInfo.CurrentCulture);
 
-    public virtual string GetLocalizedMessage(Locale locale)
+    public virtual string GetLocalizedMessage(CultureInfo locale)
     {
         return NLS.GetLocalizedMessage(Key, locale, Arguments);
     }

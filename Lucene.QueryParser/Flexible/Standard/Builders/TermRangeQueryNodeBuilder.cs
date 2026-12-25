@@ -1,20 +1,8 @@
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
-using Lucene.QueryParsers.Flexible.Core.Util;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.QueryParsers.Flexible.Standard.Processors;
 using Lucene.Search;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using StringUtils = Lucene.QueryParsers.Flexible.Core.Util.StringUtils;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
@@ -35,12 +23,12 @@ public class TermRangeQueryNodeBuilder : IStandardQueryBuilder
         string field = StringUtils.ToString(rangeNode.Field);
         string lowerText = lower.TextAsString;
         string upperText = upper.TextAsString;
-        if (lowerText.Length() == 0)
+        if (lowerText.Length == 0)
         {
             lowerText = null;
         }
 
-        if (upperText.Length() == 0)
+        if (upperText.Length == 0)
         {
             upperText = null;
         }

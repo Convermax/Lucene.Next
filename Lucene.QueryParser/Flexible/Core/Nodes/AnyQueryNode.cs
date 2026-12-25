@@ -1,15 +1,5 @@
 using Lucene.QueryParsers.Flexible.Core.Parser;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
@@ -45,7 +35,7 @@ public class AnyQueryNode : AndQueryNode
     /// <summary>
     /// </summary>
     /// <returns>the field or null if the field is unspecified</returns>
-    public virtual CharSequence Field => this.field;
+    public virtual ICharSequence Field => this.field;
 
     /// <summary>
     /// </summary>
@@ -80,9 +70,9 @@ public class AnyQueryNode : AndQueryNode
     public override string ToString()
     {
         if (GetChildren() == null || GetChildren().IsEmpty())
-            return "<any field='" + this.field + "'  matchelements=" + this.minimumMatchingElements + "/>";
+            return "<any field='" + this.field + "'  matchelements=" + JavaText.Format(this.minimumMatchingElements) + "/>";
         StringBuilder sb = new StringBuilder();
-        sb.Append("<any field='").Append(this.field).Append("'  matchelements=").Append(this.minimumMatchingElements).Append('>');
+        sb.Append("<any field='").Append(this.field).Append("'  matchelements=").Append(JavaText.Format(this.minimumMatchingElements)).Append('>');
         foreach (IQueryNode clause in GetChildren())
         {
             sb.Append("\n");
@@ -95,7 +85,7 @@ public class AnyQueryNode : AndQueryNode
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        string anySTR = "ANY " + this.minimumMatchingElements;
+        string anySTR = "ANY " + JavaText.Format(this.minimumMatchingElements);
         StringBuilder sb = new StringBuilder();
         if (GetChildren() == null || GetChildren().IsEmpty())
         {
@@ -112,11 +102,11 @@ public class AnyQueryNode : AndQueryNode
 
         if (IsDefaultField(this.field))
         {
-            return "( " + sb + " ) " + anySTR;
+            return CharBuffer.Wrap("( " + sb + " ) " + anySTR);
         }
         else
         {
-            return this.field + ":(( " + sb + " ) " + anySTR + ")";
+            return CharBuffer.Wrap(this.field + ":(( " + sb + " ) " + anySTR + ")");
         }
     }
 }

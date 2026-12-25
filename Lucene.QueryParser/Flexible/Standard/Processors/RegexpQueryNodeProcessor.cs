@@ -1,20 +1,8 @@
 using Lucene.Analysis;
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
-using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
@@ -32,14 +20,14 @@ public class RegexpQueryNodeProcessor : QueryNodeProcessorImpl
     {
         if (node is RegexpQueryNode regexpNode)
         {
-            Analyzer analyzer = QueryConfigHandler[ConfigurationKeys.Analyzer];
+            Analyzer analyzer = QueryConfigHandler.Get(ConfigurationKeys.Analyzer);
             if (analyzer != null)
             {
                 string text = regexpNode.Text.ToString();
                 // because we call utf8ToString, this will only work with the default
                 // TermToBytesRefAttribute
                 text = analyzer.Normalize(regexpNode.FieldAsString, text).Utf8ToString();
-                regexpNode.Text = text;
+                regexpNode.Text = CharBuffer.Wrap(text);
             }
         }
 

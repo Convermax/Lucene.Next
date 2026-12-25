@@ -1,16 +1,5 @@
 using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.QueryParsers.Flexible.Core.Processors;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
@@ -26,7 +15,7 @@ public class DeletedQueryNode : QueryNodeImpl
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
     {
-        return "[DELETEDCHILD]";
+        return CharBuffer.Wrap("[DELETEDCHILD]");
     }
 
     public override string ToString()

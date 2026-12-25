@@ -1,17 +1,6 @@
+using System.Text;
 using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Messages;
-using Lucene.QueryParsers.Flexible.Messages;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 using Lucene.QueryParsers.Flexible.Messages;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Parser;
@@ -29,14 +18,9 @@ namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 public class ParseException : QueryNodeParseException
 {
     /// <summary>
-    /// The version identifier for this Serializable class. Increment only if the <i>serialized</i>
-    /// form of the class changes.
-    /// </summary>
-    private static readonly long serialVersionUID = 1L;
-    /// <summary>
     /// The end of line string for this machine.
     /// </summary>
-    protected static string Eol = System.GetProperty("line.separator", "\n");
+    protected static string Eol = JavaSystem.GetProperty("line.separator", "\n");
     /// <summary>
     /// This constructor is used by the method "generateParseException" in the generated parser.
     /// Calling this constructor generates a new object of this type with the fields "currentToken",
@@ -164,9 +148,9 @@ public class ParseException : QueryNodeParseException
     {
         StringBuilder retval = new StringBuilder();
         char ch;
-        for (int i = 0; i < str.Length(); i++)
+        for (int i = 0; i < str.Length; i++)
         {
-            switch (str.CharAt(i))
+            switch (str[i])
             {
                 case '\b':
                     retval.Append("\\b");
@@ -193,10 +177,10 @@ public class ParseException : QueryNodeParseException
                     retval.Append("\\\\");
                     continue;
                 default:
-                    if ((ch = str.CharAt(i)) < 0x20 || ch > 0x7e)
+                    if ((ch = str[i]) < 0x20 || ch > 0x7e)
                     {
                         string s = "0000" + Convert.ToString(ch, 16);
-                        retval.Append("\\u" + s.Substring(s.Length() - 4, s.Length()));
+                        retval.Append("\\u" + s.SubstringFromTo(s.Length - 4, s.Length));
                     }
                     else
                     {
@@ -204,7 +188,6 @@ public class ParseException : QueryNodeParseException
                     }
 
                     continue;
-                    break;
             }
         }
 

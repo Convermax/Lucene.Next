@@ -1,17 +1,7 @@
+using System.Text;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Parser;
-using Lucene.QueryParsers.Flexible.Core.Util;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using StringUtils = Lucene.QueryParsers.Flexible.Core.Util.StringUtils;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
@@ -19,7 +9,8 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 /// This class should be extended by nodes intending to represent range queries.
 /// </summary>
 /// <typeparam name="T">the type of the range query bounds (lower and upper)</typeparam>
-public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldValuePairQueryNode<object>>
+public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldValuePairQueryNode>
+    where T : IFieldValuePairQueryNode
 {
     private bool lowerInclusive, upperInclusive;
     /// <summary>
@@ -42,11 +33,11 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
             T upper = UpperBound;
             if (lower != null)
             {
-                @field = lower.GetField();
+                @field = lower.Field;
             }
             else if (upper != null)
             {
-                @field = upper.GetField();
+                @field = upper.Field;
             }
 
             return @field;
@@ -109,8 +100,8 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
     {
         if (lower != null && upper != null)
         {
-            string lowerField = StringUtils.ToString(lower.GetField());
-            string upperField = StringUtils.ToString(upper.GetField());
+            string lowerField = StringUtils.ToString(lower.Field);
+            string upperField = StringUtils.ToString(upper.Field);
             if ((upperField != null || lowerField != null) && ((upperField != null && !upperField.Equals(lowerField)) || !lowerField.Equals(upperField)))
             {
                 throw new ArgumentException("lower and upper bounds should have the same field name!");
@@ -118,7 +109,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
 
             this.lowerInclusive = lowerInclusive;
             this.upperInclusive = upperInclusive;
-            List<IQueryNode> children = new List(2);
+            List<IQueryNode> children = new List<IQueryNode>(2);
             children.Add(lower);
             children.Add(upper);
             Set(children);
@@ -168,7 +159,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
             sb.Append('}');
         }
 
-        return sb.ToString();
+        return CharBuffer.Wrap(sb.ToString());
     }
 
     public override string ToString()
@@ -184,8 +175,8 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
     }
 
     /// <returns>the lower bound node.</returns>
-    Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.IRangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object>>.LowerBound => LowerBound;
+    IFieldValuePairQueryNode IRangeQueryNode<IFieldValuePairQueryNode>.LowerBound => LowerBound;
 
     /// <returns>the upper bound node.</returns>
-    Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.IRangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object>>.UpperBound => UpperBound;
+    IFieldValuePairQueryNode IRangeQueryNode<IFieldValuePairQueryNode>.UpperBound => UpperBound;
 }

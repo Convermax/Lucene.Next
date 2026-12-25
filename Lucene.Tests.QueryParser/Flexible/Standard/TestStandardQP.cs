@@ -7,19 +7,6 @@ using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHan
 using Lucene.QueryParsers.Util;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Standard;
 
@@ -85,12 +72,12 @@ public class TestStandardQP : QueryParserTestBase
         throw new NotSupportedException();
     }
 
-    public override void SetDateResolution(ICommonQueryParserConfiguration cqpC, CharSequence field, Resolution value)
+    public override void SetDateResolution(ICommonQueryParserConfiguration cqpC, ICharSequence field, Resolution value)
     {
         if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
         StandardQueryParser qp = (StandardQueryParser)(cqpC);
-        qp.DateResolutionMap.Put(field, value);
+        qp.DateResolutionMap[field] = value;
     }
 
     public override void TestOperatorVsWhitespace()

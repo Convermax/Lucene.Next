@@ -1,21 +1,8 @@
 using Lucene.Queries.Spans;
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Builders;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Standard.Builders;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
+using Lucene.Search;
 
 namespace Lucene.QueryParsers.Flexible.Spans;
 
@@ -32,7 +19,7 @@ public class SpansQueryTreeBuilder : QueryTreeBuilder, IStandardQueryBuilder
         return (SpanQuery)(base.Build(queryTree));
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
+    Query IStandardQueryBuilder.Build(IQueryNode queryNode)
     {
         return Build(queryNode);
     }

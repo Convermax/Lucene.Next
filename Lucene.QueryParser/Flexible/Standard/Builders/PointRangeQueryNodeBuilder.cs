@@ -3,22 +3,11 @@ using Lucene.Index;
 using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Messages;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
-using Lucene.QueryParsers.Flexible.Core.Util;
 using Lucene.QueryParsers.Flexible.Messages;
 using Lucene.QueryParsers.Flexible.Standard.Config;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.Search;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using StringUtils = Lucene.QueryParsers.Flexible.Core.Util.StringUtils;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
@@ -43,30 +32,20 @@ public class PointRangeQueryNodeBuilder : IStandardQueryBuilder
         Number lowerNumber = lowerNumericNode.Value;
         Number upperNumber = upperNumericNode.Value;
         PointsConfig pointsConfig = numericRangeNode.PointsConfig;
-        Type numberType = pointsConfig.GetType();
+        Type numberType = pointsConfig.Type;
         string field = StringUtils.ToString(numericRangeNode.Field);
         bool minInclusive = numericRangeNode.IsLowerInclusive;
         bool maxInclusive = numericRangeNode.IsUpperInclusive;
         // TODO: push down cleaning up of crazy nulls and inclusive/exclusive elsewhere
         if (typeof(int).Equals(numberType))
         {
-            int lower = (int)(lowerNumber);
-            if (lower == null)
-            {
-                lower = int.MinValue;
-            }
-
+            int lower = lowerNumber != null ? lowerNumber.IntValue : int.MinValue;
             if (minInclusive == false)
             {
                 lower = lower + 1;
             }
 
-            int upper = (int)(upperNumber);
-            if (upper == null)
-            {
-                upper = int.MaxValue;
-            }
-
+            int upper = upperNumber != null ? upperNumber.IntValue : int.MaxValue;
             if (maxInclusive == false)
             {
                 upper = upper - 1;
@@ -76,23 +55,13 @@ public class PointRangeQueryNodeBuilder : IStandardQueryBuilder
         }
         else if (typeof(long).Equals(numberType))
         {
-            long lower = (long)(lowerNumber);
-            if (lower == null)
-            {
-                lower = long.MinValue;
-            }
-
+            long lower = lowerNumber != null ? lowerNumber.LongValue : long.MinValue;
             if (minInclusive == false)
             {
                 lower = lower + 1;
             }
 
-            long upper = (long)(upperNumber);
-            if (upper == null)
-            {
-                upper = long.MaxValue;
-            }
-
+            long upper = upperNumber != null ? upperNumber.LongValue : long.MaxValue;
             if (maxInclusive == false)
             {
                 upper = upper - 1;
@@ -102,52 +71,32 @@ public class PointRangeQueryNodeBuilder : IStandardQueryBuilder
         }
         else if (typeof(float).Equals(numberType))
         {
-            float lower = (float)(lowerNumber);
-            if (lower == null)
-            {
-                lower = Float.NegativeInfinity;
-            }
-
+            float lower = lowerNumber != null ? lowerNumber.FloatValue : float.NegativeInfinity;
             if (minInclusive == false)
             {
-                lower = Math.NextUp(lower);
+                lower = MathUtils.NextUp(lower);
             }
 
-            float upper = (float)(upperNumber);
-            if (upper == null)
-            {
-                upper = Float.PositiveInfinity;
-            }
-
+            float upper = upperNumber != null ? upperNumber.FloatValue : float.PositiveInfinity;
             if (maxInclusive == false)
             {
-                upper = Math.NextDown(upper);
+                upper = MathUtils.NextDown(upper);
             }
 
             return FloatPoint.NewRangeQuery(field, lower, upper);
         }
         else if (typeof(double).Equals(numberType))
         {
-            double lower = (double)(lowerNumber);
-            if (lower == null)
-            {
-                lower = double.NegativeInfinity;
-            }
-
+            double lower = lowerNumber != null ? lowerNumber.DoubleValue : double.NegativeInfinity;
             if (minInclusive == false)
             {
-                lower = Math.NextUp(lower);
+                lower = MathUtils.NextUp(lower);
             }
 
-            double upper = (double)(upperNumber);
-            if (upper == null)
-            {
-                upper = double.PositiveInfinity;
-            }
-
+            double upper = upperNumber != null ? upperNumber.DoubleValue : double.PositiveInfinity;
             if (maxInclusive == false)
             {
-                upper = Math.NextDown(upper);
+                upper = MathUtils.NextDown(upper);
             }
 
             return DoublePoint.NewRangeQuery(field, lower, upper);

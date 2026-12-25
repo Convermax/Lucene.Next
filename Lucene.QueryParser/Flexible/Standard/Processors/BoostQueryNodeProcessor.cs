@@ -1,28 +1,16 @@
-using Lucene.QueryParsers.Flexible.Core;
 using Lucene.QueryParsers.Flexible.Core.Config;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
-using Lucene.QueryParsers.Flexible.Core.Util;
 using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using StringUtils = Lucene.QueryParsers.Flexible.Core.Util.StringUtils;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
 /// This processor iterates the query node tree looking for every <see cref="IFieldableNode"/> that has
-/// <c>ConfigurationKeys.BOOST</c> in its config. If there is, the boost is applied to that <see cref="IFieldableNode"/>.
+/// <c>ConfigurationKeys.Boost</c> in its config. If there is, the boost is applied to that <see cref="IFieldableNode"/>.
 /// </summary>
-/// <remarks>See <c>ConfigurationKeys.BOOST</c></remarks>
+/// <remarks>See <c>ConfigurationKeys.Boost</c></remarks>
 /// <seealso cref="QueryConfigHandler"/>
 /// <seealso cref="IFieldableNode"/>
 public class BoostQueryNodeProcessor : QueryNodeProcessorImpl
@@ -38,10 +26,10 @@ public class BoostQueryNodeProcessor : QueryNodeProcessorImpl
                 FieldConfig fieldConfig = config.GetFieldConfig(StringUtils.ToString(field));
                 if (fieldConfig != null)
                 {
-                    float boost = fieldConfig[ConfigurationKeys.Boost];
+                    float? boost = fieldConfig.Get(ConfigurationKeys.Boost);
                     if (boost != null)
                     {
-                        return new BoostQueryNode(node, boost);
+                        return new BoostQueryNode(node, boost.Value);
                     }
                 }
             }
