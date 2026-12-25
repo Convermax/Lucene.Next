@@ -19,10 +19,10 @@ internal static class DirectBlock
     /// </summary>
     internal const int Padding = 16;
 
-    internal static void Decode(byte[] bytes, int bitsPerValue, long[] values)
+    internal static void Decode(ReadOnlySpan<byte> bytes, int bitsPerValue, long[] values)
     {
         ulong mask = ulong.MaxValue >>> (64 - bitsPerValue);
-        ref byte from = ref MemoryMarshal.GetArrayDataReference(bytes);
+        ref byte from = ref MemoryMarshal.GetReference(bytes);
         ref ulong to = ref Unsafe.As<long, ulong>(ref MemoryMarshal.GetArrayDataReference(values));
         if (Avx2.IsSupported && bitsPerValue >= 4)
         {
@@ -78,6 +78,7 @@ internal static class DirectBlock
         private const int Several = 4;
 
         private readonly IRandomAccessInput slice;
+        private readonly MemorySegmentIndexInput.SingleSegmentImpl? mapped;
         private readonly int bitsPerValue;
         private readonly long offset;
         private readonly ulong mask;
@@ -91,6 +92,7 @@ internal static class DirectBlock
         internal Reader(IRandomAccessInput slice, int bitsPerValue, long offset)
         {
             this.slice = slice;
+            mapped = slice as MemorySegmentIndexInput.SingleSegmentImpl;
             this.bitsPerValue = bitsPerValue;
             this.offset = offset;
             mask = ulong.MaxValue >>> (64 - bitsPerValue);
@@ -144,14 +146,32 @@ internal static class DirectBlock
             int length = Size / 8 * bitsPerValue;
             if (position + length > slice.Length)
                 return false;
-            bytes ??= new byte[length + Padding];
             values ??= new long[Size];
             block = []; // nothing, if the read fails
-            slice.ReadBytes(position, bytes, 0, length);
-            Decode(bytes, bitsPerValue, values);
+            if (mapped == null || !DecodeMapped(position, length))
+            {
+                bytes ??= new byte[length + Padding];
+                slice.ReadBytes(position, bytes, 0, length);
+                Decode(bytes, bitsPerValue, values);
+            }
+
             first = start;
             next = start + Size;
             block = values;
+            return true;
+        }
+
+        /// <summary>
+        /// Without the buffer: the processor waits before it loads across two pieces of what was just copied. A method of its own, because those who
+        /// read from a buffer would pay for the protected memory too.
+        /// </summary>
+        /// <returns>false where the file ends too soon after the block</returns>
+        private bool DecodeMapped(long position, int length)
+        {
+            if (mapped!.curSegment is not { } segment || position + length + Padding > segment.ByteSize)
+                return false;
+            using MemorySegment.Access memory = segment.Open();
+            Decode(memory.Get<byte>(position, length + Padding), bitsPerValue, values!);
             return true;
         }
     }
