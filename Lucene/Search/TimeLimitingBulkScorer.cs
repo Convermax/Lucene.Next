@@ -13,7 +13,7 @@ internal sealed class TimeLimitingBulkScorer : BulkScorer
 {
     // We score chunks of documents at a time so as to avoid the cost of checking the timeout for
     // every document we score.
-    internal static readonly int INTERVAL = 100;
+    internal static readonly int Interval = 100;
     /// <summary>
     /// Thrown when elapsed search time exceeds allowed search time.
     /// </summary>
@@ -46,7 +46,7 @@ internal sealed class TimeLimitingBulkScorer : BulkScorer
 
     public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
-        int interval = INTERVAL;
+        int interval = Interval;
         while (min < max)
         {
             int newMax = MathUtil.UnsignedMin(min + interval, max);

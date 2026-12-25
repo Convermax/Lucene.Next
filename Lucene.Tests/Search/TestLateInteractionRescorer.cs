@@ -7,26 +7,26 @@ namespace Lucene.Search;
 
 public class TestLateInteractionRescorer : LuceneTestCase
 {
-    private readonly string LATE_I_FIELD = "li_vector";
-    private readonly string KNN_FIELD = "knn_vector";
-    private readonly int DIMENSION = 16;
+    private readonly string LateIField = "li_vector";
+    private readonly string KnnField = "knn_vector";
+    private readonly int Dimension = 16;
     public virtual void TestBasic()
     {
         List<float[][]> corpus = new List<float[][]>();
         VectorSimilarityFunction vectorSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
-        ScoreFunction scoreFunction = ScoreFunction.SUM_MAX_SIM;
+        ScoreFunction scoreFunction = ScoreFunction.SumMaxSim;
         using (Directory dir = NewDirectory())
         {
             IndexMultiVectors(dir, corpus);
-            float[][] lateIQueryVector = CreateMultiVector(DIMENSION);
-            float[] knnQueryVector = RandomFloatVector(DIMENSION, Random());
-            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(KNN_FIELD, knnQueryVector, 50);
+            float[][] lateIQueryVector = CreateMultiVector(Dimension);
+            float[] knnQueryVector = RandomFloatVector(Dimension, Random());
+            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(KnnField, knnQueryVector, 50);
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 int topN = 10;
                 IndexSearcher s = new IndexSearcher(reader);
                 TopDocs knnHits = s.Search(knnQuery, 5 * topN);
-                LateInteractionRescorer rescorer = LateInteractionRescorer.Create(LATE_I_FIELD, lateIQueryVector, vectorSimilarityFunction);
+                LateInteractionRescorer rescorer = LateInteractionRescorer.Create(LateIField, lateIQueryVector, vectorSimilarityFunction);
                 TopDocs rerankedHits = rescorer.Rescore(s, knnHits, topN);
                 HashSet<int> knnHitDocs = Arrays.Stream(knnHits.scoreDocs).Map((k) => k.doc).Collect(Collectors.ToSet<int>());
                 AssertEquals(topN, rerankedHits.scoreDocs.Length);
@@ -54,9 +54,9 @@ public class TestLateInteractionRescorer : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexMultiVectors(dir, corpus);
-            float[][] lateIQueryVector = CreateMultiVector(DIMENSION);
-            float[] knnQueryVector = RandomFloatVector(DIMENSION, Random());
-            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(KNN_FIELD, knnQueryVector, 50);
+            float[][] lateIQueryVector = CreateMultiVector(Dimension);
+            float[] knnQueryVector = RandomFloatVector(Dimension, Random());
+            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(KnnField, knnQueryVector, 50);
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 int topN = 10;
@@ -101,16 +101,16 @@ public class TestLateInteractionRescorer : LuceneTestCase
                     if (Random().NextInt(100) < 30)
                     {
                         // skip value for some docs to create sparse field
-                        doc.Add(new IntField("has_li_vector", 0, Field.Store.YES));
+                        doc.Add(new IntField("has_li_vector", 0, Field.Store.Yes));
                     }
                     else
                     {
-                        float[][] value = CreateMultiVector(DIMENSION);
+                        float[][] value = CreateMultiVector(Dimension);
                         corpus.Add(value);
-                        doc.Add(new IntField("id", id++, Field.Store.YES));
-                        doc.Add(new LateInteractionField(LATE_I_FIELD, value));
-                        doc.Add(new KnnFloatVectorField(KNN_FIELD, RandomFloatVector(DIMENSION, Random())));
-                        doc.Add(new IntField("has_li_vector", 1, Field.Store.YES));
+                        doc.Add(new IntField("id", id++, Field.Store.Yes));
+                        doc.Add(new LateInteractionField(LateIField, value));
+                        doc.Add(new KnnFloatVectorField(KnnField, RandomFloatVector(Dimension, Random())));
+                        doc.Add(new IntField("has_li_vector", 1, Field.Store.Yes));
                     }
 
                     w.AddDocument(doc);
@@ -122,7 +122,7 @@ public class TestLateInteractionRescorer : LuceneTestCase
             for (int i = 0; i < 100; i++)
             {
                 Document doc = new Document();
-                doc.Add(new IntField("has_li_vector", 0, Field.Store.YES));
+                doc.Add(new IntField("has_li_vector", 0, Field.Store.Yes));
                 w.AddDocument(doc);
             }
 

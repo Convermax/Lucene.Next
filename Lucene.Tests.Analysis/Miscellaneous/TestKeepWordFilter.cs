@@ -29,7 +29,7 @@ public class TestKeepWordFilter : BaseTokenStreamTestCase
         words.Add("a");
         words.Add("b");
         Analyzer a = new AnonymousAnalyzer(words);
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 
@@ -37,7 +37,7 @@ public class TestKeepWordFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream stream = new KeepWordFilter(tokenizer, new CharArraySet(words, true));
             return new TokenStreamComponents(tokenizer, stream);
         }

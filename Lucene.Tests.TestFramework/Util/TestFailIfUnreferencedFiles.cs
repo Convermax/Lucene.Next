@@ -35,7 +35,7 @@ public class TestFailIfUnreferencedFiles : WithNestedTests
             Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
             iw.AddDocument(new Lucene.Documents.Document());
             iw.Dispose();
-            Lucene.Store.IndexOutput output = dir.CreateOutput("_hello.world", IOContext.DEFAULT);
+            Lucene.Store.IndexOutput output = dir.CreateOutput("_hello.world", IOContext.Default);
             output.WriteString("i am unreferenced!");
             output.Dispose();
             dir.Sync(Collections.Singleton("_hello.world"));

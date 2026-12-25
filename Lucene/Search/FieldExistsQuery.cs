@@ -28,22 +28,22 @@ public class FieldExistsQuery : Query
         {
             switch (fieldInfo.GetDocValuesType())
             {
-                case DocValuesType.NONE:
+                case DocValuesType.None:
                     iterator = null;
                     break;
-                case DocValuesType.NUMERIC:
+                case DocValuesType.Numeric:
                     iterator = reader.GetNumericDocValues(field);
                     break;
-                case DocValuesType.BINARY:
+                case DocValuesType.Binary:
                     iterator = reader.GetBinaryDocValues(field);
                     break;
-                case DocValuesType.SORTED:
+                case DocValuesType.Sorted:
                     iterator = reader.GetSortedDocValues(field);
                     break;
-                case DocValuesType.SORTED_NUMERIC:
+                case DocValuesType.SortedNumeric:
                     iterator = reader.GetSortedNumericDocValues(field);
                     break;
-                case DocValuesType.SORTED_SET:
+                case DocValuesType.SortedSet:
                     iterator = reader.GetSortedSetDocValues(field);
                     break;
                 default:
@@ -120,7 +120,7 @@ public class FieldExistsQuery : Query
                     break;
                 }
             }
-            else if (fieldInfo.GetDocValuesType() != DocValuesType.NONE)
+            else if (fieldInfo.GetDocValuesType() != DocValuesType.None)
             {
                 // the field indexes doc values or points
                 // This optimization is possible due to LUCENE-9334 enforcing a field to always use the
@@ -142,7 +142,7 @@ public class FieldExistsQuery : Query
 
         if (allReadersRewritable)
         {
-            return MatchAllDocsQuery.INSTANCE;
+            return MatchAllDocsQuery.Instance;
         }
 
         return base.Rewrite(indexSearcher);
@@ -175,32 +175,32 @@ public class FieldExistsQuery : Query
                 // the field indexes vectors
                 iterator = fieldInfo.GetVectorEncoding() switch
                 {
-                    VectorEncoding.BYTE => context.Reader().GetByteVectorValues(this.pclass.field).GetEnumerator(),
-                    VectorEncoding.FLOAT16 => context.Reader().GetFloat16VectorValues(this.pclass.field).GetEnumerator(),
-                    VectorEncoding.FLOAT32 => context.Reader().GetFloatVectorValues(this.pclass.field).GetEnumerator()
+                    VectorEncoding.Byte => context.Reader().GetByteVectorValues(this.pclass.field).GetEnumerator(),
+                    VectorEncoding.Float16 => context.Reader().GetFloat16VectorValues(this.pclass.field).GetEnumerator(),
+                    VectorEncoding.Float32 => context.Reader().GetFloatVectorValues(this.pclass.field).GetEnumerator()
                 };
             }
-            else if (fieldInfo.GetDocValuesType() != DocValuesType.NONE)
+            else if (fieldInfo.GetDocValuesType() != DocValuesType.None)
             {
                 // the field indexes doc values
                 switch (fieldInfo.GetDocValuesType())
                 {
-                    case DocValuesType.NUMERIC:
+                    case DocValuesType.Numeric:
                         iterator = context.Reader().GetNumericDocValues(this.pclass.field);
                         break;
-                    case DocValuesType.BINARY:
+                    case DocValuesType.Binary:
                         iterator = context.Reader().GetBinaryDocValues(this.pclass.field);
                         break;
-                    case DocValuesType.SORTED:
+                    case DocValuesType.Sorted:
                         iterator = context.Reader().GetSortedDocValues(this.pclass.field);
                         break;
-                    case DocValuesType.SORTED_NUMERIC:
+                    case DocValuesType.SortedNumeric:
                         iterator = context.Reader().GetSortedNumericDocValues(this.pclass.field);
                         break;
-                    case DocValuesType.SORTED_SET:
+                    case DocValuesType.SortedSet:
                         iterator = context.Reader().GetSortedSetDocValues(this.pclass.field);
                         break;
-                    case DocValuesType.NONE:
+                    case DocValuesType.None:
                     default:
                         throw new InvalidOperationException();
                 }
@@ -249,7 +249,7 @@ public class FieldExistsQuery : Query
 
                 return base.Count(context);
             }
-            else if (fieldInfo.GetDocValuesType() != DocValuesType.NONE)
+            else if (fieldInfo.GetDocValuesType() != DocValuesType.None)
             {
                 // the field indexes doc values
                 if (reader.HasDeletions() == false)
@@ -259,12 +259,12 @@ public class FieldExistsQuery : Query
                         PointValues pointValues = reader.GetPointValues(this.pclass.field);
                         return pointValues == null ? 0 : pointValues.GetDocCount();
                     }
-                    else if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)
+                    else if (fieldInfo.GetIndexOptions() != IndexOptions.None)
                     {
                         Terms terms = reader.Terms(this.pclass.field);
                         return terms == null ? 0 : terms.GetDocCount();
                     }
-                    else if (fieldInfo.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
+                    else if (fieldInfo.DocValuesSkipIndexType() != DocValuesSkipIndexType.None)
                     {
                         DocValuesSkipper docValuesSkipper = reader.GetDocValuesSkipper(this.pclass.field);
                         return docValuesSkipper == null ? 0 : docValuesSkipper.DocCount();
@@ -283,7 +283,7 @@ public class FieldExistsQuery : Query
         {
             FieldInfos fieldInfos = context.Reader().GetFieldInfos();
             FieldInfo fieldInfo = fieldInfos.FieldInfo(this.pclass.field);
-            if (fieldInfo != null && fieldInfo.GetDocValuesType() != DocValuesType.NONE)
+            if (fieldInfo != null && fieldInfo.GetDocValuesType() != DocValuesType.None)
             {
                 return DocValues.IsCacheable(context, this.pclass.field);
             }
@@ -311,21 +311,21 @@ public class FieldExistsQuery : Query
             throw new InvalidOperationException("fi.name.Equals(field)");
         return fi.GetVectorEncoding() switch
         {
-            VectorEncoding.BYTE => ((Func<int>)(() =>
+            VectorEncoding.Byte => ((Func<int>)(() =>
             {
                 ByteVectorValues byteVectorValues = reader.GetByteVectorValues(field);
                 if (Asserts.Enabled && !(byteVectorValues != null))
                     throw new InvalidOperationException("unexpected null byte vector values");
                 return byteVectorValues.Size();
             }))(),
-            VectorEncoding.FLOAT16 => ((Func<int>)(() =>
+            VectorEncoding.Float16 => ((Func<int>)(() =>
             {
                 Float16VectorValues float16VectorValues = reader.GetFloat16VectorValues(field);
                 if (Asserts.Enabled && !(float16VectorValues != null))
                     throw new InvalidOperationException("unexpected null float vector values");
                 return float16VectorValues.Size();
             }))(),
-            VectorEncoding.FLOAT32 => ((Func<int>)(() =>
+            VectorEncoding.Float32 => ((Func<int>)(() =>
             {
                 FloatVectorValues floatVectorValues = reader.GetFloatVectorValues(field);
                 if (Asserts.Enabled && !(floatVectorValues != null))

@@ -33,11 +33,11 @@ public static class ListUtils
     /// <summary>Java's List.of() without a type, which only an assert can do something with here.</summary>
     public static Nothing Of()
     {
-        return Nothing.INSTANCE;
+        return Nothing.Instance;
     }
 
     public sealed class Nothing
     {
-        internal static readonly Nothing INSTANCE = new Nothing();
+        internal static readonly Nothing Instance = new Nothing();
     }
 }

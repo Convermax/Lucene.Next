@@ -5,7 +5,7 @@ namespace Lucene.Search;
 
 public class TestQueryVisitor : LuceneTestCase
 {
-    private static readonly Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("field1", "t1")), Occur.MUST).Add(new BooleanQuery.Builder().Add(new TermQuery(new Term("field1", "tm2")), Occur.SHOULD).Add(new BoostQuery(new TermQuery(new Term("field1", "tm3")), 2), Occur.SHOULD).Build(), Occur.MUST).Add(new BoostQuery(new PhraseQuery.Builder().Add(new Term("field1", "term4")).Add(new Term("field1", "term5")).Build(), 3), Occur.MUST).Add(new TermQuery(new Term("field1", "term8")), Occur.MUST_NOT).Add(new PrefixQuery(new Term("field1", "term9")), Occur.SHOULD).Add(new BoostQuery(new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("field2", "term10")), 3), Occur.MUST).Build(), 2), Occur.SHOULD).Build();
+    private static readonly Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("field1", "t1")), Occur.Must).Add(new BooleanQuery.Builder().Add(new TermQuery(new Term("field1", "tm2")), Occur.Should).Add(new BoostQuery(new TermQuery(new Term("field1", "tm3")), 2), Occur.Should).Build(), Occur.Must).Add(new BoostQuery(new PhraseQuery.Builder().Add(new Term("field1", "term4")).Add(new Term("field1", "term5")).Build(), 3), Occur.Must).Add(new TermQuery(new Term("field1", "term8")), Occur.MustNot).Add(new PrefixQuery(new Term("field1", "term9")), Occur.Should).Add(new BoostQuery(new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("field2", "term10")), 3), Occur.Must).Build(), 2), Occur.Should).Build();
     public virtual void TestExtractTermsEquivalent()
     {
         HashSet<Term> terms = new HashSet<Term>();
@@ -162,23 +162,23 @@ public class TestQueryVisitor : LuceneTestCase
         internal abstract bool NextTermSet();
         public override QueryVisitor GetSubVisitor(Occur occur, Query parent)
         {
-            if (occur == Occur.MUST || occur == Occur.FILTER)
+            if (occur == Occur.Must || occur == Occur.Filter)
             {
                 QueryNode subn = new ConjunctionNode();
                 children.Add(subn);
                 return subn;
             }
 
-            if (occur == Occur.MUST_NOT)
+            if (occur == Occur.MustNot)
             {
-                return QueryVisitor.EMPTY_VISITOR;
+                return QueryVisitor.EmptyVisitor;
             }
 
             if (parent is BooleanQuery bq)
             {
-                if (bq.GetClauses(Occur.MUST).Count > 0 || bq.GetClauses(Occur.FILTER).Count > 0)
+                if (bq.GetClauses(Occur.Must).Count > 0 || bq.GetClauses(Occur.Filter).Count > 0)
                 {
-                    return QueryVisitor.EMPTY_VISITOR;
+                    return QueryVisitor.EmptyVisitor;
                 }
             }
 
@@ -316,7 +316,7 @@ public class TestQueryVisitor : LuceneTestCase
         minimumTermSet.Clear();
         extractor.CollectTerms(minimumTermSet);
         AssertEquals(expected2, minimumTermSet);
-        BooleanQuery bq = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(new TermQuery(new Term("f", "1")), Occur.MUST).Add(new TermQuery(new Term("f", "61")), Occur.MUST).Add(new TermQuery(new Term("f", "211")), Occur.FILTER).Add(new TermQuery(new Term("f", "5")), Occur.SHOULD).Build(), Occur.SHOULD).Add(new PhraseQuery("f", "3333", "44444"), Occur.SHOULD).Build();
+        BooleanQuery bq = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(new TermQuery(new Term("f", "1")), Occur.Must).Add(new TermQuery(new Term("f", "61")), Occur.Must).Add(new TermQuery(new Term("f", "211")), Occur.Filter).Add(new TermQuery(new Term("f", "5")), Occur.Should).Build(), Occur.Should).Add(new PhraseQuery("f", "3333", "44444"), Occur.Should).Build();
         QueryNode ex2 = new ConjunctionNode();
         bq.Visit(ex2);
         HashSet<Term> expected3 = new HashSet<Term>(Arrays.AsList(new Term("f", "1"), new Term("f", "3333")));

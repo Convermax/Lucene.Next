@@ -20,7 +20,7 @@ namespace Lucene.Internal.Hppc;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, IAccountable, ICloneable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntDoubleHashMap));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntDoubleHashMap));
     /// <summary>
     /// The array holding keys.
     /// </summary>
@@ -58,7 +58,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, I
     /// <summary>
     /// New instance with sane defaults.
     /// </summary>
-    public IntDoubleHashMap() : this(DEFAULT_EXPECTED_ELEMENTS)
+    public IntDoubleHashMap() : this(DefaultExpectedElements)
     {
     }
 
@@ -67,7 +67,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, I
     /// </summary>
     /// <param name = "expectedElements">The expected number of elements guaranteed not to cause buffer
     ///     expansion (inclusive).</param>
-    public IntDoubleHashMap(int expectedElements) : this(expectedElements, DEFAULT_LOAD_FACTOR)
+    public IntDoubleHashMap(int expectedElements) : this(expectedElements, DefaultLoadFactor)
     {
     }
 
@@ -81,7 +81,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, I
     public IntDoubleHashMap(int expectedElements, double loadFactor)
     {
         this.loadFactor = VerifyLoadFactor(loadFactor);
-        iterationSeed = ITERATION_SEED.IncrementAndGet();
+        iterationSeed = IterationSeed.IncrementAndGet();
         EnsureCapacity(expectedElements);
     }
 
@@ -444,7 +444,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, I
         hasEmptyKey = false;
         keys = null;
         values = null;
-        EnsureCapacity(DEFAULT_EXPECTED_ELEMENTS);
+        EnsureCapacity(DefaultExpectedElements);
     }
 
     public virtual int Size()
@@ -526,7 +526,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, I
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(keys) + RamUsageEstimator.SizeOf(values);
+        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys) + RamUsageEstimator.SizeOf(values);
     }
 
     /// <summary>
@@ -781,7 +781,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, I
             cloned.keys = (int[])keys.Clone();
             cloned.values = (double[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
-            cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
+            cloned.iterationSeed = IterationSeed.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
@@ -856,7 +856,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, I
     /// </summary>
     protected virtual double VerifyLoadFactor(double loadFactor)
     {
-        CheckLoadFactor(loadFactor, MIN_LOAD_FACTOR, MAX_LOAD_FACTOR);
+        CheckLoadFactor(loadFactor, MinLoadFactor, MaxLoadFactor);
         return loadFactor;
     }
 

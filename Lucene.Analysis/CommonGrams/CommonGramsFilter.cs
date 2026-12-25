@@ -6,7 +6,7 @@ namespace Lucene.Analysis.CommonGrams;
 
 /// <summary>
 /// Construct bigrams for frequently occurring terms while indexing. Single terms are still indexed
-/// too, with bigrams overlaid. This is achieved through the use of <c>PositionIncrementAttribute.SetPositionIncrement(int)</c>. Bigrams have a type of <c>GRAM_TYPE</c>
+/// too, with bigrams overlaid. This is achieved through the use of <c>PositionIncrementAttribute.SetPositionIncrement(int)</c>. Bigrams have a type of <c>GramType</c>
 /// Example:
 ///
 /// <list type="bullet">
@@ -19,8 +19,8 @@ namespace Lucene.Analysis.CommonGrams;
 [IgnoreRandomChains(reason: "LUCENE-4983")]
 public sealed class CommonGramsFilter : TokenFilter
 {
-    public static readonly string GRAM_TYPE = "gram";
-    private static readonly char SEPARATOR = '_';
+    public static readonly string GramType = "gram";
+    private static readonly char Separator = '_';
     private readonly CharArraySet commonWords;
     private readonly StringBuilder buffer = new StringBuilder();
     private readonly ICharTermAttribute termAttribute;
@@ -119,7 +119,7 @@ public sealed class CommonGramsFilter : TokenFilter
     {
         buffer.SetLength(0);
         buffer.Append(termAttribute.Buffer, 0, termAttribute.Length);
-        buffer.Append(SEPARATOR);
+        buffer.Append(Separator);
         lastStartOffset = offsetAttribute.StartOffset();
         lastWasCommon = IsCommon();
     }
@@ -145,7 +145,7 @@ public sealed class CommonGramsFilter : TokenFilter
         // bigram
         posLenAttribute.SetPositionLength(2);
         offsetAttribute.SetOffset(lastStartOffset, endOffset);
-        typeAttribute.SetType(GRAM_TYPE);
+        typeAttribute.SetType(GramType);
         buffer.SetLength(0);
     }
 }

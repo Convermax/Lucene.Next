@@ -7,12 +7,12 @@ public class TestLatLonPointPointQueries : BaseLatLonPointTestCase
 {
     protected override ShapeType GetShapeType()
     {
-        return ShapeType.POINT;
+        return ShapeType.Point;
     }
 
     protected override Validator GetValidator()
     {
-        return new TestLatLonPointShapeQueries.PointValidator(this.ENCODER);
+        return new TestLatLonPointShapeQueries.PointValidator(this.encoder);
     }
 
     protected override Field[] CreateIndexableFields(string name, object o)
@@ -20,7 +20,7 @@ public class TestLatLonPointPointQueries : BaseLatLonPointTestCase
         Point point = (Point)o;
         return new Field[]
         {
-            new LatLonPoint(FIELD_NAME, point.GetLat(), point.GetLon())
+            new LatLonPoint(FieldName, point.GetLat(), point.GetLon())
         };
     }
 
@@ -33,9 +33,9 @@ public class TestLatLonPointPointQueries : BaseLatLonPointTestCase
         public override bool TestComponentQuery(IComponent2D query, object shape)
         {
             Point p = (Point)shape;
-            if (queryRelation == QueryRelation.CONTAINS)
+            if (queryRelation == QueryRelation.Contains)
             {
-                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", p.GetLat(), p.GetLon())) == IComponent2D.WithinRelation.CANDIDATE;
+                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", p.GetLat(), p.GetLon())) == IComponent2D.WithinRelation.Candidate;
             }
 
             return TestComponentQuery(query, LatLonShape.CreateIndexableFields("dummy", p.GetLat(), p.GetLon()));

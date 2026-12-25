@@ -40,11 +40,11 @@ public class TestIntervals : LuceneTestCase
     };
     private static Directory directory;
     private static IndexSearcher searcher;
-    private static readonly Analyzer analyzer = new StandardAnalyzer(CharArraySet.EMPTY_SET);
-    private static readonly FieldType FIELD_TYPE = new FieldType(TextField.TYPE_STORED);
+    private static readonly Analyzer analyzer = new StandardAnalyzer(CharArraySet.EmptySet);
+    private static readonly FieldType fieldType = new FieldType(TextField.TypeStored);
     static TestIntervals()
     {
-        FIELD_TYPE.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        fieldType.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
     }
 
     public TestIntervals()
@@ -54,9 +54,9 @@ public class TestIntervals : LuceneTestCase
         for (int i = 0; i < field1_docs.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(new Field("field1", field1_docs[i], FIELD_TYPE));
-            doc.Add(new Field("field2", field2_docs[i], FIELD_TYPE));
-            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+            doc.Add(new Field("field1", field1_docs[i], fieldType));
+            doc.Add(new Field("field2", field2_docs[i], fieldType));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.No));
             doc.Add(new NumericDocValuesField("id", i));
             writer.AddDocument(doc);
         }
@@ -99,7 +99,7 @@ public class TestIntervals : LuceneTestCase
                     int i = 0, pos;
                     AssertEquals(-1, intervals.Start());
                     AssertEquals(-1, intervals.End());
-                    while ((pos = intervals.NextInterval()) != IntervalIterator.NO_MORE_INTERVALS)
+                    while ((pos = intervals.NextInterval()) != IntervalIterator.NoMoreIntervals)
                     {
                         if (i >= expectedIntervals[id].Length)
                         {
@@ -116,8 +116,8 @@ public class TestIntervals : LuceneTestCase
                     }
 
                     AssertEquals(source + ": wrong number of endpoints in doc " + id, expectedIntervals[id].Length, i);
-                    AssertEquals(IntervalIterator.NO_MORE_INTERVALS, intervals.Start());
-                    AssertEquals(IntervalIterator.NO_MORE_INTERVALS, intervals.End());
+                    AssertEquals(IntervalIterator.NoMoreIntervals, intervals.Start());
+                    AssertEquals(IntervalIterator.NoMoreIntervals, intervals.End());
                     if (i > 0)
                     {
                         matchedDocs++;
@@ -213,7 +213,7 @@ public class TestIntervals : LuceneTestCase
         AssertEquals(doc, it.Advance(doc));
         foreach (int expectedGap in expectedGaps)
         {
-            if (it.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
+            if (it.NextInterval() == IntervalIterator.NoMoreIntervals)
             {
                 Fail("Unexpected interval " + it);
             }
@@ -845,7 +845,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestMultiTerm()
     {
         RegExp re = new RegExp("p.*e");
-        Automaton automaton = Operations.Determinize(re.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton automaton = Operations.Determinize(re.ToAutomaton(), Operations.DefaultDeterminizeWorkLimit);
         IntervalsSource source = Intervals.Multiterm(new CompiledAutomaton(automaton), re.ToString());
         CheckIntervals(source, "field1", 5, new int[][] { new int[] { }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0 } });
         IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>

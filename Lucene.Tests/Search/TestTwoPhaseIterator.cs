@@ -118,7 +118,7 @@ public class TestTwoPhaseIterator : LuceneTestCase
 
     /// <summary>
     /// The bitSet passed to applyMask may be larger than the requested window ({@code upTo - offset})
-    /// -- DenseConjunctionBulkScorer's windowMatches is a fixed WINDOW_SIZE bitset reused across
+    /// -- DenseConjunctionBulkScorer's windowMatches is a fixed WindowSize bitset reused across
     /// windows that are often smaller than that. applyMask must not confirm, clear, or otherwise touch
     /// bits at or beyond upTo, even though they're addressable in bitSet.
     /// </summary>

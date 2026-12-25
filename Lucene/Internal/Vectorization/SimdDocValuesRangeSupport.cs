@@ -5,7 +5,7 @@ namespace Lucene.Internal.Vectorization;
 
 internal sealed class SimdDocValuesRangeSupport : IDocValuesRangeSupport
 {
-    internal static readonly SimdDocValuesRangeSupport INSTANCE = new SimdDocValuesRangeSupport();
+    internal static readonly SimdDocValuesRangeSupport Instance = new SimdDocValuesRangeSupport();
 
     private SimdDocValuesRangeSupport()
     {

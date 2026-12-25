@@ -10,7 +10,7 @@ public class TestCzechStemFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestStemming()
     {
         TextReader reader = new StringReader("angličtí");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("CzechStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "anglick" });

@@ -8,7 +8,7 @@ namespace Lucene.Search;
 [SuppressCodecs("Direct")]
 public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
 {
-    private static readonly string FIELD_NAME = "ipRangeField";
+    private static readonly string FieldName = "ipRangeField";
     protected override Range NextRange(int dimensions)
     {
         IPAddress min = NextInetaddress();
@@ -71,7 +71,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     protected override InetAddressRange NewRangeField(Range r)
     {
-        return new InetAddressRange(FIELD_NAME, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
+        return new InetAddressRange(FieldName, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
     }
 
     /// <summary>
@@ -79,7 +79,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     protected override Query NewIntersectsQuery(Range r)
     {
-        return InetAddressRange.NewIntersectsQuery(FIELD_NAME, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
+        return InetAddressRange.NewIntersectsQuery(FieldName, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
     }
 
     /// <summary>
@@ -87,7 +87,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     protected override Query NewContainsQuery(Range r)
     {
-        return InetAddressRange.NewContainsQuery(FIELD_NAME, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
+        return InetAddressRange.NewContainsQuery(FieldName, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
     }
 
     /// <summary>
@@ -95,7 +95,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     protected override Query NewWithinQuery(Range r)
     {
-        return InetAddressRange.NewWithinQuery(FIELD_NAME, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
+        return InetAddressRange.NewWithinQuery(FieldName, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
     }
 
     /// <summary>
@@ -103,7 +103,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     protected override Query NewCrossesQuery(Range r)
     {
-        return InetAddressRange.NewCrossesQuery(FIELD_NAME, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
+        return InetAddressRange.NewCrossesQuery(FieldName, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
     }
 
     /// <summary>

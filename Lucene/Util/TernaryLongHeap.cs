@@ -13,7 +13,7 @@ public sealed class TernaryLongHeap
     private readonly int initialCapacity;
     private long[] heap;
     private int size = 0;
-    private static readonly int ARITY = 3;
+    private static readonly int Arity = 3;
     /// <summary>
     /// Constructs a heap with specified size and initializes all elements with the given value.
     /// </summary>
@@ -31,10 +31,10 @@ public sealed class TernaryLongHeap
     /// <param name = "initialCapacity">the initial capacity of the heap</param>
     public TernaryLongHeap(int initialCapacity)
     {
-        if (initialCapacity < 1 || initialCapacity >= ArrayUtil.MAX_ARRAY_LENGTH)
+        if (initialCapacity < 1 || initialCapacity >= ArrayUtil.MaxArrayLength)
         {
             // Throw exception to prevent confusing OOME:
-            throw new ArgumentException("initialCapacity must be > 0 and < " + (ArrayUtil.MAX_ARRAY_LENGTH - 1) + "; got: " + initialCapacity);
+            throw new ArgumentException("initialCapacity must be > 0 and < " + (ArrayUtil.MaxArrayLength - 1) + "; got: " + initialCapacity);
         }
 
         // NOTE: we add +1 because all access to heap is 1-based not 0-based.  heap[0] is unused.
@@ -56,7 +56,7 @@ public sealed class TernaryLongHeap
         }
 
         heap[size] = element;
-        TernaryLongHeap.UpHeap(heap, size, ARITY);
+        TernaryLongHeap.UpHeap(heap, size, Arity);
         return heap[1];
     }
 
@@ -107,7 +107,7 @@ public sealed class TernaryLongHeap
             heap[1] = heap[size];
             size--;
             // adjust heap
-            TernaryLongHeap.DownHeap(heap, 1, size, ARITY);
+            TernaryLongHeap.DownHeap(heap, 1, size, Arity);
             return result;
         }
         else
@@ -140,7 +140,7 @@ public sealed class TernaryLongHeap
     public long UpdateTop(long value)
     {
         heap[1] = value;
-        TernaryLongHeap.DownHeap(heap, 1, size, ARITY);
+        TernaryLongHeap.DownHeap(heap, 1, size, Arity);
         return heap[1];
     }
 

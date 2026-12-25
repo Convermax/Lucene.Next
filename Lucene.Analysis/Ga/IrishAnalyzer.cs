@@ -17,35 +17,35 @@ public sealed class IrishAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Irish stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "irish_stop.txt";
-    private static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("d", "m", "b"), true));
+    public static readonly string DefaultStopwordFile = "irish_stop.txt";
+    private static readonly CharArraySet DefaultArticles = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("d", "m", "b"), true));
     /// <summary>
     /// When StandardTokenizer splits t‑athair into {t, athair}, we don't want to cause a position
     /// increment, otherwise there will be problems with phrase queries versus tAthair (which would not
     /// have a gap).
     /// </summary>
-    private static readonly CharArraySet HYPHENATIONS = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("h", "n", "t"), true));
+    private static readonly CharArraySet Hyphenations = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("h", "n", "t"), true));
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>
     /// <returns>default stop words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
     /// <summary>
-    /// Atomically loads the DEFAULT_STOP_SET in a lazy fashion once the outer class accesses the
+    /// Atomically loads the DefaultStopSet in a lazy fashion once the outer class accesses the
     /// static final set the first time.;
     /// </summary>
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
+                DefaultStopSet = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile));
             }
             catch (IOException ex)
             {
@@ -57,9 +57,9 @@ public sealed class IrishAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
+    /// Builds an analyzer with the default stop words: <see cref="DefaultStopwordFile"/>.
     /// </summary>
-    public IrishAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    public IrishAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {
     }
 
@@ -67,7 +67,7 @@ public sealed class IrishAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words.
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public IrishAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public IrishAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 
@@ -92,8 +92,8 @@ public sealed class IrishAnalyzer : StopwordAnalyzerBase
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
-        TokenStream result = new StopFilter(source, HYPHENATIONS);
-        result = new ElisionFilter(result, DEFAULT_ARTICLES);
+        TokenStream result = new StopFilter(source, Hyphenations);
+        result = new ElisionFilter(result, DefaultArticles);
         result = new IrishLowerCaseFilter(result);
         result = new StopFilter(result, stopwords);
         if (!stemExclusionSet.IsEmpty())
@@ -104,7 +104,7 @@ public sealed class IrishAnalyzer : StopwordAnalyzerBase
 
     public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
-        TokenStream result = new ElisionFilter(@in, DEFAULT_ARTICLES);
+        TokenStream result = new ElisionFilter(@in, DefaultArticles);
         result = new IrishLowerCaseFilter(result);
         return result;
     }

@@ -17,7 +17,7 @@ namespace Lucene.Analysis.TokenAttributes;
 public class PackedTokenAttributeImpl : CharTermAttribute, ITypeAttribute, IPositionIncrementAttribute, IPositionLengthAttribute, IOffsetAttribute, ITermFrequencyAttribute
 {
     private int startOffset, endOffset;
-    private string type = ITypeAttribute.DEFAULT_TYPE;
+    private string type = ITypeAttribute.DefaultType;
     private int positionIncrement = 1;
     private int positionLength = 1;
     private int termFrequency = 1;
@@ -149,7 +149,7 @@ public class PackedTokenAttributeImpl : CharTermAttribute, ITypeAttribute, IPosi
         positionIncrement = positionLength = 1;
         termFrequency = 1;
         startOffset = endOffset = 0;
-        type = ITypeAttribute.DEFAULT_TYPE;
+        type = ITypeAttribute.DefaultType;
     }
 
     /// <summary>

@@ -18,7 +18,7 @@ public class TestTrimFilter : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new AnonymousAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 
@@ -26,7 +26,7 @@ public class TestTrimFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.KEYWORD, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Keyword, false);
             return new TokenStreamComponents(tokenizer, new TrimFilter(tokenizer));
         }
     }

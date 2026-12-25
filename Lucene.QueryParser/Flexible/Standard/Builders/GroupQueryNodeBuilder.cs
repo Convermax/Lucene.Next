@@ -18,7 +18,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
 /// <summary>
 /// Builds no object, it only returns the <see cref="Query"/> object set on the <see cref="GroupQueryNode"/>
-/// object using a <c>QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID</c> tag.
+/// object using a <c>QueryTreeBuilder.QueryTreeBuilderTagid</c> tag.
 /// </summary>
 public class GroupQueryNodeBuilder : IStandardQueryBuilder
 {
@@ -29,7 +29,7 @@ public class GroupQueryNodeBuilder : IStandardQueryBuilder
     public virtual Query Build(IQueryNode queryNode)
     {
         GroupQueryNode groupNode = (GroupQueryNode)(queryNode);
-        return (Query)((groupNode).GetChild().GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID));
+        return (Query)((groupNode).GetChild().GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
     }
 
     object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

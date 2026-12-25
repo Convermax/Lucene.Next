@@ -28,7 +28,7 @@ public class TestLockFactory : LuceneTestCase
     // Verify: NoLockFactory allows two IndexWriters
     public virtual void TestDirectoryNoLocking()
     {
-        MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory(NoLockFactory.INSTANCE));
+        MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory(NoLockFactory.Instance));
         IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
         // required so the second open succeed
         writer.Commit();
@@ -38,7 +38,7 @@ public class TestLockFactory : LuceneTestCase
         IndexWriter writer2 = null;
         try
         {
-            writer2 = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+            writer2 = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
         }
         catch (Exception e)
         {
@@ -81,7 +81,7 @@ public class TestLockFactory : LuceneTestCase
     private void AddDoc(IndexWriter writer)
     {
         Document doc = new Document();
-        doc.Add(NewTextField("content", "aaa", Field.Store.NO));
+        doc.Add(NewTextField("content", "aaa", Field.Store.No));
         writer.AddDocument(doc);
     }
 }

@@ -20,17 +20,17 @@ public class TestPrefetchBackoff : LuceneTestCase
     private static void AssertSampling(PrefetchBackoff backoff, int seed)
     {
         int calls = seed;
-        for (int i = 0; i < SKIP * 4; i++)
+        for (int i = 0; i < Skip * 4; i++)
         {
             calls++;
-            AssertEquals("call " + calls, (calls & (SKIP - 1)) == 0, backoff.ShouldProbe(calls));
+            AssertEquals("call " + calls, (calls & (Skip - 1)) == 0, backoff.ShouldProbe(calls));
         }
     }
 
     public virtual void TestConstants()
     {
         AssertEquals(1, Integer.BitCount(N));
-        AssertEquals(1, Integer.BitCount(SKIP));
+        AssertEquals(1, Integer.BitCount(Skip));
     }
 
     // A new file starts one hit short of sampling: the first call probes, and a hit switches to
@@ -111,13 +111,13 @@ public class TestPrefetchBackoff : LuceneTestCase
     {
         PrefetchBackoff backoff = new PrefetchBackoff();
         int previous = backoff.NextCounterStart();
-        for (int i = 1; i < 3 * SKIP; i++)
+        for (int i = 1; i < 3 * Skip; i++)
         {
             int current = backoff.NextCounterStart();
-            AssertTrue(current >= 0 && current < SKIP);
+            AssertTrue(current >= 0 && current < Skip);
             int distance = Math.Abs(current - previous);
-            distance = Math.Min(distance, SKIP - distance);
-            AssertTrue("adjacent starts are only " + distance + " apart", distance >= SKIP / 4);
+            distance = Math.Min(distance, Skip - distance);
+            AssertTrue("adjacent starts are only " + distance + " apart", distance >= Skip / 4);
             previous = current;
         }
     }
@@ -128,7 +128,7 @@ public class TestPrefetchBackoff : LuceneTestCase
     {
         PrefetchBackoff backoff = new PrefetchBackoff();
         Hit(backoff, N);
-        int inputCount = 4 * SKIP;
+        int inputCount = 4 * Skip;
         int callsPerInput = 4;
         int callsSinceProbe = 0;
         int probes = 0;
@@ -141,15 +141,15 @@ public class TestPrefetchBackoff : LuceneTestCase
                 if (backoff.ShouldProbe(++calls))
                 {
                     probes++;
-                    AssertTrue("gap between probes was " + callsSinceProbe, callsSinceProbe >= SKIP / 2);
-                    AssertTrue("gap between probes was " + callsSinceProbe, callsSinceProbe < 2 * SKIP);
+                    AssertTrue("gap between probes was " + callsSinceProbe, callsSinceProbe >= Skip / 2);
+                    AssertTrue("gap between probes was " + callsSinceProbe, callsSinceProbe < 2 * Skip);
                     callsSinceProbe = 0;
                 }
             }
         }
 
-        AssertEquals(inputCount * callsPerInput / SKIP, probes);
-        AssertTrue("tail after last probe was " + callsSinceProbe, callsSinceProbe < 2 * SKIP);
+        AssertEquals(inputCount * callsPerInput / Skip, probes);
+        AssertTrue("tail after last probe was " + callsSinceProbe, callsSinceProbe < 2 * Skip);
     }
 
     public virtual void TestConcurrentHitsAndProbes()

@@ -22,7 +22,7 @@ public class TestAlbanianLightStemFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer source = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(source, new AlbanianLightStemFilter(source));
         }
     }
@@ -576,7 +576,7 @@ public class TestAlbanianLightStemFilter : BaseTokenStreamTestCase
 
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer source = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream sink = new SetKeywordMarkerFilter(source, exclusionSet);
             return new TokenStreamComponents(source, new AlbanianLightStemFilter(sink));
         }

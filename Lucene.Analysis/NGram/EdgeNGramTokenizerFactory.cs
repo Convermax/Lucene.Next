@@ -22,7 +22,7 @@ public class EdgeNGramTokenizerFactory : TokenizerFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "edgeNGram";
+    public static readonly string Name = "edgeNGram";
     private readonly int maxGramSize;
     private readonly int minGramSize;
     /// <summary>
@@ -30,8 +30,8 @@ public class EdgeNGramTokenizerFactory : TokenizerFactory
     /// </summary>
     public EdgeNGramTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
-        minGramSize = GetInt(args, "minGramSize", EdgeNGramTokenizer.DEFAULT_MIN_GRAM_SIZE);
-        maxGramSize = GetInt(args, "maxGramSize", EdgeNGramTokenizer.DEFAULT_MAX_GRAM_SIZE);
+        minGramSize = GetInt(args, "minGramSize", EdgeNGramTokenizer.DefaultMinGramSize);
+        maxGramSize = GetInt(args, "maxGramSize", EdgeNGramTokenizer.DefaultMaxGramSize);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

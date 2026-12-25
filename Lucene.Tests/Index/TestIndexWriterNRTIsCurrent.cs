@@ -19,7 +19,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         ReaderHolder holder = new ReaderHolder();
-        int numReaderThreads = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 2, 5) : 2;
+        int numReaderThreads = TestNightly ? TestUtil.NextInt(Random(), 2, 5) : 2;
         ReaderThread[] threads = new ReaderThread[numReaderThreads];
         CountDownLatch latch = new CountDownLatch(1);
         WriterThread writerThread = new WriterThread(holder, writer, AtLeast(200), Random(), latch);
@@ -72,7 +72,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
             try
             {
                 Document doc = new Document();
-                doc.Add(new TextField("id", "1", Field.Store.NO));
+                doc.Add(new TextField("id", "1", Field.Store.No));
                 writer.AddDocument(doc);
                 holder.reader = currentReader = DirectoryReader.Open(writer);
                 Term term = new Term("id");
@@ -145,7 +145,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                 }
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("writer stopped - forced by reader: " + holder.stop);
             }
@@ -183,7 +183,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                     try
                     {
                         bool current = reader.IsCurrent();
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("Thread: " + JavaText.Format(Thread.CurrentThread) + " Reader: " + reader + " isCurrent:" + current);
                         }
@@ -192,7 +192,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                     }
                     catch (Exception e)
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("FAILED Thread: " + JavaText.Format(Thread.CurrentThread) + " Reader: " + reader + " isCurrent: false");
                         }

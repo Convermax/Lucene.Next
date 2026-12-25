@@ -51,7 +51,7 @@ public sealed class Word2VecSynonymFilter : TokenFilter
             RestoreState(this.lastState);
             termAtt.SetEmpty();
             termAtt.Append(synonym.term.Utf8ToString());
-            typeAtt.SetType(SynonymGraphFilter.TYPE_SYNONYM);
+            typeAtt.SetType(SynonymGraphFilter.TypeSynonym);
             posLenAtt.SetPositionLength(1);
             posIncrementAtt.SetPositionIncrement(0);
             return true;

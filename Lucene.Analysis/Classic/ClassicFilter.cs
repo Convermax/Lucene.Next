@@ -16,8 +16,8 @@ public class ClassicFilter : TokenFilter
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
-    private static readonly string APOSTROPHE_TYPE = ClassicTokenizer.TOKEN_TYPES[ClassicTokenizer.APOSTROPHE];
-    private static readonly string ACRONYM_TYPE = ClassicTokenizer.TOKEN_TYPES[ClassicTokenizer.ACRONYM];
+    private static readonly string ApostropheType = ClassicTokenizer.TokenTypes[ClassicTokenizer.Apostrophe];
+    private static readonly string AcronymType = ClassicTokenizer.TokenTypes[ClassicTokenizer.Acronym];
     // this filters uses attribute type
     private readonly ITypeAttribute typeAtt;
     private readonly ICharTermAttribute termAtt;
@@ -43,12 +43,12 @@ public class ClassicFilter : TokenFilter
         int bufferLength = termAtt.Length;
         string type = typeAtt.Type();
         // remove 's
-        if (type == APOSTROPHE_TYPE && bufferLength >= 2 && buffer[bufferLength - 2] == '\'' && (buffer[bufferLength - 1] == 's' || buffer[bufferLength - 1] == 'S'))
+        if (type == ApostropheType && bufferLength >= 2 && buffer[bufferLength - 2] == '\'' && (buffer[bufferLength - 1] == 's' || buffer[bufferLength - 1] == 'S'))
         {
             // Strip last 2 characters off
             termAtt.SetLength(bufferLength - 2);
         }
-        else if (type == ACRONYM_TYPE)
+        else if (type == AcronymType)
         {
             // remove dots
             int upto = 0;

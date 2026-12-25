@@ -4,7 +4,7 @@ namespace Lucene.Tests.Util;
 
 internal sealed class AssertDirectoryClosed : IDisposable
 {
-    internal static readonly string MSG_PREFIX = "Directory not closed: ";
+    internal static readonly string MsgPrefix = "Directory not closed: ";
     private readonly BaseDirectoryWrapper dir;
     private readonly ISuiteFailureState failureMarker;
     internal AssertDirectoryClosed(BaseDirectoryWrapper dir, ISuiteFailureState failureMarker)
@@ -21,7 +21,7 @@ internal sealed class AssertDirectoryClosed : IDisposable
         {
             if (failureMarker.WasSuccessful() && dir.IsOpen())
             {
-                JUnitAssert.Fail(MSG_PREFIX + dir);
+                JUnitAssert.Fail(MsgPrefix + dir);
             }
         }
         finally

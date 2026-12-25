@@ -23,14 +23,14 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
 /// This processor is used to convert <see cref="FieldQueryNode"/>s to <see cref="PointRangeQueryNode"/>s. It
-/// looks for <c>ConfigurationKeys.POINTS_CONFIG</c> set in the <see cref="FieldConfig"/> of every <see cref="FieldQueryNode"/> found. If <c>ConfigurationKeys.POINTS_CONFIG</c> is found, it considers that
+/// looks for <c>ConfigurationKeys.PointsConfig</c> set in the <see cref="FieldConfig"/> of every <see cref="FieldQueryNode"/> found. If <c>ConfigurationKeys.PointsConfig</c> is found, it considers that
 /// <see cref="FieldQueryNode"/> to be a numeric query and convert it to <see cref="PointRangeQueryNode"/> with
 /// upper and lower inclusive and lower and upper equals to the value represented by the <see cref="FieldQueryNode"/> converted to <see cref="Number"/>. It means that <b>field:1</b> is converted to
 /// <b>field:[1 TO 1]</b>. <br/>
 /// <br/>
 /// Note that <see cref="FieldQueryNode"/>s children of a <see cref="IRangeQueryNode{T}"/> are ignored.
 /// </summary>
-/// <remarks>See <c>ConfigurationKeys.POINTS_CONFIG</c></remarks>
+/// <remarks>See <c>ConfigurationKeys.PointsConfig</c></remarks>
 /// <seealso cref="FieldQueryNode"/>
 /// <seealso cref="PointsConfig"/>
 /// <seealso cref="PointQueryNode"/>
@@ -54,7 +54,7 @@ public class PointQueryNodeProcessor : QueryNodeProcessorImpl
                 FieldConfig fieldConfig = config.GetFieldConfig(fieldNode.GetFieldAsString());
                 if (fieldConfig != null)
                 {
-                    PointsConfig numericConfig = fieldConfig[ConfigurationKeys.POINTS_CONFIG];
+                    PointsConfig numericConfig = fieldConfig[ConfigurationKeys.PointsConfig];
                     if (numericConfig != null)
                     {
                         NumberFormat numberFormat = numericConfig.GetNumberFormat();
@@ -68,7 +68,7 @@ public class PointQueryNodeProcessor : QueryNodeProcessorImpl
                             }
                             catch (ParseException e)
                             {
-                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.COULD_NOT_PARSE_NUMBER, fieldNode.GetTextAsString(), numberFormat.GetType().GetCanonicalName()), e);
+                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.CouldNotParseNumber, fieldNode.GetTextAsString(), numberFormat.GetType().GetCanonicalName()), e);
                             }
 
                             if (typeof(int).Equals(numericConfig.GetType()))
@@ -90,7 +90,7 @@ public class PointQueryNodeProcessor : QueryNodeProcessorImpl
                         }
                         else
                         {
-                            throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.NUMERIC_CANNOT_BE_EMPTY, fieldNode.GetFieldAsString()));
+                            throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.NumericCannotBeEmpty, fieldNode.GetFieldAsString()));
                         }
 
                         PointQueryNode lowerNode = new PointQueryNode(fieldNode.GetField(), number, numberFormat);

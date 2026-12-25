@@ -3,7 +3,7 @@ namespace Lucene.Documents.Columns;
 /// <summary>
 /// A tuple cursor over a <see cref="Column"/> whose values are objects. Yields <c>(docID, value)</c>
 /// pairs. Batch-local doc-ids are returned in non-decreasing order; the same doc-id may repeat for
-/// multi-valued fields (e.g. SORTED_SET).
+/// multi-valued fields (e.g. SortedSet).
 /// Single-valued columns (e.g. <c>VectorColumn</c>) emit each doc-id at most once.
 /// </summary>
 /// <typeparam name="T">the value type</typeparam>
@@ -12,7 +12,7 @@ public abstract class ObjectTupleCursor<T>
 {
     /// <summary>
     /// <para>
-    /// Advances to the next tuple and returns its doc-id, or <see cref="Lucene.Search.DocIdSetIterator.NO_MORE_DOCS"/> if
+    /// Advances to the next tuple and returns its doc-id, or <see cref="Lucene.Search.DocIdSetIterator.NoMoreDocs"/> if
     /// exhausted.
     /// </para>
     /// <para>
@@ -23,7 +23,7 @@ public abstract class ObjectTupleCursor<T>
     /// </summary>
     public abstract int NextDoc();
     /// <summary>
-    /// Returns the value at the current cursor position. Only valid until the next call to <see cref="NextDoc()"/>, and only after a <c>nextDoc()</c> that returned a value other than <see cref="Lucene.Search.DocIdSetIterator.NO_MORE_DOCS"/>.
+    /// Returns the value at the current cursor position. Only valid until the next call to <see cref="NextDoc()"/>, and only after a <c>nextDoc()</c> that returned a value other than <see cref="Lucene.Search.DocIdSetIterator.NoMoreDocs"/>.
     /// </summary>
     public abstract T Value();
 }

@@ -25,7 +25,7 @@ public sealed class DocValues
         private int doc = -1;
         public override int Advance(int target)
         {
-            return doc = NO_MORE_DOCS;
+            return doc = NoMoreDocs;
         }
 
         public override bool AdvanceExact(int target)
@@ -41,7 +41,7 @@ public sealed class DocValues
 
         public override int NextDoc()
         {
-            return doc = NO_MORE_DOCS;
+            return doc = NoMoreDocs;
         }
 
         public override long Cost()
@@ -70,7 +70,7 @@ public sealed class DocValues
         private int doc = -1;
         public override int Advance(int target)
         {
-            return doc = NO_MORE_DOCS;
+            return doc = NoMoreDocs;
         }
 
         public override bool AdvanceExact(int target)
@@ -86,7 +86,7 @@ public sealed class DocValues
 
         public override int NextDoc()
         {
-            return doc = NO_MORE_DOCS;
+            return doc = NoMoreDocs;
         }
 
         public override long Cost()
@@ -103,7 +103,7 @@ public sealed class DocValues
     }
 
     /// <summary>
-    /// An empty SortedDocValues which returns <c>BytesRef.EMPTY_BYTES</c> for every document
+    /// An empty SortedDocValues which returns <c>BytesRef.EmptyBytes</c> for every document
     /// </summary>
     public static SortedDocValues EmptySorted()
     {
@@ -116,7 +116,7 @@ public sealed class DocValues
         private int doc = -1;
         public override int Advance(int target)
         {
-            return doc = NO_MORE_DOCS;
+            return doc = NoMoreDocs;
         }
 
         public override bool AdvanceExact(int target)
@@ -132,7 +132,7 @@ public sealed class DocValues
 
         public override int NextDoc()
         {
-            return doc = NO_MORE_DOCS;
+            return doc = NoMoreDocs;
         }
 
         public override long Cost()
@@ -173,7 +173,7 @@ public sealed class DocValues
     }
 
     /// <summary>
-    /// An empty SortedDocValues which returns <c>BytesRef.EMPTY_BYTES</c> for every document
+    /// An empty SortedDocValues which returns <c>BytesRef.EmptyBytes</c> for every document
     /// </summary>
     public static SortedSetDocValues EmptySortedSet()
     {
@@ -246,7 +246,7 @@ public sealed class DocValues
         if (fi != null)
         {
             DocValuesType actual = fi.GetDocValuesType();
-            throw new InvalidOperationException("unexpected docvalues type " + actual + " for field '" + field + "' " + (expected.Length == 1 ? "(expected=" + expected[0] : "(expected one of " + Arrays.ToString(expected)) + "). " + "Re-index with correct docvalues type.");
+            throw new InvalidOperationException("unexpected docvalues type " + actual.Name() + " for field '" + field + "' " + (expected.Length == 1 ? "(expected=" + expected[0].Name() : "(expected one of " + Arrays.ToString(expected)) + "). " + "Re-index with correct docvalues type.");
         }
     }
 
@@ -256,14 +256,14 @@ public sealed class DocValues
     /// <returns>docvalues instance, or an empty instance if <c>field</c> does not exist in this
     ///     reader.</returns>
     /// <exception cref="InvalidOperationException">if <c>field</c> exists, but was not indexed with docvalues.</exception>
-    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.NUMERIC"/>.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.Numeric"/>.</exception>
     /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static NumericDocValues GetNumeric(LeafReader reader, string field)
     {
         NumericDocValues dv = reader.GetNumericDocValues(field);
         if (dv == null)
         {
-            CheckField(reader, field, DocValuesType.NUMERIC);
+            CheckField(reader, field, DocValuesType.Numeric);
             return EmptyNumeric();
         }
         else
@@ -278,14 +278,14 @@ public sealed class DocValues
     /// <returns>docvalues instance, or an empty instance if <c>field</c> does not exist in this
     ///     reader.</returns>
     /// <exception cref="InvalidOperationException">if <c>field</c> exists, but was not indexed with docvalues.</exception>
-    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.BINARY"/>.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.Binary"/>.</exception>
     /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static BinaryDocValues GetBinary(LeafReader reader, string field)
     {
         BinaryDocValues dv = reader.GetBinaryDocValues(field);
         if (dv == null)
         {
-            CheckField(reader, field, DocValuesType.BINARY);
+            CheckField(reader, field, DocValuesType.Binary);
             return EmptyBinary();
         }
 
@@ -298,14 +298,14 @@ public sealed class DocValues
     /// <returns>docvalues instance, or an empty instance if <c>field</c> does not exist in this
     ///     reader.</returns>
     /// <exception cref="InvalidOperationException">if <c>field</c> exists, but was not indexed with docvalues.</exception>
-    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.SORTED"/>.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.Sorted"/>.</exception>
     /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static SortedDocValues GetSorted(LeafReader reader, string field)
     {
         SortedDocValues dv = reader.GetSortedDocValues(field);
         if (dv == null)
         {
-            CheckField(reader, field, DocValuesType.SORTED);
+            CheckField(reader, field, DocValuesType.Sorted);
             return EmptySorted();
         }
         else
@@ -320,7 +320,7 @@ public sealed class DocValues
     /// <returns>docvalues instance, or an empty instance if <c>field</c> does not exist in this
     ///     reader.</returns>
     /// <exception cref="InvalidOperationException">if <c>field</c> exists, but was not indexed with docvalues.</exception>
-    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.SORTED_NUMERIC"/> or <see cref="DocValuesType.NUMERIC"/>.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.SortedNumeric"/> or <see cref="DocValuesType.Numeric"/>.</exception>
     /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static SortedNumericDocValues GetSortedNumeric(LeafReader reader, string field)
     {
@@ -330,7 +330,7 @@ public sealed class DocValues
             NumericDocValues single = reader.GetNumericDocValues(field);
             if (single == null)
             {
-                CheckField(reader, field, DocValuesType.SORTED_NUMERIC, DocValuesType.NUMERIC);
+                CheckField(reader, field, DocValuesType.SortedNumeric, DocValuesType.Numeric);
                 return EmptySortedNumeric();
             }
 
@@ -346,7 +346,7 @@ public sealed class DocValues
     /// <returns>docvalues instance, or an empty instance if <c>field</c> does not exist in this
     ///     reader.</returns>
     /// <exception cref="InvalidOperationException">if <c>field</c> exists, but was not indexed with docvalues.</exception>
-    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.SORTED_SET"/> or <see cref="DocValuesType.SORTED"/>.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.SortedSet"/> or <see cref="DocValuesType.Sorted"/>.</exception>
     /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static SortedSetDocValues GetSortedSet(LeafReader reader, string field)
     {
@@ -356,7 +356,7 @@ public sealed class DocValues
             SortedDocValues sorted = reader.GetSortedDocValues(field);
             if (sorted == null)
             {
-                CheckField(reader, field, DocValuesType.SORTED, DocValuesType.SORTED_SET);
+                CheckField(reader, field, DocValuesType.Sorted, DocValuesType.SortedSet);
                 return EmptySortedSet();
             }
 

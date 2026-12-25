@@ -16,16 +16,16 @@ public class TestAutomatonQuery : LuceneTestCase
     private Directory directory;
     private IndexReader reader;
     private IndexSearcher searcher;
-    private static readonly string FN = "field";
+    private static readonly string Fn = "field";
     public override void SetUp()
     {
         base.SetUp();
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         Document doc = new Document();
-        Field titleField = NewTextField("title", "some title", Field.Store.NO);
-        Field field = NewTextField(FN, "this is document one 2345", Field.Store.NO);
-        Field footerField = NewTextField("footer", "a footer", Field.Store.NO);
+        Field titleField = NewTextField("title", "some title", Field.Store.No);
+        Field field = NewTextField(Fn, "this is document one 2345", Field.Store.No);
+        Field footerField = NewTextField("footer", "a footer", Field.Store.No);
         doc.Add(titleField);
         doc.Add(field);
         doc.Add(footerField);
@@ -51,7 +51,7 @@ public class TestAutomatonQuery : LuceneTestCase
         foreach (string category in categories)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("category", category, Field.Store.YES));
+            doc.Add(NewStringField("category", category, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -85,7 +85,7 @@ public class TestAutomatonQuery : LuceneTestCase
         foreach (string category in categories)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("category", category, Field.Store.YES));
+            doc.Add(NewStringField("category", category, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -116,12 +116,12 @@ public class TestAutomatonQuery : LuceneTestCase
 
     private Term NewTerm(string value)
     {
-        return new Term(FN, value);
+        return new Term(Fn, value);
     }
 
     private long AutomatonQueryNrHits(AutomatonQuery query)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: run aq=" + query);
         }
@@ -131,10 +131,10 @@ public class TestAutomatonQuery : LuceneTestCase
 
     private void AssertAutomatonHits(int expected, Automaton automaton)
     {
-        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.SCORING_BOOLEAN_REWRITE)));
-        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.CONSTANT_SCORE_REWRITE)));
-        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE)));
-        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE)));
+        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.ScoringBooleanRewrite)));
+        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.ConstantScoreRewrite)));
+        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.ConstantScoreBlendedRewrite)));
+        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.ConstantScoreBooleanRewrite)));
     }
 
     /// <summary>
@@ -150,10 +150,10 @@ public class TestAutomatonQuery : LuceneTestCase
         AssertAutomatonHits(1, Automata.MakeChar('a'));
         AssertAutomatonHits(2, Automata.MakeCharRange('a', 'b'));
         AssertAutomatonHits(2, Automata.MakeDecimalInterval(1233, 2346, 0));
-        AssertAutomatonHits(1, Operations.Determinize(Automata.MakeDecimalInterval(0, 2000, 0), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+        AssertAutomatonHits(1, Operations.Determinize(Automata.MakeDecimalInterval(0, 2000, 0), Operations.DefaultDeterminizeWorkLimit));
         AssertAutomatonHits(2, Operations.Union(ListUtils.Of(Automata.MakeChar('a'), Automata.MakeChar('b'))));
         AssertAutomatonHits(0, Operations.Intersection(Automata.MakeChar('a'), Automata.MakeChar('b')));
-        AssertAutomatonHits(1, AutomatonTestUtil.Minus(Automata.MakeCharRange('a', 'b'), Automata.MakeChar('a'), DEFAULT_DETERMINIZE_WORK_LIMIT));
+        AssertAutomatonHits(1, AutomatonTestUtil.Minus(Automata.MakeCharRange('a', 'b'), Automata.MakeChar('a'), DefaultDeterminizeWorkLimit));
     }
 
     public virtual void TestEquals()
@@ -189,7 +189,7 @@ public class TestAutomatonQuery : LuceneTestCase
     public virtual void TestRewriteSingleTerm()
     {
         AutomatonQuery aq = new AutomatonQuery(NewTerm("bogus"), Automata.MakeString("piece"));
-        Terms terms = MultiTerms.GetTerms(searcher.GetIndexReader(), FN);
+        Terms terms = MultiTerms.GetTerms(searcher.GetIndexReader(), Fn);
         AssertTrue(aq.GetTermsEnum(terms) is SingleTermsEnum);
         AssertEquals(1, AutomatonQueryNrHits(aq));
     }
@@ -213,8 +213,8 @@ public class TestAutomatonQuery : LuceneTestCase
         AutomatonQuery aq = new AutomatonQuery(NewTerm("bogus"), Automata.MakeEmpty());
         // not yet available: assertTrue(aq.getEnum(searcher.getIndexReader())
         // instanceof EmptyTermEnum);
-        Terms terms = MultiTerms.GetTerms(searcher.GetIndexReader(), FN);
-        AssertSame(TermsEnum.EMPTY, aq.GetTermsEnum(terms));
+        Terms terms = MultiTerms.GetTerms(searcher.GetIndexReader(), Fn);
+        AssertSame(TermsEnum.Empty, aq.GetTermsEnum(terms));
         AssertEquals(0, AutomatonQueryNrHits(aq));
     }
 
@@ -223,7 +223,7 @@ public class TestAutomatonQuery : LuceneTestCase
         AutomatonQuery[] queries = new AutomatonQuery[AtLeast(100)];
         for (int i = 0; i < queries.Length; i++)
         {
-            queries[i] = new AutomatonQuery(new Term("bogus", "bogus"), Operations.Determinize(AutomatonTestUtil.RandomAutomaton(Random()), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+            queries[i] = new AutomatonQuery(new Term("bogus", "bogus"), Operations.Determinize(AutomatonTestUtil.RandomAutomaton(Random()), Operations.DefaultDeterminizeWorkLimit));
         }
 
         CountDownLatch startingGun = new CountDownLatch(1);
@@ -272,7 +272,7 @@ public class TestAutomatonQuery : LuceneTestCase
 
     public virtual void TestBiggishAutomaton()
     {
-        int numTerms = TEST_NIGHTLY ? 3000 : 500;
+        int numTerms = TestNightly ? 3000 : 500;
         IList<BytesRef> terms = new List<BytesRef>();
         while (terms.Count < numTerms)
         {
@@ -289,7 +289,7 @@ public class TestAutomatonQuery : LuceneTestCase
         // isBinary=true. CompiledAutomaton keeps a reference to the same Automaton instance
         // via runAutomaton.automaton; naively summing automaton + compiled would double-count.
         Automaton prefix = PrefixQuery.ToAutomaton(new BytesRef("prefix"));
-        AutomatonQuery q = new AutomatonQuery(new Term(FN, "prefix"), prefix, true);
+        AutomatonQuery q = new AutomatonQuery(new Term(Fn, "prefix"), prefix, true);
         AssertSame(prefix, q.GetCompiled().automaton);
         AssertRamBytesExcludesSharedAutomaton(q, prefix);
     }
@@ -309,7 +309,7 @@ public class TestAutomatonQuery : LuceneTestCase
         nfa.FinishState();
         AssertFalse(nfa.IsDeterministic());
 
-        AutomatonQuery q = new AutomatonQuery(new Term(FN, "nfa"), nfa, true);
+        AutomatonQuery q = new AutomatonQuery(new Term(Fn, "nfa"), nfa, true);
         AssertNull(q.GetCompiled().automaton);
         AssertTrue(q.GetCompiled().SharesAutomaton(nfa));
         AssertRamBytesExcludesSharedAutomaton(q, nfa);
@@ -320,8 +320,8 @@ public class TestAutomatonQuery : LuceneTestCase
         // isBinary=false path: CompiledAutomaton converts to UTF-8 internally, so the outer
         // automaton and compiled hold distinct Automaton instances. Both must be counted --
         // this test guards against a future refactor accidentally dropping the outer bytes.
-        Automaton a = Operations.Determinize(new RegExp("abc.*").ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
-        AutomatonQuery q = new AutomatonQuery(new Term(FN, "regex"), a);
+        Automaton a = Operations.Determinize(new RegExp("abc.*").ToAutomaton(), DefaultDeterminizeWorkLimit);
+        AutomatonQuery q = new AutomatonQuery(new Term(Fn, "regex"), a);
         AssertFalse(q.GetCompiled().SharesAutomaton(a));
         long reported = q.RamBytesUsed();
         AssertTrue("outer automaton must still contribute on the isBinary=false path", reported >= a.RamBytesUsed());

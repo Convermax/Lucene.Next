@@ -48,7 +48,7 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
     protected abstract long GetUpperValue();
     /// <summary>
     /// Advance doc values from <c>startDocID</c> and return the first document whose value makes
-    /// <c>predicate</c> true, or <c>DocIdSetIterator.NO_MORE_DOCS</c> if there is none. Used to
+    /// <c>predicate</c> true, or <c>DocIdSetIterator.NoMoreDocs</c> if there is none. Used to
     /// refine skipper-derived boundaries when the interval min/max is not exact for the range.
     /// </summary>
     /// <param name="startDocID">first doc ID to examine (inclusive)</param>
@@ -119,7 +119,7 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
         long maxOrd = GetUpperValue();
         if (minOrd > maxOrd || minOrd > skipper.MaxValue() || maxOrd < skipper.MinValue())
         {
-            skipperMinDocId = skipperMaxDocId = DocIdSetIterator.NO_MORE_DOCS;
+            skipperMinDocId = skipperMaxDocId = DocIdSetIterator.NoMoreDocs;
             skipperMinDocIdExact = skipperMaxDocIdExact = true;
             return;
         }
@@ -199,7 +199,7 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
     {
         public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
         {
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
 
         public override long Cost()

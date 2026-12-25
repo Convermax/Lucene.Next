@@ -10,11 +10,11 @@ namespace Lucene.Search;
 /// </summary>
 internal sealed class DisjunctionScoreBlockBoundaryPropagator
 {
-    private static readonly IComparer<Scorer> MAX_SCORE_COMPARATOR = Comparator.Comparing((Scorer s) =>
+    private static readonly IComparer<Scorer> MaxScoreComparator = Comparator.Comparing((Scorer s) =>
     {
         try
         {
-            return s.GetMaxScore(DocIdSetIterator.NO_MORE_DOCS);
+            return s.GetMaxScore(DocIdSetIterator.NoMoreDocs);
         }
         catch (IOException e)
         {
@@ -32,11 +32,11 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
             scorer.AdvanceShallow(0);
         }
 
-        Arrays.Sort(this.scorers, MAX_SCORE_COMPARATOR);
+        Arrays.Sort(this.scorers, MaxScoreComparator);
         maxScores = new float[this.scorers.Length];
         for (int i = 0; i < this.scorers.Length; ++i)
         {
-            maxScores[i] = this.scorers[i].GetMaxScore(DocIdSetIterator.NO_MORE_DOCS);
+            maxScores[i] = this.scorers[i].GetMaxScore(DocIdSetIterator.NoMoreDocs);
         }
     }
 

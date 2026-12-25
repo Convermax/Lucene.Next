@@ -21,24 +21,24 @@ public class OfflineSorter
     /// <summary>
     /// Convenience constant for megabytes
     /// </summary>
-    public static readonly long MB = 1024 * 1024;
+    public static readonly long Mb = 1024 * 1024;
     /// <summary>
     /// Convenience constant for gigabytes
     /// </summary>
-    public static readonly long GB = MB * 1024;
+    public static readonly long Gb = Mb * 1024;
     /// <summary>
     /// Minimum recommended buffer size for sorting.
     /// </summary>
-    public static readonly long MIN_BUFFER_SIZE_MB = 32;
+    public static readonly long MinBufferSizeMb = 32;
     /// <summary>
     /// Absolute minimum required buffer size for sorting.
     /// </summary>
-    public static readonly long ABSOLUTE_MIN_SORT_BUFFER_SIZE = MB / 2;
-    private static readonly string MIN_BUFFER_SIZE_MSG = "At least 0.5MB RAM buffer is needed";
+    public static readonly long AbsoluteMinSortBufferSize = Mb / 2;
+    private static readonly string MinBufferSizeMsg = "At least 0.5MB RAM buffer is needed";
     /// <summary>
     /// Maximum number of temporary files before doing an intermediate merge.
     /// </summary>
-    public static readonly int MAX_TEMPFILES = 10;
+    public static readonly int MaxTempfiles = 10;
     private readonly Directory dir;
     private readonly int valueLength;
     private readonly string tempFileNamePrefix;
@@ -58,12 +58,12 @@ public class OfflineSorter
         {
             if (bytes > int.MaxValue)
             {
-                throw new ArgumentException("Buffer too large for Java (" + (int.MaxValue / MB) + "MB max): " + bytes);
+                throw new ArgumentException("Buffer too large for Java (" + (int.MaxValue / Mb) + "MB max): " + bytes);
             }
 
-            if (bytes < ABSOLUTE_MIN_SORT_BUFFER_SIZE)
+            if (bytes < AbsoluteMinSortBufferSize)
             {
-                throw new ArgumentException(MIN_BUFFER_SIZE_MSG + ": " + bytes);
+                throw new ArgumentException(MinBufferSizeMsg + ": " + bytes);
             }
 
             this.bytes = (int)bytes;
@@ -80,11 +80,11 @@ public class OfflineSorter
         /// </summary>
         public static BufferSize Megabytes(long mb)
         {
-            return new BufferSize(mb * MB);
+            return new BufferSize(mb * Mb);
         }
 
         /// <summary>
-        /// Approximately half of the currently available free heap, but no less than <c>ABSOLUTE_MIN_SORT_BUFFER_SIZE</c>. However if current heap allocation is insufficient or if
+        /// Approximately half of the currently available free heap, but no less than <c>AbsoluteMinSortBufferSize</c>. However if current heap allocation is insufficient or if
         /// there is a large portion of unallocated heap-space available for sorting consult with max
         /// allowed heap size.
         /// </summary>
@@ -101,7 +101,7 @@ public class OfflineSorter
             long totalAvailableBytes = max - total + free;
             // by free mem (attempting to not grow the heap for this)
             long sortBufferByteSize = free / 2;
-            long minBufferSizeBytes = MIN_BUFFER_SIZE_MB * MB;
+            long minBufferSizeBytes = MinBufferSizeMb * Mb;
             // let's see if we need/should to grow the heap
             if (sortBufferByteSize < minBufferSizeBytes || totalAvailableBytes > 10 * minBufferSizeBytes)
             {
@@ -114,7 +114,7 @@ public class OfflineSorter
                 else
                 {
                     // heap seems smallish lets be conservative fall back to the free/2
-                    sortBufferByteSize = Math.Max(ABSOLUTE_MIN_SORT_BUFFER_SIZE, sortBufferByteSize);
+                    sortBufferByteSize = Math.Max(AbsoluteMinSortBufferSize, sortBufferByteSize);
                 }
             }
 
@@ -170,7 +170,7 @@ public class OfflineSorter
 
         public override string ToString()
         {
-            return String.Format(Locale.ROOT, "time={0:F2} sec. total ({1:F2} reading, {2:F2} sorting, {3:F2} merging), lines={4}, temp files={5}, merges={6}, soft ram limit={7:F2} MB", totalTimeMS / 1000.0D, readTimeMS / 1000.0D, sortTimeMS.Get() / 1000.0D, mergeTimeMS.Get() / 1000.0D, lineCount, tempMergeFiles, mergeRounds, (double)bufferSize / MB);
+            return String.Format(Locale.Root, "time={0:F2} sec. total ({1:F2} reading, {2:F2} sorting, {3:F2} merging), lines={4}, temp files={5}, merges={6}, soft ram limit={7:F2} MB", totalTimeMS / 1000.0D, readTimeMS / 1000.0D, sortTimeMS.Get() / 1000.0D, mergeTimeMS.Get() / 1000.0D, lineCount, tempMergeFiles, mergeRounds, (double)bufferSize / Mb);
         }
 
         private readonly OfflineSorter pclass;
@@ -183,12 +183,12 @@ public class OfflineSorter
     /// <summary>
     /// Default comparator: sorts in binary (codepoint) order
     /// </summary>
-    public static readonly IComparer<BytesRef> DEFAULT_COMPARATOR = Comparator.NaturalOrder<BytesRef>();
+    public static readonly IComparer<BytesRef> DefaultComparator = Comparator.NaturalOrder<BytesRef>();
     /// <summary>
     /// Defaults constructor.
     /// </summary>
     /// <seealso cref="BufferSize.Automatic()"/>
-    public OfflineSorter(Directory dir, string tempFileNamePrefix) : this(dir, tempFileNamePrefix, DEFAULT_COMPARATOR, BufferSize.Automatic(), MAX_TEMPFILES, -1, null, 0)
+    public OfflineSorter(Directory dir, string tempFileNamePrefix) : this(dir, tempFileNamePrefix, DefaultComparator, BufferSize.Automatic(), MaxTempfiles, -1, null, 0)
     {
     }
 
@@ -196,7 +196,7 @@ public class OfflineSorter
     /// Defaults constructor with a custom comparator.
     /// </summary>
     /// <seealso cref="BufferSize.Automatic()"/>
-    public OfflineSorter(Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator) : this(dir, tempFileNamePrefix, comparator, BufferSize.Automatic(), MAX_TEMPFILES, -1, null, 0)
+    public OfflineSorter(Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator) : this(dir, tempFileNamePrefix, comparator, BufferSize.Automatic(), MaxTempfiles, -1, null, 0)
     {
     }
 
@@ -223,9 +223,9 @@ public class OfflineSorter
         }
 
         this.partitionsInRAM = new Support.Semaphore(maxPartitionsInRAM);
-        if (ramBufferSize.bytes < ABSOLUTE_MIN_SORT_BUFFER_SIZE)
+        if (ramBufferSize.bytes < AbsoluteMinSortBufferSize)
         {
-            throw new ArgumentException(MIN_BUFFER_SIZE_MSG + ": " + ramBufferSize.bytes);
+            throw new ArgumentException(MinBufferSizeMsg + ": " + ramBufferSize.bytes);
         }
 
         if (maxTempfiles < 2)
@@ -330,7 +330,7 @@ public class OfflineSorter
                 string result;
                 if (segments.IsEmpty())
                 {
-                    using (IndexOutput @out = trackingDir.CreateTempOutput(tempFileNamePrefix, "sort", IOContext.DEFAULT))
+                    using (IndexOutput @out = trackingDir.CreateTempOutput(tempFileNamePrefix, "sort", IOContext.Default))
                     {
                         // Write empty file footer
                         CodecUtil.WriteFooter(@out);
@@ -690,7 +690,7 @@ public class OfflineSorter
         {
             try
             {
-                using (IndexOutput tempFile = dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.DEFAULT))
+                using (IndexOutput tempFile = dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.Default))
                 using (ByteSequencesWriter @out = this.pclass.GetWriter(tempFile, part.buffer.Size()))
                 {
                     BytesRef spare;
@@ -769,7 +769,7 @@ public class OfflineSorter
             long startMS = JavaSystem.CurrentTimeMillis();
             try
             {
-                using (ByteSequencesWriter writer = this.pclass.GetWriter(dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.DEFAULT), totalCount))
+                using (ByteSequencesWriter writer = this.pclass.GetWriter(dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.Default), totalCount))
                 {
                     newSegmentName = writer.@out.GetName();
                     // Open streams and read the top for each file

@@ -19,7 +19,7 @@ public abstract class RangeFieldQuery : Query
     /// </summary>
     internal readonly string field;
     /// <summary>
-    /// query relation intersects: <c>CELL_CROSSES_QUERY</c>, contains: <c>CELL_CONTAINS_QUERY</c>,
+    /// query relation intersects: <c>CellCrossesQuery</c>, contains: <c>CELL_CONTAINS_QUERY</c>,
     /// within: <c>CELL_WITHIN_QUERY</c>
     /// </summary>
     internal readonly RangeFieldQuery.QueryType queryType;
@@ -55,12 +55,12 @@ public abstract class RangeFieldQuery : Query
         //         int maxOffset = minOffset + bytesPerDim * numDims;
         //         if (comparator.compare(queryPackedValue, maxOffset, minPackedValue, minOffset) < 0 || comparator.compare(queryPackedValue, minOffset, maxPackedValue, maxOffset) > 0) {
         //             // disjoint
-        //             return Relation.CELL_OUTSIDE_QUERY;
+        //             return Relation.CellOutsideQuery;
         //         }
         //         if (comparator.compare(queryPackedValue, maxOffset, maxPackedValue, minOffset) >= 0 && comparator.compare(queryPackedValue, minOffset, minPackedValue, maxOffset) <= 0) {
-        //             return Relation.CELL_INSIDE_QUERY;
+        //             return Relation.CellInsideQuery;
         //         }
-        //         return Relation.CELL_CROSSES_QUERY;
+        //         return Relation.CellCrossesQuery;
         //     }
         //
         //     @Override
@@ -74,7 +74,7 @@ public abstract class RangeFieldQuery : Query
         /// <summary>
         /// Use this for intersects queries.
         /// </summary>
-        INTERSECTS,
+        Intersects,
         // /**
         //  * Use this for within queries.
         //  */
@@ -86,12 +86,12 @@ public abstract class RangeFieldQuery : Query
         //         int maxOffset = minOffset + bytesPerDim * numDims;
         //         if (comparator.compare(queryPackedValue, maxOffset, minPackedValue, maxOffset) < 0 || comparator.compare(queryPackedValue, minOffset, maxPackedValue, minOffset) > 0) {
         //             // all ranges have at least one point outside of the query
-        //             return Relation.CELL_OUTSIDE_QUERY;
+        //             return Relation.CellOutsideQuery;
         //         }
         //         if (comparator.compare(queryPackedValue, maxOffset, maxPackedValue, maxOffset) >= 0 && comparator.compare(queryPackedValue, minOffset, minPackedValue, minOffset) <= 0) {
-        //             return Relation.CELL_INSIDE_QUERY;
+        //             return Relation.CellInsideQuery;
         //         }
-        //         return Relation.CELL_CROSSES_QUERY;
+        //         return Relation.CellCrossesQuery;
         //     }
         //
         //     @Override
@@ -105,7 +105,7 @@ public abstract class RangeFieldQuery : Query
         /// <summary>
         /// Use this for within queries.
         /// </summary>
-        WITHIN,
+        Within,
         // /**
         //  * Use this for contains
         //  */
@@ -117,12 +117,12 @@ public abstract class RangeFieldQuery : Query
         //         int maxOffset = minOffset + bytesPerDim * numDims;
         //         if (comparator.compare(queryPackedValue, maxOffset, maxPackedValue, maxOffset) > 0 || comparator.compare(queryPackedValue, minOffset, minPackedValue, minOffset) < 0) {
         //             // all ranges are either less than the query max or greater than the query min
-        //             return Relation.CELL_OUTSIDE_QUERY;
+        //             return Relation.CellOutsideQuery;
         //         }
         //         if (comparator.compare(queryPackedValue, maxOffset, minPackedValue, maxOffset) <= 0 && comparator.compare(queryPackedValue, minOffset, maxPackedValue, minOffset) >= 0) {
-        //             return Relation.CELL_INSIDE_QUERY;
+        //             return Relation.CellInsideQuery;
         //         }
-        //         return Relation.CELL_CROSSES_QUERY;
+        //         return Relation.CellCrossesQuery;
         //     }
         //
         //     @Override
@@ -136,7 +136,7 @@ public abstract class RangeFieldQuery : Query
         /// <summary>
         /// Use this for contains
         /// </summary>
-        CONTAINS,
+        Contains,
         // Use this for crosses queries
         // /**
         //  * Use this for crosses queries
@@ -156,17 +156,17 @@ public abstract class RangeFieldQuery : Query
         //     @Override
         //     Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator) {
         //         Relation intersectRelation = QueryType.INTERSECTS.compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, comparator);
-        //         if (intersectRelation == Relation.CELL_OUTSIDE_QUERY) {
-        //             return Relation.CELL_OUTSIDE_QUERY;
+        //         if (intersectRelation == Relation.CellOutsideQuery) {
+        //             return Relation.CellOutsideQuery;
         //         }
         //         Relation withinRelation = QueryType.WITHIN.compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, comparator);
-        //         if (withinRelation == Relation.CELL_INSIDE_QUERY) {
-        //             return Relation.CELL_OUTSIDE_QUERY;
+        //         if (withinRelation == Relation.CellInsideQuery) {
+        //             return Relation.CellOutsideQuery;
         //         }
-        //         if (intersectRelation == Relation.CELL_INSIDE_QUERY && withinRelation == Relation.CELL_OUTSIDE_QUERY) {
-        //             return Relation.CELL_INSIDE_QUERY;
+        //         if (intersectRelation == Relation.CellInsideQuery && withinRelation == Relation.CellOutsideQuery) {
+        //             return Relation.CellInsideQuery;
         //         }
-        //         return Relation.CELL_CROSSES_QUERY;
+        //         return Relation.CellCrossesQuery;
         //     }
         //
         //     @Override
@@ -178,7 +178,7 @@ public abstract class RangeFieldQuery : Query
         /// <summary>
         /// Use this for crosses queries
         /// </summary>
-        CROSSES
+        Crosses
         // --------------------
         // TODO enum body members
         // abstract Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator);
@@ -186,13 +186,13 @@ public abstract class RangeFieldQuery : Query
         //     boolean inside = true;
         //     for (int dim = 0; dim < numDims; ++dim) {
         //         Relation relation = compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, dim, comparator);
-        //         if (relation == Relation.CELL_OUTSIDE_QUERY) {
-        //             return Relation.CELL_OUTSIDE_QUERY;
-        //         } else if (relation != Relation.CELL_INSIDE_QUERY) {
+        //         if (relation == Relation.CellOutsideQuery) {
+        //             return Relation.CellOutsideQuery;
+        //         } else if (relation != Relation.CellInsideQuery) {
         //             inside = false;
         //         }
         //     }
-        //     return inside ? Relation.CELL_INSIDE_QUERY : Relation.CELL_CROSSES_QUERY;
+        //     return inside ? Relation.CellInsideQuery : Relation.CellCrossesQuery;
         // }
         // abstract boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator);
         // /**
@@ -414,7 +414,7 @@ public abstract class RangeFieldQuery : Query
 
             this.pclass.CheckFieldInfo(fieldInfo);
             bool allDocsMatch = false;
-            if (values.GetDocCount() == reader.MaxDoc() && this.pclass.queryType.Compare(this.pclass.ranges, values.GetMinPackedValue(), values.GetMaxPackedValue(), this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator) == Relation.CELL_INSIDE_QUERY)
+            if (values.GetDocCount() == reader.MaxDoc() && this.pclass.queryType.Compare(this.pclass.ranges, values.GetMinPackedValue(), values.GetMaxPackedValue(), this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator) == Relation.CellInsideQuery)
             {
                 allDocsMatch = true;
             }
@@ -504,55 +504,55 @@ public static class RangeFieldQueryTypeUtils
     {
         switch (type)
         {
-            case RangeFieldQuery.QueryType.CROSSES:
+            case RangeFieldQuery.QueryType.Crosses:
                 {
                     throw new NotSupportedException();
                 }
-            case QueryType.CONTAINS:
+            case QueryType.Contains:
                 {
                     int minOffset = dim * bytesPerDim;
                     int maxOffset = minOffset + bytesPerDim * numDims;
                     if (comparator(queryPackedValue, maxOffset, maxPackedValue, maxOffset) > 0 || comparator(queryPackedValue, minOffset, minPackedValue, minOffset) < 0)
                     {
                         // all ranges are either less than the query max or greater than the query min
-                        return Relation.CELL_OUTSIDE_QUERY;
+                        return Relation.CellOutsideQuery;
                     }
                     if (comparator(queryPackedValue, maxOffset, minPackedValue, maxOffset) <= 0 && comparator(queryPackedValue, minOffset, maxPackedValue, minOffset) >= 0)
                     {
-                        return Relation.CELL_INSIDE_QUERY;
+                        return Relation.CellInsideQuery;
                     }
-                    return Relation.CELL_CROSSES_QUERY;
+                    return Relation.CellCrossesQuery;
                 }
 
-            case QueryType.WITHIN:
+            case QueryType.Within:
                 {
                     int minOffset = dim * bytesPerDim;
                     int maxOffset = minOffset + bytesPerDim * numDims;
                     if (comparator(queryPackedValue, maxOffset, minPackedValue, maxOffset) < 0 || comparator(queryPackedValue, minOffset, maxPackedValue, minOffset) > 0)
                     {
                         // all ranges have at least one point outside of the query
-                        return Relation.CELL_OUTSIDE_QUERY;
+                        return Relation.CellOutsideQuery;
                     }
                     if (comparator(queryPackedValue, maxOffset, maxPackedValue, maxOffset) >= 0 && comparator(queryPackedValue, minOffset, minPackedValue, minOffset) <= 0)
                     {
-                        return Relation.CELL_INSIDE_QUERY;
+                        return Relation.CellInsideQuery;
                     }
-                    return Relation.CELL_CROSSES_QUERY;
+                    return Relation.CellCrossesQuery;
                 }
-            case QueryType.INTERSECTS:
+            case QueryType.Intersects:
                 {
                     int minOffset = dim * bytesPerDim;
                     int maxOffset = minOffset + bytesPerDim * numDims;
                     if (comparator(queryPackedValue, maxOffset, minPackedValue, minOffset) < 0 || comparator(queryPackedValue, minOffset, maxPackedValue, maxOffset) > 0)
                     {
                         // disjoint
-                        return Relation.CELL_OUTSIDE_QUERY;
+                        return Relation.CellOutsideQuery;
                     }
                     if (comparator(queryPackedValue, maxOffset, maxPackedValue, minOffset) >= 0 && comparator(queryPackedValue, minOffset, minPackedValue, maxOffset) <= 0)
                     {
-                        return Relation.CELL_INSIDE_QUERY;
+                        return Relation.CellInsideQuery;
                     }
-                    return Relation.CELL_CROSSES_QUERY;
+                    return Relation.CellCrossesQuery;
                 }
             default:
                 throw new NotImplementedException();
@@ -563,23 +563,23 @@ public static class RangeFieldQueryTypeUtils
     {
         switch (type)
         {
-            case RangeFieldQuery.QueryType.CROSSES:
+            case RangeFieldQuery.QueryType.Crosses:
                 {
                     throw new NotSupportedException();
                 }
-            case QueryType.CONTAINS:
+            case QueryType.Contains:
                 {
                     int minOffset = dim * bytesPerDim;
                     int maxOffset = minOffset + bytesPerDim * numDims;
                     return comparator(queryPackedValue, minOffset, packedValue, minOffset) >= 0 && comparator(queryPackedValue, maxOffset, packedValue, maxOffset) <= 0;
                 }
-            case QueryType.WITHIN:
+            case QueryType.Within:
                 {
                     int minOffset = dim * bytesPerDim;
                     int maxOffset = minOffset + bytesPerDim * numDims;
                     return comparator(queryPackedValue, minOffset, packedValue, minOffset) <= 0 && comparator(queryPackedValue, maxOffset, packedValue, maxOffset) >= 0;
                 }
-            case QueryType.INTERSECTS:
+            case QueryType.Intersects:
                 {
                     int minOffset = dim * bytesPerDim;
                     int maxOffset = minOffset + bytesPerDim * numDims;
@@ -594,23 +594,23 @@ public static class RangeFieldQueryTypeUtils
     {
         switch (type)
         {
-            case RangeFieldQuery.QueryType.CROSSES:
+            case RangeFieldQuery.QueryType.Crosses:
                 {
-                    Relation intersectRelation = QueryType.INTERSECTS.Compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, comparator);
-                    if (intersectRelation == Relation.CELL_OUTSIDE_QUERY)
+                    Relation intersectRelation = QueryType.Intersects.Compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, comparator);
+                    if (intersectRelation == Relation.CellOutsideQuery)
                     {
-                        return Relation.CELL_OUTSIDE_QUERY;
+                        return Relation.CellOutsideQuery;
                     }
-                    Relation withinRelation = QueryType.WITHIN.Compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, comparator);
-                    if (withinRelation == Relation.CELL_INSIDE_QUERY)
+                    Relation withinRelation = QueryType.Within.Compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, comparator);
+                    if (withinRelation == Relation.CellInsideQuery)
                     {
-                        return Relation.CELL_OUTSIDE_QUERY;
+                        return Relation.CellOutsideQuery;
                     }
-                    if (intersectRelation == Relation.CELL_INSIDE_QUERY && withinRelation == Relation.CELL_OUTSIDE_QUERY)
+                    if (intersectRelation == Relation.CellInsideQuery && withinRelation == Relation.CellOutsideQuery)
                     {
-                        return Relation.CELL_INSIDE_QUERY;
+                        return Relation.CellInsideQuery;
                     }
-                    return Relation.CELL_CROSSES_QUERY;
+                    return Relation.CellCrossesQuery;
                 }
             default:
                 {
@@ -618,16 +618,16 @@ public static class RangeFieldQueryTypeUtils
                     for (int dim = 0; dim < numDims; ++dim)
                     {
                         Relation relation = Compare(type, queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, dim, comparator);
-                        if (relation == Relation.CELL_OUTSIDE_QUERY)
+                        if (relation == Relation.CellOutsideQuery)
                         {
-                            return Relation.CELL_OUTSIDE_QUERY;
+                            return Relation.CellOutsideQuery;
                         }
-                        else if (relation != Relation.CELL_INSIDE_QUERY)
+                        else if (relation != Relation.CellInsideQuery)
                         {
                             inside = false;
                         }
                     }
-                    return inside ? Relation.CELL_INSIDE_QUERY : Relation.CELL_CROSSES_QUERY;
+                    return inside ? Relation.CellInsideQuery : Relation.CellCrossesQuery;
                 }
         }
     }
@@ -636,8 +636,8 @@ public static class RangeFieldQueryTypeUtils
     {
         switch (type)
         {
-            case RangeFieldQuery.QueryType.CROSSES:
-                return RangeFieldQuery.QueryType.INTERSECTS.Matches(queryPackedValue, packedValue, numDims, bytesPerDim, comparator) && RangeFieldQuery.QueryType.WITHIN.Matches(queryPackedValue, packedValue, numDims, bytesPerDim, comparator) == false;
+            case RangeFieldQuery.QueryType.Crosses:
+                return RangeFieldQuery.QueryType.Intersects.Matches(queryPackedValue, packedValue, numDims, bytesPerDim, comparator) && RangeFieldQuery.QueryType.Within.Matches(queryPackedValue, packedValue, numDims, bytesPerDim, comparator) == false;
 
             default:
                 {

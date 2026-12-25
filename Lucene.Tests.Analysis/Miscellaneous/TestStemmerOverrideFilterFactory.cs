@@ -10,7 +10,7 @@ public class TestStemmerOverrideFilterFactory : BaseTokenStreamFactoryTestCase
         // our stemdict stems dogs to 'cat'
         TextReader reader = new StringReader("testing dogs");
         TokenStream stream = WhitespaceMockTokenizer(reader);
-        stream = TokenFilterFactory("StemmerOverride", Version.LATEST, new StringMockResourceLoader("dogs\tcat"), "dictionary", "stemdict.txt").Create(stream);
+        stream = TokenFilterFactory("StemmerOverride", Version.Latest, new StringMockResourceLoader("dogs\tcat"), "dictionary", "stemdict.txt").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "test", "cat" });
     }
@@ -19,7 +19,7 @@ public class TestStemmerOverrideFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("testing DoGs");
         TokenStream stream = WhitespaceMockTokenizer(reader);
-        stream = TokenFilterFactory("StemmerOverride", Version.LATEST, new StringMockResourceLoader("dogs\tcat"), "dictionary", "stemdict.txt", "ignoreCase", "true").Create(stream);
+        stream = TokenFilterFactory("StemmerOverride", Version.Latest, new StringMockResourceLoader("dogs\tcat"), "dictionary", "stemdict.txt", "ignoreCase", "true").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "test", "cat" });
     }

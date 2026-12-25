@@ -42,7 +42,7 @@ public class IntervalQueryNode : QueryNodeImpl, IFieldableNode
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        return String.Format(Locale.ROOT, "{0}:{1}", field, source);
+        return String.Format(Locale.Root, "{0}:{1}", field, source);
     }
 
     public override string ToString()

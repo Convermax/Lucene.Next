@@ -16,29 +16,29 @@ public abstract class MatchesTestBase : LuceneTestCase
     protected IndexSearcher searcher;
     protected Directory directory;
     protected IndexReader reader = null;
-    protected static readonly string FIELD_WITH_OFFSETS = "field_offsets";
-    protected static readonly string FIELD_NO_OFFSETS = "field_no_offsets";
-    protected static readonly string FIELD_DOCS_ONLY = "field_docs_only";
-    protected static readonly string FIELD_FREQS = "field_freqs";
-    protected static readonly string FIELD_POINT = "field_point";
-    private static readonly FieldType OFFSETS = new FieldType(TextField.TYPE_STORED);
+    protected static readonly string FieldWithOffsets = "field_offsets";
+    protected static readonly string FieldNoOffsets = "field_no_offsets";
+    protected static readonly string FieldDocsOnly = "field_docs_only";
+    protected static readonly string FieldFreqs = "field_freqs";
+    protected static readonly string FieldPoint = "field_point";
+    private static readonly FieldType Offsets = new FieldType(TextField.TypeStored);
     static MatchesTestBase()
     {
-        OFFSETS.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        Offsets.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         MatchesTestBase2();
     }
 
-    private static readonly FieldType DOCS = new FieldType(TextField.TYPE_STORED);
+    private static readonly FieldType Docs = new FieldType(TextField.TypeStored);
     static void MatchesTestBase2()
     {
-        DOCS.SetIndexOptions(IndexOptions.DOCS);
+        Docs.SetIndexOptions(IndexOptions.Docs);
         MatchesTestBase3();
     }
 
-    private static readonly FieldType DOCS_AND_FREQS = new FieldType(TextField.TYPE_STORED);
+    private static readonly FieldType docsAndFreqs = new FieldType(TextField.TypeStored);
     static void MatchesTestBase3()
     {
-        DOCS_AND_FREQS.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        docsAndFreqs.SetIndexOptions(IndexOptions.DocsAndFreqs);
     }
 
     public override void Dispose()
@@ -57,14 +57,14 @@ public abstract class MatchesTestBase : LuceneTestCase
         for (int i = 0; i < docFields.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewField(FIELD_WITH_OFFSETS, docFields[i], OFFSETS));
-            doc.Add(NewField(FIELD_NO_OFFSETS, docFields[i], TextField.TYPE_STORED));
-            doc.Add(NewField(FIELD_DOCS_ONLY, docFields[i], DOCS));
-            doc.Add(NewField(FIELD_FREQS, docFields[i], DOCS_AND_FREQS));
-            doc.Add(new IntPoint(FIELD_POINT, 10));
-            doc.Add(new NumericDocValuesField(FIELD_POINT, 10));
+            doc.Add(NewField(FieldWithOffsets, docFields[i], Offsets));
+            doc.Add(NewField(FieldNoOffsets, docFields[i], TextField.TypeStored));
+            doc.Add(NewField(FieldDocsOnly, docFields[i], Docs));
+            doc.Add(NewField(FieldFreqs, docFields[i], docsAndFreqs));
+            doc.Add(new IntPoint(FieldPoint, 10));
+            doc.Add(new NumericDocValuesField(FieldPoint, 10));
             doc.Add(new NumericDocValuesField("id", i));
-            doc.Add(NewField("id", Convert.ToString(i), TextField.TYPE_STORED));
+            doc.Add(NewField("id", Convert.ToString(i), TextField.TypeStored));
             writer.AddDocument(doc);
         }
 
@@ -83,7 +83,7 @@ public abstract class MatchesTestBase : LuceneTestCase
     ///     docid, followed by pairs of start and end positions</param>
     protected virtual void CheckMatches(Query q, string field, int[][] expected)
     {
-        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);
         for (int i = 0; i < expected.Length; i++)
         {
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();
@@ -117,7 +117,7 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <param name = "expected">an array of expected label counts, one entry per document</param>
     protected virtual void CheckLabelCount(Query q, string field, int[] expected)
     {
-        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);
         for (int i = 0; i < expected.Length; i++)
         {
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();
@@ -183,7 +183,7 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <param name = "expected">an array of booleans indicating if matches are expected from each document</param>
     protected virtual void CheckNoPositionsMatches(Query q, string field, bool[] expected)
     {
-        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);
         for (int i = 0; i < expected.Length; i++)
         {
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();
@@ -215,7 +215,7 @@ public abstract class MatchesTestBase : LuceneTestCase
     ///     query names that match</param>
     protected virtual void CheckSubMatches(Query q, string[][] expectedNames)
     {
-        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.COMPLETE_NO_SCORES, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.CompleteNoScores, 1);
         for (int i = 0; i < expectedNames.Length; i++)
         {
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();
@@ -246,7 +246,7 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <param name = "field">the field</param>
     protected virtual void AssertIsLeafMatch(Query q, string field)
     {
-        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);
         for (int i = 0; i < searcher.GetIndexReader().MaxDoc(); i++)
         {
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();
@@ -279,7 +279,7 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <param name = "expected">an array per doc of arrays per match of an array of expected submatches</param>
     protected virtual void CheckTermMatches(Query q, string field, TermMatch[][][] expected)
     {
-        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);
         for (int i = 0; i < expected.Length; i++)
         {
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();

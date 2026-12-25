@@ -72,7 +72,7 @@ public class TestLeakFS : MockFileSystemTestCase
         finally
         {
             executorService.Shutdown();
-            executorService.AwaitTermination(5, TimeUnit.SECONDS);
+            executorService.AwaitTermination(5, TimeUnit.Seconds);
         }
     }
 

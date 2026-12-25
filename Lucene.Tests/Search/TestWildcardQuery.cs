@@ -28,7 +28,7 @@ public class TestWildcardQuery : LuceneTestCase
         foreach (string category in categories)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("category", category, Field.Store.YES));
+            doc.Add(NewStringField("category", category, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -62,7 +62,7 @@ public class TestWildcardQuery : LuceneTestCase
         foreach (string category in categories)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("category", category, Field.Store.YES));
+            doc.Add(NewStringField("category", category, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -111,13 +111,13 @@ public class TestWildcardQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         MultiTermQuery wq = new WildcardQuery(new Term("field", "nowildcard"));
         AssertMatches(searcher, wq, 1);
-        Query q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.SCORING_BOOLEAN_REWRITE));
+        Query q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.ScoringBooleanRewrite));
         AssertThat(q, InstanceOf(typeof(TermQuery)));
-        q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.CONSTANT_SCORE_REWRITE));
+        q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.ConstantScoreRewrite));
         AssertThat(q, InstanceOf(typeof(MultiTermQueryConstantScoreWrapper<MultiTermQuery>)));
-        q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE));
+        q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.ConstantScoreBlendedRewrite));
         AssertThat(q, InstanceOf(typeof(MultiTermQueryConstantScoreBlendedWrapper<MultiTermQuery>)));
-        q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE));
+        q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.ConstantScoreBooleanRewrite));
         AssertThat(q, InstanceOf(typeof(ConstantScoreQuery)));
         reader.Dispose();
         indexStore.Dispose();
@@ -131,7 +131,7 @@ public class TestWildcardQuery : LuceneTestCase
         Directory indexStore = GetIndexStore("field", new string[] { "nowildcard", "nowildcardx" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
-        MultiTermQuery wq = new WildcardQuery(new Term("field", ""), MultiTermQuery.SCORING_BOOLEAN_REWRITE);
+        MultiTermQuery wq = new WildcardQuery(new Term("field", ""), MultiTermQuery.ScoringBooleanRewrite);
         AssertMatches(searcher, wq, 0);
         Query q = searcher.Rewrite(wq);
         AssertThat(q, InstanceOf(typeof(MatchNoDocsQuery)));
@@ -172,10 +172,10 @@ public class TestWildcardQuery : LuceneTestCase
         Query query4 = new WildcardQuery(new Term("body", "m*tal*"));
         Query query5 = new WildcardQuery(new Term("body", "m*tals"));
         BooleanQuery.Builder query6 = new BooleanQuery.Builder();
-        query6.Add(query5, Occur.SHOULD);
+        query6.Add(query5, Occur.Should);
         BooleanQuery.Builder query7 = new BooleanQuery.Builder();
-        query7.Add(query3, Occur.SHOULD);
-        query7.Add(query5, Occur.SHOULD);
+        query7.Add(query3, Occur.Should);
+        query7.Add(query5, Occur.Should);
         // Queries do not automatically lower-case search terms:
         Query query8 = new WildcardQuery(new Term("body", "M*tal*"));
         AssertMatches(searcher, query1, 1);
@@ -248,7 +248,7 @@ public class TestWildcardQuery : LuceneTestCase
 
     private static Automaton Det(Automaton a)
     {
-        return Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        return Operations.Determinize(a, Operations.DefaultDeterminizeWorkLimit);
     }
 
     public virtual void TestRepeatedAsterisksCollapse()
@@ -299,7 +299,7 @@ public class TestWildcardQuery : LuceneTestCase
         for (int i = 0; i < contents.Length; ++i)
         {
             Document doc = new Document();
-            doc.Add(NewTextField(field, contents[i], Field.Store.YES));
+            doc.Add(NewTextField(field, contents[i], Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -411,7 +411,7 @@ public class TestWildcardQuery : LuceneTestCase
         for (int i = 0; i < docs.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField(field, docs[i], Field.Store.NO));
+            doc.Add(NewTextField(field, docs[i], Field.Store.No));
             iw.AddDocument(doc);
         }
 
@@ -421,7 +421,7 @@ public class TestWildcardQuery : LuceneTestCase
         // test queries that must find all
         foreach (Query q in matchAll)
         {
-            if (VERBOSE)
+            if (Verbose)
                 JavaSystem.Out.Println("matchAll: q=" + q + " " + q.GetType().GetName());
             ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
             AssertEquals(docs.Length, hits.Length);
@@ -430,7 +430,7 @@ public class TestWildcardQuery : LuceneTestCase
         // test queries that must find none
         foreach (Query q in matchNone)
         {
-            if (VERBOSE)
+            if (Verbose)
                 JavaSystem.Out.Println("matchNone: q=" + q + " " + q.GetType().GetName());
             ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
             AssertEquals(0, hits.Length);
@@ -442,7 +442,7 @@ public class TestWildcardQuery : LuceneTestCase
             for (int j = 0; j < matchOneDocPrefix[i].Length; j++)
             {
                 Query q = matchOneDocPrefix[i][j];
-                if (VERBOSE)
+                if (Verbose)
                     JavaSystem.Out.Println("match 1 prefix: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
                 ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
                 AssertEquals(1, hits.Length);
@@ -456,7 +456,7 @@ public class TestWildcardQuery : LuceneTestCase
             for (int j = 0; j < matchOneDocWild[i].Length; j++)
             {
                 Query q = matchOneDocWild[i][j];
-                if (VERBOSE)
+                if (Verbose)
                     JavaSystem.Out.Println("match 1 wild: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
                 ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
                 AssertEquals(1, hits.Length);
@@ -478,7 +478,7 @@ public class TestWildcardQuery : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewStringField("body", big, Field.Store.YES));
+        doc.Add(NewStringField("body", big, Field.Store.Yes));
         writer.AddDocument(doc);
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
@@ -496,13 +496,13 @@ public class TestWildcardQuery : LuceneTestCase
         for (int i = 0; i < 1000; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("body", "foo bar", Field.Store.NO));
+            doc.Add(NewStringField("body", "foo bar", Field.Store.No));
             writer.AddDocument(doc);
             doc = new Document();
-            doc.Add(NewStringField("body", "foo wuzzle", Field.Store.NO));
+            doc.Add(NewStringField("body", "foo wuzzle", Field.Store.No));
             writer.AddDocument(doc);
             doc = new Document();
-            doc.Add(NewStringField("body", "bar " + i, Field.Store.NO));
+            doc.Add(NewStringField("body", "bar " + i, Field.Store.No));
             writer.AddDocument(doc);
         }
 
@@ -514,7 +514,7 @@ public class TestWildcardQuery : LuceneTestCase
         LeafReaderContext lrc = reader.Leaves()[0];
         WildcardQuery query = new WildcardQuery(new Term("body", "foo*"));
         Query rewritten = searcher.Rewrite(query);
-        Weight weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1.0F);
+        Weight weight = rewritten.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1.0F);
         ScorerSupplier supplier = weight.ScorerSupplier(lrc);
         // Automaton queries have an unknown term count, so term collection is deferred to get() and the
         // cost is the worst-case estimate (sum of doc freqs across all terms) rather than the sum over
@@ -522,7 +522,7 @@ public class TestWildcardQuery : LuceneTestCase
         AssertEquals(3000, supplier.Cost());
         query = new WildcardQuery(new Term("body", "bar*"));
         rewritten = searcher.Rewrite(query);
-        weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1.0F);
+        weight = rewritten.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1.0F);
         supplier = weight.ScorerSupplier(lrc);
         // Too many terms, assume worst-case all terms match
         AssertEquals(3000, supplier.Cost());
@@ -542,7 +542,7 @@ public class TestWildcardQuery : LuceneTestCase
         for (int i = 0; i < 1000; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("body", "foo " + i, Field.Store.NO));
+            doc.Add(NewStringField("body", "foo " + i, Field.Store.No));
             writer.AddDocument(doc);
         }
 
@@ -556,7 +556,7 @@ public class TestWildcardQuery : LuceneTestCase
         // Leading wildcard => automaton query, getTermsCount() == -1.
         WildcardQuery query = new WildcardQuery(new Term("body", "*foo*"));
         Query rewritten = searcher.Rewrite(query);
-        Weight weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1.0F);
+        Weight weight = rewritten.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1.0F);
         termsEnumNextCalls.Set(0);
         ScorerSupplier supplier = weight.ScorerSupplier(lrc);
         AssertNotNull(supplier);

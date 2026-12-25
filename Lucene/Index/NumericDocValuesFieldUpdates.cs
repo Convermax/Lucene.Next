@@ -39,18 +39,18 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 
     private IAbstractPagedMutable values;
     private readonly long minValue;
-    internal NumericDocValuesFieldUpdates(long delGen, string field, int maxDoc) : this(delGen, field, DocValuesType.NUMERIC, maxDoc)
+    internal NumericDocValuesFieldUpdates(long delGen, string field, int maxDoc) : this(delGen, field, DocValuesType.Numeric, maxDoc)
     {
     }
 
     internal NumericDocValuesFieldUpdates(long delGen, string field, DocValuesType type, int maxDoc) : base(maxDoc, delGen, field, type)
     {
         // we don't know the min/max range so we use the growable writer here to adjust as we go.
-        values = new PagedGrowableWriter(1, PAGE_SIZE, 1, PackedInts.DEFAULT);
+        values = new PagedGrowableWriter(1, PageSize, 1, PackedInts.Default);
         minValue = 0;
     }
 
-    internal NumericDocValuesFieldUpdates(long delGen, string field, long minValue, long maxValue, int maxDoc) : this(delGen, field, DocValuesType.NUMERIC, minValue, maxValue, maxDoc)
+    internal NumericDocValuesFieldUpdates(long delGen, string field, long minValue, long maxValue, int maxDoc) : this(delGen, field, DocValuesType.Numeric, minValue, maxValue, maxDoc)
     {
     }
 
@@ -59,7 +59,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         if (Asserts.Enabled && !(minValue <= maxValue))
             throw new InvalidOperationException("minValue must be <= maxValue [" + minValue + " > " + maxValue + "]");
         int bitsPerValue = PackedInts.UnsignedBitsRequired(maxValue - minValue);
-        values = new PagedMutable(1, PAGE_SIZE, bitsPerValue, PackedInts.DEFAULT);
+        values = new PagedMutable(1, PageSize, bitsPerValue, PackedInts.Default);
         this.minValue = minValue;
     }
 
@@ -110,7 +110,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 
     public override long RamBytesUsed()
     {
-        return values.RamBytesUsed() + base.RamBytesUsed() + sizeof(long) + RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+        return values.RamBytesUsed() + base.RamBytesUsed() + sizeof(long) + RamUsageEstimator.NumBytesObjectRef;
     }
 
     internal class SingleValueNumericDocValuesFieldUpdates : DocValuesFieldUpdates
@@ -119,7 +119,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         private readonly BitSet bitSet;
         private BitSet hasNoValue;
         private bool hasAtLeastOneValue;
-        internal SingleValueNumericDocValuesFieldUpdates(long delGen, string field, int maxDoc, long value) : this(delGen, field, DocValuesType.NUMERIC, maxDoc, value)
+        internal SingleValueNumericDocValuesFieldUpdates(long delGen, string field, int maxDoc, long value) : this(delGen, field, DocValuesType.Numeric, maxDoc, value)
         {
         }
 

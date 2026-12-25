@@ -43,7 +43,7 @@ public class TestBlockMaxConjunction : LuceneTestCase
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
             {
-                doc.Add(new StringField("foo", Convert.ToString(start + j), Field.Store.NO));
+                doc.Add(new StringField("foo", Convert.ToString(start + j), Field.Store.No));
             }
 
             w.AddDocument(doc);
@@ -61,21 +61,21 @@ public class TestBlockMaxConjunction : LuceneTestCase
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
             for (int i = 0; i < numClauses; ++i)
             {
-                builder.Add(MaybeWrap(new TermQuery(new Term("foo", Convert.ToString(start + i)))), Occur.MUST);
+                builder.Add(MaybeWrap(new TermQuery(new Term("foo", Convert.ToString(start + i)))), Occur.Must);
             }
 
             Query query = builder.Build();
             CheckHits.CheckTopScores(Random(), query, searcher);
             int filterTerm = Random().NextInt(30);
-            Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.FILTER).Build();
+            Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.Must).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.Filter).Build();
             CheckHits.CheckTopScores(Random(), filteredQuery, searcher);
             builder = new BooleanQuery.Builder();
             for (int i = 0; i < numClauses; ++i)
             {
-                builder.Add(MaybeWrapTwoPhase(new TermQuery(new Term("foo", Convert.ToString(start + i)))), Occur.MUST);
+                builder.Add(MaybeWrapTwoPhase(new TermQuery(new Term("foo", Convert.ToString(start + i)))), Occur.Must);
             }
 
-            Query twoPhaseQuery = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.FILTER).Build();
+            Query twoPhaseQuery = new BooleanQuery.Builder().Add(query, Occur.Must).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.Filter).Build();
             CheckHits.CheckTopScores(Random(), twoPhaseQuery, searcher);
         }
 

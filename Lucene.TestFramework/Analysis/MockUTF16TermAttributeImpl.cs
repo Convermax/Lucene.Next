@@ -9,7 +9,7 @@ public class MockUTF16TermAttributeImpl : CharTermAttribute
     /// <summary>
     /// Factory that returns an instance of this class for CharTermAttribute
     /// </summary>
-    public static readonly AttributeFactory UTF16_TERM_ATTRIBUTE_FACTORY = AttributeFactory.GetStaticImplementation<MockUTF16TermAttributeImpl>(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY, typeof(MockUTF16TermAttributeImpl));
+    public static readonly AttributeFactory Utf16TermAttributeFactory = AttributeFactory.GetStaticImplementation<MockUTF16TermAttributeImpl>(AttributeFactory.DefaultAttributeFactory, typeof(MockUTF16TermAttributeImpl));
     public override BytesRef GetBytesRef()
     {
         BytesRef @ref = this.builder.Get();

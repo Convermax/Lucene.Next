@@ -16,7 +16,7 @@ public class TestRollingBuffer : LuceneTestCase
     public virtual void Test()
     {
         RollingBuffer<Position> buffer = new AnonymousRollingBuffer();
-        for (int iter = 0; iter < 100 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 100 * RandomMultiplier; iter++)
         {
             int freeBeforePos = 0;
             int maxPos = AtLeast(10000);
@@ -31,7 +31,7 @@ public class TestRollingBuffer : LuceneTestCase
                     int inc = random.NextInt(limit);
                     int pos = freeBeforePos + inc;
                     posUpto = Math.Max(posUpto, pos);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  check pos=" + pos + " posUpto=" + posUpto);
                     }
@@ -54,7 +54,7 @@ public class TestRollingBuffer : LuceneTestCase
                         freeBeforePos += random.NextInt(posUpto - freeBeforePos);
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  freeBeforePos=" + freeBeforePos);
                     }

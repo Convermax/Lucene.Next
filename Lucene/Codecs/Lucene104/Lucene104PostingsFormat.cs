@@ -260,7 +260,7 @@ namespace Lucene.Codecs.Lucene104;
 /// <item><description>OffsetDelta/2 is the difference between this position's startOffset from the previous
 ///             occurrence (or zero, if this is the first occurrence in this document). If
 ///             OffsetDelta is odd, then the length (endOffset-startOffset) differs from the previous
-///             occurrence and an OffsetLength follows. Offset data is only written for <c>IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS</c>.</description></item>
+///             occurrence and an OffsetLength follows. Offset data is only written for <c>IndexOptions.DocsAndFreqsAndPositionsAndOffsets</c>.</description></item>
 /// </list>
 /// <para>
 /// &lt;/dl&gt;
@@ -316,34 +316,34 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
     /// <summary>
     /// Filename extension for some small metadata about how postings are encoded.
     /// </summary>
-    public static readonly string META_EXTENSION = "psm";
+    public static readonly string MetaExtension = "psm";
     /// <summary>
     /// Filename extension for document number, frequencies, and skip data. See chapter: Frequencies and Skip Data
     /// </summary>
-    public static readonly string DOC_EXTENSION = "doc";
+    public static readonly string DocExtension = "doc";
     /// <summary>
     /// Filename extension for positions. See chapter: Positions
     /// </summary>
-    public static readonly string POS_EXTENSION = "pos";
+    public static readonly string PosExtension = "pos";
     /// <summary>
     /// Filename extension for payloads and offsets. See chapter: Payloads and
     /// Offsets
     /// </summary>
-    public static readonly string PAY_EXTENSION = "pay";
+    public static readonly string PayExtension = "pay";
     /// <summary>
     /// Size of blocks.
     /// </summary>
-    public static readonly int BLOCK_SIZE = ForUtil.BLOCK_SIZE;
-    internal static readonly int BLOCK_MASK = BLOCK_SIZE - 1;
+    public static readonly int BlockSize = ForUtil.BlockSize;
+    internal static readonly int BlockMask = BlockSize - 1;
     /// <summary>
     /// We insert skip data on every block and every SKIP_FACTOR=32 blocks.
     /// </summary>
-    public static readonly int LEVEL1_FACTOR = 32;
+    public static readonly int Level1Factor = 32;
     /// <summary>
     /// Total number of docs covered by level 1 skip data: 32 * 256 = 8,192
     /// </summary>
-    public static readonly int LEVEL1_NUM_DOCS = LEVEL1_FACTOR * BLOCK_SIZE;
-    internal static readonly int LEVEL1_MASK = LEVEL1_NUM_DOCS - 1;
+    public static readonly int Level1NumDocs = Level1Factor * BlockSize;
+    internal static readonly int Level1Mask = Level1NumDocs - 1;
     /// <summary>
     /// Return the class that implements <see cref="ImpactsEnum"/> in this <see cref="Lucene.Codecs.PostingsFormat"/>. This is
     /// internally used to help the JVM make good inlining decisions.
@@ -354,20 +354,20 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
         return typeof(Lucene104PostingsReader.BlockPostingsEnum);
     }
 
-    internal static readonly string TERMS_CODEC = "Lucene104PostingsWriterTerms";
-    internal static readonly string META_CODEC = "Lucene104PostingsWriterMeta";
-    internal static readonly string DOC_CODEC = "Lucene104PostingsWriterDoc";
-    internal static readonly string POS_CODEC = "Lucene104PostingsWriterPos";
-    internal static readonly string PAY_CODEC = "Lucene104PostingsWriterPay";
-    internal static readonly int VERSION_START = 0;
-    internal static readonly int VERSION_CURRENT = VERSION_START;
+    internal static readonly string TermsCodec = "Lucene104PostingsWriterTerms";
+    internal static readonly string MetaCodec = "Lucene104PostingsWriterMeta";
+    internal static readonly string DocCodec = "Lucene104PostingsWriterDoc";
+    internal static readonly string PosCodec = "Lucene104PostingsWriterPos";
+    internal static readonly string PayCodec = "Lucene104PostingsWriterPay";
+    internal static readonly int VersionStart = 0;
+    internal static readonly int VersionCurrent = VersionStart;
     private readonly int version;
     private readonly int minTermBlockSize;
     private readonly int maxTermBlockSize;
     /// <summary>
     /// Creates <c>Lucene104PostingsFormat</c> with default settings.
     /// </summary>
-    public Lucene104PostingsFormat() : this(Lucene103BlockTreeTermsWriter.DEFAULT_MIN_BLOCK_SIZE, Lucene103BlockTreeTermsWriter.DEFAULT_MAX_BLOCK_SIZE)
+    public Lucene104PostingsFormat() : this(Lucene103BlockTreeTermsWriter.DefaultMinBlockSize, Lucene103BlockTreeTermsWriter.DefaultMaxBlockSize)
     {
     }
 
@@ -375,7 +375,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
     /// Creates <c>Lucene104PostingsFormat</c> with custom values for <c>minBlockSize</c> and <c>maxBlockSize</c> passed to block terms dictionary.
     /// </summary>
     /// <remarks>See <c>Lucene103BlockTreeTermsWriter.Lucene103BlockTreeTermsWriter(SegmentWriteState, PostingsWriterBase, int, int)</c></remarks>
-    public Lucene104PostingsFormat(int minTermBlockSize, int maxTermBlockSize) : this(minTermBlockSize, maxTermBlockSize, VERSION_CURRENT)
+    public Lucene104PostingsFormat(int minTermBlockSize, int maxTermBlockSize) : this(minTermBlockSize, maxTermBlockSize, VersionCurrent)
     {
     }
 
@@ -384,7 +384,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
     /// </summary>
     public Lucene104PostingsFormat(int minTermBlockSize, int maxTermBlockSize, int version) : base("Lucene104")
     {
-        if (version < VERSION_START || version > VERSION_CURRENT)
+        if (version < VersionStart || version > VersionCurrent)
         {
             throw new ArgumentException("Version out of range: " + version);
         }
@@ -430,25 +430,25 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
     public sealed class IntBlockTermState : BlockTermState
     {
         /// <summary>
-        /// file pointer to the start of the doc ids enumeration, in <c>DOC_EXTENSION</c> file
+        /// file pointer to the start of the doc ids enumeration, in <c>DocExtension</c> file
         /// </summary>
         public long docStartFP;
         /// <summary>
-        /// file pointer to the start of the positions enumeration, in <c>POS_EXTENSION</c> file
+        /// file pointer to the start of the positions enumeration, in <c>PosExtension</c> file
         /// </summary>
         public long posStartFP;
         /// <summary>
-        /// file pointer to the start of the payloads enumeration, in <c>PAY_EXTENSION</c> file
+        /// file pointer to the start of the payloads enumeration, in <c>PayExtension</c> file
         /// </summary>
         public long payStartFP;
         /// <summary>
         /// <para>
-        /// file offset for the last position in the last block, if there are more than <see cref="ForUtil.BLOCK_SIZE"/> positions; otherwise -1
+        /// file offset for the last position in the last block, if there are more than <see cref="ForUtil.BlockSize"/> positions; otherwise -1
         /// </para>
         /// <para>
         /// One might think to use total term frequency to track how many positions are left to read
         /// as we decode the blocks, and decode the last block differently when num_left_positions &lt;
-        /// BLOCK_SIZE. Unfortunately this won't work since the tracking will be messed up when we skip
+        /// BlockSize. Unfortunately this won't work since the tracking will be messed up when we skip
         /// blocks as the skipper will only tell us new position offset (start of block) and number of
         /// positions to skip for that block, without telling us how many positions it has skipped.
         /// </para>

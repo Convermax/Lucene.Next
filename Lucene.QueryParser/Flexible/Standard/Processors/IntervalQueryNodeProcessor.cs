@@ -30,7 +30,7 @@ public class IntervalQueryNodeProcessor : QueryNodeProcessorImpl
     private Analyzer analyzer;
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        this.analyzer = GetQueryConfigHandler()[ConfigurationKeys.ANALYZER];
+        this.analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
         return base.Process(queryTree);
     }
 
@@ -40,7 +40,7 @@ public class IntervalQueryNodeProcessor : QueryNodeProcessorImpl
         {
             if (this.analyzer == null)
             {
-                throw new QueryNodeException(new MessageImpl(QueryParserMessages.ANALYZER_REQUIRED, intervalQueryNode.ToString()));
+                throw new QueryNodeException(new MessageImpl(QueryParserMessages.AnalyzerRequired, intervalQueryNode.ToString()));
             }
 
             intervalQueryNode.SetAnalyzer(this.analyzer);

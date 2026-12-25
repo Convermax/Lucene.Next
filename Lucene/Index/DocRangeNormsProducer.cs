@@ -48,7 +48,7 @@ internal sealed class DocRangeNormsProducer : NormsProducer
             // wraps, so stop here rather than stepping an iterator that is still behind us.
             if (doc >= pclass.end)
             {
-                return doc = DocValuesIterator.NO_MORE_DOCS;
+                return doc = DocValuesIterator.NoMoreDocs;
             }
             // The first call seeks to the range; the rest walk inside it.
             return doc = Clamp(doc < pclass.start ? values.Advance(pclass.start) : values.NextDoc());
@@ -67,7 +67,7 @@ internal sealed class DocRangeNormsProducer : NormsProducer
 
         private int Clamp(int d)
         {
-            return d >= pclass.end ? NumericDocValues.NO_MORE_DOCS : d;
+            return d >= pclass.end ? NumericDocValues.NoMoreDocs : d;
         }
     }
 

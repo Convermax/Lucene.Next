@@ -6,7 +6,7 @@ namespace Lucene.Index;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class ReaderUtil
 {
-    private static readonly int[] EMPTY_INT_ARRAY = new int[0];
+    private static readonly int[] EmptyIntArray = new int[0];
     // no instance
     private ReaderUtil()
     {
@@ -151,8 +151,8 @@ public sealed class ReaderUtil
         {
             int[][] docIdsByLeaf1 = new int[numLeaves][];
             int[][] ordinalsByLeaf1 = new int[numLeaves][];
-            Arrays.Fill(docIdsByLeaf1, EMPTY_INT_ARRAY);
-            Arrays.Fill(ordinalsByLeaf1, EMPTY_INT_ARRAY);
+            Arrays.Fill(docIdsByLeaf1, EmptyIntArray);
+            Arrays.Fill(ordinalsByLeaf1, EmptyIntArray);
             return new PartitionedHits(docIdsByLeaf1, ordinalsByLeaf1);
         }
 
@@ -178,8 +178,8 @@ public sealed class ReaderUtil
             long leafEndPacked = ((long)(leaf.docBase + leaf.Reader().MaxDoc())) << 32;
             if (packed[from] >= leafEndPacked)
             {
-                docIdsByLeaf[leafIdx] = EMPTY_INT_ARRAY;
-                ordinalsByLeaf[leafIdx] = EMPTY_INT_ARRAY;
+                docIdsByLeaf[leafIdx] = EmptyIntArray;
+                ordinalsByLeaf[leafIdx] = EmptyIntArray;
                 continue;
             }
 
@@ -206,9 +206,9 @@ public sealed class ReaderUtil
             from = to;
         }
 
-        Arrays.Fill(docIdsByLeaf, leafIdx, numLeaves, EMPTY_INT_ARRAY);
+        Arrays.Fill(docIdsByLeaf, leafIdx, numLeaves, EmptyIntArray);
 
-        Arrays.Fill(ordinalsByLeaf, leafIdx, numLeaves, EMPTY_INT_ARRAY);
+        Arrays.Fill(ordinalsByLeaf, leafIdx, numLeaves, EmptyIntArray);
         return new PartitionedHits(docIdsByLeaf, ordinalsByLeaf);
     }
 }

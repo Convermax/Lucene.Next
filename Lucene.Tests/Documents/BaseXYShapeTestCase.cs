@@ -194,7 +194,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
         //     }
         // }
         //
-        POINT,
+        Point,
         // LINE {
         //
         //     @Override
@@ -203,7 +203,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
         //     }
         // }
         //
-        LINE,
+        Line,
         // POLYGON {
         //
         //     @Override
@@ -220,7 +220,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
         //     }
         // }
         //
-        POLYGON,
+        Polygon,
         // MIXED {
         //
         //     @Override
@@ -229,7 +229,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
         //     }
         // }
         //
-        MIXED
+        Mixed
         // --------------------
         // TODO enum body members
         // private static final ShapeType[] subList = new ShapeType[] { POINT, LINE, POLYGON };
@@ -242,19 +242,19 @@ public static class BaseXYShapeTestCaseShapeTypeUtils
 {
     static BaseXYShapeTestCase.ShapeType[] subList = new BaseXYShapeTestCase.ShapeType[]
     {
-        BaseXYShapeTestCase.ShapeType.POINT,
-        BaseXYShapeTestCase.ShapeType.LINE,
-        BaseXYShapeTestCase.ShapeType.POLYGON
+        BaseXYShapeTestCase.ShapeType.Point,
+        BaseXYShapeTestCase.ShapeType.Line,
+        BaseXYShapeTestCase.ShapeType.Polygon
     };
     public static object NextShape(this BaseXYShapeTestCase.ShapeType type)
     {
         switch (type)
         {
-            case BaseXYShapeTestCase.ShapeType.POINT:
+            case BaseXYShapeTestCase.ShapeType.Point:
                 return ShapeTestUtil.NextXYPoint();
-            case BaseXYShapeTestCase.ShapeType.LINE:
+            case BaseXYShapeTestCase.ShapeType.Line:
                 return ShapeTestUtil.NextLine();
-            case BaseXYShapeTestCase.ShapeType.POLYGON:
+            case BaseXYShapeTestCase.ShapeType.Polygon:
                 while (true)
                 {
                     XYPolygon p = ShapeTestUtil.NextPolygon();
@@ -268,7 +268,7 @@ public static class BaseXYShapeTestCaseShapeTypeUtils
                         // if we can't tessellate; then random polygon generator created a malformed shape
                     }
                 }
-            case BaseXYShapeTestCase.ShapeType.MIXED:
+            case BaseXYShapeTestCase.ShapeType.Mixed:
                 return RandomPicks.RandomFrom(new Random(), subList).NextShape();
             default:
                 throw new NotImplementedException();

@@ -15,7 +15,7 @@ public class ShapeTestUtil
         {
             return SurpriseMePolygon(random);
         }
-        else if (LuceneTestCase.TEST_NIGHTLY && random.NextInt(10) == 1)
+        else if (LuceneTestCase.TestNightly && random.NextInt(10) == 1)
         {
             // this poly is slow to create ... only do it 10% of the time:
             while (true)

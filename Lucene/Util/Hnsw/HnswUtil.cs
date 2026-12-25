@@ -110,7 +110,7 @@ public class HnswUtil
         if (level == 0)
         {
             int nextClear = connectedNodes.NextClearBit(0);
-            while (nextClear != NO_MORE_DOCS)
+            while (nextClear != NoMoreDocs)
             {
                 Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, nextClear);
                 if (Asserts.Enabled && !(component.size > 0))
@@ -184,7 +184,7 @@ public class HnswUtil
             hnswGraph.Seek(level, node);
             int friendOrd;
             int friendCount = 0;
-            while ((friendOrd = hnswGraph.NextNeighbor()) != NO_MORE_DOCS)
+            while ((friendOrd = hnswGraph.NextNeighbor()) != NoMoreDocs)
             {
                 ++friendCount;
                 if (connectedNodes[friendOrd] == false && nodesInStack.Contains(friendOrd) == false)

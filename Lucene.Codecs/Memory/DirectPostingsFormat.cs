@@ -28,9 +28,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
 {
     private readonly int minSkipCount;
     private readonly int lowFreqCutoff;
-    private static readonly int DEFAULT_MIN_SKIP_COUNT = 8;
-    private static readonly int DEFAULT_LOW_FREQ_CUTOFF = 32;
-    public DirectPostingsFormat() : this(DEFAULT_MIN_SKIP_COUNT, DEFAULT_LOW_FREQ_CUTOFF)
+    private static readonly int DefaultMinSkipCount = 8;
+    private static readonly int DefaultLowFreqCutoff = 32;
+    public DirectPostingsFormat() : this(DefaultMinSkipCount, DefaultLowFreqCutoff)
     {
     }
 
@@ -53,7 +53,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
         FieldsProducer postings = PostingsFormat.ForName("Lucene104").FieldsProducer(state);
-        if (state.context.DoContext() != UsageContext.MERGE)
+        if (state.context.DoContext() != UsageContext.Merge)
         {
             FieldsProducer loadedPostings;
             try
@@ -117,7 +117,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
     private sealed class DirectField : Terms, IAccountable
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(DirectField));
+        private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(DirectField));
         private abstract class TermAndSkip : IAccountable
         {
             public int[] skips;
@@ -126,7 +126,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         private sealed class LowFreqTerm : TermAndSkip
         {
-            private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(HighFreqTerm));
+            private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(HighFreqTerm));
             public readonly int[] postings;
             public readonly byte[] payloads;
             public readonly int docFreq;
@@ -141,14 +141,14 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override long RamBytesUsed()
             {
-                return BASE_RAM_BYTES_USED + ((postings != null) ? RamUsageEstimator.SizeOf(postings) : 0) + ((payloads != null) ? RamUsageEstimator.SizeOf(payloads) : 0);
+                return BaseRamBytesUsed + ((postings != null) ? RamUsageEstimator.SizeOf(postings) : 0) + ((payloads != null) ? RamUsageEstimator.SizeOf(payloads) : 0);
             }
         }
 
         // TODO: maybe specialize into prx/no-prx/no-frq cases?
         private sealed class HighFreqTerm : TermAndSkip
         {
-            private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(HighFreqTerm));
+            private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(HighFreqTerm));
             public readonly long totalTermFreq;
             public readonly int[] docIDs;
             public readonly int[] freqs;
@@ -165,7 +165,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override long RamBytesUsed()
             {
-                long sizeInBytes = BASE_RAM_BYTES_USED;
+                long sizeInBytes = BaseRamBytesUsed;
                 sizeInBytes += (docIDs != null) ? RamUsageEstimator.SizeOf(docIDs) : 0;
                 sizeInBytes += (freqs != null) ? RamUsageEstimator.SizeOf(freqs) : 0;
                 if (positions != null)
@@ -253,9 +253,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
             termOffsets = new int[1 + numTerms];
             byte[] termBytes = new byte[1024];
             this.minSkipCount = minSkipCount;
-            hasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
-            hasPos = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-            hasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            hasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
+            hasPos = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+            hasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
             hasPayloads = fieldInfo.HasPayloads();
             BytesRef term;
             PostingsEnum postingsEnum = null;
@@ -280,7 +280,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 termOffsets[count + 1] = termOffset;
                 if (hasPos)
                 {
-                    docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.ALL);
+                    docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.All);
                 }
                 else
                 {
@@ -303,7 +303,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 {
                     ros.Reset();
                     // Pack postings for low-freq terms into a single int[]:
-                    while ((docID = postingsEnum2.NextDoc()) != PostingsEnum.NO_MORE_DOCS)
+                    while ((docID = postingsEnum2.NextDoc()) != PostingsEnum.NoMoreDocs)
                     {
                         scratch.Add(docID);
                         if (hasFreq)
@@ -380,7 +380,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     // Use separate int[] for the postings for high-freq
                     // terms:
                     int upto = 0;
-                    while ((docID = postingsEnum2.NextDoc()) != PostingsEnum.NO_MORE_DOCS)
+                    while ((docID = postingsEnum2.NextDoc()) != PostingsEnum.NoMoreDocs)
                     {
                         docs[upto] = docID;
                         if (hasFreq)
@@ -468,7 +468,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public long RamBytesUsed()
         {
-            long sizeInBytes = BASE_RAM_BYTES_USED;
+            long sizeInBytes = BaseRamBytesUsed;
             sizeInBytes += (termBytes != null) ? RamUsageEstimator.SizeOf(termBytes) : 0;
             sizeInBytes += (termOffsets != null) ? RamUsageEstimator.SizeOf(termOffsets) : 0;
             sizeInBytes += (skips != null) ? RamUsageEstimator.SizeOf(skips) : 0;
@@ -639,7 +639,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
-            if (compiled.type != CompiledAutomaton.AutomatonType.NORMAL)
+            if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
             {
                 throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
             }
@@ -770,17 +770,17 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 {
                     termOrd = ord;
                     SetTerm();
-                    return SeekStatus.FOUND;
+                    return SeekStatus.Found;
                 }
                 else if (ord == -this.pclass.terms.Length - 1)
                 {
-                    return SeekStatus.END;
+                    return SeekStatus.End;
                 }
                 else
                 {
                     termOrd = -ord - 1;
                     SetTerm();
-                    return SeekStatus.NOT_FOUND;
+                    return SeekStatus.NotFound;
                 }
             }
 
@@ -856,7 +856,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 // TODO: implement reuse
                 // it's hairy!
                 // TODO: the logic of which enum impl to choose should be refactored to be simpler...
-                if (PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
+                if (PostingsEnum.FeatureRequested(flags, PostingsEnum.Positions))
                 {
                     if (this.pclass.terms[termOrd] is LowFreqTerm)
                     {
@@ -1556,7 +1556,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 // TODO: implement reuse
                 // it's hairy!
                 // TODO: the logic of which enum impl to choose should be refactored to be simpler...
-                if (this.pclass.hasPos && PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
+                if (this.pclass.hasPos && PostingsEnum.FeatureRequested(flags, PostingsEnum.Positions))
                 {
                     if (this.pclass.terms[termOrd] is LowFreqTerm)
                     {
@@ -1654,7 +1654,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return postings[upto];
             }
 
-            return NO_MORE_DOCS;
+            return NoMoreDocs;
         }
 
         public override int DocID()
@@ -1669,7 +1669,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             }
             else
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
         }
 
@@ -1736,7 +1736,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return postings[upto];
             }
 
-            return NO_MORE_DOCS;
+            return NoMoreDocs;
         }
 
         public override int DocID()
@@ -1751,7 +1751,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             }
             else
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
         }
 
@@ -1836,7 +1836,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return postings[upto];
             }
 
-            return NO_MORE_DOCS;
+            return NoMoreDocs;
         }
 
         public override int DocID()
@@ -1852,7 +1852,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             }
             else
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
         }
 
@@ -1982,7 +1982,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return docID;
             }
 
-            return docID = NO_MORE_DOCS;
+            return docID = NoMoreDocs;
         }
 
         public override int DocID()
@@ -2084,7 +2084,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             {
             }
 
-            return docID = NO_MORE_DOCS;
+            return docID = NoMoreDocs;
         }
 
         public override int DocID()
@@ -2109,7 +2109,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             /*
              upto++;
              if (upto == docIDs.length) {
-             return docID = NO_MORE_DOCS;
+             return docID = NoMoreDocs;
              }
              final int index = Arrays.binarySearch(docIDs, upto, docIDs.length, target);
              if (index < 0) {
@@ -2126,7 +2126,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
              }
              }
              if (upto == docIDs.length) {
-             return NO_MORE_DOCS;
+             return NoMoreDocs;
              } else {
              return docID = docIDs[upto];
              }
@@ -2139,7 +2139,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             upto++;
             if (upto == docIDs.Length)
             {
-                return docID = NO_MORE_DOCS;
+                return docID = NoMoreDocs;
             }
 
             // First "grow" outwards, since most advances are to
@@ -2201,7 +2201,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             if (upto == docIDs.Length)
             {
                 // System.out.println("    return END");
-                return docID = NO_MORE_DOCS;
+                return docID = NoMoreDocs;
             }
             else
             {
@@ -2275,7 +2275,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return docID = docIDs[upto];
             }
 
-            return docID = NO_MORE_DOCS;
+            return docID = NoMoreDocs;
         }
 
         public override int Freq()
@@ -2325,7 +2325,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             /*
              upto++;
              if (upto == docIDs.length) {
-             return NO_MORE_DOCS;
+             return NoMoreDocs;
              }
              final int index = Arrays.binarySearch(docIDs, upto, docIDs.length, target);
              if (index < 0) {
@@ -2343,7 +2343,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
              }
              posUpto = hasOffsets ? -3 : -1;
              if (upto == docIDs.length) {
-             return NO_MORE_DOCS;
+             return NoMoreDocs;
              } else {
              return docID();
              }
@@ -2356,7 +2356,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             upto++;
             if (upto == docIDs.Length)
             {
-                return docID = NO_MORE_DOCS;
+                return docID = NoMoreDocs;
             }
 
             // First "grow" outwards, since most advances are to
@@ -2418,7 +2418,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             if (upto == docIDs.Length)
             {
                 // System.out.println("    return END");
-                return docID = NO_MORE_DOCS;
+                return docID = NoMoreDocs;
             }
             else
             {

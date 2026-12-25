@@ -37,7 +37,7 @@ public abstract class AttributeFactory
     /// This is the default factory that creates <see cref="AttributeImpl"/>s using the class name of the
     /// supplied <see cref="IAttribute"/> interface class by taking the <c>I</c> off its name.
     /// </summary>
-    public static readonly AttributeFactory DEFAULT_ATTRIBUTE_FACTORY = new ReflectingAttributeFactory();
+    public static readonly AttributeFactory DefaultAttributeFactory = new ReflectingAttributeFactory();
     private sealed class ReflectingAttributeFactory : AttributeFactory
     {
         private readonly AnonymousClassValue constructors;

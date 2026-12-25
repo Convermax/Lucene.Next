@@ -22,10 +22,10 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// </summary>
 public class FuzzyLikeThisQueryBuilder : IQueryBuilder
 {
-    private static readonly int DEFAULT_MAX_NUM_TERMS = 50;
-    private static readonly float DEFAULT_MIN_SIMILARITY = FuzzyQuery.defaultMaxEdits;
-    private static readonly int DEFAULT_PREFIX_LENGTH = 1;
-    private static readonly bool DEFAULT_IGNORE_TF = false;
+    private static readonly int DefaultMaxNumTerms = 50;
+    private static readonly float DefaultMinSimilarity = FuzzyQuery.defaultMaxEdits;
+    private static readonly int DefaultPrefixLength = 1;
+    private static readonly bool DefaultIgnoreTf = false;
     private readonly Analyzer analyzer;
     public FuzzyLikeThisQueryBuilder(Analyzer analyzer)
     {
@@ -35,15 +35,15 @@ public class FuzzyLikeThisQueryBuilder : IQueryBuilder
     public virtual Query GetQuery(Element e)
     {
         NodeList nl = e.GetElementsByTagName("Field");
-        int maxNumTerms = DOMUtils.GetAttribute(e, "maxNumTerms", DEFAULT_MAX_NUM_TERMS);
+        int maxNumTerms = DOMUtils.GetAttribute(e, "maxNumTerms", DefaultMaxNumTerms);
         FuzzyLikeThisQuery fbq = new FuzzyLikeThisQuery(maxNumTerms, analyzer);
-        fbq.SetIgnoreTF(DOMUtils.GetAttribute(e, "ignoreTF", DEFAULT_IGNORE_TF));
+        fbq.SetIgnoreTF(DOMUtils.GetAttribute(e, "ignoreTF", DefaultIgnoreTf));
         int nlLen = nl.GetLength();
         for (int i = 0; i < nlLen; i++)
         {
             Element fieldElem = (Element)(nl.Item(i));
-            float minSimilarity = DOMUtils.GetAttribute(fieldElem, "minSimilarity", DEFAULT_MIN_SIMILARITY);
-            int prefixLength = DOMUtils.GetAttribute(fieldElem, "prefixLength", DEFAULT_PREFIX_LENGTH);
+            float minSimilarity = DOMUtils.GetAttribute(fieldElem, "minSimilarity", DefaultMinSimilarity);
+            int prefixLength = DOMUtils.GetAttribute(fieldElem, "prefixLength", DefaultPrefixLength);
             string fieldName = DOMUtils.GetAttributeWithInheritance(fieldElem, "fieldName");
             string value = DOMUtils.GetText(fieldElem);
             fbq.AddTerms(value, fieldName, minSimilarity, prefixLength);

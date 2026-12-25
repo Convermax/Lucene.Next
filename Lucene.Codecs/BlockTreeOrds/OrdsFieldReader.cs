@@ -39,13 +39,13 @@ internal sealed class OrdsFieldReader : Terms
         this.rootCode = rootCode;
         this.minTerm = minTerm;
         this.maxTerm = maxTerm;
-        rootBlockFP = new ByteArrayDataInput(rootCode.bytes.bytes, rootCode.bytes.offset, rootCode.bytes.length).ReadVLong() >>> OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS;
+        rootBlockFP = new ByteArrayDataInput(rootCode.bytes.bytes, rootCode.bytes.offset, rootCode.bytes.length).ReadVLong() >>> OrdsBlockTreeTermsWriter.OutputFlagsNumBits;
         if (indexIn != null)
         {
             IndexInput clone = indexIn.Clone();
             // System.out.println("start=" + indexStartFP + " field=" + fieldInfo.name);
             clone.Seek(indexStartFP);
-            index = new FST<Output>(FST<Output>.ReadMetadata(clone, OrdsBlockTreeTermsWriter.FST_OUTPUTS), clone);
+            index = new FST<Output>(FST<Output>.ReadMetadata(clone, OrdsBlockTreeTermsWriter.FstOutputs), clone);
         }
         else
         {
@@ -81,17 +81,17 @@ internal sealed class OrdsFieldReader : Terms
 
     public override bool HasFreqs()
     {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
+        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
     }
 
     public override bool HasOffsets()
     {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
     }
 
     public override bool HasPositions()
     {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
     }
 
     public override bool HasPayloads()
@@ -126,7 +126,7 @@ internal sealed class OrdsFieldReader : Terms
 
     public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
-        if (compiled.type != CompiledAutomaton.AutomatonType.NORMAL)
+        if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }

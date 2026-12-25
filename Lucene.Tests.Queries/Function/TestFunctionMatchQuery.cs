@@ -9,7 +9,7 @@ public class TestFunctionMatchQuery : FunctionTestSetup
 {
     internal static IndexReader reader;
     internal static IndexSearcher searcher;
-    private static readonly DoubleValuesSource @in = DoubleValuesSource.FromFloatField(FLOAT_FIELD);
+    private static readonly DoubleValuesSource @in = DoubleValuesSource.FromFloatField(FloatFieldName);
     [BeforeClass]
     public static void BeforeClass()
     {
@@ -39,7 +39,7 @@ public class TestFunctionMatchQuery : FunctionTestSetup
         Func<double, bool> predicate = (_) => true;
         // should use default match cost
         FunctionMatchQuery fmq = new FunctionMatchQuery(@in, predicate);
-        AssertEquals(DEFAULT_MATCH_COST, GetMatchCost(fmq), 0.1);
+        AssertEquals(DefaultMatchCost, GetMatchCost(fmq), 0.1);
         // should use client defined match cost
         fmq = new FunctionMatchQuery(@in, predicate, 200);
         AssertEquals(200, GetMatchCost(fmq), 0.1);
@@ -48,6 +48,6 @@ public class TestFunctionMatchQuery : FunctionTestSetup
     private static float GetMatchCost(FunctionMatchQuery fmq)
     {
         LeafReaderContext ctx = reader.Leaves()[0];
-        return fmq.CreateWeight(searcher, ScoreMode.TOP_DOCS, 1).Scorer(ctx).TwoPhaseIterator().MatchCost();
+        return fmq.CreateWeight(searcher, ScoreMode.TopDocs, 1).Scorer(ctx).TwoPhaseIterator().MatchCost();
     }
 }

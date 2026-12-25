@@ -8,9 +8,9 @@ public enum DataAccessHint
     /// <summary>
     /// The access pattern is completely random
     /// </summary>
-    RANDOM,
+    Random,
     /// <summary>
     /// The access pattern is only sequential (forwards-only)
     /// </summary>
-    SEQUENTIAL
+    Sequential
 }

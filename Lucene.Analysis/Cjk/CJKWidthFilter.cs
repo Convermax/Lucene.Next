@@ -25,7 +25,7 @@ public sealed class CJKWidthFilter : TokenFilter
      * as a fallback when they cannot properly combine with a preceding
      * character into a composed form.
      */
-    private static readonly char[] KANA_NORM = new char[]
+    private static readonly char[] KanaNorm = new char[]
     {
         (char)0x30fb,
         (char)0x30f2,
@@ -115,7 +115,7 @@ public sealed class CJKWidthFilter : TokenFilter
                     }
                     else
                     {
-                        text[i] = KANA_NORM[ch - 0xFF65];
+                        text[i] = KanaNorm[ch - 0xFF65];
                     }
                 }
             }
@@ -130,7 +130,7 @@ public sealed class CJKWidthFilter : TokenFilter
     }
 
     /* kana combining diffs: 0x30A6-0x30FD */
-    private static readonly byte[] KANA_COMBINE_VOICED = new byte[]
+    private static readonly byte[] KanaCombineVoiced = new byte[]
     {
         78,
         0,
@@ -221,7 +221,7 @@ public sealed class CJKWidthFilter : TokenFilter
         0,
         1
     };
-    private static readonly byte[] KANA_COMBINE_HALF_VOICED = new byte[]
+    private static readonly byte[] KanaCombineHalfVoiced = new byte[]
     {
         0,
         0,
@@ -320,7 +320,7 @@ public sealed class CJKWidthFilter : TokenFilter
         char prev = text[pos - 1];
         if (prev >= 0x30A6 && prev <= 0x30FD)
         {
-            text[pos - 1] += (ch == 0xFF9F) ? (char)KANA_COMBINE_HALF_VOICED[prev - 0x30A6] : (char)KANA_COMBINE_VOICED[prev - 0x30A6];
+            text[pos - 1] += (ch == 0xFF9F) ? (char)KanaCombineHalfVoiced[prev - 0x30A6] : (char)KanaCombineVoiced[prev - 0x30A6];
             return text[pos - 1] != prev;
         }
 

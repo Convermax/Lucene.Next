@@ -752,14 +752,14 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         Directory dir = ApplyCreatedVersionMajor(NewDirectory());
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         CannedNormSimilarity sim = new CannedNormSimilarity(norms);
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
-        Field idField = new StringField("id", "", Field.Store.NO);
-        Field indexedField = new TextField("indexed", "", Field.Store.NO);
+        Field idField = new StringField("id", "", Field.Store.No);
+        Field indexedField = new TextField("indexed", "", Field.Store.No);
         Field dvField = new NumericDocValuesField("dv", 0);
         doc.Add(idField);
         doc.Add(indexedField);
@@ -820,13 +820,13 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             AssertEquals(expected == null, actual == null);
             if (expected != null)
             {
-                for (int d = expected.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS; d = expected.NextDoc())
+                for (int d = expected.NextDoc(); d != DocIdSetIterator.NoMoreDocs; d = expected.NextDoc())
                 {
                     AssertEquals(d, actual.NextDoc());
                     AssertEquals("doc " + d, expected.LongValue(), actual.LongValue());
                 }
 
-                AssertEquals(NO_MORE_DOCS, actual.NextDoc());
+                AssertEquals(NoMoreDocs, actual.NextDoc());
                 // Now check bulk fetching
                 expected = r.GetNumericDocValues("dv");
                 actual = r.GetNormValues("indexed");
@@ -887,7 +887,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
     protected override void AddRandomFields(Document doc)
     {
         // TODO: improve
-        doc.Add(new TextField("foobar", TestUtil.RandomSimpleString(Random()), Field.Store.NO));
+        doc.Add(new TextField("foobar", TestUtil.RandomSimpleString(Random()), Field.Store.No));
     }
 
     public override void TestMergeStability()
@@ -932,11 +932,11 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "" + i, Field.Store.NO));
+            doc.Add(new StringField("id", "" + i, Field.Store.No));
             if (Random().NextInt(5) == 1)
             {
                 toDelete.Add(i);
-                doc.Add(new TextField("content", "some content", Field.Store.NO));
+                doc.Add(new TextField("content", "some content", Field.Store.No));
             }
 
             w.AddDocument(doc);
@@ -957,7 +957,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         AssertNotNull(norms);
         if (CodecSupportsSparsity())
         {
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, norms.NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, norms.NextDoc());
         }
         else
         {
@@ -1004,13 +1004,13 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         Directory dir = ApplyCreatedVersionMajor(NewDirectory());
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
-        IndexWriterConfig conf = NewIndexWriterConfig(analyzer, NoMergePolicy.INSTANCE);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer, NoMergePolicy.Instance);
         conf.SetSimilarity(new CannedNormSimilarity(norms));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
-        Field idField = new StringField("id", "", Field.Store.NO);
-        Field indexedField = new TextField("indexed", "", Field.Store.NO);
+        Field idField = new StringField("id", "", Field.Store.No);
+        Field indexedField = new TextField("indexed", "", Field.Store.No);
         Field dvField = new NumericDocValuesField("dv", 0);
         doc.Add(idField);
         doc.Add(indexedField);
@@ -1098,7 +1098,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
-        Field indexedField = new TextField("indexed", "a", Field.Store.NO);
+        Field indexedField = new TextField("indexed", "a", Field.Store.No);
         doc.Add(indexedField);
         for (int i = 0; i < 3; ++i)
         {
@@ -1121,8 +1121,8 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(20, n2.LongValue());
         AssertEquals(2, n1.NextDoc());
         AssertEquals(20, n1.LongValue());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, n1.NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, n2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, n1.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, n2.NextDoc());
         IOUtils.Dispose(r, writer, dir);
     }
 
@@ -1134,7 +1134,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
-        Field indexedField = new TextField("indexed", "a", Field.Store.NO);
+        Field indexedField = new TextField("indexed", "a", Field.Store.No);
         doc.Add(indexedField);
         Document emptyDoc = new Document();
         for (int i = 0; i < 3; ++i)
@@ -1159,8 +1159,8 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(20, n2.LongValue());
         AssertEquals(4, n1.NextDoc());
         AssertEquals(20, n1.LongValue());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, n1.NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, n2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, n1.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, n2.NextDoc());
         IOUtils.Dispose(r, writer, dir);
     }
 }

@@ -8,7 +8,7 @@ namespace Lucene.Index;
 
 internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
 {
-    private static readonly TermVectorsFormat TEMP_TERM_VECTORS_FORMAT = new Lucene90CompressingTermVectorsFormat("TempTermVectors", "", SortingStoredFieldsConsumer.NO_COMPRESSION, 8 * 1024, 128, 10);
+    private static readonly TermVectorsFormat TempTermVectorsFormat = new Lucene90CompressingTermVectorsFormat("TempTermVectors", "", SortingStoredFieldsConsumer.NoCompression, 8 * 1024, 128, 10);
     internal TrackingTmpOutputDirectoryWrapper tmpDirectory;
     internal SortingTermVectorsConsumer(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Directory directory, SegmentInfo info, Codec codec) : base(intBlockAllocator, byteBlockAllocator, directory, info, codec)
     {
@@ -19,7 +19,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
         base.Flush(fieldsToFlush, state, sortMap, norms);
         if (tmpDirectory != null)
         {
-            TermVectorsReader reader = TEMP_TERM_VECTORS_FORMAT.VectorsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.READONCE_SINGLETHREAD.OverrideHints(DataAccessHint.RANDOM));
+            TermVectorsReader reader = TempTermVectorsFormat.VectorsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.ReadonceSinglethread.OverrideHints(DataAccessHint.Random));
             // Don't pull a merge instance, since merge instances optimize for
             // sequential access while term vectors will likely be accessed in random
             // order here.
@@ -49,7 +49,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
         {
             IOContext context = IOContext.Flush(new FlushInfo(lastDocID, bytesUsed.Get()));
             tmpDirectory = new TrackingTmpOutputDirectoryWrapper(directory);
-            writer = TEMP_TERM_VECTORS_FORMAT.VectorsWriter(tmpDirectory, info, context);
+            writer = TempTermVectorsFormat.VectorsWriter(tmpDirectory, info, context);
             lastDocID = 0;
         }
     }
@@ -140,11 +140,11 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
                 writer.StartTerm(termsEnum.Term(), freq);
                 if (hasPositions || hasOffsets)
                 {
-                    docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.OFFSETS | PostingsEnum.PAYLOADS);
+                    docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Offsets | PostingsEnum.Payloads);
                     if (Asserts.Enabled && !(docsAndPositionsEnum != null))
                         throw new InvalidOperationException("docsAndPositionsEnum!=null");
                     int docID = docsAndPositionsEnum.NextDoc();
-                    if (Asserts.Enabled && !(docID != DocIdSetIterator.NO_MORE_DOCS))
+                    if (Asserts.Enabled && !(docID != DocIdSetIterator.NoMoreDocs))
                         throw new InvalidOperationException("docID!=DocIdSetIterator.NO_MORE_DOCS");
                     if (Asserts.Enabled && !(docsAndPositionsEnum.Freq() == freq))
                         throw new InvalidOperationException("docsAndPositionsEnum.Freq()==freq");

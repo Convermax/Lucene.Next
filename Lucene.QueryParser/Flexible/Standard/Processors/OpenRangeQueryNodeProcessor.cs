@@ -24,7 +24,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// </summary>
 public class OpenRangeQueryNodeProcessor : QueryNodeProcessorImpl
 {
-    public static readonly string OPEN_RANGE_TOKEN = "*";
+    public static readonly string OpenRangeToken = "*";
     public OpenRangeQueryNodeProcessor()
     {
     }
@@ -37,12 +37,12 @@ public class OpenRangeQueryNodeProcessor : QueryNodeProcessorImpl
             FieldQueryNode upperNode = rangeNode.GetUpperBound();
             ICharSequence lowerText = lowerNode.GetText();
             ICharSequence upperText = upperNode.GetText();
-            if (OPEN_RANGE_TOKEN.Equals(upperNode.GetTextAsString()) && (!(upperText is UnescapedCharSequence) || !((UnescapedCharSequence)(upperText)).WasEscaped(0)))
+            if (OpenRangeToken.Equals(upperNode.GetTextAsString()) && (!(upperText is UnescapedCharSequence) || !((UnescapedCharSequence)(upperText)).WasEscaped(0)))
             {
                 upperText = "";
             }
 
-            if (OPEN_RANGE_TOKEN.Equals(lowerNode.GetTextAsString()) && (!(lowerText is UnescapedCharSequence) || !((UnescapedCharSequence)(lowerText)).WasEscaped(0)))
+            if (OpenRangeToken.Equals(lowerNode.GetTextAsString()) && (!(lowerText is UnescapedCharSequence) || !((UnescapedCharSequence)(lowerText)).WasEscaped(0)))
             {
                 lowerText = "";
             }

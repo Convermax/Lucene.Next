@@ -24,7 +24,7 @@ public class MappingCharFilterFactory : CharFilterFactory, IResourceLoaderAware
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "mapping";
+    public static readonly string Name = "mapping";
     protected NormalizeCharMap normMap;
     private readonly string mapping;
     /// <summary>

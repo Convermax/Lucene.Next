@@ -7,7 +7,7 @@ using Lucene.Util;
 namespace Lucene.Index;
 
 [SuppressCodecs("SimpleText", "Direct")]
-[TimeoutSuite(millis: 80 * TimeUnits.HOUR)]
+[TimeoutSuite(millis: 80 * TimeUnits.Hour)]
 [Monster("Takes ~30min")]
 [SuppressSysoutChecks(bugUrl: "Stuff gets printed")]
 public class Test2BDocs : LuceneTestCase
@@ -18,14 +18,14 @@ public class Test2BDocs : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BDocs"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec(false)));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec(false)));
         Document doc = new Document();
-        Field field = new Field("f1", "a", StringField.TYPE_NOT_STORED);
+        Field field = new Field("f1", "a", StringField.TypeNotStored);
         doc.Add(field);
-        for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
+        for (int i = 0; i < IndexWriter.MaxDocs; i++)
         {
             w.AddDocument(doc);
             if (i % (10 * 1000 * 1000) == 0)
@@ -78,7 +78,7 @@ public class Test2BDocs : LuceneTestCase
 
                     target = newTarget;
                     int res = docs.Advance(target);
-                    if (res == PostingsEnum.NO_MORE_DOCS)
+                    if (res == PostingsEnum.NoMoreDocs)
                         break;
                     AssertTrue(res >= target);
                     skips++;
@@ -90,7 +90,7 @@ public class Test2BDocs : LuceneTestCase
         r.Dispose();
         dir.Dispose();
         long end = JavaSystem.NanoTime();
-        JavaSystem.Out.Println("Skip count=" + skips + " seconds=" + TimeUnit.NANOSECONDS.ToSeconds(end - start));
+        JavaSystem.Out.Println("Skip count=" + skips + " seconds=" + TimeUnit.Nanoseconds.ToSeconds(end - start));
         if (Asserts.Enabled && !(skips > 0))
             throw new InvalidOperationException("skips>0");
     }

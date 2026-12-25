@@ -8,7 +8,7 @@ public class TestReverseStringFilter : BaseTokenStreamTestCase
     public virtual void TestFilter()
     {
         // 1-4 length string
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(new StringReader("Do have a nice day"));
         ReverseStringFilter filter = new ReverseStringFilter(stream);
         AssertTokenStreamContents(filter, new string[] { "oD", "evah", "a", "ecin", "yad" });
@@ -17,7 +17,7 @@ public class TestReverseStringFilter : BaseTokenStreamTestCase
     public virtual void TestFilterWithMark()
     {
         // 1-4 length string
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(new StringReader("Do have a nice day"));
         ReverseStringFilter filter = new ReverseStringFilter(stream, '\u0001');
         AssertTokenStreamContents(filter, new string[] { "\u0001oD", "\u0001evah", "\u0001a", "\u0001ecin", "\u0001yad" });
@@ -89,7 +89,7 @@ public class TestReverseStringFilter : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new AnonymousAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 
@@ -97,7 +97,7 @@ public class TestReverseStringFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new ReverseStringFilter(tokenizer));
         }
     }

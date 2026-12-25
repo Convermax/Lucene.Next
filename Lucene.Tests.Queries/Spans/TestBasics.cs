@@ -17,12 +17,12 @@ public class TestBasics : LuceneTestCase
     public TestBasics()
     {
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Simple, true)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
         // writer.infoStream = System.out;
         for (int i = 0; i < 2000; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
+            doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -68,16 +68,16 @@ public class TestBasics : LuceneTestCase
     public virtual void TestBoolean()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term("field", "seventy")), Occur.MUST);
-        query.Add(new TermQuery(new Term("field", "seven")), Occur.MUST);
+        query.Add(new TermQuery(new Term("field", "seventy")), Occur.Must);
+        query.Add(new TermQuery(new Term("field", "seven")), Occur.Must);
         CheckHits(query.Build(), new int[] { 77, 177, 277, 377, 477, 577, 677, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 877, 977, 1077, 1177, 1277, 1377, 1477, 1577, 1677, 1770, 1771, 1772, 1773, 1774, 1775, 1776, 1777, 1778, 1779, 1877, 1977 });
     }
 
     public virtual void TestBoolean2()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term("field", "sevento")), Occur.MUST);
-        query.Add(new TermQuery(new Term("field", "sevenly")), Occur.MUST);
+        query.Add(new TermQuery(new Term("field", "sevento")), Occur.Must);
+        query.Add(new TermQuery(new Term("field", "sevenly")), Occur.Must);
         CheckHits(query.Build(), new int[] { });
     }
 
@@ -289,7 +289,7 @@ public class TestBasics : LuceneTestCase
         IndexWriter writer = new IndexWriter(directory, config);
         string FIELD = "content";
         Document d = new Document();
-        d.Add(new TextField(FIELD, "clockwork orange", Field.Store.YES));
+        d.Add(new TextField(FIELD, "clockwork orange", Field.Store.Yes));
         writer.AddDocument(d);
         writer.Dispose();
         IndexReader indexReader = DirectoryReader.Open(directory);
@@ -297,8 +297,8 @@ public class TestBasics : LuceneTestCase
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         SpanQuery sq1 = new SpanTermQuery(new Term(FIELD, "clockwork"));
         SpanQuery sq2 = new SpanTermQuery(new Term(FIELD, "clckwork"));
-        query.Add(sq1, Occur.SHOULD);
-        query.Add(sq2, Occur.SHOULD);
+        query.Add(sq1, Occur.Should);
+        query.Add(sq2, Occur.Should);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(1000, int.MaxValue);
         TopDocs topDocs = searcher.Search(query.Build(), collectorManager);
         hits = topDocs.scoreDocs.Length;
@@ -323,7 +323,7 @@ public class TestBasics : LuceneTestCase
         IndexWriter writer = new IndexWriter(directory, config);
         string FIELD = "content";
         Document d = new Document();
-        d.Add(new TextField(FIELD, "clockwork orange", Field.Store.YES));
+        d.Add(new TextField(FIELD, "clockwork orange", Field.Store.Yes));
         writer.AddDocument(d);
         writer.Dispose();
         IndexReader indexReader = DirectoryReader.Open(directory);

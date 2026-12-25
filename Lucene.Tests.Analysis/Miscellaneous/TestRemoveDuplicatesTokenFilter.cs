@@ -120,7 +120,7 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Simple, true);
             TokenStream stream = new SynonymGraphFilter(tokenizer, map, ignoreCase);
             return new TokenStreamComponents(tokenizer, new RemoveDuplicatesTokenFilter(stream));
         }

@@ -7,7 +7,7 @@ public class TestNoMergeScheduler : LuceneTestCase
 {
     public virtual void DoTestNoMergeScheduler()
     {
-        MergeScheduler ms = NoMergeScheduler.INSTANCE;
+        MergeScheduler ms = NoMergeScheduler.Instance;
         ms.Dispose();
         ms.Merge(null, RandomPicks.RandomFrom(Random(), Enum.GetValues<MergeTrigger>()));
     }

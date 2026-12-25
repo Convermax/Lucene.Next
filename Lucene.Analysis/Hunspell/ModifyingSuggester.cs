@@ -5,7 +5,7 @@ namespace Lucene.Analysis.Hunspell;
 /// </summary>
 internal class ModifyingSuggester
 {
-    private static readonly int MAX_CHAR_DISTANCE = 4;
+    private static readonly int MaxCharDistance = 4;
     private readonly LinkedHashSet<Suggestion> result;
     private readonly string misspelled;
     private readonly WordCase wordCase;
@@ -29,29 +29,29 @@ internal class ModifyingSuggester
     /// <returns>whether any of the added suggestions are considered "good"</returns>
     internal virtual bool Suggest()
     {
-        string low = wordCase != WordCase.LOWER ? speller.dictionary.ToLowerCase(misspelled) : misspelled;
-        if (wordCase == WordCase.UPPER || wordCase == WordCase.MIXED)
+        string low = wordCase != WordCase.Lower ? speller.dictionary.ToLowerCase(misspelled) : misspelled;
+        if (wordCase == WordCase.Upper || wordCase == WordCase.Mixed)
         {
             TrySuggestion(low);
         }
 
         bool hasGoodSuggestions = TryVariationsOf(misspelled);
-        if (wordCase == WordCase.TITLE)
+        if (wordCase == WordCase.Title)
         {
             hasGoodSuggestions |= TryVariationsOf(low);
         }
-        else if (wordCase == WordCase.UPPER)
+        else if (wordCase == WordCase.Upper)
         {
             hasGoodSuggestions |= TryVariationsOf(low);
             hasGoodSuggestions |= TryVariationsOf(speller.dictionary.ToTitleCase(misspelled));
         }
-        else if (wordCase == WordCase.MIXED)
+        else if (wordCase == WordCase.Mixed)
         {
             int dot = misspelled.IndexOf('.');
             if (dot > 0 && dot < misspelled.Length - 1)
             {
                 string afterDot = misspelled.Substring(dot + 1);
-                if (WordCaseUtils.CaseOf(afterDot) == WordCase.TITLE)
+                if (WordCaseUtils.CaseOf(afterDot) == WordCase.Title)
                 {
                     result.Add(CreateSuggestion(misspelled.Substring(0, dot + 1) + " " + afterDot));
                 }
@@ -111,7 +111,7 @@ internal class ModifyingSuggester
 
     private bool TryVariationsOf(string word)
     {
-        bool hasGoodSuggestions = TrySuggestion(word.ToUpperCase(Locale.ROOT));
+        bool hasGoodSuggestions = TrySuggestion(word.ToUpperCase(Locale.Root));
         GradedSuggestions repResult = TryRep(word);
         if (repResult == GradedSuggestions.Best && !proceedPastRep)
             return true;
@@ -302,7 +302,7 @@ internal class ModifyingSuggester
     {
         for (int i = 0; i < word.Length; i++)
         {
-            for (int j = i + 2; j < word.Length && j <= i + MAX_CHAR_DISTANCE; j++)
+            for (int j = i + 2; j < word.Length && j <= i + MaxCharDistance; j++)
             {
                 char c1 = word.CharAt(i);
                 char c2 = word.CharAt(j);
@@ -341,7 +341,7 @@ internal class ModifyingSuggester
         for (int i = 0; i < word.Length; i++)
         {
             string prefix = word.Substring(0, i);
-            for (int j = i + 2; j < word.Length && j <= i + MAX_CHAR_DISTANCE; j++)
+            for (int j = i + 2; j < word.Length && j <= i + MaxCharDistance; j++)
             {
                 TrySuggestion(prefix + word.Substring(i + 1, j - (i + 1)) + word.CharAt(i) + word.Substring(j));
                 TrySuggestion(prefix + word.CharAt(j) + word.Substring(i, j - i) + word.Substring(j + 1));

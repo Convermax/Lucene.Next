@@ -7,7 +7,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
 {
     protected override MergePolicy MergePolicy()
     {
-        return NoMergePolicy.INSTANCE;
+        return NoMergePolicy.Instance;
     }
 
     public virtual void DoTestNoMergePolicy()
@@ -54,7 +54,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
     {
         foreach (SegmentCommitInfo info in infos)
         {
-            AssertEquals(IndexWriter.SOURCE_FLUSH, info.info.GetAttribute(IndexWriter.SOURCE));
+            AssertEquals(IndexWriter.SourceFlush, info.info.GetAttribute(IndexWriter.Source));
         }
     }
 

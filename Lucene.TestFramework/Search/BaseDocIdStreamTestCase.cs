@@ -20,17 +20,17 @@ public abstract class BaseDocIdStreamTestCase : LuceneTestCase
     /// {@link DocIdStream#intoBitSet} is tested with an offset of {@code 0} and a bit set of this
     /// size.
     /// </summary>
-    protected static readonly int MAX_DOC = 1 << 16;
+    protected static readonly int MaxDoc = 1 << 16;
 
     /// <summary>
     /// Return random doc IDs that the stream under test can hold, in strictly increasing order and
-    /// between {@code 0} inclusive and {@link #MAX_DOC} exclusive.
+    /// between {@code 0} inclusive and {@link #MaxDoc} exclusive.
     /// </summary>
     protected abstract int[] RandomDocs();
 
     /// <summary>
     /// Return a new stream over the given doc IDs, which were returned by {@link #randomDocs()}. Doc
-    /// IDs that the stream covers must be less than {@link #MAX_DOC}.
+    /// IDs that the stream covers must be less than {@link #MaxDoc}.
     /// </summary>
     protected abstract DocIdStream NewStream(int[] docs);
 
@@ -85,8 +85,8 @@ public abstract class BaseDocIdStreamTestCase : LuceneTestCase
         {
             int[] docs = RandomDocs();
             DocIdStream stream = NewStream(docs);
-            FixedBitSet bitSet = new FixedBitSet(MAX_DOC);
-            stream.IntoBitSet(DocIdSetIterator.NO_MORE_DOCS, bitSet, 0);
+            FixedBitSet bitSet = new FixedBitSet(MaxDoc);
+            stream.IntoBitSet(DocIdSetIterator.NoMoreDocs, bitSet, 0);
             AssertEquals(ToList(docs, 0, docs.Length), ToList(bitSet));
             AssertFalse(stream.MayHaveRemaining());
         }
@@ -187,7 +187,7 @@ public abstract class BaseDocIdStreamTestCase : LuceneTestCase
 
         internal bool Exhausted()
         {
-            return lastUpTo == DocIdSetIterator.NO_MORE_DOCS;
+            return lastUpTo == DocIdSetIterator.NoMoreDocs;
         }
 
         internal StreamChecker Fork()
@@ -215,7 +215,7 @@ public abstract class BaseDocIdStreamTestCase : LuceneTestCase
 
             IList<int> expected = ToList(docs, next, end);
             // Methods that don't take an upTo bound consume all remaining doc IDs
-            bool noUpTo = upTo == DocIdSetIterator.NO_MORE_DOCS && Random().NextBoolean();
+            bool noUpTo = upTo == DocIdSetIterator.NoMoreDocs && Random().NextBoolean();
 
             switch (Random().NextInt(4))
             {
@@ -262,7 +262,7 @@ public abstract class BaseDocIdStreamTestCase : LuceneTestCase
                     break;
                 case 3:
                     {
-                        FixedBitSet bitSet = new FixedBitSet(MAX_DOC);
+                        FixedBitSet bitSet = new FixedBitSet(MaxDoc);
                         stream.IntoBitSet(upTo, bitSet, 0);
                         AssertEquals(expected, ToList(bitSet));
                     }
@@ -274,7 +274,7 @@ public abstract class BaseDocIdStreamTestCase : LuceneTestCase
 
             next = end;
             lastUpTo = upTo;
-            if (upTo == DocIdSetIterator.NO_MORE_DOCS)
+            if (upTo == DocIdSetIterator.NoMoreDocs)
             {
                 AssertFalse(stream.MayHaveRemaining());
             }
@@ -285,10 +285,10 @@ public abstract class BaseDocIdStreamTestCase : LuceneTestCase
         /// </summary>
         private int NextUpTo()
         {
-            int bound = Math.Min(MAX_DOC, (docs.Length == 0 ? 0 : docs[docs.Length - 1]) + 10);
+            int bound = Math.Min(MaxDoc, (docs.Length == 0 ? 0 : docs[docs.Length - 1]) + 10);
             if (lastUpTo >= bound || Random().NextInt(5) == 0)
             {
-                return DocIdSetIterator.NO_MORE_DOCS;
+                return DocIdSetIterator.NoMoreDocs;
             }
 
             return TestUtil.NextInt(Random(), lastUpTo + 1, bound);
@@ -310,7 +310,7 @@ public abstract class BaseDocIdStreamTestCase : LuceneTestCase
     {
         IList<int> list = new List<int>();
         BitSetIterator iterator = new BitSetIterator(bitSet, 0L);
-        for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iterator.NextDoc())
+        for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = iterator.NextDoc())
         {
             list.Add(doc);
         }

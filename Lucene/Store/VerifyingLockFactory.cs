@@ -13,8 +13,8 @@ namespace Lucene.Store;
 /// </remarks>
 public sealed class VerifyingLockFactory : LockFactory
 {
-    public static readonly int MSG_LOCK_RELEASED = 0;
-    public static readonly int MSG_LOCK_ACQUIRED = 1;
+    public static readonly int MsgLockReleased = 0;
+    public static readonly int MsgLockAcquired = 1;
     internal readonly LockFactory lf;
     internal readonly Stream @in;
     internal readonly Stream @out;
@@ -25,7 +25,7 @@ public sealed class VerifyingLockFactory : LockFactory
         {
             this.pclass = pclass;
             this.@lock = @lock;
-            Verify((byte)MSG_LOCK_ACQUIRED);
+            Verify((byte)MsgLockAcquired);
         }
 
         public override void EnsureValid()
@@ -38,7 +38,7 @@ public sealed class VerifyingLockFactory : LockFactory
             using (Lock l = @lock)
             {
                 l.EnsureValid();
-                Verify((byte)MSG_LOCK_RELEASED);
+                Verify((byte)MsgLockReleased);
             }
         }
 

@@ -35,7 +35,7 @@ public class TestDocCount : LuceneTestCase
         int numFields = TestUtil.NextInt(Random(), 1, 10);
         for (int i = 0; i < numFields; i++)
         {
-            doc.Add(NewStringField("" + TestUtil.NextInt(Random(), 'a', 'z'), "" + TestUtil.NextInt(Random(), 'a', 'z'), Field.Store.NO));
+            doc.Add(NewStringField("" + TestUtil.NextInt(Random(), 'a', 'z'), "" + TestUtil.NextInt(Random(), 'a', 'z'), Field.Store.No));
         }
 
         return doc;
@@ -57,8 +57,8 @@ public class TestDocCount : LuceneTestCase
             TermsEnum te = terms.GetEnumerator();
             while (te.Next() != null)
             {
-                PostingsEnum de = TestUtil.Docs(Random(), te, null, PostingsEnum.NONE);
-                while (de.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                PostingsEnum de = TestUtil.Docs(Random(), te, null, PostingsEnum.None);
+                while (de.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
                     visited.Set(de.DocID());
                 }

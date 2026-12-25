@@ -44,8 +44,8 @@ public class TestTermVectorsReader : LuceneTestCase
     private int[][] positions = new int[testTerms.Length][];
     private Directory dir;
     private SegmentCommitInfo seg;
-    private FieldInfos fieldInfos = FieldInfos.EMPTY;
-    private static readonly int TERM_FREQ = 3;
+    private FieldInfos fieldInfos = FieldInfos.Empty;
+    private static readonly int TermFreq = 3;
     internal class TestToken : IComparable<TestToken>
     {
         internal string text;
@@ -58,7 +58,7 @@ public class TestTermVectorsReader : LuceneTestCase
         }
     }
 
-    internal TestToken[] tokens = new TestToken[testTerms.Length * TERM_FREQ];
+    internal TestToken[] tokens = new TestToken[testTerms.Length * TermFreq];
     public override void SetUp()
     {
         base.SetUp();
@@ -67,9 +67,9 @@ public class TestTermVectorsReader : LuceneTestCase
         Random rnd = Random();
         for (int i = 0; i < testTerms.Length; i++)
         {
-            positions[i] = new int[TERM_FREQ];
+            positions[i] = new int[TermFreq];
             // first position must be 0
-            for (int j = 0; j < TERM_FREQ; j++)
+            for (int j = 0; j < TermFreq; j++)
             {
                 // positions are always sorted in increasing order
                 positions[i][j] = (int)(j * 10 + rnd.NextDouble() * 10);
@@ -88,7 +88,7 @@ public class TestTermVectorsReader : LuceneTestCase
         Document doc = new Document();
         for (int i = 0; i < testFields.Length; i++)
         {
-            FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+            FieldType customType = new FieldType(TextField.TypeNotStored);
             if (testFieldsStorePos[i] && testFieldsStoreOff[i])
             {
                 customType.SetStoreTermVectors(true);
@@ -250,12 +250,12 @@ public class TestTermVectorsReader : LuceneTestCase
                 string term = text.Utf8ToString();
                 // System.out.println("Term: " + term);
                 AssertEquals(testTerms[i], term);
-                postingsEnum = TestUtil.Docs(Random(), termsEnum, postingsEnum, PostingsEnum.NONE);
+                postingsEnum = TestUtil.Docs(Random(), termsEnum, postingsEnum, PostingsEnum.None);
                 AssertNotNull(postingsEnum);
                 int doc = postingsEnum.DocID();
                 AssertEquals(-1, doc);
-                AssertTrue(postingsEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postingsEnum.NextDoc());
+                AssertTrue(postingsEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
+                AssertEquals(DocIdSetIterator.NoMoreDocs, postingsEnum.NextDoc());
             }
 
             AssertNull(termsEnum.Next());
@@ -279,22 +279,22 @@ public class TestTermVectorsReader : LuceneTestCase
             string term = text.Utf8ToString();
             // System.out.println("Term: " + term);
             AssertEquals(testTerms[i], term);
-            dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.ALL);
+            dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
             AssertNotNull(dpEnum);
             int doc = dpEnum.DocID();
             AssertEquals(-1, doc);
-            AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+            AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
             AssertEquals(dpEnum.Freq(), positions[i].Length);
             for (int j = 0; j < positions[i].Length; j++)
             {
                 AssertEquals(positions[i][j], dpEnum.NextPosition());
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());
-            dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.ALL);
+            AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum.NextDoc());
+            dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
             doc = dpEnum.DocID();
             AssertEquals(-1, doc);
-            AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+            AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
             AssertNotNull(dpEnum);
             AssertEquals(dpEnum.Freq(), positions[i].Length);
             for (int j = 0; j < positions[i].Length; j++)
@@ -304,7 +304,7 @@ public class TestTermVectorsReader : LuceneTestCase
                 AssertEquals(j * 10 + testTerms[i].Length, dpEnum.EndOffset());
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum.NextDoc());
         }
 
         // no pos, no offset
@@ -321,7 +321,7 @@ public class TestTermVectorsReader : LuceneTestCase
             // System.out.println("Term: " + term);
             AssertEquals(testTerms[i], term);
             AssertNotNull(termsEnum.Postings(null));
-            AssertNotNull(termsEnum.Postings(null, PostingsEnum.ALL));
+            AssertNotNull(termsEnum.Postings(null, PostingsEnum.All));
         }
 
         reader.Dispose();
@@ -342,18 +342,18 @@ public class TestTermVectorsReader : LuceneTestCase
             AssertNotNull(text);
             string term = text.Utf8ToString();
             AssertEquals(testTerms[i], term);
-            dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.ALL);
+            dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
             AssertNotNull(dpEnum);
-            AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+            AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
             AssertEquals(dpEnum.Freq(), positions[i].Length);
             for (int j = 0; j < positions[i].Length; j++)
             {
                 AssertEquals(positions[i][j], dpEnum.NextPosition());
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());
-            dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.ALL);
-            AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+            AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum.NextDoc());
+            dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
+            AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
             AssertNotNull(dpEnum);
             AssertEquals(dpEnum.Freq(), positions[i].Length);
             for (int j = 0; j < positions[i].Length; j++)
@@ -363,7 +363,7 @@ public class TestTermVectorsReader : LuceneTestCase
                 AssertEquals(j * 10 + testTerms[i].Length, dpEnum.EndOffset());
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum.NextDoc());
         }
 
         reader.Dispose();
@@ -375,7 +375,7 @@ public class TestTermVectorsReader : LuceneTestCase
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPayloads(true);
         Document doc = new Document();
@@ -395,7 +395,7 @@ public class TestTermVectorsReader : LuceneTestCase
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(false);
         ft.SetStoreTermVectorOffsets(true);
         Document doc = new Document();
@@ -415,7 +415,7 @@ public class TestTermVectorsReader : LuceneTestCase
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(false);
         ft.SetStoreTermVectorPositions(true);
         Document doc = new Document();
@@ -435,7 +435,7 @@ public class TestTermVectorsReader : LuceneTestCase
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(false);
         ft.SetStoreTermVectorPayloads(true);
         Document doc = new Document();
@@ -455,7 +455,7 @@ public class TestTermVectorsReader : LuceneTestCase
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
-        FieldType ft = new FieldType(StoredField.TYPE);
+        FieldType ft = new FieldType(StoredField.Type);
         ft.SetStoreTermVectors(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
@@ -474,7 +474,7 @@ public class TestTermVectorsReader : LuceneTestCase
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
-        FieldType ft = new FieldType(StoredField.TYPE);
+        FieldType ft = new FieldType(StoredField.Type);
         ft.SetStoreTermVectorPositions(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
@@ -493,7 +493,7 @@ public class TestTermVectorsReader : LuceneTestCase
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
-        FieldType ft = new FieldType(StoredField.TYPE);
+        FieldType ft = new FieldType(StoredField.Type);
         ft.SetStoreTermVectorOffsets(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
@@ -512,7 +512,7 @@ public class TestTermVectorsReader : LuceneTestCase
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
-        FieldType ft = new FieldType(StoredField.TYPE);
+        FieldType ft = new FieldType(StoredField.Type);
         ft.SetStoreTermVectorPayloads(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));

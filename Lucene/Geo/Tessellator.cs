@@ -61,15 +61,15 @@ namespace Lucene.Geo;
 public sealed class Tessellator
 {
     // this is a dumb heuristic to control whether we cut over to sorted morton values
-    private static readonly int VERTEX_THRESHOLD = 80;
+    private static readonly int VertexThreshold = 80;
     /// <summary>
     /// state of the tessellated split - avoids recursion
     /// </summary>
     private enum State
     {
-        INIT,
-        CURE,
-        SPLIT
+        Init,
+        Cure,
+        Split
     }
 
     // No Instance:
@@ -87,7 +87,7 @@ public sealed class Tessellator
         // Attempt to establish a doubly-linked list of the provided shell points (should be CCW, but
         // this will correct);
         // then filter instances of intersections.
-        Node outerNode = CreateDoublyLinkedList(polygon.GetPolyLons(), polygon.GetPolyLats(), polygon.GetWindingOrder(), true, 0, WindingOrder.CW);
+        Node outerNode = CreateDoublyLinkedList(polygon.GetPolyLons(), polygon.GetPolyLats(), polygon.GetWindingOrder(), true, 0, WindingOrder.Cw);
         // If an outer node hasn't been detected, the shape is malformed. (must comply with OGC SFA
         // specification)
         if (outerNode == null)
@@ -107,10 +107,10 @@ public sealed class Tessellator
             outerNode = EliminateHoles(polygon, outerNode);
         }
 
-        // If the shape crosses VERTEX_THRESHOLD, use z-order curve hashing:
+        // If the shape crosses VertexThreshold, use z-order curve hashing:
         bool mortonOptimized;
         {
-            int threshold = VERTEX_THRESHOLD - polygon.NumPoints();
+            int threshold = VertexThreshold - polygon.NumPoints();
             for (int i = 0; threshold >= 0 && i < polygon.NumHoles(); ++i)
             {
                 threshold -= polygon.GetHole(i).NumPoints();
@@ -130,14 +130,14 @@ public sealed class Tessellator
         }
 
         // Calculate the tessellation using the doubly LinkedList.
-        IList<Triangle> result = EarcutLinkedList(polygon, outerNode, new List<Triangle>(), State.INIT, mortonOptimized, monitor, 0);
+        IList<Triangle> result = EarcutLinkedList(polygon, outerNode, new List<Triangle>(), State.Init, mortonOptimized, monitor, 0);
         if (result.Count == 0)
         {
-            NotifyMonitor(IMonitor.FAILED, monitor, null, result);
+            NotifyMonitor(IMonitor.Failed, monitor, null, result);
             throw new ArgumentException("Unable to Tessellate shape. Possible malformed shape detected.");
         }
 
-        NotifyMonitor(IMonitor.COMPLETED, monitor, null, result);
+        NotifyMonitor(IMonitor.Completed, monitor, null, result);
         return result;
     }
 
@@ -151,7 +151,7 @@ public sealed class Tessellator
         // Attempt to establish a doubly-linked list of the provided shell points (should be CCW, but
         // this will correct);
         // then filter instances of intersections.0
-        Node outerNode = CreateDoublyLinkedList(XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyX()), XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyY()), polygon.GetWindingOrder(), false, 0, WindingOrder.CW);
+        Node outerNode = CreateDoublyLinkedList(XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyX()), XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyY()), polygon.GetWindingOrder(), false, 0, WindingOrder.Cw);
         // If an outer node hasn't been detected, the shape is malformed. (must comply with OGC SFA
         // specification)
         if (outerNode == null)
@@ -171,10 +171,10 @@ public sealed class Tessellator
             outerNode = EliminateHoles(polygon, outerNode);
         }
 
-        // If the shape crosses VERTEX_THRESHOLD, use z-order curve hashing:
+        // If the shape crosses VertexThreshold, use z-order curve hashing:
         bool mortonOptimized;
         {
-            int threshold = VERTEX_THRESHOLD - polygon.NumPoints();
+            int threshold = VertexThreshold - polygon.NumPoints();
             for (int i = 0; threshold >= 0 && i < polygon.NumHoles(); ++i)
             {
                 threshold -= polygon.GetHole(i).NumPoints();
@@ -194,14 +194,14 @@ public sealed class Tessellator
         }
 
         // Calculate the tessellation using the doubly LinkedList.
-        IList<Triangle> result = EarcutLinkedList(polygon, outerNode, new List<Triangle>(), State.INIT, mortonOptimized, monitor, 0);
+        IList<Triangle> result = EarcutLinkedList(polygon, outerNode, new List<Triangle>(), State.Init, mortonOptimized, monitor, 0);
         if (result.Count == 0)
         {
-            NotifyMonitor(IMonitor.FAILED, monitor, null, result);
+            NotifyMonitor(IMonitor.Failed, monitor, null, result);
             throw new ArgumentException("Unable to Tessellate shape. Possible malformed shape detected.");
         }
 
-        NotifyMonitor(IMonitor.COMPLETED, monitor, null, result);
+        NotifyMonitor(IMonitor.Completed, monitor, null, result);
         return result;
     }
 
@@ -251,7 +251,7 @@ public sealed class Tessellator
         for (int i = 0; i < polygon.NumHoles(); ++i)
         {
             // create the doubly-linked hole list
-            Node list = CreateDoublyLinkedList(XYEncodingUtils.FloatArrayToDoubleArray(holes[i].GetPolyX()), XYEncodingUtils.FloatArrayToDoubleArray(holes[i].GetPolyY()), holes[i].GetWindingOrder(), false, nodeIndex, WindingOrder.CCW);
+            Node list = CreateDoublyLinkedList(XYEncodingUtils.FloatArrayToDoubleArray(holes[i].GetPolyX()), XYEncodingUtils.FloatArrayToDoubleArray(holes[i].GetPolyY()), holes[i].GetWindingOrder(), false, nodeIndex, WindingOrder.Ccw);
             // Determine if the resulting hole polygon was successful.
             if (list != null)
             {
@@ -282,7 +282,7 @@ public sealed class Tessellator
         for (int i = 0; i < polygon.NumHoles(); ++i)
         {
             // create the doubly-linked hole list
-            Node list = CreateDoublyLinkedList(holes[i].GetPolyLons(), holes[i].GetPolyLats(), holes[i].GetWindingOrder(), true, nodeIndex, WindingOrder.CCW);
+            Node list = CreateDoublyLinkedList(holes[i].GetPolyLons(), holes[i].GetPolyLats(), holes[i].GetWindingOrder(), true, nodeIndex, WindingOrder.Ccw);
             if (list == list.next)
             {
                 throw new ArgumentException("Points are all coplanar in hole: " + holes[i]);
@@ -689,17 +689,17 @@ public sealed class Tessellator
                 {
                     switch (state)
                     {
-                        case State.INIT:
+                        case State.Init:
                             // try filtering points and slicing again
                             currEar = FilterPoints(currEar, null);
-                            state = State.CURE;
+                            state = State.Cure;
                             goto continueEarcut;
-                        case State.CURE:
+                        case State.Cure:
                             // if this didn't work, try curing all small self-intersections locally
                             currEar = CureLocalIntersections(currEar, tessellation, mortonOptimized);
-                            state = State.SPLIT;
+                            state = State.Split;
                             goto continueEarcut;
-                        case State.SPLIT:
+                        case State.Split:
                             // as a last resort, try splitting the remaining polygon into two
                             if (SplitEarcut(polygon, currEar, tessellation, mortonOptimized, monitor, depth + 1) == false)
                             {
@@ -864,8 +864,8 @@ public sealed class Tessellator
                     }
 
                     NotifyMonitorSplit(depth, monitor, searchNode, splitNode);
-                    EarcutLinkedList(polygon, searchNode, tessellation, State.INIT, mortonOptimized, monitor, depth);
-                    EarcutLinkedList(polygon, splitNode, tessellation, State.INIT, mortonOptimized, monitor, depth);
+                    EarcutLinkedList(polygon, searchNode, tessellation, State.Init, mortonOptimized, monitor, depth);
+                    EarcutLinkedList(polygon, splitNode, tessellation, State.Init, mortonOptimized, monitor, depth);
                     NotifyMonitorSplitEnd(depth, monitor);
                     // Finish the iterative search
                     return true;
@@ -1509,8 +1509,8 @@ public sealed class Tessellator
     /// </summary>
     public interface IMonitor
     {
-        internal static string FAILED = "FAILED";
-        internal static string COMPLETED = "COMPLETED";
+        internal static string Failed = "FAILED";
+        internal static string Completed = "COMPLETED";
         /// <summary>
         /// Each loop of the main earclip algorithm will call this with the current state
         /// </summary>

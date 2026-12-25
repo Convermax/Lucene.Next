@@ -7,25 +7,25 @@ namespace Lucene.Search;
 public abstract class BaseDocValuesSkipperTests : LuceneTestCase
 {
     // Dense up to 1024+64=1088, sparse (even docs only) from 1088 onward.
-    // This means block [1024,1087] is dense YES while [1088,1151] is sparse YES_IF_PRESENT,
+    // This means block [1024,1087] is dense YES while [1088,1151] is sparse YesIfPresent,
     // both in the same level-1 block [1024,1151] — exercising the docIDRunEnd density check.
-    internal static readonly int DENSE_END = 1088;
+    internal static readonly int DenseEnd = 1088;
     /// <summary>
     /// Number of docs in the fake segment; docs at or beyond this bound do not exist.
     /// </summary>
-    internal static readonly int MAX_DOC = 2048;
+    internal static readonly int MaxDoc = 2048;
     /// <summary>
     /// Single definition of the fake field's data shape: the first doc that has a value and is greater
-    /// than or equal to {@code target}, or {@link DocIdSetIterator#NO_MORE_DOCS}. Pure function, does
+    /// than or equal to {@code target}, or {@link DocIdSetIterator#NoMoreDocs}. Pure function, does
     /// not touch iteration state.
     /// </summary>
     private static int FirstDocWithValueOnOrAfter(int target)
     {
-        if (target >= MAX_DOC)
+        if (target >= MaxDoc)
         {
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
-        else if (target < DENSE_END)
+        else if (target < DenseEnd)
         {
             return target;
         }
@@ -33,14 +33,14 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
         {
             // sparse: round up to even
             int d = target + (target & 1);
-            return d >= MAX_DOC ? DocIdSetIterator.NO_MORE_DOCS : d;
+            return d >= MaxDoc ? DocIdSetIterator.NoMoreDocs : d;
         }
     }
 
     /// <summary>
     /// Fake numeric doc values: value pattern repeats every 1024 docs (d%1024 in [0,128) matches,
     /// [128,256) is above queryMax, [256,512) is below queryMin, [512,1024) is a mix). Docs 0 through
-    /// {@link #DENSE_END}-1 are dense (all have values); docs from {@link #DENSE_END} onward are
+    /// {@link #DenseEnd}-1 are dense (all have values); docs from {@link #DenseEnd} onward are
     /// sparse (only even docs have a value).
     ///
     /// <p>The returned instance is wrapped in {@link AssertingNumericDocValues}, which enforces the
@@ -49,7 +49,7 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
     protected static NumericDocValues DocValues(long queryMin, long queryMax)
     {
         NumericDocValues values = new AnonymousNumericDocValues(queryMin, queryMax);
-        return new AssertingNumericDocValues(values, MAX_DOC);
+        return new AssertingNumericDocValues(values, MaxDoc);
     }
 
     private sealed class AnonymousNumericDocValues : NumericDocValues
@@ -121,8 +121,8 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
 
     /// <summary>
     /// Fake skipper over a NumericDocValues field built by an equivalent call to {@link
-    /// #docValues(long, long)}. Dense up to doc {@link #DENSE_END}, sparse (even docs only) after
-    /// that. This means block [1024,1087] is dense YES while [1088,1151] is sparse YES_IF_PRESENT,
+    /// #docValues(long, long)}. Dense up to doc {@link #DenseEnd}, sparse (even docs only) after
+    /// that. This means block [1024,1087] is dense YES while [1088,1151] is sparse YesIfPresent,
     /// both in the same level-1 block — exercising the docIDRunEnd density check.
     /// </summary>
     protected static DocValuesSkipper DocValuesSkipper(long queryMin, long queryMax, bool doLevels)
@@ -151,9 +151,9 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             {
                 return -1;
             }
-            else if (doc >= MAX_DOC)
+            else if (doc >= MaxDoc)
             {
-                return DocIdSetIterator.NO_MORE_DOCS;
+                return DocIdSetIterator.NoMoreDocs;
             }
             else
             {
@@ -170,7 +170,7 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             return minDocID switch
             {
                 -1 => -1,
-                DocIdSetIterator.NO_MORE_DOCS => DocIdSetIterator.NO_MORE_DOCS,
+                DocIdSetIterator.NoMoreDocs => DocIdSetIterator.NoMoreDocs,
                 _ => minDocID + (1 << rangeLog) - 1
             };
         }
@@ -212,18 +212,18 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             int rangeLog = 9 - NumLevels() + level;
             int blockSize = 1 << rangeLog;
             int minDoc = MinDocID(level);
-            if (minDoc < 0 || minDoc >= MAX_DOC)
+            if (minDoc < 0 || minDoc >= MaxDoc)
             {
                 return 0;
             }
 
-            if (minDoc >= DENSE_END)
+            if (minDoc >= DenseEnd)
             {
                 return blockSize / 2;
             }
 
             // Block starts in dense region — count dense + sparse portions
-            int denseCount = Math.Min(blockSize, DENSE_END - minDoc);
+            int denseCount = Math.Min(blockSize, DenseEnd - minDoc);
             int sparseCount = (blockSize - denseCount) / 2;
             return denseCount + sparseCount;
         }
@@ -241,7 +241,7 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
         public override int DocCount()
         {
             // 1088 + 480 = 1568
-            return DENSE_END + (MAX_DOC - DENSE_END) / 2;
+            return DenseEnd + (MaxDoc - DenseEnd) / 2;
         }
 
         public override int MaxValueCount()

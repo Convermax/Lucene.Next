@@ -64,14 +64,14 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         AssertEquals(0, tdc.TopDocs(0, 0).scoreDocs.Length);
         // Verify start == pq.size() returns empty with a non-empty collector
         HashedDocValuesDiversifiedCollector populated = new HashedDocValuesDiversifiedCollector(numResults, 15, "artist");
-        Weight w = searcher.CreateWeight(searcher.Rewrite(GetTestQuery()), ScoreMode.COMPLETE, 1F);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(GetTestQuery()), ScoreMode.Complete, 1F);
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
             ILeafCollector lc = populated.GetLeafCollector(ctx);
             BulkScorer bs = w.BulkScorer(ctx);
             if (bs != null)
             {
-                bs.Score(lc, ctx.Reader().GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
+                bs.Score(lc, ctx.Reader().GetLiveDocs(), 0, DocIdSetIterator.NoMoreDocs);
             }
         }
 
@@ -375,10 +375,10 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
     private Query GetTestQuery()
     {
         BooleanQuery.Builder testQuery = new BooleanQuery.Builder();
-        testQuery.Add(new BooleanClause(new TermQuery(new Term("year", "1966")), Occur.SHOULD));
-        testQuery.Add(new BooleanClause(new TermQuery(new Term("year", "1967")), Occur.SHOULD));
-        testQuery.Add(new BooleanClause(new TermQuery(new Term("year", "1968")), Occur.SHOULD));
-        testQuery.Add(new BooleanClause(new TermQuery(new Term("year", "1969")), Occur.SHOULD));
+        testQuery.Add(new BooleanClause(new TermQuery(new Term("year", "1966")), Occur.Should));
+        testQuery.Add(new BooleanClause(new TermQuery(new Term("year", "1967")), Occur.Should));
+        testQuery.Add(new BooleanClause(new TermQuery(new Term("year", "1968")), Occur.Should));
+        testQuery.Add(new BooleanClause(new TermQuery(new Term("year", "1969")), Occur.Should));
         return new DocValueScoreQuery(this, testQuery.Build(), "weeksAtNumberOne");
     }
 
@@ -389,13 +389,13 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        Field yearField = NewTextField("year", "", Field.Store.NO);
+        Field yearField = NewTextField("year", "", Field.Store.No);
         SortedDocValuesField artistField = new SortedDocValuesField("artist", new BytesRef(""));
         Field weeksAtNumberOneField = new FloatDocValuesField("weeksAtNumberOne", 0.0F);
         Field weeksStoredField = new StoredField("weeks", 0.0F);
-        Field idField = NewStringField("id", "", Field.Store.YES);
-        Field songField = NewTextField("song", "", Field.Store.NO);
-        Field storedArtistField = NewTextField("artistName", "", Field.Store.NO);
+        Field idField = NewStringField("id", "", Field.Store.Yes);
+        Field songField = NewTextField("song", "", Field.Store.No);
+        Field storedArtistField = NewTextField("artistName", "", Field.Store.No);
         doc.Add(idField);
         doc.Add(weeksAtNumberOneField);
         doc.Add(storedArtistField);
@@ -517,7 +517,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
                 return query.CreateWeight(searcher, scoreMode, boost);
             }
 
-            Weight inner = query.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, boost);
+            Weight inner = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, boost);
             return new AnonymousWeight(this, this, inner);
         }
 

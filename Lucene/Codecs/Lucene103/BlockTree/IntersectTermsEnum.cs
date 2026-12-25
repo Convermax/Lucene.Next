@@ -31,7 +31,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
 
     // A single next() may scan many terms, so the timeout is checked every 512 scan steps.
     private readonly QueryTimeout queryTimeout;
-    private static readonly int NUM_SCAN_STEPS_PER_TIMEOUT_CHECK_MASK = (1 << 9) - 1;
+    private static readonly int NumScanStepsPerTimeoutCheckMask = (1 << 9) - 1;
     private int scanSteps;
 
     // TODO: in some cases we can filter by length?  eg
@@ -102,7 +102,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
     {
         if (ord >= stack.Length)
         {
-            IntersectTermsEnumFrame[] next = new IntersectTermsEnumFrame[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            IntersectTermsEnumFrame[] next = new IntersectTermsEnumFrame[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef)];
             Array.Copy(stack, 0, next, 0, stack.Length);
             for (int stackOrd = stack.Length; stackOrd < next.Length; stackOrd++)
             {
@@ -121,7 +121,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
     {
         if (ord >= nodes.Length)
         {
-            TrieReader.Node[] next = new TrieReader.Node[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            TrieReader.Node[] next = new TrieReader.Node[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef)];
             Array.Copy(nodes, 0, next, 0, nodes.Length);
             for (int nodeOrd = nodes.Length; nodeOrd < next.Length; nodeOrd++)
             {
@@ -324,7 +324,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
             {
                 if (currentFrame.ord == 0)
                 {
-                    throw NoMoreTermsException.INSTANCE;
+                    throw NoMoreTermsException.Instance;
                 }
 
                 long lastFP = currentFrame.fpOrig;
@@ -342,7 +342,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
     private sealed class NoMoreTermsException : Exception
     {
         // Only used internally when there are no more terms in next():
-        public static readonly NoMoreTermsException INSTANCE = new NoMoreTermsException();
+        public static readonly NoMoreTermsException Instance = new NoMoreTermsException();
         private NoMoreTermsException()
         {
         }
@@ -373,7 +373,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         bool isSubBlock = PopPushNext();
         while (true)
         {
-            if (queryTimeout != null && (++scanSteps & NUM_SCAN_STEPS_PER_TIMEOUT_CHECK_MASK) == 0 && queryTimeout())
+            if (queryTimeout != null && (++scanSteps & NumScanStepsPerTimeoutCheckMask) == 0 && queryTimeout())
             {
                 throw new ExitingReaderException("The request took too long to intersect terms. Timeout: " + queryTimeout);
             }

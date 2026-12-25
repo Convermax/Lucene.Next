@@ -13,5 +13,5 @@ namespace Lucene.Store;
 /// </summary>
 public enum NoReuseHint
 {
-    INSTANCE
+    Instance
 }

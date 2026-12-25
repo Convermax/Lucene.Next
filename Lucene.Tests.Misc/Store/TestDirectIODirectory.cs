@@ -31,7 +31,7 @@ public class TestDirectIODirectory : BaseDirectoryTestCase
         try
         {
             using (Lucene.Store.Directory dir = Open(path))
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("out", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("out", IOContext.Default))
             {
                 @out.WriteString("test");
             }
@@ -67,7 +67,7 @@ public class TestDirectIODirectory : BaseDirectoryTestCase
             using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
             {
                 Lucene.Documents.Document doc = new Lucene.Documents.Document();
-                Lucene.Documents.Field field = NewField("field", "foo bar", TextField.TYPE_STORED);
+                Lucene.Documents.Field field = NewField("field", "foo bar", TextField.TypeStored);
                 doc.Add(field);
                 iw.AddDocument(doc);
                 iw.Commit();
@@ -164,10 +164,10 @@ public class TestDirectIODirectory : BaseDirectoryTestCase
         System.IO.DirectoryInfo path = CreateTempDir("testUseDirectIODefaults");
         using (DirectIODirectory dir = new DirectIODirectory(FSDirectory.Open(path)))
         {
-            long largeSize = DirectIODirectory.DEFAULT_MIN_BYTES_DIRECT + Random().NextInt(10000);
-            long smallSize = Random().NextInt(Math.ToIntExact(DirectIODirectory.DEFAULT_MIN_BYTES_DIRECT));
+            long largeSize = DirectIODirectory.DefaultMinBytesDirect + Random().NextInt(10000);
+            long smallSize = Random().NextInt(Math.ToIntExact(DirectIODirectory.DefaultMinBytesDirect));
             int numDocs = Random().NextInt(1000);
-            AssertFalse(dir.UseDirectIO("dummy", IOContext.DEFAULT, OptionalLong.Empty()));
+            AssertFalse(dir.UseDirectIO("dummy", IOContext.Default, OptionalLong.Empty()));
             AssertTrue(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, largeSize, true, -1)), OptionalLong.Empty()));
             AssertFalse(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, smallSize, true, -1)), OptionalLong.Empty()));
             AssertTrue(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, largeSize, true, -1)), OptionalLong.Of(largeSize)));

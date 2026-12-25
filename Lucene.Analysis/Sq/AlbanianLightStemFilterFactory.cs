@@ -6,7 +6,7 @@ namespace Lucene.Analysis.Sq;
 public class AlbanianLightStemFilterFactory : TokenFilterFactory
 {
     /// <summary>SPI name</summary>
-    public static readonly string NAME = "albanianLightStem";
+    public static readonly string Name = "albanianLightStem";
 
     /// <summary>Creates a new AlbanianLightStemFilterFactory</summary>
     public AlbanianLightStemFilterFactory(Dictionary<string, string> args) : base(args)

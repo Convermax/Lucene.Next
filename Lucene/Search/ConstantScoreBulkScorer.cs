@@ -10,16 +10,16 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
     /// <summary>
     /// Plain iterators that are expected to match less than one doc out of this number are better
     /// collected one doc at a time: loading, collecting and clearing a window costs the same however
-    /// few matches it has. This is 32 matches per window of <see cref="DenseConjunctionBulkScorer.WINDOW_SIZE"/> docs.
+    /// few matches it has. This is 32 matches per window of <see cref="DenseConjunctionBulkScorer.WindowSize"/> docs.
     /// </summary>
-    internal static readonly int SPARSE_THRESHOLD_INVERSE = 128;
+    internal static readonly int SparseThresholdInverse = 128;
 
     private readonly Scorer scorer;
     private readonly DocIdSetIterator iterator;
     // When non-null, matches of the approximation must be confirmed via twoPhase#matches() /
     // twoPhase#intoBitSet rather than taken as-is.
     private readonly TwoPhaseIterator twoPhase;
-    private readonly FixedBitSet windowMatches = new FixedBitSet(DenseConjunctionBulkScorer.WINDOW_SIZE);
+    private readonly FixedBitSet windowMatches = new FixedBitSet(DenseConjunctionBulkScorer.WindowSize);
     internal ConstantScoreBulkScorer(float score, ScoreMode scoreMode, DocIdSetIterator iterator) : this(score, scoreMode, iterator, null)
     {
     }
@@ -37,7 +37,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
     {
         if (scoreMode.NeedsScores())
         {
-            throw new ArgumentException("ScoreMode must not need scores: " + scoreMode);
+            throw new ArgumentException("ScoreMode must not need scores: " + scoreMode.Name());
         }
 
         if (twoPhase == null && TwoPhaseIterator.Unwrap(iterator) != null)
@@ -131,7 +131,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
         for (int doc = iterator.DocID(); doc < max;)
         {
             int windowBase = doc;
-            int windowMax = MathUtil.UnsignedMin(max, windowBase + DenseConjunctionBulkScorer.WINDOW_SIZE);
+            int windowMax = MathUtil.UnsignedMin(max, windowBase + DenseConjunctionBulkScorer.WindowSize);
             if (Asserts.Enabled && !windowMatches.ScanIsEmpty())
                 throw new InvalidOperationException("windowMatches.ScanIsEmpty()");
             if (twoPhase == null)

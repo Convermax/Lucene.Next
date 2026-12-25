@@ -22,22 +22,22 @@ public class TestSimilarity2 : LuceneTestCase
         sims.Add(new AxiomaticF3EXP(0.25F, 3));
         sims.Add(new AxiomaticF3LOG(0.25F, 3));
         // TODO: not great that we dup this all with TestSimilarityBase
-        foreach (BasicModel basicModel in TestSimilarityBase.BASIC_MODELS)
+        foreach (BasicModel basicModel in TestSimilarityBase.BasicModels)
         {
-            foreach (AfterEffect afterEffect in TestSimilarityBase.AFTER_EFFECTS)
+            foreach (AfterEffect afterEffect in TestSimilarityBase.AfterEffects)
             {
-                foreach (Normalization normalization in TestSimilarityBase.NORMALIZATIONS)
+                foreach (Normalization normalization in TestSimilarityBase.Normalizations)
                 {
                     sims.Add(new DFRSimilarity(basicModel, afterEffect, normalization));
                 }
             }
         }
 
-        foreach (Distribution distribution in TestSimilarityBase.DISTRIBUTIONS)
+        foreach (Distribution distribution in TestSimilarityBase.Distributions)
         {
-            foreach (Lambda lambda in TestSimilarityBase.LAMBDAS)
+            foreach (Lambda lambda in TestSimilarityBase.Lambdas)
             {
-                foreach (Normalization normalization in TestSimilarityBase.NORMALIZATIONS)
+                foreach (Normalization normalization in TestSimilarityBase.Normalizations)
                 {
                     sims.Add(new IBSimilarity(distribution, lambda, normalization));
                 }
@@ -47,7 +47,7 @@ public class TestSimilarity2 : LuceneTestCase
         sims.Add(new LMDirichletSimilarity());
         sims.Add(new LMJelinekMercerSimilarity(0.1F));
         sims.Add(new LMJelinekMercerSimilarity(0.7F));
-        foreach (Independence independence in TestSimilarityBase.INDEPENDENCE_MEASURES)
+        foreach (Independence independence in TestSimilarityBase.IndependenceMeasures)
         {
             sims.Add(new DFISimilarity(independence));
         }
@@ -82,7 +82,7 @@ public class TestSimilarity2 : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewTextField("foo", "bar", Field.Store.NO));
+        doc.Add(NewTextField("foo", "bar", Field.Store.No));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
         iw.Dispose();
@@ -91,8 +91,8 @@ public class TestSimilarity2 : LuceneTestCase
         {
             @is.SetSimilarity(sim);
             BooleanQuery.Builder query = new BooleanQuery.Builder();
-            query.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
-            query.Add(new TermQuery(new Term("bar", "baz")), Occur.SHOULD);
+            query.Add(new TermQuery(new Term("foo", "bar")), Occur.Should);
+            query.Add(new TermQuery(new Term("bar", "baz")), Occur.Should);
             AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
         }
 
@@ -108,7 +108,7 @@ public class TestSimilarity2 : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewTextField("foo", "bar", Field.Store.NO));
+        doc.Add(NewTextField("foo", "bar", Field.Store.No));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
         iw.Dispose();
@@ -117,8 +117,8 @@ public class TestSimilarity2 : LuceneTestCase
         {
             @is.SetSimilarity(sim);
             BooleanQuery.Builder query = new BooleanQuery.Builder();
-            query.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
-            query.Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD);
+            query.Add(new TermQuery(new Term("foo", "bar")), Occur.Should);
+            query.Add(new TermQuery(new Term("foo", "baz")), Occur.Should);
             AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
         }
 
@@ -134,7 +134,7 @@ public class TestSimilarity2 : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetOmitNorms(true);
         ft.Freeze();
         doc.Add(NewField("foo", "bar", ft));
@@ -146,7 +146,7 @@ public class TestSimilarity2 : LuceneTestCase
         {
             @is.SetSimilarity(sim);
             BooleanQuery.Builder query = new BooleanQuery.Builder();
-            query.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
+            query.Add(new TermQuery(new Term("foo", "bar")), Occur.Should);
             AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
         }
 
@@ -164,13 +164,13 @@ public class TestSimilarity2 : LuceneTestCase
         IndexWriterConfig iwConfig = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
         Document doc = new Document();
-        doc.Add(NewTextField("foo", "bar baz somethingelse", Field.Store.NO));
+        doc.Add(NewTextField("foo", "bar baz somethingelse", Field.Store.No));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
         IndexSearcher @is = NewSearcher(ir);
         BooleanQuery.Builder queryBuilder = new BooleanQuery.Builder();
-        queryBuilder.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
-        queryBuilder.Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD);
+        queryBuilder.Add(new TermQuery(new Term("foo", "bar")), Occur.Should);
+        queryBuilder.Add(new TermQuery(new Term("foo", "baz")), Occur.Should);
         Query query = queryBuilder.Build();
         // collect scores
         IList<Explanation> scores = new List<Explanation>();
@@ -212,8 +212,8 @@ public class TestSimilarity2 : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
-        ft.SetIndexOptions(IndexOptions.DOCS);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
+        ft.SetIndexOptions(IndexOptions.Docs);
         ft.Freeze();
         Field f = NewField("foo", "bar", ft);
         doc.Add(f);
@@ -225,7 +225,7 @@ public class TestSimilarity2 : LuceneTestCase
         {
             @is.SetSimilarity(sim);
             BooleanQuery.Builder query = new BooleanQuery.Builder();
-            query.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
+            query.Add(new TermQuery(new Term("foo", "bar")), Occur.Should);
             AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
         }
 
@@ -241,8 +241,8 @@ public class TestSimilarity2 : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
-        ft.SetIndexOptions(IndexOptions.DOCS);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
+        ft.SetIndexOptions(IndexOptions.Docs);
         ft.SetOmitNorms(true);
         ft.Freeze();
         Field f = NewField("foo", "bar", ft);
@@ -255,7 +255,7 @@ public class TestSimilarity2 : LuceneTestCase
         {
             @is.SetSimilarity(sim);
             BooleanQuery.Builder query = new BooleanQuery.Builder();
-            query.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
+            query.Add(new TermQuery(new Term("foo", "bar")), Occur.Should);
             AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
         }
 

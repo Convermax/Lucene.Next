@@ -1,5 +1,4 @@
 using Lucene.Search;
-using static Lucene.Queries.Intervals.IntervalMatches.State;
 
 namespace Lucene.Queries.Intervals;
 
@@ -17,7 +16,7 @@ internal sealed class IntervalMatches
             return null;
         }
 
-        if (iterator.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
+        if (iterator.NextInterval() == IntervalIterator.NoMoreIntervals)
         {
             return null;
         }
@@ -36,7 +35,7 @@ internal sealed class IntervalMatches
                 return true;
             }
 
-            return iterator.NextInterval() != IntervalIterator.NO_MORE_INTERVALS;
+            return iterator.NextInterval() != IntervalIterator.NoMoreIntervals;
         }
 
         public int StartPosition()
@@ -90,10 +89,10 @@ internal sealed class IntervalMatches
 
     internal enum State
     {
-        UNPOSITIONED,
-        ITERATING,
-        NO_MORE_INTERVALS,
-        EXHAUSTED
+        Unpositioned,
+        Iterating,
+        NoMoreIntervals,
+        Exhausted
     }
 
     internal static IntervalIterator WrapMatches(IIntervalMatchesIterator mi, int doc)
@@ -103,56 +102,56 @@ internal sealed class IntervalMatches
 
     private sealed class AnonymousIntervalIterator : IntervalIterator
     {
-        internal State state = State.UNPOSITIONED;
+        internal State state = State.Unpositioned;
         public override int Start()
         {
-            if (state == State.NO_MORE_INTERVALS)
+            if (state == State.NoMoreIntervals)
             {
-                return NO_MORE_INTERVALS;
+                return NoMoreIntervals;
             }
 
-            if (Asserts.Enabled && !(state == State.ITERATING))
+            if (Asserts.Enabled && !(state == State.Iterating))
                 throw new InvalidOperationException("state==State.ITERATING");
             return mi.StartPosition();
         }
 
         public override int End()
         {
-            if (state == State.NO_MORE_INTERVALS)
+            if (state == State.NoMoreIntervals)
             {
-                return NO_MORE_INTERVALS;
+                return NoMoreIntervals;
             }
 
-            if (Asserts.Enabled && !(state == State.ITERATING))
+            if (Asserts.Enabled && !(state == State.Iterating))
                 throw new InvalidOperationException("state==State.ITERATING");
             return mi.EndPosition();
         }
 
         public override int Gaps()
         {
-            if (Asserts.Enabled && !(state == State.ITERATING))
+            if (Asserts.Enabled && !(state == State.Iterating))
                 throw new InvalidOperationException("state==State.ITERATING");
             return mi.Gaps();
         }
 
         public override int Width()
         {
-            if (Asserts.Enabled && !(state == State.ITERATING))
+            if (Asserts.Enabled && !(state == State.Iterating))
                 throw new InvalidOperationException("state==State.ITERATING");
             return mi.Width();
         }
 
         public override int NextInterval()
         {
-            if (Asserts.Enabled && !(state == State.ITERATING))
+            if (Asserts.Enabled && !(state == State.Iterating))
                 throw new InvalidOperationException("state==State.ITERATING");
             if (mi.Next())
             {
                 return mi.StartPosition();
             }
 
-            state = State.NO_MORE_INTERVALS;
-            return NO_MORE_INTERVALS;
+            state = State.NoMoreIntervals;
+            return NoMoreIntervals;
         }
 
         public override float MatchCost()
@@ -164,46 +163,46 @@ internal sealed class IntervalMatches
         {
             switch (state)
             {
-                case UNPOSITIONED:
+                case State.Unpositioned:
                     return -1;
-                case ITERATING:
-                case State.NO_MORE_INTERVALS:
+                case State.Iterating:
+                case State.NoMoreIntervals:
                     return doc;
-                case EXHAUSTED:
+                case State.Exhausted:
                     break;
             }
 
-            return NO_MORE_DOCS;
+            return NoMoreDocs;
         }
 
         public override int NextDoc()
         {
             switch (state)
             {
-                case UNPOSITIONED:
-                    state = State.ITERATING;
+                case State.Unpositioned:
+                    state = State.Iterating;
                     return doc;
-                case ITERATING:
-                case State.NO_MORE_INTERVALS:
-                    state = State.EXHAUSTED;
+                case State.Iterating:
+                case State.NoMoreIntervals:
+                    state = State.Exhausted;
                     break;
-                case EXHAUSTED:
+                case State.Exhausted:
                     break;
             }
 
-            return NO_MORE_DOCS;
+            return NoMoreDocs;
         }
 
         public override int Advance(int target)
         {
             if (target == doc)
             {
-                state = State.ITERATING;
+                state = State.Iterating;
                 return doc;
             }
 
-            state = State.EXHAUSTED;
-            return NO_MORE_DOCS;
+            state = State.Exhausted;
+            return NoMoreDocs;
         }
 
         public override long Cost()

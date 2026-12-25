@@ -19,7 +19,7 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         directory = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory);
         Document doc = new Document();
-        Field field = NewTextField("field", "", Field.Store.NO);
+        Field field = NewTextField("field", "", Field.Store.No);
         doc.Add(field);
         field.SetStringValue("quick brown fox");
         iw.AddDocument(doc);
@@ -223,7 +223,7 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
                 terms.Append(" term").Append(i);
                 value += terms.ToString();
             }
-            doc.Add(NewTextField("field", value, Field.Store.NO));
+            doc.Add(NewTextField("field", value, Field.Store.No));
             writer.AddDocument(doc);
         }
         IndexReader r = writer.GetReader();
@@ -231,7 +231,7 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         int size = 8;
         MultiTermQuery wildcardQuery = new WildcardQuery(new Term("field", "term*"));
-        SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite rewrite = new SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite(size, SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite.DF_THEN_TTF_ORDER);
+        SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite rewrite = new SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite(size, SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite.DfThenTtfOrder);
         SpanOrQuery query = (SpanOrQuery)rewrite.Rewrite(s, wildcardQuery);
         IList<SpanQuery> clauses = Arrays.AsList(query.GetClauses());
         AssertEquals(size, clauses.Count);

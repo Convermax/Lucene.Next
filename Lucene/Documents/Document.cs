@@ -199,7 +199,7 @@ public sealed class Document : IEnumerable<IIndexableField>
         return Collections.UnmodifiableList(fields);
     }
 
-    private static readonly string[] NO_STRINGS = new string[0];
+    private static readonly string[] NoStrings = new string[0];
     /// <summary>
     /// Returns an array of values of the field specified as the method parameter. This method returns
     /// an empty array when there are no matching fields. It never returns null. For a numeric <see cref="StoredField"/> it returns the string value of the number. If you want the actual numeric field
@@ -220,7 +220,7 @@ public sealed class Document : IEnumerable<IIndexableField>
 
         if (result.Count == 0)
         {
-            return NO_STRINGS;
+            return NoStrings;
         }
 
         return result.ToArray();

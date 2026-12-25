@@ -34,13 +34,13 @@ public class KnnFloatVectorField : Field
             throw new ArgumentException("similarity function must not be null");
         }
 
-        if (similarityFunction == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(v) == true)
+        if (similarityFunction == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVector(v) == true)
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }
 
         FieldType type = new FieldType();
-        type.SetVectorAttributes(dimension, VectorEncoding.FLOAT32, similarityFunction.Value);
+        type.SetVectorAttributes(dimension, VectorEncoding.Float32, similarityFunction.Value);
         type.Freeze();
         return type;
     }
@@ -54,7 +54,7 @@ public class KnnFloatVectorField : Field
     public static FieldType CreateFieldType(int dimension, VectorSimilarityFunction similarityFunction)
     {
         FieldType type = new FieldType();
-        type.SetVectorAttributes(dimension, VectorEncoding.FLOAT32, similarityFunction);
+        type.SetVectorAttributes(dimension, VectorEncoding.Float32, similarityFunction);
         type.Freeze();
         return type;
     }
@@ -74,7 +74,7 @@ public class KnnFloatVectorField : Field
     /// <summary>
     /// Creates a numeric vector field. Fields are single-valued: each document has either one value or
     /// no value. Vectors of a single field share the same dimension and similarity function. Note that
-    /// some vector similarities (like <c>VectorSimilarityFunction.DOT_PRODUCT</c>) require values to
+    /// some vector similarities (like <c>VectorSimilarityFunction.DotProduct</c>) require values to
     /// be unit-length, which can be enforced using <c>VectorUtil.L2normalize(float[])</c>.
     /// </summary>
     /// <param name="name">field name</param>
@@ -97,7 +97,7 @@ public class KnnFloatVectorField : Field
     /// <param name="vector">value</param>
     /// <exception cref="ArgumentException">if any parameter is null, or the vector is empty or has
     ///     dimension &gt; 1024.</exception>
-    public KnnFloatVectorField(string name, float[] vector) : this(name, vector, VectorSimilarityFunction.EUCLIDEAN)
+    public KnnFloatVectorField(string name, float[] vector) : this(name, vector, VectorSimilarityFunction.Euclidean)
     {
     }
 
@@ -112,9 +112,9 @@ public class KnnFloatVectorField : Field
     ///     dimension &gt; 1024.</exception>
     public KnnFloatVectorField(string name, float[] vector, FieldType fieldType) : base(name, fieldType)
     {
-        if (fieldType.VectorEncoding() != VectorEncoding.FLOAT32)
+        if (fieldType.VectorEncoding() != VectorEncoding.Float32)
         {
-            throw new ArgumentException("Attempt to create a vector for field " + name + " using float[] but the field encoding is " + fieldType.VectorEncoding());
+            throw new ArgumentException("Attempt to create a vector for field " + name + " using float[] but the field encoding is " + fieldType.VectorEncoding().Name());
         }
 
         Objects.RequireNonNull(vector, "vector value must not be null");
@@ -123,7 +123,7 @@ public class KnnFloatVectorField : Field
             throw new ArgumentException("The number of vector dimensions does not match the field type");
         }
 
-        if (fieldType.VectorSimilarityFunction() == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(vector) == true)
+        if (fieldType.VectorSimilarityFunction() == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVector(vector) == true)
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity configured in field type");
         }
@@ -155,7 +155,7 @@ public class KnnFloatVectorField : Field
             throw new ArgumentException("value length " + value.Length + " must match field dimension " + type.VectorDimension());
         }
 
-        if (type.VectorSimilarityFunction() == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(value))
+        if (type.VectorSimilarityFunction() == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVector(value))
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }

@@ -8,7 +8,7 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
     public virtual void TestEncoder()
     {
         TextReader reader = new StringReader("the|0.1 quick|0.1 red|0.1");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("DelimitedPayload", "encoder", "float").Create(stream);
         stream.Reset();
@@ -29,7 +29,7 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
     public virtual void TestDelim()
     {
         TextReader reader = new StringReader("the*0.1 quick*0.1 red*0.1");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("DelimitedPayload", "encoder", "float", "delimiter", "*").Create(stream);
         stream.Reset();

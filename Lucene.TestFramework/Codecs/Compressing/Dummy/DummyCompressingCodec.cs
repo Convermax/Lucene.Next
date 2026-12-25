@@ -6,17 +6,17 @@ namespace Lucene.Tests.Codecs.Compressing.Dummy;
 
 public class DummyCompressingCodec : CompressingCodec
 {
-    public static readonly CompressionMode DUMMY = new AnonymousCompressionMode();
+    public static readonly CompressionMode dummy = new AnonymousCompressionMode();
     private sealed class AnonymousCompressionMode : CompressionMode
     {
         public override Compressor NewCompressor()
         {
-            return DUMMY_COMPRESSOR;
+            return DummyCompressor;
         }
 
         public override Decompressor NewDecompressor()
         {
-            return DUMMY_DECOMPRESSOR;
+            return DummyDecompressor;
         }
 
         public override string ToString()
@@ -25,7 +25,7 @@ public class DummyCompressingCodec : CompressingCodec
         }
     }
 
-    private static readonly Decompressor DUMMY_DECOMPRESSOR = new AnonymousDecompressor();
+    private static readonly Decompressor DummyDecompressor = new AnonymousDecompressor();
     private sealed class AnonymousDecompressor : Decompressor
     {
         public override void Decompress(DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
@@ -48,7 +48,7 @@ public class DummyCompressingCodec : CompressingCodec
         }
     }
 
-    private static readonly Compressor DUMMY_COMPRESSOR = new AnonymousCompressor();
+    private static readonly Compressor DummyCompressor = new AnonymousCompressor();
     private sealed class AnonymousCompressor : Compressor
     {
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
@@ -64,7 +64,7 @@ public class DummyCompressingCodec : CompressingCodec
     /// <summary>
     /// Constructor that allows to configure the chunk size.
     /// </summary>
-    public DummyCompressingCodec(int chunkSize, int maxDocsPerChunk, bool withSegmentSuffix, int blockSize) : base("DummyCompressingStoredFieldsData", withSegmentSuffix ? "DummyCompressingStoredFields" : "", DUMMY, chunkSize, maxDocsPerChunk, blockSize)
+    public DummyCompressingCodec(int chunkSize, int maxDocsPerChunk, bool withSegmentSuffix, int blockSize) : base("DummyCompressingStoredFieldsData", withSegmentSuffix ? "DummyCompressingStoredFields" : "", dummy, chunkSize, maxDocsPerChunk, blockSize)
     {
     }
 

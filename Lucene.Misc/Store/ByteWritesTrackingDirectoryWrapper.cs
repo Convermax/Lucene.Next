@@ -40,11 +40,11 @@ public sealed class ByteWritesTrackingDirectoryWrapper : FilterDirectory
     {
         switch (context)
         {
-            case UsageContext.FLUSH:
+            case UsageContext.Flush:
                 return new ByteTrackingIndexOutput(output, flushedBytes);
-            case UsageContext.MERGE:
+            case UsageContext.Merge:
                 return new ByteTrackingIndexOutput(output, mergedBytes);
-            case UsageContext.DEFAULT:
+            case UsageContext.Default:
             default:
                 return output;
         }

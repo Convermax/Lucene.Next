@@ -16,15 +16,15 @@ public class TestPendingSoftDeletes : TestPendingDeletes
     public virtual void TestHardDeleteSoftDeleted()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance).SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush));
         Document doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));
         doc = new Document();
-        doc.Add(new StringField("id", "2", Field.Store.YES));
+        doc.Add(new StringField("id", "2", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         doc = new Document();
-        doc.Add(new StringField("id", "2", Field.Store.YES));
+        doc.Add(new StringField("id", "2", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
@@ -50,15 +50,15 @@ public class TestPendingSoftDeletes : TestPendingDeletes
     public virtual void TestDeleteSoft()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance).SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush));
         Document doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));
         doc = new Document();
-        doc.Add(new StringField("id", "2", Field.Store.YES));
+        doc.Add(new StringField("id", "2", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         doc = new Document();
-        doc.Add(new StringField("id", "2", Field.Store.YES));
+        doc.Add(new StringField("id", "2", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
@@ -104,7 +104,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
     public virtual void TestApplyUpdates()
     {
         Directory dir = new ByteBuffersDirectory();
-        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig());
         for (int i = 0; i < si.MaxDoc(); i++)
@@ -121,8 +121,8 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         deletes.OnNewReader(segmentReader, commitInfo);
         reader.Dispose();
         writer.Dispose();
-        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, 0, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
-        IList<int> docsDeleted = Arrays.AsList(1, 3, 7, 8, DocIdSetIterator.NO_MORE_DOCS);
+        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, 0, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
+        IList<int> docsDeleted = Arrays.AsList(1, 3, 7, 8, DocIdSetIterator.NoMoreDocs);
         IList<DocValuesFieldUpdates> updates = Arrays.AsList(SingleUpdate(docsDeleted, 10, true));
         foreach (DocValuesFieldUpdates update in updates)
         {
@@ -141,9 +141,9 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertFalse(deletes.GetLiveDocs()[7]);
         AssertFalse(deletes.GetLiveDocs()[8]);
         AssertTrue(deletes.GetLiveDocs()[9]);
-        docsDeleted = Arrays.AsList(1, 2, DocIdSetIterator.NO_MORE_DOCS);
+        docsDeleted = Arrays.AsList(1, 2, DocIdSetIterator.NoMoreDocs);
         updates = Arrays.AsList(SingleUpdate(docsDeleted, 10, true));
-        fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, 1, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
+        fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, 1, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
         foreach (DocValuesFieldUpdates update in updates)
         {
             deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
@@ -166,15 +166,15 @@ public class TestPendingSoftDeletes : TestPendingDeletes
     public virtual void TestUpdateAppliedOnlyOnce()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE) /* prevent deletes from triggering merges */ .SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3) /* make sure we write one segment */ .SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance) /* prevent deletes from triggering merges */ .SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3) /* make sure we write one segment */ .SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush));
         Document doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));
         doc = new Document();
-        doc.Add(new StringField("id", "2", Field.Store.YES));
+        doc.Add(new StringField("id", "2", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         doc = new Document();
-        doc.Add(new StringField("id", "2", Field.Store.YES));
+        doc.Add(new StringField("id", "2", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
@@ -183,8 +183,8 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
         PendingDeletes deletes = NewPendingDeletes(segmentInfo);
         deletes.OnNewReader(segmentReader, segmentInfo);
-        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
-        IList<int> docsDeleted = Arrays.AsList(1, DocIdSetIterator.NO_MORE_DOCS);
+        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
+        IList<int> docsDeleted = Arrays.AsList(1, DocIdSetIterator.NoMoreDocs);
         IList<DocValuesFieldUpdates> updates = Arrays.AsList(SingleUpdate(docsDeleted, 3, true));
         foreach (DocValuesFieldUpdates update in updates)
         {
@@ -211,15 +211,15 @@ public class TestPendingSoftDeletes : TestPendingDeletes
     public virtual void TestResetOnUpdate()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE) /* prevent deletes from triggering merges */ .SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3) /* make sure we write one segment */ .SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance) /* prevent deletes from triggering merges */ .SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3) /* make sure we write one segment */ .SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush));
         Document doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));
         doc = new Document();
-        doc.Add(new StringField("id", "2", Field.Store.YES));
+        doc.Add(new StringField("id", "2", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         doc = new Document();
-        doc.Add(new StringField("id", "2", Field.Store.YES));
+        doc.Add(new StringField("id", "2", Field.Store.Yes));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
@@ -228,8 +228,8 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
         PendingDeletes deletes = NewPendingDeletes(segmentInfo);
         deletes.OnNewReader(segmentReader, segmentInfo);
-        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
-        IList<DocValuesFieldUpdates> updates = Arrays.AsList(SingleUpdate(Arrays.AsList(0, 1, DocIdSetIterator.NO_MORE_DOCS), 3, false));
+        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
+        IList<DocValuesFieldUpdates> updates = Arrays.AsList(SingleUpdate(Arrays.AsList(0, 1, DocIdSetIterator.NoMoreDocs), 3, false));
         foreach (DocValuesFieldUpdates update in updates)
         {
             deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
@@ -248,8 +248,8 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertTrue(deletes.GetLiveDocs()[2]);
         AssertEquals(0, deletes.NumPendingDeletes());
         segmentInfo.AdvanceDocValuesGen();
-        fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
-        updates = Arrays.AsList(SingleUpdate(Arrays.AsList(1, DocIdSetIterator.NO_MORE_DOCS), 3, true));
+        fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
+        updates = Arrays.AsList(SingleUpdate(Arrays.AsList(1, DocIdSetIterator.NoMoreDocs), 3, true));
         foreach (DocValuesFieldUpdates update in updates)
         {
             deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
@@ -267,7 +267,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     private DocValuesFieldUpdates SingleUpdate(IList<int> docsChanged, int maxDoc, bool hasValue)
     {
-        return new AnonymousDocValuesFieldUpdates(maxDoc, 0, "_soft_deletes", DocValuesType.NUMERIC, hasValue, docsChanged);
+        return new AnonymousDocValuesFieldUpdates(maxDoc, 0, "_soft_deletes", DocValuesType.Numeric, hasValue, docsChanged);
     }
 
     private sealed class AnonymousIEnumerator : DocValuesFieldUpdates.Iterator

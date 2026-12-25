@@ -10,21 +10,21 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// This character denotes the end of file.
     /// </summary>
-    public static readonly int YYEOF = -1;
+    public static readonly int Yyeof = -1;
     /// <summary>
     /// Initial size of the lookahead buffer.
     /// </summary>
-    private static readonly int ZZ_BUFFERSIZE = 4096;
+    private static readonly int ZzBuffersize = 4096;
     /// <summary>
     /// Lexical states.
     /// </summary>
-    public static readonly int YYINITIAL = 0;
+    public static readonly int Yyinitial = 0;
     /// <summary>
-    /// ZZ_LEXSTATE[l] is the state in the DFA for the lexical state l ZZ_LEXSTATE[l+1] is the state in
+    /// ZzLexstate[l] is the state in the DFA for the lexical state l ZzLexstate[l+1] is the state in
     /// the DFA for the lexical state l at the beginning of a line l is of the form l = 2*k, k a non
     /// negative integer
     /// </summary>
-    private static readonly int[] ZZ_LEXSTATE = new[]
+    private static readonly int[] ZzLexstate = new[]
     {
         0,
         0
@@ -32,13 +32,13 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// Top-level table for translating characters to character classes
     /// </summary>
-    private static readonly int[] ZZ_CMAP_TOP = ZzUnpackcmapTop();
-    private const string ZZ_CMAP_TOP_PACKED_0 = "\u0001\0\u0001Ā\u0001Ȁ\u0001̀\u0001Ѐ\u0001Ԁ\u0001؀\u0001܀" + "\u0001ࠀ\u0001ऀ\u0001\u0a00\u0001\u0b00\u0001ఀ\u0001ഀ\u0001\u0e00\u0001ༀ" + "\u0001က\u0001ᄀ\u0001ሀ\u0001ጀ\u0001᐀\u0001Ā\u0001ᔀ\u0001ᘀ" + "\u0001ᜀ\u0005ࠀ\u0001᠀\u0001ᤀ\u0001ᨀ\u0001ᬀ\u000eࠀ\u0001ᰀ" + "\u0001ᴀ\u0001ࠀ\u0001Ḁ\u0019ἀ\u0001 Qἀ\u0001℀\u0004Ā" + "\u0001∀\aࠀ+Ā\u0001⌀!ࠀ\u0001ἀ\u0001␀\u0001─" + "\u0001Ā\u0001☀\u0001✀\u0001⠀ကࠀ";
+    private static readonly int[] ZzCmapTop = ZzUnpackcmapTop();
+    private const string ZzCmapTopPacked0 = "\u0001\0\u0001Ā\u0001Ȁ\u0001̀\u0001Ѐ\u0001Ԁ\u0001؀\u0001܀" + "\u0001ࠀ\u0001ऀ\u0001\u0a00\u0001\u0b00\u0001ఀ\u0001ഀ\u0001\u0e00\u0001ༀ" + "\u0001က\u0001ᄀ\u0001ሀ\u0001ጀ\u0001᐀\u0001Ā\u0001ᔀ\u0001ᘀ" + "\u0001ᜀ\u0005ࠀ\u0001᠀\u0001ᤀ\u0001ᨀ\u0001ᬀ\u000eࠀ\u0001ᰀ" + "\u0001ᴀ\u0001ࠀ\u0001Ḁ\u0019ἀ\u0001 Qἀ\u0001℀\u0004Ā" + "\u0001∀\aࠀ+Ā\u0001⌀!ࠀ\u0001ἀ\u0001␀\u0001─" + "\u0001Ā\u0001☀\u0001✀\u0001⠀ကࠀ";
     private static int[] ZzUnpackcmapTop()
     {
         int[] result = new int[4352];
         int offset = 0;
-        offset = ZzUnpackcmapTop(ZZ_CMAP_TOP_PACKED_0, offset, result);
+        offset = ZzUnpackcmapTop(ZzCmapTopPacked0, offset, result);
         return result;
     }
 
@@ -63,13 +63,13 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// Second-level tables for translating characters to character classes
     /// </summary>
-    private static readonly int[] ZZ_CMAP_BLOCKS = ZzUnpackcmapBlocks();
-    private const string ZZ_CMAP_BLOCKS_PACKED_0 = "&\0\u0001\u0001\u0001\u0002\u0004\0\u0001\u0003\u0001\u0004\u0001\u0005\u0001\u0003" + "\n\u0006\u0006\0\u0001\a\u001a\b\u0004\0\u0001\t\u0001\0\u001a\b" + "/\0\u0001\b\n\0\u0001\b\u0004\0\u0001\b\u0005\0\u0017\b" + "\u0001\0\u001f\b\u0001\0Ĩ\b\u0002\0\u0012\b\u001c\0^\b" + "\u0002\0\t\b\u0002\0\a\b\u000e\0\u0002\b\u000e\0\u0005\b" + "\t\0\u0001\b\u008b\0\u0001\b\v\0\u0001\b\u0001\0\u0003\b" + "\u0001\0\u0001\b\u0001\0\u0014\b\u0001\0,\b\u0001\0\b\b" + "\u0002\0\u001a\b\f\0\u0082\b\n\09\b\u0002\0\u0002\b" + "\u0002\0\u0002\b\u0003\0&\b\u0002\0\u0002\b7\0&\b" + "\u0002\0\u0001\b\a\0'\bH\0\u001b\b\u0005\0\u0003\b" + ".\0\u001a\b\u0005\0\v\b\u0015\0\n\u0006\a\0c\b" + "\u0001\0\u0001\b\u000f\0\u0002\b\t\0\n\u0006\u0003\b\u0013\0" + "\u0001\b\u0001\0\u001b\bS\0&\bş\05\b\u0003\0" + "\u0001\b\u0012\0\u0001\b\a\0\n\b\u0004\0\n\u0006\u0015\0" + "\b\b\u0002\0\u0002\b\u0002\0\u0016\b\u0001\0\a\b\u0001\0" + "\u0001\b\u0003\0\u0004\b\"\0\u0002\b\u0001\0\u0003\b\u0004\0" + "\n\u0006\u0002\b\u0013\0\u0006\b\u0004\0\u0002\b\u0002\0\u0016\b" + "\u0001\0\a\b\u0001\0\u0002\b\u0001\0\u0002\b\u0001\0\u0002\b" + "\u001f\0\u0004\b\u0001\0\u0001\b\a\0\n\u0006\u0002\0\u0003\b" + "\u0010\0\a\b\u0001\0\u0001\b\u0001\0\u0003\b\u0001\0\u0016\b" + "\u0001\0\a\b\u0001\0\u0002\b\u0001\0\u0005\b\u0003\0\u0001\b" + "\u0012\0\u0001\b\u000f\0\u0001\b\u0005\0\n\u0006\u0015\0\b\b" + "\u0002\0\u0002\b\u0002\0\u0016\b\u0001\0\a\b\u0001\0\u0002\b" + "\u0002\0\u0004\b\u0003\0\u0001\b\u001e\0\u0002\b\u0001\0\u0003\b" + "\u0004\0\n\u0006\u0015\0\u0006\b\u0003\0\u0003\b\u0001\0\u0004\b" + "\u0003\0\u0002\b\u0001\0\u0001\b\u0001\0\u0002\b\u0003\0\u0002\b" + "\u0003\0\u0003\b\u0003\0\b\b\u0001\0\u0003\b-\0\t\u0006" + "\u0015\0\b\b\u0001\0\u0003\b\u0001\0\u0017\b\u0001\0\n\b" + "\u0001\0\u0005\b&\0\u0002\b\u0004\0\n\u0006\u0015\0\b\b" + "\u0001\0\u0003\b\u0001\0\u0017\b\u0001\0\n\b\u0001\0\u0005\b" + "$\0\u0001\b\u0001\0\u0002\b\u0004\0\n\u0006\u0015\0\b\b" + "\u0001\0\u0003\b\u0001\0\u0017\b\u0001\0\u0010\b&\0\u0002\b" + "\u0004\0\n\u0006\u0015\0\u0012\b\u0003\0\u0018\b\u0001\0\t\b" + "\u0001\0\u0001\b\u0002\0\a\b9\0\u0001\n0\b\u0001\n" + "\u0002\b\f\n\a\b\t\n\n\u0006'\0\u0002\b\u0001\0" + "\u0001\b\u0002\0\u0002\b\u0001\0\u0001\b\u0002\0\u0001\b\u0006\0" + "\u0004\b\u0001\0\a\b\u0001\0\u0003\b\u0001\0\u0001\b\u0001\0" + "\u0001\b\u0002\0\u0002\b\u0001\0\u0004\b\u0001\0\u0002\b\t\0" + "\u0001\b\u0002\0\u0005\b\u0001\0\u0001\b\t\0\n\u0006\u0002\0" + "\u0002\b\"\0\u0001\b\u001f\0\n\u0006\u0016\0\b\b\u0001\0" + "\"\b\u001d\0\u0004\bt\0\"\b\u0001\0\u0005\b\u0001\0" + "\u0002\b\u0015\0\n\u0006\u0006\0\u0006\bJ\0&\b\n\0" + "'\b\t\0Z\b\u0005\0D\b\u0005\0R\b\u0006\0" + "\a\b\u0001\0?\b\u0001\0\u0001\b\u0001\0\u0004\b\u0002\0" + "\a\b\u0001\0\u0001\b\u0001\0\u0004\b\u0002\0'\b\u0001\0" + "\u0001\b\u0001\0\u0004\b\u0002\0\u001f\b\u0001\0\u0001\b\u0001\0" + "\u0004\b\u0002\0\a\b\u0001\0\u0001\b\u0001\0\u0004\b\u0002\0" + "\a\b\u0001\0\a\b\u0001\0\u0017\b\u0001\0\u001f\b\u0001\0" + "\u0001\b\u0001\0\u0004\b\u0002\0\a\b\u0001\0'\b\u0001\0" + "\u0013\b\u000e\0\t\u0006.\0U\b\f\0Ŭ\b\u0002\0" + "\b\b\n\0\u001a\b\u0005\0K\b\u0095\04\b,\0" + "\n\u0006&\0\n\u0006\u0006\0X\b\b\0)\bW\0" + "\u009c\b\u0004\0Z\b\u0006\0\u0016\b\u0002\0\u0006\b\u0002\0" + "&\b\u0002\0\u0006\b\u0002\0\b\b\u0001\0\u0001\b\u0001\0" + "\u0001\b\u0001\0\u0001\b\u0001\0\u001f\b\u0002\05\b\u0001\0" + "\a\b\u0001\0\u0001\b\u0003\0\u0003\b\u0001\0\a\b\u0003\0" + "\u0004\b\u0002\0\u0006\b\u0004\0\r\b\u0005\0\u0003\b\u0001\0" + "\a\b\u0082\0\u0001\b\u0082\0\u0001\b\u0004\0\u0001\b\u0002\0" + "\n\b\u0001\0\u0001\b\u0003\0\u0005\b\u0006\0\u0001\b\u0001\0" + "\u0001\b\u0001\0\u0001\b\u0001\0\u0004\b\u0001\0\u0003\b\u0001\0" + "\a\bË\0\u0002\b*\0\u0005\b\n\0ð\v\u0001\0" + "^\b\u0011\0\u0018\b8\0\u0090\v\u0080\0ǀ\v@\0" + "Ā\v\u008d\bs\0¤\b\\\0Ā\v\a\b\f\0" + "\u0005\b\u0005\0\u0001\b\u0001\0\n\b\u0001\0\r\b\u0001\0" + "\u0005\b\u0001\0\u0001\b\u0001\0\u0002\b\u0001\0\u0002\b\u0001\0" + "l\b!\0k\b\u0012\0@\b\u0002\06\b(\0" + "\f\bt\0\u0003\b\u0001\0\u0001\b\u0001\0\u0087\b\u0013\0" + "\n\u0006\a\0\u001a\b\u0006\0\u001a\b\n\0;\v\u001f\b" + "\u0003\0\u0006\b\u0002\0\u0006\b\u0002\0\u0006\b\u0002\0\u0003\b" + "#\0";
+    private static readonly int[] ZzCmapBlocks = ZzUnpackcmapBlocks();
+    private const string ZzCmapBlocksPacked0 = "&\0\u0001\u0001\u0001\u0002\u0004\0\u0001\u0003\u0001\u0004\u0001\u0005\u0001\u0003" + "\n\u0006\u0006\0\u0001\a\u001a\b\u0004\0\u0001\t\u0001\0\u001a\b" + "/\0\u0001\b\n\0\u0001\b\u0004\0\u0001\b\u0005\0\u0017\b" + "\u0001\0\u001f\b\u0001\0Ĩ\b\u0002\0\u0012\b\u001c\0^\b" + "\u0002\0\t\b\u0002\0\a\b\u000e\0\u0002\b\u000e\0\u0005\b" + "\t\0\u0001\b\u008b\0\u0001\b\v\0\u0001\b\u0001\0\u0003\b" + "\u0001\0\u0001\b\u0001\0\u0014\b\u0001\0,\b\u0001\0\b\b" + "\u0002\0\u001a\b\f\0\u0082\b\n\09\b\u0002\0\u0002\b" + "\u0002\0\u0002\b\u0003\0&\b\u0002\0\u0002\b7\0&\b" + "\u0002\0\u0001\b\a\0'\bH\0\u001b\b\u0005\0\u0003\b" + ".\0\u001a\b\u0005\0\v\b\u0015\0\n\u0006\a\0c\b" + "\u0001\0\u0001\b\u000f\0\u0002\b\t\0\n\u0006\u0003\b\u0013\0" + "\u0001\b\u0001\0\u001b\bS\0&\bş\05\b\u0003\0" + "\u0001\b\u0012\0\u0001\b\a\0\n\b\u0004\0\n\u0006\u0015\0" + "\b\b\u0002\0\u0002\b\u0002\0\u0016\b\u0001\0\a\b\u0001\0" + "\u0001\b\u0003\0\u0004\b\"\0\u0002\b\u0001\0\u0003\b\u0004\0" + "\n\u0006\u0002\b\u0013\0\u0006\b\u0004\0\u0002\b\u0002\0\u0016\b" + "\u0001\0\a\b\u0001\0\u0002\b\u0001\0\u0002\b\u0001\0\u0002\b" + "\u001f\0\u0004\b\u0001\0\u0001\b\a\0\n\u0006\u0002\0\u0003\b" + "\u0010\0\a\b\u0001\0\u0001\b\u0001\0\u0003\b\u0001\0\u0016\b" + "\u0001\0\a\b\u0001\0\u0002\b\u0001\0\u0005\b\u0003\0\u0001\b" + "\u0012\0\u0001\b\u000f\0\u0001\b\u0005\0\n\u0006\u0015\0\b\b" + "\u0002\0\u0002\b\u0002\0\u0016\b\u0001\0\a\b\u0001\0\u0002\b" + "\u0002\0\u0004\b\u0003\0\u0001\b\u001e\0\u0002\b\u0001\0\u0003\b" + "\u0004\0\n\u0006\u0015\0\u0006\b\u0003\0\u0003\b\u0001\0\u0004\b" + "\u0003\0\u0002\b\u0001\0\u0001\b\u0001\0\u0002\b\u0003\0\u0002\b" + "\u0003\0\u0003\b\u0003\0\b\b\u0001\0\u0003\b-\0\t\u0006" + "\u0015\0\b\b\u0001\0\u0003\b\u0001\0\u0017\b\u0001\0\n\b" + "\u0001\0\u0005\b&\0\u0002\b\u0004\0\n\u0006\u0015\0\b\b" + "\u0001\0\u0003\b\u0001\0\u0017\b\u0001\0\n\b\u0001\0\u0005\b" + "$\0\u0001\b\u0001\0\u0002\b\u0004\0\n\u0006\u0015\0\b\b" + "\u0001\0\u0003\b\u0001\0\u0017\b\u0001\0\u0010\b&\0\u0002\b" + "\u0004\0\n\u0006\u0015\0\u0012\b\u0003\0\u0018\b\u0001\0\t\b" + "\u0001\0\u0001\b\u0002\0\a\b9\0\u0001\n0\b\u0001\n" + "\u0002\b\f\n\a\b\t\n\n\u0006'\0\u0002\b\u0001\0" + "\u0001\b\u0002\0\u0002\b\u0001\0\u0001\b\u0002\0\u0001\b\u0006\0" + "\u0004\b\u0001\0\a\b\u0001\0\u0003\b\u0001\0\u0001\b\u0001\0" + "\u0001\b\u0002\0\u0002\b\u0001\0\u0004\b\u0001\0\u0002\b\t\0" + "\u0001\b\u0002\0\u0005\b\u0001\0\u0001\b\t\0\n\u0006\u0002\0" + "\u0002\b\"\0\u0001\b\u001f\0\n\u0006\u0016\0\b\b\u0001\0" + "\"\b\u001d\0\u0004\bt\0\"\b\u0001\0\u0005\b\u0001\0" + "\u0002\b\u0015\0\n\u0006\u0006\0\u0006\bJ\0&\b\n\0" + "'\b\t\0Z\b\u0005\0D\b\u0005\0R\b\u0006\0" + "\a\b\u0001\0?\b\u0001\0\u0001\b\u0001\0\u0004\b\u0002\0" + "\a\b\u0001\0\u0001\b\u0001\0\u0004\b\u0002\0'\b\u0001\0" + "\u0001\b\u0001\0\u0004\b\u0002\0\u001f\b\u0001\0\u0001\b\u0001\0" + "\u0004\b\u0002\0\a\b\u0001\0\u0001\b\u0001\0\u0004\b\u0002\0" + "\a\b\u0001\0\a\b\u0001\0\u0017\b\u0001\0\u001f\b\u0001\0" + "\u0001\b\u0001\0\u0004\b\u0002\0\a\b\u0001\0'\b\u0001\0" + "\u0013\b\u000e\0\t\u0006.\0U\b\f\0Ŭ\b\u0002\0" + "\b\b\n\0\u001a\b\u0005\0K\b\u0095\04\b,\0" + "\n\u0006&\0\n\u0006\u0006\0X\b\b\0)\bW\0" + "\u009c\b\u0004\0Z\b\u0006\0\u0016\b\u0002\0\u0006\b\u0002\0" + "&\b\u0002\0\u0006\b\u0002\0\b\b\u0001\0\u0001\b\u0001\0" + "\u0001\b\u0001\0\u0001\b\u0001\0\u001f\b\u0002\05\b\u0001\0" + "\a\b\u0001\0\u0001\b\u0003\0\u0003\b\u0001\0\a\b\u0003\0" + "\u0004\b\u0002\0\u0006\b\u0004\0\r\b\u0005\0\u0003\b\u0001\0" + "\a\b\u0082\0\u0001\b\u0082\0\u0001\b\u0004\0\u0001\b\u0002\0" + "\n\b\u0001\0\u0001\b\u0003\0\u0005\b\u0006\0\u0001\b\u0001\0" + "\u0001\b\u0001\0\u0001\b\u0001\0\u0004\b\u0001\0\u0003\b\u0001\0" + "\a\bË\0\u0002\b*\0\u0005\b\n\0ð\v\u0001\0" + "^\b\u0011\0\u0018\b8\0\u0090\v\u0080\0ǀ\v@\0" + "Ā\v\u008d\bs\0¤\b\\\0Ā\v\a\b\f\0" + "\u0005\b\u0005\0\u0001\b\u0001\0\n\b\u0001\0\r\b\u0001\0" + "\u0005\b\u0001\0\u0001\b\u0001\0\u0002\b\u0001\0\u0002\b\u0001\0" + "l\b!\0k\b\u0012\0@\b\u0002\06\b(\0" + "\f\bt\0\u0003\b\u0001\0\u0001\b\u0001\0\u0087\b\u0013\0" + "\n\u0006\a\0\u001a\b\u0006\0\u001a\b\n\0;\v\u001f\b" + "\u0003\0\u0006\b\u0002\0\u0006\b\u0002\0\u0006\b\u0002\0\u0003\b" + "#\0";
     private static int[] ZzUnpackcmapBlocks()
     {
         int[] result = new int[10496];
         int offset = 0;
-        offset = ZzUnpackcmapBlocks(ZZ_CMAP_BLOCKS_PACKED_0, offset, result);
+        offset = ZzUnpackcmapBlocks(ZzCmapBlocksPacked0, offset, result);
         return result;
     }
 
@@ -94,13 +94,13 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// Translates DFA states to action switch labels.
     /// </summary>
-    private static readonly int[] ZZ_ACTION = ZzUnpackAction();
-    private const string ZZ_ACTION_PACKED_0 = "\u0001\0\u0001\u0001\u0003\u0002\u0001\u0003\n\0\u0001\u0002\u0001\0\u0006\u0004" + "\u0003\u0005\u0001\0\u0001\u0006\u0001\a\u0002\u0004\u0002\0\u0003\u0005\u0001\u0006" + "\u0001\u0005\u0002\b\u0004\0\u0001\b\u0001\t\u0001\b\u0001\n\u0001\u0005";
+    private static readonly int[] ZzAction = ZzUnpackAction();
+    private const string ZzActionPacked0 = "\u0001\0\u0001\u0001\u0003\u0002\u0001\u0003\n\0\u0001\u0002\u0001\0\u0006\u0004" + "\u0003\u0005\u0001\0\u0001\u0006\u0001\a\u0002\u0004\u0002\0\u0003\u0005\u0001\u0006" + "\u0001\u0005\u0002\b\u0004\0\u0001\b\u0001\t\u0001\b\u0001\n\u0001\u0005";
     private static int[] ZzUnpackAction()
     {
         int[] result = new int[50];
         int offset = 0;
-        offset = ZzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
+        offset = ZzUnpackAction(ZzActionPacked0, offset, result);
         return result;
     }
 
@@ -125,13 +125,13 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// Translates a state to a row index in the transition table
     /// </summary>
-    private static readonly int[] ZZ_ROWMAP = ZzUnpackRowMap();
-    private const string ZZ_ROWMAP_PACKED_0 = "\0\0\0\f\0\u0018\0$\00\0\f\0<\0H" + "\0T\0`\0l\0x\0\u0084\0\u0090\0\u009c\0¨" + "\0´\0À\0Ì\0Ø\0ä\0ð\0ü\0Ĉ" + "\0Ĕ\0Ġ\0Ĭ\0ĸ\0l\0ń\0Ő\0Ŝ" + "\0Ũ\0Ŵ\0ƀ\0ƌ\0Ƙ\0Ƥ\0ư\0T" + "\0À\0Ƽ\0ǈ\0ǔ\0Ǡ\0Ǭ\0Ǹ\0Ȅ" + "\0Ȑ\0Ȝ";
+    private static readonly int[] ZzRowmap = ZzUnpackRowMap();
+    private const string ZzRowmapPacked0 = "\0\0\0\f\0\u0018\0$\00\0\f\0<\0H" + "\0T\0`\0l\0x\0\u0084\0\u0090\0\u009c\0¨" + "\0´\0À\0Ì\0Ø\0ä\0ð\0ü\0Ĉ" + "\0Ĕ\0Ġ\0Ĭ\0ĸ\0l\0ń\0Ő\0Ŝ" + "\0Ũ\0Ŵ\0ƀ\0ƌ\0Ƙ\0Ƥ\0ư\0T" + "\0À\0Ƽ\0ǈ\0ǔ\0Ǡ\0Ǭ\0Ǹ\0Ȅ" + "\0Ȑ\0Ȝ";
     private static int[] ZzUnpackRowMap()
     {
         int[] result = new int[50];
         int offset = 0;
-        offset = ZzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
+        offset = ZzUnpackRowMap(ZzRowmapPacked0, offset, result);
         return result;
     }
 
@@ -154,13 +154,13 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// The transition table of the DFA
     /// </summary>
-    private static readonly int[] ZZ_TRANS = ZzUnpacktrans();
-    private const string ZZ_TRANS_PACKED_0 = "\u0006\u0002\u0001\u0003\u0001\u0002\u0001\u0004\u0001\u0002\u0001\u0005\u0001\u0006\u000f\0" + "\u0001\a\u0001\b\u0001\t\u0001\u0003\u0001\n\u0001\u0003\u0001\b\u0001\u0005" + "\u0002\0\u0001\v\u0001\f\u0001\r\u0001\u000e\u0001\u000f\u0001\u0003\u0001\u0010" + "\u0001\u0011\u0001\u000e\u0001\u0005\u0004\0\u0001\r\u0001\u000e\u0001\u0012\u0001\u0005" + "\u0001\n\u0001\u0005\u0001\u000e\u0001\u0005\a\0\u0001\u0013\u0001\0\u0001\u0014" + "\u0001\0\u0001\u0015\a\0\u0001\u0016\u0001\0\u0001\u0017\u0001\0\u0001\u0018" + "\a\0\u0001\u0019\u0001\0\u0001\u001a\u0001\0\u0001\u001b\a\0\u0001\u001c" + "\u0001\0\u0001\u001c\u0001\0\u0001\u001c\t\0\u0001\u001d\v\0\u0001\u001e" + "\t\0\u0001\u001f\u0001\0\u0001\r\t\0\u0001 \u0001\0\u0001!" + "\u0001\0\u0001\"\a\0\u0001#\u0001\0\u0001$\u0001\0\u0001%" + "\a\0\u0001\u001c\u0001\0\u0001&\u0001\0\u0001\u001c\u0002\0\u0001\v" + "\u0001\f\u0001\r\u0001\u000e\u0001\u0012\u0001\u0003\u0001\u0010\u0001\u0011\u0001\u000e" + "\u0001\u0005\a\0\u0001#\u0001\0\u0001'\u0001\0\u0001%\u0004\0" + "\u0003\a\u0001\u0013\u0001\0\u0001\u0013\u0001\a\u0001\u0015\u0004\0\u0003\r" + "\u0001\u0013\u0001\0\u0001\u0014\u0001\r\u0001\u0015\u0004\0\u0003\r\u0001\u0015" + "\u0001\0\u0001\u0015\u0001\r\u0001\u0015\u0004\0\u0001\a\u0002\b\u0001\u0016" + "\u0001\n\u0001\u0016\u0001\b\u0001\u0018\u0004\0\u0001\r\u0002\u000e\u0001\u0016" + "\u0001\n\u0001\u0017\u0001\u000e\u0001\u0018\u0004\0\u0001\r\u0002\u000e\u0001\u0018" + "\u0001\n\u0001\u0018\u0001\u000e\u0001\u0018\u0004\0\u0001\a\u0001\b\u0001(" + "\u0001\u0019\u0001\n\u0001\u0019\u0001\b\u0001\u001b\u0004\0\u0001\r\u0001\u000e" + "\u0001)\u0001\u0019\u0001\n\u0001\u001a\u0001\u000e\u0001\u001b\u0004\0\u0001\r" + "\u0001\u000e\u0001)\u0001\u001b\u0001\n\u0001\u001b\u0001\u000e\u0001\u001b\u0005\0" + "\u0002*\u0001\u001c\u0001\0\u0001\u001c\u0001\0\u0001\u001c\u0003\0\u0001\f" + "\u0005\0\u0001\u001e\u0006\0\u0003+\u0001\u001f\u0001\0\u0001\u001f\u0001+" + "\u0005\0\u0001+\u0002,\u0001 \u0001\n\u0001 \u0001,\u0001\"" + "\u0005\0\u0002-\u0001 \u0001\n\u0001!\u0001-\u0001\"\u0005\0" + "\u0002-\u0001\"\u0001\n\u0001\"\u0001-\u0001\"\u0004\0\u0001+" + "\u0001,\u0001.\u0001#\u0001\n\u0001#\u0001,\u0001%\u0005\0" + "\u0001-\u0001/\u0001#\u0001\n\u0001'\u0001-\u0001%\u0005\0" + "\u0001-\u00010\u0001%\u0001\n\u0001%\u0001-\u0001%\u0005\0" + "\u0002*\u0001\u001c\u0001\0\u0001&\u0001\0\u0001\u001c\u0005\0\u0001-" + "\u00010\u0001#\u0001\n\u0001'\u0001-\u0001%\a\0\u00011" + "\u0001\0\u00011\u0001\0\u00011\a\0\u0001\u0015\u0001\0\u0001\u0015" + "\u0001\0\u0001\u0015\a\0\u0001\u0018\u0001\0\u0001\u0018\u0001\0\u0001\u0018" + "\a\0\u0001\"\u0001\0\u0001\"\u0001\0\u0001\"\a\0\u0001\u001b" + "\u0001\0\u0001\u001b\u0001\0\u0001\u001b\a\0\u0001%\u0001\0\u00012" + "\u0001\0\u0001%\a\0\u0001%\u0001\0\u0001%\u0001\0\u0001%" + "\u0005\0\u0002*\u00011\u0001\0\u00011\u0001\0\u00011\u0005\0" + "\u0001-\u0001/\u0001%\u0001\n\u0001%\u0001-\u0001%\u0001\0";
+    private static readonly int[] ZzTrans = ZzUnpacktrans();
+    private const string ZzTransPacked0 = "\u0006\u0002\u0001\u0003\u0001\u0002\u0001\u0004\u0001\u0002\u0001\u0005\u0001\u0006\u000f\0" + "\u0001\a\u0001\b\u0001\t\u0001\u0003\u0001\n\u0001\u0003\u0001\b\u0001\u0005" + "\u0002\0\u0001\v\u0001\f\u0001\r\u0001\u000e\u0001\u000f\u0001\u0003\u0001\u0010" + "\u0001\u0011\u0001\u000e\u0001\u0005\u0004\0\u0001\r\u0001\u000e\u0001\u0012\u0001\u0005" + "\u0001\n\u0001\u0005\u0001\u000e\u0001\u0005\a\0\u0001\u0013\u0001\0\u0001\u0014" + "\u0001\0\u0001\u0015\a\0\u0001\u0016\u0001\0\u0001\u0017\u0001\0\u0001\u0018" + "\a\0\u0001\u0019\u0001\0\u0001\u001a\u0001\0\u0001\u001b\a\0\u0001\u001c" + "\u0001\0\u0001\u001c\u0001\0\u0001\u001c\t\0\u0001\u001d\v\0\u0001\u001e" + "\t\0\u0001\u001f\u0001\0\u0001\r\t\0\u0001 \u0001\0\u0001!" + "\u0001\0\u0001\"\a\0\u0001#\u0001\0\u0001$\u0001\0\u0001%" + "\a\0\u0001\u001c\u0001\0\u0001&\u0001\0\u0001\u001c\u0002\0\u0001\v" + "\u0001\f\u0001\r\u0001\u000e\u0001\u0012\u0001\u0003\u0001\u0010\u0001\u0011\u0001\u000e" + "\u0001\u0005\a\0\u0001#\u0001\0\u0001'\u0001\0\u0001%\u0004\0" + "\u0003\a\u0001\u0013\u0001\0\u0001\u0013\u0001\a\u0001\u0015\u0004\0\u0003\r" + "\u0001\u0013\u0001\0\u0001\u0014\u0001\r\u0001\u0015\u0004\0\u0003\r\u0001\u0015" + "\u0001\0\u0001\u0015\u0001\r\u0001\u0015\u0004\0\u0001\a\u0002\b\u0001\u0016" + "\u0001\n\u0001\u0016\u0001\b\u0001\u0018\u0004\0\u0001\r\u0002\u000e\u0001\u0016" + "\u0001\n\u0001\u0017\u0001\u000e\u0001\u0018\u0004\0\u0001\r\u0002\u000e\u0001\u0018" + "\u0001\n\u0001\u0018\u0001\u000e\u0001\u0018\u0004\0\u0001\a\u0001\b\u0001(" + "\u0001\u0019\u0001\n\u0001\u0019\u0001\b\u0001\u001b\u0004\0\u0001\r\u0001\u000e" + "\u0001)\u0001\u0019\u0001\n\u0001\u001a\u0001\u000e\u0001\u001b\u0004\0\u0001\r" + "\u0001\u000e\u0001)\u0001\u001b\u0001\n\u0001\u001b\u0001\u000e\u0001\u001b\u0005\0" + "\u0002*\u0001\u001c\u0001\0\u0001\u001c\u0001\0\u0001\u001c\u0003\0\u0001\f" + "\u0005\0\u0001\u001e\u0006\0\u0003+\u0001\u001f\u0001\0\u0001\u001f\u0001+" + "\u0005\0\u0001+\u0002,\u0001 \u0001\n\u0001 \u0001,\u0001\"" + "\u0005\0\u0002-\u0001 \u0001\n\u0001!\u0001-\u0001\"\u0005\0" + "\u0002-\u0001\"\u0001\n\u0001\"\u0001-\u0001\"\u0004\0\u0001+" + "\u0001,\u0001.\u0001#\u0001\n\u0001#\u0001,\u0001%\u0005\0" + "\u0001-\u0001/\u0001#\u0001\n\u0001'\u0001-\u0001%\u0005\0" + "\u0001-\u00010\u0001%\u0001\n\u0001%\u0001-\u0001%\u0005\0" + "\u0002*\u0001\u001c\u0001\0\u0001&\u0001\0\u0001\u001c\u0005\0\u0001-" + "\u00010\u0001#\u0001\n\u0001'\u0001-\u0001%\a\0\u00011" + "\u0001\0\u00011\u0001\0\u00011\a\0\u0001\u0015\u0001\0\u0001\u0015" + "\u0001\0\u0001\u0015\a\0\u0001\u0018\u0001\0\u0001\u0018\u0001\0\u0001\u0018" + "\a\0\u0001\"\u0001\0\u0001\"\u0001\0\u0001\"\a\0\u0001\u001b" + "\u0001\0\u0001\u001b\u0001\0\u0001\u001b\a\0\u0001%\u0001\0\u00012" + "\u0001\0\u0001%\a\0\u0001%\u0001\0\u0001%\u0001\0\u0001%" + "\u0005\0\u0002*\u00011\u0001\0\u00011\u0001\0\u00011\u0005\0" + "\u0001-\u0001/\u0001%\u0001\n\u0001%\u0001-\u0001%\u0001\0";
     private static int[] ZzUnpacktrans()
     {
         int[] result = new int[552];
         int offset = 0;
-        offset = ZzUnpacktrans(ZZ_TRANS_PACKED_0, offset, result);
+        offset = ZzUnpacktrans(ZzTransPacked0, offset, result);
         return result;
     }
 
@@ -186,29 +186,29 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// Error code for "Unknown internal scanner error".
     /// </summary>
-    private static readonly int ZZ_UNKNOWN_ERROR = 0;
+    private static readonly int ZzUnknownError = 0;
     /// <summary>
     /// Error code for "could not match input".
     /// </summary>
-    private static readonly int ZZ_NO_MATCH = 1;
+    private static readonly int ZzNoMatch = 1;
     /// <summary>
     /// Error code for "pushback value was too large".
     /// </summary>
-    private static readonly int ZZ_PUSHBACK_2BIG = 2;
+    private static readonly int ZzPushback2big = 2;
     /// <summary>
-    /// Error messages for <see cref="ZZ_UNKNOWN_ERROR"/>, <see cref="ZZ_NO_MATCH"/>, and <see cref="ZZ_PUSHBACK_2BIG"/> respectively.
+    /// Error messages for <see cref="ZzUnknownError"/>, <see cref="ZzNoMatch"/>, and <see cref="ZzPushback2big"/> respectively.
     /// </summary>
-    private static readonly string[] ZZ_ERROR_MSG = new string[] { "Unknown internal scanner error", "Error: could not match input", "Error: pushback value was too large" };
+    private static readonly string[] ZzErrorMsg = new string[] { "Unknown internal scanner error", "Error: could not match input", "Error: pushback value was too large" };
     /// <summary>
-    /// ZZ_ATTRIBUTE[aState] contains the attributes of state <c>aState</c>
+    /// ZzAttribute[aState] contains the attributes of state <c>aState</c>
     /// </summary>
-    private static readonly int[] ZZ_ATTRIBUTE = ZzUnpackAttribute();
-    private const string ZZ_ATTRIBUTE_PACKED_0 = "\u0001\0\u0001\t\u0003\u0001\u0001\t\n\0\u0001\u0001\u0001\0\t\u0001" + "\u0001\0\u0004\u0001\u0002\0\a\u0001\u0004\0\u0005\u0001";
+    private static readonly int[] ZzAttribute = ZzUnpackAttribute();
+    private const string ZzAttributePacked0 = "\u0001\0\u0001\t\u0003\u0001\u0001\t\n\0\u0001\u0001\u0001\0\t\u0001" + "\u0001\0\u0004\u0001\u0002\0\a\u0001\u0004\0\u0005\u0001";
     private static int[] ZzUnpackAttribute()
     {
         int[] result = new int[50];
         int offset = 0;
-        offset = ZzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
+        offset = ZzUnpackAttribute(ZzAttributePacked0, offset, result);
         return result;
     }
 
@@ -241,12 +241,12 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// Current lexical state.
     /// </summary>
-    private int zzLexicalState = YYINITIAL;
+    private int zzLexicalState = Yyinitial;
     /// <summary>
     /// This buffer contains the current text to be matched and is the source of the <see cref="Yytext()"/>
     /// string.
     /// </summary>
-    private char[] zzBuffer = new char[Math.Min(ZZ_BUFFERSIZE, ZzMaxBufferLen())];
+    private char[] zzBuffer = new char[Math.Min(ZzBuffersize, ZzMaxBufferLen())];
     /// <summary>
     /// Text position at the last accepting state.
     /// </summary>
@@ -299,16 +299,16 @@ internal class ClassicTokenizerImpl
     /// Whether the user-EOF-code has already been executed.
     /// </summary>
     private bool zzEOFDone;
-    public static readonly int ALPHANUM = ClassicTokenizer.ALPHANUM;
-    public static readonly int APOSTROPHE = ClassicTokenizer.APOSTROPHE;
-    public static readonly int ACRONYM = ClassicTokenizer.ACRONYM;
-    public static readonly int COMPANY = ClassicTokenizer.COMPANY;
-    public static readonly int EMAIL = ClassicTokenizer.EMAIL;
-    public static readonly int HOST = ClassicTokenizer.HOST;
-    public static readonly int NUM = ClassicTokenizer.NUM;
-    public static readonly int CJ = ClassicTokenizer.CJ;
-    public static readonly int ACRONYM_DEP = ClassicTokenizer.ACRONYM_DEP;
-    public static readonly string[] TOKEN_TYPES = ClassicTokenizer.TOKEN_TYPES;
+    public static readonly int Alphanum = ClassicTokenizer.Alphanum;
+    public static readonly int Apostrophe = ClassicTokenizer.Apostrophe;
+    public static readonly int Acronym = ClassicTokenizer.Acronym;
+    public static readonly int Company = ClassicTokenizer.Company;
+    public static readonly int Email = ClassicTokenizer.Email;
+    public static readonly int Host = ClassicTokenizer.Host;
+    public static readonly int Num = ClassicTokenizer.Num;
+    public static readonly int Cj = ClassicTokenizer.Cj;
+    public static readonly int AcronymDep = ClassicTokenizer.AcronymDep;
+    public static readonly string[] TokenTypes = ClassicTokenizer.TokenTypes;
     public int Yychar()
     {
         // jflex supports > 2GB docs but not lucene
@@ -359,7 +359,7 @@ internal class ClassicTokenizerImpl
     private static int ZzCMap(int input)
     {
         int offset = input & 255;
-        return offset == input ? ZZ_CMAP_BLOCKS[offset] : ZZ_CMAP_BLOCKS[ZZ_CMAP_TOP[input >> 8] | offset];
+        return offset == input ? ZzCmapBlocks[offset] : ZzCmapBlocks[ZzCmapTop[input >> 8] | offset];
     }
 
     /// <summary>
@@ -464,8 +464,8 @@ internal class ClassicTokenizerImpl
         zzReader = reader;
         zzEOFDone = false;
         YyResetPosition();
-        zzLexicalState = YYINITIAL;
-        int initBufferSize = Math.Min(ZZ_BUFFERSIZE, ZzMaxBufferLen());
+        zzLexicalState = Yyinitial;
+        int initBufferSize = Math.Min(ZzBuffersize, ZzMaxBufferLen());
         if (zzBuffer.Length > initBufferSize)
         {
             zzBuffer = new char[initBufferSize];
@@ -572,11 +572,11 @@ internal class ClassicTokenizerImpl
         string message;
         try
         {
-            message = ZZ_ERROR_MSG[errorCode];
+            message = ZzErrorMsg[errorCode];
         }
         catch (IndexOutOfRangeException)
         {
-            message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
+            message = ZzErrorMsg[ZzUnknownError];
         }
 
         throw new Exception(message);
@@ -595,7 +595,7 @@ internal class ClassicTokenizerImpl
     public virtual void Yypushback(int number)
     {
         if (number > Yylength())
-            ZzScanError(ZZ_PUSHBACK_2BIG);
+            ZzScanError(ZzPushback2big);
         zzMarkedPos -= number;
     }
 
@@ -614,16 +614,16 @@ internal class ClassicTokenizerImpl
         int zzMarkedPosL;
         int zzEndReadL = zzEndRead;
         char[] zzBufferL = zzBuffer;
-        int[] zzTransL = ZZ_TRANS;
-        int[] zzRowMapL = ZZ_ROWMAP;
-        int[] zzAttrL = ZZ_ATTRIBUTE;
+        int[] zzTransL = ZzTrans;
+        int[] zzRowMapL = ZzRowmap;
+        int[] zzAttrL = ZzAttribute;
         while (true)
         {
             zzMarkedPosL = zzMarkedPos;
             yychar += zzMarkedPosL - zzStartRead;
             zzAction = -1;
             zzCurrentPosL = zzCurrentPos = zzStartRead = zzMarkedPosL;
-            zzState = ZZ_LEXSTATE[zzLexicalState];
+            zzState = ZzLexstate[zzLexicalState];
             // set up zzAction for empty match case:
             int zzAttributes = zzAttrL[zzState];
             if ((zzAttributes & 1) == 1)
@@ -641,7 +641,7 @@ internal class ClassicTokenizerImpl
                     }
                     else if (zzAtEOF)
                     {
-                        zzInput = YYEOF;
+                        zzInput = Yyeof;
                         break;
                     }
                     else
@@ -657,7 +657,7 @@ internal class ClassicTokenizerImpl
                         zzEndReadL = zzEndRead;
                         if (eof)
                         {
-                            zzInput = YYEOF;
+                            zzInput = Yyeof;
                             break;
                         }
                         else
@@ -684,14 +684,14 @@ internal class ClassicTokenizerImpl
 
             // store back cached position
             zzMarkedPos = zzMarkedPosL;
-            if (zzInput == YYEOF && zzStartRead == zzCurrentPos)
+            if (zzInput == Yyeof && zzStartRead == zzCurrentPos)
             {
                 zzAtEOF = true;
-                return YYEOF;
+                return Yyeof;
             }
             else
             {
-                switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction])
+                switch (zzAction < 0 ? zzAction : ZzAction[zzAction])
                 {
                     case 1:
                         {
@@ -702,69 +702,69 @@ internal class ClassicTokenizerImpl
                         break;
                     case 2:
                         {
-                            return ALPHANUM;
+                            return Alphanum;
                         }
 
                     case 12:
                         break;
                     case 3:
                         {
-                            return CJ;
+                            return Cj;
                         }
 
                     case 13:
                         break;
                     case 4:
                         {
-                            return NUM;
+                            return Num;
                         }
 
                     case 14:
                         break;
                     case 5:
                         {
-                            return HOST;
+                            return Host;
                         }
 
                     case 15:
                         break;
                     case 6:
                         {
-                            return COMPANY;
+                            return Company;
                         }
 
                     case 16:
                         break;
                     case 7:
                         {
-                            return APOSTROPHE;
+                            return Apostrophe;
                         }
 
                     case 17:
                         break;
                     case 8:
                         {
-                            return ACRONYM_DEP;
+                            return AcronymDep;
                         }
 
                     case 18:
                         break;
                     case 9:
                         {
-                            return ACRONYM;
+                            return Acronym;
                         }
 
                     case 19:
                         break;
                     case 10:
                         {
-                            return EMAIL;
+                            return Email;
                         }
 
                     case 20:
                         break;
                     default:
-                        ZzScanError(ZZ_NO_MATCH);
+                        ZzScanError(ZzNoMatch);
                         break;
                 }
             }

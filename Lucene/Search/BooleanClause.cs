@@ -16,17 +16,17 @@ public record BooleanClause(Query query, Occur occur) : ValidatedRecord
 
     public virtual bool IsProhibited()
     {
-        return Occur.MUST_NOT == occur;
+        return Occur.MustNot == occur;
     }
 
     public virtual bool IsRequired()
     {
-        return occur == Occur.MUST || occur == Occur.FILTER;
+        return occur == Occur.Must || occur == Occur.Filter;
     }
 
     public virtual bool IsScoring()
     {
-        return occur == Occur.MUST || occur == Occur.SHOULD;
+        return occur == Occur.Must || occur == Occur.Should;
     }
 }
 
@@ -36,13 +36,13 @@ public static class OccurHelper
     {
         switch (occur)
         {
-            case Occur.MUST:
+            case Occur.Must:
                 return "+";
-            case Occur.FILTER:
+            case Occur.Filter:
                 return "#";
-            case Occur.SHOULD:
+            case Occur.Should:
                 return string.Empty;
-            case Occur.MUST_NOT:
+            case Occur.MustNot:
                 return "-";
             default:
                 throw new NotImplementedException();
@@ -70,7 +70,7 @@ public enum Occur
     /// <summary>
     /// Use this operator for clauses that <i>must</i> appear in the matching documents.
     /// </summary>
-    MUST,
+    Must,
     // Like {@link #MUST} except that these clauses do not participate in scoring.
     // /**
     //  * Like {@link #MUST} except that these clauses do not participate in scoring.
@@ -84,9 +84,9 @@ public enum Occur
     // }
     //
     /// <summary>
-    /// Like <see cref="MUST"/> except that these clauses do not participate in scoring.
+    /// Like <see cref="Must"/> except that these clauses do not participate in scoring.
     /// </summary>
-    FILTER,
+    Filter,
     // Use this operator for clauses that <i>should</i> appear in the matching documents. For a
     // BooleanQuery with no <code>MUST</code> clauses one or more <code>SHOULD</code> clauses must
     // match a document for the BooleanQuery to match.
@@ -112,16 +112,16 @@ public enum Occur
     /// match a document for the BooleanQuery to match.
     /// </summary>
     /// <seealso cref="Lucene.Search.BooleanQuery.Builder.SetMinimumNumberShouldMatch"/>
-    SHOULD,
+    Should,
     // Use this operator for clauses that <i>must not</i> appear in the matching documents. Note
-    // that it is not possible to search for queries that only consist of a <code>MUST_NOT</code>
+    // that it is not possible to search for queries that only consist of a <code>MustNot</code>
     // clause. These clauses do not contribute to the score of documents.
     // /**
     //  * Use this operator for clauses that <i>must not</i> appear in the matching documents. Note
-    //  * that it is not possible to search for queries that only consist of a <code>MUST_NOT</code>
+    //  * that it is not possible to search for queries that only consist of a <code>MustNot</code>
     //  * clause. These clauses do not contribute to the score of documents.
     //  */
-    // MUST_NOT {
+    // MustNot {
     //
     //     @Override
     //     public String toString() {
@@ -131,8 +131,8 @@ public enum Occur
     //
     /// <summary>
     /// Use this operator for clauses that <i>must not</i> appear in the matching documents. Note
-    /// that it is not possible to search for queries that only consist of a <c>MUST_NOT</c>
+    /// that it is not possible to search for queries that only consist of a <c>MustNot</c>
     /// clause. These clauses do not contribute to the score of documents.
     /// </summary>
-    MUST_NOT
+    MustNot
 }

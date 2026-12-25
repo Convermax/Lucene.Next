@@ -11,7 +11,7 @@ public class TestCrash : LuceneTestCase
 {
     private IndexWriter InitIndex(Random random, bool initialCommit)
     {
-        return InitIndex(random, NewMockDirectory(random, NoLockFactory.INSTANCE), initialCommit, true);
+        return InitIndex(random, NewMockDirectory(random, NoLockFactory.Instance), initialCommit, true);
     }
 
     private IndexWriter InitIndex(Random random, MockDirectoryWrapper dir, bool initialCommit, bool commitOnClose)
@@ -24,8 +24,8 @@ public class TestCrash : LuceneTestCase
         }
 
         Document doc = new Document();
-        doc.Add(NewTextField("content", "aaa", Field.Store.NO));
-        doc.Add(NewTextField("id", "0", Field.Store.NO));
+        doc.Add(NewTextField("content", "aaa", Field.Store.No));
+        doc.Add(NewTextField("id", "0", Field.Store.No));
         for (int i = 0; i < 157; i++)
             writer.AddDocument(doc);
         return writer;
@@ -69,13 +69,13 @@ public class TestCrash : LuceneTestCase
         // This test relies on being able to open a reader before any commit
         // happened, so we must create an initial commit just to allow that, but
         // before any documents were added.
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: initIndex");
         }
 
         IndexWriter writer = InitIndex(Random(), true);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: done initIndex");
         }
@@ -84,7 +84,7 @@ public class TestCrash : LuceneTestCase
         // We create leftover files because merging could be
         // running / store files could be open when we crash:
         dir.SetAssertNoUnrefencedFilesOnClose(false);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: now crash");
         }
@@ -142,7 +142,7 @@ public class TestCrash : LuceneTestCase
     public virtual void TestCrashAfterCloseNoWait()
     {
         Random random = Random();
-        MockDirectoryWrapper dir = NewMockDirectory(random, NoLockFactory.INSTANCE);
+        MockDirectoryWrapper dir = NewMockDirectory(random, NoLockFactory.Instance);
         IndexWriter writer = InitIndex(random, dir, false, false);
         try
         {

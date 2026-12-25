@@ -18,38 +18,38 @@ namespace Lucene.Codecs.BlockTreeOrds;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
 {
-    internal static readonly FSTOrdsOutputs FST_OUTPUTS = new FSTOrdsOutputs();
-    internal static readonly FSTOrdsOutputs.Output NO_OUTPUT = FST_OUTPUTS.GetNoOutput();
+    internal static readonly FSTOrdsOutputs FstOutputs = new FSTOrdsOutputs();
+    internal static readonly FSTOrdsOutputs.Output NoOutput = FstOutputs.GetNoOutput();
     /// <summary>
     /// Suggested default value for the <c>minItemsInBlock</c> parameter to <c>OrdsBlockTreeTermsWriter(SegmentWriteState, PostingsWriterBase, int, int)</c>.
     /// </summary>
-    public static readonly int DEFAULT_MIN_BLOCK_SIZE = 25;
+    public static readonly int DefaultMinBlockSize = 25;
     /// <summary>
     /// Suggested default value for the <c>maxItemsInBlock</c> parameter to <c>OrdsBlockTreeTermsWriter(SegmentWriteState, PostingsWriterBase, int, int)</c>.
     /// </summary>
-    public static readonly int DEFAULT_MAX_BLOCK_SIZE = 48;
-    internal static readonly int OUTPUT_FLAGS_NUM_BITS = 2;
-    internal static readonly int OUTPUT_FLAGS_MASK = 0x3;
-    internal static readonly int OUTPUT_FLAG_IS_FLOOR = 0x1;
-    internal static readonly int OUTPUT_FLAG_HAS_TERMS = 0x2;
+    public static readonly int DefaultMaxBlockSize = 48;
+    internal static readonly int OutputFlagsNumBits = 2;
+    internal static readonly int OutputFlagsMask = 0x3;
+    internal static readonly int OutputFlagIsFloor = 0x1;
+    internal static readonly int OutputFlagHasTerms = 0x2;
     /// <summary>
     /// Extension of terms file
     /// </summary>
-    internal static readonly string TERMS_EXTENSION = "tio";
-    internal static readonly string TERMS_CODEC_NAME = "OrdsBlockTreeTerms";
+    internal static readonly string TermsExtension = "tio";
+    internal static readonly string TermsCodecName = "OrdsBlockTreeTerms";
     /// <summary>
     /// Initial terms format.
     /// </summary>
-    public static readonly int VERSION_START = 1;
+    public static readonly int VersionStart = 1;
     /// <summary>
     /// Current terms format.
     /// </summary>
-    public static readonly int VERSION_CURRENT = VERSION_START;
+    public static readonly int VersionCurrent = VersionStart;
     /// <summary>
     /// Extension of terms index file
     /// </summary>
-    internal static readonly string TERMS_INDEX_EXTENSION = "tipo";
-    internal static readonly string TERMS_INDEX_CODEC_NAME = "OrdsBlockTreeIndex";
+    internal static readonly string TermsIndexExtension = "tipo";
+    internal static readonly string TermsIndexCodecName = "OrdsBlockTreeIndex";
     private readonly IndexOutput @out;
     private readonly IndexOutput indexOut;
     internal readonly int maxDoc;
@@ -79,7 +79,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
     {
         Lucene103BlockTreeTermsWriter.ValidateSettings(minItemsInBlock, maxItemsInBlock);
         maxDoc = state.segmentInfo.MaxDoc();
-        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_EXTENSION);
+        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsExtension);
         @out = state.directory.CreateOutput(termsFileName, state.context);
         IndexOutput indexOut = null;
         try
@@ -87,10 +87,10 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             fieldInfos = state.fieldInfos;
             this.minItemsInBlock = minItemsInBlock;
             this.maxItemsInBlock = maxItemsInBlock;
-            CodecUtil.WriteIndexHeader(@out, TERMS_CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
-            string termsIndexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_INDEX_EXTENSION);
+            CodecUtil.WriteIndexHeader(@out, TermsCodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            string termsIndexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsIndexExtension);
             indexOut = state.directory.CreateOutput(termsIndexFileName, state.context);
-            CodecUtil.WriteIndexHeader(indexOut, TERMS_INDEX_CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(indexOut, TermsIndexCodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
             this.postingsWriter = postingsWriter;
             // segment = state.segmentInfo.name;
             // System.out.println("BTW.init seg=" + state.segmentName);
@@ -141,7 +141,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
     {
         if (Asserts.Enabled && !(fp < (1L << 62)))
             throw new InvalidOperationException("fp<(1L<<62)");
-        return (fp << 2) | (hasTerms ? OUTPUT_FLAG_HAS_TERMS : 0L) | (isFloor ? OUTPUT_FLAG_IS_FLOOR : 0L);
+        return (fp << 2) | (hasTerms ? OutputFlagHasTerms : 0L) | (isFloor ? OutputFlagIsFloor : 0L);
     }
 
     private class PendingEntry
@@ -241,7 +241,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 }
             }
 
-            FSTCompiler<FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler.Builder<Output>(FST.InputType.BYTE1, FST_OUTPUTS).Build();
+            FSTCompiler<FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler.Builder<Output>(FST.InputType.Byte1, FstOutputs).Build();
             // if (DEBUG) {
             //  System.out.println("  compile index for prefix=" + prefix);
             // }
@@ -249,7 +249,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             byte[] bytes = scratchBytes.ToArrayCopy();
             if (Asserts.Enabled && !(bytes.Length > 0))
                 throw new InvalidOperationException("bytes.length>0");
-            fstCompiler.Add(Util.Fst.Util.ToIntsRef(prefix, scratchIntsRef), FST_OUTPUTS.NewOutput(new BytesRef(bytes, 0, bytes.Length), 0, long.MaxValue - (sumTotalTermCount - 1)));
+            fstCompiler.Add(Util.Fst.Util.ToIntsRef(prefix, scratchIntsRef), FstOutputs.NewOutput(new BytesRef(bytes, 0, bytes.Length), 0, long.MaxValue - (sumTotalTermCount - 1)));
             scratchBytes.Reset();
             long termOrdOffset = 0;
             foreach (PendingBlock block in blocks)
@@ -295,7 +295,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 // }
                 FSTOrdsOutputs.Output output = indexEnt.output;
                 // long blockTermCount = output.endOrd - output.startOrd + 1;
-                FSTOrdsOutputs.Output newOutput = FST_OUTPUTS.NewOutput(output.bytes, termOrdOffset + output.startOrd, output.endOrd - termOrdOffset);
+                FSTOrdsOutputs.Output newOutput = FstOutputs.NewOutput(output.bytes, termOrdOffset + output.startOrd, output.endOrd - termOrdOffset);
                 // System.out.println("  append sub=" + indexEnt.input + " output=" + indexEnt.output +
                 // " termOrdOffset=" + termOrdOffset + " blockTermCount=" + blockTermCount  + " newOutput="
                 // + newOutput  + " endOrd=" + (termOrdOffset+long.MaxValue-output.endOrd));
@@ -504,7 +504,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                         throw new InvalidOperationException("floorLeadLabel==-1||(term.termBytes[prefixLength]&0xff)>=floorLeadLabel");
                     // Write term stats, to separate byte[] blob:
                     statsWriter.WriteVInt(state.docFreq);
-                    if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                    if (fieldInfo.GetIndexOptions() != IndexOptions.Docs)
                     {
                         if (Asserts.Enabled && !(state.totalTermFreq >= state.docFreq))
                             throw new InvalidOperationException(state.totalTermFreq + " vs " + state.docFreq);
@@ -549,7 +549,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                             throw new InvalidOperationException("floorLeadLabel==-1||(term.termBytes[prefixLength]&0xff)>=floorLeadLabel");
                         // Write term stats, to separate byte[] blob:
                         statsWriter.WriteVInt(state.docFreq);
-                        if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                        if (fieldInfo.GetIndexOptions() != IndexOptions.Docs)
                         {
                             if (Asserts.Enabled && !(state.totalTermFreq >= state.docFreq))
                                 throw new InvalidOperationException("state.totalTermFreq>=state.docFreq");
@@ -637,7 +637,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             {
                 if (Asserts.Enabled && !(state.docFreq != 0))
                     throw new InvalidOperationException("state.docFreq!=0");
-                if (Asserts.Enabled && !(fieldInfo.GetIndexOptions() == IndexOptions.DOCS || state.totalTermFreq >= state.docFreq))
+                if (Asserts.Enabled && !(fieldInfo.GetIndexOptions() == IndexOptions.Docs || state.totalTermFreq >= state.docFreq))
                     throw new InvalidOperationException("postingsWriter=" + this.pclass.postingsWriter);
                 sumDocFreq += state.docFreq;
                 sumTotalTermFreq += state.totalTermFreq;
@@ -765,7 +765,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 @out.WriteVLong(field.numTerms);
                 @out.WriteVInt(field.rootCode.bytes.length);
                 @out.WriteBytes(field.rootCode.bytes.bytes, field.rootCode.bytes.offset, field.rootCode.bytes.length);
-                if (field.fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                if (field.fieldInfo.GetIndexOptions() != IndexOptions.Docs)
                 {
                     @out.WriteVLong(field.sumTotalTermFreq);
                 }

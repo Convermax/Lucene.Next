@@ -15,7 +15,7 @@ public class TestPhraseMatcherContract : LuceneTestCase
             using (RandomIndexWriter fw = new RandomIndexWriter(Random(), dir))
             {
                 Document doc = new Document();
-                doc.Add(new TextField("body", "the quick brown fox", Field.Store.NO));
+                doc.Add(new TextField("body", "the quick brown fox", Field.Store.No));
                 fw.AddDocument(doc);
             }
 
@@ -28,10 +28,10 @@ public class TestPhraseMatcherContract : LuceneTestCase
                 Terms bodyTerms = context.Reader().Terms("body");
                 TermsEnum te1 = bodyTerms.GetEnumerator();
                 te1.SeekExact(t1.Bytes());
-                PostingsEnum pe1 = te1.Impacts(PostingsEnum.ALL);
+                PostingsEnum pe1 = te1.Impacts(PostingsEnum.All);
                 TermsEnum te2 = bodyTerms.GetEnumerator();
                 te2.SeekExact(t2.Bytes());
-                PostingsEnum pe2 = te2.Impacts(PostingsEnum.ALL);
+                PostingsEnum pe2 = te2.Impacts(PostingsEnum.All);
                 postings[0] = new PhraseQuery.PostingsAndFreq(pe1, (ImpactsEnum)pe1, 0, t1);
                 postings[1] = new PhraseQuery.PostingsAndFreq(pe2, (ImpactsEnum)pe2, 1, t2);
                 IndexSearcher searcher = new IndexSearcher(reader);
@@ -43,10 +43,10 @@ public class TestPhraseMatcherContract : LuceneTestCase
                 AssertTrue(ts1.DocFreq() > 0);
                 AssertTrue(ts2.DocFreq() > 0);
                 Similarity.SimScorer scorer = new BM25Similarity().Scorer(1F, fieldStats, searcher.TermStats(t1, ts1.DocFreq(), ts1.TotalTermFreq()), searcher.TermStats(t2, ts2.DocFreq(), ts2.TotalTermFreq()));
-                ExactPhraseMatcher matcher = new ExactPhraseMatcher(postings, ScoreMode.TOP_SCORES, scorer, 1F);
+                ExactPhraseMatcher matcher = new ExactPhraseMatcher(postings, ScoreMode.TopScores, scorer, 1F);
                 DocIdSetIterator approximation = matcher.Approximation();
                 int docId = approximation.NextDoc();
-                AssertNotEquals(DocIdSetIterator.NO_MORE_DOCS, docId);
+                AssertNotEquals(DocIdSetIterator.NoMoreDocs, docId);
                 // CALL maxFreq BEFORE resetPositions
                 float maxFreq = matcher.MaxFreq();
                 AssertTrue(maxFreq >= 1.0F);
@@ -65,7 +65,7 @@ public class TestPhraseMatcherContract : LuceneTestCase
             using (RandomIndexWriter fw = new RandomIndexWriter(Random(), dir))
             {
                 Document doc = new Document();
-                doc.Add(new TextField("body", "the quick silver fox", Field.Store.NO));
+                doc.Add(new TextField("body", "the quick silver fox", Field.Store.No));
                 fw.AddDocument(doc);
             }
 
@@ -78,10 +78,10 @@ public class TestPhraseMatcherContract : LuceneTestCase
                 Terms bodyTerms = context.Reader().Terms("body");
                 TermsEnum te1 = bodyTerms.GetEnumerator();
                 te1.SeekExact(t1.Bytes());
-                PostingsEnum pe1 = te1.Impacts(PostingsEnum.ALL);
+                PostingsEnum pe1 = te1.Impacts(PostingsEnum.All);
                 TermsEnum te2 = bodyTerms.GetEnumerator();
                 te2.SeekExact(t2.Bytes());
-                PostingsEnum pe2 = te2.Impacts(PostingsEnum.ALL);
+                PostingsEnum pe2 = te2.Impacts(PostingsEnum.All);
                 postings[0] = new PhraseQuery.PostingsAndFreq(pe1, (ImpactsEnum)pe1, 0, t1);
                 postings[1] = new PhraseQuery.PostingsAndFreq(pe2, (ImpactsEnum)pe2, 1, t2);
                 IndexSearcher searcher = new IndexSearcher(reader);
@@ -93,10 +93,10 @@ public class TestPhraseMatcherContract : LuceneTestCase
                 AssertTrue(ts2.DocFreq() > 0);
                 Similarity.SimScorer scorer = new BM25Similarity().Scorer(1F, fieldStats, searcher.TermStats(t1, ts1.DocFreq(), ts1.TotalTermFreq()), searcher.TermStats(t2, ts2.DocFreq(), ts2.TotalTermFreq()));
                 // Slop 2 allows "quick silver fox"
-                SloppyPhraseMatcher matcher = new SloppyPhraseMatcher(postings, 2, ScoreMode.TOP_SCORES, scorer, 1F, false);
+                SloppyPhraseMatcher matcher = new SloppyPhraseMatcher(postings, 2, ScoreMode.TopScores, scorer, 1F, false);
                 DocIdSetIterator approximation = matcher.Approximation();
                 int docId = approximation.NextDoc();
-                AssertNotEquals(DocIdSetIterator.NO_MORE_DOCS, docId);
+                AssertNotEquals(DocIdSetIterator.NoMoreDocs, docId);
                 // CALL maxFreq BEFORE resetPositions
                 float maxFreq = matcher.MaxFreq();
                 AssertTrue(maxFreq >= 1.0F);

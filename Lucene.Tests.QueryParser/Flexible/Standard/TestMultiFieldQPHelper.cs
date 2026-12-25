@@ -68,8 +68,8 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         };
         Lucene.Search.Occur[] occur = new[]
         {
-            Occur.SHOULD,
-            Occur.SHOULD
+            Occur.Should,
+            Occur.Should
         };
         TestQPHelper.QPTestAnalyzer a = new TestQPHelper.QPTestAnalyzer();
         StandardQueryParser mfqp = new StandardQueryParser();
@@ -125,7 +125,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         q = mfqp.Parse("one f:two", null);
         AssertEquals("(b:one t:one) f:two", q.ToString());
         // AND mode:
-        mfqp.SetDefaultOperator(StandardQueryConfigHandler.Operator.AND);
+        mfqp.SetDefaultOperator(StandardQueryConfigHandler.Operator.And);
         q = mfqp.Parse("one two", null);
         AssertEquals("+(b:one t:one) +(b:two t:two)", q.ToString());
         q = mfqp.Parse("\"aa bb cc\" \"dd ee\"", null);
@@ -233,8 +233,8 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         };
         Occur[] flags = new[]
         {
-            Occur.MUST,
-            Occur.MUST_NOT
+            Occur.Must,
+            Occur.MustNot
         };
         Query q = QueryParserUtil.Parse("one", fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+b:one -t:one", q.ToString());
@@ -245,7 +245,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         {
             Occur[] flags2 = new[]
             {
-                Occur.MUST
+                Occur.Must
             };
             QueryParserUtil.Parse("blah", fields, flags2, new MockAnalyzer(Random()));
         }));
@@ -260,8 +260,8 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         };
         Occur[] flags = new[]
         {
-            Occur.MUST,
-            Occur.MUST_NOT
+            Occur.Must,
+            Occur.MustNot
         };
         StandardQueryParser parser = new StandardQueryParser();
         parser.SetMultiFields(fields);
@@ -276,7 +276,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         {
             Occur[] flags2 = new[]
             {
-                Occur.MUST
+                Occur.Must
             };
             QueryParserUtil.Parse("blah", fields, flags2, new MockAnalyzer(Random()));
         }));
@@ -298,9 +298,9 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         };
         Occur[] flags = new[]
         {
-            Occur.MUST,
-            Occur.MUST_NOT,
-            Occur.SHOULD
+            Occur.Must,
+            Occur.MustNot,
+            Occur.Should
         };
         Query q = QueryParserUtil.Parse(queries, fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+f1:one -f2:two f3:three", q.ToString());
@@ -309,7 +309,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         {
             Occur[] flags2 = new[]
             {
-                Occur.MUST
+                Occur.Must
             };
             QueryParserUtil.Parse(queries, fields, flags2, new MockAnalyzer(Random()));
         }));
@@ -329,8 +329,8 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         };
         Occur[] flags = new[]
         {
-            Occur.MUST,
-            Occur.MUST_NOT
+            Occur.Must,
+            Occur.MustNot
         };
         Query q = QueryParserUtil.Parse(queries, fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+b:one -t:two", q.ToString());
@@ -339,7 +339,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         {
             Occur[] flags2 = new[]
             {
-                Occur.MUST
+                Occur.Must
             };
             QueryParserUtil.Parse(queries, fields, flags2, new MockAnalyzer(Random()));
         }));
@@ -374,13 +374,13 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         Lucene.Store.Directory ramDir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(ramDir, NewIndexWriterConfig(analyzer));
         Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(NewTextField("body", "blah the footest blah", Field.Store.NO));
+        doc.Add(NewTextField("body", "blah the footest blah", Field.Store.No));
         iw.AddDocument(doc);
         iw.Dispose();
         StandardQueryParser mfqp = new StandardQueryParser();
         mfqp.SetMultiFields(new string[] { "body" });
         mfqp.SetAnalyzer(analyzer);
-        mfqp.SetDefaultOperator(StandardQueryConfigHandler.Operator.AND);
+        mfqp.SetDefaultOperator(StandardQueryConfigHandler.Operator.And);
         Query q = mfqp.Parse("the footest", null);
         IndexReader ir = DirectoryReader.Open(ramDir);
         IndexSearcher @is = NewSearcher(ir);
@@ -396,7 +396,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
     private class AnalyzerReturningNull : Analyzer
     {
         internal MockAnalyzer stdAnalyzer = new MockAnalyzer(Random());
-        public AnalyzerReturningNull() : base(PER_FIELD_REUSE_STRATEGY)
+        public AnalyzerReturningNull() : base(PerFieldReuseStrategy)
         {
         }
 

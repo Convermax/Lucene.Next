@@ -22,7 +22,7 @@ public class ThaiTokenizerFactory : TokenizerFactory, IResourceLoaderAware
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "thai";
+    public static readonly string Name = "thai";
     private readonly string dictFile;
     private readonly int bufferSize;
     private CharArraySet dictionary;
@@ -32,7 +32,7 @@ public class ThaiTokenizerFactory : TokenizerFactory, IResourceLoaderAware
     public ThaiTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
         dictFile = Get(args, "dictionary");
-        bufferSize = GetInt(args, "bufferSize", ThaiTokenizer.DEFAULT_BUFFER_SIZE);
+        bufferSize = GetInt(args, "bufferSize", ThaiTokenizer.DefaultBufferSize);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

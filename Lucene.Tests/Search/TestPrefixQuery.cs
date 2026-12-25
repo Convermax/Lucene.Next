@@ -23,7 +23,7 @@ public class TestPrefixQuery : LuceneTestCase
         for (int i = 0; i < categories.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("category", categories[i], Field.Store.YES));
+            doc.Add(NewStringField("category", categories[i], Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -55,7 +55,7 @@ public class TestPrefixQuery : LuceneTestCase
         foreach (string category in categories)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("category", category, Field.Store.YES));
+            doc.Add(NewStringField("category", category, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -87,7 +87,7 @@ public class TestPrefixQuery : LuceneTestCase
         foreach (string category in categories)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("category", category, Field.Store.YES));
+            doc.Add(NewStringField("category", category, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -112,7 +112,7 @@ public class TestPrefixQuery : LuceneTestCase
         Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         Document doc = new Document();
-        doc.Add(NewStringField("field", "field", Field.Store.YES));
+        doc.Add(NewStringField("field", "field", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
         PrefixQuery query = new PrefixQuery(new Term("field", ""));
@@ -141,7 +141,7 @@ public class TestPrefixQuery : LuceneTestCase
         foreach (BytesRef term in termsList)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("field", term, Field.Store.NO));
+            doc.Add(NewStringField("field", term, Field.Store.No));
             w.AddDocument(doc);
         }
 

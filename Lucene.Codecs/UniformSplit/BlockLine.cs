@@ -12,7 +12,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// Contains a term and its details as a <see cref="Lucene.Codecs.BlockTermState"/>.
 /// </para>
 /// <para>
-/// The line is written to the <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see> in two parts. The first part is the term followed by an offset to the details region. The
+/// The line is written to the <see cref="UniformSplitPostingsFormat.TermsBlocksExtension">block file</see> in two parts. The first part is the term followed by an offset to the details region. The
 /// second part is the term <see cref="Lucene.Codecs.BlockTermState"/>, written in the details region, after all the
 /// terms of the block.
 /// </para>
@@ -26,7 +26,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BlockLine : IAccountable
 {
-    private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockLine));
+    private static readonly long BaseRamUsage = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockLine));
     protected TermBytes termBytes;
     protected int termStateRelativeOffset;
     /// <summary>
@@ -79,7 +79,7 @@ public class BlockLine : IAccountable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_USAGE + termBytes.RamBytesUsed() + RamUsageUtil.RamBytesUsed(termState);
+        return BaseRamUsage + termBytes.RamBytesUsed() + RamUsageUtil.RamBytesUsed(termState);
     }
 
     /// <summary>
@@ -88,7 +88,7 @@ public class BlockLine : IAccountable
     /// </summary>
     public class Serializer : IAccountable
     {
-        private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Serializer));
+        private static readonly long BaseRamUsage = RamUsageEstimator.ShallowSizeOfInstance(typeof(Serializer));
         protected readonly BytesRef currentTerm;
         public Serializer()
         {
@@ -223,7 +223,7 @@ public class BlockLine : IAccountable
 
         public virtual long RamBytesUsed()
         {
-            return BASE_RAM_USAGE + RamUsageUtil.RamBytesUsed(currentTerm);
+            return BaseRamUsage + RamUsageUtil.RamBytesUsed(currentTerm);
         }
 
         /// <summary>

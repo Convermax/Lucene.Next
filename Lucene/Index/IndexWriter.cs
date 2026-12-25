@@ -27,7 +27,7 @@ namespace Lucene.Index;
 /// whether a new index is created, or whether an existing index is opened. Note that you can open an
 /// index with <c>OpenMode.CREATE</c> even while readers are using the index. The old readers will
 /// continue to search the "point in time" snapshot they had opened, and won't see the newly created
-/// index until they re-open. If <c>OpenMode.CREATE_OR_APPEND</c> is used IndexWriter will create a
+/// index until they re-open. If <c>OpenMode.CreateOrAppend</c> is used IndexWriter will create a
 /// new index if there is not already an index at the provided path and otherwise open the existing
 /// index.
 /// </para>
@@ -46,7 +46,7 @@ namespace Lucene.Index;
 /// <para>
 /// These changes are buffered in memory and periodically flushed to the <see cref="Directory"/> (during
 /// the above method calls). A flush is triggered when there are enough added documents since the
-/// last flush. Flushing is triggered either by RAM usage of the documents (see <see cref="IndexWriterConfig.SetRAMBufferSizeMB"/>) or the number of added documents (see <see cref="IndexWriterConfig.SetMaxBufferedDocs(int)"/>). The default is to flush when RAM usage hits <see cref="IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB"/> MB. For best indexing speed you should flush by RAM
+/// last flush. Flushing is triggered either by RAM usage of the documents (see <see cref="IndexWriterConfig.SetRAMBufferSizeMB"/>) or the number of added documents (see <see cref="IndexWriterConfig.SetMaxBufferedDocs(int)"/>). The default is to flush when RAM usage hits <see cref="IndexWriterConfig.DefaultRamBufferSizeMb"/> MB. For best indexing speed you should flush by RAM
 /// usage with a large RAM buffer. In contrast to the other flush options <see cref="IndexWriterConfig.SetRAMBufferSizeMB"/> and <see cref="IndexWriterConfig.SetMaxBufferedDocs(int)"/>,
 /// deleted terms won't trigger a segment flush. Note that flushing just moves the internal buffered
 /// state in IndexWriter into the index, but these changes are not visible to IndexReader until
@@ -100,29 +100,29 @@ namespace Lucene.Index;
 public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePolicy.IMergeContext
 {
     // We defensively subtract 128 to be well below the lowest
-    // ArrayUtil.MAX_ARRAY_LENGTH on "typical" JVMs.  We don't just use
-    // ArrayUtil.MAX_ARRAY_LENGTH here because this can vary across JVMs:
+    // ArrayUtil.MaxArrayLength on "typical" JVMs.  We don't just use
+    // ArrayUtil.MaxArrayLength here because this can vary across JVMs:
     /// <summary>
     /// Hard limit on the maximum number of documents that may be added to the index. If you try to add
     /// more than this you'll hit <c>IllegalArgumentException</c>.
     /// </summary>
-    public static readonly int MAX_DOCS = int.MaxValue - 128;
+    public static readonly int MaxDocs = int.MaxValue - 128;
     /// <summary>
     /// Maximum value of the token position in an indexed field.
     /// </summary>
-    public static readonly int MAX_POSITION = int.MaxValue - 128;
+    public static readonly int MaxPosition = int.MaxValue - 128;
     // Use package-private instance var to enforce the limit so testing
     // can use less electricity:
-    private static int actualMaxDocs = MAX_DOCS;
+    private static int actualMaxDocs = MaxDocs;
     /// <summary>
     /// Used only for testing.
     /// </summary>
     internal static void SetMaxDocs(int maxDocs)
     {
-        if (maxDocs > MAX_DOCS)
+        if (maxDocs > MaxDocs)
         {
             // Cannot go higher than the hard max:
-            throw new ArgumentException("maxDocs must be <= IndexWriter.MAX_DOCS=" + MAX_DOCS + "; got: " + maxDocs);
+            throw new ArgumentException("maxDocs must be <= IndexWriter.MAX_DOCS=" + MaxDocs + "; got: " + maxDocs);
         }
 
         IndexWriter.actualMaxDocs = maxDocs;
@@ -137,37 +137,37 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     /// Used only for testing.
     /// </summary>
     private readonly bool enableTestPoints;
-    private static readonly int UNBOUNDED_MAX_MERGE_SEGMENTS = -1;
+    private static readonly int UnboundedMaxMergeSegments = -1;
     /// <summary>
     /// Name of the write lock in the index.
     /// </summary>
-    public static readonly string WRITE_LOCK_NAME = "write.lock";
+    public static readonly string WriteLockName = "write.lock";
     /// <summary>
     /// Key for the source of a segment in the <see cref="SegmentInfo.GetDiagnostics()">diagnostics</see>.
     /// </summary>
-    public static readonly string SOURCE = "source";
+    public static readonly string Source = "source";
     /// <summary>
     /// Source of a segment which results from a merge of other segments.
     /// </summary>
-    public const string SOURCE_MERGE = "merge";
+    public const string SourceMerge = "merge";
     /// <summary>
     /// Source of a segment which results from a flush.
     /// </summary>
-    public const string SOURCE_FLUSH = "flush";
+    public const string SourceFlush = "flush";
     /// <summary>
     /// Source of a segment which results from a call to <see cref="AddIndexes(CodecReader[])"/>.
     /// </summary>
-    public static readonly string SOURCE_ADDINDEXES_READERS = "addIndexes(CodecReader...)";
+    public static readonly string SourceAddindexesReaders = "addIndexes(CodecReader...)";
     /// <summary>
     /// Absolute hard maximum length for a term, in bytes once encoded as UTF8. If a term arrives from
     /// the analyzer longer than this length, an <c>IllegalArgumentException</c> is thrown and a
     /// message is printed to infoStream, if set (see <see cref="IndexWriterConfig.SetInfoStream(InfoStream)"/>).
     /// </summary>
-    public static readonly int MAX_TERM_LENGTH = BYTE_BLOCK_SIZE - 2;
+    public static readonly int MaxTermLength = ByteBlockSize - 2;
     /// <summary>
     /// Maximum length string for a stored field.
     /// </summary>
-    public static readonly int MAX_STORED_STRING_LENGTH = ArrayUtil.MAX_ARRAY_LENGTH / UnicodeUtil.MAX_UTF8_BYTES_PER_CHAR;
+    public static readonly int MaxStoredStringLength = ArrayUtil.MaxArrayLength / UnicodeUtil.MaxUtf8BytesPerChar;
     // when unrecoverable disaster strikes, we populate this with the reason why we had to close the
     // IndexWriter
     private readonly AtomicReference<Exception> tragedy = new AtomicReference<Exception>(null);
@@ -495,7 +495,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             {
                 if (Asserts.Enabled && !ThreadingUtils.HoldsLock(this))
                     throw new InvalidOperationException("Thread.HoldsLock(this)");
-                SegmentReader segmentReader = rld.GetReadOnlyClone(IOContext.DEFAULT);
+                SegmentReader segmentReader = rld.GetReadOnlyClone(IOContext.Default);
                 // only track this if we actually do fullFlush merges
                 if (maxFullFlushMergeWaitMillis > 0)
                 {
@@ -586,7 +586,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                             // docWriter.finishFullFlush(boolean) would
                             // yield wrong results because deletes might sneak in during the merge
                             openingSegmentInfos = r.GetSegmentInfos().Clone();
-                            onGetReaderMerges = PreparePointInTimeMerge(openingSegmentInfos, stopCollectingMergedReaders.Get, MergeTrigger.GET_READER, (sci) =>
+                            onGetReaderMerges = PreparePointInTimeMerge(openingSegmentInfos, stopCollectingMergedReaders.Get, MergeTrigger.GetReader, (sci) =>
                             {
                                 if (Asserts.Enabled && !(stopCollectingMergedReaders.Get() == false))
                                     throw new InvalidOperationException("illegal state  merge reader must be not pulled since we already stopped waiting for merges");
@@ -653,7 +653,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             anyChanges |= maybeMerge.GetAndSet(false);
             if (anyChanges)
             {
-                MaybeMerge(config.GetMergePolicy(), MergeTrigger.FULL_FLUSH, UNBOUNDED_MAX_MERGE_SEGMENTS);
+                MaybeMerge(config.GetMergePolicy(), MergeTrigger.FullFlush, UnboundedMaxMergeSegments);
             }
 
             if (infoStream.IsEnabled("IW"))
@@ -689,8 +689,8 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     {
         if (Asserts.Enabled && !(openingSegmentInfos != null))
             throw new InvalidOperationException("openingSegmentInfos!=null");
-        mergeScheduler.Merge(mergeSource, MergeTrigger.GET_READER);
-        pointInTimeMerges.Await(maxCommitMergeWaitMillis, TimeUnit.MILLISECONDS);
+        mergeScheduler.Merge(mergeSource, MergeTrigger.GetReader);
+        pointInTimeMerges.Await(maxCommitMergeWaitMillis, TimeUnit.Milliseconds);
         lock (this)
         {
             stopCollectingMergedReaders.Set(true);
@@ -766,7 +766,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             {
                 double ramBufferSizeMB = config.GetRAMBufferSizeMB();
                 // If the reader pool is > 50% of our IW buffer, then write the updates:
-                if (ramBufferSizeMB != IndexWriterConfig.DISABLE_AUTO_FLUSH)
+                if (ramBufferSizeMB != IndexWriterConfig.DisableAutoFlush)
                 {
                     long startNS = JavaSystem.NanoTime();
                     long ramBytesUsed = readerPool.RamBytesUsed();
@@ -774,7 +774,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                     {
                         if (infoStream.IsEnabled("BD"))
                         {
-                            infoStream.Message("BD", String.Format(Locale.ROOT, "now write some pending DV updates: {0:F2} MB used vs IWC Buffer {1:F2} MB", ramBytesUsed / 1024.0 / 1024.0, ramBufferSizeMB));
+                            infoStream.Message("BD", String.Format(Locale.Root, "now write some pending DV updates: {0:F2} MB used vs IWC Buffer {1:F2} MB", ramBytesUsed / 1024.0 / 1024.0, ramBufferSizeMB));
                         }
 
                         // Sort by largest ramBytesUsed:
@@ -825,7 +825,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
 
                         if (infoStream.IsEnabled("BD"))
                         {
-                            infoStream.Message("BD", String.Format(Locale.ROOT, "done write some DV updates for {0} segments: now {1:F2} MB used vs IWC Buffer {2:F2} MB; took {3:F2} sec", count, readerPool.RamBytesUsed() / 1024.0 / 1024.0, ramBufferSizeMB, (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.SECONDS.ToNanos(1)));
+                            infoStream.Message("BD", String.Format(Locale.Root, "done write some DV updates for {0} segments: now {1:F2} MB used vs IWC Buffer {2:F2} MB; took {3:F2} sec", count, readerPool.RamBytesUsed() / 1024.0 / 1024.0, ramBufferSizeMB, (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.Seconds.ToNanos(1)));
                         }
                     }
                 }
@@ -921,7 +921,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         eventListener = config.GetIndexWriterEventListener();
         // obtain the write.lock. If the user configured a timeout,
         // we wrap with a sleeper and this might take some time.
-        writeLock = d.ObtainLock(WRITE_LOCK_NAME);
+        writeLock = d.ObtainLock(WriteLockName);
         try
         {
             directoryOrig = d;
@@ -931,19 +931,19 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             OpenMode mode = config.GetOpenMode();
             bool indexExists;
             bool create;
-            if (mode == OpenMode.CREATE)
+            if (mode == OpenMode.Create)
             {
                 indexExists = DirectoryReader.IndexExists(directory);
                 create = true;
             }
-            else if (mode == OpenMode.APPEND)
+            else if (mode == OpenMode.Append)
             {
                 indexExists = true;
                 create = false;
             }
             else
             {
-                // CREATE_OR_APPEND - create only if an index does not exist
+                // CreateOrAppend - create only if an index does not exist
                 indexExists = DirectoryReader.IndexExists(directory);
                 create = !indexExists;
             }
@@ -967,7 +967,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                 if (config.GetIndexCommit() != null)
                 {
                     // We cannot both open from a commit point and create:
-                    if (mode == OpenMode.CREATE)
+                    if (mode == OpenMode.Create)
                     {
                         throw new ArgumentException("cannot use IndexWriterConfig.setIndexCommit() with OpenMode.CREATE");
                     }
@@ -996,10 +996,10 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             }
             else if (reader != null)
             {
-                if (reader.segmentInfos.GetIndexCreatedVersionMajor() < Version.MIN_SUPPORTED_MAJOR)
+                if (reader.segmentInfos.GetIndexCreatedVersionMajor() < Version.MinSupportedMajor)
                 {
                     // second line of defence in the case somebody tries to trick us.
-                    throw new ArgumentException("createdVersionMajor must be >= " + Version.MIN_SUPPORTED_MAJOR + ", got: " + reader.segmentInfos.GetIndexCreatedVersionMajor());
+                    throw new ArgumentException("createdVersionMajor must be >= " + Version.MinSupportedMajor + ", got: " + reader.segmentInfos.GetIndexCreatedVersionMajor());
                 }
 
                 if (reader.Directory() != commit.GetDirectory())
@@ -1229,20 +1229,20 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         {
             // there are updates, we read latest (always outside of CFS)
             string segmentSuffix = LongUtils.ToString(si.GetFieldInfosGen(), Character.MaxRadix);
-            return reader.Read(si.info.dir, si.info, segmentSuffix, IOContext.READONCE);
+            return reader.Read(si.info.dir, si.info, segmentSuffix, IOContext.Readonce);
         }
         else if (si.info.GetUseCompoundFile())
         {
             // cfs
             using (Directory cfs = codec.CompoundFormat().GetCompoundReader(si.info.dir, si.info))
             {
-                return reader.Read(cfs, si.info, "", IOContext.READONCE);
+                return reader.Read(cfs, si.info, "", IOContext.Readonce);
             }
         }
         else
         {
             // no cfs
-            return reader.Read(si.info.dir, si.info, "", IOContext.READONCE);
+            return reader.Read(si.info.dir, si.info, "", IOContext.Readonce);
         }
     }
 
@@ -1280,7 +1280,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         if (infoStream.IsEnabled("IW") && didMessageState == false)
         {
             didMessageState = true;
-            infoStream.Message("IW", "\ndir=" + directoryOrig + "\n" + "index=" + SegString() + "\n" + "version=" + Version.LATEST.ToString() + "\n" + config.ToString());
+            infoStream.Message("IW", "\ndir=" + directoryOrig + "\n" + "index=" + SegString() + "\n" + "version=" + Version.Latest.ToString() + "\n" + config.ToString());
         }
     }
 
@@ -1520,7 +1520,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     /// performed is governed by the merge policy.
     /// </para>
     /// <para>
-    /// Note that each term in the document can be no longer than <see cref="MAX_TERM_LENGTH"/> in bytes,
+    /// Note that each term in the document can be no longer than <see cref="MaxTermLength"/> in bytes,
     /// otherwise an IllegalArgumentException will be thrown.
     /// </para>
     /// <para>
@@ -1809,34 +1809,34 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                         {
                             switch (update.type)
                             {
-                                case DocValuesType.NUMERIC:
-                                case DocValuesType.SORTED_NUMERIC:
+                                case DocValuesType.Numeric:
+                                case DocValuesType.SortedNumeric:
                                     return new NumericDocValuesFieldUpdates(nextGen, k, update.type, rld.info.info.MaxDoc());
-                                case DocValuesType.BINARY:
+                                case DocValuesType.Binary:
                                     return new BinaryDocValuesFieldUpdates(nextGen, k, rld.info.info.MaxDoc());
-                                case DocValuesType.NONE:
-                                case DocValuesType.SORTED:
-                                case DocValuesType.SORTED_SET:
+                                case DocValuesType.None:
+                                case DocValuesType.Sorted:
+                                case DocValuesType.SortedSet:
                                 default:
-                                    throw new InvalidOperationException("type: " + update.type + " is not supported");
+                                    throw new InvalidOperationException("type: " + update.type.Name() + " is not supported");
                             }
                         }));
                         if (update.HasValue())
                         {
                             switch (update.type)
                             {
-                                case DocValuesType.NUMERIC:
-                                case DocValuesType.SORTED_NUMERIC:
+                                case DocValuesType.Numeric:
+                                case DocValuesType.SortedNumeric:
                                     docValuesFieldUpdates.Add(leafDocId, ((DocValuesUpdate.NumericDocValuesUpdate)update).GetValue());
                                     break;
-                                case DocValuesType.BINARY:
+                                case DocValuesType.Binary:
                                     docValuesFieldUpdates.Add(leafDocId, ((DocValuesUpdate.BinaryDocValuesUpdate)update).GetValue());
                                     break;
-                                case DocValuesType.NONE:
-                                case DocValuesType.SORTED:
-                                case DocValuesType.SORTED_SET:
+                                case DocValuesType.None:
+                                case DocValuesType.Sorted:
+                                case DocValuesType.SortedSet:
                                 default:
-                                    throw new InvalidOperationException("type: " + update.type + " is not supported");
+                                    throw new InvalidOperationException("type: " + update.type.Name() + " is not supported");
                             }
                         }
                         else
@@ -2067,7 +2067,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     public virtual long UpdateNumericDocValue(Term term, string field, long value)
     {
         EnsureOpen();
-        globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.NUMERIC, true);
+        globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.Numeric, true);
         EnsureNotIndexSortField(field);
 
         try
@@ -2108,7 +2108,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         // would otherwise surface as a less clear doc-values-type mismatch.
         EnsureNotIndexSortField(field);
 
-        globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.BINARY, true);
+        globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.Binary, true);
         try
         {
             return MaybeProcessEvents(docWriter.UpdateDocValues(new DocValuesUpdate.BinaryDocValuesUpdate(term, field, value)));
@@ -2145,10 +2145,10 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         // updateBinaryDocValue, so an index-sort field surfaces this clear message.
         EnsureNotIndexSortField(field);
 
-        globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.SORTED_NUMERIC, true);
+        globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.SortedNumeric, true);
         try
         {
-            return MaybeProcessEvents(docWriter.UpdateDocValues(new DocValuesUpdate.NumericDocValuesUpdate(DocValuesType.SORTED_NUMERIC, term, field, value)));
+            return MaybeProcessEvents(docWriter.UpdateDocValues(new DocValuesUpdate.NumericDocValuesUpdate(DocValuesType.SortedNumeric, term, field, value)));
         }
         catch (Exception tragedy)
         {
@@ -2189,7 +2189,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         {
             Field f = updates[i];
             DocValuesType dvType = f.FieldType().DocValuesType();
-            if (dvType == DocValuesType.NONE)
+            if (dvType == DocValuesType.None)
             {
                 throw new ArgumentException("can only update NUMERIC or BINARY fields! field=" + f.Name());
             }
@@ -2202,19 +2202,19 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
 
             switch (dvType)
             {
-                case DocValuesType.NUMERIC:
-                case DocValuesType.SORTED_NUMERIC:
+                case DocValuesType.Numeric:
+                case DocValuesType.SortedNumeric:
                     long? value = (long?)(f.NumericValue()?.LongValue());
                     dvUpdates[i] = new DocValuesUpdate.NumericDocValuesUpdate(dvType, term, f.Name(), value);
                     break;
-                case DocValuesType.BINARY:
+                case DocValuesType.Binary:
                     dvUpdates[i] = new DocValuesUpdate.BinaryDocValuesUpdate(term, f.Name(), f.BinaryValue());
                     break;
-                case DocValuesType.NONE:
-                case DocValuesType.SORTED:
-                case DocValuesType.SORTED_SET:
+                case DocValuesType.None:
+                case DocValuesType.Sorted:
+                case DocValuesType.SortedSet:
                 default:
-                    throw new ArgumentException("can only update NUMERIC, BINARY or SORTED_NUMERIC fields: field=" + f.Name() + ", type=" + dvType);
+                    throw new ArgumentException("can only update NUMERIC, BINARY or SORTED_NUMERIC fields: field=" + f.Name() + ", type=" + dvType.Name());
             }
         }
 
@@ -2410,7 +2410,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             }
         }
 
-        MaybeMerge(config.GetMergePolicy(), MergeTrigger.EXPLICIT, maxNumSegments);
+        MaybeMerge(config.GetMergePolicy(), MergeTrigger.Explicit, maxNumSegments);
         if (doWait)
         {
             lock (this)
@@ -2430,7 +2430,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                         for (int i = 0; i < size; i++)
                         {
                             MergePolicy.OneMerge merge = mergeExceptions[i];
-                            if (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS)
+                            if (merge.maxNumSegments != UnboundedMaxMergeSegments)
                             {
                                 throw new IOException("background merge hit exception: " + merge.SegString(), merge.GetException());
                             }
@@ -2468,13 +2468,13 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         {
             foreach (MergePolicy.OneMerge merge in pendingMerges)
             {
-                if (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS)
+                if (merge.maxNumSegments != UnboundedMaxMergeSegments)
                     return true;
             }
 
             foreach (MergePolicy.OneMerge merge in runningMerges)
             {
-                if (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS)
+                if (merge.maxNumSegments != UnboundedMaxMergeSegments)
                     return true;
             }
 
@@ -2513,7 +2513,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             }
         }
 
-        mergeScheduler.Merge(mergeSource, MergeTrigger.EXPLICIT);
+        mergeScheduler.Merge(mergeSource, MergeTrigger.Explicit);
         if (spec != null && doWait)
         {
             int numMerges = spec.merges.Count;
@@ -2594,12 +2594,12 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     /// policy parameters have changed.
     /// </para>
     /// <para>
-    /// This method will call the <see cref="MergePolicy"/> with <see cref="MergeTrigger.EXPLICIT"/>.
+    /// This method will call the <see cref="MergePolicy"/> with <see cref="MergeTrigger.Explicit"/>.
     /// </para>
     /// </summary>
     public void MaybeMerge()
     {
-        MaybeMerge(config.GetMergePolicy(), MergeTrigger.EXPLICIT, UNBOUNDED_MAX_MERGE_SEGMENTS);
+        MaybeMerge(config.GetMergePolicy(), MergeTrigger.Explicit, UnboundedMaxMergeSegments);
     }
 
     private void MaybeMerge(MergePolicy mergePolicy, MergeTrigger trigger, int maxNumSegments)
@@ -2623,7 +2623,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             // In case infoStream was disabled on init, but then enabled at some
             // point, try again to log the config here:
             MessageState();
-            if (Asserts.Enabled && !(maxNumSegments == UNBOUNDED_MAX_MERGE_SEGMENTS || maxNumSegments > 0))
+            if (Asserts.Enabled && !(maxNumSegments == UnboundedMaxMergeSegments || maxNumSegments > 0))
                 throw new InvalidOperationException("maxNumSegments==UNBOUNDED_MAX_MERGE_SEGMENTS||maxNumSegments>0");
             if (merges.AreEnabled() == false)
             {
@@ -2638,9 +2638,9 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
 
             MergePolicy.MergeSpecification spec;
             CachingMergeContext cachingMergeContext = new CachingMergeContext(this);
-            if (maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS)
+            if (maxNumSegments != UnboundedMaxMergeSegments)
             {
-                if (Asserts.Enabled && !(trigger == MergeTrigger.EXPLICIT || trigger == MergeTrigger.MERGE_FINISHED))
+                if (Asserts.Enabled && !(trigger == MergeTrigger.Explicit || trigger == MergeTrigger.MergeFinished))
                     throw new InvalidOperationException("Expected EXPLICIT or MERGE_FINISHED as trigger even with maxNumSegments set but was: " + trigger.Name());
                 spec = mergePolicy.FindForcedMerges(segmentInfos, maxNumSegments, Collections.UnmodifiableMap(segmentsToMerge), cachingMergeContext);
                 if (spec != null)
@@ -2657,17 +2657,17 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             {
                 switch (trigger)
                 {
-                    case MergeTrigger.GET_READER:
-                    case MergeTrigger.COMMIT:
+                    case MergeTrigger.GetReader:
+                    case MergeTrigger.Commit:
                         spec = mergePolicy.FindFullFlushMerges(trigger, segmentInfos, cachingMergeContext);
                         break;
-                    case MergeTrigger.ADD_INDEXES:
+                    case MergeTrigger.AddIndexes:
                         throw new InvalidOperationException("Merges with ADD_INDEXES trigger should be " + "called from within the addIndexes() API flow");
-                    case MergeTrigger.EXPLICIT:
-                    case MergeTrigger.FULL_FLUSH:
-                    case MergeTrigger.MERGE_FINISHED:
-                    case MergeTrigger.SEGMENT_FLUSH:
-                    case MergeTrigger.CLOSING:
+                    case MergeTrigger.Explicit:
+                    case MergeTrigger.FullFlush:
+                    case MergeTrigger.MergeFinished:
+                    case MergeTrigger.SegmentFlush:
+                    case MergeTrigger.Closing:
                     default:
                         spec = mergePolicy.FindMerges(trigger, segmentInfos, cachingMergeContext);
                         break;
@@ -3106,8 +3106,8 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             this.NotifyAll();
             if (infoStream.IsEnabled("IW"))
             {
-                double elapsedSec = (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.SECONDS.ToNanos(1);
-                infoStream.Message("IW", String.Format(Locale.ROOT, "all running merges have aborted [{0:F3} seconds]", elapsedSec));
+                double elapsedSec = (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.Seconds.ToNanos(1);
+                infoStream.Message("IW", String.Format(Locale.Root, "all running merges have aborted [{0:F3} seconds]", elapsedSec));
             }
         }
     }
@@ -3126,7 +3126,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         // Give merge scheduler last chance to run, in case
         // any pending merges are waiting. We can't hold IW's lock
         // when going into merge because it can lead to deadlock.
-        mergeScheduler.Merge(mergeSource, MergeTrigger.CLOSING);
+        mergeScheduler.Merge(mergeSource, MergeTrigger.Closing);
         lock (this)
         {
             EnsureOpen(false);
@@ -3279,7 +3279,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                 // build delete tombstones etc. in this case we haven't seen any updates to the DV in this
                 // fresh flushed segment.
                 // if we have seen updates the update code checks if the segment is fully deleted.
-                bool hasInitialSoftDeleted = (fieldInfo != null && fieldInfo.GetDocValuesGen() == -1 && fieldInfo.GetDocValuesType() != DocValuesType.NONE);
+                bool hasInitialSoftDeleted = (fieldInfo != null && fieldInfo.GetDocValuesGen() == -1 && fieldInfo.GetDocValuesType() != DocValuesType.None);
                 bool isFullyHardDeleted = newSegment.GetDelCount() == newSegment.info.MaxDoc();
                 // we either have a fully hard-deleted segment or one or more docs are soft-deleted. In both
                 // cases we need
@@ -3349,7 +3349,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         {
             try
             {
-                locks.Add(dir.ObtainLock(WRITE_LOCK_NAME));
+                locks.Add(dir.ObtainLock(WriteLockName));
             }
             catch (Exception t)
             {
@@ -3396,7 +3396,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     /// <returns>The sequence number for this operation</returns>
     /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    /// <exception cref="ArgumentException">if addIndexes would cause the index to exceed <see cref="MAX_DOCS"/>, or if the incoming index sort does not match this index's index sort</exception>
+    /// <exception cref="ArgumentException">if addIndexes would cause the index to exceed <see cref="MaxDocs"/>, or if the incoming index sort does not match this index's index sort</exception>
     public virtual long AddIndexes(params Directory[] dirs)
     {
         EnsureOpen();
@@ -3574,7 +3574,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     /// <returns>The sequence number for this operation</returns>
     /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    /// <exception cref="ArgumentException">if addIndexes would cause the index to exceed <see cref="MAX_DOCS"/></exception>
+    /// <exception cref="ArgumentException">if addIndexes would cause the index to exceed <see cref="MaxDocs"/></exception>
     public virtual long AddIndexes(params CodecReader[] readers)
     {
         EnsureOpen();
@@ -3631,7 +3631,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                 try
                 {
                     spec.merges.ForEach(addIndexesMergeSource.RegisterMerge);
-                    mergeScheduler.Merge(addIndexesMergeSource, MergeTrigger.ADD_INDEXES);
+                    mergeScheduler.Merge(addIndexesMergeSource, MergeTrigger.AddIndexes);
                     spec.Await();
                     mergeSuccess = spec.merges.Stream().AllMatch((m) => m.HasCompletedSuccessfully().OrElse(false));
                 }
@@ -3898,11 +3898,11 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
 
         // Best-effort up front check:
         TestReserveDocs(numDocs);
-        IOContext context = IOContext.Merge(new MergeInfo(checked((int)numDocs), -1, false, UNBOUNDED_MAX_MERGE_SEGMENTS));
+        IOContext context = IOContext.Merge(new MergeInfo(checked((int)numDocs), -1, false, UnboundedMaxMergeSegments));
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(mergeDirectory);
         Codec codec = config.GetCodec();
         // We set the min version to null for now, it will be set later by SegmentMerger
-        SegmentInfo segInfo = new SegmentInfo(directoryOrig, Version.LATEST, null, mergedName, -1, false, hasBlocks, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), config.GetIndexSort());
+        SegmentInfo segInfo = new SegmentInfo(directoryOrig, Version.Latest, null, mergedName, -1, false, hasBlocks, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), config.GetIndexSort());
         List<CodecReader> readers = new List<CodecReader>();
         foreach (MergeReader mr in merge.GetMergeReader())
         {
@@ -3962,7 +3962,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         merge.SetMergeInfo(new SegmentCommitInfo(segInfo, 0, numSoftDeleted, -1L, -1L, -1L, StringHelper.RandomId()));
         merge.GetMergeInfo().info.SetFiles(new HashSet<string>(trackingDir.GetCreatedFiles()));
         trackingDir.ClearCreatedFiles();
-        SetDiagnostics(merge.GetMergeInfo().info, SOURCE_ADDINDEXES_READERS);
+        SetDiagnostics(merge.GetMergeInfo().info, SourceAddindexesReaders);
         MergePolicy mergePolicy = config.GetMergePolicy();
         bool useCompoundFile;
         lock (this)
@@ -4077,7 +4077,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         // we must do this outside of the commitLock else we can deadlock:
         if (maybeMerge.GetAndSet(false))
         {
-            MaybeMerge(config.GetMergePolicy(), MergeTrigger.FULL_FLUSH, UNBOUNDED_MAX_MERGE_SEGMENTS);
+            MaybeMerge(config.GetMergePolicy(), MergeTrigger.FullFlush, UnboundedMaxMergeSegments);
         }
 
         return Interlocked.Read(ref pendingSeqNo);
@@ -4220,7 +4220,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                                 // we can safely call preparePointInTimeMerge since writeReaderPool(true) above
                                 // wrote all
                                 // necessary files to disk and checkpointed them.
-                                pointInTimeMerges = PreparePointInTimeMerge(toCommit, stopAddingMergedSegments.Get, MergeTrigger.COMMIT, (_) =>
+                                pointInTimeMerges = PreparePointInTimeMerge(toCommit, stopAddingMergedSegments.Get, MergeTrigger.Commit, (_) =>
                                 {
                                 });
                             }
@@ -4263,8 +4263,8 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                 }
 
                 eventListener.BeginMergeOnFullFlush(pointInTimeMerges);
-                mergeScheduler.Merge(mergeSource, MergeTrigger.COMMIT);
-                pointInTimeMerges.Await(maxCommitMergeWaitMillis, TimeUnit.MILLISECONDS);
+                mergeScheduler.Merge(mergeSource, MergeTrigger.Commit);
+                pointInTimeMerges.Await(maxCommitMergeWaitMillis, TimeUnit.Milliseconds);
                 if (infoStream.IsEnabled("IW"))
                 {
                     infoStream.Message("IW", "done waiting for merges during commit");
@@ -4339,9 +4339,9 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     {
         if (Asserts.Enabled && !ThreadingUtils.HoldsLock(this))
             throw new InvalidOperationException("Thread.HoldsLock(this)");
-        if (Asserts.Enabled && !(trigger == MergeTrigger.GET_READER || trigger == MergeTrigger.COMMIT))
-            throw new InvalidOperationException("illegal trigger: " + trigger);
-        MergePolicy.MergeSpecification pointInTimeMerges = UpdatePendingMerges(new OneMergeWrappingMergePolicy(config.GetMergePolicy(), (toWrap) => new AnonymousFilterOneMerge(toWrap, this, stopCollectingMergeResults, trigger, mergingSegmentInfos, mergeFinished)), trigger, UNBOUNDED_MAX_MERGE_SEGMENTS);
+        if (Asserts.Enabled && !(trigger == MergeTrigger.GetReader || trigger == MergeTrigger.Commit))
+            throw new InvalidOperationException("illegal trigger: " + trigger.Name());
+        MergePolicy.MergeSpecification pointInTimeMerges = UpdatePendingMerges(new OneMergeWrappingMergePolicy(config.GetMergePolicy(), (toWrap) => new AnonymousFilterOneMerge(toWrap, this, stopCollectingMergeResults, trigger, mergingSegmentInfos, mergeFinished)), trigger, UnboundedMaxMergeSegments);
         if (pointInTimeMerges != null)
         {
             bool closeReaders = true;
@@ -4410,7 +4410,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                     this.pclass.infoStream.Message("IW", "now apply merge during commit: " + toWrap.SegString());
                 }
 
-                if (trigger == MergeTrigger.COMMIT)
+                if (trigger == MergeTrigger.Commit)
                 {
                     // if we do this in a getReader call here this is obsolete since we
                     // already hold a reader that has
@@ -4433,7 +4433,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                     if (mergedSegmentNames.Contains(sci.info.name))
                     {
                         toCommitMergedAwaySegments.Add(sci);
-                        if (trigger == MergeTrigger.COMMIT)
+                        if (trigger == MergeTrigger.Commit)
                         {
                             this.pclass.// if we do this in a getReader call here this is obsolete since we
                             // already hold a reader that has
@@ -4751,7 +4751,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         // we must do this outside of the commitLock else we can deadlock:
         if (maybeMerge.GetAndSet(false))
         {
-            MaybeMerge(mergePolicy, MergeTrigger.FULL_FLUSH, UNBOUNDED_MAX_MERGE_SEGMENTS);
+            MaybeMerge(mergePolicy, MergeTrigger.FullFlush, UnboundedMaxMergeSegments);
         }
 
         return seqNo;
@@ -4843,7 +4843,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
 
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", String.Format(Locale.ROOT, "commit: took {0:f1} msec", (JavaSystem.NanoTime() - startCommitTime) / (double)TimeUnit.MILLISECONDS.ToNanos(1)));
+            infoStream.Message("IW", String.Format(Locale.Root, "commit: took {0:f1} msec", (JavaSystem.NanoTime() - startCommitTime) / (double)TimeUnit.Milliseconds.ToNanos(1)));
             infoStream.Message("IW", "commit: done");
         }
     }
@@ -4878,7 +4878,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         EnsureOpen(false);
         if (DoFlush(applyAllDeletes) && triggerMerge)
         {
-            MaybeMerge(config.GetMergePolicy(), MergeTrigger.FULL_FLUSH, UNBOUNDED_MAX_MERGE_SEGMENTS);
+            MaybeMerge(config.GetMergePolicy(), MergeTrigger.FullFlush, UnboundedMaxMergeSegments);
         }
     }
 
@@ -5118,7 +5118,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             ReadersAndUpdates rld = GetPooledInstance(info, false);
             MergeState.DocMap segDocMap = docMaps[i];
             CodecReader baseline = merge.GetMergeReader()[i].codecReader;
-            SegmentReader current = rld.GetReader(IOContext.DEFAULT);
+            SegmentReader current = rld.GetReader(IOContext.Default);
             try
             {
                 // Residual finished-but-unflushed updates for this segment, per field, skipping any packet
@@ -5147,7 +5147,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                 foreach (FieldInfo fi in current.GetFieldInfos())
                 {
                     DocValuesType t = fi.GetDocValuesType();
-                    if (t != DocValuesType.NUMERIC && t != DocValuesType.BINARY && t != DocValuesType.SORTED_NUMERIC)
+                    if (t != DocValuesType.Numeric && t != DocValuesType.Binary && t != DocValuesType.SortedNumeric)
                     {
                         continue;
                     }
@@ -5193,7 +5193,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                     {
                         DocValuesFieldUpdates.Iterator it = u.GetEnumerator();
                         int doc;
-                        while ((doc = it.NextDoc()) != NO_MORE_DOCS)
+                        while ((doc = it.NextDoc()) != NoMoreDocs)
                         {
                             int md = segDocMap(doc);
                             if (md == -1)
@@ -5204,7 +5204,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                             DocValuesFieldUpdates p = byGen.Get(u.delGen);
                             if (p == null)
                             {
-                                p = u.type == DocValuesType.BINARY ? new BinaryDocValuesFieldUpdates(u.delGen, u.field, mergedMaxDoc) : new NumericDocValuesFieldUpdates(u.delGen, u.field, u.type, mergedMaxDoc);
+                                p = u.type == DocValuesType.Binary ? new BinaryDocValuesFieldUpdates(u.delGen, u.field, mergedMaxDoc) : new NumericDocValuesFieldUpdates(u.delGen, u.field, u.type, mergedMaxDoc);
                                 byGen.Put(u.delGen, p);
                             }
 
@@ -5242,7 +5242,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         DocValuesFieldUpdates p = byGen.Get(delGen);
         if (p == null)
         {
-            p = fi.GetDocValuesType() == DocValuesType.BINARY ? new BinaryDocValuesFieldUpdates(delGen, fi.name, mergedMaxDoc) : new NumericDocValuesFieldUpdates(delGen, fi.name, fi.GetDocValuesType(), mergedMaxDoc);
+            p = fi.GetDocValuesType() == DocValuesType.Binary ? new BinaryDocValuesFieldUpdates(delGen, fi.name, mergedMaxDoc) : new NumericDocValuesFieldUpdates(delGen, fi.name, fi.GetDocValuesType(), mergedMaxDoc);
             byGen.Put(delGen, p);
         }
 
@@ -5258,18 +5258,18 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     {
         switch (fi.GetDocValuesType())
         {
-            case DocValuesType.NUMERIC:
+            case DocValuesType.Numeric:
                 AddNumericDiskDiffToPacket(fi, baseline, current, segDocMap, diskDelGen, mergedMaxDoc, byGen);
                 break;
-            case DocValuesType.BINARY:
+            case DocValuesType.Binary:
                 AddBinaryDiskDiffToPacket(fi, baseline, current, segDocMap, diskDelGen, mergedMaxDoc, byGen);
                 break;
-            case DocValuesType.SORTED_NUMERIC:
+            case DocValuesType.SortedNumeric:
                 AddSortedNumericDiskDiffToPacket(fi, baseline, current, segDocMap, diskDelGen, mergedMaxDoc, byGen);
                 break;
             // $CASES-OMITTED$
             default:
-                throw new InvalidOperationException("unexpected doc-values type for update carry-over: " + fi.GetDocValuesType());
+                throw new InvalidOperationException("unexpected doc-values type for update carry-over: " + fi.GetDocValuesType().Name());
         }
     }
 
@@ -5622,7 +5622,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                 infoStream.Message("IW", "after commitMerge: " + SegString());
             }
 
-            if (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS)
+            if (merge.maxNumSegments != UnboundedMaxMergeSegments)
             {
                 // cascade the forceMerge:
                 foreach (SegmentCommitInfo info in survivors)
@@ -5722,12 +5722,12 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                             infoStream.Message("IW", "hit exception during merge");
                         }
                     }
-                    else if (!merge.IsAborted() && (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS || (!closed && !closing)))
+                    else if (!merge.IsAborted() && (merge.maxNumSegments != UnboundedMaxMergeSegments || (!closed && !closing)))
                     {
                         // This merge (and, generally, any change to the
                         // segments) may now enable new merges, so we call
                         // merge policy & update pending merges.
-                        UpdatePendingMerges(mergePolicy, MergeTrigger.MERGE_FINISHED, merge.maxNumSegments);
+                        UpdatePendingMerges(mergePolicy, MergeTrigger.MergeFinished, merge.maxNumSegments);
                     }
                 }
             }
@@ -5928,7 +5928,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             TestPoint("startMergeInit");
             if (Asserts.Enabled && !merge.registerDone)
                 throw new InvalidOperationException("merge.registerDone");
-            if (Asserts.Enabled && !(merge.maxNumSegments == UNBOUNDED_MAX_MERGE_SEGMENTS || merge.maxNumSegments > 0))
+            if (Asserts.Enabled && !(merge.maxNumSegments == UnboundedMaxMergeSegments || merge.maxNumSegments > 0))
                 throw new InvalidOperationException("merge.maxNumSegments==UNBOUNDED_MAX_MERGE_SEGMENTS||merge.maxNumSegments>0");
             if (tragedy.Get() != null)
             {
@@ -5977,11 +5977,11 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             // names.
             string mergeSegmentName = NewSegmentName();
             // We set the min version to null for now, it will be set later by SegmentMerger
-            SegmentInfo si = new SegmentInfo(directoryOrig, Version.LATEST, null, mergeSegmentName, -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), config.GetIndexSort());
+            SegmentInfo si = new SegmentInfo(directoryOrig, Version.Latest, null, mergeSegmentName, -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), config.GetIndexSort());
             Dictionary<string, string> details = new Dictionary<string, string>();
             details.Put("mergeMaxNumSegments", "" + merge.maxNumSegments);
             details.Put("mergeFactor", Convert.ToString(merge.segments.Count, CultureInfo.InvariantCulture));
-            SetDiagnostics(si, SOURCE_MERGE, details);
+            SetDiagnostics(si, SourceMerge, details);
             if (merge.IsPartitioned() == false)
             {
                 merge.SetMergeInfo(new SegmentCommitInfo(si, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()));
@@ -6003,12 +6003,12 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     {
         Dictionary<string, string> diagnostics = new Dictionary<string, string>();
         diagnostics.Put("source", source);
-        diagnostics.Put("lucene.version", Version.LATEST.ToString());
-        diagnostics.Put("os", Constants.OS_NAME);
-        diagnostics.Put("os.arch", Constants.OS_ARCH);
-        diagnostics.Put("os.version", Constants.OS_VERSION);
+        diagnostics.Put("lucene.version", Version.Latest.ToString());
+        diagnostics.Put("os", Constants.OsName);
+        diagnostics.Put("os.arch", Constants.OsArch);
+        diagnostics.Put("os.version", Constants.OsVersion);
         diagnostics.Put("java.runtime.version", Environment.Version.ToString());
-        diagnostics.Put("java.vendor", Constants.JAVA_VENDOR);
+        diagnostics.Put("java.vendor", Constants.JavaVendor);
         diagnostics.Put("timestamp", Convert.ToString(Instant.Now().ToEpochMilli(), CultureInfo.InvariantCulture));
         if (details != null)
         {
@@ -6101,7 +6101,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         if (softDeletedDocs != null)
         {
             int docId;
-            while ((docId = softDeletedDocs.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((docId = softDeletedDocs.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 if (wrappedLiveDocs == null || wrappedLiveDocs[docId])
                 {
@@ -6244,7 +6244,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         if (readerPool.IsReaderPoolingEnabled() && mergedSegmentWarmer != null)
         {
             ReadersAndUpdates rld = GetPooledInstance(info, true);
-            SegmentReader sr = rld.GetReader(IOContext.DEFAULT);
+            SegmentReader sr = rld.GetReader(IOContext.Default);
             try
             {
                 mergedSegmentWarmer(sr);
@@ -6292,12 +6292,12 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             }
         }
 
-        SegmentInfo si = new SegmentInfo(directoryOrig, Version.LATEST, null, NewSegmentName(), -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), config.GetIndexSort());
+        SegmentInfo si = new SegmentInfo(directoryOrig, Version.Latest, null, NewSegmentName(), -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), config.GetIndexSort());
         Dictionary<string, string> details = new Dictionary<string, string>();
         details.Put("mergeMaxNumSegments", "" + merge.maxNumSegments);
         details.Put("mergeFactor", Convert.ToString(merge.segments.Count, CultureInfo.InvariantCulture));
         details.Put("mergeOutputs", Convert.ToString(merge.GetOutputCount(), CultureInfo.InvariantCulture));
-        SetDiagnostics(si, SOURCE_MERGE, details);
+        SetDiagnostics(si, SourceMerge, details);
         return new SegmentCommitInfo(si, 0, 0, -1L, -1L, -1L, StringHelper.RandomId());
     }
 
@@ -6746,16 +6746,16 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             {
                 if (merger.ShouldMerge())
                 {
-                    string pauseInfo = merge.GetMergeProgress().GetPauseTimes().EntrySet().Stream().Filter((e) => e.GetValue() > 0).Map((e) => String.Format(Locale.ROOT, "{0:F1} sec {1}", e.GetValue() / (double)TimeUnit.SECONDS.ToNanos(1), e.GetKey().Name().ToLowerCase(Locale.ROOT))).Collect(Collectors.Joining(", "));
+                    string pauseInfo = merge.GetMergeProgress().GetPauseTimes().EntrySet().Stream().Filter((e) => e.GetValue() > 0).Map((e) => String.Format(Locale.Root, "{0:F1} sec {1}", e.GetValue() / (double)TimeUnit.Seconds.ToNanos(1), e.GetKey().Name().ToLowerCase(Locale.Root))).Collect(Collectors.Joining(", "));
                     if (!pauseInfo.IsEmpty())
                     {
                         pauseInfo = " (" + pauseInfo + ")";
                     }
 
                     long t1 = JavaSystem.NanoTime();
-                    double sec = (t1 - Interlocked.Read(ref merge.mergeStartNS)) / (double)TimeUnit.SECONDS.ToNanos(1);
+                    double sec = (t1 - Interlocked.Read(ref merge.mergeStartNS)) / (double)TimeUnit.Seconds.ToNanos(1);
                     double segmentMB = (merge.info.SizeInBytes() / 1024.0 / 1024.0);
-                    infoStream.Message("IW", ("merge codec=" + codec) + (" maxDoc=" + merge.info.info.MaxDoc()) + ("; merged segment has " + (mergeState.mergeFieldInfos.HasTermVectors() ? "vectors" : "no vectors")) + ("; " + (mergeState.mergeFieldInfos.HasNorms() ? "norms" : "no norms")) + ("; " + (mergeState.mergeFieldInfos.HasDocValues() ? "docValues" : "no docValues")) + ("; " + (mergeState.mergeFieldInfos.HasProx() ? "prox" : "no prox")) + ("; " + (mergeState.mergeFieldInfos.HasFreq() ? "freqs" : "no freqs")) + ("; " + (mergeState.mergeFieldInfos.HasPointValues() ? "points" : "no points")) + ("; " + String.Format(Locale.ROOT, "{0:F1} sec{1} to merge segment [{2:F2} MB, {3:F2} MB/sec]", sec, pauseInfo, segmentMB, segmentMB / sec)));
+                    infoStream.Message("IW", ("merge codec=" + codec) + (" maxDoc=" + merge.info.info.MaxDoc()) + ("; merged segment has " + (mergeState.mergeFieldInfos.HasTermVectors() ? "vectors" : "no vectors")) + ("; " + (mergeState.mergeFieldInfos.HasNorms() ? "norms" : "no norms")) + ("; " + (mergeState.mergeFieldInfos.HasDocValues() ? "docValues" : "no docValues")) + ("; " + (mergeState.mergeFieldInfos.HasProx() ? "prox" : "no prox")) + ("; " + (mergeState.mergeFieldInfos.HasFreq() ? "freqs" : "no freqs")) + ("; " + (mergeState.mergeFieldInfos.HasPointValues() ? "points" : "no points")) + ("; " + String.Format(Locale.Root, "{0:F1} sec{1} to merge segment [{2:F2} MB, {3:F2} MB/sec]", sec, pauseInfo, segmentMB, segmentMB / sec)));
                 }
                 else
                 {
@@ -6786,7 +6786,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
 
             if (infoStream.IsEnabled("IW"))
             {
-                infoStream.Message("IW", String.Format(Locale.ROOT, "merged segment size={0:F3} MB vs estimate={1:F3} MB", merge.info.SizeInBytes() / 1024.0 / 1024.0, merge.estimatedMergeBytes / 1024.0 / 1024.0));
+                infoStream.Message("IW", String.Format(Locale.Root, "merged segment size={0:F3} MB vs estimate={1:F3} MB", merge.info.SizeInBytes() / 1024.0 / 1024.0, merge.estimatedMergeBytes / 1024.0 / 1024.0));
             }
 
             if (!CommitMerge(merge, docMaps))
@@ -7041,7 +7041,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                     toSync.PrepareCommit(directory);
                     if (infoStream.IsEnabled("IW"))
                     {
-                        infoStream.Message("IW", "startCommit: wrote pending segments file \"" + IndexFileNames.FileNameFromGeneration(IndexFileNames.PENDING_SEGMENTS, "", toSync.GetGeneration()) + "\"");
+                        infoStream.Message("IW", "startCommit: wrote pending segments file \"" + IndexFileNames.FileNameFromGeneration(IndexFileNames.PendingSegments, "", toSync.GetGeneration()) + "\"");
                     }
 
                     pendingCommitSet = true;
@@ -7496,7 +7496,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
 
         if (triggerMerge)
         {
-            MaybeMerge(GetConfig().GetMergePolicy(), MergeTrigger.SEGMENT_FLUSH, UNBOUNDED_MAX_MERGE_SEGMENTS);
+            MaybeMerge(GetConfig().GetMergePolicy(), MergeTrigger.SegmentFlush, UnboundedMaxMergeSegments);
         }
     }
 
@@ -7733,7 +7733,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
 
                     if (infoStream.IsEnabled("BD"))
                     {
-                        infoStream.Message("BD", String.Format(Locale.ROOT, messagePrefix + "now apply del packet ({0}) to {1} segments, mergeGen {2}", this, segStates.Length, mergeGenStart));
+                        infoStream.Message("BD", String.Format(Locale.Root, messagePrefix + "now apply del packet ({0}) to {1} segments, mergeGen {2}", this, segStates.Length, mergeGenStart));
                     }
 
                     totalSegmentCount += segStates.Length;
@@ -7764,7 +7764,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                 totalDelCount += delCount;
                 if (infoStream.IsEnabled("BD"))
                 {
-                    infoStream.Message("BD", String.Format(Locale.ROOT, messagePrefix + "done inner apply del packet ({0}) to {1} segments; {2} new deletes/updates; took {3:F3} sec", this, segStates.Length, delCount, (JavaSystem.NanoTime() - iterStartNS) / (double)TimeUnit.SECONDS.ToNanos(1)));
+                    infoStream.Message("BD", String.Format(Locale.Root, messagePrefix + "done inner apply del packet ({0}) to {1} segments; {2} new deletes/updates; took {3:F3} sec", this, segStates.Length, delCount, (JavaSystem.NanoTime() - iterStartNS) / (double)TimeUnit.Seconds.ToNanos(1)));
                 }
 
                 if (updates.privateSegment != null)
@@ -7806,7 +7806,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
 
             if (infoStream.IsEnabled("BD"))
             {
-                string message = String.Format(Locale.ROOT, "done apply del packet ({0}) to {1} segments; {2} new deletes/updates; took {3:F3} sec", this, totalSegmentCount, totalDelCount, (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.SECONDS.ToNanos(1));
+                string message = String.Format(Locale.Root, "done apply del packet ({0}) to {1} segments; {2} new deletes/updates; took {3:F3} sec", this, totalSegmentCount, totalDelCount, (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.Seconds.ToNanos(1));
                 if (iter > 0)
                 {
                     message += "; " + (iter + 1) + " iters due to concurrent merges";

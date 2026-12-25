@@ -33,19 +33,19 @@ public class ModifierQueryNode : QueryNodeImpl
     /// </summary>
     public enum Modifier
     {
-        MOD_NONE,
-        MOD_NOT,
-        MOD_REQ
+        ModNone,
+        ModNot,
+        ModReq
         // --------------------
         // TODO enum body members
         // @Override
         // public String toString() {
         //     switch(this) {
-        //         case MOD_NONE:
+        //         case ModNone:
         //             return "MOD_NONE";
-        //         case MOD_NOT:
+        //         case ModNot:
         //             return "MOD_NOT";
-        //         case MOD_REQ:
+        //         case ModReq:
         //             return "MOD_REQ";
         //     }
         //     // this code is never executed
@@ -53,11 +53,11 @@ public class ModifierQueryNode : QueryNodeImpl
         // }
         // public String toDigitString() {
         //     switch(this) {
-        //         case MOD_NONE:
+        //         case ModNone:
         //             return "";
-        //         case MOD_NOT:
+        //         case ModNot:
         //             return "-";
-        //         case MOD_REQ:
+        //         case ModReq:
         //             return "+";
         //     }
         //     // this code is never executed
@@ -65,11 +65,11 @@ public class ModifierQueryNode : QueryNodeImpl
         // }
         // public String toLargeString() {
         //     switch(this) {
-        //         case MOD_NONE:
+        //         case ModNone:
         //             return "";
-        //         case MOD_NOT:
+        //         case ModNot:
         //             return "NOT ";
-        //         case MOD_REQ:
+        //         case ModReq:
         //             return "+";
         //     }
         //     // this code is never executed
@@ -88,7 +88,7 @@ public class ModifierQueryNode : QueryNodeImpl
     {
         if (query == null)
         {
-            throw new QueryNodeError(new MessageImpl(QueryParserMessages.PARAMETER_VALUE_NOT_SUPPORTED, "query", "null"));
+            throw new QueryNodeError(new MessageImpl(QueryParserMessages.ParameterValueNotSupported, "query", "null"));
         }
 
         Allocate();
@@ -109,7 +109,7 @@ public class ModifierQueryNode : QueryNodeImpl
 
     public override string ToString()
     {
-        return "<modifier operation='" + this.modifier.ToString() + "'>" + "\n" + GetChild().ToString() + "\n</modifier>";
+        return "<modifier operation='" + this.modifier.Name() + "'>" + "\n" + GetChild().ToString() + "\n</modifier>";
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)

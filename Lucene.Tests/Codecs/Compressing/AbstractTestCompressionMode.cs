@@ -10,7 +10,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
     internal CompressionMode mode;
     internal static byte[] RandomArray(Random random)
     {
-        int bigsize = TEST_NIGHTLY ? 192 * 1024 : 33 * 1024;
+        int bigsize = TestNightly ? 192 * 1024 : 33 * 1024;
         int max = random.NextBoolean() ? random.NextInt(4) : random.NextInt(255);
         int length = random.NextBoolean() ? random.NextInt(20) : random.NextInt(bigsize);
         return RandomArray(random, length, max);

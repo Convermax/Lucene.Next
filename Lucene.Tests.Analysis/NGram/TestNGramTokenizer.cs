@@ -73,14 +73,14 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        int numIters = TEST_NIGHTLY ? 10 : 1;
+        int numIters = TestNightly ? 10 : 1;
         for (int i = 0; i < numIters; i++)
         {
             int min = TestUtil.NextInt(Random(), 2, 10);
             int max = TestUtil.NextInt(Random(), min, 20);
             Analyzer a = new AnonymousAnalyzer(min, max);
-            CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER, 20);
-            CheckRandomData(Random(), a, 10 * RANDOM_MULTIPLIER, 1027);
+            CheckRandomData(Random(), a, 200 * RandomMultiplier, 20);
+            CheckRandomData(Random(), a, 10 * RandomMultiplier, 1027);
             a.Dispose();
         }
     }

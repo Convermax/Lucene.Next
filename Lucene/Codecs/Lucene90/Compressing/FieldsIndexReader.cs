@@ -28,10 +28,10 @@ internal sealed class FieldsIndexReader : FieldsIndex
         startPointersMeta = DirectMonotonicReader.LoadMeta(metaIn, numChunks, blockShift);
         startPointersEndPointer = metaIn.ReadLong();
         maxPointer = metaIn.ReadLong();
-        indexInput = dir.OpenInput(IndexFileNames.SegmentFileName(name, suffix, extension), context.OverrideHints(FileTypeHint.INDEX));
+        indexInput = dir.OpenInput(IndexFileNames.SegmentFileName(name, suffix, extension), context.OverrideHints(FileTypeHint.Index));
         try
         {
-            CodecUtil.CheckIndexHeader(indexInput, codecName + "Idx", VERSION_START, VERSION_CURRENT, id, suffix);
+            CodecUtil.CheckIndexHeader(indexInput, codecName + "Idx", VersionStart, VersionCurrent, id, suffix);
             CodecUtil.RetrieveChecksum(indexInput);
         }
         catch (Exception t)

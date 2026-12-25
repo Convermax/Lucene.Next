@@ -22,7 +22,7 @@ public class CJKWidthCharFilter : BaseCharFilter
      * as a fallback when they cannot properly combine with a preceding
      * character into a composed form.
      */
-    private static readonly char[] KANA_NORM = new char[]
+    private static readonly char[] KanaNorm = new char[]
     {
         (char)0x30fb,
         (char)0x30f2,
@@ -85,7 +85,7 @@ public class CJKWidthCharFilter : BaseCharFilter
         (char)0x309A
     };
     /* kana combining diffs: 0x30A6-0x30FD */
-    private static readonly byte[] KANA_COMBINE_VOICED = new byte[]
+    private static readonly byte[] KanaCombineVoiced = new byte[]
     {
         78,
         0,
@@ -176,7 +176,7 @@ public class CJKWidthCharFilter : BaseCharFilter
         0,
         1
     };
-    private static readonly byte[] KANA_COMBINE_SEMI_VOICED = new byte[]
+    private static readonly byte[] KanaCombineSemiVoiced = new byte[]
     {
         0,
         0,
@@ -267,8 +267,8 @@ public class CJKWidthCharFilter : BaseCharFilter
         0,
         0
     };
-    private static readonly int HW_KATAKANA_VOICED_MARK = 0xFF9E;
-    private static readonly int HW_KATAKANA_SEMI_VOICED_MARK = 0xFF9F;
+    private static readonly int HwKatakanaVoicedMark = 0xFF9E;
+    private static readonly int HwKatakanaSemiVoicedMark = 0xFF9F;
     private int prevChar = -1;
     private int inputOff = 0;
     /// <summary>
@@ -294,7 +294,7 @@ public class CJKWidthCharFilter : BaseCharFilter
             inputOff++;
             int ret = -1;
             // if the current char is a voice mark, then try to combine it with the previous char.
-            if (ch == HW_KATAKANA_SEMI_VOICED_MARK || ch == HW_KATAKANA_VOICED_MARK)
+            if (ch == HwKatakanaSemiVoicedMark || ch == HwKatakanaVoicedMark)
             {
                 int combinedChar = CombineVoiceMark(prevChar, ch);
                 if (prevChar != combinedChar)
@@ -321,7 +321,7 @@ public class CJKWidthCharFilter : BaseCharFilter
             else if (ch >= 0xFF65 && ch <= 0xFF9F)
             {
                 // Halfwidth Katakana variants
-                prevChar = KANA_NORM[ch - 0xFF65];
+                prevChar = KanaNorm[ch - 0xFF65];
             }
             else
             {
@@ -341,11 +341,11 @@ public class CJKWidthCharFilter : BaseCharFilter
     /// </summary>
     private int CombineVoiceMark(int ch, int voiceMark)
     {
-        if (Asserts.Enabled && !(voiceMark == HW_KATAKANA_SEMI_VOICED_MARK || voiceMark == HW_KATAKANA_VOICED_MARK))
+        if (Asserts.Enabled && !(voiceMark == HwKatakanaSemiVoicedMark || voiceMark == HwKatakanaVoicedMark))
             throw new InvalidOperationException("voiceMark==HW_KATAKANA_SEMI_VOICED_MARK||voiceMark==HW_KATAKANA_VOICED_MARK");
         if (ch >= 0x30A6 && ch <= 0x30FD)
         {
-            ch += (voiceMark == HW_KATAKANA_SEMI_VOICED_MARK) ? KANA_COMBINE_SEMI_VOICED[prevChar - 0x30A6] : KANA_COMBINE_VOICED[prevChar - 0x30A6];
+            ch += (voiceMark == HwKatakanaSemiVoicedMark) ? KanaCombineSemiVoiced[prevChar - 0x30A6] : KanaCombineVoiced[prevChar - 0x30A6];
         }
 
         return ch;

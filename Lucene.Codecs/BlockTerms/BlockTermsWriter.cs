@@ -11,14 +11,14 @@ namespace Lucene.Codecs.BlockTerms;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BlockTermsWriter : FieldsConsumer
 {
-    internal static readonly string CODEC_NAME = "BlockTermsWriter";
+    internal static readonly string CodecName = "BlockTermsWriter";
     // Initial format
-    public static readonly int VERSION_START = 4;
-    public static readonly int VERSION_CURRENT = VERSION_START;
+    public static readonly int VersionStart = 4;
+    public static readonly int VersionCurrent = VersionStart;
     /// <summary>
     /// Extension of terms file
     /// </summary>
-    internal static readonly string TERMS_EXTENSION = "tib";
+    internal static readonly string TermsExtension = "tib";
     protected IndexOutput @out;
     internal readonly PostingsWriterBase postingsWriter;
     internal readonly FieldInfos fieldInfos;
@@ -37,14 +37,14 @@ public class BlockTermsWriter : FieldsConsumer
     private readonly IList<FieldMetaData> fields = new List<FieldMetaData>();
     public BlockTermsWriter(TermsIndexWriterBase termsIndexWriter, SegmentWriteState state, PostingsWriterBase postingsWriter)
     {
-        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_EXTENSION);
+        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsExtension);
         this.termsIndexWriter = termsIndexWriter;
         maxDoc = state.segmentInfo.MaxDoc();
         @out = state.directory.CreateOutput(termsFileName, state.context);
         try
         {
             fieldInfos = state.fieldInfos;
-            CodecUtil.WriteIndexHeader(@out, CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(@out, CodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
             currentField = null;
             this.postingsWriter = postingsWriter;
             // segment = state.segmentName;
@@ -109,7 +109,7 @@ public class BlockTermsWriter : FieldsConsumer
                     @out.WriteVInt(field.fieldInfo.number);
                     @out.WriteVLong(field.numTerms);
                     @out.WriteVLong(field.termsStartPointer);
-                    if (field.fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                    if (field.fieldInfo.GetIndexOptions() != IndexOptions.Docs)
                     {
                         @out.WriteVLong(field.sumTotalTermFreq);
                     }
@@ -225,7 +225,7 @@ public class BlockTermsWriter : FieldsConsumer
             fieldIndexWriter.Finish(this.pclass.@out.GetFilePointer());
             if (numTerms > 0)
             {
-                this.pclass.fields.Add(new FieldMetaData(fieldInfo, numTerms, termsStartPointer, fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS) ? sumTotalTermFreq : -1, sumDocFreq, docsSeen.Cardinality()));
+                this.pclass.fields.Add(new FieldMetaData(fieldInfo, numTerms, termsStartPointer, fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs) ? sumTotalTermFreq : -1, sumDocFreq, docsSeen.Cardinality()));
             }
         }
 
@@ -290,7 +290,7 @@ public class BlockTermsWriter : FieldsConsumer
                 if (Asserts.Enabled && !(state != null))
                     throw new InvalidOperationException("state!=null");
                 bytesWriter.WriteVInt(state.docFreq);
-                if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                if (fieldInfo.GetIndexOptions() != IndexOptions.Docs)
                 {
                     bytesWriter.WriteVLong(state.totalTermFreq - state.docFreq);
                 }

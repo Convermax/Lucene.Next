@@ -53,9 +53,9 @@ public sealed class MathUtil
     /// </para>
     /// <para>
     /// <b>NOTE</b>: A greatest common divisor must be positive, but <c>2^64</c> cannot be
-    /// expressed as a long although it is the GCD of <c>long.MIN_VALUE</c> and <c>0</c> and the
-    /// GCD of <c>long.MIN_VALUE</c> and <c>long.MIN_VALUE</c>. So in these 2 cases, and only them,
-    /// this method will return <c>long.MIN_VALUE</c>.
+    /// expressed as a long although it is the GCD of <c>long.MinValue</c> and <c>0</c> and the
+    /// GCD of <c>long.MinValue</c> and <c>long.MinValue</c>. So in these 2 cases, and only them,
+    /// this method will return <c>long.MinValue</c>.
     /// </para>
     /// </summary>
     public static long Gcd(long a, long b)
@@ -82,7 +82,7 @@ public sealed class MathUtil
             }
             else if (a > b || a == long.MinValue)
             {
-                // MIN_VALUE is treated as 2^64
+                // MinValue is treated as 2^64
                 long tmp = a;
                 a = b;
                 b = tmp;

@@ -122,7 +122,7 @@ public class TestIOUtils : LuceneTestCase
         FileSystemInfo path = CreateTempDir().ToRealPath();
         FilterFileSystemProvider provider = new AccessDeniedWhileOpeningDirectoryFileSystem(path.GetFileSystem());
         FileSystemInfo wrapped = provider.WrapPath(path);
-        if (Constants.WINDOWS)
+        if (Constants.Windows)
         {
             // no exception, we early return and do not even try to open the directory
             IOUtils.Fsync(wrapped, true);

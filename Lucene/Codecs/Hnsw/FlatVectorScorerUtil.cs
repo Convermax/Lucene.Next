@@ -8,7 +8,7 @@ namespace Lucene.Codecs.Hnsw;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class FlatVectorScorerUtil
 {
-    private static readonly VectorizationProvider IMPL = VectorizationProvider.GetInstance();
+    private static readonly VectorizationProvider Impl = VectorizationProvider.GetInstance();
     private FlatVectorScorerUtil()
     {
     }
@@ -19,11 +19,11 @@ public sealed class FlatVectorScorerUtil
     /// </summary>
     public static IFlatVectorsScorer GetLucene99FlatVectorsScorer()
     {
-        return IMPL.GetLucene99FlatVectorsScorer();
+        return Impl.GetLucene99FlatVectorsScorer();
     }
 
     public static IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
     {
-        return IMPL.GetLucene99ScalarQuantizedVectorsScorer();
+        return Impl.GetLucene99ScalarQuantizedVectorsScorer();
     }
 }

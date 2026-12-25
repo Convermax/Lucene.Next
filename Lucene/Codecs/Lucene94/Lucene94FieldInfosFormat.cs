@@ -51,9 +51,9 @@ namespace Lucene.Codecs.Lucene94;
 /// <list type="bullet">
 /// <item><description>0: not indexed</description></item>
 /// <item><description>1: indexed as DOCS_ONLY</description></item>
-/// <item><description>2: indexed as DOCS_AND_FREQS</description></item>
-/// <item><description>3: indexed as DOCS_AND_FREQS_AND_POSITIONS</description></item>
-/// <item><description>4: indexed as DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS</description></item>
+/// <item><description>2: indexed as DocsAndFreqs</description></item>
+/// <item><description>3: indexed as DocsAndFreqsAndPositions</description></item>
+/// <item><description>4: indexed as DocsAndFreqsAndPositionsAndOffsets</description></item>
 /// </list>
 /// <para>
 /// </para></description></item>
@@ -90,9 +90,9 @@ namespace Lucene.Codecs.Lucene94;
 ///
 /// <list type="bullet">
 /// <item><description>0: EUCLIDEAN distance. (<c>VectorSimilarityFunction.EUCLIDEAN</c>)</description></item>
-/// <item><description>1: DOT_PRODUCT similarity. (<c>VectorSimilarityFunction.DOT_PRODUCT</c>)</description></item>
+/// <item><description>1: DotProduct similarity. (<c>VectorSimilarityFunction.DotProduct</c>)</description></item>
 /// <item><description>2: COSINE similarity. (<c>VectorSimilarityFunction.COSINE</c>)</description></item>
-/// <item><description>3: MAXIMUM_INNER_PRODUCT similarity. (<c>VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT</c>)</description></item>
+/// <item><description>3: MaximumInnerProduct similarity. (<c>VectorSimilarityFunction.MaximumInnerProduct</c>)</description></item>
 /// </list>
 /// <para>
 /// </para></description></item>
@@ -111,14 +111,14 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 
     public override FieldInfos Read(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, IOContext context)
     {
-        string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, EXTENSION);
+        string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, Extension);
         using (ChecksumIndexInput input = directory.OpenChecksumInput(fileName))
         {
             Exception priorE = null;
             FieldInfo[] infos = null;
             try
             {
-                int format = CodecUtil.CheckIndexHeader(input, Lucene94FieldInfosFormat.CODEC_NAME, Lucene94FieldInfosFormat.FORMAT_START, Lucene94FieldInfosFormat.FORMAT_CURRENT, segmentInfo.GetId(), segmentSuffix);
+                int format = CodecUtil.CheckIndexHeader(input, Lucene94FieldInfosFormat.CodecName, Lucene94FieldInfosFormat.FormatStart, Lucene94FieldInfosFormat.FormatCurrent, segmentInfo.GetId(), segmentSuffix);
                 // read in the size
                 int size = input.ReadVInt();
                 infos = new FieldInfo[size];
@@ -134,22 +134,22 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     }
 
                     byte bits = input.ReadByte();
-                    bool storeTermVector = (bits & STORE_TERMVECTOR) != 0;
-                    bool omitNorms = (bits & OMIT_NORMS) != 0;
-                    bool storePayloads = (bits & STORE_PAYLOADS) != 0;
-                    bool isSoftDeletesField = (bits & SOFT_DELETES_FIELD) != 0;
-                    bool isParentField = format >= FORMAT_PARENT_FIELD ? (bits & PARENT_FIELD_FIELD) != 0 : false;
+                    bool storeTermVector = (bits & StoreTermvector) != 0;
+                    bool omitNorms = (bits & OmitNorms) != 0;
+                    bool storePayloads = (bits & StorePayloads) != 0;
+                    bool isSoftDeletesField = (bits & SoftDeletesField) != 0;
+                    bool isParentField = format >= FormatParentField ? (bits & ParentFieldField) != 0 : false;
                     if ((bits & 0xC0) != 0)
                     {
                         throw new CorruptIndexException("unused bits are set \"" + Convert.ToString(bits, 2) + "\"", input);
                     }
 
-                    if (format < FORMAT_PARENT_FIELD && (bits & 0xF0) != 0)
+                    if (format < FormatParentField && (bits & 0xF0) != 0)
                     {
                         throw new CorruptIndexException("parent field bit is set but shouldn't \"" + Convert.ToString(bits, 2) + "\"", input);
                     }
 
-                    if (format < FORMAT_DOCVALUE_SKIPPER && (bits & DOCVALUES_SKIPPER) != 0)
+                    if (format < FormatDocvalueSkipper && (bits & DocvaluesSkipper) != 0)
                     {
                         throw new CorruptIndexException("doc values skipper bit is set but shouldn't \"" + Convert.ToString(bits, 2) + "\"", input);
                     }
@@ -158,13 +158,13 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     // DV Types are packed in one byte
                     DocValuesType docValuesType = GetDocValuesType(input, input.ReadByte());
                     DocValuesSkipIndexType docValuesSkipIndex;
-                    if (format >= FORMAT_DOCVALUE_SKIPPER)
+                    if (format >= FormatDocvalueSkipper)
                     {
                         docValuesSkipIndex = GetDocValuesSkipIndexType(input, input.ReadByte());
                     }
                     else
                     {
-                        docValuesSkipIndex = DocValuesSkipIndexType.NONE;
+                        docValuesSkipIndex = DocValuesSkipIndexType.None;
                     }
 
                     long dvGen = input.ReadLong();
@@ -235,21 +235,21 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     {
         switch (type)
         {
-            case DocValuesType.NONE:
+            case DocValuesType.None:
                 return 0;
-            case DocValuesType.NUMERIC:
+            case DocValuesType.Numeric:
                 return 1;
-            case DocValuesType.BINARY:
+            case DocValuesType.Binary:
                 return 2;
-            case DocValuesType.SORTED:
+            case DocValuesType.Sorted:
                 return 3;
-            case DocValuesType.SORTED_SET:
+            case DocValuesType.SortedSet:
                 return 4;
-            case DocValuesType.SORTED_NUMERIC:
+            case DocValuesType.SortedNumeric:
                 return 5;
             default:
                 // BUG
-                throw new InvalidOperationException("unhandled DocValuesType: " + type);
+                throw new InvalidOperationException("unhandled DocValuesType: " + type.Name());
         }
     }
 
@@ -257,13 +257,13 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     {
         switch (type)
         {
-            case DocValuesSkipIndexType.NONE:
+            case DocValuesSkipIndexType.None:
                 return 0;
-            case DocValuesSkipIndexType.RANGE:
+            case DocValuesSkipIndexType.Range:
                 return 1;
             default:
                 // BUG
-                throw new InvalidOperationException("unhandled DocValuesSkipIndexType: " + type);
+                throw new InvalidOperationException("unhandled DocValuesSkipIndexType: " + type.Name());
         }
     }
 
@@ -272,17 +272,17 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         switch (b)
         {
             case 0:
-                return DocValuesType.NONE;
+                return DocValuesType.None;
             case 1:
-                return DocValuesType.NUMERIC;
+                return DocValuesType.Numeric;
             case 2:
-                return DocValuesType.BINARY;
+                return DocValuesType.Binary;
             case 3:
-                return DocValuesType.SORTED;
+                return DocValuesType.Sorted;
             case 4:
-                return DocValuesType.SORTED_SET;
+                return DocValuesType.SortedSet;
             case 5:
-                return DocValuesType.SORTED_NUMERIC;
+                return DocValuesType.SortedNumeric;
             default:
                 throw new CorruptIndexException("invalid docvalues byte: " + b, input);
         }
@@ -293,9 +293,9 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         switch (b)
         {
             case 0:
-                return DocValuesSkipIndexType.NONE;
+                return DocValuesSkipIndexType.None;
             case 1:
-                return DocValuesSkipIndexType.RANGE;
+                return DocValuesSkipIndexType.Range;
             default:
                 throw new CorruptIndexException("invalid docvaluesskipindex byte: " + b, input);
         }
@@ -328,49 +328,49 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     // to avoid an undesirable dependency on the declaration and order of values
     // in VectorSimilarityFunction. The list values and order have been chosen to
     // match that of VectorSimilarityFunction in, at least, Lucene 9.10. Values
-    internal static readonly IList<VectorSimilarityFunction> SIMILARITY_FUNCTIONS = ListUtils.Of(VectorSimilarityFunction.EUCLIDEAN, VectorSimilarityFunction.DOT_PRODUCT, VectorSimilarityFunction.COSINE, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
+    internal static readonly IList<VectorSimilarityFunction> SimilarityFunctions = ListUtils.Of(VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.DotProduct, VectorSimilarityFunction.Cosine, VectorSimilarityFunction.MaximumInnerProduct);
     internal static VectorSimilarityFunction DistOrdToFunc(byte i)
     {
-        if (i < 0 || i >= SIMILARITY_FUNCTIONS.Count)
+        if (i < 0 || i >= SimilarityFunctions.Count)
         {
             throw new ArgumentException("invalid distance function: " + i);
         }
 
-        return SIMILARITY_FUNCTIONS[i];
+        return SimilarityFunctions[i];
     }
 
     internal static byte DistFuncToOrd(VectorSimilarityFunction func)
     {
-        for (int i = 0; i < SIMILARITY_FUNCTIONS.Count; i++)
+        for (int i = 0; i < SimilarityFunctions.Count; i++)
         {
-            if (SIMILARITY_FUNCTIONS[i].Equals(func))
+            if (SimilarityFunctions[i].Equals(func))
             {
                 return (byte)i;
             }
         }
 
-        throw new ArgumentException("invalid distance function: " + func);
+        throw new ArgumentException("invalid distance function: " + func.Name());
     }
 
     private static byte IndexOptionsByte(IndexOptions indexOptions)
     {
         switch (indexOptions)
         {
-            case IndexOptions.NONE:
+            case IndexOptions.None:
                 return 0;
-            case IndexOptions.DOCS:
+            case IndexOptions.Docs:
                 return 1;
-            case IndexOptions.DOCS_AND_FREQS:
+            case IndexOptions.DocsAndFreqs:
                 return 2;
-            case IndexOptions.DOCS_AND_FREQS_AND_POSITIONS:
+            case IndexOptions.DocsAndFreqsAndPositions:
                 return 3;
-            case IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS:
+            case IndexOptions.DocsAndFreqsAndPositionsAndOffsets:
                 return 4;
-            case IndexOptions.DOCS_AND_CUSTOM_FREQS:
+            case IndexOptions.DocsAndCustomFreqs:
                 return 5;
             default:
                 // BUG:
-                throw new InvalidOperationException("unhandled IndexOptions: " + indexOptions);
+                throw new InvalidOperationException("unhandled IndexOptions: " + indexOptions.Name());
         }
     }
 
@@ -379,17 +379,17 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         switch (b)
         {
             case 0:
-                return IndexOptions.NONE;
+                return IndexOptions.None;
             case 1:
-                return IndexOptions.DOCS;
+                return IndexOptions.Docs;
             case 2:
-                return IndexOptions.DOCS_AND_FREQS;
+                return IndexOptions.DocsAndFreqs;
             case 3:
-                return IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
+                return IndexOptions.DocsAndFreqsAndPositions;
             case 4:
-                return IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS;
+                return IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
             case 5:
-                return IndexOptions.DOCS_AND_CUSTOM_FREQS;
+                return IndexOptions.DocsAndCustomFreqs;
             default:
                 // BUG
                 throw new CorruptIndexException("invalid IndexOptions byte: " + b, input);
@@ -398,10 +398,10 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 
     public override void Write(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, IOContext context)
     {
-        string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, EXTENSION);
+        string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, Extension);
         using (IndexOutput output = directory.CreateOutput(fileName, context))
         {
-            CodecUtil.WriteIndexHeader(output, Lucene94FieldInfosFormat.CODEC_NAME, Lucene94FieldInfosFormat.FORMAT_CURRENT, segmentInfo.GetId(), segmentSuffix);
+            CodecUtil.WriteIndexHeader(output, Lucene94FieldInfosFormat.CodecName, Lucene94FieldInfosFormat.FormatCurrent, segmentInfo.GetId(), segmentSuffix);
             output.WriteVInt(infos.Size());
             foreach (FieldInfo fi in infos)
             {
@@ -410,15 +410,15 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 output.WriteVInt(fi.number);
                 byte bits = 0x0;
                 if (fi.HasTermVectors())
-                    bits |= STORE_TERMVECTOR;
+                    bits |= StoreTermvector;
                 if (fi.OmitsNorms())
-                    bits |= OMIT_NORMS;
+                    bits |= OmitNorms;
                 if (fi.HasPayloads())
-                    bits |= STORE_PAYLOADS;
+                    bits |= StorePayloads;
                 if (fi.IsSoftDeletesField())
-                    bits |= SOFT_DELETES_FIELD;
+                    bits |= SoftDeletesField;
                 if (fi.IsParentField())
-                    bits |= PARENT_FIELD_FIELD;
+                    bits |= ParentFieldField;
                 output.WriteByte(bits);
                 output.WriteByte(IndexOptionsByte(fi.GetIndexOptions()));
                 // pack the DV type and hasNorms in one byte
@@ -445,19 +445,19 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     /// <summary>
     /// Extension of field infos
     /// </summary>
-    internal static readonly string EXTENSION = "fnm";
+    internal static readonly string Extension = "fnm";
     // Codec header
-    internal static readonly string CODEC_NAME = "Lucene94FieldInfos";
-    internal static readonly int FORMAT_START = 0;
+    internal static readonly string CodecName = "Lucene94FieldInfos";
+    internal static readonly int FormatStart = 0;
     // this doesn't actually change the file format but uses up one more bit an existing bit pattern
-    internal static readonly int FORMAT_PARENT_FIELD = 1;
-    internal static readonly int FORMAT_DOCVALUE_SKIPPER = 2;
-    internal static readonly int FORMAT_CURRENT = FORMAT_DOCVALUE_SKIPPER;
+    internal static readonly int FormatParentField = 1;
+    internal static readonly int FormatDocvalueSkipper = 2;
+    internal static readonly int FormatCurrent = FormatDocvalueSkipper;
     // Field flags
-    internal static readonly byte STORE_TERMVECTOR = 0x1;
-    internal static readonly byte OMIT_NORMS = 0x2;
-    internal static readonly byte STORE_PAYLOADS = 0x4;
-    internal static readonly byte SOFT_DELETES_FIELD = 0x8;
-    internal static readonly byte PARENT_FIELD_FIELD = 0x10;
-    internal static readonly byte DOCVALUES_SKIPPER = 0x20;
+    internal static readonly byte StoreTermvector = 0x1;
+    internal static readonly byte OmitNorms = 0x2;
+    internal static readonly byte StorePayloads = 0x4;
+    internal static readonly byte SoftDeletesField = 0x8;
+    internal static readonly byte ParentFieldField = 0x10;
+    internal static readonly byte DocvaluesSkipper = 0x20;
 }

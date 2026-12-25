@@ -24,15 +24,15 @@ public class SpanPayloadCheckQuery : SpanQuery
         /// <summary>
         /// INT is for a 4 byte payload that is a packed integer
         /// </summary>
-        INT,
+        Int,
         /// <summary>
         /// FLOAT is a 4 byte payload decoded to a float(32bit).
         /// </summary>
-        FLOAT,
+        Float,
         /// <summary>
         /// STRING is a UTF8 encoded string, decoded from the byte array
         /// </summary>
-        STRING
+        String
     }
 
     /// <summary>
@@ -43,28 +43,28 @@ public class SpanPayloadCheckQuery : SpanQuery
         /// <summary>
         /// Checks for binary equality of the byte array (default)
         /// </summary>
-        EQ,
+        Eq,
         /// <summary>
         /// GT Matches if the payload value is greater than the reference
         /// </summary>
-        GT,
+        Gt,
         /// <summary>
         /// GTE Matches if the payload value is greater than or equal to the reference
         /// </summary>
-        GTE,
+        Gte,
         /// <summary>
         /// LT Matches if the payload value is less than the reference
         /// </summary>
-        LT,
+        Lt,
         /// <summary>
         /// LTE Matches if the payload value is less than or equal to the reference
         /// </summary>
-        LTE
+        Lte
     }
 
     /// <param name="match">The underlying <see cref="SpanQuery"/> to check</param>
     /// <param name="payloadToMatch">The <see cref="IList{T}"/> of payloads to match</param>
-    public SpanPayloadCheckQuery(SpanQuery match, IList<BytesRef> payloadToMatch) : this(match, payloadToMatch, PayloadType.STRING, MatchOperation.EQ)
+    public SpanPayloadCheckQuery(SpanQuery match, IList<BytesRef> payloadToMatch) : this(match, payloadToMatch, PayloadType.String, MatchOperation.Eq)
     {
     }
 
@@ -107,7 +107,7 @@ public class SpanPayloadCheckQuery : SpanQuery
     {
         if (visitor.AcceptField(match.GetField()))
         {
-            match.Visit(visitor.GetSubVisitor(Occur.MUST, this));
+            match.Visit(visitor.GetSubVisitor(Occur.Must, this));
         }
     }
 
@@ -132,7 +132,7 @@ public class SpanPayloadCheckQuery : SpanQuery
         public override Lucene.Queries.Spans.Spans GetSpans(LeafReaderContext context, Postings requiredPostings)
         {
             PayloadChecker collector = new PayloadChecker(pclass);
-            Spans.Spans matchSpans = matchWeight.GetSpans(context, requiredPostings.AtLeast(Postings.PAYLOADS));
+            Spans.Spans matchSpans = matchWeight.GetSpans(context, requiredPostings.AtLeast(Postings.Payloads));
             return (matchSpans == null) ? null : new AnonymousFilterSpans(matchSpans, collector);
         }
 
@@ -165,7 +165,7 @@ public class SpanPayloadCheckQuery : SpanQuery
                 throw new InvalidOperationException("field \"" + field + "\" was indexed without position data; cannot run SpanQuery (query=" + this.parentQuery + ")");
             }
 
-            Spans.Spans spans = GetSpans(context, Postings.PAYLOADS);
+            Spans.Spans spans = GetSpans(context, Postings.Payloads);
             if (spans == null)
             {
                 return null;
@@ -221,7 +221,7 @@ public class SpanPayloadCheckQuery : SpanQuery
 
         internal virtual AcceptStatus Match()
         {
-            return matches && upto == this.pclass.payloadToMatch.Count ? AcceptStatus.YES : AcceptStatus.NO;
+            return matches && upto == this.pclass.payloadToMatch.Count ? AcceptStatus.Yes : AcceptStatus.No;
         }
 
         public virtual void Reset()
@@ -251,8 +251,8 @@ public class SpanPayloadCheckQuery : SpanQuery
             buffer.Append(';');
         }
 
-        buffer.Append(", payloadType:").Append(payloadType).Append(";");
-        buffer.Append(", operation:").Append(operation).Append(";");
+        buffer.Append(", payloadType:").Append(payloadType.Name()).Append(";");
+        buffer.Append(", operation:").Append(operation.Name()).Append(";");
         buffer.Append(")");
         return buffer.ToString();
     }

@@ -23,7 +23,7 @@ public class TestAlbanianAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestCustomStopwords()
     {
-        Analyzer a = new AlbanianAnalyzer(CharArraySet.EMPTY_SET);
+        Analyzer a = new AlbanianAnalyzer(CharArraySet.EmptySet);
         AssertAnalyzesTo(a, "Çfarë është durimi?", new string[] { "qfar", "esht", "dur" });
         a.Dispose();
     }
@@ -39,7 +39,7 @@ public class TestAlbanianAnalyzer : BaseTokenStreamTestCase
         AssertAnalyzesTo(a, "kec keca keq", new string[] { "kec", "kec" });
         a.Dispose();
         // çfarë is a stop word; without the list its three spellings are one stem
-        Analyzer noStop = new AlbanianAnalyzer(CharArraySet.EMPTY_SET);
+        Analyzer noStop = new AlbanianAnalyzer(CharArraySet.EmptySet);
         AssertAnalyzesTo(noStop, "çfarë qfare cfare", new string[] { "qfar", "qfar", "qfar" });
         // cili and cilët are stop words too; without the list their real c shows in the stem
         AssertAnalyzesTo(
@@ -192,7 +192,7 @@ public class TestAlbanianAnalyzer : BaseTokenStreamTestCase
     {
         CharArraySet set = new CharArraySet(1, true);
         set.Add("durimi");
-        Analyzer a = new AlbanianAnalyzer(CharArraySet.EMPTY_SET, set);
+        Analyzer a = new AlbanianAnalyzer(CharArraySet.EmptySet, set);
         AssertAnalyzesTo(a, "durimi durim", new string[] { "durimi", "dur" });
         a.Dispose();
     }
@@ -201,7 +201,7 @@ public class TestAlbanianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new AlbanianAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 }

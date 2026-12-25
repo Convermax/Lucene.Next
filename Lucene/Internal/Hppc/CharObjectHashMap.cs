@@ -21,8 +21,8 @@ namespace Lucene.Internal.Hppc;
 public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.CharObjectCursor<VType>>, IAccountable, ICloneable
     where VType : class
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(CharObjectHashMap<VType>));
-    private static readonly char EMPTY_KEY = (char)0;
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(CharObjectHashMap<VType>));
+    private static readonly char EmptyKey = (char)0;
     /// <summary>
     /// The array holding keys.
     /// </summary>
@@ -60,7 +60,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     /// <summary>
     /// New instance with sane defaults.
     /// </summary>
-    public CharObjectHashMap() : this(DEFAULT_EXPECTED_ELEMENTS)
+    public CharObjectHashMap() : this(DefaultExpectedElements)
     {
     }
 
@@ -69,7 +69,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     /// </summary>
     /// <param name = "expectedElements">The expected number of elements guaranteed not to cause buffer
     ///     expansion (inclusive).</param>
-    public CharObjectHashMap(int expectedElements) : this(expectedElements, DEFAULT_LOAD_FACTOR)
+    public CharObjectHashMap(int expectedElements) : this(expectedElements, DefaultLoadFactor)
     {
     }
 
@@ -83,7 +83,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     public CharObjectHashMap(int expectedElements, double loadFactor)
     {
         this.loadFactor = VerifyLoadFactor(loadFactor);
-        iterationSeed = ITERATION_SEED.IncrementAndGet();
+        iterationSeed = IterationSeed.IncrementAndGet();
         EnsureCapacity(expectedElements);
     }
 
@@ -399,7 +399,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, EMPTY_KEY); /*  */
+        Arrays.Fill(keys, EmptyKey); /*  */
     }
 
     public virtual void Release()
@@ -408,7 +408,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         hasEmptyKey = false;
         keys = null;
         values = null;
-        EnsureCapacity(DEFAULT_EXPECTED_ELEMENTS);
+        EnsureCapacity(DefaultExpectedElements);
     }
 
     public virtual int Size()
@@ -495,7 +495,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(keys) + SizeOfValues();
+        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys) + SizeOfValues();
     }
 
     private long SizeOfValues()
@@ -744,7 +744,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             cloned.keys = (char[])keys.Clone();
             cloned.values = (VType?[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
-            cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
+            cloned.iterationSeed = IterationSeed.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
@@ -820,7 +820,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     /// </summary>
     protected virtual double VerifyLoadFactor(double loadFactor)
     {
-        CheckLoadFactor(loadFactor, MIN_LOAD_FACTOR, MAX_LOAD_FACTOR);
+        CheckLoadFactor(loadFactor, MinLoadFactor, MaxLoadFactor);
         return loadFactor;
     }
 

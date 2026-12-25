@@ -17,30 +17,30 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// <summary>
     /// Extension of stored fields file
     /// </summary>
-    public static readonly string FIELDS_EXTENSION = "fdt";
+    public static readonly string FieldsExtension = "fdt";
     /// <summary>
     /// Extension of stored fields index
     /// </summary>
-    public static readonly string INDEX_EXTENSION = "fdx";
+    public static readonly string IndexExtension = "fdx";
     /// <summary>
     /// Extension of stored fields meta
     /// </summary>
-    public static readonly string META_EXTENSION = "fdm";
+    public static readonly string MetaExtension = "fdm";
     /// <summary>
     /// Codec name for the index.
     /// </summary>
-    public static readonly string INDEX_CODEC_NAME = "Lucene90FieldsIndex";
-    internal const int STRING = 0x00;
-    internal const int BYTE_ARR = 0x01;
-    internal const int NUMERIC_INT = 0x02;
-    internal const int NUMERIC_FLOAT = 0x03;
-    internal const int NUMERIC_LONG = 0x04;
-    internal const int NUMERIC_DOUBLE = 0x05;
-    internal static readonly int TYPE_BITS = PackedInts.BitsRequired(NUMERIC_DOUBLE);
-    internal static readonly int TYPE_MASK = (int)PackedInts.MaxValue(TYPE_BITS);
-    internal static readonly int VERSION_START = 1;
-    internal static readonly int VERSION_CURRENT = VERSION_START;
-    internal static readonly int META_VERSION_START = 0;
+    public static readonly string IndexCodecName = "Lucene90FieldsIndex";
+    internal const int String = 0x00;
+    internal const int ByteArr = 0x01;
+    internal const int NumericInt = 0x02;
+    internal const int NumericFloat = 0x03;
+    internal const int NumericLong = 0x04;
+    internal const int NumericDouble = 0x05;
+    internal static readonly int TypeBits = PackedInts.BitsRequired(NumericDouble);
+    internal static readonly int TypeMask = (int)PackedInts.MaxValue(TypeBits);
+    internal static readonly int VersionStart = 1;
+    internal static readonly int VersionCurrent = VersionStart;
+    internal static readonly int MetaVersionStart = 0;
     private readonly string segment;
     private FieldsIndexWriter indexWriter;
     private IndexOutput metaStream, fieldsStream;
@@ -81,15 +81,15 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         this.numBufferedDocs = 0;
         try
         {
-            metaStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, META_EXTENSION), context);
-            CodecUtil.WriteIndexHeader(metaStream, INDEX_CODEC_NAME + "Meta", VERSION_CURRENT, si.GetId(), segmentSuffix);
-            if (Asserts.Enabled && !(CodecUtil.IndexHeaderLength(INDEX_CODEC_NAME + "Meta", segmentSuffix) == metaStream.GetFilePointer()))
+            metaStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, MetaExtension), context);
+            CodecUtil.WriteIndexHeader(metaStream, IndexCodecName + "Meta", VersionCurrent, si.GetId(), segmentSuffix);
+            if (Asserts.Enabled && !(CodecUtil.IndexHeaderLength(IndexCodecName + "Meta", segmentSuffix) == metaStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(INDEX_CODEC_NAME+\"Meta\",segmentSuffix)==metaStream.GetFilePointer()");
-            fieldsStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, FIELDS_EXTENSION), context.Union(DataAccessHint.SEQUENTIAL, NoReuseHint.INSTANCE));
-            CodecUtil.WriteIndexHeader(fieldsStream, formatName, VERSION_CURRENT, si.GetId(), segmentSuffix);
+            fieldsStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, FieldsExtension), context.Union(DataAccessHint.Sequential, NoReuseHint.Instance));
+            CodecUtil.WriteIndexHeader(fieldsStream, formatName, VersionCurrent, si.GetId(), segmentSuffix);
             if (Asserts.Enabled && !(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == fieldsStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==fieldsStream.GetFilePointer()");
-            indexWriter = new FieldsIndexWriter(directory, segment, segmentSuffix, INDEX_EXTENSION, INDEX_CODEC_NAME, si.GetId(), blockShift, context);
+            indexWriter = new FieldsIndexWriter(directory, segment, segmentSuffix, IndexExtension, IndexCodecName, si.GetId(), blockShift, context);
             metaStream.WriteVInt(chunkSize);
         }
         catch (Exception t)
@@ -220,7 +220,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, int value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)info.number) << TYPE_BITS) | NUMERIC_INT;
+        long infoAndBits = (((long)info.number) << TypeBits) | NumericInt;
         bufferedDocs.WriteVLong(infoAndBits);
         bufferedDocs.WriteZInt(value);
     }
@@ -228,7 +228,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, long value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)info.number) << TYPE_BITS) | NUMERIC_LONG;
+        long infoAndBits = (((long)info.number) << TypeBits) | NumericLong;
         bufferedDocs.WriteVLong(infoAndBits);
         WriteTLong(bufferedDocs, value);
     }
@@ -236,7 +236,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, float value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)info.number) << TYPE_BITS) | NUMERIC_FLOAT;
+        long infoAndBits = (((long)info.number) << TypeBits) | NumericFloat;
         bufferedDocs.WriteVLong(infoAndBits);
         WriteZFloat(bufferedDocs, value);
     }
@@ -244,7 +244,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, double value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)info.number) << TYPE_BITS) | NUMERIC_DOUBLE;
+        long infoAndBits = (((long)info.number) << TypeBits) | NumericDouble;
         bufferedDocs.WriteVLong(infoAndBits);
         WriteZDouble(bufferedDocs, value);
     }
@@ -252,7 +252,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, BytesRef value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)info.number) << TYPE_BITS) | BYTE_ARR;
+        long infoAndBits = (((long)info.number) << TypeBits) | ByteArr;
         bufferedDocs.WriteVLong(infoAndBits);
         bufferedDocs.WriteVInt(value.length);
         bufferedDocs.WriteBytes(value.bytes, value.offset, value.length);
@@ -262,7 +262,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     {
         int length = value.GetLength();
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)info.number) << TYPE_BITS) | BYTE_ARR;
+        long infoAndBits = (((long)info.number) << TypeBits) | ByteArr;
         bufferedDocs.WriteVLong(infoAndBits);
         bufferedDocs.WriteVInt(length);
         bufferedDocs.CopyBytes(value.GetDataInput(), length);
@@ -271,21 +271,21 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, string value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)info.number) << TYPE_BITS) | STRING;
+        long infoAndBits = (((long)info.number) << TypeBits) | String;
         bufferedDocs.WriteVLong(infoAndBits);
         bufferedDocs.WriteString(value);
     }
 
     // -0 isn't compressed.
-    internal static readonly int NEGATIVE_ZERO_FLOAT = FloatUtils.FloatToIntBits(-0F);
-    internal static readonly long NEGATIVE_ZERO_DOUBLE = DoubleUtils.DoubleToInt64Bits(-0d);
+    internal static readonly int NegativeZeroFloat = FloatUtils.FloatToIntBits(-0F);
+    internal static readonly long NegativeZeroDouble = DoubleUtils.DoubleToInt64Bits(-0d);
     // for compression of timestamps
-    internal const long SECOND = 1000L;
-    internal const long HOUR = 60 * 60 * SECOND;
-    internal const long DAY = 24 * HOUR;
-    internal const int SECOND_ENCODING = 0x40;
-    internal const int HOUR_ENCODING = 0x80;
-    internal const int DAY_ENCODING = 0xC0;
+    internal const long Second = 1000L;
+    internal const long Hour = 60 * 60 * Second;
+    internal const long Day = 24 * Hour;
+    internal const int SecondEncoding = 0x40;
+    internal const int HourEncoding = 0x80;
+    internal const int DayEncoding = 0xC0;
     /// <summary>
     /// <para>
     /// Writes a float in a variable-length format. Writes between one and five bytes. Small integral
@@ -307,7 +307,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     {
         int intVal = (int)f;
         int floatBits = FloatUtils.FloatToIntBits(f);
-        if (f == intVal && intVal >= -1 && intVal <= 0x7D && floatBits != NEGATIVE_ZERO_FLOAT)
+        if (f == intVal && intVal >= -1 && intVal <= 0x7D && floatBits != NegativeZeroFloat)
         {
             // small integer value [-1..125]: single byte
             @out.WriteByte((byte)(0x80 | (1 + intVal)));
@@ -349,7 +349,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     {
         int intVal = (int)d;
         long doubleBits = DoubleUtils.DoubleToInt64Bits(d);
-        if (d == intVal && intVal >= -1 && intVal <= 0x7C && doubleBits != NEGATIVE_ZERO_DOUBLE)
+        if (d == intVal && intVal >= -1 && intVal <= 0x7C && doubleBits != NegativeZeroDouble)
         {
             // small integer value [-1..124]: single byte
             @out.WriteByte((byte)(0x80 | (intVal + 1)));
@@ -408,27 +408,27 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     internal static void WriteTLong(DataOutput @out, long l)
     {
         int header;
-        if (l % SECOND != 0)
+        if (l % Second != 0)
         {
             header = 0;
         }
-        else if (l % DAY == 0)
+        else if (l % Day == 0)
         {
             // timestamp with day precision
-            header = DAY_ENCODING;
-            l /= DAY;
+            header = DayEncoding;
+            l /= Day;
         }
-        else if (l % HOUR == 0)
+        else if (l % Hour == 0)
         {
             // timestamp with hour precision, or day precision with a timezone
-            header = HOUR_ENCODING;
-            l /= HOUR;
+            header = HourEncoding;
+            l /= Hour;
         }
         else
         {
             // timestamp with second precision
-            header = SECOND_ENCODING;
-            l /= SECOND;
+            header = SecondEncoding;
+            l /= Second;
         }
 
         long zigZagL = BitUtil.ZigZagEncode(l);
@@ -477,25 +477,25 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     // bulk merge is scary: its caused corruption bugs in the past.
     // we try to be extra safe with this impl, but add an escape hatch to
     // have a workaround for undiscovered bugs.
-    internal static readonly string BULK_MERGE_ENABLED_SYSPROP = typeof(Lucene90CompressingStoredFieldsWriter).GetName() + ".enableBulkMerge";
-    internal static readonly bool BULK_MERGE_ENABLED;
+    internal static readonly string BulkMergeEnabledSysprop = typeof(Lucene90CompressingStoredFieldsWriter).GetName() + ".enableBulkMerge";
+    internal static readonly bool BulkMergeEnabled;
     static Lucene90CompressingStoredFieldsWriter()
     {
         bool v = true;
         try
         {
-            v = bool.Parse(JavaSystem.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
+            v = bool.Parse(JavaSystem.GetProperty(BulkMergeEnabledSysprop, "true"));
         }
         catch (SecurityException)
         {
         }
 
-        BULK_MERGE_ENABLED = v;
+        BulkMergeEnabled = v;
     }
 
     private void CopyOneDoc(Lucene90CompressingStoredFieldsReader reader, int docID)
     {
-        if (Asserts.Enabled && !(reader.GetVersion() == VERSION_CURRENT))
+        if (Asserts.Enabled && !(reader.GetVersion() == VersionCurrent))
             throw new InvalidOperationException("reader.GetVersion()==VERSION_CURRENT");
         SerializedDocument doc = reader.DoSerializedDocument(docID);
         StartDocument();
@@ -507,7 +507,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     private void CopyChunks(MergeState mergeState, CompressingStoredFieldsMergeSub sub, int fromDocID, int toDocID)
     {
         Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)mergeState.storedFieldsReaders[sub.readerIndex];
-        if (Asserts.Enabled && !(reader.GetVersion() == VERSION_CURRENT))
+        if (Asserts.Enabled && !(reader.GetVersion() == VersionCurrent))
             throw new InvalidOperationException("reader.GetVersion()==VERSION_CURRENT");
         if (Asserts.Enabled && !(reader.GetChunkSize() == chunkSize))
             throw new InvalidOperationException("reader.GetChunkSize()==chunkSize");
@@ -613,7 +613,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
             mergeState.CheckAborted();
             reader.CheckIntegrity(mergeState.oneMerge);
             MergeStrategy mergeStrategy = GetMergeStrategy(mergeState, matchingReaders, i);
-            if (mergeStrategy == MergeStrategy.VISITOR)
+            if (mergeStrategy == MergeStrategy.Visitor)
             {
                 visitors[i] = new MergeVisitor(this, mergeState, i);
             }
@@ -629,7 +629,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
             if (Asserts.Enabled && !(sub.mappedDocID == docCount))
                 throw new InvalidOperationException(sub.mappedDocID + " != " + docCount);
             StoredFieldsReader reader = mergeState.storedFieldsReaders[sub.readerIndex];
-            if (sub.mergeStrategy == MergeStrategy.BULK)
+            if (sub.mergeStrategy == MergeStrategy.Bulk)
             {
                 int fromDocID = sub.docID;
                 int toDocID = fromDocID;
@@ -646,13 +646,13 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
                 CopyChunks(mergeState, current, fromDocID, toDocID);
                 docCount += (toDocID - fromDocID);
             }
-            else if (sub.mergeStrategy == MergeStrategy.DOC)
+            else if (sub.mergeStrategy == MergeStrategy.Doc)
             {
                 CopyOneDoc((Lucene90CompressingStoredFieldsReader)reader, sub.docID);
                 ++docCount;
                 sub = docIDMerger.Next();
             }
-            else if (sub.mergeStrategy == MergeStrategy.VISITOR)
+            else if (sub.mergeStrategy == MergeStrategy.Visitor)
             {
                 if (Asserts.Enabled && !(visitors[sub.readerIndex] != null))
                     throw new InvalidOperationException("visitors[sub.readerIndex]!=null");
@@ -664,7 +664,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
             }
             else
             {
-                throw new InvalidOperationException("Unknown merge strategy [" + sub.mergeStrategy + "]");
+                throw new InvalidOperationException("Unknown merge strategy [" + sub.mergeStrategy.Name() + "]");
             }
         }
 
@@ -695,33 +695,33 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         /// <summary>
         /// Copy chunk by chunk in a compressed format
         /// </summary>
-        BULK,
+        Bulk,
         /// <summary>
         /// Copy document by document in a decompressed format
         /// </summary>
-        DOC,
+        Doc,
         /// <summary>
         /// Copy field by field of decompressed documents
         /// </summary>
-        VISITOR
+        Visitor
     }
 
     private MergeStrategy GetMergeStrategy(MergeState mergeState, MatchingReaders matchingReaders, int readerIndex)
     {
         StoredFieldsReader candidate = mergeState.storedFieldsReaders[readerIndex];
-        if (matchingReaders.matchingReaders[readerIndex] == false || candidate is Lucene90CompressingStoredFieldsReader == false || ((Lucene90CompressingStoredFieldsReader)candidate).GetVersion() != VERSION_CURRENT)
+        if (matchingReaders.matchingReaders[readerIndex] == false || candidate is Lucene90CompressingStoredFieldsReader == false || ((Lucene90CompressingStoredFieldsReader)candidate).GetVersion() != VersionCurrent)
         {
-            return MergeStrategy.VISITOR;
+            return MergeStrategy.Visitor;
         }
 
         Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)candidate;
-        if (BULK_MERGE_ENABLED && reader.GetCompressionMode() == compressionMode && reader.GetChunkSize() == chunkSize && mergeState.liveDocs[readerIndex] == null && !TooDirty(reader))
+        if (BulkMergeEnabled && reader.GetCompressionMode() == compressionMode && reader.GetChunkSize() == chunkSize && mergeState.liveDocs[readerIndex] == null && !TooDirty(reader))
         {
-            return MergeStrategy.BULK;
+            return MergeStrategy.Bulk;
         }
         else
         {
-            return MergeStrategy.DOC;
+            return MergeStrategy.Doc;
         }
     }
 
@@ -743,7 +743,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
             docID++;
             if (docID == maxDoc)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
             else
             {

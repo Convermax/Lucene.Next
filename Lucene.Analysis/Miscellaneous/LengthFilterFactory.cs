@@ -21,18 +21,18 @@ public class LengthFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "length";
+    public static readonly string Name = "length";
     internal readonly int min;
     internal readonly int max;
-    public static readonly string MIN_KEY = "min";
-    public static readonly string MAX_KEY = "max";
+    public static readonly string MinKey = "min";
+    public static readonly string MaxKey = "max";
     /// <summary>
     /// Creates a new LengthFilterFactory
     /// </summary>
     public LengthFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        min = RequireInt(args, MIN_KEY);
-        max = RequireInt(args, MAX_KEY);
+        min = RequireInt(args, MinKey);
+        max = RequireInt(args, MaxKey);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

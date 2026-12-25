@@ -63,7 +63,7 @@ public abstract class IntervalFilter : IntervalIterator
         {
             next = @in.NextInterval();
         }
-        while (next != IntervalIterator.NO_MORE_INTERVALS && Accept() == false);
+        while (next != IntervalIterator.NoMoreIntervals && Accept() == false);
         return next;
     }
 }

@@ -24,15 +24,15 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// One kilobyte bytes.
     /// </summary>
-    public static readonly long ONE_KB = 1024;
+    public static readonly long OneKb = 1024;
     /// <summary>
     /// One megabyte bytes.
     /// </summary>
-    public static readonly long ONE_MB = ONE_KB * ONE_KB;
+    public static readonly long OneMb = OneKb * OneKb;
     /// <summary>
     /// One gigabyte bytes.
     /// </summary>
-    public static readonly long ONE_GB = ONE_KB * ONE_MB;
+    public static readonly long OneGb = OneKb * OneMb;
     /// <summary>
     /// No instantiation.
     /// </summary>
@@ -43,34 +43,34 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// True, iff compressed references (oops) are enabled by this JVM
     /// </summary>
-    public static readonly bool COMPRESSED_REFS_ENABLED;
+    public static readonly bool CompressedRefsEnabled;
     /// <summary>
     /// Number of bytes this JVM uses to represent an object reference.
     /// </summary>
-    public static readonly int NUM_BYTES_OBJECT_REF;
+    public static readonly int NumBytesObjectRef;
     /// <summary>
     /// Number of bytes to represent an object header (no fields, no alignments).
     /// </summary>
-    public static readonly int NUM_BYTES_OBJECT_HEADER;
+    public static readonly int NumBytesObjectHeader;
     /// <summary>
     /// Number of bytes to represent an array header (no content, but with alignments).
     /// </summary>
-    public static readonly int NUM_BYTES_ARRAY_HEADER;
+    public static readonly int NumBytesArrayHeader;
     /// <summary>
     /// A constant specifying the object alignment boundary inside the JVM. Objects will always take a
     /// full multiple of this constant, possibly wasting some space.
     /// </summary>
-    public static readonly int NUM_BYTES_OBJECT_ALIGNMENT;
+    public static readonly int NumBytesObjectAlignment;
     /// <summary>
     /// Approximate memory usage that we assign to all unknown queries - this maps roughly to a
     /// BooleanQuery with a couple term clauses.
     /// </summary>
-    public static readonly int QUERY_DEFAULT_RAM_BYTES_USED = 1024;
+    public static readonly int QueryDefaultRamBytesUsed = 1024;
     /// <summary>
     /// Approximate memory usage that we assign to all unknown objects - this maps roughly to a few
     /// primitive fields and a couple short String-s.
     /// </summary>
-    public static readonly int UNKNOWN_DEFAULT_RAM_BYTES_USED = 256;
+    public static readonly int UnknownDefaultRamBytesUsed = 256;
     /// <summary>
     /// Sizes of primitive classes.
     /// </summary>
@@ -95,11 +95,11 @@ public sealed class RamUsageEstimator
         primitiveSizes = Collections.UnmodifiableMap(primitiveSizesMap);
     }
 
-    internal static readonly int BOOLEAN_SIZE, BYTE_SIZE, CHARACTER_SIZE, SHORT_SIZE, INTEGER_SIZE, FLOAT_SIZE, LONG_SIZE, DOUBLE_SIZE, STRING_SIZE;
+    internal static readonly int BooleanSize, ByteSize, CharacterSize, ShortSize, IntegerSize, FloatSize, LongSize, DoubleSize, StringSize;
     /// <summary>
     /// For testing only
     /// </summary>
-    internal static readonly bool JVM_IS_HOTSPOT_64BIT;
+    internal static readonly bool JvmIsHotspot64bit;
     /* Initialize constants and try to collect information about the JVM internals. */
     /// <summary>
     /// No instantiation.
@@ -107,60 +107,60 @@ public sealed class RamUsageEstimator
     static RamUsageEstimator()
     {
         RamUsageEstimatorBase();
-        if (Constants.JRE_IS_64BIT)
+        if (Constants.JreIs64bit)
         {
-            JVM_IS_HOTSPOT_64BIT = HotspotVMOptions.IS_HOTSPOT_VM;
+            JvmIsHotspot64bit = HotspotVMOptions.IsHotspotVm;
             // Try to get compressed oops and object alignment (the default seems to be 8 on Hotspot);
             // (this only works on 64 bit, on 32 bits the alignment and reference size is fixed):
-            COMPRESSED_REFS_ENABLED = HotspotVMOptions.Get("UseCompressedOops").Map(bool.Parse).OrElse(false);
-            NUM_BYTES_OBJECT_ALIGNMENT = HotspotVMOptions.Get("ObjectAlignmentInBytes").Map(int.Parse).OrElse(8);
+            CompressedRefsEnabled = HotspotVMOptions.Get("UseCompressedOops").Map(bool.Parse).OrElse(false);
+            NumBytesObjectAlignment = HotspotVMOptions.Get("ObjectAlignmentInBytes").Map(int.Parse).OrElse(8);
             // reference size is 4, if we have compressed oops:
-            NUM_BYTES_OBJECT_REF = COMPRESSED_REFS_ENABLED ? 4 : 8;
+            NumBytesObjectRef = CompressedRefsEnabled ? 4 : 8;
             // "best guess" based on reference size:
-            NUM_BYTES_OBJECT_HEADER = 8 + NUM_BYTES_OBJECT_REF;
-            // array header is NUM_BYTES_OBJECT_HEADER + NUM_BYTES_INT, but aligned (object alignment):
-            NUM_BYTES_ARRAY_HEADER = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + sizeof(int));
+            NumBytesObjectHeader = 8 + NumBytesObjectRef;
+            // array header is NumBytesObjectHeader + NUM_BYTES_INT, but aligned (object alignment):
+            NumBytesArrayHeader = (int)AlignObjectSize(NumBytesObjectHeader + sizeof(int));
         }
         else
         {
-            JVM_IS_HOTSPOT_64BIT = false;
-            COMPRESSED_REFS_ENABLED = false;
-            NUM_BYTES_OBJECT_ALIGNMENT = 8;
-            NUM_BYTES_OBJECT_REF = 4;
-            NUM_BYTES_OBJECT_HEADER = 8;
+            JvmIsHotspot64bit = false;
+            CompressedRefsEnabled = false;
+            NumBytesObjectAlignment = 8;
+            NumBytesObjectRef = 4;
+            NumBytesObjectHeader = 8;
             // For 32 bit JVMs, no extra alignment of array header:
-            NUM_BYTES_ARRAY_HEADER = NUM_BYTES_OBJECT_HEADER + sizeof(int);
+            NumBytesArrayHeader = NumBytesObjectHeader + sizeof(int);
         }
 
         // C# has no separate boxed wrapper Type with IsPrimitive == false (unlike Java's Integer.class).
-        BOOLEAN_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(bool)]);
-        BYTE_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(byte)]);
-        CHARACTER_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(char)]);
-        SHORT_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(short)]);
-        INTEGER_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(int)]);
-        FLOAT_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(float)]);
-        LONG_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(long)]);
-        DOUBLE_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(double)]);
-        STRING_SIZE = (int)ShallowSizeOfInstance(typeof(string));
-        HASHTABLE_RAM_BYTES_PER_ENTRY = (2L * NUM_BYTES_OBJECT_REF) * 2;
-        LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY = HASHTABLE_RAM_BYTES_PER_ENTRY + 2L * NUM_BYTES_OBJECT_REF; // previous & next references
+        BooleanSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(bool)]);
+        ByteSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(byte)]);
+        CharacterSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(char)]);
+        ShortSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(short)]);
+        IntegerSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(int)]);
+        FloatSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(float)]);
+        LongSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(long)]);
+        DoubleSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(double)]);
+        StringSize = (int)ShallowSizeOfInstance(typeof(string));
+        HashtableRamBytesPerEntry = (2L * NumBytesObjectRef) * 2;
+        LinkedHashtableRamBytesPerEntry = HashtableRamBytesPerEntry + 2L * NumBytesObjectRef; // previous & next references
     }
 
     /// <summary>
     /// Approximate memory usage that we assign to a Hashtable / HashMap entry.
     /// </summary>
-    public static readonly long HASHTABLE_RAM_BYTES_PER_ENTRY;
+    public static readonly long HashtableRamBytesPerEntry;
     /// <summary>
     /// Approximate memory usage that we assign to a LinkedHashMap entry.
     /// </summary>
-    public static readonly long LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY;
+    public static readonly long LinkedHashtableRamBytesPerEntry;
     /// <summary>
-    /// Aligns an object size to be the next multiple of <see cref="NUM_BYTES_OBJECT_ALIGNMENT"/>.
+    /// Aligns an object size to be the next multiple of <see cref="NumBytesObjectAlignment"/>.
     /// </summary>
     public static long AlignObjectSize(long size)
     {
-        size += (long)NUM_BYTES_OBJECT_ALIGNMENT - 1L;
-        return size - (size % NUM_BYTES_OBJECT_ALIGNMENT);
+        size += (long)NumBytesObjectAlignment - 1L;
+        return size - (size % NumBytesObjectAlignment);
     }
 
     /// <summary>
@@ -169,7 +169,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(int ignored)
     {
-        return INTEGER_SIZE;
+        return IntegerSize;
     }
 
     /// <summary>
@@ -178,7 +178,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(long ignored)
     {
-        return LONG_SIZE;
+        return LongSize;
     }
 
     /// <summary>
@@ -186,7 +186,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(byte[] arr)
     {
-        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + arr.Length);
+        return AlignObjectSize((long)NumBytesArrayHeader + arr.Length);
     }
 
     /// <summary>
@@ -194,7 +194,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(bool[] arr)
     {
-        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + arr.Length);
+        return AlignObjectSize((long)NumBytesArrayHeader + arr.Length);
     }
 
     /// <summary>
@@ -202,7 +202,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(char[] arr)
     {
-        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(char) * arr.Length);
+        return AlignObjectSize((long)NumBytesArrayHeader + (long)sizeof(char) * arr.Length);
     }
 
     /// <summary>
@@ -210,7 +210,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(short[] arr)
     {
-        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(short) * arr.Length);
+        return AlignObjectSize((long)NumBytesArrayHeader + (long)sizeof(short) * arr.Length);
     }
 
     /// <summary>
@@ -218,7 +218,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(int[] arr)
     {
-        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(int) * arr.Length);
+        return AlignObjectSize((long)NumBytesArrayHeader + (long)sizeof(int) * arr.Length);
     }
 
     /// <summary>
@@ -226,7 +226,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(float[] arr)
     {
-        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(float) * arr.Length);
+        return AlignObjectSize((long)NumBytesArrayHeader + (long)sizeof(float) * arr.Length);
     }
 
     /// <summary>
@@ -234,7 +234,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(long[] arr)
     {
-        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(long) * arr.Length);
+        return AlignObjectSize((long)NumBytesArrayHeader + (long)sizeof(long) * arr.Length);
     }
 
     /// <summary>
@@ -242,7 +242,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(double[] arr)
     {
-        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(double) * arr.Length);
+        return AlignObjectSize((long)NumBytesArrayHeader + (long)sizeof(double) * arr.Length);
     }
 
     /// <summary>
@@ -267,20 +267,20 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// Recurse only into immediate descendants.
     /// </summary>
-    public static readonly int MAX_DEPTH = 1;
+    public static readonly int MaxDepth = 1;
     /// <summary>
     /// Returns the size in bytes of a Map object, including sizes of its keys and values, supplying
-    /// <see cref="UNKNOWN_DEFAULT_RAM_BYTES_USED"/> when object type is not well known. This method
-    /// recurses up to <see cref="MAX_DEPTH"/>.
+    /// <see cref="UnknownDefaultRamBytesUsed"/> when object type is not well known. This method
+    /// recurses up to <see cref="MaxDepth"/>.
     /// </summary>
     public static long SizeOfMap(IDictionary map)
     {
-        return SizeOfMap(map, 0, UNKNOWN_DEFAULT_RAM_BYTES_USED);
+        return SizeOfMap(map, 0, UnknownDefaultRamBytesUsed);
     }
 
     /// <summary>
     /// Returns the size in bytes of a Map object, including sizes of its keys and values, supplying
-    /// default object size when object type is not well known. This method recurses up to <see cref="MAX_DEPTH"/>.
+    /// default object size when object type is not well known. This method recurses up to <see cref="MaxDepth"/>.
     /// </summary>
     public static long SizeOfMap(IDictionary map, long defSize)
     {
@@ -295,7 +295,7 @@ public sealed class RamUsageEstimator
         }
 
         long size = ShallowSizeOf(map);
-        if (depth > MAX_DEPTH)
+        if (depth > MaxDepth)
         {
             return size;
         }
@@ -318,17 +318,17 @@ public sealed class RamUsageEstimator
 
     /// <summary>
     /// Returns the size in bytes of a Collection object, including sizes of its values, supplying
-    /// <see cref="UNKNOWN_DEFAULT_RAM_BYTES_USED"/> when object type is not well known. This method
-    /// recurses up to <see cref="MAX_DEPTH"/>.
+    /// <see cref="UnknownDefaultRamBytesUsed"/> when object type is not well known. This method
+    /// recurses up to <see cref="MaxDepth"/>.
     /// </summary>
     public static long SizeOfCollection(IReadOnlyCollection<object> collection)
     {
-        return SizeOfCollection(collection, 0, UNKNOWN_DEFAULT_RAM_BYTES_USED);
+        return SizeOfCollection(collection, 0, UnknownDefaultRamBytesUsed);
     }
 
     /// <summary>
     /// Returns the size in bytes of a Collection object, including sizes of its values, supplying
-    /// default object size when object type is not well known. This method recurses up to <see cref="MAX_DEPTH"/>.
+    /// default object size when object type is not well known. This method recurses up to <see cref="MaxDepth"/>.
     /// </summary>
     public static long SizeOfCollection(IReadOnlyCollection<object> collection, long defSize)
     {
@@ -343,13 +343,13 @@ public sealed class RamUsageEstimator
         }
 
         long size = ShallowSizeOf(collection);
-        if (depth > MAX_DEPTH)
+        if (depth > MaxDepth)
         {
             return size;
         }
 
         // assume array-backed collection and add per-object references
-        size += NUM_BYTES_ARRAY_HEADER + collection.Count * NUM_BYTES_OBJECT_REF;
+        size += NumBytesArrayHeader + collection.Count * NumBytesObjectRef;
         foreach (object o in collection)
         {
             size += SizeOfObject(o, depth, defSize);
@@ -428,11 +428,11 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Returns the size in bytes of a Query object. Unknown query types will be estimated as <see cref="QUERY_DEFAULT_RAM_BYTES_USED"/>.
+    /// Returns the size in bytes of a Query object. Unknown query types will be estimated as <see cref="QueryDefaultRamBytesUsed"/>.
     /// </summary>
     public static long SizeOf(Query q)
     {
-        return SizeOf(q, QUERY_DEFAULT_RAM_BYTES_USED);
+        return SizeOf(q, QueryDefaultRamBytesUsed);
     }
 
     /// <summary>
@@ -456,11 +456,11 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// Best effort attempt to estimate the size in bytes of an undetermined object. Known types will
     /// be estimated according to their formulas, and all other object sizes will be estimated as
-    /// <see cref="UNKNOWN_DEFAULT_RAM_BYTES_USED"/>.
+    /// <see cref="UnknownDefaultRamBytesUsed"/>.
     /// </summary>
     public static long SizeOfObject(object o)
     {
-        return SizeOfObject(o, 0, UNKNOWN_DEFAULT_RAM_BYTES_USED);
+        return SizeOfObject(o, 0, UnknownDefaultRamBytesUsed);
     }
 
     /// <summary>
@@ -494,40 +494,40 @@ public sealed class RamUsageEstimator
                 size = SizeOf(ba);
                 break;
             case bool _:
-                size = BOOLEAN_SIZE;
+                size = BooleanSize;
                 break;
             case byte[] ba:
                 size = SizeOf(ba);
                 break;
             case byte _:
-                size = BYTE_SIZE;
+                size = ByteSize;
                 break;
             case char[] ca:
                 size = SizeOf(ca);
                 break;
             case char _:
-                size = CHARACTER_SIZE;
+                size = CharacterSize;
                 break;
             case double[] da:
                 size = SizeOf(da);
                 break;
             case double _:
-                size = DOUBLE_SIZE;
+                size = DoubleSize;
                 break;
             case float[] fa:
                 size = SizeOf(fa);
                 break;
             case float _:
-                size = FLOAT_SIZE;
+                size = FloatSize;
                 break;
             case int[] ia:
                 size = SizeOf(ia);
                 break;
             case int _:
-                size = INTEGER_SIZE;
+                size = IntegerSize;
                 break;
             case long _:
-                size = LONG_SIZE;
+                size = LongSize;
                 break;
             case long[] la:
                 size = SizeOf(la);
@@ -536,7 +536,7 @@ public sealed class RamUsageEstimator
                 size = SizeOf(sa);
                 break;
             case short _:
-                size = SHORT_SIZE;
+                size = ShortSize;
                 break;
             case string[] sa:
                 size = SizeOf(sa);
@@ -593,7 +593,7 @@ public sealed class RamUsageEstimator
 
         // may not be true in Java 9+ and CompactStrings - but we have no way to determine this
         // char[] + hashCode
-        long size = STRING_SIZE + (long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(char) * s.Length;
+        long size = StringSize + (long)NumBytesArrayHeader + (long)sizeof(char) * s.Length;
         return AlignObjectSize(size);
     }
 
@@ -667,7 +667,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long ShallowSizeOf(object[] arr)
     {
-        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)NUM_BYTES_OBJECT_REF * arr.Length);
+        return AlignObjectSize((long)NumBytesArrayHeader + (long)NumBytesObjectRef * arr.Length);
     }
 
     /// <summary>
@@ -713,7 +713,7 @@ public sealed class RamUsageEstimator
             throw new ArgumentException("This method does not work with array classes.");
         if (clazz.IsPrimitive)
             return primitiveSizes[clazz];
-        long size = NUM_BYTES_OBJECT_HEADER;
+        long size = NumBytesObjectHeader;
         // Walk type hierarchy
         for (; clazz != null; clazz = clazz.GetSuperclass())
         {
@@ -737,7 +737,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     private static long ShallowSizeOfArray(object array)
     {
-        long size = NUM_BYTES_ARRAY_HEADER;
+        long size = NumBytesArrayHeader;
         int len = ((Array)array).Length;
         if (len > 0)
         {
@@ -748,7 +748,7 @@ public sealed class RamUsageEstimator
             }
             else
             {
-                size += (long)NUM_BYTES_OBJECT_REF * len;
+                size += (long)NumBytesObjectRef * len;
             }
         }
 
@@ -768,7 +768,7 @@ public sealed class RamUsageEstimator
     public static long AdjustForField(long sizeSoFar, System.Reflection.FieldInfo f)
     {
         Type type = f.FieldType;
-        int fsize = type.IsPrimitive ? primitiveSizes[type] : NUM_BYTES_OBJECT_REF;
+        int fsize = type.IsPrimitive ? primitiveSizes[type] : NumBytesObjectRef;
         // TODO: No alignments based on field type/ subclass fields alignments?
         return sizeSoFar + fsize;
     }
@@ -778,7 +778,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static string HumanReadableUnits(long bytes)
     {
-        return HumanReadableUnits(bytes, "F1", Locale.ROOT);
+        return HumanReadableUnits(bytes, "F1", Locale.Root);
     }
 
     /// <summary>
@@ -786,17 +786,17 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static string HumanReadableUnits(long bytes, string format, CultureInfo df)
     {
-        if (bytes / ONE_GB > 0)
+        if (bytes / OneGb > 0)
         {
-            return ((float)bytes / ONE_GB).ToString(format, df) + " GB";
+            return ((float)bytes / OneGb).ToString(format, df) + " GB";
         }
-        else if (bytes / ONE_MB > 0)
+        else if (bytes / OneMb > 0)
         {
-            return ((float)bytes / ONE_MB).ToString(format, df) + " MB";
+            return ((float)bytes / OneMb).ToString(format, df) + " MB";
         }
-        else if (bytes / ONE_KB > 0)
+        else if (bytes / OneKb > 0)
         {
-            return ((float)bytes / ONE_KB).ToString(format, df) + " KB";
+            return ((float)bytes / OneKb).ToString(format, df) + " KB";
         }
         else
         {

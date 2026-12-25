@@ -15,12 +15,12 @@ public class TestMultiThreadTermVectors : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        numDocs = TEST_NIGHTLY ? 1000 : 50;
-        numThreads = TEST_NIGHTLY ? 3 : 2;
-        numIterations = TEST_NIGHTLY ? 100 : 50;
+        numDocs = TestNightly ? 1000 : 50;
+        numThreads = TestNightly ? 3 : 2;
+        numIterations = TestNightly ? 100 : 50;
         directory = NewDirectory();
         IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
-        FieldType customType = new FieldType(TextField.TYPE_STORED);
+        FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetTokenized(false);
         customType.SetStoreTermVectors(true);
         for (int i = 0; i < numDocs; i++)

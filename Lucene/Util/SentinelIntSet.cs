@@ -183,6 +183,6 @@ public class SentinelIntSet
     /// </summary>
     public virtual long RamBytesUsed()
     {
-        return RamUsageEstimator.AlignObjectSize(sizeof(int) * 3 + RamUsageEstimator.NUM_BYTES_OBJECT_REF) + RamUsageEstimator.SizeOf(keys);
+        return RamUsageEstimator.AlignObjectSize(sizeof(int) * 3 + RamUsageEstimator.NumBytesObjectRef) + RamUsageEstimator.SizeOf(keys);
     }
 }

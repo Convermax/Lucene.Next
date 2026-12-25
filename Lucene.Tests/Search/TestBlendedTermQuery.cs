@@ -14,8 +14,8 @@ public class TestBlendedTermQuery : LuceneTestCase
         BlendedTermQuery bt1 = new BlendedTermQuery.Builder().Add(t1).Build();
         BlendedTermQuery bt2 = new BlendedTermQuery.Builder().Add(t1).Build();
         QueryUtils.CheckEqual(bt1, bt2);
-        bt1 = new BlendedTermQuery.Builder().SetRewriteMethod(BlendedTermQuery.BOOLEAN_REWRITE).Add(t1).Build();
-        bt2 = new BlendedTermQuery.Builder().SetRewriteMethod(BlendedTermQuery.DISJUNCTION_MAX_REWRITE).Add(t1).Build();
+        bt1 = new BlendedTermQuery.Builder().SetRewriteMethod(BlendedTermQuery.BooleanRewrite).Add(t1).Build();
+        bt2 = new BlendedTermQuery.Builder().SetRewriteMethod(BlendedTermQuery.DisjunctionMaxRewrite).Add(t1).Build();
         QueryUtils.CheckUnequal(bt1, bt2);
         Term t2 = new Term("foo", "baz");
         bt1 = new BlendedTermQuery.Builder().Add(t1).Add(t2).Build();
@@ -43,10 +43,10 @@ public class TestBlendedTermQuery : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new StringField("f", "a", Field.Store.NO));
+        doc.Add(new StringField("f", "a", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("f", "b", Field.Store.NO));
+        doc.Add(new StringField("f", "b", Field.Store.No));
         for (int i = 0; i < 10; ++i)
         {
             w.AddDocument(doc);

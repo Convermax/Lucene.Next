@@ -24,7 +24,7 @@ public abstract class DocIdStream
     /// </summary>
     public virtual void ForEach(IOIntConsumer consumer)
     {
-        ForEach(DocIdSetIterator.NO_MORE_DOCS, consumer);
+        ForEach(DocIdSetIterator.NoMoreDocs, consumer);
     }
 
     /// <summary>
@@ -38,7 +38,7 @@ public abstract class DocIdStream
     /// </summary>
     public virtual int Count()
     {
-        return Count(DocIdSetIterator.NO_MORE_DOCS);
+        return Count(DocIdSetIterator.NoMoreDocs);
     }
 
     // Note: it's abstract rather than having a default impl that delegates to #forEach because doing
@@ -55,7 +55,7 @@ public abstract class DocIdStream
     /// </summary>
     public virtual int IntoArray(int[] array)
     {
-        return IntoArray(DocIdSetIterator.NO_MORE_DOCS, array);
+        return IntoArray(DocIdSetIterator.NoMoreDocs, array);
     }
 
     /// <summary>

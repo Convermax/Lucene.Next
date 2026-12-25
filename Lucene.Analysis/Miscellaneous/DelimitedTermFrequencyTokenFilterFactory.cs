@@ -21,15 +21,15 @@ public class DelimitedTermFrequencyTokenFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "delimitedTermFrequency";
-    public static readonly string DELIMITER_ATTR = "delimiter";
+    public static readonly string Name = "delimitedTermFrequency";
+    public static readonly string DelimiterAttr = "delimiter";
     private readonly char delimiter;
     /// <summary>
     /// Creates a new DelimitedPayloadTokenFilterFactory
     /// </summary>
     public DelimitedTermFrequencyTokenFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        delimiter = GetChar(args, DELIMITER_ATTR, DelimitedTermFrequencyTokenFilter.DEFAULT_DELIMITER);
+        delimiter = GetChar(args, DelimiterAttr, DelimitedTermFrequencyTokenFilter.DefaultDelimiter);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

@@ -14,8 +14,8 @@ namespace Lucene.Index;
 
 public class TestKnnGraph : LuceneTestCase
 {
-    private static readonly string KNN_GRAPH_FIELD = "vector";
-    private static int M = HnswGraphBuilder.DEFAULT_MAX_CONN;
+    private static readonly string KnnGraphField = "vector";
+    private static int M = HnswGraphBuilder.DefaultMaxConn;
     private Codec codec;
     private Codec float32Codec;
     private VectorEncoding vectorEncoding;
@@ -33,8 +33,8 @@ public class TestKnnGraph : LuceneTestCase
         similarityFunction = Enum.GetValues<VectorSimilarityFunction>()[similarity];
         vectorEncoding = RandomVectorEncoding();
         bool quantized = RandomBoolean();
-        codec = TestUtil.AlwaysKnnVectorsFormat(quantized ? new Lucene104HnswScalarQuantizedVectorsFormat(M, HnswGraphBuilder.DEFAULT_BEAM_WIDTH) : new Lucene99HnswVectorsFormat(M, HnswGraphBuilder.DEFAULT_BEAM_WIDTH));
-        float32Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, HnswGraphBuilder.DEFAULT_BEAM_WIDTH));
+        codec = TestUtil.AlwaysKnnVectorsFormat(quantized ? new Lucene104HnswScalarQuantizedVectorsFormat(M, HnswGraphBuilder.DefaultBeamWidth) : new Lucene99HnswVectorsFormat(M, HnswGraphBuilder.DefaultBeamWidth));
+        float32Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, HnswGraphBuilder.DefaultBeamWidth));
     }
 
     private VectorEncoding RandomVectorEncoding()
@@ -45,7 +45,7 @@ public class TestKnnGraph : LuceneTestCase
     public override void Dispose()
     {
         base.Dispose();
-        M = HnswGraphBuilder.DEFAULT_MAX_CONN;
+        M = HnswGraphBuilder.DefaultMaxConn;
     }
 
     /// <summary>
@@ -87,12 +87,12 @@ public class TestKnnGraph : LuceneTestCase
                     2
                 }
             };
-            if (similarityFunction == VectorSimilarityFunction.DOT_PRODUCT)
+            if (similarityFunction == VectorSimilarityFunction.DotProduct)
             {
                 VectorUtil.L2normalize(values[0]);
             }
 
-            if (vectorEncoding == VectorEncoding.BYTE)
+            if (vectorEncoding == VectorEncoding.Byte)
             {
                 for (int i = 0; i < 3; i++)
                 {
@@ -169,18 +169,18 @@ public class TestKnnGraph : LuceneTestCase
                     float[] vector = values[field][docID];
                     if (vector != null)
                     {
-                        doc.Add(new KnnFloatVectorField(KNN_GRAPH_FIELD + field, vector, fieldTypes[field]));
+                        doc.Add(new KnnFloatVectorField(KnnGraphField + field, vector, fieldTypes[field]));
                     }
                 }
 
                 string idString = Convert.ToString(docID);
-                doc.Add(new StringField("id", idString, Field.Store.YES));
+                doc.Add(new StringField("id", idString, Field.Store.Yes));
                 iw.AddDocument(doc);
             }
 
             for (int field = 0; field < numVectorFields; field++)
             {
-                AssertConsistentGraph(iw, values[field], KNN_GRAPH_FIELD + field);
+                AssertConsistentGraph(iw, values[field], KnnGraphField + field);
             }
         }
     }
@@ -208,7 +208,7 @@ public class TestKnnGraph : LuceneTestCase
         }
 
         VectorUtil.L2normalize(value);
-        if (vectorEncoding == VectorEncoding.BYTE)
+        if (vectorEncoding == VectorEncoding.Byte)
         {
             for (int j = 0; j < dimension; j++)
             {
@@ -225,7 +225,7 @@ public class TestKnnGraph : LuceneTestCase
     public virtual void TestSearch()
     {
         // We can't use dot product here since the vectors are laid out on a grid, not a sphere.
-        similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+        similarityFunction = VectorSimilarityFunction.Euclidean;
         IndexWriterConfig config = NewIndexWriterConfig();
         config.SetCodec(float32Codec);
         using (Directory dir = NewDirectory())
@@ -293,7 +293,7 @@ public class TestKnnGraph : LuceneTestCase
 
     public virtual void TestMultiThreadedSearch()
     {
-        similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+        similarityFunction = VectorSimilarityFunction.Euclidean;
         IndexWriterConfig config = NewIndexWriterConfig();
         config.SetCodec(float32Codec);
         Directory dir = NewDirectory();
@@ -352,7 +352,7 @@ public class TestKnnGraph : LuceneTestCase
     private static TopDocs DoKnnSearch(IndexReader reader, float[] vector, int k)
     {
         IndexSearcher searcher = new IndexSearcher(reader);
-        return searcher.Search(new KnnFloatVectorQuery(KNN_GRAPH_FIELD, vector, k), k);
+        return searcher.Search(new KnnFloatVectorQuery(KnnGraphField, vector, k), k);
     }
 
     private void AssertResults(int[] expected, float[] expectedScores, TopDocs results)
@@ -367,7 +367,7 @@ public class TestKnnGraph : LuceneTestCase
 
     private void AssertConsistentGraph(IndexWriter iw, float[][] values)
     {
-        AssertConsistentGraph(iw, values, KNN_GRAPH_FIELD);
+        AssertConsistentGraph(iw, values, KnnGraphField);
     }
 
     // For each leaf, verify that its graph nodes are 1-1 with vectors, that the vectors are the
@@ -420,7 +420,7 @@ public class TestKnnGraph : LuceneTestCase
                         ++i;
                     }
 
-                    if (nextDocWithVectors == NO_MORE_DOCS)
+                    if (nextDocWithVectors == NoMoreDocs)
                     {
                         break;
                     }
@@ -432,14 +432,14 @@ public class TestKnnGraph : LuceneTestCase
                     numDocsWithVectors++;
                 }
 
-                // if IndexDisi.doc == NO_MORE_DOCS, we should not call IndexDisi.nextDoc()
-                if (nextDocWithVectors != NO_MORE_DOCS)
+                // if IndexDisi.doc == NoMoreDocs, we should not call IndexDisi.nextDoc()
+                if (nextDocWithVectors != NoMoreDocs)
                 {
-                    AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
+                    AssertEquals(NoMoreDocs, iterator.NextDoc());
                 }
                 else
                 {
-                    AssertEquals(NO_MORE_DOCS, iterator.DocID());
+                    AssertEquals(NoMoreDocs, iterator.DocID());
                 }
 
                 // assert graph values:
@@ -464,7 +464,7 @@ public class TestKnnGraph : LuceneTestCase
                         graphValues.Seek(level, node);
                         int arc;
                         IList<int> friends = new List<int>();
-                        while ((arc = graphValues.NextNeighbor()) != NO_MORE_DOCS)
+                        while ((arc = graphValues.NextNeighbor()) != NoMoreDocs)
                         {
                             friends.Add(arc);
                         }
@@ -588,11 +588,11 @@ public class TestKnnGraph : LuceneTestCase
         if (vector != null)
         {
             FieldType fieldType = KnnFloatVectorField.CreateFieldType(vector.Length, similarityFunction);
-            doc.Add(new KnnFloatVectorField(KNN_GRAPH_FIELD, vector, fieldType));
+            doc.Add(new KnnFloatVectorField(KnnGraphField, vector, fieldType));
         }
 
         string idString = Convert.ToString(id);
-        doc.Add(new StringField("id", idString, Field.Store.YES));
+        doc.Add(new StringField("id", idString, Field.Store.Yes));
         doc.Add(new SortedDocValuesField("id", new BytesRef(idString)));
         iw.UpdateDocument(new Term("id", idString), doc);
     }

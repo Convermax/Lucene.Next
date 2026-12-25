@@ -9,8 +9,8 @@ public class TestAssertingLeafCollector : LuceneTestCase
     public virtual void TestScoreRejectedDuringDocIdStreamCollection()
     {
         AssertingLeafCollector collector = new AssertingLeafCollector(ScoreCallingCollector(), 0, 10);
-        collector.SetScorer(new ConstantScoreScorer(1F, ScoreMode.COMPLETE, DocIdSetIterator.All(10)));
-        if (TEST_ASSERTS_ENABLED)
+        collector.SetScorer(new ConstantScoreScorer(1F, ScoreMode.Complete, DocIdSetIterator.All(10)));
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(InvalidOperationException), () => collector.Collect(SingletonStream(1)));
         }
@@ -23,8 +23,8 @@ public class TestAssertingLeafCollector : LuceneTestCase
     public virtual void TestScoreRejectedDuringRangeCollection()
     {
         AssertingLeafCollector collector = new AssertingLeafCollector(ScoreCallingCollector(), 0, 10);
-        collector.SetScorer(new ConstantScoreScorer(1F, ScoreMode.COMPLETE, DocIdSetIterator.All(10)));
-        if (TEST_ASSERTS_ENABLED)
+        collector.SetScorer(new ConstantScoreScorer(1F, ScoreMode.Complete, DocIdSetIterator.All(10)));
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(InvalidOperationException), () => collector.CollectRange(1, 3));
         }

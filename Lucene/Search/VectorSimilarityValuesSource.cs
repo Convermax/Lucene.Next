@@ -19,7 +19,7 @@ internal abstract class VectorSimilarityValuesSource : DoubleValuesSource
         IVectorScorer scorer = GetScorer(ctx);
         if (scorer == null)
         {
-            return DoubleValues.EMPTY;
+            return DoubleValues.Empty;
         }
 
         DocIdSetIterator iterator = scorer.GetEnumerator();

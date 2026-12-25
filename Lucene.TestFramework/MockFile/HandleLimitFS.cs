@@ -11,7 +11,7 @@ public class HandleLimitFS : HandleTrackingFS
     public class MaxOpenHandlesAttribute : Attribute
     {
         // TODO: can we make the default even lower?
-        public const int MAX_OPEN_FILES = 2048;
+        public const int MaxOpenFiles = 2048;
         public int limit { get; private init; }
 
         public MaxOpenHandlesAttribute(int limit)

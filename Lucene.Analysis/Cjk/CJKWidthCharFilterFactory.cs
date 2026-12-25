@@ -9,7 +9,7 @@ public class CJKWidthCharFilterFactory : CharFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "cjkWidth";
+    public static readonly string Name = "cjkWidth";
     /// <summary>
     /// Creates a new CJKWidthCharFilterFactory
     /// </summary>

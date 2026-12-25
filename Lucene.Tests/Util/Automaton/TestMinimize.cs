@@ -57,7 +57,7 @@ public class TestMinimize : LuceneTestCase
     [Nightly]
     public virtual void TestMinimizeHuge()
     {
-        Automaton a = new RegExp("+-*(A|.....|BC)*]", RegExp.NONE).ToAutomaton();
+        Automaton a = new RegExp("+-*(A|.....|BC)*]", RegExp.None).ToAutomaton();
         Automaton b = MinimizationOperations.Minimize(a, 1000000);
         AssertTrue(b.IsDeterministic());
     }

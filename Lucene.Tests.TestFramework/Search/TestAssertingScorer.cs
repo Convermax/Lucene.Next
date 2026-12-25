@@ -71,7 +71,7 @@ public class TestAssertingScorer : LuceneTestCase
 
     private static TwoPhaseIterator Wrap(TwoPhaseIterator tpi)
     {
-        Scorer scorer = new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, tpi);
+        Scorer scorer = new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, tpi);
         return AssertingScorer.Wrap(scorer, false, false).TwoPhaseIterator();
     }
 }

@@ -30,6 +30,6 @@ public sealed class SingleTermsEnum : FilteredTermsEnum
 
     protected override AcceptStatus Accept(BytesRef term)
     {
-        return term.Equals(singleRef) ? AcceptStatus.YES : AcceptStatus.END;
+        return term.Equals(singleRef) ? AcceptStatus.Yes : AcceptStatus.End;
     }
 }

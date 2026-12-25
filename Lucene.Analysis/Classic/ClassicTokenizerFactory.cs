@@ -23,14 +23,14 @@ public class ClassicTokenizerFactory : TokenizerFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "classic";
+    public static readonly string Name = "classic";
     private readonly int maxTokenLength;
     /// <summary>
     /// Creates a new ClassicTokenizerFactory
     /// </summary>
     public ClassicTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
-        maxTokenLength = GetInt(args, "maxTokenLength", StandardAnalyzer.DEFAULT_MAX_TOKEN_LENGTH);
+        maxTokenLength = GetInt(args, "maxTokenLength", StandardAnalyzer.DefaultMaxTokenLength);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

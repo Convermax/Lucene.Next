@@ -25,7 +25,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
     {
         try
         {
-            @in = directory.OpenInput(IndexFileNames.SegmentFileName(si.name, "", VECTORS_EXTENSION), context);
+            @in = directory.OpenInput(IndexFileNames.SegmentFileName(si.name, "", VectorsExtension), context);
         }
         catch (Exception t)
         {
@@ -51,10 +51,10 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
         offsets = new long[maxDoc];
         int upto = 0;
-        while (!scratch.Get().Equals(END))
+        while (!scratch.Get().Equals(End))
         {
             SimpleTextUtil.ReadLine(input, scratch);
-            if (StringHelper.StartsWith(scratch.Get(), DOC))
+            if (StringHelper.StartsWith(scratch.Get(), Doc))
             {
                 offsets[upto] = input.GetFilePointer();
                 upto++;
@@ -71,9 +71,9 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         SortedDictionary<string, SimpleTVTerms> fields = new TreeMap<string, SimpleTVTerms>();
         @in.Seek(offsets[doc]);
         ReadLine();
-        if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), NUMFIELDS))
+        if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Numfields))
             throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NUMFIELDS)");
-        int numFields = ParseIntAt(NUMFIELDS.length);
+        int numFields = ParseIntAt(Numfields.length);
         if (numFields == 0)
         {
             // no vectors for this doc
@@ -83,48 +83,48 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         for (int i = 0; i < numFields; i++)
         {
             ReadLine();
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), FIELD))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), field))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),FIELD)");
             // skip fieldNumber:
-            ParseIntAt(FIELD.length);
+            ParseIntAt(field.length);
             ReadLine();
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), FIELDNAME))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Fieldname))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),FIELDNAME)");
-            string fieldName = ReadString(FIELDNAME.length, scratch);
+            string fieldName = ReadString(Fieldname.length, scratch);
             ReadLine();
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), FIELDPOSITIONS))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Fieldpositions))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),FIELDPOSITIONS)");
-            bool positions = bool.Parse(ReadString(FIELDPOSITIONS.length, scratch));
+            bool positions = bool.Parse(ReadString(Fieldpositions.length, scratch));
             ReadLine();
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), FIELDOFFSETS))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Fieldoffsets))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),FIELDOFFSETS)");
-            bool offsets = bool.Parse(ReadString(FIELDOFFSETS.length, scratch));
+            bool offsets = bool.Parse(ReadString(Fieldoffsets.length, scratch));
             ReadLine();
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), FIELDPAYLOADS))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Fieldpayloads))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),FIELDPAYLOADS)");
-            bool payloads = bool.Parse(ReadString(FIELDPAYLOADS.length, scratch));
+            bool payloads = bool.Parse(ReadString(Fieldpayloads.length, scratch));
             ReadLine();
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), FIELDTERMCOUNT))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Fieldtermcount))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),FIELDTERMCOUNT)");
-            int termCount = ParseIntAt(FIELDTERMCOUNT.length);
+            int termCount = ParseIntAt(Fieldtermcount.length);
             SimpleTVTerms terms = new SimpleTVTerms(offsets, positions, payloads);
             fields.Put(fieldName, terms);
             BytesRefBuilder term = new BytesRefBuilder();
             for (int j = 0; j < termCount; j++)
             {
                 ReadLine();
-                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TERMTEXT))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Termtext))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TERMTEXT)");
-                int termLength = scratch.Length() - TERMTEXT.length;
+                int termLength = scratch.Length() - Termtext.length;
                 term.GrowNoCopy(termLength);
                 term.SetLength(termLength);
-                Array.Copy(scratch.Bytes(), TERMTEXT.length, term.Bytes(), 0, termLength);
+                Array.Copy(scratch.Bytes(), Termtext.length, term.Bytes(), 0, termLength);
                 SimpleTVPostings postings = new SimpleTVPostings();
                 terms.terms.Put(term.ToBytesRef(), postings);
                 ReadLine();
-                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TERMFREQ))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Termfreq))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TERMFREQ)");
-                postings.freq = ParseIntAt(TERMFREQ.length);
+                postings.freq = ParseIntAt(Termfreq.length);
                 if (positions || offsets)
                 {
                     if (positions)
@@ -147,22 +147,22 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
                         if (positions)
                         {
                             ReadLine();
-                            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), POSITION))
+                            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), position))
                                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),POSITION)");
-                            postings.positions[k] = ParseIntAt(POSITION.length);
+                            postings.positions[k] = ParseIntAt(position.length);
                             if (payloads)
                             {
                                 ReadLine();
-                                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), PAYLOAD))
+                                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Payload))
                                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),PAYLOAD)");
-                                if (scratch.Length() - PAYLOAD.length == 0)
+                                if (scratch.Length() - Payload.length == 0)
                                 {
                                     postings.payloads[k] = null;
                                 }
                                 else
                                 {
-                                    byte[] payloadBytes = new byte[scratch.Length() - PAYLOAD.length];
-                                    Array.Copy(scratch.Bytes(), PAYLOAD.length, payloadBytes, 0, payloadBytes.Length);
+                                    byte[] payloadBytes = new byte[scratch.Length() - Payload.length];
+                                    Array.Copy(scratch.Bytes(), Payload.length, payloadBytes, 0, payloadBytes.Length);
                                     postings.payloads[k] = new BytesRef(payloadBytes);
                                 }
                             }
@@ -171,13 +171,13 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
                         if (offsets)
                         {
                             ReadLine();
-                            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), STARTOFFSET))
+                            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Startoffset))
                                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),STARTOFFSET)");
-                            postings.startOffsets[k] = ParseIntAt(STARTOFFSET.length);
+                            postings.startOffsets[k] = ParseIntAt(Startoffset.length);
                             ReadLine();
-                            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), ENDOFFSET))
+                            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Endoffset))
                                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),ENDOFFSET)");
-                            postings.endOffsets[k] = ParseIntAt(ENDOFFSET.length);
+                            postings.endOffsets[k] = ParseIntAt(Endoffset.length);
                         }
                     }
                 }
@@ -345,11 +345,11 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
             iterator = terms.TailMap(text).EntrySet().GetEnumerator().AsPeekable();
             if (!iterator.HasNext())
             {
-                return SeekStatus.END;
+                return SeekStatus.End;
             }
             else
             {
-                return Next().Equals(text) ? SeekStatus.FOUND : SeekStatus.NOT_FOUND;
+                return Next().Equals(text) ? SeekStatus.Found : SeekStatus.NotFound;
             }
         }
 
@@ -393,7 +393,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
 
         public override PostingsEnum Postings(PostingsEnum reuse, int flags)
         {
-            if (PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
+            if (PostingsEnum.FeatureRequested(flags, PostingsEnum.Positions))
             {
                 SimpleTVPostings postings = current.GetValue();
                 if (postings.positions != null || postings.startOffsets != null)
@@ -407,13 +407,13 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
 
             // TODO: reuse
             SimpleTVDocsEnum e = new SimpleTVDocsEnum();
-            e.Reset(PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS) == false ? 1 : current.GetValue().freq);
+            e.Reset(PostingsEnum.FeatureRequested(flags, PostingsEnum.Freqs) == false ? 1 : current.GetValue().freq);
             return e;
         }
 
         public override ImpactsEnum Impacts(int flags)
         {
-            return new SlowImpactsEnum(Postings(null, PostingsEnum.FREQS));
+            return new SlowImpactsEnum(Postings(null, PostingsEnum.Freqs));
         }
     }
 
@@ -464,7 +464,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
             }
             else
             {
-                return (doc = NO_MORE_DOCS);
+                return (doc = NoMoreDocs);
             }
         }
 
@@ -523,7 +523,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
             }
             else
             {
-                return (doc = NO_MORE_DOCS);
+                return (doc = NoMoreDocs);
             }
         }
 

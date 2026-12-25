@@ -87,9 +87,9 @@ public class Lucene90CompressingStoredFieldsFormat : StoredFieldsFormat
         }
 
         this.maxDocsPerChunk = maxDocsPerChunk;
-        if (blockShift < DirectMonotonicWriter.MIN_BLOCK_SHIFT || blockShift > DirectMonotonicWriter.MAX_BLOCK_SHIFT)
+        if (blockShift < DirectMonotonicWriter.MinBlockShift || blockShift > DirectMonotonicWriter.MaxBlockShift)
         {
-            throw new ArgumentException("blockSize must be in " + DirectMonotonicWriter.MIN_BLOCK_SHIFT + "-" + DirectMonotonicWriter.MAX_BLOCK_SHIFT + ", got " + blockShift);
+            throw new ArgumentException("blockSize must be in " + DirectMonotonicWriter.MinBlockShift + "-" + DirectMonotonicWriter.MaxBlockShift + ", got " + blockShift);
         }
 
         this.blockShift = blockShift;

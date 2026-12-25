@@ -22,12 +22,12 @@ internal sealed class DefaultVectorizationProvider : VectorizationProvider
 
     public override IFlatVectorsScorer GetLucene99FlatVectorsScorer()
     {
-        return DefaultFlatVectorScorer.INSTANCE;
+        return DefaultFlatVectorScorer.Instance;
     }
 
     public override IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
     {
-        return new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.INSTANCE);
+        return new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.Instance);
     }
 
     public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
@@ -37,11 +37,11 @@ internal sealed class DefaultVectorizationProvider : VectorizationProvider
 
     public override IDocValuesRangeSupport GetDocValuesRangeSupport()
     {
-        return DefaultDocValuesRangeSupport.INSTANCE;
+        return DefaultDocValuesRangeSupport.Instance;
     }
 
     public override IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
     {
-        return DefaultDocValuesBulkDecodeSupport.INSTANCE;
+        return DefaultDocValuesBulkDecodeSupport.Instance;
     }
 }

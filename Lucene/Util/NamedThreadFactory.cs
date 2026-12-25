@@ -10,7 +10,7 @@ public class NamedThreadFactory : ThreadFactory
     private static readonly AtomicInt32 threadPoolNumber = new AtomicInt32(1);
     private readonly ThreadGroup group;
     private readonly AtomicInt32 threadNumber = new AtomicInt32(1);
-    private static readonly string NAME_PATTERN = "{0}-{1}-thread";
+    private static readonly string NamePattern = "{0}-{1}-thread";
     private readonly string threadNamePrefix;
     /// <summary>
     /// Creates a new <see cref="NamedThreadFactory"/> instance
@@ -19,7 +19,7 @@ public class NamedThreadFactory : ThreadFactory
     public NamedThreadFactory(string threadNamePrefix)
     {
         group = GetThreadGroup();
-        this.threadNamePrefix = String.Format(Locale.ROOT, NAME_PATTERN, CheckPrefix(threadNamePrefix), threadPoolNumber.GetAndIncrement());
+        this.threadNamePrefix = String.Format(Locale.Root, NamePattern, CheckPrefix(threadNamePrefix), threadPoolNumber.GetAndIncrement());
     }
 
     private static ThreadGroup GetThreadGroup()
@@ -38,7 +38,7 @@ public class NamedThreadFactory : ThreadFactory
     /// <remarks>@seejava.util.concurrent.ThreadFactory#newThread(java.lang.Runnable)</remarks>
     public override ThreadWrapper NewThread(Runnable r)
     {
-        ThreadWrapper t = new ThreadWrapper(group, r, String.Format(Locale.ROOT, "{0}-{1}", this.threadNamePrefix, threadNumber.GetAndIncrement()), 0);
+        ThreadWrapper t = new ThreadWrapper(group, r, String.Format(Locale.Root, "{0}-{1}", this.threadNamePrefix, threadNumber.GetAndIncrement()), 0);
         t.SetDaemon(false);
         t.SetPriority(ThreadPriority.Normal);
         return t;

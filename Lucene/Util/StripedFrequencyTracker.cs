@@ -22,22 +22,22 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class StripedFrequencyTracker : IAccountable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(StripedFrequencyTracker));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(StripedFrequencyTracker));
 
     /// <summary>
     /// Maximum number of stripes the history is split into. Stripes are sized so that they hold
-    /// between <see cref="MIN_HISTORY_PER_STRIPE"/> and twice as many entries (one more when the history
+    /// between <see cref="MinHistoryPerStripe"/> and twice as many entries (one more when the history
     /// size does not divide evenly), which keeps the linear scan in <see cref="Stripe.Frequency"/> short for
-    /// any history size up to <c>MAX_STRIPES * 64</c>.
+    /// any history size up to <c>MaxStripes * 64</c>.
     /// </summary>
-    private static readonly int MAX_STRIPES = 1024;
+    private static readonly int MaxStripes = 1024;
 
     /// <summary>
     /// Minimum number of entries per stripe. A key can never appear more often in its stripe than the
     /// stripe has entries, so this must stay comfortably above the frequency thresholds that callers
     /// act upon.
     /// </summary>
-    private static readonly int MIN_HISTORY_PER_STRIPE = 32;
+    private static readonly int MinHistoryPerStripe = 32;
 
     private readonly Stripe[] stripes;
 
@@ -57,7 +57,7 @@ public sealed class StripedFrequencyTracker : IAccountable
         }
 
         int numStripes = 1;
-        while (numStripes < MAX_STRIPES && historySize / (numStripes << 1) >= MIN_HISTORY_PER_STRIPE)
+        while (numStripes < MaxStripes && historySize / (numStripes << 1) >= MinHistoryPerStripe)
         {
             numStripes <<= 1;
         }
@@ -126,7 +126,7 @@ public sealed class StripedFrequencyTracker : IAccountable
 
     public long RamBytesUsed()
     {
-        long bytes = BASE_RAM_BYTES_USED + RamUsageEstimator.ShallowSizeOf(stripes);
+        long bytes = BaseRamBytesUsed + RamUsageEstimator.ShallowSizeOf(stripes);
         foreach (Stripe stripe in stripes)
         {
             bytes += stripe.RamBytesUsed();
@@ -142,7 +142,7 @@ public sealed class StripedFrequencyTracker : IAccountable
     /// </summary>
     private sealed class Stripe : IAccountable
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Stripe));
+        private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(Stripe));
 
         internal readonly int[] buffer;
         private int position;
@@ -189,7 +189,7 @@ public sealed class StripedFrequencyTracker : IAccountable
 
         public long RamBytesUsed()
         {
-            return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(buffer);
+            return BaseRamBytesUsed + RamUsageEstimator.SizeOf(buffer);
         }
     }
 }

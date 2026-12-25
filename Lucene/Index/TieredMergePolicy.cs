@@ -61,9 +61,9 @@ public class TieredMergePolicy : MergePolicy
 
     private enum MergeType
     {
-        NATURAL,
-        FORCE_MERGE,
-        FORCE_MERGE_DELETES
+        Natural,
+        ForceMerge,
+        ForceMergeDeletes
     }
 
     // TODO: should addIndexes do explicit merging, too?  And,
@@ -341,7 +341,7 @@ public class TieredMergePolicy : MergePolicy
                     extra += " [floored]";
                 }
 
-                Message("  seg=" + SegString(mergeContext, Collections.Singleton(segSizeDocs.segInfo)) + " size=" + String.Format(Locale.ROOT, "{0:F3}", segBytes / 1024.0 / 1024.0) + " MB" + extra, mergeContext);
+                Message("  seg=" + SegString(mergeContext, Collections.Singleton(segSizeDocs.segInfo)) + " size=" + String.Format(Locale.Root, "{0:F3}", segBytes / 1024.0 / 1024.0) + " MB" + extra, mergeContext);
             }
 
             if (merging.Contains(segSizeDocs.segInfo))
@@ -443,7 +443,7 @@ public class TieredMergePolicy : MergePolicy
             Message("  allowedSegmentCount=" + allowedSegCount + " vs count=" + infos.Count() + " (eligible count=" + sortedInfos.Count() + ") tooBigCount= " + tooBigCount + "  allowedDocCount=" + allowedDocCount + " vs doc count=" + infos.TotalMaxDoc(), mergeContext);
         }
 
-        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, mergeFactor, (int)allowedSegCount, allowedDelCount, allowedDocCount, MergeType.NATURAL, mergeContext, mergingBytes >= maxMergedSegmentBytes);
+        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, mergeFactor, (int)allowedSegCount, allowedDelCount, allowedDocCount, MergeType.Natural, mergeContext, mergingBytes >= maxMergedSegmentBytes);
     }
 
     private MergePolicy.MergeSpecification DoFindMerges(IList<SegmentSizeAndDocs> sortedEligibleInfos, long maxMergedSegmentBytes, int mergeFactor, int allowedSegCount, int allowedDelCount, int allowedDocCount, MergeType mergeType, IMergeContext mergeContext, bool maxMergeIsRunning)
@@ -507,7 +507,7 @@ public class TieredMergePolicy : MergePolicy
             }
 
             int remainingDelCount = sortedEligible.Stream().MapToInt((c) => c.delCount).Sum();
-            if (mergeType == MergeType.NATURAL && sortedEligible.Count <= allowedSegCount && remainingDelCount <= allowedDelCount)
+            if (mergeType == MergeType.Natural && sortedEligible.Count <= allowedSegCount && remainingDelCount <= allowedDelCount)
             {
                 return spec;
             }
@@ -558,7 +558,7 @@ public class TieredMergePolicy : MergePolicy
                 if (Asserts.Enabled && !(candidate.Count > 0))
                     throw new InvalidOperationException("candidate.Count>0");
                 SegmentSizeAndDocs maxCandidateSegmentSize = segInfosSizes[candidate[0]];
-                if (hitTooLarge == false && mergeType == MergeType.NATURAL && bytesThisMerge < maxCandidateSegmentSize.sizeInBytes * 1.5 && maxCandidateSegmentSize.delCount < maxCandidateSegmentSize.maxDoc * deletesPctAllowed / 100)
+                if (hitTooLarge == false && mergeType == MergeType.Natural && bytesThisMerge < maxCandidateSegmentSize.sizeInBytes * 1.5 && maxCandidateSegmentSize.delCount < maxCandidateSegmentSize.maxDoc * deletesPctAllowed / 100)
                 {
                     // Ignore any merge where the resulting segment is not at least 50% larger than the
                     // biggest input segment.
@@ -589,7 +589,7 @@ public class TieredMergePolicy : MergePolicy
                 MergeScore score = Score(candidate, hitTooLarge, segInfosSizes);
                 if (Verbose(mergeContext))
                 {
-                    Message("  maybe=" + SegString(mergeContext, candidate) + " score=" + score.GetScore() + " " + score.GetExplanation() + " tooLarge=" + hitTooLarge + " size=" + String.Format(Locale.ROOT, "{0:F3} MB", bytesThisMerge / 1024.0 / 1024.0), mergeContext);
+                    Message("  maybe=" + SegString(mergeContext, candidate) + " score=" + score.GetScore() + " " + score.GetExplanation() + " tooLarge=" + hitTooLarge + " size=" + String.Format(Locale.Root, "{0:F3} MB", bytesThisMerge / 1024.0 / 1024.0), mergeContext);
                 }
 
                 if ((bestScore == null || score.GetScore() < bestScore.GetScore()) && (!hitTooLarge || !maxMergeIsRunning))
@@ -606,12 +606,12 @@ public class TieredMergePolicy : MergePolicy
                 return spec;
             }
 
-            // The mergeType == FORCE_MERGE_DELETES behaves as the code does currently and can create a
+            // The mergeType == ForceMergeDeletes behaves as the code does currently and can create a
             // large number of
             // concurrent big merges. If we make findForcedDeletesMerges behave as findForcedMerges and
             // cycle through
             // we should remove this.
-            if (haveOneLargeMerge == false || bestTooLarge == false || mergeType == MergeType.FORCE_MERGE_DELETES)
+            if (haveOneLargeMerge == false || bestTooLarge == false || mergeType == MergeType.ForceMergeDeletes)
             {
                 haveOneLargeMerge |= bestTooLarge;
                 if (spec == null)
@@ -623,7 +623,7 @@ public class TieredMergePolicy : MergePolicy
                 spec.Add(merge);
                 if (Verbose(mergeContext))
                 {
-                    Message("  add merge=" + SegString(mergeContext, merge.segments) + " size=" + String.Format(Locale.ROOT, "{0:F3} MB", bestMergeBytes / 1024.0 / 1024.0) + " score=" + String.Format(Locale.ROOT, "{0:F3}", bestScore.GetScore()) + " " + bestScore.GetExplanation() + (bestTooLarge ? " [max merge]" : ""), mergeContext);
+                    Message("  add merge=" + SegString(mergeContext, merge.segments) + " size=" + String.Format(Locale.Root, "{0:F3} MB", bestMergeBytes / 1024.0 / 1024.0) + " score=" + String.Format(Locale.Root, "{0:F3}", bestScore.GetScore()) + " " + bestScore.GetExplanation() + (bestTooLarge ? " [max merge]" : ""), mergeContext);
                 }
             }
 
@@ -694,7 +694,7 @@ public class TieredMergePolicy : MergePolicy
 
         internal override string GetExplanation()
         {
-            return "skew=" + String.Format(Locale.ROOT, "{0:F3}", skew) + " nonDelRatio=" + String.Format(Locale.ROOT, "{0:F3}", nonDelRatio);
+            return "skew=" + String.Format(Locale.Root, "{0:F3}", skew) + " nonDelRatio=" + String.Format(Locale.Root, "{0:F3}", nonDelRatio);
         }
 
         private readonly double finalMergeScore;
@@ -983,7 +983,7 @@ public class TieredMergePolicy : MergePolicy
             Message("eligible=" + JavaText.Format(sortedInfos), mergeContext);
         }
 
-        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, int.MaxValue, int.MaxValue, 0, GetMaxAllowedDocs(infos.TotalMaxDoc(), totalDelCount), MergeType.FORCE_MERGE_DELETES, mergeContext, false);
+        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, int.MaxValue, int.MaxValue, 0, GetMaxAllowedDocs(infos.TotalMaxDoc(), totalDelCount), MergeType.ForceMergeDeletes, mergeContext, false);
     }
 
     internal virtual int GetMaxAllowedDocs(int totalMaxDoc, int totalDelDocs)

@@ -8,7 +8,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
     public override SparseFixedBitSet CopyOf(BitSet bs, int length)
     {
         SparseFixedBitSet set = new SparseFixedBitSet(length);
-        for (int doc = bs.NextSetBit(0); doc != DocIdSetIterator.NO_MORE_DOCS; doc = doc + 1 >= length ? DocIdSetIterator.NO_MORE_DOCS : bs.NextSetBit(doc + 1))
+        for (int doc = bs.NextSetBit(0); doc != DocIdSetIterator.NoMoreDocs; doc = doc + 1 >= length ? DocIdSetIterator.NoMoreDocs : bs.NextSetBit(doc + 1))
         {
             set.Set(doc);
         }
@@ -109,7 +109,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
             }
         }
 
-        return DocIdSetIterator.NO_MORE_DOCS;
+        return DocIdSetIterator.NoMoreDocs;
     }
 
     public virtual void TestSetRange()
@@ -152,7 +152,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
     public virtual void TestNextClearBit()
     {
         Random rand = Random();
-        int outer = TEST_NIGHTLY ? 300 : 60;
+        int outer = TestNightly ? 300 : 60;
         for (int iter = 0; iter < outer; iter++)
         {
             int n = TestUtil.NextInt(rand, 1, 40000);

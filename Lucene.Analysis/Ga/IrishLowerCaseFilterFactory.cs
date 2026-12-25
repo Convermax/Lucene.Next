@@ -21,7 +21,7 @@ public class IrishLowerCaseFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "irishLowercase";
+    public static readonly string Name = "irishLowercase";
     /// <summary>
     /// Creates a new IrishLowerCaseFilterFactory
     /// </summary>

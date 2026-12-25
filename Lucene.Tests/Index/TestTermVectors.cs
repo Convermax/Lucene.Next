@@ -24,7 +24,7 @@ public class TestTermVectors : LuceneTestCase
     private Document CreateDoc()
     {
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_STORED);
+        FieldType ft = new FieldType(TextField.TypeStored);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
         ft.SetStoreTermVectorPositions(true);
@@ -116,7 +116,7 @@ public class TestTermVectors : LuceneTestCase
     /// </summary>
     public virtual void TestMergeWithPayloads()
     {
-        FieldType ft1 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft1 = new FieldType(TextField.TypeNotStored);
         ft1.SetStoreTermVectors(true);
         ft1.SetStoreTermVectorOffsets(true);
         ft1.SetStoreTermVectorPositions(true);

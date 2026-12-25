@@ -5,12 +5,12 @@ namespace Lucene.Documents.Columns;
 
 /// <summary>
 /// <para>
-/// A <see cref="Column"/> that provides variable-size binary values via a tuple cursor. Used for BINARY, SORTED, and SORTED_SET doc values, and for stored/indexed
+/// A <see cref="Column"/> that provides variable-size binary values via a tuple cursor. Used for BINARY, SORTED, and SortedSet doc values, and for stored/indexed
 /// binary or text fields. Values fed to points are passed through unchanged, so callers are
 /// responsible for producing sort-encoded bytes of the correct total length.
 /// </para>
 /// <para>
-/// Numeric doc values (NUMERIC / SORTED_NUMERIC) and 1-D numeric points (int
+/// Numeric doc values (NUMERIC / SortedNumeric) and 1-D numeric points (int
 /// / long / float / double) are fed by <see cref="LongColumn"/> instead.
 /// </para>
 /// </summary>
@@ -32,7 +32,7 @@ public abstract class BinaryColumn : Column
     /// </summary>
     public virtual StoredValueType StoredType()
     {
-        return StoredValueType.BINARY;
+        return StoredValueType.Binary;
     }
 
     /// <summary>

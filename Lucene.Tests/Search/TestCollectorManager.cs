@@ -150,7 +150,7 @@ public class TestCollectorManager : LuceneTestCase
 
         public ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
     }
 }

@@ -22,7 +22,7 @@ public class CzechStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "czechStem";
+    public static readonly string Name = "czechStem";
     /// <summary>
     /// Creates a new CzechStemFilterFactory
     /// </summary>

@@ -67,7 +67,7 @@ public class TestAllFilesHaveChecksumFooter : LuceneTestCase
 
     private void CheckFooter(Directory dir, string file)
     {
-        using (IndexInput @in = dir.OpenInput(file, IOContext.READONCE))
+        using (IndexInput @in = dir.OpenInput(file, IOContext.Readonce))
         {
             CodecUtil.ChecksumEntireFile(@in);
         }

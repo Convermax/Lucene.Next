@@ -32,7 +32,7 @@ public class RegexpQueryNodeProcessor : QueryNodeProcessorImpl
     {
         if (node is RegexpQueryNode regexpNode)
         {
-            Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.ANALYZER];
+            Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
             if (analyzer != null)
             {
                 string text = regexpNode.GetText().ToString();

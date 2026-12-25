@@ -50,7 +50,7 @@ public abstract class Weight /*: SegmentCacheable*/
     /// </para>
     /// <para>
     /// A query match that contains no position information (for example, a Point or DocValues
-    /// query) will return <see cref="MatchesUtils.MATCH_WITH_NO_TERMS"/>
+    /// query) will return <see cref="MatchesUtils.MatchWithNoTerms"/>
     /// </para>
     /// </summary>
     /// <param name="context">the reader's context to create the <see cref="Lucene.Search.IMatches"/> for</param>
@@ -81,7 +81,7 @@ public abstract class Weight /*: SegmentCacheable*/
             }
         }
 
-        return MatchesUtils.MATCH_WITH_NO_TERMS;
+        return MatchesUtils.MatchWithNoTerms;
     }
 
     /// <summary>

@@ -22,7 +22,7 @@ public class ApostropheFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "apostrophe";
+    public static readonly string Name = "apostrophe";
     public ApostropheFilterFactory(Dictionary<string, string> args) : base(args)
     {
         if (!args.IsEmpty())

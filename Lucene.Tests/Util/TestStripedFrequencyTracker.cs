@@ -4,13 +4,13 @@ namespace Lucene.Util;
 
 public class TestStripedFrequencyTracker : LuceneTestCase
 {
-    private static readonly int SENTINEL = int.MinValue;
+    private static readonly int Sentinel = int.MinValue;
 
     public virtual void TestInvalidHistorySize()
     {
         foreach (int historySize in new int[] { 1, 0, -1, int.MinValue })
         {
-            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new StripedFrequencyTracker(historySize, SENTINEL));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new StripedFrequencyTracker(historySize, Sentinel));
             AssertEquals("historySize must be at least 2, got: " + historySize, e.GetMessage());
         }
     }
@@ -19,7 +19,7 @@ public class TestStripedFrequencyTracker : LuceneTestCase
     {
         foreach (int historySize in new int[] { 2, 31, 32, 63, 64, 100, 127, 128, 256, 1000, 1024, 65535, 65536, 100000, TestUtil.NextInt(Random(), 2, 200_000) })
         {
-            StripedFrequencyTracker tracker = new StripedFrequencyTracker(historySize, SENTINEL);
+            StripedFrequencyTracker tracker = new StripedFrequencyTracker(historySize, Sentinel);
             int numStripes = tracker.NumStripes();
             string msg = "historySize=" + historySize + ", numStripes=" + numStripes;
             AssertTrue(msg, numStripes >= 1 && numStripes <= 1024);
@@ -48,7 +48,7 @@ public class TestStripedFrequencyTracker : LuceneTestCase
             AssertEquals(msg, historySize, total);
         }
         // the default history of the query caching policy
-        AssertEquals(8, new StripedFrequencyTracker(256, SENTINEL).NumStripes());
+        AssertEquals(8, new StripedFrequencyTracker(256, Sentinel).NumStripes());
     }
 
     public virtual void TestInitialFrequency()
@@ -68,7 +68,7 @@ public class TestStripedFrequencyTracker : LuceneTestCase
     {
         foreach (int historySize in new int[] { 2, 31, 256, TestUtil.NextInt(Random(), 2, 5000) })
         {
-            StripedFrequencyTracker tracker = new StripedFrequencyTracker(historySize, SENTINEL);
+            StripedFrequencyTracker tracker = new StripedFrequencyTracker(historySize, Sentinel);
             int key = 42;
             int uses = Math.Min(10, historySize);
             for (int i = 0; i < uses; ++i)
@@ -89,7 +89,7 @@ public class TestStripedFrequencyTracker : LuceneTestCase
 
     public virtual void TestFrequencyNeverExceedsAdds()
     {
-        StripedFrequencyTracker tracker = new StripedFrequencyTracker(TestUtil.NextInt(Random(), 2, 2000), SENTINEL);
+        StripedFrequencyTracker tracker = new StripedFrequencyTracker(TestUtil.NextInt(Random(), 2, 2000), Sentinel);
         int numKeys = TestUtil.NextInt(Random(), 1, 100);
         int[] adds = new int[numKeys];
         for (int i = 0; i < 10_000; ++i)
@@ -201,7 +201,7 @@ public class TestStripedFrequencyTracker : LuceneTestCase
     {
         foreach (int historySize in new int[] { 2, 31, 64, 256, 100000, TestUtil.NextInt(Random(), 2, 10000) })
         {
-            StripedFrequencyTracker tracker = new StripedFrequencyTracker(historySize, SENTINEL);
+            StripedFrequencyTracker tracker = new StripedFrequencyTracker(historySize, Sentinel);
             for (int i = 0; i < 1000; ++i)
             {
                 tracker.Add(Random().NextInt());
@@ -215,7 +215,7 @@ public class TestStripedFrequencyTracker : LuceneTestCase
     public virtual void TestConcurrentUse()
     {
         int historySize = TestUtil.NextInt(Random(), 2, 1000);
-        StripedFrequencyTracker tracker = new StripedFrequencyTracker(historySize, SENTINEL);
+        StripedFrequencyTracker tracker = new StripedFrequencyTracker(historySize, Sentinel);
         int numThreads = TestUtil.NextInt(Random(), 2, 8);
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
         CountDownLatch start = new CountDownLatch(1);

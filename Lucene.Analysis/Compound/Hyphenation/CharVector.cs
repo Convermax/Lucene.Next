@@ -14,7 +14,7 @@ public class CharVector : ICloneable
     /// <summary>
     /// Capacity increment size
     /// </summary>
-    private static readonly int DEFAULT_BLOCK_SIZE = 2048;
+    private static readonly int DefaultBlockSize = 2048;
     private int blockSize;
     /// <summary>
     /// The encapsulated array
@@ -24,7 +24,7 @@ public class CharVector : ICloneable
     /// Points to next free item
     /// </summary>
     private int n;
-    public CharVector() : this(DEFAULT_BLOCK_SIZE)
+    public CharVector() : this(DefaultBlockSize)
     {
     }
 
@@ -36,7 +36,7 @@ public class CharVector : ICloneable
         }
         else
         {
-            blockSize = DEFAULT_BLOCK_SIZE;
+            blockSize = DefaultBlockSize;
         }
 
         array = new char[blockSize];
@@ -45,7 +45,7 @@ public class CharVector : ICloneable
 
     public CharVector(char[] a)
     {
-        blockSize = DEFAULT_BLOCK_SIZE;
+        blockSize = DefaultBlockSize;
         array = a;
         n = a.Length;
     }
@@ -58,7 +58,7 @@ public class CharVector : ICloneable
         }
         else
         {
-            blockSize = DEFAULT_BLOCK_SIZE;
+            blockSize = DefaultBlockSize;
         }
 
         array = a;

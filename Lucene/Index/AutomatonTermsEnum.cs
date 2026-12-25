@@ -54,7 +54,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public AutomatonTermsEnum(TermsEnum tenum, CompiledAutomaton compiled) : base(tenum)
     {
-        if (compiled.type != CompiledAutomaton.AutomatonType.NORMAL)
+        if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }
@@ -100,13 +100,13 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         if (commonSuffixRef == null || StringHelper.EndsWith(term, commonSuffixRef))
         {
             if (byteRunnable.Run(term.bytes, term.offset, term.length))
-                return linear ? AcceptStatus.YES : AcceptStatus.YES_AND_SEEK;
+                return linear ? AcceptStatus.Yes : AcceptStatus.YesAndSeek;
             else
-                return (linear && term.CompareTo(linearUpperBound) < 0) ? AcceptStatus.NO : AcceptStatus.NO_AND_SEEK;
+                return (linear && term.CompareTo(linearUpperBound) < 0) ? AcceptStatus.No : AcceptStatus.NoAndSeek;
         }
         else
         {
-            return (linear && term.CompareTo(linearUpperBound) < 0) ? AcceptStatus.NO : AcceptStatus.NO_AND_SEEK;
+            return (linear && term.CompareTo(linearUpperBound) < 0) ? AcceptStatus.No : AcceptStatus.NoAndSeek;
         }
     }
 

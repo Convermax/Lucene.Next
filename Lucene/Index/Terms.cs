@@ -18,7 +18,7 @@ public abstract class Terms
     }
 
     /// <summary>
-    /// Returns the <see cref="Terms"/> index for this field, or <see cref="EMPTY"/> if it has none.
+    /// Returns the <see cref="Terms"/> index for this field, or <see cref="Empty"/> if it has none.
     /// </summary>
     /// <returns>terms instance, or an empty instance if <c>field</c> does not exist in this reader</returns>
     /// <exception cref="IOException">if an I/O error occurs.</exception>
@@ -27,7 +27,7 @@ public abstract class Terms
         Terms terms = reader.Terms(field);
         if (terms == null)
         {
-            return EMPTY;
+            return Empty;
         }
 
         return terms;
@@ -57,7 +57,7 @@ public abstract class Terms
     public virtual TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
         TermsEnum termsEnum = GetEnumerator();
-        if (compiled.type != CompiledAutomaton.AutomatonType.NORMAL)
+        if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }
@@ -198,7 +198,7 @@ public abstract class Terms
             {
                 int mid = (low + high) >>> 1;
                 scratch.SetByteAt(scratch.Length() - 1, (byte)mid);
-                if (iterator.SeekCeil(scratch.Get()) == TermsEnum.SeekStatus.END)
+                if (iterator.SeekCeil(scratch.Get()) == TermsEnum.SeekStatus.End)
                 {
                     // Scratch was too high
                     if (mid == 0)
@@ -245,12 +245,12 @@ public abstract class Terms
     /// <summary>
     /// An empty <see cref="Terms"/> which returns no terms
     /// </summary>
-    private static readonly Terms EMPTY = new AnonymousTerms();
+    private static readonly Terms Empty = new AnonymousTerms();
     private sealed class AnonymousTerms : Terms
     {
         public override TermsEnum GetEnumerator()
         {
-            return TermsEnum.EMPTY;
+            return TermsEnum.Empty;
         }
 
         public override long Size()

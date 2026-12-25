@@ -15,18 +15,18 @@ namespace Lucene.Codecs.Lucene90.Compressing;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IAccountable
 {
-    internal static readonly string VECTORS_EXTENSION = "tvd";
-    internal static readonly string VECTORS_INDEX_EXTENSION = "tvx";
-    internal static readonly string VECTORS_META_EXTENSION = "tvm";
-    internal static readonly string VECTORS_INDEX_CODEC_NAME = "Lucene90TermVectorsIndex";
-    internal static readonly int VERSION_START = 0;
-    internal static readonly int VERSION_CURRENT = VERSION_START;
-    internal static readonly int META_VERSION_START = 0;
-    internal static readonly int PACKED_BLOCK_SIZE = 64;
-    internal static readonly int POSITIONS = 0x01;
-    internal static readonly int OFFSETS = 0x02;
-    internal static readonly int PAYLOADS = 0x04;
-    internal static readonly int FLAGS_BITS = DirectWriter.BitsRequired(POSITIONS | OFFSETS | PAYLOADS);
+    internal static readonly string VectorsExtension = "tvd";
+    internal static readonly string VectorsIndexExtension = "tvx";
+    internal static readonly string VectorsMetaExtension = "tvm";
+    internal static readonly string VectorsIndexCodecName = "Lucene90TermVectorsIndex";
+    internal static readonly int VersionStart = 0;
+    internal static readonly int VersionCurrent = VersionStart;
+    internal static readonly int MetaVersionStart = 0;
+    internal static readonly int PackedBlockSize = 64;
+    internal static readonly int positions = 0x01;
+    internal static readonly int Offsets = 0x02;
+    internal static readonly int Payloads = 0x04;
+    internal static readonly int FlagsBits = DirectWriter.BitsRequired(positions | Offsets | Payloads);
     private readonly string segment;
     private FieldsIndexWriter indexWriter;
     private IndexOutput metaStream, vectorsStream;
@@ -129,7 +129,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
             this.hasPositions = positions;
             this.hasOffsets = offsets;
             this.hasPayloads = payloads;
-            this.flags = (positions ? POSITIONS : 0) | (offsets ? OFFSETS : 0) | (payloads ? PAYLOADS : 0);
+            this.flags = (positions ? Lucene90CompressingTermVectorsWriter.positions : 0) | (offsets ? Offsets : 0) | (payloads ? Payloads : 0);
             this.freqs = new int[numTerms];
             this.prefixLengths = new int[numTerms];
             this.suffixLengths = new int[numTerms];
@@ -226,18 +226,18 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
         lastTerm = new BytesRef(ArrayUtil.Oversize(30, 1));
         try
         {
-            metaStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_META_EXTENSION), context);
-            CodecUtil.WriteIndexHeader(metaStream, VECTORS_INDEX_CODEC_NAME + "Meta", VERSION_CURRENT, si.GetId(), segmentSuffix);
-            if (Asserts.Enabled && !(CodecUtil.IndexHeaderLength(VECTORS_INDEX_CODEC_NAME + "Meta", segmentSuffix) == metaStream.GetFilePointer()))
+            metaStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, VectorsMetaExtension), context);
+            CodecUtil.WriteIndexHeader(metaStream, VectorsIndexCodecName + "Meta", VersionCurrent, si.GetId(), segmentSuffix);
+            if (Asserts.Enabled && !(CodecUtil.IndexHeaderLength(VectorsIndexCodecName + "Meta", segmentSuffix) == metaStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(VECTORS_INDEX_CODEC_NAME+\"Meta\",segmentSuffix)==metaStream.GetFilePointer()");
-            vectorsStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_EXTENSION), context.Union(NoReuseHint.INSTANCE));
-            CodecUtil.WriteIndexHeader(vectorsStream, formatName, VERSION_CURRENT, si.GetId(), segmentSuffix);
+            vectorsStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, VectorsExtension), context.Union(NoReuseHint.Instance));
+            CodecUtil.WriteIndexHeader(vectorsStream, formatName, VersionCurrent, si.GetId(), segmentSuffix);
             if (Asserts.Enabled && !(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == vectorsStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==vectorsStream.GetFilePointer()");
-            indexWriter = new FieldsIndexWriter(directory, segment, segmentSuffix, VECTORS_INDEX_EXTENSION, VECTORS_INDEX_CODEC_NAME, si.GetId(), blockShift, context);
-            metaStream.WriteVInt(PackedInts.VERSION_CURRENT);
+            indexWriter = new FieldsIndexWriter(directory, segment, segmentSuffix, VectorsIndexExtension, VectorsIndexCodecName, si.GetId(), blockShift, context);
+            metaStream.WriteVInt(PackedInts.VersionCurrent);
             metaStream.WriteVInt(chunkSize);
-            writer = new BlockPackedWriter(vectorsStream, PACKED_BLOCK_SIZE);
+            writer = new BlockPackedWriter(vectorsStream, PackedBlockSize);
             positionsBuf = new int[1024];
             startOffsetsBuf = new int[1024];
             lengthsBuf = new int[1024];
@@ -444,7 +444,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
             vectorsStream.WriteVInt(numDistinctFields - 1 - 0x07);
         }
 
-        PackedInts.Writer writer = PackedInts.GetWriterNoHeader(vectorsStream, PackedInts.Format.PACKED, numDistinctFields, bitsRequired, 1);
+        PackedInts.Writer writer = PackedInts.GetWriterNoHeader(vectorsStream, PackedInts.Format.Packed, numDistinctFields, bitsRequired, 1);
         foreach (int fieldNum in fieldNums)
         {
             writer.Add(fieldNum);
@@ -505,7 +505,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
             // write one flag per field num
             vectorsStream.WriteVInt(0);
             scratchBuffer.Reset();
-            DirectWriter writer = DirectWriter.GetInstance(scratchBuffer, fieldFlags.Length, FLAGS_BITS);
+            DirectWriter writer = DirectWriter.GetInstance(scratchBuffer, fieldFlags.Length, FlagsBits);
             foreach (int flags in fieldFlags)
             {
                 if (Asserts.Enabled && !(flags >= 0))
@@ -522,7 +522,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
             // write one flag for every field instance
             vectorsStream.WriteVInt(1);
             scratchBuffer.Reset();
-            DirectWriter writer = DirectWriter.GetInstance(scratchBuffer, totalFields, FLAGS_BITS);
+            DirectWriter writer = DirectWriter.GetInstance(scratchBuffer, totalFields, FlagsBits);
             foreach (DocData dd in pendingDocs)
             {
                 foreach (FieldData fd in dd.fields)
@@ -692,7 +692,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
         {
             foreach (FieldData fd in dd.fields)
             {
-                if ((fd.flags & OFFSETS) != 0)
+                if ((fd.flags & Offsets) != 0)
                 {
                     int fieldNumOff = Arrays.BinarySearch(fieldNums, fd.fieldNum);
                     float cpt = charsPerTerm[fieldNumOff];
@@ -722,7 +722,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
         {
             foreach (FieldData fd in dd.fields)
             {
-                if ((fd.flags & OFFSETS) != 0)
+                if ((fd.flags & Offsets) != 0)
                 {
                     int pos = 0;
                     for (int i = 0; i < fd.numTerms; ++i)
@@ -861,26 +861,26 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
     // bulk merge is scary: its caused corruption bugs in the past.
     // we try to be extra safe with this impl, but add an escape hatch to
     // have a workaround for undiscovered bugs.
-    internal static readonly string BULK_MERGE_ENABLED_SYSPROP = typeof(Lucene90CompressingTermVectorsWriter).GetName() + ".enableBulkMerge";
-    internal static readonly bool BULK_MERGE_ENABLED;
+    internal static readonly string BulkMergeEnabledSysprop = typeof(Lucene90CompressingTermVectorsWriter).GetName() + ".enableBulkMerge";
+    internal static readonly bool BulkMergeEnabled;
     static Lucene90CompressingTermVectorsWriter()
     {
         bool v = true;
         try
         {
-            v = bool.Parse(JavaSystem.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
+            v = bool.Parse(JavaSystem.GetProperty(BulkMergeEnabledSysprop, "true"));
         }
         catch (SecurityException)
         {
         }
 
-        BULK_MERGE_ENABLED = v;
+        BulkMergeEnabled = v;
     }
 
     private void CopyChunks(MergeState mergeState, CompressingTermVectorsSub sub, int fromDocID, int toDocID)
     {
         Lucene90CompressingTermVectorsReader reader = (Lucene90CompressingTermVectorsReader)mergeState.termVectorsReaders[sub.readerIndex];
-        if (Asserts.Enabled && !(reader.GetVersion() == VERSION_CURRENT))
+        if (Asserts.Enabled && !(reader.GetVersion() == VersionCurrent))
             throw new InvalidOperationException("reader.GetVersion()==VERSION_CURRENT");
         if (Asserts.Enabled && !(reader.GetChunkSize() == chunkSize))
             throw new InvalidOperationException("reader.GetChunkSize()==chunkSize");
@@ -1057,7 +1057,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
     {
         if (mergeState.termVectorsReaders[readerIndex] is Lucene90CompressingTermVectorsReader reader)
         {
-            return BULK_MERGE_ENABLED && matchingReaders.matchingReaders[readerIndex] && reader.GetCompressionMode() == compressionMode && reader.GetChunkSize() == chunkSize && reader.GetVersion() == VERSION_CURRENT && reader.GetPackedIntsVersion() == PackedInts.VERSION_CURRENT && mergeState.liveDocs[readerIndex] == null && !TooDirty(reader);
+            return BulkMergeEnabled && matchingReaders.matchingReaders[readerIndex] && reader.GetCompressionMode() == compressionMode && reader.GetChunkSize() == chunkSize && reader.GetVersion() == VersionCurrent && reader.GetPackedIntsVersion() == PackedInts.VersionCurrent && mergeState.liveDocs[readerIndex] == null && !TooDirty(reader);
         }
 
         return false;
@@ -1081,7 +1081,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
             docID++;
             if (docID == maxDoc)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
             else
             {

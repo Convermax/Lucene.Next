@@ -72,7 +72,7 @@ public class ComplexPhraseQueryParser : QueryParser
                 // QueryParser is not guaranteed threadsafe anyway so this temporary
                 // state change should not
                 // present an issue
-                SetMultiTermRewriteMethod(MultiTermQuery.SCORING_BOOLEAN_REWRITE);
+                SetMultiTermRewriteMethod(MultiTermQuery.ScoringBooleanRewrite);
                 return base.Parse(query);
             }
             finally
@@ -164,7 +164,7 @@ public class ComplexPhraseQueryParser : QueryParser
         {
             if (isPass2ResolvingPhrases)
             {
-                SetMultiTermRewriteMethod(MultiTermQuery.SCORING_BOOLEAN_REWRITE);
+                SetMultiTermRewriteMethod(MultiTermQuery.ScoringBooleanRewrite);
             }
 
             return base.NewRangeQuery(field, part1, part2, startInclusive, endInclusive);
@@ -256,7 +256,7 @@ public class ComplexPhraseQueryParser : QueryParser
                 Query qc = clause.query;
                 // Rewrite this clause e.g one* becomes (one OR onerous)
                 qc = indexSearcher.Rewrite(qc);
-                if (clause.occur.Equals(Occur.MUST_NOT))
+                if (clause.occur.Equals(Occur.MustNot))
                 {
                     numNegatives++;
                 }
@@ -319,7 +319,7 @@ public class ComplexPhraseQueryParser : QueryParser
             i = 0;
             foreach (BooleanClause clause in bq)
             {
-                if (!clause.occur.Equals(Occur.MUST_NOT))
+                if (!clause.occur.Equals(Occur.MustNot))
                 {
                     positiveClauses.Add(allSpanClauses[i]);
                 }
@@ -352,7 +352,7 @@ public class ComplexPhraseQueryParser : QueryParser
             BooleanQuery.Builder bqb = new BooleanQuery.Builder();
             foreach (Term t in qc.GetTerms())
             {
-                bqb.Add(new BooleanClause(new TermQuery(t), Occur.SHOULD));
+                bqb.Add(new BooleanClause(new TermQuery(t), Occur.Should));
             }
 
             return bqb.Build();
@@ -374,7 +374,7 @@ public class ComplexPhraseQueryParser : QueryParser
 
                 // select the list to which we will add these options
                 List<SpanQuery> chosenList = ors;
-                if (clause.occur == Occur.MUST_NOT)
+                if (clause.occur == Occur.MustNot)
                 {
                     chosenList = nots;
                 }

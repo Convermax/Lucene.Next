@@ -17,7 +17,7 @@ namespace Lucene.Search;
 /// <b>NOTE</b>: <see cref="TermRangeQuery"/> performs significantly slower than <see cref="PointRangeQuery">point-based ranges</see> as it needs to visit all terms that match the range and merges their matches.
 /// </para>
 /// <para>
-/// This query uses the <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/> rewrite method.
+/// This query uses the <see cref="MultiTermQuery.ConstantScoreBlendedRewrite"/> rewrite method.
 /// </para>
 /// </summary>
 /// <remarks>Since: 2.9</remarks>
@@ -43,7 +43,7 @@ public class TermRangeQuery : AutomatonQuery
     /// <param name="upperTerm">The term text at the upper end of the range</param>
     /// <param name="includeLower">If true, the <c>lowerTerm</c> is included in the range.</param>
     /// <param name="includeUpper">If true, the <c>upperTerm</c> is included in the range.</param>
-    public TermRangeQuery(string field, BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper) : this(field, lowerTerm, upperTerm, includeLower, includeUpper, CONSTANT_SCORE_BLENDED_REWRITE)
+    public TermRangeQuery(string field, BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper) : this(field, lowerTerm, upperTerm, includeLower, includeUpper, ConstantScoreBlendedRewrite)
     {
     }
 
@@ -94,7 +94,7 @@ public class TermRangeQuery : AutomatonQuery
     /// </summary>
     public static TermRangeQuery NewStringRange(string field, string lowerTerm, string upperTerm, bool includeLower, bool includeUpper)
     {
-        return NewStringRange(field, lowerTerm, upperTerm, includeLower, includeUpper, CONSTANT_SCORE_BLENDED_REWRITE);
+        return NewStringRange(field, lowerTerm, upperTerm, includeLower, includeUpper, ConstantScoreBlendedRewrite);
     }
 
     /// <summary>

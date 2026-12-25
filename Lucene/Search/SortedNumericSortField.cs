@@ -1,13 +1,12 @@
-using Lucene.Store;
 using System.Text;
 using Lucene.Index;
 using Lucene.Search.Comparators;
+using Lucene.Store;
 using Lucene.Util;
 using static Lucene.Search.Comparators.DoubleComparator;
 using static Lucene.Search.Comparators.FloatComparator;
 using static Lucene.Search.Comparators.IntComparator;
 using static Lucene.Search.Comparators.LongComparator;
-using static Lucene.Search.SortFieldType;
 using FloatComparator = Lucene.Search.Comparators.FloatComparator;
 
 namespace Lucene.Search;
@@ -25,7 +24,7 @@ namespace Lucene.Search;
 /// customized.
 /// </para>
 /// <para>
-/// Like sorting by string, this also supports sorting missing values as first or last, via <see cref="SortField.STRING_FIRST"/> or <see cref="SortField.STRING_LAST"/>.
+/// Like sorting by string, this also supports sorting missing values as first or last, via <see cref="SortField.StringFirst"/> or <see cref="SortField.StringLast"/>.
 /// </para>
 /// </summary>
 /// <seealso cref="SortedNumericSelector"/>
@@ -48,7 +47,7 @@ public class SortedNumericSortField : SortField
     /// <param name = "field">Name of field to sort by. Must not be null.</param>
     /// <param name = "type">Type of values</param>
     /// <param name = "reverse">True if natural order should be reversed.</param>
-    public SortedNumericSortField(string field, SortFieldType type, bool reverse) : this(field, type, reverse, SortedNumericSelector.Type.MIN, null)
+    public SortedNumericSortField(string field, SortFieldType type, bool reverse) : this(field, type, reverse, SortedNumericSelector.Type.Min, null)
     {
     }
 
@@ -73,7 +72,7 @@ public class SortedNumericSortField : SortField
     /// <param name = "reverse">True if natural order should be reversed.</param>
     /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
     /// <param name = "missingValue">the sort value to use for documents with no value in the field</param>
-    public SortedNumericSortField(string field, SortFieldType type, bool reverse, SortedNumericSelector.Type selector, object missingValue) : base(field, SortFieldType.CUSTOM, reverse, missingValue)
+    public SortedNumericSortField(string field, SortFieldType type, bool reverse, SortedNumericSelector.Type selector, object missingValue) : base(field, SortFieldType.Custom, reverse, missingValue)
     {
         this.selector = selector;
         this.type = type;
@@ -87,11 +86,11 @@ public class SortedNumericSortField : SortField
         /// <summary>
         /// The name this provider is registered under
         /// </summary>
-        public static readonly string NAME = "SortedNumericSortField";
+        public static readonly string ProviderName = "SortedNumericSortField";
         /// <summary>
         /// Creates a new Provider
         /// </summary>
-        public Provider() : base(NAME)
+        public Provider() : base(ProviderName)
         {
         }
 
@@ -105,11 +104,11 @@ public class SortedNumericSortField : SortField
             {
                 return type switch
                 {
-                    INT => new SortedNumericSortField(field, type, reverse, selectorType, @in.ReadInt()),
-                    LONG => new SortedNumericSortField(field, type, reverse, selectorType, @in.ReadLong()),
-                    FLOAT => new SortedNumericSortField(field, type, reverse, selectorType, NumericUtils.SortableIntToFloat(@in.ReadInt())),
-                    DOUBLE => new SortedNumericSortField(field, type, reverse, selectorType, NumericUtils.SortableLongToDouble(@in.ReadLong())),
-                    _ => throw new InvalidOperationException("Can't deserialize SortedNumericSortField - unsupported type " + type)
+                    SortFieldType.Int => new SortedNumericSortField(field, type, reverse, selectorType, @in.ReadInt()),
+                    SortFieldType.Long => new SortedNumericSortField(field, type, reverse, selectorType, @in.ReadLong()),
+                    SortFieldType.Float => new SortedNumericSortField(field, type, reverse, selectorType, NumericUtils.SortableIntToFloat(@in.ReadInt())),
+                    SortFieldType.Double => new SortedNumericSortField(field, type, reverse, selectorType, NumericUtils.SortableLongToDouble(@in.ReadLong())),
+                    _ => throw new InvalidOperationException("Can't deserialize SortedNumericSortField - unsupported type " + type.Name())
                 };
             }
 
@@ -138,7 +137,7 @@ public class SortedNumericSortField : SortField
     private void Serialize(DataOutput @out)
     {
         @out.WriteString(GetField());
-        @out.WriteString(type.ToString());
+        @out.WriteString(type.Name());
         @out.WriteInt(reverse ? 1 : 0);
         @out.WriteInt(selector.Ordinal());
         if (missingValue == null)
@@ -151,24 +150,24 @@ public class SortedNumericSortField : SortField
             // oh for switch expressions...
             switch (type)
             {
-                case SortFieldType.INT:
+                case SortFieldType.Int:
                     @out.WriteInt((int)missingValue);
                     break;
-                case SortFieldType.LONG:
+                case SortFieldType.Long:
                     @out.WriteLong((long)missingValue);
                     break;
-                case SortFieldType.FLOAT:
+                case SortFieldType.Float:
                     @out.WriteInt(NumericUtils.FloatToSortableInt((float)missingValue));
                     break;
-                case SortFieldType.DOUBLE:
+                case SortFieldType.Double:
                     @out.WriteLong(NumericUtils.DoubleToSortableLong((double)missingValue));
                     break;
-                case SortFieldType.CUSTOM:
-                case SortFieldType.DOC:
-                case SortFieldType.REWRITEABLE:
-                case SortFieldType.STRING_VAL:
-                case SortFieldType.SCORE:
-                case SortFieldType.STRING:
+                case SortFieldType.Custom:
+                case SortFieldType.Doc:
+                case SortFieldType.Rewriteable:
+                case SortFieldType.StringVal:
+                case SortFieldType.Score:
+                case SortFieldType.String:
                 default:
                     throw new InvalidOperationException();
             }
@@ -229,9 +228,9 @@ public class SortedNumericSortField : SortField
         }
 
         buffer.Append(" selector=");
-        buffer.Append(selector);
+        buffer.Append(selector.Name());
         buffer.Append(" type=");
-        buffer.Append(type);
+        buffer.Append(type.Name());
         return buffer.ToString();
     }
 
@@ -240,27 +239,27 @@ public class SortedNumericSortField : SortField
         FieldComparator fieldComparator;
         // we can use sort optimization with points if selector is MIN or MAX,
         // because we can still build successful iterator over points in this case.
-        bool isMinOrMax = selector == SortedNumericSelector.Type.MAX || selector == SortedNumericSelector.Type.MIN;
+        bool isMinOrMax = selector == SortedNumericSelector.Type.Max || selector == SortedNumericSelector.Type.Min;
         switch (type)
         {
-            case SortFieldType.INT:
-                fieldComparator = new AnonymousIntComparator(numHits, GetField(), (int?)missingValue, reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+            case SortFieldType.Int:
+                fieldComparator = new AnonymousIntComparator(numHits, GetField(), (int?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
                 break;
-            case SortFieldType.FLOAT:
-                fieldComparator = new AnonymousFloatComparator(numHits, GetField(), (float?)missingValue, reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+            case SortFieldType.Float:
+                fieldComparator = new AnonymousFloatComparator(numHits, GetField(), (float?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
                 break;
-            case SortFieldType.LONG:
-                fieldComparator = new AnonymousLongComparator(numHits, GetField(), (long?)missingValue, reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+            case SortFieldType.Long:
+                fieldComparator = new AnonymousLongComparator(numHits, GetField(), (long?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
                 break;
-            case SortFieldType.DOUBLE:
-                fieldComparator = new AnonymousDoubleComparator(numHits, GetField(), (double?)missingValue, reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+            case SortFieldType.Double:
+                fieldComparator = new AnonymousDoubleComparator(numHits, GetField(), (double?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
                 break;
-            case SortFieldType.CUSTOM:
-            case SortFieldType.DOC:
-            case SortFieldType.REWRITEABLE:
-            case SortFieldType.STRING_VAL:
-            case SortFieldType.SCORE:
-            case SortFieldType.STRING:
+            case SortFieldType.Custom:
+            case SortFieldType.Doc:
+            case SortFieldType.Rewriteable:
+            case SortFieldType.StringVal:
+            case SortFieldType.Score:
+            case SortFieldType.String:
             default:
                 throw new InvalidOperationException();
         }
@@ -397,20 +396,20 @@ public class SortedNumericSortField : SortField
     {
         switch (type)
         {
-            case SortFieldType.INT:
-                return new IIndexSorter.IntSorter(Provider.NAME, (int?)missingValue, reverse, this.GetValue);
-            case SortFieldType.LONG:
-                return new IIndexSorter.LongSorter(Provider.NAME, (long?)missingValue, reverse, this.GetValue);
-            case SortFieldType.DOUBLE:
-                return new IIndexSorter.DoubleSorter(Provider.NAME, (double?)missingValue, reverse, this.GetValue);
-            case SortFieldType.FLOAT:
-                return new IIndexSorter.FloatSorter(Provider.NAME, (float?)missingValue, reverse, this.GetValue);
-            case SortFieldType.CUSTOM:
-            case SortFieldType.DOC:
-            case SortFieldType.REWRITEABLE:
-            case SortFieldType.STRING_VAL:
-            case SortFieldType.STRING:
-            case SortFieldType.SCORE:
+            case SortFieldType.Int:
+                return new IIndexSorter.IntSorter(Provider.ProviderName, (int?)missingValue, reverse, this.GetValue);
+            case SortFieldType.Long:
+                return new IIndexSorter.LongSorter(Provider.ProviderName, (long?)missingValue, reverse, this.GetValue);
+            case SortFieldType.Double:
+                return new IIndexSorter.DoubleSorter(Provider.ProviderName, (double?)missingValue, reverse, this.GetValue);
+            case SortFieldType.Float:
+                return new IIndexSorter.FloatSorter(Provider.ProviderName, (float?)missingValue, reverse, this.GetValue);
+            case SortFieldType.Custom:
+            case SortFieldType.Doc:
+            case SortFieldType.Rewriteable:
+            case SortFieldType.StringVal:
+            case SortFieldType.String:
+            case SortFieldType.Score:
             default:
                 throw new InvalidOperationException();
         }

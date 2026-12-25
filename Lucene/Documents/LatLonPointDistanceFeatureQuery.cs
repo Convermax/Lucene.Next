@@ -250,7 +250,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
         private readonly float boost;
         private readonly PointValues pointValues;
         private readonly NumericDocValues docValues;
-        private double maxDistance = GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI;
+        private double maxDistance = GeoUtils.EarthMeanRadiusMeters * Math.PI;
         private LatLonPointDistanceFeatureQuery pclass;
         internal DistanceScorer(LatLonPointDistanceFeatureQuery pclass, int maxDoc, long leadCost, float boost, PointValues pointValues, NumericDocValues docValues)
         {
@@ -447,7 +447,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                     return;
                 }
 
-                int lon = NumericUtils.SortableBytesToInt(packedValue, LatLonPoint.BYTES);
+                int lon = NumericUtils.SortableBytesToInt(packedValue, LatLonPoint.Bytes);
                 if (crossDateLine)
                 {
                     if (lon < minLon && lon > maxLon)
@@ -474,17 +474,17 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 int latUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, 0);
                 if (latLowerBound > maxLat || latUpperBound < minLat)
                 {
-                    return Relation.CELL_OUTSIDE_QUERY;
+                    return Relation.CellOutsideQuery;
                 }
 
                 bool crosses = latLowerBound < minLat || latUpperBound > maxLat;
-                int lonLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, LatLonPoint.BYTES);
-                int lonUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, LatLonPoint.BYTES);
+                int lonLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, LatLonPoint.Bytes);
+                int lonUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, LatLonPoint.Bytes);
                 if (crossDateLine)
                 {
                     if (lonLowerBound > maxLon && lonUpperBound < minLon)
                     {
-                        return Relation.CELL_OUTSIDE_QUERY;
+                        return Relation.CellOutsideQuery;
                     }
 
                     crosses |= lonLowerBound < maxLon || lonUpperBound > minLon;
@@ -493,7 +493,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 {
                     if (lonLowerBound > maxLon || lonUpperBound < minLon)
                     {
-                        return Relation.CELL_OUTSIDE_QUERY;
+                        return Relation.CellOutsideQuery;
                     }
 
                     crosses |= lonLowerBound < minLon || lonUpperBound > maxLon;
@@ -501,11 +501,11 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
                 if (crosses)
                 {
-                    return Relation.CELL_CROSSES_QUERY;
+                    return Relation.CellCrossesQuery;
                 }
                 else
                 {
-                    return Relation.CELL_INSIDE_QUERY;
+                    return Relation.CellInsideQuery;
                 }
             }
 

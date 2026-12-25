@@ -23,16 +23,16 @@ namespace Lucene.Documents;
 /// <seealso cref="PointValues"/>
 public sealed class LongField : Field
 {
-    private static readonly FieldType FIELD_TYPE = new FieldType();
-    private static readonly FieldType FIELD_TYPE_STORED;
+    private static readonly FieldType fieldType = new FieldType();
+    private static readonly FieldType FieldTypeStored;
     static LongField()
     {
-        FIELD_TYPE.SetDimensions(1, sizeof(long));
-        FIELD_TYPE.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
-        FIELD_TYPE.Freeze();
-        FIELD_TYPE_STORED = new FieldType(FIELD_TYPE);
-        FIELD_TYPE_STORED.SetStored(true);
-        FIELD_TYPE_STORED.Freeze();
+        fieldType.SetDimensions(1, sizeof(long));
+        fieldType.SetDocValuesType(DocValuesType.SortedNumeric);
+        fieldType.Freeze();
+        FieldTypeStored = new FieldType(fieldType);
+        FieldTypeStored.SetStored(true);
+        FieldTypeStored.Freeze();
     }
 
     private readonly StoredValue storedValue;
@@ -44,10 +44,10 @@ public sealed class LongField : Field
     /// <param name="value">the long value</param>
     /// <param name="stored">whether to store the field</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public LongField(string name, long value, Field.Store stored) : base(name, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public LongField(string name, long value, Field.Store stored) : base(name, stored == Field.Store.Yes ? FieldTypeStored : fieldType)
     {
         fieldsData = value;
-        if (stored == Field.Store.YES)
+        if (stored == Field.Store.Yes)
         {
             storedValue = new StoredValue(value);
         }
@@ -146,7 +146,7 @@ public sealed class LongField : Field
     /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector)
     {
-        return new SortedNumericSortField(field, SortFieldType.LONG, reverse, selector, null);
+        return new SortedNumericSortField(field, SortFieldType.Long, reverse, selector, null);
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public sealed class LongField : Field
     /// <param name="missingValue">a sort value to use for documents with no value in the field</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector, long missingValue)
     {
-        return new SortedNumericSortField(field, SortFieldType.LONG, reverse, selector, missingValue);
+        return new SortedNumericSortField(field, SortFieldType.Long, reverse, selector, missingValue);
     }
 
     /// <summary>
@@ -167,7 +167,7 @@ public sealed class LongField : Field
     /// equal to <c>weight/2</c> when the document's value is distant of <c>pivotDistance</c> from
     /// <c>origin</c>. In case of multi-valued fields, only the closest point to <c>origin</c> will
     /// be considered. This query is typically useful to boost results based on recency by adding this
-    /// query to a <see cref="Lucene.Search.Occur.SHOULD"/> clause of a <see cref="BooleanQuery"/>.
+    /// query to a <see cref="Lucene.Search.Occur.Should"/> clause of a <see cref="BooleanQuery"/>.
     /// </summary>
     public static Query NewDistanceFeatureQuery(string field, float weight, long origin, long pivotDistance)
     {

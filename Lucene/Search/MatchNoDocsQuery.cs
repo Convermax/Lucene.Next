@@ -12,7 +12,7 @@ public class MatchNoDocsQuery : Query
     /// A singleton instance with a blank reason
     /// </summary>
     /// <seealso cref="MatchNoDocsQuery"/>
-    public static readonly MatchNoDocsQuery INSTANCE = new MatchNoDocsQuery();
+    public static readonly MatchNoDocsQuery Instance = new MatchNoDocsQuery();
     private MatchNoDocsQuery() : this("")
     {
     }

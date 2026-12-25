@@ -23,7 +23,7 @@ public class FrenchLightStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "frenchLightStem";
+    public static readonly string Name = "frenchLightStem";
     /// <summary>
     /// Creates a new FrenchLightStemFilterFactory
     /// </summary>

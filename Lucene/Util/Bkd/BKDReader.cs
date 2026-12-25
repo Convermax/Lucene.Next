@@ -30,10 +30,10 @@ public class BKDReader : PointValues
     /// </summary>
     public BKDReader(IndexInput metaIn, IndexInput indexIn, IndexInput dataIn)
     {
-        version = CodecUtil.CheckHeader(metaIn, BKDWriter.CODEC_NAME, BKDWriter.VERSION_START, BKDWriter.VERSION_CURRENT);
+        version = CodecUtil.CheckHeader(metaIn, BKDWriter.CodecName, BKDWriter.VersionStart, BKDWriter.VersionCurrent);
         int numDims = metaIn.ReadVInt();
         int numIndexDims;
-        if (version >= BKDWriter.VERSION_SELECTIVE_INDEXING)
+        if (version >= BKDWriter.VersionSelectiveIndexing)
         {
             numIndexDims = metaIn.ReadVInt();
         }
@@ -76,7 +76,7 @@ public class BKDReader : PointValues
         pointCount = metaIn.ReadVLong();
         docCount = metaIn.ReadVInt();
         numIndexBytes = metaIn.ReadVInt();
-        if (version >= BKDWriter.VERSION_META_FILE)
+        if (version >= BKDWriter.VersionMetaFile)
         {
             minLeafBlockFP = metaIn.ReadLong();
             indexStartPointer = metaIn.ReadLong();
@@ -97,7 +97,7 @@ public class BKDReader : PointValues
 
     private bool IsTreeBalanced()
     {
-        if (version >= BKDWriter.VERSION_META_FILE)
+        if (version >= BKDWriter.VersionMetaFile)
         {
             // since lucene 8.6 all trees are unbalanced.
             return false;
@@ -154,7 +154,7 @@ public class BKDReader : PointValues
         public override void Visit(DocIdSetIterator iterator)
         {
             int docID;
-            while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((docID = iterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 Visit(docID);
             }
@@ -597,7 +597,7 @@ public class BKDReader : PointValues
         {
             // Leaf node; scan and filter all points in this block:
             int count = ReadDocIDs(leafNodes, fp, scratchIterator);
-            if (version >= BKDWriter.VERSION_LOW_CARDINALITY_LEAVES)
+            if (version >= BKDWriter.VersionLowCardinalityLeaves)
             {
                 VisitDocValuesWithCardinality(commonPrefixLengths, scratchDataPackedValue, scratchMinIndexPackedValue, scratchMaxIndexPackedValue, leafNodes, scratchIterator, count, visitor);
             }
@@ -709,7 +709,7 @@ public class BKDReader : PointValues
         private void VisitDocValuesNoCardinality(int[] commonPrefixLengths, byte[] scratchDataPackedValue, byte[] scratchMinIndexPackedValue, byte[] scratchMaxIndexPackedValue, IndexInput @in, BKDReaderDocIDSetIterator scratchIterator, int count, PointValues.IntersectVisitor visitor)
         {
             ReadCommonPrefixes(commonPrefixLengths, scratchDataPackedValue, @in);
-            if (config.numIndexDims != 1 && version >= BKDWriter.VERSION_LEAF_STORES_BOUNDS)
+            if (config.numIndexDims != 1 && version >= BKDWriter.VersionLeafStoresBounds)
             {
                 byte[] minPackedValue = scratchMinIndexPackedValue;
                 Array.Copy(scratchDataPackedValue, 0, minPackedValue, 0, config.PackedIndexBytesLength());
@@ -724,13 +724,13 @@ public class BKDReader : PointValues
                 // multiple dimensions that have correlation, ie. splitting on one dimension also
                 // significantly changes the range of values in another dimension.
                 PointValues.Relation r = visitor.Compare(minPackedValue, maxPackedValue);
-                if (r == PointValues.Relation.CELL_OUTSIDE_QUERY)
+                if (r == PointValues.Relation.CellOutsideQuery)
                 {
                     return;
                 }
 
                 visitor.Grow(count);
-                if (r == PointValues.Relation.CELL_INSIDE_QUERY)
+                if (r == PointValues.Relation.CellInsideQuery)
                 {
                     scratchIntsRef.ints = scratchIterator.docIDs;
                     scratchIntsRef.length = count;
@@ -781,13 +781,13 @@ public class BKDReader : PointValues
                     // multiple dimensions that have correlation, ie. splitting on one dimension also
                     // significantly changes the range of values in another dimension.
                     PointValues.Relation r = visitor.Compare(minPackedValue, maxPackedValue);
-                    if (r == PointValues.Relation.CELL_OUTSIDE_QUERY)
+                    if (r == PointValues.Relation.CellOutsideQuery)
                     {
                         return;
                     }
 
                     visitor.Grow(count);
-                    if (r == PointValues.Relation.CELL_INSIDE_QUERY)
+                    if (r == PointValues.Relation.CellInsideQuery)
                     {
                         scratchIntsRef.ints = scratchIterator.docIDs;
                         scratchIntsRef.length = count;
@@ -888,7 +888,7 @@ public class BKDReader : PointValues
         private int ReadCompressedDim(IndexInput @in)
         {
             int compressedDim = @in.ReadByte();
-            if ((((sbyte)compressedDim) < -2) || ((sbyte)compressedDim) >= config.numDims || (version < BKDWriter.VERSION_LOW_CARDINALITY_LEAVES && ((sbyte)compressedDim) == -2))
+            if ((((sbyte)compressedDim) < -2) || ((sbyte)compressedDim) >= config.numDims || (version < BKDWriter.VersionLowCardinalityLeaves && ((sbyte)compressedDim) == -2))
             {
                 throw new CorruptIndexException("Got compressedDim=" + compressedDim, @in);
             }
@@ -985,7 +985,7 @@ public class BKDReader : PointValues
         {
             if (idx == length)
             {
-                doc = DocIdSetIterator.NO_MORE_DOCS;
+                doc = DocIdSetIterator.NoMoreDocs;
             }
             else
             {

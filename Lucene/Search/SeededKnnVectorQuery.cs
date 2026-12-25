@@ -79,14 +79,14 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
 
     internal virtual Weight CreateSeedWeight(IndexSearcher indexSearcher)
     {
-        BooleanQuery.Builder booleanSeedQueryBuilder = new BooleanQuery.Builder().Add(seed, Occur.MUST).Add(new FieldExistsQuery(field), Occur.FILTER);
+        BooleanQuery.Builder booleanSeedQueryBuilder = new BooleanQuery.Builder().Add(seed, Occur.Must).Add(new FieldExistsQuery(field), Occur.Filter);
         if (filter != null)
         {
-            booleanSeedQueryBuilder.Add(filter, Occur.FILTER);
+            booleanSeedQueryBuilder.Add(filter, Occur.Filter);
         }
 
         Query seedRewritten = indexSearcher.Rewrite(booleanSeedQueryBuilder.Build());
-        return indexSearcher.CreateWeight(seedRewritten, ScoreMode.TOP_SCORES, 1F);
+        return indexSearcher.CreateWeight(seedRewritten, ScoreMode.TopScores, 1F);
     }
 
     protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, IKnnCollectorManager knnCollectorManager)
@@ -166,7 +166,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
         public override int Advance(int target)
         {
             int newTarget = sourceDISI.Advance(target);
-            if (newTarget != NO_MORE_DOCS)
+            if (newTarget != NoMoreDocs)
             {
                 indexedDISI.Advance(newTarget);
             }
@@ -181,9 +181,9 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
 
         public override int DocID()
         {
-            if (indexedDISI.DocID() == NO_MORE_DOCS || sourceDISI.DocID() == NO_MORE_DOCS)
+            if (indexedDISI.DocID() == NoMoreDocs || sourceDISI.DocID() == NoMoreDocs)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
 
             return indexedDISI.Index();
@@ -195,7 +195,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
         public override int NextDoc()
         {
             int newTarget = sourceDISI.NextDoc();
-            if (newTarget != NO_MORE_DOCS)
+            if (newTarget != NoMoreDocs)
             {
                 indexedDISI.Advance(newTarget);
             }
@@ -238,7 +238,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
             }
             else if (idx >= sortedDocIds.Length)
             {
-                return DocIdSetIterator.NO_MORE_DOCS;
+                return DocIdSetIterator.NoMoreDocs;
             }
             else
             {
@@ -274,7 +274,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
                     BulkScorer lscorer = this.pclass.seedWeight.BulkScorer(ctx);
                     if (lscorer != null)
                     {
-                        lscorer.Score(leafCollector, leafReader.GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
+                        lscorer.Score(leafCollector, leafReader.GetLiveDocs(), 0, DocIdSetIterator.NoMoreDocs);
                     }
                 }
                 catch (CollectionTerminatedException)

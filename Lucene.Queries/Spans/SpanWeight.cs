@@ -16,9 +16,9 @@ public abstract class SpanWeight : Weight
     /// </summary>
     public enum Postings
     {
-        POSITIONS,
-        PAYLOADS,
-        OFFSETS
+        Positions,
+        Payloads,
+        Offsets
         // --------------------
         // TODO enum body members
         // public abstract int getRequiredPostings();
@@ -151,7 +151,7 @@ public abstract class SpanWeight : Weight
     public abstract Spans GetSpans(LeafReaderContext ctx, Postings requiredPostings);
     public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
     {
-        Spans spans = GetSpans(context, Postings.POSITIONS);
+        Spans spans = GetSpans(context, Postings.Positions);
         if (spans == null)
         {
             return null;
@@ -214,7 +214,7 @@ public abstract class SpanWeight : Weight
                 else
                 {
                     // simScorer won't be set when scoring isn't needed
-                    return Explanation.Match(0F, String.Format(Locale.ROOT, "match {0} in {1} without score", GetQuery(), doc));
+                    return Explanation.Match(0F, String.Format(Locale.Root, "match {0} in {1} without score", GetQuery(), doc));
                 }
             }
         }
@@ -234,7 +234,7 @@ public abstract class SpanWeight : Weight
     {
         return MatchesUtils.ForField(field, () =>
         {
-            Spans spans = GetSpans(context, Postings.OFFSETS);
+            Spans spans = GetSpans(context, Postings.Offsets);
             if (spans == null || spans.Advance(doc) != doc)
             {
                 return null;
@@ -331,7 +331,7 @@ public abstract class SpanWeight : Weight
         public bool Next()
         {
             innerTermCount = 0;
-            return spans.NextStartPosition() != Spans.NO_MORE_POSITIONS;
+            return spans.NextStartPosition() != Spans.NoMorePositions;
         }
 
         public int StartPosition()
@@ -403,12 +403,12 @@ public static class PostingsUtils
     {
         switch (postings)
         {
-            case SpanWeight.Postings.POSITIONS:
-                return PostingsEnum.POSITIONS;
-            case SpanWeight.Postings.PAYLOADS:
-                return PostingsEnum.PAYLOADS;
-            case SpanWeight.Postings.OFFSETS:
-                return (short)(PostingsEnum.PAYLOADS | PostingsEnum.OFFSETS);
+            case SpanWeight.Postings.Positions:
+                return PostingsEnum.Positions;
+            case SpanWeight.Postings.Payloads:
+                return PostingsEnum.Payloads;
+            case SpanWeight.Postings.Offsets:
+                return (short)(PostingsEnum.Payloads | PostingsEnum.Offsets);
             default:
                 throw new NotImplementedException();
         }

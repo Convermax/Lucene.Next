@@ -16,8 +16,8 @@ public class SortedSetSelector
     /// Limitations:
     /// </para>
     /// <list type="bullet">
-    /// <item><description>Fields containing <c>int.MAX_VALUE</c> or more unique values are unsupported.</description></item>
-    /// <item><description>Selectors other than (<see cref="Type.MIN"/>) require optional codec support. However several
+    /// <item><description>Fields containing <c>int.MaxValue</c> or more unique values are unsupported.</description></item>
+    /// <item><description>Selectors other than (<see cref="Type.Min"/>) require optional codec support. However several
     ///       codecs provided by Lucene, including the current default codec, support this.</description></item>
     /// </list>
     /// </summary>
@@ -26,11 +26,11 @@ public class SortedSetSelector
         /// <summary>
         /// Selects the minimum value in the set
         /// </summary>
-        MIN,
+        Min,
         /// <summary>
         /// Selects the maximum value in the set
         /// </summary>
-        MAX,
+        Max,
         /// <summary>
         /// <para>
         /// Selects the middle value in the set.
@@ -39,7 +39,7 @@ public class SortedSetSelector
         /// If the set has an even number of values, the lower of the middle two is chosen.
         /// </para>
         /// </summary>
-        MIDDLE_MIN,
+        MiddleMin,
         /// <summary>
         /// <para>
         /// Selects the middle value in the set.
@@ -48,7 +48,7 @@ public class SortedSetSelector
         /// If the set has an even number of values, the higher of the middle two is chosen
         /// </para>
         /// </summary>
-        MIDDLE_MAX
+        MiddleMax
     }
 
     /// <summary>
@@ -73,13 +73,13 @@ public class SortedSetSelector
         {
             switch (selector)
             {
-                case Type.MIN:
+                case Type.Min:
                     return new MinValue(sortedSet);
-                case Type.MAX:
+                case Type.Max:
                     return new MaxValue(sortedSet);
-                case Type.MIDDLE_MIN:
+                case Type.MiddleMin:
                     return new MiddleMinValue(sortedSet);
-                case Type.MIDDLE_MAX:
+                case Type.MiddleMax:
                     return new MiddleMaxValue(sortedSet);
                 default:
                     throw new InvalidOperationException();
@@ -161,7 +161,7 @@ public class SortedSetSelector
 
         private void SetOrd()
         {
-            if (DocID() != NO_MORE_DOCS)
+            if (DocID() != NoMoreDocs)
             {
                 ord = (int)@in.NextOrd();
             }
@@ -242,7 +242,7 @@ public class SortedSetSelector
 
         private void SetOrd()
         {
-            if (DocID() != NO_MORE_DOCS)
+            if (DocID() != NoMoreDocs)
             {
                 int docValueCount = @in.DocValueCount();
                 for (int i = 0; i < docValueCount - 1; i++)
@@ -329,7 +329,7 @@ public class SortedSetSelector
 
         private void SetOrd()
         {
-            if (DocID() != NO_MORE_DOCS)
+            if (DocID() != NoMoreDocs)
             {
                 int docValueCount = @in.DocValueCount();
                 int targetIdx = (docValueCount - 1) >>> 1;
@@ -417,7 +417,7 @@ public class SortedSetSelector
 
         private void SetOrd()
         {
-            if (DocID() != NO_MORE_DOCS)
+            if (DocID() != NoMoreDocs)
             {
                 int docValueCount = @in.DocValueCount();
                 int targetIdx = docValueCount >>> 1;

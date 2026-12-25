@@ -5,56 +5,56 @@ internal enum WordContext
     /// <summary>
     /// non-compound
     /// </summary>
-    SIMPLE_WORD,
+    SimpleWord,
     /// <summary>
     /// The first root in a word with COMPOUNDFLAG/BEGIN/MIDDLE/END compounding
     /// </summary>
-    COMPOUND_BEGIN,
+    CompoundBegin,
     /// <summary>
     /// A middle root in a word with COMPOUNDFLAG/BEGIN/MIDDLE/END compounding
     /// </summary>
-    COMPOUND_MIDDLE,
+    CompoundMiddle,
     /// <summary>
     /// The final root in a word with COMPOUNDFLAG/BEGIN/MIDDLE/END compounding
     /// </summary>
-    COMPOUND_END,
+    CompoundEnd,
     /// <summary>
-    /// The final root in a word with COMPOUNDRULE compounding. The difference to <see cref="COMPOUND_END"/>
+    /// The final root in a word with COMPOUNDRULE compounding. The difference to <see cref="CompoundEnd"/>
     /// is that this context doesn't require COMPOUNDFLAG/COMPOUNDEND flags, but allows ONLYINCOMPOUND.
     /// </summary>
-    COMPOUND_RULE_END
+    CompoundRuleEnd
 }
 
 internal static class WordContextUtils
 {
     public static bool IsCompound(this WordContext c)
     {
-        return c != WordContext.SIMPLE_WORD;
+        return c != WordContext.SimpleWord;
     }
 
     public static bool IsAffixAllowedWithoutSpecialPermit(this WordContext c, bool isPrefix)
     {
         if (isPrefix)
         {
-            return c == WordContext.COMPOUND_BEGIN;
+            return c == WordContext.CompoundBegin;
         }
-        return c == WordContext.COMPOUND_END || c == WordContext.COMPOUND_RULE_END;
+        return c == WordContext.CompoundEnd || c == WordContext.CompoundRuleEnd;
     }
 
     public static char RequiredFlag(this WordContext c, Dictionary dictionary)
     {
         switch (c)
         {
-            case WordContext.COMPOUND_BEGIN:
+            case WordContext.CompoundBegin:
                 return dictionary.compoundBegin;
-            case WordContext.COMPOUND_MIDDLE:
+            case WordContext.CompoundMiddle:
                 return dictionary.compoundMiddle;
-            case WordContext.COMPOUND_END:
+            case WordContext.CompoundEnd:
                 return dictionary.compoundEnd;
-            case WordContext.COMPOUND_RULE_END:
-            case WordContext.SIMPLE_WORD:
+            case WordContext.CompoundRuleEnd:
+            case WordContext.SimpleWord:
             default:
-                return Dictionary.FLAG_UNSET;
+                return Dictionary.FlagUnset;
         }
     }
 }

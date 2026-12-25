@@ -7,7 +7,7 @@ public class SimpleDateFormat : ICloneable
     private readonly string format;
     private readonly IFormatProvider? provider;
     private TimeZoneInfo tz = TimeZoneInfo.Local;
-    internal static readonly TimeZoneInfo GMT = TimeZoneInfo.FindSystemTimeZoneById("GMT");
+    internal static readonly TimeZoneInfo Gmt = TimeZoneInfo.FindSystemTimeZoneById("GMT");
 
     public SimpleDateFormat(string format, IFormatProvider? provider)
     {

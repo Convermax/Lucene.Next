@@ -4,18 +4,18 @@ namespace Lucene.Store;
 
 public class TestInputStreamDataInput : LuceneTestCase
 {
-    private static byte[] RANDOM_DATA;
+    private static byte[] RandomData;
     private InputStreamDataInput @in;
     public TestInputStreamDataInput()
     {
-        RANDOM_DATA = new byte[AtLeast(100)];
-        Random().NextBytes(RANDOM_DATA);
-        @in = new NoReadInputStreamDataInput(new MemoryStream(RANDOM_DATA));
+        RandomData = new byte[AtLeast(100)];
+        Random().NextBytes(RandomData);
+        @in = new NoReadInputStreamDataInput(new MemoryStream(RandomData));
     }
 
     public override void Dispose()
     {
-        RANDOM_DATA = null;
+        RandomData = null;
         base.Dispose();
         @in.Dispose();
         @in = null;
@@ -26,15 +26,15 @@ public class TestInputStreamDataInput : LuceneTestCase
         Random random = Random();
         // not using the wrapped (NoReadInputStreamDataInput) here since we want to actually read and
         // verify
-        InputStreamDataInput @in = new InputStreamDataInput(new MemoryStream(RANDOM_DATA));
-        int maxSkipTo = RANDOM_DATA.Length - 1;
+        InputStreamDataInput @in = new InputStreamDataInput(new MemoryStream(RandomData));
+        int maxSkipTo = RandomData.Length - 1;
         // skip chunks of bytes until exhausted
         for (int curr = 0; curr < maxSkipTo;)
         {
             int skipTo = TestUtil.NextInt(random, curr, maxSkipTo);
             int step = skipTo - curr;
             @in.SkipBytes(step);
-            AssertEquals(RANDOM_DATA[skipTo], @in.ReadByte());
+            AssertEquals(RandomData[skipTo], @in.ReadByte());
             // +1 for read byte
             curr = skipTo + 1;
         }
@@ -45,7 +45,7 @@ public class TestInputStreamDataInput : LuceneTestCase
     public virtual void TestNoReadWhenSkipping()
     {
         Random random = Random();
-        int maxSkipTo = RANDOM_DATA.Length - 1;
+        int maxSkipTo = RandomData.Length - 1;
         // skip chunks of bytes until exhausted
         for (int curr = 0; curr < maxSkipTo;)
         {
@@ -57,12 +57,12 @@ public class TestInputStreamDataInput : LuceneTestCase
 
     public virtual void TestFullSkip()
     {
-        @in.SkipBytes(RANDOM_DATA.Length);
+        @in.SkipBytes(RandomData.Length);
     }
 
     public virtual void TestSkipOffEnd()
     {
-        ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () => @in.SkipBytes(RANDOM_DATA.Length + 1));
+        ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () => @in.SkipBytes(RandomData.Length + 1));
     }
 
     /// <summary>

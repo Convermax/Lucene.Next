@@ -83,23 +83,23 @@ namespace Lucene.Codecs.Lucene90;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class IndexedDISI : AbstractDocIdSetIterator
 {
-    internal static readonly int BLOCK_SIZE = 65536; // The number of docIDs that a single block represents
+    internal static readonly int BlockSize = 65536; // The number of docIDs that a single block represents
     // 1024
-    private static readonly int DENSE_BLOCK_LONGS = BLOCK_SIZE / (sizeof(long) * 8);
+    private static readonly int DenseBlockLongs = BlockSize / (sizeof(long) * 8);
     // Every 512 docIDs / 8 longs
-    public static readonly byte DEFAULT_DENSE_RANK_POWER = 9;
-    internal static readonly int MAX_ARRAY_LENGTH = (1 << 12) - 1;
+    public static readonly byte DefaultDenseRankPower = 9;
+    internal static readonly int MaxArrayLength = (1 << 12) - 1;
     private static void Flush(int block, FixedBitSet buffer, int cardinality, byte denseRankPower, IndexOutput @out)
     {
-        if (Asserts.Enabled && !(block >= 0 && block < BLOCK_SIZE))
+        if (Asserts.Enabled && !(block >= 0 && block < BlockSize))
             throw new InvalidOperationException("block>=0&&block<BLOCK_SIZE");
         @out.WriteShort((short)block);
-        if (Asserts.Enabled && !(cardinality > 0 && cardinality <= BLOCK_SIZE))
+        if (Asserts.Enabled && !(cardinality > 0 && cardinality <= BlockSize))
             throw new InvalidOperationException("cardinality>0&&cardinality<=BLOCK_SIZE");
         @out.WriteShort((short)(cardinality - 1));
-        if (cardinality > MAX_ARRAY_LENGTH)
+        if (cardinality > MaxArrayLength)
         {
-            if (cardinality != BLOCK_SIZE)
+            if (cardinality != BlockSize)
             {
                 // all docs are set
                 if (denseRankPower != 255)
@@ -117,7 +117,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         else
         {
             BitSetIterator it = new BitSetIterator(buffer, cardinality);
-            for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+            for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
             {
                 @out.WriteShort((short)doc);
             }
@@ -133,10 +133,10 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         int rankMark = longsPerRank - 1;
         // 6 for the long (2^6) + 1 for 2 bytes/entry
         int rankIndexShift = denseRankPower - 7;
-        byte[] rank = new byte[DENSE_BLOCK_LONGS >> rankIndexShift];
+        byte[] rank = new byte[DenseBlockLongs >> rankIndexShift];
         long[] bits = buffer.GetBits();
         int bitCount = 0;
-        for (int word = 0; word < DENSE_BLOCK_LONGS; word++)
+        for (int word = 0; word < DenseBlockLongs; word++)
         {
             if ((word & rankMark) == 0)
             {
@@ -153,7 +153,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
 
     /// <summary>
     /// Writes the docIDs from it to out, in logical blocks, one for each 65536 docIDs in monotonically
-    /// increasing gap-less order. DENSE blocks uses <see cref="DEFAULT_DENSE_RANK_POWER"/> of 9 (every 512
+    /// increasing gap-less order. DENSE blocks uses <see cref="DefaultDenseRankPower"/> of 9 (every 512
     /// docIDs / 8 longs). The caller must keep track of the number of jump-table entries (returned by
     /// this method) as well as the denseRankPower (9 for this method) and provide them when
     /// constructing an IndexedDISI for reading.
@@ -165,7 +165,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// <exception cref="IOException">if there was an error writing to out.</exception>
     internal static short WriteBitSet(DocIdSetIterator it, IndexOutput @out)
     {
-        return WriteBitSet(it, @out, DEFAULT_DENSE_RANK_POWER);
+        return WriteBitSet(it, @out, DefaultDenseRankPower);
     }
 
     /// <summary>
@@ -176,9 +176,9 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// </summary>
     /// <param name="it">the document IDs.</param>
     /// <param name="out">destination for the blocks.</param>
-    /// <param name="denseRankPower">for <see cref="Method.DENSE"/> blocks, a rank will be written every <c>2^denseRankPower</c> docIDs. Values &lt; 7 (every 128 docIDs) or &gt; 15 (every 32768 docIDs)
+    /// <param name="denseRankPower">for <see cref="Method.Dense"/> blocks, a rank will be written every <c>2^denseRankPower</c> docIDs. Values &lt; 7 (every 128 docIDs) or &gt; 15 (every 32768 docIDs)
     ///     disables DENSE rank. Recommended values are 8-12: Every 256-4096 docIDs or 4-64 longs.
-    ///     <see cref="DEFAULT_DENSE_RANK_POWER"/> is 9: Every 512 docIDs. This should be stored in meta and
+    ///     <see cref="DefaultDenseRankPower"/> is 9: Every 512 docIDs. This should be stored in meta and
     ///     used when creating an instance of IndexedDISI.</param>
     /// <returns>the number of jump-table entries following the blocks, -1 for no entries. This should
     ///     be stored in meta and used when creating an instance of IndexedDISI.</returns>
@@ -197,7 +197,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         FixedBitSet buffer = new FixedBitSet(1 << 16);
         int[] jumps = new int[ArrayUtil.Oversize(1, sizeof(int) * 2)];
         int lastBlock = 0;
-        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.DocID())
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.DocID())
         {
             int block = doc >>> 16;
             int upTo = (int)Math.Min(int.MaxValue, (doc | 0xFFFF) + 1L);
@@ -212,15 +212,15 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
             totalCardinality += blockCardinality;
         }
 
-        // There will always be at least 1 block (NO_MORE_DOCS)
+        // There will always be at least 1 block (NoMoreDocs)
         // Last entry is a SPARSE with blockIndex == 32767 and the single entry 65535, which becomes the
-        // docID NO_MORE_DOCS
+        // docID NoMoreDocs
         // To avoid creating 65K jump-table entries, only a single entry is created pointing to the
-        // offset of the NO_MORE_DOCS block, with the jumpBlockIndex set to the logical EMPTY block
+        // offset of the NoMoreDocs block, with the jumpBlockIndex set to the logical EMPTY block
         // after all real blocks.
         jumps = AddJumps(jumps, @out.GetFilePointer() - origo, totalCardinality, lastBlock, lastBlock + 1);
-        buffer.Set(DocIdSetIterator.NO_MORE_DOCS & 0xFFFF);
-        Flush(DocIdSetIterator.NO_MORE_DOCS >>> 16, buffer, 1, denseRankPower, @out);
+        buffer.Set(DocIdSetIterator.NoMoreDocs & 0xFFFF);
+        Flush(DocIdSetIterator.NoMoreDocs >>> 16, buffer, 1, denseRankPower, @out);
         // offset+index jump-table stored at the end
         return FlushBlockJumps(jumps, lastBlock + 1, @out);
     }
@@ -247,7 +247,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     {
         if (blockCount == 2)
         {
-            // Jumps with a single real entry + NO_MORE_DOCS is just wasted space so we ignore
+            // Jumps with a single real entry + NoMoreDocs is just wasted space so we ignore
             // that
             blockCount = 0;
         }
@@ -327,7 +327,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         this.jumpTableEntryCount = jumpTableEntryCount;
         this.denseRankPower = denseRankPower;
         int rankIndexShift = denseRankPower - 7;
-        this.denseRankTable = denseRankPower == 255 ? null : new byte[DENSE_BLOCK_LONGS >> rankIndexShift];
+        this.denseRankTable = denseRankPower == 255 ? null : new byte[DenseBlockLongs >> rankIndexShift];
         this.cost = cost;
     }
 
@@ -492,7 +492,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         if (jumpTable != null && blockIndex >= (block >> 16) + 2)
         {
             // If the jumpTableEntryCount is exceeded, there are no further bits. Last entry is always
-            // NO_MORE_DOCS
+            // NoMoreDocs
             int inRangeBlockIndex = blockIndex < jumpTableEntryCount ? blockIndex : jumpTableEntryCount - 1;
             int index = jumpTable.ReadInt(inRangeBlockIndex * (long)sizeof(int) * 2);
             int offset = jumpTable.ReadInt(inRangeBlockIndex * (long)sizeof(int) * 2 + sizeof(int));
@@ -520,21 +520,21 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         int numValues = 1 + ShortUtils.ToUnsignedInt(slice.ReadShort());
         index = nextBlockIndex;
         nextBlockIndex = index + numValues;
-        if (numValues <= MAX_ARRAY_LENGTH)
+        if (numValues <= MaxArrayLength)
         {
-            method = Method.SPARSE;
+            method = Method.Sparse;
             blockEnd = slice.GetFilePointer() + (numValues << 1);
             nextExistDocInBlock = -1;
         }
-        else if (numValues == BLOCK_SIZE)
+        else if (numValues == BlockSize)
         {
-            method = Method.ALL;
+            method = Method.All;
             blockEnd = slice.GetFilePointer();
             gap = block - index - 1;
         }
         else
         {
-            method = Method.DENSE;
+            method = Method.Dense;
             denseBitmapOffset = slice.GetFilePointer() + (denseRankTable == null ? 0 : denseRankTable.Length);
             blockEnd = denseBitmapOffset + (1 << 13);
             // Performance consideration: All rank (default 128 * 16 bits) are loaded up front. This
@@ -631,7 +631,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         //
         // }
         //
-        SPARSE,
+        Sparse,
         // DENSE {
         //
         //     @Override
@@ -694,7 +694,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         //
         // }
         //
-        DENSE,
+        Dense,
         // ALL {
         //
         //     @Override
@@ -713,7 +713,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         //
         // }
         //
-        ALL
+        All
         // --------------------
         // TODO enum body members
         // --------------------
@@ -753,7 +753,7 @@ internal static class MethodUitls
     {
         switch (method)
         {
-            case IndexedDISI.Method.SPARSE:
+            case IndexedDISI.Method.Sparse:
                 {
                     int targetInBlock = target & 0xFFFF;
                     // TODO: binary search
@@ -771,7 +771,7 @@ internal static class MethodUitls
                     }
                     return false;
                 }
-            case IndexedDISI.Method.DENSE:
+            case IndexedDISI.Method.Dense:
                 {
                     int targetInBlock = target & 0xFFFF;
                     int targetWordIndex = targetInBlock >>> 6;
@@ -813,7 +813,7 @@ internal static class MethodUitls
                     // No set bits in the block at or after the wanted position.
                     return false;
                 }
-            case IndexedDISI.Method.ALL:
+            case IndexedDISI.Method.All:
                 {
                     disi.doc = target;
                     disi.index = target - disi.gap;
@@ -828,7 +828,7 @@ internal static class MethodUitls
     {
         switch (method)
         {
-            case IndexedDISI.Method.SPARSE:
+            case IndexedDISI.Method.Sparse:
                 {
                     int targetInBlock = target & 0xFFFF;
                     // TODO: binary search
@@ -861,7 +861,7 @@ internal static class MethodUitls
                     disi.exists = false;
                     return false;
                 }
-            case IndexedDISI.Method.DENSE:
+            case IndexedDISI.Method.Dense:
                 {
                     int targetInBlock = target & 0xFFFF;
                     int targetWordIndex = targetInBlock >>> 6;
@@ -882,7 +882,7 @@ internal static class MethodUitls
                     disi.index = disi.numberOfOnes - LongUtils.BitCount(leftBits);
                     return (leftBits & 1L) != 0;
                 }
-            case IndexedDISI.Method.ALL:
+            case IndexedDISI.Method.All:
                 {
                     disi.index = target - disi.gap;
                     return true;
@@ -896,7 +896,7 @@ internal static class MethodUitls
     {
         switch (method)
         {
-            case IndexedDISI.Method.SPARSE:
+            case IndexedDISI.Method.Sparse:
                 {
                     bitSet.Set(disi.doc - offset);
                     for (; disi.index < disi.nextBlockIndex;)
@@ -915,16 +915,16 @@ internal static class MethodUitls
                     }
                     return false;
                 }
-            case IndexedDISI.Method.DENSE:
+            case IndexedDISI.Method.Dense:
                 {
                     if (disi.bitSet == null)
                     {
-                        disi.bitSet = new FixedBitSet(IndexedDISI.BLOCK_SIZE);
+                        disi.bitSet = new FixedBitSet(IndexedDISI.BlockSize);
                     }
                     int destFrom = disi.doc - offset;
                     int destTo = MathUtil.UnsignedMin(upTo, offset + bitSet.Length());
                     int sourceFrom = disi.doc & 0xFFFF;
-                    int sourceTo = Math.Min(destTo - disi.block, IndexedDISI.BLOCK_SIZE);
+                    int sourceTo = Math.Min(destTo - disi.block, IndexedDISI.BlockSize);
                     long fp = disi.slice.GetFilePointer();
                     // seek back a long to include current word (disi.word).
                     disi.slice.Seek(fp - sizeof(long));
@@ -949,7 +949,7 @@ internal static class MethodUitls
                         return found;
                     }
                 }
-            case IndexedDISI.Method.ALL:
+            case IndexedDISI.Method.All:
                 {
                     int blockEnd = disi.block | 0xFFFF;
                     if (upTo <= blockEnd)
@@ -973,11 +973,11 @@ internal static class MethodUitls
     {
         switch (method)
         {
-            case IndexedDISI.Method.SPARSE:
+            case IndexedDISI.Method.Sparse:
                 {
                     return disi.doc + 1;
                 }
-            case IndexedDISI.Method.DENSE:
+            case IndexedDISI.Method.Dense:
                 {
                     if (disi.word == -1L)
                     {
@@ -985,7 +985,7 @@ internal static class MethodUitls
                     }
                     return disi.doc + 1;
                 }
-            case IndexedDISI.Method.ALL:
+            case IndexedDISI.Method.All:
                 {
                     return (disi.doc | 0xFFFF) + 1;
                 }

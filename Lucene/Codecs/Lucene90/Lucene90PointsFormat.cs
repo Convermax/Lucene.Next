@@ -26,30 +26,30 @@ namespace Lucene.Codecs.Lucene90;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene90PointsFormat : PointsFormat
 {
-    internal static readonly string DATA_CODEC_NAME = "Lucene90PointsFormatData";
-    internal static readonly string INDEX_CODEC_NAME = "Lucene90PointsFormatIndex";
-    internal static readonly string META_CODEC_NAME = "Lucene90PointsFormatMeta";
+    internal static readonly string DataCodecName = "Lucene90PointsFormatData";
+    internal static readonly string IndexCodecName = "Lucene90PointsFormatIndex";
+    internal static readonly string MetaCodecName = "Lucene90PointsFormatMeta";
     /// <summary>
     /// Filename extension for the leaf blocks
     /// </summary>
-    public static readonly string DATA_EXTENSION = "kdd";
+    public static readonly string DataExtension = "kdd";
     /// <summary>
     /// Filename extension for the index per field
     /// </summary>
-    public static readonly string INDEX_EXTENSION = "kdi";
+    public static readonly string IndexExtension = "kdi";
     /// <summary>
     /// Filename extension for the meta per field
     /// </summary>
-    public static readonly string META_EXTENSION = "kdm";
-    internal static readonly int VERSION_START = 0;
-    internal static readonly int VERSION_BKD_VECTORIZED_BPV24 = 1;
-    internal static readonly int VERSION_CURRENT = VERSION_BKD_VECTORIZED_BPV24;
-    private static readonly Dictionary<int, int> VERSION_TO_BKD_VERSION = Map.Of(VERSION_START, BKDWriter.VERSION_META_FILE, VERSION_BKD_VECTORIZED_BPV24, BKDWriter.VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21);
+    public static readonly string MetaExtension = "kdm";
+    internal static readonly int VersionStart = 0;
+    internal static readonly int VersionBkdVectorizedBpv24 = 1;
+    internal static readonly int VersionCurrent = VersionBkdVectorizedBpv24;
+    private static readonly Dictionary<int, int> VersionToBkdVersion = Map.Of(VersionStart, BKDWriter.VersionMetaFile, VersionBkdVectorizedBpv24, BKDWriter.VersionVectorizeBpv24AndIntroduceBpv21);
     private readonly int version;
     /// <summary>
     /// Sole constructor
     /// </summary>
-    public Lucene90PointsFormat() : this(VERSION_CURRENT)
+    public Lucene90PointsFormat() : this(VersionCurrent)
     {
     }
 
@@ -58,7 +58,7 @@ public sealed class Lucene90PointsFormat : PointsFormat
     /// </summary>
     internal Lucene90PointsFormat(int version)
     {
-        if (VERSION_TO_BKD_VERSION.ContainsKey(version) == false)
+        if (VersionToBkdVersion.ContainsKey(version) == false)
         {
             throw new ArgumentException("Invalid version: " + version);
         }
@@ -78,6 +78,6 @@ public sealed class Lucene90PointsFormat : PointsFormat
 
     internal static int BkdVersion(int version)
     {
-        return VERSION_TO_BKD_VERSION[version];
+        return VersionToBkdVersion[version];
     }
 }

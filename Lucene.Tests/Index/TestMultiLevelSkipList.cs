@@ -41,7 +41,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
         for (int i = 0; i < 5000; i++)
         {
             Document d1 = new Document();
-            d1.Add(NewTextField(term.Field(), term.Text(), Field.Store.NO));
+            d1.Add(NewTextField(term.Field(), term.Text(), Field.Store.No));
             writer.AddDocument(d1);
         }
 
@@ -52,7 +52,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             counter = 0;
-            PostingsEnum tp = reader.Postings(term, PostingsEnum.ALL);
+            PostingsEnum tp = reader.Postings(term, PostingsEnum.All);
             // no skips
             CheckSkipTo(tp, 14, 185);
             // one skip on level 0
@@ -87,7 +87,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
         private readonly AtomicInt32 payloadCount = new AtomicInt32(-1);
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(tokenizer, new PayloadFilter(payloadCount, tokenizer));
         }
     }

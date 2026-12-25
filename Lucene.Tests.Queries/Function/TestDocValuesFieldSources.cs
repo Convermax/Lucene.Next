@@ -7,7 +7,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Packed;
-using static Lucene.Index.DocValuesType;
 
 namespace Lucene.Queries.Function;
 
@@ -22,20 +21,20 @@ public class TestDocValuesFieldSources : LuceneTestCase
         Field f;
         switch (type)
         {
-            case BINARY:
+            case DocValuesType.Binary:
                 f = new BinaryDocValuesField("dv", new BytesRef());
                 break;
-            case SORTED:
+            case DocValuesType.Sorted:
                 f = new SortedDocValuesField("dv", new BytesRef());
                 break;
-            case NUMERIC:
+            case DocValuesType.Numeric:
                 f = new NumericDocValuesField("dv", 0);
                 break;
-            case SORTED_NUMERIC:
+            case DocValuesType.SortedNumeric:
                 f = new SortedNumericDocValuesField("dv", 0);
                 break;
-            case NONE:
-            case SORTED_SET:
+            case DocValuesType.None:
+            case DocValuesType.SortedSet:
             default:
                 throw new InvalidOperationException();
         }
@@ -50,8 +49,8 @@ public class TestDocValuesFieldSources : LuceneTestCase
             id.SetLongValue(i);
             switch (type)
             {
-                case SORTED:
-                case BINARY:
+                case DocValuesType.Sorted:
+                case DocValuesType.Binary:
                     do
                     {
                         vals[i] = TestUtil.RandomSimpleString(Random(), 20);
@@ -59,14 +58,14 @@ public class TestDocValuesFieldSources : LuceneTestCase
                     while (((string)vals[i]).IsEmpty());
                     f.SetBytesValue(new BytesRef((string)vals[i]));
                     break;
-                case NUMERIC:
-                case SORTED_NUMERIC:
+                case DocValuesType.Numeric:
+                case DocValuesType.SortedNumeric:
                     int bitsPerValue = RandomNumbers.RandomIntBetween(Random(), 1, 31); // keep it an int
                     vals[i] = (long)Random().NextInt((int)PackedInts.MaxValue(bitsPerValue));
                     f.SetLongValue((long)vals[i]);
                     break;
-                case NONE:
-                case SORTED_SET:
+                case DocValuesType.None:
+                case DocValuesType.SortedSet:
                 default:
                     throw new InvalidOperationException();
             }
@@ -86,19 +85,19 @@ public class TestDocValuesFieldSources : LuceneTestCase
             ValueSource vs;
             switch (type)
             {
-                case BINARY:
-                case SORTED:
+                case DocValuesType.Binary:
+                case DocValuesType.Sorted:
                     vs = new BytesRefFieldSource("dv");
                     break;
-                case NUMERIC:
+                case DocValuesType.Numeric:
                     vs = new LongFieldSource("dv");
                     break;
-                case SORTED_NUMERIC:
+                case DocValuesType.SortedNumeric:
                     // Since we are not indexing multiple values, MIN and MAX should work the same way
-                    vs = Random().NextBoolean() ? new MultiValuedLongFieldSource("dv", SortedNumericSelector.Type.MIN) : new MultiValuedLongFieldSource("dv", SortedNumericSelector.Type.MAX);
+                    vs = Random().NextBoolean() ? new MultiValuedLongFieldSource("dv", SortedNumericSelector.Type.Min) : new MultiValuedLongFieldSource("dv", SortedNumericSelector.Type.Max);
                     break;
-                case NONE:
-                case SORTED_SET:
+                case DocValuesType.None:
+                case DocValuesType.SortedSet:
                 default:
                     throw new InvalidOperationException();
             }
@@ -125,12 +124,12 @@ public class TestDocValuesFieldSources : LuceneTestCase
                 object expected = vals[ids.IntVal(i)];
                 switch (type)
                 {
-                    case SORTED:
+                    case DocValuesType.Sorted:
                         // no exception
                         values.OrdVal(i);
                         AssertTrue(values.NumOrd() >= 1);
-                        goto case BINARY;
-                    case BINARY:
+                        goto case DocValuesType.Binary;
+                    case DocValuesType.Binary:
                         AssertEquals(expected, values.ObjectVal(i));
                         AssertEquals(expected, values.StrVal(i));
                         AssertEquals(expected, values.ObjectVal(i));
@@ -138,12 +137,12 @@ public class TestDocValuesFieldSources : LuceneTestCase
                         AssertTrue(values.BytesVal(i, bytes));
                         AssertEquals(new BytesRef((string)expected), bytes.Get());
                         break;
-                    case NUMERIC:
-                    case SORTED_NUMERIC:
+                    case DocValuesType.Numeric:
+                    case DocValuesType.SortedNumeric:
                         AssertEquals(Convert.ToInt64(expected), values.LongVal(i));
                         break;
-                    case NONE:
-                    case SORTED_SET:
+                    case DocValuesType.None:
+                    case DocValuesType.SortedSet:
                     default:
                         throw new InvalidOperationException();
                 }
@@ -158,7 +157,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
     {
         foreach (DocValuesType type in Enum.GetValues<DocValuesType>())
         {
-            if (type != DocValuesType.SORTED_SET && type != DocValuesType.NONE)
+            if (type != DocValuesType.SortedSet && type != DocValuesType.None)
             {
                 Test(type);
             }

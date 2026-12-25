@@ -15,8 +15,8 @@ namespace Lucene.Analysis.NGram;
 /// </summary>
 public class EdgeNGramTokenizer : NGramTokenizer
 {
-    public static readonly int DEFAULT_MAX_GRAM_SIZE = 1;
-    public static readonly int DEFAULT_MIN_GRAM_SIZE = 1;
+    public static readonly int DefaultMaxGramSize = 1;
+    public static readonly int DefaultMinGramSize = 1;
     /// <summary>
     /// Creates EdgeNGramTokenizer that can generate n-grams in the sizes of the given range
     /// </summary>

@@ -95,10 +95,10 @@ public class TestSynonymQuery : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new StringField("f", "a", Field.Store.NO));
+        doc.Add(new StringField("f", "a", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("f", "b", Field.Store.NO));
+        doc.Add(new StringField("f", "b", Field.Store.No));
         for (int i = 0; i < 10; ++i)
         {
             w.AddDocument(doc);
@@ -112,7 +112,7 @@ public class TestSynonymQuery : LuceneTestCase
         TopDocs topDocs = searcher.Search(query, collectorManager);
         if (topDocs.totalHits.value < totalHitsThreshold)
         {
-            AssertEquals(new TotalHits(11, TotalHitsRelation.EQUAL_TO), topDocs.totalHits);
+            AssertEquals(new TotalHits(11, TotalHitsRelation.EqualTo), topDocs.totalHits);
         }
 
         // All docs must have the same score
@@ -137,7 +137,7 @@ public class TestSynonymQuery : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetOmitNorms(true);
         doc.Add(new Field("f", "c", ft));
         w.AddDocument(doc);
@@ -170,7 +170,7 @@ public class TestSynonymQuery : LuceneTestCase
         TopDocs topDocs = searcher.Search(query, collectorManager);
         if (topDocs.totalHits.value < totalHitsThreshold)
         {
-            AssertEquals(TotalHitsRelation.EQUAL_TO, topDocs.totalHits.relation);
+            AssertEquals(TotalHitsRelation.EqualTo, topDocs.totalHits.relation);
             AssertEquals(22, topDocs.totalHits.value);
         }
         else if (searcher.GetSlices().Length == 1)
@@ -178,7 +178,7 @@ public class TestSynonymQuery : LuceneTestCase
             // The relation changes only once a single collector has counted more hits than the
             // threshold. With several slices each collector may see too few hits for that, and the
             // count then stays exact.
-            AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
+            AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, topDocs.totalHits.relation);
         }
 
         // All docs must have the same score
@@ -327,7 +327,7 @@ public class TestSynonymQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100); // at night, make sure some terms have skip data
+        int numDocs = TestNightly ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; ++i)
         {
             Document doc = new Document();
@@ -338,7 +338,7 @@ public class TestSynonymQuery : LuceneTestCase
                 int freq = TestUtil.NextInt(Random(), 1, 1 << Random().NextInt(3));
                 for (int k = 0; k < freq; ++k)
                 {
-                    doc.Add(new TextField("foo", Convert.ToString(start + j), Field.Store.NO));
+                    doc.Add(new TextField("foo", Convert.ToString(start + j), Field.Store.No));
                 }
             }
 
@@ -356,19 +356,19 @@ public class TestSynonymQuery : LuceneTestCase
                 term2 = Random().NextInt(15);
             }
             while (term1 == term2);
-            float boost1 = Random().NextBoolean() ? Math.Max(Random().NextFloat(), Float.MIN_NORMAL) : 1F;
-            float boost2 = Random().NextBoolean() ? Math.Max(Random().NextFloat(), Float.MIN_NORMAL) : 1F;
+            float boost1 = Random().NextBoolean() ? Math.Max(Random().NextFloat(), Float.MinNormal) : 1F;
+            float boost2 = Random().NextBoolean() ? Math.Max(Random().NextFloat(), Float.MinNormal) : 1F;
             Query query = new SynonymQuery.Builder("foo").AddTerm(new Term("foo", Convert.ToString(term1)), boost1).AddTerm(new Term("foo", Convert.ToString(term2)), boost2).Build();
             TopScoreDocCollectorManager completeManager = new TopScoreDocCollectorManager(10, int.MaxValue); // COMPLETE
-            TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 1); // TOP_SCORES
+            TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 1); // TopScores
             TopDocs complete = searcher.Search(query, completeManager);
             TopDocs topScores = searcher.Search(query, topScoresManager);
             CheckHits.CheckEqual(query, complete.scoreDocs, topScores.scoreDocs);
             int filterTerm = Random().NextInt(15);
-            Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.FILTER).Build();
+            Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.Must).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.Filter).Build();
             // COMPLETE
             completeManager = new TopScoreDocCollectorManager(10, int.MaxValue);
-            // TOP_SCORES
+            // TopScores
             topScoresManager = new TopScoreDocCollectorManager(10, 1);
             complete = searcher.Search(filteredQuery, completeManager);
             topScores = searcher.Search(filteredQuery, topScoresManager);
@@ -385,7 +385,7 @@ public class TestSynonymQuery : LuceneTestCase
         // zero length SynonymQuery is rewritten
         SynonymQuery q = new SynonymQuery.Builder("f").Build();
         AssertTrue(q.GetTerms().IsEmpty());
-        AssertEquals(searcher.Rewrite(q), MatchNoDocsQuery.INSTANCE);
+        AssertEquals(searcher.Rewrite(q), MatchNoDocsQuery.Instance);
         // non-boosted single term SynonymQuery is rewritten
         q = new SynonymQuery.Builder("f").AddTerm(new Term("f"), 1F).Build();
         AssertEquals(q.GetTerms().Count, 1);
@@ -412,8 +412,8 @@ public class TestSynonymQuery : LuceneTestCase
             // "b" is not indexed, so "a" is the only synonym in the segment
             Query query = new SynonymQuery.Builder("f").AddTerm(new Term("f", "a")).AddTerm(new Term("f", "b")).Build();
             // Weight#scorer doesn't mark the scorer as top-level, like for a clause of a BooleanQuery
-            Scorer scorer = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-            Scorer termScorer = searcher.CreateWeight(new TermQuery(new Term("f", "a")), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+            Scorer scorer = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TopScores, 1F).Scorer(context);
+            Scorer termScorer = searcher.CreateWeight(new TermQuery(new Term("f", "a")), ScoreMode.TopScores, 1F).Scorer(context);
             int upTo = -1;
             do
             {
@@ -422,7 +422,7 @@ public class TestSynonymQuery : LuceneTestCase
                 AssertEquals(upTo, scorer.AdvanceShallow(target));
                 AssertEquals(termScorer.GetMaxScore(upTo), scorer.GetMaxScore(upTo), 0F);
             }
-            while (upTo != DocIdSetIterator.NO_MORE_DOCS);
+            while (upTo != DocIdSetIterator.NoMoreDocs);
         }
     }
 
@@ -439,7 +439,7 @@ public class TestSynonymQuery : LuceneTestCase
             foreach (float boost in new float[] { 1F, 0.5F })
             {
                 Query query = new SynonymQuery.Builder("f").AddTerm(new Term("f", "a"), boost).AddTerm(new Term("f", "b")).Build();
-                Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1F);
+                Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TopScores, 1F);
                 ScorerSupplier supplier = weight.ScorerSupplier(context);
                 supplier.SetTopLevelScoringClause();
                 Scorer scorer = supplier.Get(long.MaxValue);
@@ -448,7 +448,7 @@ public class TestSynonymQuery : LuceneTestCase
                 // Doc 0 has the top score, so the blocks where every doc has "a" once can't compete
                 scorer.SetMinCompetitiveScore(MathUtils.NextUp(scorer.Score()));
                 int numVisited = 1;
-                while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
                     numVisited++;
                 }
@@ -465,7 +465,7 @@ public class TestSynonymQuery : LuceneTestCase
     private static DirectoryReader IndexSingleTermBlocks(Directory dir)
     {
         // Without norms, scores only depend on the frequency of "a"
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetOmitNorms(true);
         // The default codec writes impacts for every block, unlike some random postings formats.
         // LogMergePolicy keeps docs in insertion order when merging down to one segment.

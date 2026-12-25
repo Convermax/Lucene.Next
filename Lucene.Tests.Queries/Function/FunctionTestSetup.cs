@@ -17,40 +17,40 @@ public abstract class FunctionTestSetup : LuceneTestCase
     /// Actual score computation order is slightly different than assumptios this allows for a small
     /// amount of variation
     /// </summary>
-    protected static readonly float TEST_SCORE_TOLERANCE_DELTA = 0.001F;
+    protected static readonly float TestScoreToleranceDelta = 0.001F;
     // select a primary number > 2
-    protected static readonly int N_DOCS = 17;
-    protected static readonly string ID_FIELD = "id";
-    protected static readonly string TEXT_FIELD = "text";
-    protected static readonly string INT_FIELD = "iii";
+    protected static readonly int NDocs = 17;
+    protected static readonly string IdField = "id";
+    protected static readonly string TextFieldName = "text";
+    protected static readonly string IntFieldName = "iii";
     /// <summary>
-    /// This field is multiValued and should give the exact same results as {@link #INT_FIELD} when
+    /// This field is multiValued and should give the exact same results as {@link #IntFieldName} when
     /// used with MIN selector
     /// </summary>
-    protected static readonly string INT_FIELD_MV_MIN = "iii_min";
+    protected static readonly string IntFieldMvMin = "iii_min";
     /// <summary>
-    /// This field is multiValued and should give the exact same results as {@link #INT_FIELD} when
+    /// This field is multiValued and should give the exact same results as {@link #IntFieldName} when
     /// used with MAX selector
     /// </summary>
-    protected static readonly string INT_FIELD_MV_MAX = "iii_max";
-    protected static readonly string FLOAT_FIELD = "fff";
+    protected static readonly string IntFieldMvMax = "iii_max";
+    protected static readonly string FloatFieldName = "fff";
     /// <summary>
-    /// This field is multiValued and should give the exact same results as {@link #FLOAT_FIELD} when
+    /// This field is multiValued and should give the exact same results as {@link #FloatFieldName} when
     /// used with MIN selector
     /// </summary>
-    protected static readonly string FLOAT_FIELD_MV_MIN = "fff_min";
+    protected static readonly string FloatFieldMvMin = "fff_min";
     /// <summary>
-    /// This field is multiValued and should give the exact same results as {@link #FLOAT_FIELD} when
+    /// This field is multiValued and should give the exact same results as {@link #FloatFieldName} when
     /// used with MAX selector
     /// </summary>
-    protected static readonly string FLOAT_FIELD_MV_MAX = "fff_max";
-    protected ValueSource INT_VALUESOURCE = new IntFieldSource(INT_FIELD);
-    protected ValueSource INT_MV_MIN_VALUESOURCE = new MultiValuedIntFieldSource(INT_FIELD_MV_MIN, SortedNumericSelector.Type.MIN);
-    protected ValueSource INT_MV_MAX_VALUESOURCE = new MultiValuedIntFieldSource(INT_FIELD_MV_MAX, SortedNumericSelector.Type.MAX);
-    protected ValueSource FLOAT_VALUESOURCE = new FloatFieldSource(FLOAT_FIELD);
-    protected ValueSource FLOAT_MV_MIN_VALUESOURCE = new MultiValuedFloatFieldSource(FLOAT_FIELD_MV_MIN, SortedNumericSelector.Type.MIN);
-    protected ValueSource FLOAT_MV_MAX_VALUESOURCE = new MultiValuedFloatFieldSource(FLOAT_FIELD_MV_MAX, SortedNumericSelector.Type.MAX);
-    private static readonly string[] DOC_TEXT_LINES = new[]
+    protected static readonly string FloatFieldMvMax = "fff_max";
+    protected ValueSource IntValuesource = new IntFieldSource(IntFieldName);
+    protected ValueSource IntMvMinValuesource = new MultiValuedIntFieldSource(IntFieldMvMin, SortedNumericSelector.Type.Min);
+    protected ValueSource IntMvMaxValuesource = new MultiValuedIntFieldSource(IntFieldMvMax, SortedNumericSelector.Type.Max);
+    protected ValueSource FloatValuesource = new FloatFieldSource(FloatFieldName);
+    protected ValueSource FloatMvMinValuesource = new MultiValuedFloatFieldSource(FloatFieldMvMin, SortedNumericSelector.Type.Min);
+    protected ValueSource FloatMvMaxValuesource = new MultiValuedFloatFieldSource(FloatFieldMvMax, SortedNumericSelector.Type.Max);
+    private static readonly string[] DocTextLines = new[]
     {
         "Well, this is just some plain text we use for creating the ",
         "test documents. It used to be a text from an online collection ",
@@ -81,7 +81,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
 
     protected static void CreateIndex(bool doMultiSegment)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: setUp");
         }
@@ -97,25 +97,25 @@ public abstract class FunctionTestSetup : LuceneTestCase
 
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         // add docs not exactly in natural ID order, to verify we do check the order of docs by scores
-        int remaining = N_DOCS;
-        bool[] done = new bool[N_DOCS];
+        int remaining = NDocs;
+        bool[] done = new bool[NDocs];
         int i = 0;
         while (remaining > 0)
         {
             if (done[i])
             {
-                throw new Exception("to set this test correctly N_DOCS=" + N_DOCS + " must be primary and greater than 2!");
+                throw new Exception("to set this test correctly N_DOCS=" + NDocs + " must be primary and greater than 2!");
             }
 
             AddDoc(iw, i);
             done[i] = true;
-            i = (i + 4) % N_DOCS;
+            i = (i + 4) % NDocs;
             remaining--;
         }
 
         if (!doMultiSegment)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: setUp full merge");
             }
@@ -124,7 +124,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
         }
 
         iw.Dispose();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: setUp done close");
         }
@@ -135,49 +135,49 @@ public abstract class FunctionTestSetup : LuceneTestCase
         Document d = new Document();
         Field f;
         int scoreAndID = i + 1;
-        FieldType customType = new FieldType(TextField.TYPE_STORED);
+        FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetTokenized(false);
         customType.SetOmitNorms(true);
         // for debug purposes
-        f = NewField(ID_FIELD, Id2String(scoreAndID), customType);
+        f = NewField(IdField, Id2String(scoreAndID), customType);
         d.Add(f);
-        d.Add(new SortedDocValuesField(ID_FIELD, new BytesRef(Id2String(scoreAndID))));
-        FieldType customType2 = new FieldType(TextField.TYPE_NOT_STORED);
+        d.Add(new SortedDocValuesField(IdField, new BytesRef(Id2String(scoreAndID))));
+        FieldType customType2 = new FieldType(TextField.TypeNotStored);
         customType2.SetOmitNorms(true);
-        f = NewField(TEXT_FIELD, "text of doc" + scoreAndID + TextLine(i), customType2); // for regular search
+        f = NewField(TextFieldName, "text of doc" + scoreAndID + TextLine(i), customType2); // for regular search
         d.Add(f);
         // for function scoring
-        f = new StoredField(INT_FIELD, scoreAndID);
+        f = new StoredField(IntFieldName, scoreAndID);
         d.Add(f);
-        d.Add(new NumericDocValuesField(INT_FIELD, scoreAndID));
+        d.Add(new NumericDocValuesField(IntFieldName, scoreAndID));
         // for function scoring
-        f = new StoredField(FLOAT_FIELD, scoreAndID);
+        f = new StoredField(FloatFieldName, scoreAndID);
         d.Add(f);
-        d.Add(new NumericDocValuesField(FLOAT_FIELD, FloatUtils.FloatToRawIntBits(scoreAndID)));
-        f = new StoredField(INT_FIELD_MV_MIN, scoreAndID);
+        d.Add(new NumericDocValuesField(FloatFieldName, FloatUtils.FloatToRawIntBits(scoreAndID)));
+        f = new StoredField(IntFieldMvMin, scoreAndID);
         d.Add(f);
-        f = new StoredField(INT_FIELD_MV_MIN, scoreAndID + 1);
+        f = new StoredField(IntFieldMvMin, scoreAndID + 1);
         d.Add(f);
-        d.Add(new SortedNumericDocValuesField(INT_FIELD_MV_MIN, scoreAndID));
-        d.Add(new SortedNumericDocValuesField(INT_FIELD_MV_MIN, scoreAndID + 1));
-        f = new StoredField(INT_FIELD_MV_MAX, scoreAndID);
+        d.Add(new SortedNumericDocValuesField(IntFieldMvMin, scoreAndID));
+        d.Add(new SortedNumericDocValuesField(IntFieldMvMin, scoreAndID + 1));
+        f = new StoredField(IntFieldMvMax, scoreAndID);
         d.Add(f);
-        f = new StoredField(INT_FIELD_MV_MAX, scoreAndID - 1);
+        f = new StoredField(IntFieldMvMax, scoreAndID - 1);
         d.Add(f);
-        d.Add(new SortedNumericDocValuesField(INT_FIELD_MV_MAX, scoreAndID));
-        d.Add(new SortedNumericDocValuesField(INT_FIELD_MV_MAX, scoreAndID - 1));
-        f = new StoredField(FLOAT_FIELD_MV_MIN, scoreAndID);
+        d.Add(new SortedNumericDocValuesField(IntFieldMvMax, scoreAndID));
+        d.Add(new SortedNumericDocValuesField(IntFieldMvMax, scoreAndID - 1));
+        f = new StoredField(FloatFieldMvMin, scoreAndID);
         d.Add(f);
-        f = new StoredField(FLOAT_FIELD_MV_MIN, scoreAndID + 1);
+        f = new StoredField(FloatFieldMvMin, scoreAndID + 1);
         d.Add(f);
-        d.Add(new SortedNumericDocValuesField(FLOAT_FIELD_MV_MIN, NumericUtils.FloatToSortableInt(scoreAndID)));
-        d.Add(new SortedNumericDocValuesField(FLOAT_FIELD_MV_MIN, NumericUtils.FloatToSortableInt(scoreAndID + 1)));
-        f = new StoredField(FLOAT_FIELD_MV_MAX, scoreAndID);
+        d.Add(new SortedNumericDocValuesField(FloatFieldMvMin, NumericUtils.FloatToSortableInt(scoreAndID)));
+        d.Add(new SortedNumericDocValuesField(FloatFieldMvMin, NumericUtils.FloatToSortableInt(scoreAndID + 1)));
+        f = new StoredField(FloatFieldMvMax, scoreAndID);
         d.Add(f);
-        f = new StoredField(FLOAT_FIELD_MV_MAX, scoreAndID - 1);
+        f = new StoredField(FloatFieldMvMax, scoreAndID - 1);
         d.Add(f);
-        d.Add(new SortedNumericDocValuesField(FLOAT_FIELD_MV_MAX, NumericUtils.FloatToSortableInt(scoreAndID)));
-        d.Add(new SortedNumericDocValuesField(FLOAT_FIELD_MV_MAX, NumericUtils.FloatToSortableInt(scoreAndID - 1)));
+        d.Add(new SortedNumericDocValuesField(FloatFieldMvMax, NumericUtils.FloatToSortableInt(scoreAndID)));
+        d.Add(new SortedNumericDocValuesField(FloatFieldMvMax, NumericUtils.FloatToSortableInt(scoreAndID - 1)));
         iw.AddDocument(d);
         Log("added: " + d);
     }
@@ -186,7 +186,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
     protected static string Id2String(int scoreAndID)
     {
         string s = "000000000" + scoreAndID;
-        int n = ("" + N_DOCS).Length + 3;
+        int n = ("" + NDocs).Length + 3;
         int k = s.Length - n;
         return "ID" + s.Substring(k);
     }
@@ -194,7 +194,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
     // some text line for regular search
     private static string TextLine(int docNum)
     {
-        return DOC_TEXT_LINES[docNum % DOC_TEXT_LINES.Length];
+        return DocTextLines[docNum % DocTextLines.Length];
     }
 
     // extract expected doc score from its ID Field: "ID7" --> 7.0
@@ -206,7 +206,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
     // debug messages (change DBG to true for anything to print)
     protected static void Log(object o)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println(o.ToString());
         }

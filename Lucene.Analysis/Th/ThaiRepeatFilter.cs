@@ -12,7 +12,7 @@ public sealed class ThaiRepeatFilter : TokenFilter
     /// <summary>
     /// Thai Maiyamok character (ๆ)
     /// </summary>
-    public const char MAIYAMOK = '\u0E46';
+    public const char Maiyamok = '\u0E46';
 
     private readonly ICharTermAttribute termAtt;
     private readonly IOffsetAttribute offsetAtt;
@@ -87,7 +87,7 @@ public sealed class ThaiRepeatFilter : TokenFilter
 
             // Case 2: Token has trailing Maiyamok attached (e.g. "เร็วๆ")
             int maiyamokCount = 0;
-            while (len - 1 - maiyamokCount >= 0 && buffer[len - 1 - maiyamokCount] == MAIYAMOK)
+            while (len - 1 - maiyamokCount >= 0 && buffer[len - 1 - maiyamokCount] == Maiyamok)
             {
                 maiyamokCount++;
             }
@@ -140,7 +140,7 @@ public sealed class ThaiRepeatFilter : TokenFilter
         }
         for (int i = 0; i < len; i++)
         {
-            if (buffer[i] != MAIYAMOK)
+            if (buffer[i] != Maiyamok)
             {
                 return false;
             }

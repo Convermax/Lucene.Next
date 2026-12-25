@@ -8,7 +8,7 @@ namespace Lucene.Util.Automaton;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class RunAutomaton : IAccountable
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(RunAutomaton));
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(RunAutomaton));
     internal readonly Automaton automaton;
     internal readonly int alphabetSize;
     internal readonly int size;
@@ -289,6 +289,6 @@ public abstract class RunAutomaton : IAccountable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES + accept.RamBytesUsed() + (matchAllSuffix == null ? 0 : matchAllSuffix.RamBytesUsed()) + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(classmap) + RamUsageEstimator.SizeOfObject(points) + RamUsageEstimator.SizeOfObject(transitions);
+        return BaseRamBytes + accept.RamBytesUsed() + (matchAllSuffix == null ? 0 : matchAllSuffix.RamBytesUsed()) + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(classmap) + RamUsageEstimator.SizeOfObject(points) + RamUsageEstimator.SizeOfObject(transitions);
     }
 }

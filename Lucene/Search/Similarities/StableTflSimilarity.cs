@@ -38,28 +38,28 @@ public class StableTflSimilarity : Similarity
     /// <summary>
     /// Default k1 value used in Lucene's implementation of BM25.
     /// </summary>
-    public const float DEFAULT_K1 = 1.2F;
+    public const float DefaultK1 = 1.2F;
     /// <summary>
     /// Empirical value of c derived from modeling term frequency in English corpuses.
     /// </summary>
-    public const float DEFAULT_C = 0.917F;
+    public const float DefaultC = 0.917F;
     /// <summary>
     /// Default k3 value. A negative value disables query-term frequency saturation.
     /// </summary>
-    public const float DEFAULT_K3 = -1F;
+    public const float DefaultK3 = -1F;
     /// <summary>
     /// Multiplicative constant to term matching probability. Non-adjustable by users.
     /// </summary>
     private const float M = 0.00781F;
     /// <summary>
-    /// Default term length if term BytesRef can't be decoded with UTF_8. This is close to the average
+    /// Default term length if term BytesRef can't be decoded with Utf8. This is close to the average
     /// word length in English.
     /// </summary>
-    private const float NON_UTF_8_DEFAULT_TERM_LENGTH = 5;
+    private const float NonUtf8DefaultTermLength = 5;
     /// <summary>
     /// Cache of decoded bytes.
     /// </summary>
-    private static readonly float[] LENGTH_TABLE = new float[256];
+    private static readonly float[] LengthTable = new float[256];
     /// <summary>
     /// StableTFL with these default values:
     ///
@@ -73,7 +73,7 @@ public class StableTflSimilarity : Similarity
     {
         for (int i = 0; i < 256; i++)
         {
-            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)i);
+            LengthTable[i] = SmallFloat.Byte4ToInt((byte)i);
         }
     }
 
@@ -130,7 +130,7 @@ public class StableTflSimilarity : Similarity
     /// <param name="c">Controls how much term length affects term rarity (decay constant).</param>
     /// <exception cref="ArgumentException">if <c>k1</c> is infinite or negative</exception>
     /// <exception cref="ArgumentException">if <c>c</c> is infinite or negative</exception>
-    public StableTflSimilarity(float k1, float c) : this(k1, c, DEFAULT_K3)
+    public StableTflSimilarity(float k1, float c) : this(k1, c, DefaultK3)
     {
     }
 
@@ -143,7 +143,7 @@ public class StableTflSimilarity : Similarity
     /// <item><description><c>k3 = -1</c> (query-term frequency saturation disabled)</description></item>
     /// </list>
     /// </summary>
-    public StableTflSimilarity() : this(DEFAULT_K1, DEFAULT_C, DEFAULT_K3)
+    public StableTflSimilarity() : this(DefaultK1, DefaultC, DefaultK3)
     {
     }
 
@@ -174,7 +174,7 @@ public class StableTflSimilarity : Similarity
 
     /// <summary>
     /// Returns the number of code points in this UTF8 sequence. If invalid codepoint header byte
-    /// occurs or the content is prematurely truncated, return NON_UTF_8_DEFAULT_TERM_LENGTH.
+    /// occurs or the content is prematurely truncated, return NonUtf8DefaultTermLength.
     /// </summary>
     private static float GetTermLength(BytesRef termText)
     {
@@ -184,7 +184,7 @@ public class StableTflSimilarity : Similarity
         }
         catch (ArgumentException)
         {
-            return NON_UTF_8_DEFAULT_TERM_LENGTH;
+            return NonUtf8DefaultTermLength;
         }
     }
 
@@ -198,7 +198,7 @@ public class StableTflSimilarity : Similarity
             termLengths[i] = termLength;
             for (int j = 0; j < cache.Length; j++)
             {
-                float docLength = LENGTH_TABLE[j];
+                float docLength = LengthTable[j];
                 cache[j] += Tr(termLength, docLength);
             }
         }
@@ -224,7 +224,7 @@ public class StableTflSimilarity : Similarity
         private readonly float[] termLengths;
         /// <summary>
         /// cache[i] stores the precomputed weight (boost times the summed term rarity (tr) of all query
-        /// terms) for a specific document length (LENGTH_TABLE[i]).
+        /// terms) for a specific document length (LengthTable[i]).
         /// </summary>
         private readonly float[] cache;
         internal TflScorer(float boost, float k1, float c, float[] termLengths, float[] cache)
@@ -295,7 +295,7 @@ public class StableTflSimilarity : Similarity
 
         private Explanation ExplainTR(float termLength, long norm)
         {
-            float docLength = LENGTH_TABLE[((byte)norm) & 0xff];
+            float docLength = LengthTable[((byte)norm) & 0xff];
             IList<Explanation> subs = new List<Explanation>(ExplainTrConstantFactors());
             subs.Add(Explanation.Match(termLength, "tl, term length"));
             subs.Add(Explanation.Match(docLength, "dl, document length"));

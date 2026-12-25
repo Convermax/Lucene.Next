@@ -42,7 +42,7 @@ public class AssertingCollector : FilterCollector
         ILeafCollector @in = base.GetLeafCollector(context);
         hasFinishedCollectingPreviousLeaf = false;
         int docBase = context.docBase;
-        return new AnonymousAssertingLeafCollector(@in, 0, DocIdSetIterator.NO_MORE_DOCS, this, docBase);
+        return new AnonymousAssertingLeafCollector(@in, 0, DocIdSetIterator.NoMoreDocs, this, docBase);
     }
 
     private sealed class AnonymousAssertingLeafCollector : AssertingLeafCollector

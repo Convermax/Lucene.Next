@@ -36,7 +36,7 @@ public class BpVectorReorderer : AbstractBPReorderer
     /// <summary>
     /// Minimum problem size that will result in tasks being split.
     /// </summary>
-    private static readonly int FORK_THRESHOLD = 8192;
+    private static readonly int ForkThreshold = 8192;
     /// <summary>
     /// Limits how many incremental updates we do before initiating a full recalculation. Some wasted
     /// work is done when this is exceeded, but more is saved when it is not. Setting this to zero
@@ -45,15 +45,15 @@ public class BpVectorReorderer : AbstractBPReorderer
     /// accumulates, which seems to be around 50, thus resulting in suboptimal reordering. It's not
     /// clear how helpful this is though; measurements vary, so it is currently disabled (= 0).
     /// </summary>
-    private static readonly int MAX_CENTROID_UPDATES = 0;
+    private static readonly int MaxCentroidUpdates = 0;
     private readonly string partitionField;
     /// <summary>
     /// Constructor.
     /// </summary>
     public BpVectorReorderer(string partitionField)
     {
-        SetMinPartitionSize(DEFAULT_MIN_PARTITION_SIZE);
-        SetMaxIters(DEFAULT_MAX_ITERS);
+        SetMinPartitionSize(DefaultMinPartitionSize);
+        SetMaxIters(DefaultMaxIters);
         // 10% of the available heap size by default
         SetRAMBudgetMB(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1024D / 1024D / 10D);
         this.partitionField = partitionField;
@@ -149,7 +149,7 @@ public class BpVectorReorderer : AbstractBPReorderer
                 return true;
             }
 
-            return problemSize > FORK_THRESHOLD;
+            return problemSize > ForkThreshold;
         }
     }
 
@@ -223,7 +223,7 @@ public class BpVectorReorderer : AbstractBPReorderer
                     break;
                 }
 
-                if (moved > MAX_CENTROID_UPDATES)
+                if (moved > MaxCentroidUpdates)
                 {
                     // if we swapped too many times we don't use the relative calculation because it
                     // introduces too much error
@@ -264,12 +264,12 @@ public class BpVectorReorderer : AbstractBPReorderer
 
             switch (vectorSimilarity)
             {
-                case VectorSimilarityFunction.EUCLIDEAN:
-                case VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT:
+                case VectorSimilarityFunction.Euclidean:
+                case VectorSimilarityFunction.MaximumInnerProduct:
                     VectorScalarMul(1 / (float)ids.length, centroid);
                     break;
-                case VectorSimilarityFunction.DOT_PRODUCT:
-                case VectorSimilarityFunction.COSINE:
+                case VectorSimilarityFunction.DotProduct:
+                case VectorSimilarityFunction.Cosine:
                     VectorScalarMul(1 / (float)Math.Sqrt(VectorUtil.DotProduct(centroid, centroid)), centroid);
                     break;
             }
@@ -284,7 +284,7 @@ public class BpVectorReorderer : AbstractBPReorderer
              * costly, especially as the vector dimension increases, so we try to parallelize it.  We also
              * have the option of performing incremental updates based on the difference of the previous and
              * the new centroid, which can be less costly, but introduces incremental numeric error, and
-             * needs tuning to be usable. It is disabled by default (see MAX_CENTROID_UPDATES).
+             * needs tuning to be usable. It is disabled by default (see MaxCentroidUpdates).
              */
             new ComputeBiasTask(ids.ints, biases, ids.offset, ids.offset + ids.length, leftCentroid, rightCentroid, threadLocal, executor, depth, vectorScore).Compute();
             VectorSubtract(leftCentroid, rightCentroid, scratch);
@@ -396,7 +396,7 @@ public class BpVectorReorderer : AbstractBPReorderer
         {
             // recompute centroid to check the incremental calculation
             float[] check = new float[centroid.Length];
-            ComputeCentroid(ids, vectors, check, VectorSimilarityFunction.EUCLIDEAN);
+            ComputeCentroid(ids, vectors, check, VectorSimilarityFunction.Euclidean);
             for (int i = 0; i < check.Length; ++i)
             {
                 float diff = Math.Abs(check[i] - centroid[i]);
@@ -421,7 +421,7 @@ public class BpVectorReorderer : AbstractBPReorderer
             // swaps is reasonable.
             // We want the net effect to be moving "from" left->right and "to" right->left
             // (1) scratch = to - from
-            if (count <= MAX_CENTROID_UPDATES && vectorScore == VectorSimilarityFunction.EUCLIDEAN)
+            if (count <= MaxCentroidUpdates && vectorScore == VectorSimilarityFunction.Euclidean)
             {
                 int relativeMidpoint = midPoint - ids.offset;
                 VectorSubtract(vectors.VectorValue(toId), vectors.VectorValue(fromId), scratch);
@@ -437,7 +437,7 @@ public class BpVectorReorderer : AbstractBPReorderer
 
             idArr[from] = toId;
             idArr[to] = fromId;
-            if (count <= MAX_CENTROID_UPDATES)
+            if (count <= MaxCentroidUpdates)
             {
                 if (Asserts.Enabled && !CentroidValid(leftCentroid, vectors, new IntsRef(idArr, ids.offset, midPoint - ids.offset), count))
                     throw new InvalidOperationException("CentroidValid(leftCentroid,vectors,newIntsRef(idArr,ids.offset,midPoint-ids.offset),count)");
@@ -525,9 +525,9 @@ public class BpVectorReorderer : AbstractBPReorderer
         {
             return vectorScore switch
             {
-                VectorSimilarityFunction.EUCLIDEAN => VectorUtil.SquareDistance(vector, leftCentroid) - VectorUtil.SquareDistance(vector, rightCentroid),
-                VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT or VectorSimilarityFunction.COSINE or VectorSimilarityFunction.DOT_PRODUCT => VectorUtil.DotProduct(vector, rightCentroid) - VectorUtil.DotProduct(vector, leftCentroid),
-                _ => throw new InvalidOperationException("unsupported vector score: " + vectorScore)
+                VectorSimilarityFunction.Euclidean => VectorUtil.SquareDistance(vector, leftCentroid) - VectorUtil.SquareDistance(vector, rightCentroid),
+                VectorSimilarityFunction.MaximumInnerProduct or VectorSimilarityFunction.Cosine or VectorSimilarityFunction.DotProduct => VectorUtil.DotProduct(vector, rightCentroid) - VectorUtil.DotProduct(vector, leftCentroid),
+                _ => throw new InvalidOperationException("unsupported vector score: " + vectorScore.Name())
             };
         }
     }
@@ -691,7 +691,7 @@ public class BpVectorReorderer : AbstractBPReorderer
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
             IndexWriterConfig iwc = new IndexWriterConfig();
-            iwc.SetOpenMode(OpenMode.CREATE);
+            iwc.SetOpenMode(OpenMode.Create);
             using (IndexWriter writer = new IndexWriter(directory, iwc))
             {
                 foreach (LeafReaderContext ctx in reader.Leaves())
@@ -722,7 +722,7 @@ public class BpVectorReorderer : AbstractBPReorderer
       */
         }
 
-        if (finfo.GetVectorEncoding() != VectorEncoding.FLOAT32)
+        if (finfo.GetVectorEncoding() != VectorEncoding.Float32)
         {
             return null; /*
       throw new IllegalStateException(
@@ -755,7 +755,7 @@ public class BpVectorReorderer : AbstractBPReorderer
         int ord = 0;
         int nextNullDoc = values.Size();
         DocIdSetIterator it = values.GetEnumerator();
-        for (int nextDoc = it.NextDoc(); nextDoc != NO_MORE_DOCS; nextDoc = it.NextDoc())
+        for (int nextDoc = it.NextDoc(); nextDoc != NoMoreDocs; nextDoc = it.NextDoc())
         {
             while (docid < nextDoc)
             {

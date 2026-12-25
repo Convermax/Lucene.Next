@@ -19,10 +19,10 @@ public class TestJavaLoggingInfoStream : LuceneTestCase
 {
     public virtual void Test()
     {
-        AssumeTrue("invalid logging configuration for testing", Logger.GetGlobal().IsLoggable(Level.WARNING));
+        AssumeTrue("invalid logging configuration for testing", Logger.GetGlobal().IsLoggable(Level.Warning));
         var component = "TESTCOMPONENT" + Random().NextInt();
         var loggerName = "lucene." + component;
-        using (var stream = new JavaLoggingInfoStream(Level.WARNING))
+        using (var stream = new JavaLoggingInfoStream(Level.Warning))
         {
             AssertTrue(stream.IsEnabled(component));
             stream.Message(component, "Test message to be logged.");

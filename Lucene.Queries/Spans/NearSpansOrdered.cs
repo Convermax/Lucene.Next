@@ -55,7 +55,7 @@ public class NearSpansOrdered : ConjunctionSpans
         if (Asserts.Enabled && !Unpositioned())
             throw new InvalidOperationException("Unpositioned()");
         oneExhaustedInCurrentDoc = false;
-        while (subSpans[0].NextStartPosition() != NO_MORE_POSITIONS && !oneExhaustedInCurrentDoc)
+        while (subSpans[0].NextStartPosition() != NoMorePositions && !oneExhaustedInCurrentDoc)
         {
             if (StretchToOrder() && matchWidth <= allowedSlop)
             {
@@ -86,7 +86,7 @@ public class NearSpansOrdered : ConjunctionSpans
         }
 
         oneExhaustedInCurrentDoc = false;
-        while (subSpans[0].NextStartPosition() != NO_MORE_POSITIONS && !oneExhaustedInCurrentDoc)
+        while (subSpans[0].NextStartPosition() != NoMorePositions && !oneExhaustedInCurrentDoc)
         {
             if (StretchToOrder() && matchWidth <= allowedSlop)
             {
@@ -94,7 +94,7 @@ public class NearSpansOrdered : ConjunctionSpans
             }
         }
 
-        return matchStart = matchEnd = NO_MORE_POSITIONS;
+        return matchStart = matchEnd = NoMorePositions;
     }
 
     /// <summary>
@@ -106,19 +106,19 @@ public class NearSpansOrdered : ConjunctionSpans
     {
         Spans prevSpans = subSpans[0];
         matchStart = prevSpans.StartPosition();
-        if (Asserts.Enabled && !(prevSpans.StartPosition() != NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(prevSpans.StartPosition() != NoMorePositions))
             throw new InvalidOperationException("prevSpans no start position " + prevSpans);
-        if (Asserts.Enabled && !(prevSpans.EndPosition() != NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(prevSpans.EndPosition() != NoMorePositions))
             throw new InvalidOperationException("prevSpans.EndPosition()!=NO_MORE_POSITIONS");
         matchWidth = 0;
         for (int i = 1; i < subSpans.Length; i++)
         {
             Spans spans = subSpans[i];
-            if (Asserts.Enabled && !(spans.StartPosition() != NO_MORE_POSITIONS))
+            if (Asserts.Enabled && !(spans.StartPosition() != NoMorePositions))
                 throw new InvalidOperationException("spans.StartPosition()!=NO_MORE_POSITIONS");
-            if (Asserts.Enabled && !(spans.EndPosition() != NO_MORE_POSITIONS))
+            if (Asserts.Enabled && !(spans.EndPosition() != NoMorePositions))
                 throw new InvalidOperationException("spans.EndPosition()!=NO_MORE_POSITIONS");
-            if (AdvancePosition(spans, prevSpans.EndPosition()) == NO_MORE_POSITIONS)
+            if (AdvancePosition(spans, prevSpans.EndPosition()) == NoMorePositions)
             {
                 oneExhaustedInCurrentDoc = true;
                 return false;

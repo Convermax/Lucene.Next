@@ -16,22 +16,22 @@ public class TestFeatureSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         doc.Add(new FeatureField("field", "name", 30.1F));
-        doc.Add(NewStringField("value", "30.1", Field.Store.YES));
+        doc.Add(NewStringField("value", "30.1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FeatureField("field", "name", 1.3F));
-        doc.Add(NewStringField("value", "1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FeatureField("field", "name", 4.2F));
-        doc.Add(NewStringField("value", "4.2", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         StoredFields storedFields = searcher.StoredFields();
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // numeric order
         AssertEquals("30.1", storedFields.Document(td.scoreDocs[0].doc)["value"]);
@@ -51,18 +51,18 @@ public class TestFeatureSort : LuceneTestCase
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FeatureField("field", "name", 1.3F));
-        doc.Add(NewStringField("value", "1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FeatureField("field", "name", 4.2F));
-        doc.Add(NewStringField("value", "4.2", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
@@ -83,18 +83,18 @@ public class TestFeatureSort : LuceneTestCase
         writer.Commit();
         doc = new Document();
         doc.Add(new FeatureField("field", "name", 1.3F));
-        doc.Add(NewStringField("value", "1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FeatureField("field", "name", 4.2F));
-        doc.Add(NewStringField("value", "4.2", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
@@ -116,18 +116,18 @@ public class TestFeatureSort : LuceneTestCase
         writer.Commit();
         doc = new Document();
         doc.Add(new FeatureField("field", "name", 1.3F));
-        doc.Add(NewStringField("value", "1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FeatureField("field", "name", 4.2F));
-        doc.Add(NewStringField("value", "4.2", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
@@ -155,18 +155,18 @@ public class TestFeatureSort : LuceneTestCase
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FeatureField("field", "name", 1.3F));
-        doc.Add(NewStringField("value", "1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FeatureField("field", "name", 4.2F));
-        doc.Add(NewStringField("value", "4.2", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(7, td.totalHits.value);
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
@@ -194,10 +194,10 @@ public class TestFeatureSort : LuceneTestCase
                 float f;
                 do
                 {
-                    int freq = TestUtil.NextInt(Random(), 1, FeatureField.MAX_FREQ);
+                    int freq = TestUtil.NextInt(Random(), 1, FeatureField.MaxFreq);
                     f = FeatureField.DecodeFeatureValue(freq);
                 }
-                while (f < FloatUtils.MIN_NORMAL);
+                while (f < FloatUtils.MinNormal);
                 doc.Add(new NumericDocValuesField("float", FloatUtils.FloatToIntBits(f)));
                 doc.Add(new FeatureField("feature", "foo", f));
             }
@@ -214,16 +214,16 @@ public class TestFeatureSort : LuceneTestCase
         {
             if (topDocs == null)
             {
-                topDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, new Sort(new SortField("float", SortFieldType.FLOAT, true)));
-                featureTopDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
+                topDocs = searcher.Search(MatchAllDocsQuery.Instance, 10, new Sort(new SortField("float", SortFieldType.Float, true)));
+                featureTopDocs = searcher.Search(MatchAllDocsQuery.Instance, 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
             }
             else
             {
-                topDocs = searcher.SearchAfter(topDocs.scoreDocs[topDocs.scoreDocs.Length - 1], MatchAllDocsQuery.INSTANCE, 10, new Sort(new SortField("float", SortFieldType.FLOAT, true)));
-                featureTopDocs = searcher.SearchAfter(featureTopDocs.scoreDocs[featureTopDocs.scoreDocs.Length - 1], MatchAllDocsQuery.INSTANCE, 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
+                topDocs = searcher.SearchAfter(topDocs.scoreDocs[topDocs.scoreDocs.Length - 1], MatchAllDocsQuery.Instance, 10, new Sort(new SortField("float", SortFieldType.Float, true)));
+                featureTopDocs = searcher.SearchAfter(featureTopDocs.scoreDocs[featureTopDocs.scoreDocs.Length - 1], MatchAllDocsQuery.Instance, 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
             }
 
-            CheckHits.CheckEqual(MatchAllDocsQuery.INSTANCE, topDocs.scoreDocs, featureTopDocs.scoreDocs);
+            CheckHits.CheckEqual(MatchAllDocsQuery.Instance, topDocs.scoreDocs, featureTopDocs.scoreDocs);
         }
         while (topDocs.scoreDocs.Length > 0);
         r.Dispose();

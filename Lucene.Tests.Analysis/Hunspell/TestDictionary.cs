@@ -302,7 +302,7 @@ public class TestDictionary : LuceneTestCase
         AssertEquals("UTF-8", GetDictionaryEncoding("SET\t UTF-8\n"));
         AssertEquals("UTF-8", GetDictionaryEncoding("﻿SET\tUTF-8\n"));
         AssertEquals("UTF-8", GetDictionaryEncoding("﻿SET\tUTF-8\r\n"));
-        AssertEquals(Dictionary.DEFAULT_CHARSET.Name(), GetDictionaryEncoding(""));
+        AssertEquals(Dictionary.DefaultCharset.Name(), GetDictionaryEncoding(""));
     }
 
     private static string GetDictionaryEncoding(string affFile)
@@ -319,9 +319,9 @@ public class TestDictionary : LuceneTestCase
 
     public virtual void TestUtf8Flag()
     {
-        Dictionary.FlagParsingStrategy strategy = Dictionary.GetFlagParsingStrategy("FLAG\tUTF-8", Dictionary.DEFAULT_CHARSET);
+        Dictionary.FlagParsingStrategy strategy = Dictionary.GetFlagParsingStrategy("FLAG\tUTF-8", Dictionary.DefaultCharset);
         string src = "привет";
-        string asAscii = Dictionary.DEFAULT_CHARSET.GetString(src.GetBytes(UTF8));
+        string asAscii = Dictionary.DefaultCharset.GetString(src.GetBytes(UTF8));
         AssertNotEquals(src, asAscii);
         AssertEquals(src, new string(strategy.ParseFlags(asAscii)));
     }

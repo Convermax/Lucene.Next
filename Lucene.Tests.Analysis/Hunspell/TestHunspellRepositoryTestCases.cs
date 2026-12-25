@@ -17,7 +17,7 @@ namespace Lucene.Analysis.Hunspell;
 [RunWith(typeof(Parameterized))]
 public class TestHunspellRepositoryTestCases
 {
-    private static readonly HashSet<string> EXPECTED_FAILURES = Set.Of("hu", "morph", "opentaal_keepcase", "nepali", "utf8_nonbmp", "phone");
+    private static readonly HashSet<string> ExpectedFailures = Set.Of("hu", "morph", "opentaal_keepcase", "nepali", "utf8_nonbmp", "phone");
     private readonly string testName;
     private readonly System.IO.DirectoryInfo pathPrefix;
     public TestHunspellRepositoryTestCases(string testName, System.IO.DirectoryInfo pathPrefix)
@@ -55,7 +55,7 @@ public class TestHunspellRepositoryTestCases
     public virtual void Test()
     {
         Action test = (() => TestSpellChecking.CheckSpellCheckerExpectations(pathPrefix));
-        if (EXPECTED_FAILURES.Contains(testName))
+        if (ExpectedFailures.Contains(testName))
         {
             JUnitAssert.AssertThrows(typeof(Exception), test);
         }

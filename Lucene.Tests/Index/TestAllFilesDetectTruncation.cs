@@ -37,11 +37,11 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
 
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
-        FieldType textWithTermVectorsType = new FieldType(TextField.TYPE_STORED);
+        FieldType textWithTermVectorsType = new FieldType(TextField.TypeStored);
         textWithTermVectorsType.SetStoreTermVectors(true);
         Field text = new Field("text", "", textWithTermVectorsType);
         doc.Add(text);
-        Field termString = new StringField("string", "", Field.Store.YES);
+        Field termString = new StringField("string", "", Field.Store.Yes);
         doc.Add(termString);
         Field dvString = new SortedDocValuesField("string", new BytesRef());
         doc.Add(dvString);
@@ -64,7 +64,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             riw.AddDocument(doc);
         }
 
-        if (TEST_NIGHTLY == false)
+        if (TestNightly == false)
         {
             riw.ForceMerge(1);
         }
@@ -79,7 +79,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
     {
         foreach (string name in dir.ListAll())
         {
-            if (name.Equals(IndexWriter.WRITE_LOCK_NAME) == false)
+            if (name.Equals(IndexWriter.WriteLockName) == false)
             {
                 TruncateOneFile(dir, name);
             }
@@ -95,7 +95,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             int lostBytes = TestUtil.NextInt(Random(), 1, (int)Math.Min(100, victimLength));
             if (Asserts.Enabled && !(victimLength > 0))
                 throw new InvalidOperationException("victimLength>0");
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: now truncate file " + victim + " by removing " + lostBytes + " of " + victimLength + " bytes");
             }
@@ -104,7 +104,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             {
                 if (name.Equals(victim) == false)
                 {
-                    dirCopy.CopyFrom(dir, name, name, IOContext.DEFAULT);
+                    dirCopy.CopyFrom(dir, name, name, IOContext.Default);
                 }
                 else
                 {
@@ -122,8 +122,8 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
                         }
                     }
 
-                    using (IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
-                    using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
+                    using (IndexOutput @out = dirCopy.CreateOutput(name, IOContext.Default))
+                    using (IndexInput @in = dir.OpenInput(name, IOContext.Readonce))
                     {
                         @out.CopyBytes(@in, victimLength - lostBytes);
                     }
@@ -138,7 +138,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             // these confusing errors about open files:
             ExpectThrows<Exception>(typeof(Exception), () => DirectoryReader.Open(dirCopy).Dispose());
             // CheckIndex should also fail:
-            ExpectThrows<Exception>(typeof(Exception), () => TestUtil.CheckIndex(dirCopy, CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null));
+            ExpectThrows<Exception>(typeof(Exception), () => TestUtil.CheckIndex(dirCopy, CheckIndexLevel.MinLevelForSlowChecks, true, true, null));
         }
     }
 }

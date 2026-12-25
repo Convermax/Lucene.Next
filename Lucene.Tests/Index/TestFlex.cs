@@ -18,10 +18,10 @@ public class TestFlex : LuceneTestCase
             if (iter == 0)
             {
                 Document doc = new Document();
-                doc.Add(NewTextField("field1", "this is field1", Field.Store.NO));
-                doc.Add(NewTextField("field2", "this is field2", Field.Store.NO));
-                doc.Add(NewTextField("field3", "aaa", Field.Store.NO));
-                doc.Add(NewTextField("field4", "bbb", Field.Store.NO));
+                doc.Add(NewTextField("field1", "this is field1", Field.Store.No));
+                doc.Add(NewTextField("field2", "this is field2", Field.Store.No));
+                doc.Add(NewTextField("field3", "aaa", Field.Store.No));
+                doc.Add(NewTextField("field4", "bbb", Field.Store.No));
                 for (int i = 0; i < DOC_COUNT; i++)
                 {
                     w.AddDocument(doc);
@@ -34,7 +34,7 @@ public class TestFlex : LuceneTestCase
 
             IndexReader r = DirectoryReader.Open(w);
             TermsEnum terms = MultiTerms.GetTerms(r, "field3").GetEnumerator();
-            AssertEquals(TermsEnum.SeekStatus.END, terms.SeekCeil(new BytesRef("abc")));
+            AssertEquals(TermsEnum.SeekStatus.End, terms.SeekCeil(new BytesRef("abc")));
             r.Dispose();
         }
 
@@ -47,7 +47,7 @@ public class TestFlex : LuceneTestCase
         Directory d = NewDirectory();
         IndexWriter w = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())));
         Document doc = new Document();
-        doc.Add(NewTextField("f", "a b c", Field.Store.NO));
+        doc.Add(NewTextField("f", "a b c", Field.Store.No));
         w.AddDocument(doc);
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);

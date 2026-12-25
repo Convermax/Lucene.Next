@@ -34,7 +34,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         DocIdSetIterator approximation = ConjunctionUtils.IntersectIterators(Arrays.Stream(postings).Map((p) => (DocIdSetIterator)p.postings).ToList());
         IImpactsSource impactsSource = MergeImpacts(Arrays.Stream(postings).Map((p) => p.impacts).ToArray());
         this.impactsApproximation = new ImpactsDISI(approximation, new MaxScoreCache(impactsSource, scorer));
-        if (scoreMode == ScoreMode.TOP_SCORES)
+        if (scoreMode == ScoreMode.TopScores)
         {
             // TODO: only do this when this is the top-level scoring clause
             // (ScorerSupplier#setTopLevelScoringClause) to save the overhead of wrapping with ImpactsDISI
@@ -67,7 +67,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
     internal override float MaxFreq()
     {
-        // Load freqs eagerly so maxFreq() can be called before resetPositions() in TOP_SCORES
+        // Load freqs eagerly so maxFreq() can be called before resetPositions() in TopScores
         // mode. PhraseScorer uses this to short-circuit non-competitive documents
         // before paying the cost of resetPositions() + nextMatch().
         int minFreq = postings[0].postings.Freq();

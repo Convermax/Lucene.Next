@@ -10,13 +10,13 @@ public class TestIndexWriterLockRelease : LuceneTestCase
         Directory dir = NewFSDirectory(CreateTempDir("testLockRelease"));
         try
         {
-            new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+            new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
         }
         catch (FileNotFoundException)
         {
             try
             {
-                new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+                new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
             }
             catch (FileNotFoundException)
             {

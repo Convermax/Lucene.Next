@@ -19,7 +19,7 @@ public class OrdinalMap : IAccountable
 {
     private class SegmentMap : IAccountable
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(SegmentMap));
+        private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(SegmentMap));
         /// <summary>
         /// Build a map from an index into a sorted view of `weights` to an index into `weights`.
         /// </summary>
@@ -94,7 +94,7 @@ public class OrdinalMap : IAccountable
 
         public virtual long RamBytesUsed()
         {
-            return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(newToOld) + RamUsageEstimator.SizeOf(oldToNew);
+            return BaseRamBytesUsed + RamUsageEstimator.SizeOf(newToOld) + RamUsageEstimator.SizeOf(oldToNew);
         }
     }
 
@@ -155,7 +155,7 @@ public class OrdinalMap : IAccountable
         return new OrdinalMap(owner, subs, segmentMap, acceptableOverheadRatio);
     }
 
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OrdinalMap));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(OrdinalMap));
     /// <summary>
     /// Cache key of whoever asked for this awful thing
     /// </summary>
@@ -232,8 +232,8 @@ public class OrdinalMap : IAccountable
         // even though we accept an overhead ratio, we keep these ones with COMPACT
         // since they are only used to resolve values given a global ord, which is
         // slow anyway
-        PackedLongValues.Builder globalOrdDeltas = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
-        PackedLongValues.Builder firstSegments = PackedLongValues.PackedBuilder(PackedInts.COMPACT);
+        PackedLongValues.Builder globalOrdDeltas = PackedLongValues.MonotonicBuilder(PackedInts.Compact);
+        PackedLongValues.Builder firstSegments = PackedLongValues.PackedBuilder(PackedInts.Compact);
         long firstSegmentBits = 0L;
         PackedLongValues.Builder[] ordDeltas = new PackedLongValues.Builder[subs.Length];
         for (int i = 0; i < ordDeltas.Length; i++)
@@ -319,14 +319,14 @@ public class OrdinalMap : IAccountable
             globalOrd++;
         }
 
-        long ramBytesUsed = BASE_RAM_BYTES_USED + segmentMap.RamBytesUsed();
+        long ramBytesUsed = BaseRamBytesUsed + segmentMap.RamBytesUsed();
         this.valueCount = globalOrd;
         // If the first segment contains all of the global ords, then we can apply a small optimization
         // and hardcode the first segment indices and global ord deltas as all zeroes.
         if (ordDeltaBits.Length > 0 && ordDeltaBits[0] == 0L && firstSegmentBits == 0L)
         {
-            this.firstSegments = LongValues.ZEROES;
-            this.globalOrdDeltas = LongValues.ZEROES;
+            this.firstSegments = LongValues.Zeroes;
+            this.globalOrdDeltas = LongValues.Zeroes;
         }
         else
         {
@@ -347,7 +347,7 @@ public class OrdinalMap : IAccountable
             {
                 // segment ords perfectly match global ordinals
                 // likely in case of low cardinalities and large segments
-                segmentToGlobalOrds[i] = LongValues.IDENTITY;
+                segmentToGlobalOrds[i] = LongValues.Identity;
             }
             else
             {

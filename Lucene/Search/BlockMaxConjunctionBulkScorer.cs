@@ -13,7 +13,7 @@ namespace Lucene.Search;
 /// </summary>
 internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
 {
-    private static readonly int MAX_WINDOW_SIZE = 65536;
+    private static readonly int MaxWindowSize = 65536;
     private readonly Scorer[] scorers;
     private readonly Scorable[] scorables;
     private readonly DocIdSetIterator[] iterators;
@@ -79,14 +79,14 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
             // NOTE: windowMax is inclusive
             int windowMax = Math.Min(scorers[0].AdvanceShallow(windowMin), max - 1);
             // Ensure the scoring window not too big, this especially works for the default implementation
-            // of `Scorer#advanceShallow` which may return `DocIdSetIterator#NO_MORE_DOCS`.
-            windowMax = MathUtil.UnsignedMin(windowMax, windowMin + MAX_WINDOW_SIZE);
+            // of `Scorer#advanceShallow` which may return `DocIdSetIterator#NoMoreDocs`.
+            windowMax = MathUtil.UnsignedMin(windowMax, windowMin + MaxWindowSize);
             float maxWindowScore = ComputeMaxScore(windowMin, windowMax);
             ScoreWindowScoreFirst(collector, acceptDocs, windowMin, windowMax + 1, maxWindowScore);
             windowMin = Math.Max(lead.DocID(), windowMax + 1);
         }
 
-        return windowMin >= maxDoc ? DocIdSetIterator.NO_MORE_DOCS : windowMin;
+        return windowMin >= maxDoc ? DocIdSetIterator.NoMoreDocs : windowMin;
     }
 
     /// <summary>

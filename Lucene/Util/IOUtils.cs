@@ -14,12 +14,12 @@ public sealed class IOUtils
     /// UTF-8 charset string.
     /// </para>
     /// <para>
-    /// Where possible, use <c>StandardCharsets.UTF_8</c> instead, as using the String constant may
+    /// Where possible, use <c>StandardCharsets.Utf8</c> instead, as using the String constant may
     /// slow things down.
     /// </para>
     /// </summary>
-    /// <remarks>See <c>StandardCharsets.UTF_8</c></remarks>
-    public static readonly string UTF_8 = StandardCharsets.UTF_8.Name();
+    /// <remarks>See <c>StandardCharsets.Utf8</c></remarks>
+    public static readonly string Utf8 = StandardCharsets.Utf8.Name();
     // no instance
     private IOUtils()
     {
@@ -493,7 +493,7 @@ public sealed class IOUtils
 
         public override FileVisitResult PreVisitDirectory(FileSystemInfo dir, BasicFileAttributes attrs)
         {
-            return FileVisitResult.CONTINUE;
+            return FileVisitResult.Continue;
         }
 
         public override FileVisitResult PostVisitDirectory(FileSystemInfo dir, IOException impossible)
@@ -509,7 +509,7 @@ public sealed class IOUtils
                 unremoved.Put(dir, e);
             }
 
-            return FileVisitResult.CONTINUE;
+            return FileVisitResult.Continue;
         }
 
         public override FileVisitResult VisitFile(FileSystemInfo file, BasicFileAttributes attrs)
@@ -523,7 +523,7 @@ public sealed class IOUtils
                 unremoved.Put(file, exc);
             }
 
-            return FileVisitResult.CONTINUE;
+            return FileVisitResult.Continue;
         }
 
         public override FileVisitResult VisitFileFailed(FileSystemInfo file, IOException exc)
@@ -533,7 +533,7 @@ public sealed class IOUtils
                 unremoved.Put(file, exc);
             }
 
-            return FileVisitResult.CONTINUE;
+            return FileVisitResult.Continue;
         }
     }
 
@@ -581,7 +581,7 @@ public sealed class IOUtils
         // If the file is a directory we have to open read-only, for regular files we must open r/w for
         // the fsync to have an effect.
         // See http://blog.httrack.com/blog/2013/11/15/everything-you-always-wanted-to-know-about-fsync/
-        if (isDir && Constants.WINDOWS)
+        if (isDir && Constants.Windows)
         {
             // opening a directory on Windows fails, directories can not be fsynced there
             if (Files.Exists(fileToSync) == false)
@@ -593,7 +593,7 @@ public sealed class IOUtils
             return;
         }
 
-        using (FileChannel file = FileChannel.Open(fileToSync, isDir ? OpenOption.READ : OpenOption.WRITE))
+        using (FileChannel file = FileChannel.Open(fileToSync, isDir ? OpenOption.Read : OpenOption.Write))
         {
             try
             {
@@ -603,7 +603,7 @@ public sealed class IOUtils
             {
                 if (isDir)
                 {
-                    if (Asserts.Enabled && !((Constants.LINUX || Constants.MAC_OS_X) == false))
+                    if (Asserts.Enabled && !((Constants.Linux || Constants.MacOsX) == false))
                         throw new InvalidOperationException("On Linux and MacOSX fsyncing a directory should not throw IOException, " + "we just don't want to rely on that in production (undocumented). Got: " + e);
                     // Ignore exception if it is a directory
                     return;

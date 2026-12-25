@@ -17,12 +17,12 @@ public class TestTermInSetQuery : LuceneTestCase
         string field = "f";
         BytesRef denseTerm = new BytesRef(TestUtil.RandomAnalysisString(Random(), 10, true));
         HashSet<BytesRef> randomTerms = new HashSet<BytesRef>();
-        while (randomTerms.Count < AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
+        while (randomTerms.Count < AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BooleanRewriteTermCountThreshold)
         {
             randomTerms.Add(new BytesRef(TestUtil.RandomAnalysisString(Random(), 10, true)));
         }
 
-        if (Asserts.Enabled && !(randomTerms.Count == AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD))
+        if (Asserts.Enabled && !(randomTerms.Count == AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BooleanRewriteTermCountThreshold))
             throw new InvalidOperationException("randomTerms.Count==AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD");
         BytesRef[] otherTerms = new BytesRef[randomTerms.Count];
         int idx = 0;
@@ -36,9 +36,9 @@ public class TestTermInSetQuery : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField(field, denseTerm, Field.Store.NO));
+            doc.Add(new StringField(field, denseTerm, Field.Store.No));
             BytesRef sparseTerm = otherTerms[i % otherTerms.Length];
-            doc.Add(new StringField(field, sparseTerm, Field.Store.NO));
+            doc.Add(new StringField(field, sparseTerm, Field.Store.No));
             iw.AddDocument(doc);
         }
 
@@ -46,7 +46,7 @@ public class TestTermInSetQuery : LuceneTestCase
         for (int i = 0; i < 100; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("foo", "bar", Field.Store.NO));
+            doc.Add(new StringField("foo", "bar", Field.Store.No));
         }
 
         IndexReader reader = iw.GetReader();
@@ -84,7 +84,7 @@ public class TestTermInSetQuery : LuceneTestCase
             {
                 Document doc = new Document();
                 BytesRef term = allTerms[Random().NextInt(allTerms.Count)];
-                doc.Add(new StringField(field, term, Field.Store.NO));
+                doc.Add(new StringField(field, term, Field.Store.No));
                 // Also include a doc values field with a skip-list so we can test doc-value rewrite as
                 // well:
                 doc.Add(SortedSetDocValuesField.IndexedField(field, term));
@@ -123,12 +123,12 @@ public class TestTermInSetQuery : LuceneTestCase
                 BooleanQuery.Builder bq = new BooleanQuery.Builder();
                 foreach (BytesRef t in queryTerms)
                 {
-                    bq.Add(new TermQuery(new Term(field, t)), Occur.SHOULD);
+                    bq.Add(new TermQuery(new Term(field, t)), Occur.Should);
                 }
 
                 Query q1 = new ConstantScoreQuery(bq.Build());
                 Query q2 = new TermInSetQuery(field, queryTerms);
-                Query q3 = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, field, queryTerms);
+                Query q3 = new TermInSetQuery(MultiTermQuery.DocValuesRewrite, field, queryTerms);
                 AssertSameMatches(searcher, new BoostQuery(q1, boost), new BoostQuery(q2, boost), true);
                 AssertSameMatches(searcher, new BoostQuery(q1, boost), new BoostQuery(q3, boost), false);
             }
@@ -147,8 +147,8 @@ public class TestTermInSetQuery : LuceneTestCase
                 for (char ch = 'a'; ch <= 'z'; ch++)
                 {
                     Document doc = new Document();
-                    doc.Add(new KeywordField("id", Convert.ToString(ch), Field.Store.YES));
-                    doc.Add(new KeywordField("content", Convert.ToString(ch), Field.Store.YES));
+                    doc.Add(new KeywordField("id", Convert.ToString(ch), Field.Store.Yes));
+                    doc.Add(new KeywordField("content", Convert.ToString(ch), Field.Store.Yes));
                     writer.AddDocument(doc);
                 }
             }
@@ -166,16 +166,16 @@ public class TestTermInSetQuery : LuceneTestCase
                     // query1 doesn't match any documents
                     Query query1 = new TermInSetQuery("id", ListUtils.Of(NewBytesRef("aaa"), NewBytesRef("bbb")));
                     BooleanQuery.Builder queryBuilder = new BooleanQuery.Builder();
-                    queryBuilder.Add(query1, Occur.FILTER);
-                    queryBuilder.Add(query2, Occur.FILTER);
+                    queryBuilder.Add(query1, Occur.Filter);
+                    queryBuilder.Add(query2, Occur.Filter);
                     Query boolQuery = queryBuilder.Build();
                     IndexSearcher searcher = new IndexSearcher(reader);
                     LeafReaderContext ctx = reader.Leaves()[0];
-                    Weight weight1 = searcher.CreateWeight(searcher.Rewrite(query1), ScoreMode.COMPLETE, 1);
+                    Weight weight1 = searcher.CreateWeight(searcher.Rewrite(query1), ScoreMode.Complete, 1);
                     ScorerSupplier scorerSupplier1 = weight1.ScorerSupplier(ctx);
                     // as query1 doesn't match any documents, its scorerSupplier must be null
                     AssertNull(scorerSupplier1);
-                    Weight weight = searcher.CreateWeight(searcher.Rewrite(boolQuery), ScoreMode.COMPLETE, 1);
+                    Weight weight = searcher.CreateWeight(searcher.Rewrite(boolQuery), ScoreMode.Complete, 1);
                     // scorerSupplier of a bool query where query1 is mandatory must be null
                     ScorerSupplier scorerSupplier = weight.ScorerSupplier(ctx);
                     AssertNull(scorerSupplier);
@@ -185,16 +185,16 @@ public class TestTermInSetQuery : LuceneTestCase
                     // query1 matches some documents
                     Query query1 = new TermInSetQuery("id", ListUtils.Of(NewBytesRef("aaa"), NewBytesRef("bbb"), NewBytesRef("b")));
                     BooleanQuery.Builder queryBuilder = new BooleanQuery.Builder();
-                    queryBuilder.Add(query1, Occur.FILTER);
-                    queryBuilder.Add(query2, Occur.FILTER);
+                    queryBuilder.Add(query1, Occur.Filter);
+                    queryBuilder.Add(query2, Occur.Filter);
                     Query boolQuery = queryBuilder.Build();
                     IndexSearcher searcher = new IndexSearcher(reader);
                     LeafReaderContext ctx = reader.Leaves()[0];
-                    Weight weight1 = searcher.CreateWeight(searcher.Rewrite(query1), ScoreMode.COMPLETE, 1);
+                    Weight weight1 = searcher.CreateWeight(searcher.Rewrite(query1), ScoreMode.Complete, 1);
                     ScorerSupplier scorerSupplier1 = weight1.ScorerSupplier(ctx);
                     // as query1 matches some documents, its scorerSupplier must not be null
                     AssertNotNull(scorerSupplier1);
-                    Weight weight = searcher.CreateWeight(searcher.Rewrite(boolQuery), ScoreMode.COMPLETE, 1);
+                    Weight weight = searcher.CreateWeight(searcher.Rewrite(boolQuery), ScoreMode.Complete, 1);
                     // scorerSupplier of a bool query where query1 is mandatory must not be null
                     ScorerSupplier scorerSupplier = weight.ScorerSupplier(ctx);
                     AssertNotNull(scorerSupplier);
@@ -242,8 +242,8 @@ public class TestTermInSetQuery : LuceneTestCase
         // the inverse and include all docs in a block that fall within [a, c] (which is why we have
         // blocks of only "b" docs up-front):
         IList<BytesRef> queryTerms = ListUtils.Of(new BytesRef("a"), new BytesRef("c"));
-        Query q1 = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, "field", queryTerms);
-        Query q2 = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, "idx_field", queryTerms);
+        Query q1 = new TermInSetQuery(MultiTermQuery.DocValuesRewrite, "field", queryTerms);
+        Query q2 = new TermInSetQuery(MultiTermQuery.DocValuesRewrite, "idx_field", queryTerms);
         AssertSameMatches(searcher, q1, q2, false);
         reader.Dispose();
         dir.Dispose();
@@ -442,7 +442,7 @@ public class TestTermInSetQuery : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new StringField("foo", "1", Field.Store.NO));
+        doc.Add(new StringField("foo", "1", Field.Store.No));
         w.AddDocument(doc);
         DirectoryReader reader = w.GetReader();
         w.Dispose();
@@ -450,7 +450,7 @@ public class TestTermInSetQuery : LuceneTestCase
         DirectoryReader wrapped = new TermsCountingDirectoryReaderWrapper(reader, counter);
         IList<BytesRef> terms = new List<BytesRef>();
         // enough terms to avoid the rewrite
-        int numTerms = TestUtil.NextInt(Random(), AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD + 1, 100);
+        int numTerms = TestUtil.NextInt(Random(), AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BooleanRewriteTermCountThreshold + 1, 100);
         for (int i = 0; i < numTerms; ++i)
         {
             BytesRef term = NewBytesRef(RandomStrings.RandomUnicodeOfCodepointLength(Random(), 10));

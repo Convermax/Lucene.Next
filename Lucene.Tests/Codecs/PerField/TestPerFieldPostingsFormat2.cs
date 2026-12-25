@@ -28,7 +28,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("content", "aaa", Field.Store.NO));
+            doc.Add(NewTextField("content", "aaa", Field.Store.No));
             writer.AddDocument(doc);
         }
     }
@@ -38,7 +38,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("content", "bbb", Field.Store.NO));
+            doc.Add(NewTextField("content", "bbb", Field.Store.No));
             writer.AddDocument(doc);
         }
     }
@@ -48,8 +48,8 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("content", "ccc", Field.Store.NO));
-            doc.Add(NewStringField("id", "" + i, Field.Store.YES));
+            doc.Add(NewTextField("content", "ccc", Field.Store.No));
+            doc.Add(NewStringField("id", "" + i, Field.Store.Yes));
             writer.AddDocument(doc);
         }
     }
@@ -60,7 +60,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     public virtual void TestMergeUnusedPerFieldCodec()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetCodec(new MockCodec());
+        IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetCodec(new MockCodec());
         IndexWriter writer = NewWriter(dir, iwconf);
         AddDocs(writer, 10);
         writer.Commit();
@@ -84,19 +84,19 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     public virtual void TestChangeCodecAndMerge()
     {
         Directory dir = NewDirectory();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: make new index");
         }
 
-        IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetCodec(new MockCodec());
-        iwconf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetCodec(new MockCodec());
+        iwconf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         // ((LogMergePolicy) iwconf.getMergePolicy()).setMergeFactor(10);
         IndexWriter writer = NewWriter(dir, iwconf);
         AddDocs(writer, 10);
         writer.Commit();
         AssertQuery(new Term("content", "aaa"), dir, 10);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: addDocs3");
         }
@@ -107,15 +107,15 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertQuery(new Term("content", "ccc"), dir, 10);
         AssertQuery(new Term("content", "aaa"), dir, 10);
         Codec codec = iwconf.GetCodec();
-        iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetCodec(codec);
+        iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetCodec(codec);
         // ((LogMergePolicy) iwconf.getMergePolicy()).setNoCFSRatio(0.0);
         // ((LogMergePolicy) iwconf.getMergePolicy()).setMergeFactor(10);
-        iwconf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        iwconf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         // uses standard for field content
         iwconf.SetCodec(new MockCodec());
         writer = NewWriter(dir, iwconf);
         // swap in new codec for currently written segments
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: add docs w/ Standard codec for content field");
         }
@@ -128,7 +128,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         // //
         AssertQuery(new Term("content", "ccc"), dir, 10);
         AssertQuery(new Term("content", "aaa"), dir, 10);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: add more docs w/ new codec");
         }
@@ -139,7 +139,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertQuery(new Term("content", "bbb"), dir, 20);
         AssertQuery(new Term("content", "aaa"), dir, 10);
         AssertEquals(40, writer.GetDocStats().maxDoc);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: now optimize");
         }
@@ -155,7 +155,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
 
     public virtual void AssertQuery(Term t, Directory dir, int num)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: assertQuery " + t);
         }
@@ -196,14 +196,14 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         {
             int num = TestUtil.NextInt(Random(), 30, 60);
             IndexWriterConfig config = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
-            config.SetOpenMode(OpenMode.CREATE_OR_APPEND);
+            config.SetOpenMode(OpenMode.CreateOrAppend);
             IndexWriter writer = NewWriter(dir, config);
             for (int j = 0; j < docsPerRound; j++)
             {
                 Document doc = new Document();
                 for (int k = 0; k < num; k++)
                 {
-                    FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+                    FieldType customType = new FieldType(TextField.TypeNotStored);
                     customType.SetTokenized(Random().NextBoolean());
                     customType.SetOmitNorms(Random().NextBoolean());
                     Field field = NewField("" + k, TestUtil.RandomRealisticUnicodeString(Random(), 128), customType);
@@ -283,7 +283,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         iwc.SetCodec(codec);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         // turn on vectors for the checkindex cross-check
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
@@ -313,17 +313,17 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         Directory directory = NewDirectory();
         IndexWriter iwriter = new IndexWriter(directory, iwc);
         Document doc = new Document();
-        doc.Add(new StringField("f1", "val1", Field.Store.NO));
-        doc.Add(new StringField("f2", "val2", Field.Store.YES));
+        doc.Add(new StringField("f1", "val1", Field.Store.No));
+        doc.Add(new StringField("f2", "val2", Field.Store.Yes));
         doc.Add(new IntPoint("f3", 3)); // Points are not indexed as postings and should not appear in the merge fields
-        doc.Add(new StringField("f4", "val4", Field.Store.NO));
+        doc.Add(new StringField("f4", "val4", Field.Store.No));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         doc = new Document();
-        doc.Add(new StringField("f1", "val5", Field.Store.NO));
-        doc.Add(new StringField("f2", "val6", Field.Store.YES));
+        doc.Add(new StringField("f1", "val5", Field.Store.No));
+        doc.Add(new StringField("f2", "val6", Field.Store.Yes));
         doc.Add(new IntPoint("f3", 7));
-        doc.Add(new StringField("f4", "val8", Field.Store.NO));
+        doc.Add(new StringField("f4", "val8", Field.Store.No));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.ForceMerge(1, true);

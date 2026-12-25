@@ -38,7 +38,7 @@ public class BoostQueryNodeProcessor : QueryNodeProcessorImpl
                 FieldConfig fieldConfig = config.GetFieldConfig(StringUtils.ToString(field));
                 if (fieldConfig != null)
                 {
-                    float boost = fieldConfig[ConfigurationKeys.BOOST];
+                    float boost = fieldConfig[ConfigurationKeys.Boost];
                     if (boost != null)
                     {
                         return new BoostQueryNode(node, boost);

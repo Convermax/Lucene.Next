@@ -29,13 +29,13 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         for (int i = 0; i < data.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES)); // Field.Keyword("id",String.valueOf(i)));
+            doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.Yes)); // Field.Keyword("id",String.valueOf(i)));
             // Field.Keyword("all","all"));
-            doc.Add(NewStringField("all", "all", Field.Store.YES));
+            doc.Add(NewStringField("all", "all", Field.Store.Yes));
             if (null != data[i])
             {
                 // Field.Text("data",data[i]));
-                doc.Add(NewTextField("data", data[i], Field.Store.YES));
+                doc.Add(NewTextField("data", data[i], Field.Store.Yes));
             }
 
             w.AddDocument(doc);
@@ -85,7 +85,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         for (int i = 1; i <= 4; i++)
         {
             // false, false);
-            q.Add(new TermQuery(new Term("data", "" + i)), Occur.SHOULD);
+            q.Add(new TermQuery(new Term("data", "" + i)), Occur.Should);
         }
 
         // match at least two of 4
@@ -98,13 +98,13 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* one required, some optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // true,  false);
-        q.Add(new TermQuery(new Term("all", "all")), Occur.MUST);
+        q.Add(new TermQuery(new Term("all", "all")), Occur.Must);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "5")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "5")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "4")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "4")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "3")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "3")), Occur.Should);
         // 2 of 3 optional
         q.SetMinimumNumberShouldMatch(2);
         VerifyNrHits(q.Build(), 5);
@@ -115,15 +115,15 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* two required, some optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // true,  false);
-        q.Add(new TermQuery(new Term("all", "all")), Occur.MUST);
+        q.Add(new TermQuery(new Term("all", "all")), Occur.Must);
         // true,  false);
-        q.Add(new TermQuery(new Term("data", "6")), Occur.MUST);
+        q.Add(new TermQuery(new Term("data", "6")), Occur.Must);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "5")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "5")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "4")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "4")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "3")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "3")), Occur.Should);
         // 2 of 3 optional
         q.SetMinimumNumberShouldMatch(2);
         VerifyNrHits(q.Build(), 5);
@@ -134,13 +134,13 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* one prohibited, some optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // false, false);
-        q.Add(new TermQuery(new Term("data", "1")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "1")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "2")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "2")), Occur.Should);
         // false, true );
-        q.Add(new TermQuery(new Term("data", "3")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term("data", "3")), Occur.MustNot);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "4")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "4")), Occur.Should);
         // 2 of 3 optional
         q.SetMinimumNumberShouldMatch(2);
         VerifyNrHits(q.Build(), 1);
@@ -151,15 +151,15 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* two prohibited, some optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // false, false);
-        q.Add(new TermQuery(new Term("data", "1")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "1")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "2")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "2")), Occur.Should);
         // false, true );
-        q.Add(new TermQuery(new Term("data", "3")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term("data", "3")), Occur.MustNot);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "4")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "4")), Occur.Should);
         // false, true );
-        q.Add(new TermQuery(new Term("data", "C")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term("data", "C")), Occur.MustNot);
         // 2 of 3 optional
         q.SetMinimumNumberShouldMatch(2);
         VerifyNrHits(q.Build(), 1);
@@ -170,17 +170,17 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* one required, one prohibited, some optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // true,  false);
-        q.Add(new TermQuery(new Term("data", "6")), Occur.MUST);
+        q.Add(new TermQuery(new Term("data", "6")), Occur.Must);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "5")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "5")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "4")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "4")), Occur.Should);
         // false, true );
-        q.Add(new TermQuery(new Term("data", "3")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term("data", "3")), Occur.MustNot);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "2")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "2")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "1")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "1")), Occur.Should);
         // 3 of 4 optional
         q.SetMinimumNumberShouldMatch(3);
         VerifyNrHits(q.Build(), 1);
@@ -191,19 +191,19 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* two required, one prohibited, some optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // true,  false);
-        q.Add(new TermQuery(new Term("all", "all")), Occur.MUST);
+        q.Add(new TermQuery(new Term("all", "all")), Occur.Must);
         // true,  false);
-        q.Add(new TermQuery(new Term("data", "6")), Occur.MUST);
+        q.Add(new TermQuery(new Term("data", "6")), Occur.Must);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "5")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "5")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "4")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "4")), Occur.Should);
         // false, true );
-        q.Add(new TermQuery(new Term("data", "3")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term("data", "3")), Occur.MustNot);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "2")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "2")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "1")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "1")), Occur.Should);
         // 3 of 4 optional
         q.SetMinimumNumberShouldMatch(3);
         VerifyNrHits(q.Build(), 1);
@@ -214,19 +214,19 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* one required, two prohibited, some optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // true,  false);
-        q.Add(new TermQuery(new Term("data", "6")), Occur.MUST);
+        q.Add(new TermQuery(new Term("data", "6")), Occur.Must);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "5")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "5")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "4")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "4")), Occur.Should);
         // false, true );
-        q.Add(new TermQuery(new Term("data", "3")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term("data", "3")), Occur.MustNot);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "2")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "2")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "1")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "1")), Occur.Should);
         // false, true );
-        q.Add(new TermQuery(new Term("data", "C")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term("data", "C")), Occur.MustNot);
         // 3 of 4 optional
         q.SetMinimumNumberShouldMatch(3);
         VerifyNrHits(q.Build(), 1);
@@ -237,21 +237,21 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* two required, two prohibited, some optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // true,  false);
-        q.Add(new TermQuery(new Term("all", "all")), Occur.MUST);
+        q.Add(new TermQuery(new Term("all", "all")), Occur.Must);
         // true,  false);
-        q.Add(new TermQuery(new Term("data", "6")), Occur.MUST);
+        q.Add(new TermQuery(new Term("data", "6")), Occur.Must);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "5")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "5")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "4")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "4")), Occur.Should);
         // false, true );
-        q.Add(new TermQuery(new Term("data", "3")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term("data", "3")), Occur.MustNot);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "2")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "2")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "1")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "1")), Occur.Should);
         // false, true );
-        q.Add(new TermQuery(new Term("data", "C")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term("data", "C")), Occur.MustNot);
         // 3 of 4 optional
         q.SetMinimumNumberShouldMatch(3);
         VerifyNrHits(q.Build(), 1);
@@ -262,21 +262,21 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* two required, two prohibited, some optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // true,  false);
-        q.Add(new TermQuery(new Term("all", "all")), Occur.MUST);
+        q.Add(new TermQuery(new Term("all", "all")), Occur.Must);
         // true,  false);
-        q.Add(new TermQuery(new Term("data", "6")), Occur.MUST);
+        q.Add(new TermQuery(new Term("data", "6")), Occur.Must);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "5")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "5")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "4")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "4")), Occur.Should);
         // false, true );
-        q.Add(new TermQuery(new Term("data", "3")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term("data", "3")), Occur.MustNot);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "2")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "2")), Occur.Should);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "1")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "1")), Occur.Should);
         // false, true );
-        q.Add(new TermQuery(new Term("data", "C")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term("data", "C")), Occur.MustNot);
         // 90 of 4 optional ?!?!?!
         q.SetMinimumNumberShouldMatch(90);
         VerifyNrHits(q.Build(), 0);
@@ -287,13 +287,13 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* two required, two optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // false, false);
-        q.Add(new TermQuery(new Term("all", "all")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("all", "all")), Occur.Should);
         // true,  false);
-        q.Add(new TermQuery(new Term("data", "6")), Occur.MUST);
+        q.Add(new TermQuery(new Term("data", "6")), Occur.Must);
         // true,  false);
-        q.Add(new TermQuery(new Term("data", "3")), Occur.MUST);
+        q.Add(new TermQuery(new Term("data", "3")), Occur.Must);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "2")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "2")), Occur.Should);
         // 2 of 2 optional
         q.SetMinimumNumberShouldMatch(2);
         VerifyNrHits(q.Build(), 1);
@@ -304,11 +304,11 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* two required, one optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // true,  false);
-        q.Add(new TermQuery(new Term("all", "all")), Occur.MUST);
+        q.Add(new TermQuery(new Term("all", "all")), Occur.Must);
         // false, false);
-        q.Add(new TermQuery(new Term("data", "3")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("data", "3")), Occur.Should);
         // true,  false);
-        q.Add(new TermQuery(new Term("data", "2")), Occur.MUST);
+        q.Add(new TermQuery(new Term("data", "2")), Occur.Must);
         // 1 of 1 optional
         q.SetMinimumNumberShouldMatch(1);
         VerifyNrHits(q.Build(), 1);
@@ -319,9 +319,9 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* two required, no optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // true,  false);
-        q.Add(new TermQuery(new Term("all", "all")), Occur.MUST);
+        q.Add(new TermQuery(new Term("all", "all")), Occur.Must);
         // true,  false);
-        q.Add(new TermQuery(new Term("data", "2")), Occur.MUST);
+        q.Add(new TermQuery(new Term("data", "2")), Occur.Must);
         // 1 of 0 optional
         q.SetMinimumNumberShouldMatch(1);
         VerifyNrHits(q.Build(), 0);
@@ -332,7 +332,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         /* one required, no optional */
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         // true,  false);
-        q.Add(new TermQuery(new Term("all", "all")), Occur.MUST);
+        q.Add(new TermQuery(new Term("all", "all")), Occur.Must);
         // 1 of 0 optional
         q.SetMinimumNumberShouldMatch(1);
         VerifyNrHits(q.Build(), 0);
@@ -394,7 +394,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
             int opt = 0;
             foreach (BooleanClause clause in q.Build().Clauses())
             {
-                if (clause.occur == Occur.SHOULD)
+                if (clause.occur == Occur.Should)
                     opt++;
             }
 
@@ -403,7 +403,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
             {
                 // also add a random negation
                 Term randomTerm = new Term(field, vals[Random().NextInt(vals.Length)]);
-                q.Add(new TermQuery(randomTerm), Occur.MUST_NOT);
+                q.Add(new TermQuery(randomTerm), Occur.MustNot);
             }
         }
 
@@ -425,7 +425,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
             Fail("Constrained results not a subset:\n" + CheckHits.TopdocsString(top1, 0, 0) + CheckHits.TopdocsString(top2, 0, 0) + "for query:" + q.ToString());
         }
 
-        int numScoringClauses = q.GetClauses(Occur.SHOULD).Count + q.GetClauses(Occur.MUST).Count;
+        int numScoringClauses = q.GetClauses(Occur.Should).Count + q.GetClauses(Occur.Must).Count;
         for (int hit = 0; hit < top2.totalHits.value; hit++)
         {
             int id = top2.scoreDocs[hit].doc;
@@ -452,9 +452,9 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
     public virtual void TestRewriteMSM1()
     {
         BooleanQuery.Builder q1 = new BooleanQuery.Builder();
-        q1.Add(new TermQuery(new Term("data", "1")), Occur.SHOULD);
+        q1.Add(new TermQuery(new Term("data", "1")), Occur.Should);
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new TermQuery(new Term("data", "1")), Occur.SHOULD);
+        q2.Add(new TermQuery(new Term("data", "1")), Occur.Should);
         q2.SetMinimumNumberShouldMatch(1);
         TopDocs top1 = s.Search(q1.Build(), 100);
         TopDocs top2 = s.Search(q2.Build(), 100);
@@ -464,10 +464,10 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
     public virtual void TestRewriteNegate()
     {
         BooleanQuery.Builder q1 = new BooleanQuery.Builder();
-        q1.Add(new TermQuery(new Term("data", "1")), Occur.SHOULD);
+        q1.Add(new TermQuery(new Term("data", "1")), Occur.Should);
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new TermQuery(new Term("data", "1")), Occur.SHOULD);
-        q2.Add(new TermQuery(new Term("data", "Z")), Occur.MUST_NOT);
+        q2.Add(new TermQuery(new Term("data", "1")), Occur.Should);
+        q2.Add(new TermQuery(new Term("data", "Z")), Occur.MustNot);
         TopDocs top1 = s.Search(q1.Build(), 100);
         TopDocs top2 = s.Search(q2.Build(), 100);
         AssertSubsetOfSameScores(q2.Build(), top1, top2);
@@ -475,17 +475,17 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
 
     public virtual void TestFlattenInnerDisjunctions()
     {
-        Query q = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(2).Add(new TermQuery(new Term("all", "all")), Occur.SHOULD).Add(new TermQuery(new Term("data", "1")), Occur.SHOULD).Add(new TermQuery(new Term("data", "2")), Occur.MUST).Build();
+        Query q = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(2).Add(new TermQuery(new Term("all", "all")), Occur.Should).Add(new TermQuery(new Term("data", "1")), Occur.Should).Add(new TermQuery(new Term("data", "2")), Occur.Must).Build();
         VerifyNrHits(q, 1);
-        Query inner = new BooleanQuery.Builder().Add(new TermQuery(new Term("all", "all")), Occur.SHOULD).Add(new TermQuery(new Term("data", "1")), Occur.SHOULD).Build();
-        q = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(2).Add(inner, Occur.SHOULD).Add(new TermQuery(new Term("data", "2")), Occur.MUST).Build();
+        Query inner = new BooleanQuery.Builder().Add(new TermQuery(new Term("all", "all")), Occur.Should).Add(new TermQuery(new Term("data", "1")), Occur.Should).Build();
+        q = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(2).Add(inner, Occur.Should).Add(new TermQuery(new Term("data", "2")), Occur.Must).Build();
         VerifyNrHits(q, 0);
     }
 
     protected virtual void PrintHits(string test, ScoreDoc[] h, IndexSearcher searcher)
     {
         JavaSystem.Err.Println("------- " + test + " -------");
-        DecimalFormat f = new DecimalFormat("0.000000", DecimalFormatSymbols.GetInstance(Locale.ROOT));
+        DecimalFormat f = new DecimalFormat("0.000000", DecimalFormatSymbols.GetInstance(Locale.Root));
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < h.Length; i++)
         {

@@ -23,7 +23,7 @@ public abstract class SimilarityBase : Similarity
     /// <summary>
     /// For <see cref="Log2(double)"/>. Precomputed for efficiency reasons.
     /// </summary>
-    private static readonly double LOG_2 = Math.Log(2);
+    private static readonly double log2 = Math.Log(2);
     /// <summary>
     /// Default constructor: parameter-free
     /// </summary>
@@ -153,7 +153,7 @@ public abstract class SimilarityBase : Similarity
     /// <summary>
     /// Cache of decoded bytes.
     /// </summary>
-    private static readonly float[] LENGTH_TABLE = new float[256];
+    private static readonly float[] LengthTable = new float[256];
     /// <summary>
     /// Default constructor: parameter-free
     /// </summary>
@@ -161,7 +161,7 @@ public abstract class SimilarityBase : Similarity
     {
         for (int i = 0; i < 256; i++)
         {
-            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)i);
+            LengthTable[i] = SmallFloat.Byte4ToInt((byte)i);
         }
     }
 
@@ -172,7 +172,7 @@ public abstract class SimilarityBase : Similarity
     public static double Log2(double x)
     {
         // Put this to a 'util' class if we need more of these.
-        return Math.Log(x) / LOG_2;
+        return Math.Log(x) / log2;
     }
 
     // --------------------------------- Classes ---------------------------------
@@ -193,7 +193,7 @@ public abstract class SimilarityBase : Similarity
 
         internal double GetLengthValue(long norm)
         {
-            return LENGTH_TABLE[(uint)(byte)norm];
+            return LengthTable[(uint)(byte)norm];
         }
 
         public override float Score(float freq, long norm)

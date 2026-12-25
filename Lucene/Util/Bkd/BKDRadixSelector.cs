@@ -7,9 +7,9 @@ namespace Lucene.Util.Bkd;
 public sealed class BKDRadixSelector
 {
     // size of the histogram
-    private static readonly int HISTOGRAM_SIZE = 256;
+    private static readonly int HistogramSize = 256;
     // size of the online buffer: 8 KB
-    private static readonly int MAX_SIZE_OFFLINE_BUFFER = 1024 * 8;
+    private static readonly int MaxSizeOfflineBuffer = 1024 * 8;
     // histogram array
     private readonly long[] histogram;
     // number of bytes to be sorted: config.bytesPerDim() + sizeof(int)
@@ -43,10 +43,10 @@ public sealed class BKDRadixSelector
         // equal
         // we tie-break on the docID. Here we account for all bytes used in the process.
         this.bytesSorted = config.bytesPerDim + (config.numDims - config.numIndexDims) * config.bytesPerDim + sizeof(int);
-        int numberOfPointsOffline = MAX_SIZE_OFFLINE_BUFFER / config.BytesPerDoc();
+        int numberOfPointsOffline = MaxSizeOfflineBuffer / config.BytesPerDoc();
         this.offlineBuffer = new byte[numberOfPointsOffline * config.BytesPerDoc()];
         this.partitionBucket = new int[bytesSorted];
-        this.histogram = new long[HISTOGRAM_SIZE];
+        this.histogram = new long[HistogramSize];
         this.scratch = new byte[bytesSorted];
     }
 
@@ -217,7 +217,7 @@ public sealed class BKDRadixSelector
         long leftCount = 0;
         long rightCount = 0;
         // Count left points and record the partition point
-        for (int i = 0; i < HISTOGRAM_SIZE; i++)
+        for (int i = 0; i < HistogramSize; i++)
         {
             long size = histogram[i];
             if (leftCount + size > partitionPoint - from)
@@ -230,7 +230,7 @@ public sealed class BKDRadixSelector
         }
 
         // Count right points
-        for (int i = partitionBucket[commonPrefix] + 1; i < HISTOGRAM_SIZE; i++)
+        for (int i = partitionBucket[commonPrefix] + 1; i < HistogramSize; i++)
         {
             rightCount += histogram[i];
         }

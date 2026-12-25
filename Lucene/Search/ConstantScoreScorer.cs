@@ -84,7 +84,7 @@ public sealed class ConstantScoreScorer : Scorer
         this.scoreMode = scoreMode;
         // TODO: Only wrap when it is the top-level scoring clause? See
         // ScorerSupplier#setTopLevelScoringClause
-        this.approximation = scoreMode == ScoreMode.TOP_SCORES ? new DocIdSetIteratorWrapper(disi) : disi;
+        this.approximation = scoreMode == ScoreMode.TopScores ? new DocIdSetIteratorWrapper(disi) : disi;
         this.twoPhaseIterator = null;
         this.disi = this.approximation;
     }
@@ -100,7 +100,7 @@ public sealed class ConstantScoreScorer : Scorer
     {
         this.score = score;
         this.scoreMode = scoreMode;
-        if (scoreMode == ScoreMode.TOP_SCORES)
+        if (scoreMode == ScoreMode.TopScores)
         {
             // TODO: Only wrap when it is the top-level scoring clause? See
             // ScorerSupplier#setTopLevelScoringClause
@@ -142,7 +142,7 @@ public sealed class ConstantScoreScorer : Scorer
 
     public override void SetMinCompetitiveScore(float minScore)
     {
-        if (scoreMode == ScoreMode.TOP_SCORES && minScore > score)
+        if (scoreMode == ScoreMode.TopScores && minScore > score)
         {
             ((DocIdSetIteratorWrapper)approximation).@delegate = DocIdSetIterator.Empty();
         }
@@ -169,14 +169,14 @@ public sealed class ConstantScoreScorer : Scorer
     }
 
     // Number of doc IDs that a single #nextDocsAndScores call loads at a time. It matches
-    // MaxScoreBulkScorer#INNER_WINDOW_SIZE, so that iterators which load doc IDs in bulk, such as
+    // MaxScoreBulkScorer#InnerWindowSize, so that iterators which load doc IDs in bulk, such as
     // disjunctions, can cover a full inner scoring window in a single call.
-    private static readonly int BATCH_SIZE = 4096;
+    private static readonly int BatchSize = 4096;
 
     public override void NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer)
     {
         DocIdSetIterator iterator = GetEnumerator();
-        buffer.GrowNoCopy(BATCH_SIZE);
+        buffer.GrowNoCopy(BatchSize);
         for (; ; )
         {
             buffer.size = iterator.IntoArray(upTo, buffer.docs);

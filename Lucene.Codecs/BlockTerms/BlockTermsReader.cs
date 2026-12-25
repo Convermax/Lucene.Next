@@ -66,16 +66,16 @@ public class BlockTermsReader : FieldsProducer
     public BlockTermsReader(TermsIndexReaderBase indexReader, PostingsReaderBase postingsReader, SegmentReadState state)
     {
         this.postingsReader = postingsReader;
-        string filename = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BlockTermsWriter.TERMS_EXTENSION);
+        string filename = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BlockTermsWriter.TermsExtension);
         @in = state.directory.OpenInput(filename, state.context);
         try
         {
-            CodecUtil.CheckIndexHeader(@in, BlockTermsWriter.CODEC_NAME, BlockTermsWriter.VERSION_START, BlockTermsWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.CheckIndexHeader(@in, BlockTermsWriter.CodecName, BlockTermsWriter.VersionStart, BlockTermsWriter.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
             // Have PostingsReader init itself
             postingsReader.Init(@in, state);
             // NOTE: data file is too costly to verify checksum against all the bytes on open,
             // but for now we at least verify proper structure of the checksum footer: which looks
-            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
+            // for FooterMagic + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(@in);
             // Read per-field details
@@ -96,7 +96,7 @@ public class BlockTermsReader : FieldsProducer
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                 long sumTotalTermFreq = @in.ReadVLong();
                 // when frequencies are omitted, sumDocFreq=totalTermFreq and we only write one value
-                long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.DOCS ? sumTotalTermFreq : @in.ReadVLong();
+                long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.Docs ? sumTotalTermFreq : @in.ReadVLong();
                 int docCount = @in.ReadVInt();
                 if (docCount < 0 || docCount > state.segmentInfo.MaxDoc())
                 {
@@ -179,7 +179,7 @@ public class BlockTermsReader : FieldsProducer
         return fields.Count();
     }
 
-    private static readonly long FIELD_READER_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldReader));
+    private static readonly long FieldReaderRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldReader));
     private class FieldReader : Terms, IAccountable
     {
         internal readonly long numTerms;
@@ -203,7 +203,7 @@ public class BlockTermsReader : FieldsProducer
 
         public virtual long RamBytesUsed()
         {
-            return FIELD_READER_RAM_BYTES_USED;
+            return FieldReaderRamBytesUsed;
         }
 
         public override TermsEnum GetEnumerator()
@@ -213,17 +213,17 @@ public class BlockTermsReader : FieldsProducer
 
         public override bool HasFreqs()
         {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
         }
 
         public override bool HasOffsets()
         {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         }
 
         public override bool HasPositions()
         {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         }
 
         public override bool HasPayloads()
@@ -301,11 +301,11 @@ public class BlockTermsReader : FieldsProducer
             }
 
             // TODO: we may want an alternate mode here which is
-            // "if you are about to return NOT_FOUND I won't use
+            // "if you are about to return NotFound I won't use
             // the terms data from that"; eg FuzzyTermsEnum will
             // (usually) just immediately call seek again if we
-            // return NOT_FOUND so it's a waste for us to fill in
-            // the term that was actually NOT_FOUND
+            // return NotFound so it's a waste for us to fill in
+            // the term that was actually NotFound
             public override TermsEnum.SeekStatus SeekCeil(BytesRef target)
             {
                 if (indexEnum == null)
@@ -322,7 +322,7 @@ public class BlockTermsReader : FieldsProducer
                     if (cmp == 0)
                     {
                         // Already at the requested term
-                        return SeekStatus.FOUND;
+                        return SeekStatus.Found;
                     }
                     else if (cmp < 0)
                     {
@@ -380,7 +380,7 @@ public class BlockTermsReader : FieldsProducer
                     if (state.termBlockOrd == blockTermCount && !NextBlock())
                     {
                         indexIsCurrent = false;
-                        return SeekStatus.END;
+                        return SeekStatus.End;
                     }
                 }
 
@@ -422,7 +422,7 @@ public class BlockTermsReader : FieldsProducer
                             if (!NextBlock())
                             {
                                 indexIsCurrent = false;
-                                return SeekStatus.END;
+                                return SeekStatus.End;
                             }
 
                             common = 0;
@@ -431,14 +431,14 @@ public class BlockTermsReader : FieldsProducer
                         {
                             // Target's prefix is before the common prefix
                             // of this block, so we position to start of
-                            // block and return NOT_FOUND:
+                            // block and return NotFound:
                             if (Asserts.Enabled && !(state.termBlockOrd == 0))
                                 throw new InvalidOperationException("state.termBlockOrd==0");
                             int suffix = termSuffixesReader.ReadVInt();
                             term.SetLength(termBlockPrefix + suffix);
                             term.Grow(term.Length());
                             termSuffixesReader.ReadBytes(term.Bytes(), termBlockPrefix, suffix);
-                            return SeekStatus.NOT_FOUND;
+                            return SeekStatus.NotFound;
                         }
                         else
                         {
@@ -473,12 +473,12 @@ public class BlockTermsReader : FieldsProducer
                             else if (cmp > 0)
                             {
                                 // Done!  Current term is after target. Stop
-                                // here, fill in real term, return NOT_FOUND.
+                                // here, fill in real term, return NotFound.
                                 term.SetLength(termBlockPrefix + suffix);
                                 term.Grow(term.Length());
                                 termSuffixesReader.ReadBytes(term.Bytes(), termBlockPrefix, suffix);
                                 // System.out.println("  NOT_FOUND");
-                                return SeekStatus.NOT_FOUND;
+                                return SeekStatus.NotFound;
                             }
                         }
 
@@ -492,12 +492,12 @@ public class BlockTermsReader : FieldsProducer
                                 // Done!  Exact match.  Stop here, fill in
                                 // real term, return FOUND.
                                 // System.out.println("  FOUND");
-                                return SeekStatus.FOUND;
+                                return SeekStatus.Found;
                             }
                             else
                             {
                                 // System.out.println("  NOT_FOUND");
-                                return SeekStatus.NOT_FOUND;
+                                return SeekStatus.NotFound;
                             }
                         }
 
@@ -521,7 +521,7 @@ public class BlockTermsReader : FieldsProducer
                     {
                         // System.out.println("  END");
                         indexIsCurrent = false;
-                        return SeekStatus.END;
+                        return SeekStatus.End;
                     }
 
                     common = 0;
@@ -787,7 +787,7 @@ public class BlockTermsReader : FieldsProducer
                         // docFreq, totalTermFreq
                         state.docFreq = freqReader.ReadVInt();
                         // System.out.println("    dF=" + state.docFreq);
-                        if (this.pclass.fieldInfo.GetIndexOptions() == IndexOptions.DOCS)
+                        if (this.pclass.fieldInfo.GetIndexOptions() == IndexOptions.Docs)
                         {
                             // all postings have tf=1
                             state.totalTermFreq = state.docFreq;

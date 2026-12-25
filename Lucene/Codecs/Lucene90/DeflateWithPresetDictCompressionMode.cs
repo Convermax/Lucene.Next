@@ -14,9 +14,9 @@ namespace Lucene.Codecs.Lucene90;
 public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 {
     // Shoot for 10 sub blocks
-    private static readonly int NUM_SUB_BLOCKS = 10;
+    private static readonly int NumSubBlocks = 10;
     // And a dictionary whose size is about 6x smaller than sub blocks
-    private static readonly int DICT_SIZE_FACTOR = 6;
+    private static readonly int DictSizeFactor = 6;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -165,7 +165,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
         {
             compressor = new Deflater(level, true);
             compressed = new byte[64];
-            buffer = BytesRef.EMPTY_BYTES;
+            buffer = BytesRef.EmptyBytes;
         }
 
         private void DoCompress(byte[] bytes, int off, int len, DataOutput @out)
@@ -207,8 +207,8 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
             int len = (int)(buffersInput.Length() - buffersInput.Position());
-            int dictLength = len / (NUM_SUB_BLOCKS * DICT_SIZE_FACTOR);
-            int blockLength = (len - dictLength + NUM_SUB_BLOCKS - 1) / NUM_SUB_BLOCKS;
+            int dictLength = len / (NumSubBlocks * DictSizeFactor);
+            int blockLength = (len - dictLength + NumSubBlocks - 1) / NumSubBlocks;
             @out.WriteVInt(dictLength);
             @out.WriteVInt(blockLength);
             // Compress the dictionary first

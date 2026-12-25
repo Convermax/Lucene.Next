@@ -32,7 +32,7 @@ public class NearSpansUnordered : ConjunctionSpans
             if (Asserts.Enabled && !(spans.StartPosition() == -1))
                 throw new InvalidOperationException("spans.StartPosition()==-1");
             spans.NextStartPosition();
-            if (Asserts.Enabled && !(spans.StartPosition() != NO_MORE_POSITIONS))
+            if (Asserts.Enabled && !(spans.StartPosition() != NoMorePositions))
                 throw new InvalidOperationException("spans.StartPosition()!=NO_MORE_POSITIONS");
             spanWindow.Add(spans);
             if (spans.EndPosition() > maxEndPosition)
@@ -50,11 +50,11 @@ public class NearSpansUnordered : ConjunctionSpans
     private bool NextPosition()
     {
         Spans topSpans = spanWindow.Top();
-        if (Asserts.Enabled && !(topSpans.StartPosition() != NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(topSpans.StartPosition() != NoMorePositions))
             throw new InvalidOperationException("topSpans.StartPosition()!=NO_MORE_POSITIONS");
         int spanLength = topSpans.EndPosition() - topSpans.StartPosition();
         int nextStartPos = topSpans.NextStartPosition();
-        if (nextStartPos == NO_MORE_POSITIONS)
+        if (nextStartPos == NoMorePositions)
         {
             return false;
         }
@@ -106,14 +106,14 @@ public class NearSpansUnordered : ConjunctionSpans
 
         if (Asserts.Enabled && !(spanWindow.Top().StartPosition() != -1))
             throw new InvalidOperationException("spanWindow.Top().StartPosition()!=-1");
-        if (Asserts.Enabled && !(spanWindow.Top().StartPosition() != NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(spanWindow.Top().StartPosition() != NoMorePositions))
             throw new InvalidOperationException("spanWindow.Top().StartPosition()!=NO_MORE_POSITIONS");
         while (true)
         {
             if (!NextPosition())
             {
                 oneExhaustedInCurrentDoc = true;
-                return NO_MORE_POSITIONS;
+                return NoMorePositions;
             }
 
             if (AtMatch())
@@ -127,12 +127,12 @@ public class NearSpansUnordered : ConjunctionSpans
     {
         if (Asserts.Enabled && !(spanWindow.Top() != null))
             throw new InvalidOperationException("spanWindow.Top()!=null");
-        return atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NO_MORE_POSITIONS : spanWindow.Top().StartPosition();
+        return atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NoMorePositions : spanWindow.Top().StartPosition();
     }
 
     public override int EndPosition()
     {
-        return atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NO_MORE_POSITIONS : maxEndPosition;
+        return atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NoMorePositions : maxEndPosition;
     }
 
     public override int Width()

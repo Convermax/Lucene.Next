@@ -16,7 +16,7 @@ public class TestGermanNormalizationFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string field)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream stream = new GermanNormalizationFilter(tokenizer);
             return new TokenStreamComponents(tokenizer, stream);
         }
@@ -58,7 +58,7 @@ public class TestGermanNormalizationFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
     }
 
     public virtual void TestEmptyTerm()

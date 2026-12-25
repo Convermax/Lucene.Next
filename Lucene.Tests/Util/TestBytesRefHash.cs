@@ -170,7 +170,7 @@ public class TestBytesRefHash : LuceneTestCase
         for (int j = 0; j < num; j++)
         {
             // Sorts by unicode code point order (is there a simple way, e.g. a Collator?)
-            SortedSet<string> strings = new TreeSet<string>(TestUtil.STRING_CODEPOINT_COMPARATOR);
+            SortedSet<string> strings = new TreeSet<string>(TestUtil.StringCodepointComparator);
             for (int i = 0; i < 797; i++)
             {
                 string str;
@@ -380,7 +380,7 @@ public class TestBytesRefHash : LuceneTestCase
         int[] sizes = new int[]
         {
             Random().NextInt(5),
-            ByteBlockPool.BYTE_BLOCK_SIZE - 33 + Random().NextInt(31)
+            ByteBlockPool.ByteBlockSize - 33 + Random().NextInt(31)
         };
         BytesRef @ref = new BytesRef();
         for (int i = 0; i < sizes.Length; i++)
@@ -391,7 +391,7 @@ public class TestBytesRefHash : LuceneTestCase
             AssertEquals(i, hash.Add(@ref));
         }
 
-        @ref.bytes = new byte[ByteBlockPool.BYTE_BLOCK_SIZE - 1 + Random().NextInt(37)];
+        @ref.bytes = new byte[ByteBlockPool.ByteBlockSize - 1 + Random().NextInt(37)];
         @ref.offset = 0;
         @ref.length = @ref.bytes.Length;
         ExpectThrows(typeof(MaxBytesLengthExceededException), () => hash.Add(@ref));

@@ -47,16 +47,16 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
     {
         Directory rd1 = NewDirectory();
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: make 1st writer");
             }
 
             IndexWriter iw = new IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
             Document doc = new Document();
-            Field idField = NewTextField("id", "", Field.Store.NO);
+            Field idField = NewTextField("id", "", Field.Store.No);
             doc.Add(idField);
-            FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+            FieldType customType = new FieldType(TextField.TypeNotStored);
             customType.SetStoreTermVectors(true);
             doc.Add(NewField("test", "", customType));
             idField.SetStringValue("1");
@@ -65,8 +65,8 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             idField.SetStringValue("2");
             iw.AddDocument(doc);
             iw.Dispose();
-            IndexWriterConfig dontMergeConfig = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
-            if (VERBOSE)
+            IndexWriterConfig dontMergeConfig = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.Instance);
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: make 2nd writer");
             }
@@ -78,7 +78,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             AssertEquals(2, ir.MaxDoc());
             AssertEquals(1, ir.NumDocs());
             ir.Dispose();
-            iw = new IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+            iw = new IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
             iw.ForceMerge(1);
             iw.Dispose();
         }

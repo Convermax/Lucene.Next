@@ -20,7 +20,7 @@ namespace Lucene.Store;
 /// <seealso cref="LockVerifyServer"/>
 public class LockStressTest
 {
-    internal static readonly string LOCK_FILE_NAME = "test.lock";
+    internal static readonly string LockFileName = "test.lock";
     [SuppressForbidden(reason: "System.out required: command line tool")]
     //public static void DoMain(string[] args)
     //{
@@ -54,7 +54,7 @@ public class LockStressTest
         LockFactory lockFactory = GetNewLockFactory(lockFactoryClassName);
         // we test the lock factory directly, so we don't need it on the directory itself (the directory
         // is just for testing)
-        FSDirectory lockDir = new NIOFSDirectory(lockDirPath, NoLockFactory.INSTANCE);
+        FSDirectory lockDir = new NIOFSDirectory(lockDirPath, NoLockFactory.Instance);
         InetSocketAddress addr = new InetSocketAddress(verifierHost, verifierPort);
         JavaSystem.Out.Println("Connecting to server " + addr + " and registering as client " + myID + "...");
         using (Socket socket = new Socket())
@@ -68,7 +68,7 @@ public class LockStressTest
             LockFactory verifyLF = new VerifyingLockFactory(lockFactory, @in, @out);
             Random rnd = new Random();
             // wait for starting gun
-            if (@in.Read() != LockVerifyServer.START_GUN_SIGNAL)
+            if (@in.Read() != LockVerifyServer.StartGunSignal)
             {
                 throw new System.IO.IOException("Protocol violation");
             }
@@ -77,7 +77,7 @@ public class LockStressTest
             {
                 try
                 {
-                    using (var _ = verifyLF.ObtainLock(lockDir, LOCK_FILE_NAME))
+                    using (var _ = verifyLF.ObtainLock(lockDir, LockFileName))
                     {
                         if (rnd.NextInt(10) == 0)
                         {
@@ -88,7 +88,7 @@ public class LockStressTest
 
                             try
                             {
-                                using (var _ = verifyLF.ObtainLock(lockDir, LOCK_FILE_NAME))
+                                using (var _ = verifyLF.ObtainLock(lockDir, LockFileName))
                                 {
                                     throw new System.IO.IOException("Double obtain");
                                 }

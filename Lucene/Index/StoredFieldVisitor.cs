@@ -95,14 +95,14 @@ public abstract class StoredFieldVisitor
         /// <summary>
         /// YES: the field should be visited.
         /// </summary>
-        YES,
+        Yes,
         /// <summary>
         /// NO: don't visit this field, but continue processing fields for this document.
         /// </summary>
-        NO,
+        No,
         /// <summary>
         /// STOP: don't visit this field and stop processing any other fields for this document.
         /// </summary>
-        STOP
+        Stop
     }
 }

@@ -106,21 +106,21 @@ public class OutputStreamIndexOutput : IndexOutput
         internal void WriteShort(short i)
         {
             FlushIfNeeded(sizeof(short));
-            BitUtil.VH_LE_SHORT.Set(buf, count, i);
+            BitUtil.VhLeShort.Set(buf, count, i);
             count += sizeof(short);
         }
 
         internal void WriteInt(int i)
         {
             FlushIfNeeded(sizeof(int));
-            BitUtil.VH_LE_INT.Set(buf, count, i);
+            BitUtil.VhLeInt.Set(buf, count, i);
             count += sizeof(int);
         }
 
         internal void WriteLong(long i)
         {
             FlushIfNeeded(sizeof(long));
-            BitUtil.VH_LE_LONG.Set(buf, count, i);
+            BitUtil.VhLeLong.Set(buf, count, i);
             count += sizeof(long);
         }
 

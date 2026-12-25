@@ -5,7 +5,7 @@ namespace Lucene.Util;
 
 public class TestMathUtil : LuceneTestCase
 {
-    private static readonly long[] PRIMES = new long[]
+    private static readonly long[] Primes = new long[]
     {
         2,
         3,
@@ -28,7 +28,7 @@ public class TestMathUtil : LuceneTestCase
                 l *= -1;
             }
 
-            foreach (long i in PRIMES)
+            foreach (long i in Primes)
             {
                 int m = Random().NextInt(3);
                 for (int j = 0; j < m; ++j)
@@ -111,7 +111,7 @@ public class TestMathUtil : LuceneTestCase
         AssertTrue(double.IsNaN(MathUtil.Acosh(double.NaN)));
         // acosh(1) == +0
         AssertEquals(0, DoubleUtils.DoubleToInt64Bits(MathUtil.Acosh(1D)));
-        // acosh(POSITIVE_INFINITY) == POSITIVE_INFINITY
+        // acosh(PositiveInfinity) == PositiveInfinity
         AssertEquals(DoubleUtils.DoubleToInt64Bits(double.PositiveInfinity), DoubleUtils.DoubleToInt64Bits(MathUtil.Acosh(double.PositiveInfinity)));
         // acosh(x) : x < 1 == NaN
         // x < 1
@@ -142,9 +142,9 @@ public class TestMathUtil : LuceneTestCase
         AssertEquals(0, DoubleUtils.DoubleToInt64Bits(MathUtil.Asinh(0D)));
         // asinh(-0) == -0
         AssertEquals(DoubleUtils.DoubleToInt64Bits(-0D), DoubleUtils.DoubleToInt64Bits(MathUtil.Asinh(-0D)));
-        // asinh(POSITIVE_INFINITY) == POSITIVE_INFINITY
+        // asinh(PositiveInfinity) == PositiveInfinity
         AssertEquals(DoubleUtils.DoubleToInt64Bits(double.PositiveInfinity), DoubleUtils.DoubleToInt64Bits(MathUtil.Asinh(double.PositiveInfinity)));
-        // asinh(NEGATIVE_INFINITY) == NEGATIVE_INFINITY
+        // asinh(NegativeInfinity) == NegativeInfinity
         AssertEquals(BitConverter.DoubleToInt64Bits(double.NegativeInfinity), BitConverter.DoubleToInt64Bits(MathUtil.Asinh(double.NegativeInfinity)));
         double epsilon = 0.000001;
         AssertEquals(-14.719378760740035, MathUtil.Asinh(-1234567.89), epsilon);
@@ -164,9 +164,9 @@ public class TestMathUtil : LuceneTestCase
         AssertEquals(0, DoubleUtils.DoubleToInt64Bits(MathUtil.Atanh(0D)));
         // atanh(-0) == -0
         AssertEquals(DoubleUtils.DoubleToInt64Bits(-0D), DoubleUtils.DoubleToInt64Bits(MathUtil.Atanh(-0D)));
-        // atanh(1) == POSITIVE_INFINITY
+        // atanh(1) == PositiveInfinity
         AssertEquals(DoubleUtils.DoubleToInt64Bits(double.PositiveInfinity), DoubleUtils.DoubleToInt64Bits(MathUtil.Atanh(1D)));
-        // atanh(-1) == NEGATIVE_INFINITY
+        // atanh(-1) == NegativeInfinity
         AssertEquals(DoubleUtils.DoubleToInt64Bits(double.NegativeInfinity), DoubleUtils.DoubleToInt64Bits(MathUtil.Atanh(-1D)));
         // atanh(x) : Math.abs(x) > 1 == NaN
         // x > 1

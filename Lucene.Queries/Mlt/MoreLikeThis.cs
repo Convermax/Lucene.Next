@@ -116,37 +116,37 @@ public sealed class MoreLikeThis
     /// TermVector support.
     /// </summary>
     /// <seealso cref="GetMaxNumTokensParsed"/>
-    public static readonly int DEFAULT_MAX_NUM_TOKENS_PARSED = 5000;
+    public static readonly int DefaultMaxNumTokensParsed = 5000;
     /// <summary>
     /// Ignore terms with less than this frequency in the source doc.
     /// </summary>
     /// <seealso cref="GetMinTermFreq"/>
     /// <seealso cref="SetMinTermFreq"/>
-    public static readonly int DEFAULT_MIN_TERM_FREQ = 2;
+    public static readonly int DefaultMinTermFreq = 2;
     /// <summary>
     /// Ignore words which do not occur in at least this many docs.
     /// </summary>
     /// <seealso cref="GetMinDocFreq"/>
     /// <seealso cref="SetMinDocFreq"/>
-    public static readonly int DEFAULT_MIN_DOC_FREQ = 5;
+    public static readonly int DefaultMinDocFreq = 5;
     /// <summary>
     /// Ignore words which occur in more than this many docs.
     /// </summary>
     /// <seealso cref="GetMaxDocFreq"/>
     /// <seealso cref="SetMaxDocFreq"/>
     /// <seealso cref="SetMaxDocFreqPct"/>
-    public static readonly int DEFAULT_MAX_DOC_FREQ = int.MaxValue;
+    public static readonly int DefaultMaxDocFreq = int.MaxValue;
     /// <summary>
     /// Boost terms in query based on score.
     /// </summary>
     /// <seealso cref="IsBoost"/>
     /// <seealso cref="SetBoost"/>
-    public static readonly bool DEFAULT_BOOST = false;
+    public static readonly bool DefaultBoost = false;
     /// <summary>
     /// Default field names. Null is used to specify that the field names should be looked up at
     /// runtime from the provided reader.
     /// </summary>
-    public static readonly string[] DEFAULT_FIELD_NAMES = new string[]
+    public static readonly string[] DefaultFieldNames = new string[]
     {
         "contents"
     };
@@ -155,30 +155,30 @@ public sealed class MoreLikeThis
     /// </summary>
     /// <seealso cref="GetMinWordLen"/>
     /// <seealso cref="SetMinWordLen"/>
-    public static readonly int DEFAULT_MIN_WORD_LENGTH = 0;
+    public static readonly int DefaultMinWordLength = 0;
     /// <summary>
     /// Ignore words greater than this length or if 0 then this has no effect.
     /// </summary>
     /// <seealso cref="GetMaxWordLen"/>
     /// <seealso cref="SetMaxWordLen"/>
-    public static readonly int DEFAULT_MAX_WORD_LENGTH = 0;
+    public static readonly int DefaultMaxWordLength = 0;
     /// <summary>
     /// Default set of stopwords. If null means to allow stop words.
     /// </summary>
     /// <seealso cref="SetStopWords"/>
     /// <seealso cref="GetStopWords"/>
-    public static readonly HashSet<object> DEFAULT_STOP_WORDS = null;
+    public static readonly HashSet<object> DefaultStopWords = null;
     /// <summary>
     /// Current set of stop words.
     /// </summary>
-    private HashSet<object> stopWords = DEFAULT_STOP_WORDS;
+    private HashSet<object> stopWords = DefaultStopWords;
     /// <summary>
     /// Return a Query with no more than this many terms.
     /// </summary>
     /// <remarks>See <c>IndexSearcher.GetMaxClauseCount</c></remarks>
     /// <seealso cref="GetMaxQueryTerms"/>
     /// <seealso cref="SetMaxQueryTerms"/>
-    public static readonly int DEFAULT_MAX_QUERY_TERMS = 25;
+    public static readonly int DefaultMaxQueryTerms = 25;
     /// <summary>
     /// Analyzer that will be used to parse the doc.
     /// </summary>
@@ -186,40 +186,40 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Ignore words less frequent that this.
     /// </summary>
-    private int minTermFreq = DEFAULT_MIN_TERM_FREQ;
+    private int minTermFreq = DefaultMinTermFreq;
     /// <summary>
     /// Ignore words which do not occur in at least this many docs.
     /// </summary>
-    private int minDocFreq = DEFAULT_MIN_DOC_FREQ;
+    private int minDocFreq = DefaultMinDocFreq;
     /// <summary>
     /// Ignore words which occur in more than this many docs.
     /// </summary>
-    private int maxDocFreq = DEFAULT_MAX_DOC_FREQ;
+    private int maxDocFreq = DefaultMaxDocFreq;
     /// <summary>
     /// Should we apply a boost to the Query based on the scores?
     /// </summary>
-    private bool boost = DEFAULT_BOOST;
+    private bool boost = DefaultBoost;
     /// <summary>
     /// Field name we'll analyze.
     /// </summary>
-    private string[] fieldNames = DEFAULT_FIELD_NAMES;
+    private string[] fieldNames = DefaultFieldNames;
     /// <summary>
     /// The maximum number of tokens to parse in each example doc field that is not stored with
     /// TermVector support
     /// </summary>
-    private int maxNumTokensParsed = DEFAULT_MAX_NUM_TOKENS_PARSED;
+    private int maxNumTokensParsed = DefaultMaxNumTokensParsed;
     /// <summary>
     /// Ignore words if less than this len.
     /// </summary>
-    private int minWordLen = DEFAULT_MIN_WORD_LENGTH;
+    private int minWordLen = DefaultMinWordLength;
     /// <summary>
     /// Ignore words if greater than this len.
     /// </summary>
-    private int maxWordLen = DEFAULT_MAX_WORD_LENGTH;
+    private int maxWordLen = DefaultMaxWordLength;
     /// <summary>
     /// Don't return a query longer than this.
     /// </summary>
-    private int maxQueryTerms = DEFAULT_MAX_QUERY_TERMS;
+    private int maxQueryTerms = DefaultMaxQueryTerms;
     // = new DefaultSimilarity();
     /// <summary>
     /// For idf() calculations.
@@ -296,7 +296,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the frequency below which terms will be ignored in the source doc. The default
-    /// frequency is the <see cref="DEFAULT_MIN_TERM_FREQ"/>.
+    /// frequency is the <see cref="DefaultMinTermFreq"/>.
     /// </summary>
     /// <returns>the frequency below which terms will be ignored in the source doc.</returns>
     public int GetMinTermFreq()
@@ -315,7 +315,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the frequency at which words will be ignored which do not occur in at least this many
-    /// docs. The default frequency is <see cref="DEFAULT_MIN_DOC_FREQ"/>.
+    /// docs. The default frequency is <see cref="DefaultMinDocFreq"/>.
     /// </summary>
     /// <returns>the frequency at which words will be ignored which do not occur in at least this many
     ///     docs.</returns>
@@ -337,7 +337,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the maximum frequency in which words may still appear. Words that appear in more than
-    /// this many docs will be ignored. The default frequency is <see cref="DEFAULT_MAX_DOC_FREQ"/>.
+    /// this many docs will be ignored. The default frequency is <see cref="DefaultMaxDocFreq"/>.
     /// </summary>
     /// <returns>get the maximum frequency at which words are still allowed, words which occur in more
     ///     docs than this are ignored.</returns>
@@ -375,7 +375,7 @@ public sealed class MoreLikeThis
     }
 
     /// <summary>
-    /// Returns whether to boost terms in query based on "score" or not. The default is <see cref="DEFAULT_BOOST"/>.
+    /// Returns whether to boost terms in query based on "score" or not. The default is <see cref="DefaultBoost"/>.
     /// </summary>
     /// <returns>whether to boost terms in query based on "score" or not.</returns>
     /// <seealso cref="SetBoost"/>
@@ -396,7 +396,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the field names that will be used when generating the 'More Like This' query. The
-    /// default field names that will be used is <see cref="DEFAULT_FIELD_NAMES"/>.
+    /// default field names that will be used is <see cref="DefaultFieldNames"/>.
     /// </summary>
     /// <returns>the field names that will be used when generating the 'More Like This' query.</returns>
     public string[] GetFieldNames()
@@ -417,7 +417,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the minimum word length below which words will be ignored. Set this to 0 for no minimum
-    /// word length. The default is <see cref="DEFAULT_MIN_WORD_LENGTH"/>.
+    /// word length. The default is <see cref="DefaultMinWordLength"/>.
     /// </summary>
     /// <returns>the minimum word length below which words will be ignored.</returns>
     public int GetMinWordLen()
@@ -436,7 +436,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the maximum word length above which words will be ignored. Set this to 0 for no maximum
-    /// word length. The default is <see cref="DEFAULT_MAX_WORD_LENGTH"/>.
+    /// word length. The default is <see cref="DefaultMaxWordLength"/>.
     /// </summary>
     /// <returns>the maximum word length above which words will be ignored.</returns>
     public int GetMaxWordLen()
@@ -477,7 +477,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the maximum number of query terms that will be included in any generated query. The
-    /// default is <see cref="DEFAULT_MAX_QUERY_TERMS"/>.
+    /// default is <see cref="DefaultMaxQueryTerms"/>.
     /// </summary>
     /// <returns>the maximum number of query terms that will be included in any generated query.</returns>
     public int GetMaxQueryTerms()
@@ -497,7 +497,7 @@ public sealed class MoreLikeThis
 
     /// <returns>The maximum number of tokens to parse in each example doc field that is not stored with
     ///     TermVector support</returns>
-    /// <seealso cref="DEFAULT_MAX_NUM_TOKENS_PARSED"/>
+    /// <seealso cref="DefaultMaxNumTokensParsed"/>
     public int GetMaxNumTokensParsed()
     {
         return maxNumTokensParsed;
@@ -585,7 +585,7 @@ public sealed class MoreLikeThis
 
             try
             {
-                query.Add(tq, Occur.SHOULD);
+                query.Add(tq, Occur.Should);
             }
             catch (IndexSearcher.TooManyClauses)
             {

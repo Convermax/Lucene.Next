@@ -15,7 +15,7 @@ namespace Lucene.Search;
 public class TestTermScorer : LuceneTestCase
 {
     protected Directory directory;
-    private static readonly string FIELD = "field";
+    private static readonly string FieldName = "field";
     protected string[] values = new string[]
     {
         "all",
@@ -35,7 +35,7 @@ public class TestTermScorer : LuceneTestCase
         for (int i = 0; i < values.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField(FIELD, values[i], Field.Store.YES));
+            doc.Add(NewTextField(FieldName, values[i], Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -55,16 +55,16 @@ public class TestTermScorer : LuceneTestCase
 
     public virtual void Test()
     {
-        Term allTerm = new Term(FIELD, "all");
+        Term allTerm = new Term(FieldName, "all");
         TermQuery termQuery = new TermQuery(allTerm);
-        Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE, 1);
+        Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.Complete, 1);
         AssertThat(indexSearcher.GetTopReaderContext(), InstanceOf(typeof(LeafReaderContext)));
         LeafReaderContext context = (LeafReaderContext)indexSearcher.GetTopReaderContext();
         BulkScorer ts = weight.BulkScorer(context);
         // we have 2 documents with the term all in them, one document for all the
         // other values
         IList<TestHit> docs = new List<TestHit>();
-        ts.Score(new AnonymousSimpleCollector(docs), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        ts.Score(new AnonymousSimpleCollector(docs), null, 0, DocIdSetIterator.NoMoreDocs);
         AssertThat(docs, HasSize(2));
         TestHit doc0 = docs[0];
         TestHit doc5 = docs[1];
@@ -104,32 +104,32 @@ public class TestTermScorer : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
     }
 
     public virtual void TestNext()
     {
-        Term allTerm = new Term(FIELD, "all");
+        Term allTerm = new Term(FieldName, "all");
         TermQuery termQuery = new TermQuery(allTerm);
-        Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE, 1);
+        Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.Complete, 1);
         AssertThat(indexSearcher.GetTopReaderContext(), InstanceOf(typeof(LeafReaderContext)));
         LeafReaderContext context = (LeafReaderContext)indexSearcher.GetTopReaderContext();
         Scorer ts = weight.Scorer(context);
-        AssertTrue("next did not return a doc", ts.GetEnumerator().NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
-        AssertTrue("next did not return a doc", ts.GetEnumerator().NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
-        AssertTrue("next returned a doc and it should not have", ts.GetEnumerator().NextDoc() == DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue("next did not return a doc", ts.GetEnumerator().NextDoc() != DocIdSetIterator.NoMoreDocs);
+        AssertTrue("next did not return a doc", ts.GetEnumerator().NextDoc() != DocIdSetIterator.NoMoreDocs);
+        AssertTrue("next returned a doc and it should not have", ts.GetEnumerator().NextDoc() == DocIdSetIterator.NoMoreDocs);
     }
 
     public virtual void TestAdvance()
     {
-        Term allTerm = new Term(FIELD, "all");
+        Term allTerm = new Term(FieldName, "all");
         TermQuery termQuery = new TermQuery(allTerm);
-        Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE, 1);
+        Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.Complete, 1);
         AssertThat(indexSearcher.GetTopReaderContext(), InstanceOf(typeof(LeafReaderContext)));
         LeafReaderContext context = (LeafReaderContext)indexSearcher.GetTopReaderContext();
         Scorer ts = weight.Scorer(context);
-        AssertTrue("Didn't skip", ts.GetEnumerator().Advance(3) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue("Didn't skip", ts.GetEnumerator().Advance(3) != DocIdSetIterator.NoMoreDocs);
         // The next doc should be doc 5
         AssertThat(ts.DocID(), EqualTo(5));
     }
@@ -152,13 +152,13 @@ public class TestTermScorer : LuceneTestCase
 
     public virtual void TestDoesNotLoadNorms()
     {
-        Term allTerm = new Term(FIELD, "all");
+        Term allTerm = new Term(FieldName, "all");
         TermQuery termQuery = new TermQuery(allTerm);
         LeafReader forbiddenNorms = new AnonymousFilterLeafReader(indexReader);
         // We don't use newSearcher because it sometimes runs checkIndex which loads norms
         IndexSearcher indexSearcher = new IndexSearcher(forbiddenNorms);
-        Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE, 1);
-        if (TEST_ASSERTS_ENABLED)
+        Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.Complete, 1);
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(XunitException), () =>
             {
@@ -166,7 +166,7 @@ public class TestTermScorer : LuceneTestCase
             });
         }
 
-        Weight weight2 = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE_NO_SCORES, 1);
+        Weight weight2 = indexSearcher.CreateWeight(termQuery, ScoreMode.CompleteNoScores, 1);
         // should not fail this time since norms are not necessary
         weight2.Scorer(forbiddenNorms.GetContext()).GetEnumerator().NextDoc();
     }
@@ -199,7 +199,7 @@ public class TestTermScorer : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(500); // at night, make sure some terms have skip data
+        int numDocs = TestNightly ? AtLeast(128 * 8 * 8 * 3) : AtLeast(500); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; ++i)
         {
             Document doc = new Document();
@@ -210,7 +210,7 @@ public class TestTermScorer : LuceneTestCase
                 int freq = TestUtil.NextInt(Random(), 1, 1 << Random().NextInt(3));
                 for (int k = 0; k < freq; ++k)
                 {
-                    doc.Add(new TextField("foo", Convert.ToString(start + j), Field.Store.NO));
+                    doc.Add(new TextField("foo", Convert.ToString(start + j), Field.Store.No));
                 }
             }
 
@@ -224,15 +224,15 @@ public class TestTermScorer : LuceneTestCase
         {
             Query query = new TermQuery(new Term("foo", Convert.ToString(iter)));
             TopScoreDocCollectorManager completeManager = new TopScoreDocCollectorManager(10, int.MaxValue); // COMPLETE
-            TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 1); // TOP_SCORES
+            TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 1); // TopScores
             TopDocs complete = searcher.Search(query, completeManager);
             TopDocs topScores = searcher.Search(query, topScoresManager);
             CheckHits.CheckEqual(query, complete.scoreDocs, topScores.scoreDocs);
             int filterTerm = Random().NextInt(15);
-            Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.FILTER).Build();
+            Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.Must).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.Filter).Build();
             // COMPLETE
             completeManager = new TopScoreDocCollectorManager(10, int.MaxValue);
-            // TOP_SCORES
+            // TopScores
             topScoresManager = new TopScoreDocCollectorManager(10, 1);
             complete = searcher.Search(filteredQuery, completeManager);
             topScores = searcher.Search(filteredQuery, topScoresManager);
@@ -245,9 +245,9 @@ public class TestTermScorer : LuceneTestCase
 
     public virtual void TestNextDocsAndScores()
     {
-        Term allTerm = new Term(FIELD, "all");
+        Term allTerm = new Term(FieldName, "all");
         TermQuery termQuery = new TermQuery(allTerm);
-        Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.TOP_SCORES, 1F);
+        Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.TopScores, 1F);
         LeafReaderContext context = indexSearcher.GetIndexReader().Leaves()[0];
         IBits liveDocs = context.Reader().GetLiveDocs();
         Scorer scorer1 = weight.Scorer(context);
@@ -274,7 +274,7 @@ public class TestTermScorer : LuceneTestCase
             }
 
             AssertEquals(scorer2.GetEnumerator().DocID(), scorer1.GetEnumerator().DocID());
-            if (scorer1.GetEnumerator().DocID() == DocIdSetIterator.NO_MORE_DOCS)
+            if (scorer1.GetEnumerator().DocID() == DocIdSetIterator.NoMoreDocs)
             {
                 break;
             }
@@ -282,7 +282,7 @@ public class TestTermScorer : LuceneTestCase
 
         Scorer scorer3 = weight.Scorer(context);
         scorer3.GetEnumerator().NextDoc();
-        scorer3.NextDocsAndScores(DocIdSetIterator.NO_MORE_DOCS, new IBits.MatchNoBits(context.Reader().MaxDoc()), buffer);
+        scorer3.NextDocsAndScores(DocIdSetIterator.NoMoreDocs, new IBits.MatchNoBits(context.Reader().MaxDoc()), buffer);
         AssertEquals(0, buffer.size);
     }
 }

@@ -65,11 +65,11 @@ public sealed class SpanWithinQuery : SpanContainQuery
                 oneExhaustedInCurrentDoc = false;
                 if (Asserts.Enabled && !(littleSpans.StartPosition() == -1))
                     throw new InvalidOperationException("littleSpans.StartPosition()==-1");
-                while (littleSpans.NextStartPosition() != NO_MORE_POSITIONS)
+                while (littleSpans.NextStartPosition() != NoMorePositions)
                 {
                     while (bigSpans.EndPosition() < littleSpans.EndPosition())
                     {
-                        if (bigSpans.NextStartPosition() == NO_MORE_POSITIONS)
+                        if (bigSpans.NextStartPosition() == NoMorePositions)
                         {
                             oneExhaustedInCurrentDoc = true;
                             return false;
@@ -95,14 +95,14 @@ public sealed class SpanWithinQuery : SpanContainQuery
                     return littleSpans.StartPosition();
                 }
 
-                while (littleSpans.NextStartPosition() != NO_MORE_POSITIONS)
+                while (littleSpans.NextStartPosition() != NoMorePositions)
                 {
                     while (bigSpans.EndPosition() < littleSpans.EndPosition())
                     {
-                        if (bigSpans.NextStartPosition() == NO_MORE_POSITIONS)
+                        if (bigSpans.NextStartPosition() == NoMorePositions)
                         {
                             oneExhaustedInCurrentDoc = true;
-                            return NO_MORE_POSITIONS;
+                            return NoMorePositions;
                         }
                     }
 
@@ -113,7 +113,7 @@ public sealed class SpanWithinQuery : SpanContainQuery
                 }
 
                 oneExhaustedInCurrentDoc = true;
-                return NO_MORE_POSITIONS;
+                return NoMorePositions;
             }
         }
 

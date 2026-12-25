@@ -4,14 +4,14 @@ namespace Lucene.Analysis.Miscellaneous;
 
 public class TestDropIfFlaggedFilterFactory : BaseTokenStreamFactoryTestCase
 {
-    private static readonly Token[] TOKENS = new[]
+    private static readonly Token[] Tokens = new[]
     {
         Token("foo", 1, 0, 2),
         Token("bar", 3, 4, 6)
     };
     public virtual void TestFactory()
     {
-        TokenStream stream = new CannedTokenStream(TOKENS);
+        TokenStream stream = new CannedTokenStream(Tokens);
         TokenFilterFactory tokenFilterFactory = TokenFilterFactory("dropIfFlagged", "flags", "2");
         stream = tokenFilterFactory.Create(stream);
         AssertTokenStreamContents(stream, new string[] { "foo" }, null, null, new string[] { "word" }, new int[] { 1 });

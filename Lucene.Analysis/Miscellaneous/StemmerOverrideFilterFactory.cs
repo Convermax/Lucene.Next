@@ -24,7 +24,7 @@ public class StemmerOverrideFilterFactory : TokenFilterFactory, IResourceLoaderA
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "stemmerOverride";
+    public static readonly string Name = "stemmerOverride";
     private StemmerOverrideMap dictionary;
     private readonly string dictionaryFiles;
     private readonly bool ignoreCase;

@@ -139,10 +139,10 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new AnonymousAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
         Analyzer b = new AnonymousAnalyzer1();
-        CheckRandomData(Random(), b, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), b, 200 * RandomMultiplier);
         b.Dispose();
     }
 

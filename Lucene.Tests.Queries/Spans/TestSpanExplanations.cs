@@ -6,7 +6,7 @@ namespace Lucene.Queries.Spans;
 
 public class TestSpanExplanations : BaseSpanExplanationTestCase
 {
-    private static readonly string FIELD_CONTENT = "content";
+    private static readonly string FieldContent = "content";
     public virtual void TestST1()
     {
         SpanQuery q = St("w1");
@@ -191,20 +191,20 @@ public class TestSpanExplanations : BaseSpanExplanationTestCase
 
     public virtual void TestExplainWithoutScoring()
     {
-        SpanNearQuery query = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FIELD_CONTENT, "dolor")), new SpanTermQuery(new Term(FIELD_CONTENT, "lorem")) }, 0, true);
+        SpanNearQuery query = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FieldContent, "dolor")), new SpanTermQuery(new Term(FieldContent, "lorem")) }, 0, true);
         using (Directory rd = NewDirectory())
         {
             using (IndexWriter writer = new IndexWriter(rd, NewIndexWriterConfig(analyzer)))
             {
                 Document doc = new Document();
-                doc.Add(NewTextField(FIELD_CONTENT, "dolor lorem ipsum", Field.Store.YES));
+                doc.Add(NewTextField(FieldContent, "dolor lorem ipsum", Field.Store.Yes));
                 writer.AddDocument(doc);
             }
 
             using (DirectoryReader reader = DirectoryReader.Open(rd))
             {
                 IndexSearcher indexSearcher = NewSearcher(reader);
-                SpanWeight spanWeight = query.CreateWeight(indexSearcher, ScoreMode.COMPLETE_NO_SCORES, 1F);
+                SpanWeight spanWeight = query.CreateWeight(indexSearcher, ScoreMode.CompleteNoScores, 1F);
                 LeafReaderContext ctx = indexSearcher.GetIndexReader().Leaves()[0];
                 Explanation explanation = spanWeight.Explain(ctx, 0);
                 AssertEquals(0F, explanation.GetValue());
@@ -216,74 +216,74 @@ public class TestSpanExplanations : BaseSpanExplanationTestCase
     public virtual void Test1()
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        PhraseQuery phraseQuery = new PhraseQuery(1, FIELD, "w1", "w2");
-        q.Add(phraseQuery, Occur.MUST);
-        q.Add(Snear(St("w2"), Sor("w5", "zz"), 4, true), Occur.SHOULD);
-        q.Add(Snear(Sf("w3", 2), St("w2"), St("w3"), 5, true), Occur.SHOULD);
-        Query t = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST).Add(MatchTheseItems(new int[] { 1, 3 }), Occur.FILTER).Build();
-        q.Add(new BoostQuery(t, 1000), Occur.SHOULD);
+        PhraseQuery phraseQuery = new PhraseQuery(1, FieldName, "w1", "w2");
+        q.Add(phraseQuery, Occur.Must);
+        q.Add(Snear(St("w2"), Sor("w5", "zz"), 4, true), Occur.Should);
+        q.Add(Snear(Sf("w3", 2), St("w2"), St("w3"), 5, true), Occur.Should);
+        Query t = new BooleanQuery.Builder().Add(new TermQuery(new Term(FieldName, "xx")), Occur.Must).Add(MatchTheseItems(new int[] { 1, 3 }), Occur.Filter).Build();
+        q.Add(new BoostQuery(t, 1000), Occur.Should);
         t = new ConstantScoreQuery(MatchTheseItems(new int[] { 0, 2 }));
-        q.Add(new BoostQuery(t, 30), Occur.SHOULD);
+        q.Add(new BoostQuery(t, 30), Occur.Should);
         IList<Query> disjuncts = new List<Query>();
         disjuncts.Add(Snear(St("w2"), Sor("w5", "zz"), 4, true));
-        disjuncts.Add(new TermQuery(new Term(FIELD, "QQ")));
+        disjuncts.Add(new TermQuery(new Term(FieldName, "QQ")));
         BooleanQuery.Builder xxYYZZ = new BooleanQuery.Builder();
-        xxYYZZ.Add(new TermQuery(new Term(FIELD, "xx")), Occur.SHOULD);
-        xxYYZZ.Add(new TermQuery(new Term(FIELD, "yy")), Occur.SHOULD);
-        xxYYZZ.Add(new TermQuery(new Term(FIELD, "zz")), Occur.MUST_NOT);
+        xxYYZZ.Add(new TermQuery(new Term(FieldName, "xx")), Occur.Should);
+        xxYYZZ.Add(new TermQuery(new Term(FieldName, "yy")), Occur.Should);
+        xxYYZZ.Add(new TermQuery(new Term(FieldName, "zz")), Occur.MustNot);
         disjuncts.Add(xxYYZZ.Build());
         BooleanQuery.Builder xxW1 = new BooleanQuery.Builder();
-        xxW1.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
-        xxW1.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST_NOT);
+        xxW1.Add(new TermQuery(new Term(FieldName, "xx")), Occur.MustNot);
+        xxW1.Add(new TermQuery(new Term(FieldName, "w1")), Occur.MustNot);
         disjuncts.Add(xxW1.Build());
         IList<Query> disjuncts2 = new List<Query>();
-        disjuncts2.Add(new TermQuery(new Term(FIELD, "w1")));
-        disjuncts2.Add(new TermQuery(new Term(FIELD, "w2")));
-        disjuncts2.Add(new TermQuery(new Term(FIELD, "w3")));
+        disjuncts2.Add(new TermQuery(new Term(FieldName, "w1")));
+        disjuncts2.Add(new TermQuery(new Term(FieldName, "w2")));
+        disjuncts2.Add(new TermQuery(new Term(FieldName, "w3")));
         disjuncts.Add(new DisjunctionMaxQuery(disjuncts2, 0.5F));
-        q.Add(new DisjunctionMaxQuery(disjuncts, 0.2F), Occur.SHOULD);
+        q.Add(new DisjunctionMaxQuery(disjuncts, 0.2F), Occur.Should);
         BooleanQuery.Builder b = new BooleanQuery.Builder();
         b.SetMinimumNumberShouldMatch(2);
-        b.Add(Snear("w1", "w2", 1, true), Occur.SHOULD);
-        b.Add(Snear("w2", "w3", 1, true), Occur.SHOULD);
-        b.Add(Snear("w1", "w3", 3, true), Occur.SHOULD);
-        q.Add(b.Build(), Occur.SHOULD);
+        b.Add(Snear("w1", "w2", 1, true), Occur.Should);
+        b.Add(Snear("w2", "w3", 1, true), Occur.Should);
+        b.Add(Snear("w1", "w3", 3, true), Occur.Should);
+        q.Add(b.Build(), Occur.Should);
         Qtest(q.Build(), new int[] { 0, 1, 2 });
     }
 
     public virtual void Test2()
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        PhraseQuery phraseQuery = new PhraseQuery(1, FIELD, "w1", "w2");
-        q.Add(phraseQuery, Occur.MUST);
-        q.Add(Snear(St("w2"), Sor("w5", "zz"), 4, true), Occur.SHOULD);
-        q.Add(Snear(Sf("w3", 2), St("w2"), St("w3"), 5, true), Occur.SHOULD);
-        Query t = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST).Add(MatchTheseItems(new int[] { 1, 3 }), Occur.FILTER).Build();
-        q.Add(new BoostQuery(t, 1000), Occur.SHOULD);
+        PhraseQuery phraseQuery = new PhraseQuery(1, FieldName, "w1", "w2");
+        q.Add(phraseQuery, Occur.Must);
+        q.Add(Snear(St("w2"), Sor("w5", "zz"), 4, true), Occur.Should);
+        q.Add(Snear(Sf("w3", 2), St("w2"), St("w3"), 5, true), Occur.Should);
+        Query t = new BooleanQuery.Builder().Add(new TermQuery(new Term(FieldName, "xx")), Occur.Must).Add(MatchTheseItems(new int[] { 1, 3 }), Occur.Filter).Build();
+        q.Add(new BoostQuery(t, 1000), Occur.Should);
         t = new ConstantScoreQuery(MatchTheseItems(new int[] { 0, 2 }));
-        q.Add(new BoostQuery(t, 20), Occur.SHOULD);
+        q.Add(new BoostQuery(t, 20), Occur.Should);
         IList<Query> disjuncts = new List<Query>();
         disjuncts.Add(Snear(St("w2"), Sor("w5", "zz"), 4, true));
-        disjuncts.Add(new TermQuery(new Term(FIELD, "QQ")));
+        disjuncts.Add(new TermQuery(new Term(FieldName, "QQ")));
         BooleanQuery.Builder xxYYZZ = new BooleanQuery.Builder();
-        xxYYZZ.Add(new TermQuery(new Term(FIELD, "xx")), Occur.SHOULD);
-        xxYYZZ.Add(new TermQuery(new Term(FIELD, "yy")), Occur.SHOULD);
-        xxYYZZ.Add(new TermQuery(new Term(FIELD, "zz")), Occur.MUST_NOT);
+        xxYYZZ.Add(new TermQuery(new Term(FieldName, "xx")), Occur.Should);
+        xxYYZZ.Add(new TermQuery(new Term(FieldName, "yy")), Occur.Should);
+        xxYYZZ.Add(new TermQuery(new Term(FieldName, "zz")), Occur.MustNot);
         disjuncts.Add(xxYYZZ.Build());
         BooleanQuery.Builder xxW1 = new BooleanQuery.Builder();
-        xxW1.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
-        xxW1.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST_NOT);
+        xxW1.Add(new TermQuery(new Term(FieldName, "xx")), Occur.MustNot);
+        xxW1.Add(new TermQuery(new Term(FieldName, "w1")), Occur.MustNot);
         disjuncts.Add(xxW1.Build());
-        DisjunctionMaxQuery dm2 = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term(FIELD, "w1")), new TermQuery(new Term(FIELD, "w2")), new TermQuery(new Term(FIELD, "w3"))), 0.5F);
+        DisjunctionMaxQuery dm2 = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term(FieldName, "w1")), new TermQuery(new Term(FieldName, "w2")), new TermQuery(new Term(FieldName, "w3"))), 0.5F);
         disjuncts.Add(dm2);
-        q.Add(new DisjunctionMaxQuery(disjuncts, 0.2F), Occur.SHOULD);
+        q.Add(new DisjunctionMaxQuery(disjuncts, 0.2F), Occur.Should);
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         builder.SetMinimumNumberShouldMatch(2);
-        builder.Add(Snear("w1", "w2", 1, true), Occur.SHOULD);
-        builder.Add(Snear("w2", "w3", 1, true), Occur.SHOULD);
-        builder.Add(Snear("w1", "w3", 3, true), Occur.SHOULD);
+        builder.Add(Snear("w1", "w2", 1, true), Occur.Should);
+        builder.Add(Snear("w2", "w3", 1, true), Occur.Should);
+        builder.Add(Snear("w1", "w3", 3, true), Occur.Should);
         BooleanQuery b = builder.Build();
-        q.Add(new BoostQuery(b, 0), Occur.SHOULD);
+        q.Add(new BoostQuery(b, 0), Occur.Should);
         Qtest(q.Build(), new int[] { 0, 1, 2 });
     }
 }

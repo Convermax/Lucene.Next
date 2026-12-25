@@ -13,7 +13,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
 
     internal override VectorEncoding GetVectorEncoding()
     {
-        return VectorEncoding.BYTE;
+        return VectorEncoding.Byte;
     }
 
     internal override Query KnnQuery(string field, byte[] vector, int k)

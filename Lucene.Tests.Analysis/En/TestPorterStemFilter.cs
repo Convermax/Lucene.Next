@@ -18,7 +18,7 @@ public class TestPorterStemFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer t = new MockTokenizer(MockTokenizer.KEYWORD, false);
+            Tokenizer t = new MockTokenizer(MockTokenizer.Keyword, false);
             return new TokenStreamComponents(t, new PorterStemFilter(t));
         }
     }
@@ -42,7 +42,7 @@ public class TestPorterStemFilter : BaseTokenStreamTestCase
     {
         CharArraySet set = new CharArraySet(1, true);
         set.Add("yourselves");
-        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader("yourselves yours"));
         TokenStream filter = new PorterStemFilter(new SetKeywordMarkerFilter(tokenizer, set));
         AssertTokenStreamContents(filter, new string[] { "yourselves", "your" });
@@ -53,7 +53,7 @@ public class TestPorterStemFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
     }
 
     public virtual void TestEmptyTerm()

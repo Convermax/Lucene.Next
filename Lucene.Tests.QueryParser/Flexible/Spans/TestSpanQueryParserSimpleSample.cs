@@ -32,7 +32,7 @@ public class TestSpanQueryParserSimpleSample : LuceneTestCase
         // create a config handler with a attribute used in
         // UniqueFieldQueryNodeProcessor
         QueryConfigHandler spanQueryConfigHandler = new SpansQueryConfigHandler();
-        spanQueryConfigHandler[SpansQueryConfigHandler.UNIQUE_FIELD] = "index";
+        spanQueryConfigHandler[SpansQueryConfigHandler.UniqueField] = "index";
         // set up the processor pipeline with the ConfigHandler
         // and create the pipeline for this simple demo
         QueryNodeProcessorPipeline spanProcessorPipeline = new QueryNodeProcessorPipeline(spanQueryConfigHandler);
@@ -41,12 +41,12 @@ public class TestSpanQueryParserSimpleSample : LuceneTestCase
         // @see UniqueFieldQueryNodeProcessor
         spanProcessorPipeline.Add(new UniqueFieldQueryNodeProcessor());
         // print to show out the QueryNode tree before being processed
-        if (VERBOSE)
+        if (Verbose)
             System.@out.Println(queryTree);
         // Process the QueryTree using our new Processors
         queryTree = spanProcessorPipeline.Process(queryTree);
         // print to show out the QueryNode tree after being processed
-        if (VERBOSE)
+        if (Verbose)
             System.@out.Println(queryTree);
         // create a instance off the Builder
         SpansQueryTreeBuilder spansQueryTreeBuilder = new SpansQueryTreeBuilder();

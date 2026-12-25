@@ -29,13 +29,13 @@ public class TestBinaryDocValueSelector : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.Instance)))
             {
                 Document withKey = new Document();
                 withKey.Add(new BinaryDocValuesField("textOrd", new BytesRef("1")));
                 w.AddDocument(withKey);
                 Document withoutKey = new Document();
-                withoutKey.Add(new StringField("delete", "yes", Field.Store.NO));
+                withoutKey.Add(new StringField("delete", "yes", Field.Store.No));
                 w.AddDocument(withoutKey);
                 w.DeleteDocuments(new Term("delete", "yes"));
             }
@@ -73,7 +73,7 @@ public class TestBinaryDocValueSelector : LuceneTestCase
 
     private static IndexWriterConfig GetIndexWriterConfig()
     {
-        return new IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE).SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexSort(new Sort(new SortField("ord", SortFieldType.INT)));
+        return new IndexWriterConfig(null).SetOpenMode(OpenMode.Create).SetMergePolicy(NoMergePolicy.Instance).SetIndexSort(new Sort(new SortField("ord", SortFieldType.Int)));
     }
 
     private static void CreateIndex(int docNum, int segNum, Directory dir)
@@ -87,7 +87,7 @@ public class TestBinaryDocValueSelector : LuceneTestCase
             doc.Add(new BinaryDocValuesField("textOrd", new BytesRef(Convert.ToString(i))));
             if (i % 2 == 0)
             {
-                doc.Add(new StringField("delete", "yes", Field.Store.YES));
+                doc.Add(new StringField("delete", "yes", Field.Store.Yes));
             }
 
             w.AddDocument(doc);

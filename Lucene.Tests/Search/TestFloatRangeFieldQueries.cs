@@ -8,7 +8,7 @@ namespace Lucene.Search;
 
 public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
 {
-    private static readonly string FIELD_NAME = "floatRangeField";
+    private static readonly string FieldName = "floatRangeField";
     private float NextFloatInternal()
     {
         switch (Random().NextInt(5))
@@ -47,27 +47,27 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
 
     protected override FloatRange NewRangeField(Range r)
     {
-        return new FloatRange(FIELD_NAME, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
+        return new FloatRange(FieldName, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
     }
 
     protected override Query NewIntersectsQuery(Range r)
     {
-        return FloatRange.NewIntersectsQuery(FIELD_NAME, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
+        return FloatRange.NewIntersectsQuery(FieldName, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
     }
 
     protected override Query NewContainsQuery(Range r)
     {
-        return FloatRange.NewContainsQuery(FIELD_NAME, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
+        return FloatRange.NewContainsQuery(FieldName, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
     }
 
     protected override Query NewWithinQuery(Range r)
     {
-        return FloatRange.NewWithinQuery(FIELD_NAME, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
+        return FloatRange.NewWithinQuery(FieldName, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
     }
 
     protected override Query NewCrossesQuery(Range r)
     {
-        return FloatRange.NewCrossesQuery(FIELD_NAME, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
+        return FloatRange.NewCrossesQuery(FieldName, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
     }
 
     /// <summary>
@@ -79,43 +79,43 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // intersects (within)
         Document document = new Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { -10.0F, -10.0F }, new float[] { 9.1F, 10.1F }));
+        document.Add(new FloatRange(FieldName, new float[] { -10.0F, -10.0F }, new float[] { 9.1F, 10.1F }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { 10.0F, -10.0F }, new float[] { 20.0F, 10.0F }));
+        document.Add(new FloatRange(FieldName, new float[] { 10.0F, -10.0F }, new float[] { 20.0F, 10.0F }));
         writer.AddDocument(document);
         // intersects (contains, crosses)
         document = new Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { -20.0F, -20.0F }, new float[] { 30.0F, 30.1F }));
+        document.Add(new FloatRange(FieldName, new float[] { -20.0F, -20.0F }, new float[] { 30.0F, 30.1F }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { -11.1F, -11.2F }, new float[] { 1.23F, 11.5F }));
+        document.Add(new FloatRange(FieldName, new float[] { -11.1F, -11.2F }, new float[] { 1.23F, 11.5F }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { 12.33F, 1.2F }, new float[] { 15.1F, 29.9F }));
+        document.Add(new FloatRange(FieldName, new float[] { 12.33F, 1.2F }, new float[] { 15.1F, 29.9F }));
         writer.AddDocument(document);
         // disjoint
         document = new Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { -122.33F, 1.2F }, new float[] { -115.1F, 29.9F }));
+        document.Add(new FloatRange(FieldName, new float[] { -122.33F, 1.2F }, new float[] { -115.1F, 29.9F }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { float.NegativeInfinity, 1.2F }, new float[] { -11.0F, 29.9F }));
+        document.Add(new FloatRange(FieldName, new float[] { float.NegativeInfinity, 1.2F }, new float[] { -11.0F, 29.9F }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
         document = new Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { -11F, -15F }, new float[] { 15F, 20F }));
+        document.Add(new FloatRange(FieldName, new float[] { -11F, -15F }, new float[] { 15F, 20F }));
         writer.AddDocument(document);
         // search
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        AssertEquals(7, searcher.Count(FloatRange.NewIntersectsQuery(FIELD_NAME, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
-        AssertEquals(2, searcher.Count(FloatRange.NewWithinQuery(FIELD_NAME, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
-        AssertEquals(2, searcher.Count(FloatRange.NewContainsQuery(FIELD_NAME, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
-        AssertEquals(5, searcher.Count(FloatRange.NewCrossesQuery(FIELD_NAME, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
+        AssertEquals(7, searcher.Count(FloatRange.NewIntersectsQuery(FieldName, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
+        AssertEquals(2, searcher.Count(FloatRange.NewWithinQuery(FieldName, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
+        AssertEquals(2, searcher.Count(FloatRange.NewContainsQuery(FieldName, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
+        AssertEquals(5, searcher.Count(FloatRange.NewCrossesQuery(FieldName, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();

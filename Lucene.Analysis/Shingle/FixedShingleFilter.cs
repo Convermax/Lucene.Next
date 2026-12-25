@@ -24,7 +24,7 @@ namespace Lucene.Analysis.Shingle;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class FixedShingleFilter : GraphTokenFilter
 {
-    private static readonly int MAX_SHINGLE_SIZE = 4;
+    private static readonly int MaxShingleSize = 4;
     private readonly int shingleSize;
     private readonly string tokenSeparator;
     private readonly string fillerToken;
@@ -60,9 +60,9 @@ public sealed class FixedShingleFilter : GraphTokenFilter
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         buffer = new CharTermAttribute();
-        if (shingleSize <= 1 || shingleSize > MAX_SHINGLE_SIZE)
+        if (shingleSize <= 1 || shingleSize > MaxShingleSize)
         {
-            throw new ArgumentException("Shingle size must be between 2 and " + MAX_SHINGLE_SIZE + ", got " + shingleSize);
+            throw new ArgumentException("Shingle size must be between 2 and " + MaxShingleSize + ", got " + shingleSize);
         }
 
         this.shingleSize = shingleSize;

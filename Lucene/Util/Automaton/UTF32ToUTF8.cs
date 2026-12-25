@@ -24,7 +24,7 @@ public sealed class UTF32ToUTF8
         65535,
         1114111
     };
-    private static readonly byte[] MASKS = new byte[8];
+    private static readonly byte[] Masks = new byte[8];
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -32,7 +32,7 @@ public sealed class UTF32ToUTF8
     {
         for (int i = 0; i < 7; i++)
         {
-            MASKS[i + 1] = (byte)((2 << i) - 1);
+            Masks[i + 1] = (byte)((2 << i) - 1);
         }
     }
 
@@ -138,7 +138,7 @@ public sealed class UTF32ToUTF8
         {
             for (int i = 0; i < numBytes; i++)
             {
-                bytes[numBytes - i].value = (byte)(128 | (code & MASKS[6]));
+                bytes[numBytes - i].value = (byte)(128 | (code & Masks[6]));
                 bytes[numBytes - i].bits = 6;
                 code = code >> 6;
             }
@@ -248,14 +248,14 @@ public sealed class UTF32ToUTF8
         if (upto == startUTF8.len - 1)
         {
             // Done recursing
-            utf8.AddTransition(start, end, startUTF8.ByteAt(upto), startUTF8.ByteAt(upto) | MASKS[startUTF8.NumBits(upto)]); // type=start
+            utf8.AddTransition(start, end, startUTF8.ByteAt(upto), startUTF8.ByteAt(upto) | Masks[startUTF8.NumBits(upto)]); // type=start
         }
         else
         {
             int n = utf8.CreateState();
             utf8.AddTransition(start, n, startUTF8.ByteAt(upto));
             Start(n, end, startUTF8, 1 + upto, true);
-            int endCode = startUTF8.ByteAt(upto) | MASKS[startUTF8.NumBits(upto)];
+            int endCode = startUTF8.ByteAt(upto) | Masks[startUTF8.NumBits(upto)];
             if (doAll && startUTF8.ByteAt(upto) != endCode)
             {
                 All(start, end, startUTF8.ByteAt(upto) + 1, endCode, startUTF8.len - upto - 1);
@@ -268,7 +268,7 @@ public sealed class UTF32ToUTF8
         if (upto == endUTF8.len - 1)
         {
             // Done recursing
-            utf8.AddTransition(start, end, endUTF8.ByteAt(upto) & (~MASKS[endUTF8.NumBits(upto)]), endUTF8.ByteAt(upto));
+            utf8.AddTransition(start, end, endUTF8.ByteAt(upto) & (~Masks[endUTF8.NumBits(upto)]), endUTF8.ByteAt(upto));
         }
         else
         {
@@ -298,7 +298,7 @@ public sealed class UTF32ToUTF8
             }
             else
             {
-                startCode = endUTF8.ByteAt(upto) & (~MASKS[endUTF8.NumBits(upto)]);
+                startCode = endUTF8.ByteAt(upto) & (~Masks[endUTF8.NumBits(upto)]);
             }
 
             if (doAll && endUTF8.ByteAt(upto) != startCode)

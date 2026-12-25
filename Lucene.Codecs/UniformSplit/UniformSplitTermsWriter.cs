@@ -56,11 +56,11 @@ namespace Lucene.Codecs.UniformSplit;
 /// constructor.
 /// </para>
 /// <para>
-/// The <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see> contains all the term
+/// The <see cref="UniformSplitPostingsFormat.TermsBlocksExtension">block file</see> contains all the term
 /// blocks for each field sequentially. It also contains the fields metadata at the end of the file.
 /// </para>
 /// <para>
-/// The <see cref="UniformSplitPostingsFormat.TERMS_DICTIONARY_EXTENSION">dictionary file</see> contains the
+/// The <see cref="UniformSplitPostingsFormat.TermsDictionaryExtension">dictionary file</see> contains the
 /// trie (<c>Lucene.Util.Fst.FST</c> bytes) for each field sequentially.
 /// </para>
 /// </summary>
@@ -70,16 +70,16 @@ public class UniformSplitTermsWriter : FieldsConsumer
     /// <summary>
     /// Default value for the target block size (number of terms per block).
     /// </summary>
-    public static readonly int DEFAULT_TARGET_NUM_BLOCK_LINES = 32;
+    public static readonly int DefaultTargetNumBlockLines = 32;
     /// <summary>
     /// Default value for the maximum allowed delta variation of the block size (delta of the number of
     /// terms per block). The block size will be [target block size]+-[allowed delta].
     /// </summary>
-    public static readonly int DEFAULT_DELTA_NUM_LINES = (int)(DEFAULT_TARGET_NUM_BLOCK_LINES * 0.1);
+    public static readonly int DefaultDeltaNumLines = (int)(DefaultTargetNumBlockLines * 0.1);
     /// <summary>
     /// Upper limit of the block size (maximum number of terms per block).
     /// </summary>
-    internal static readonly int MAX_NUM_BLOCK_LINES = 1000;
+    internal static readonly int MaxNumBlockLines = 1000;
     protected readonly FieldInfos fieldInfos;
     protected readonly PostingsWriterBase postingsWriter;
     protected readonly int maxDoc;
@@ -93,7 +93,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     /// </summary>
     /// <param name = "blockEncoder">Optional block encoder, may be null if none. It can be used for compression
     ///     or encryption.</param>
-    public UniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, BlockEncoder blockEncoder) : this(postingsWriter, state, DEFAULT_TARGET_NUM_BLOCK_LINES, DEFAULT_DELTA_NUM_LINES, blockEncoder)
+    public UniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, BlockEncoder blockEncoder) : this(postingsWriter, state, DefaultTargetNumBlockLines, DefaultDeltaNumLines, blockEncoder)
     {
     }
 
@@ -101,7 +101,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     /// </summary>
     /// <param name = "blockEncoder">Optional block encoder, may be null if none. It can be used for compression
     ///     or encryption.</param>
-    public UniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder) : this(postingsWriter, state, targetNumBlockLines, deltaNumLines, blockEncoder, FieldMetadata.Serializer.INSTANCE, NAME, VERSION_CURRENT, TERMS_BLOCKS_EXTENSION, TERMS_DICTIONARY_EXTENSION)
+    public UniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder) : this(postingsWriter, state, targetNumBlockLines, deltaNumLines, blockEncoder, FieldMetadata.Serializer.Instance, FormatName, VersionCurrent, TermsBlocksExtension, TermsDictionaryExtension)
     {
     }
 
@@ -111,7 +111,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     /// <param name="deltaNumLines">Maximum allowed delta variation of the number of lines per block. Must be
     ///     greater than or equal to 0 and strictly less than <c>targetNumBlockLines</c>. The block
     ///     size will be <c>targetNumBlockLines</c>+-<c>deltaNumLines</c>. The block size must always
-    ///     be less than or equal to <see cref="MAX_NUM_BLOCK_LINES"/>.</param>
+    ///     be less than or equal to <see cref="MaxNumBlockLines"/>.</param>
     /// <param name="blockEncoder">Optional block encoder, may be null if none. It can be used for compression
     ///     or encryption.</param>
     protected UniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, FieldMetadata.Serializer fieldMetadataWriter, string codecName, int versionCurrent, string termsBlocksExtension, string dictionaryExtension)
@@ -152,7 +152,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     /// <param name="deltaNumLines">Maximum allowed delta variation of the number of lines per block. Must be
     ///     greater than or equal to 0 and strictly less than <c>targetNumBlockLines</c>.
     ///     Additionally, <c>targetNumBlockLines</c> + <c>deltaNumLines</c> must be less than or
-    ///     equal to <see cref="MAX_NUM_BLOCK_LINES"/>.</param>
+    ///     equal to <see cref="MaxNumBlockLines"/>.</param>
     internal static void ValidateSettings(int targetNumBlockLines, int deltaNumLines)
     {
         if (targetNumBlockLines <= 0)
@@ -170,9 +170,9 @@ public class UniformSplitTermsWriter : FieldsConsumer
             throw new ArgumentException("Invalid too large deltaNumLines=" + deltaNumLines + ", it must be < targetNumBlockLines=" + targetNumBlockLines);
         }
 
-        if (targetNumBlockLines + deltaNumLines > UniformSplitTermsWriter.MAX_NUM_BLOCK_LINES)
+        if (targetNumBlockLines + deltaNumLines > UniformSplitTermsWriter.MaxNumBlockLines)
         {
-            throw new ArgumentException("Invalid (targetNumBlockLines + deltaNumLines)=" + (targetNumBlockLines + deltaNumLines) + ", it must be <= MAX_NUM_BLOCK_LINES=" + UniformSplitTermsWriter.MAX_NUM_BLOCK_LINES);
+            throw new ArgumentException("Invalid (targetNumBlockLines + deltaNumLines)=" + (targetNumBlockLines + deltaNumLines) + ", it must be <= MAX_NUM_BLOCK_LINES=" + UniformSplitTermsWriter.MaxNumBlockLines);
         }
     }
 

@@ -32,12 +32,12 @@ internal class VectorSimilarityCollector : AbstractKnnCollector
     private float minCompetitiveSimilarity;
     /// <summary>
     /// Perform a similarity-based graph search, using the default <see cref="KnnSearchStrategy"/> of
-    /// <see cref="AbstractVectorSimilarityQuery.DEFAULT_STRATEGY">similarity-threshold queries</see>.
+    /// <see cref="AbstractVectorSimilarityQuery.DefaultStrategy">similarity-threshold queries</see>.
     /// </summary>
     /// <param name="resultSimilarity">similarity score for result collection.</param>
     /// <param name="decay">decay factor for graph traversal buffer.</param>
     /// <param name="visitLimit">limit on number of nodes to visit.</param>
-    public VectorSimilarityCollector(float resultSimilarity, float decay, long visitLimit) : this(resultSimilarity, decay, visitLimit, AbstractVectorSimilarityQuery.DEFAULT_STRATEGY)
+    public VectorSimilarityCollector(float resultSimilarity, float decay, long visitLimit) : this(resultSimilarity, decay, visitLimit, AbstractVectorSimilarityQuery.DefaultStrategy)
     {
     }
 
@@ -47,15 +47,15 @@ internal class VectorSimilarityCollector : AbstractKnnCollector
     /// <param name="resultSimilarity">similarity score for result collection.</param>
     /// <param name="decay">decay factor for graph traversal buffer.</param>
     /// <param name="visitLimit">limit on number of nodes to visit.</param>
-    /// <param name="searchStrategy">the <see cref="KnnSearchStrategy"/> to use during graph search. If <c>null</c>, the <see cref="AbstractVectorSimilarityQuery.DEFAULT_STRATEGY">default strategy</see> is
+    /// <param name="searchStrategy">the <see cref="KnnSearchStrategy"/> to use during graph search. If <c>null</c>, the <see cref="AbstractVectorSimilarityQuery.DefaultStrategy">default strategy</see> is
     ///     used.</param>
-    public VectorSimilarityCollector(float resultSimilarity, float decay, long visitLimit, KnnSearchStrategy searchStrategy) : base(1, visitLimit, searchStrategy == null ? AbstractVectorSimilarityQuery.DEFAULT_STRATEGY : searchStrategy)
+    public VectorSimilarityCollector(float resultSimilarity, float decay, long visitLimit, KnnSearchStrategy searchStrategy) : base(1, visitLimit, searchStrategy == null ? AbstractVectorSimilarityQuery.DefaultStrategy : searchStrategy)
     {
         if (Asserts.Enabled && !(float.IsNaN(resultSimilarity) == false))
             throw new InvalidOperationException("resultSimilarity must have a valid value; got " + resultSimilarity);
         if (Asserts.Enabled && !(float.IsNaN(decay) == false))
             throw new InvalidOperationException("decay must have a valid value; got " + decay);
-        if (Asserts.Enabled && !(decay >= DECAY_MAX_APPROXIMATION && decay <= DECAY_MAX_QUALITY))
+        if (Asserts.Enabled && !(decay >= DecayMaxApproximation && decay <= DecayMaxQuality))
             throw new InvalidOperationException("decay must lie in range [DECAY_MAX_APPROXIMATION = 0, DECAY_MAX_QUALITY = 1]; got " + decay);
         this.resultSimilarity = resultSimilarity;
         this.decay = decay;
@@ -70,7 +70,7 @@ internal class VectorSimilarityCollector : AbstractKnnCollector
         {
             scoreDocList.Add(new ScoreDoc(docId, similarity));
         }
-        else if (decay < DECAY_MAX_QUALITY)
+        else if (decay < DecayMaxQuality)
         {
             // decay buffer towards score of current node
             minCompetitiveSimilarity = (float)(similarity + ((double)minCompetitiveSimilarity - similarity) * decay);
@@ -89,7 +89,7 @@ internal class VectorSimilarityCollector : AbstractKnnCollector
     {
         // Results are not returned in a sorted order to prevent unnecessary calculations (because we do
         // not need to maintain the topK)
-        TotalHitsRelation relation = EarlyTerminated() ? TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO : TotalHitsRelation.EQUAL_TO;
+        TotalHitsRelation relation = EarlyTerminated() ? TotalHitsRelation.GreaterThanOrEqualTo : TotalHitsRelation.EqualTo;
         return new TopDocs(new TotalHits(VisitedCount(), relation), scoreDocList.ToArray());
     }
 

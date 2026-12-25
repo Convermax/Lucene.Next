@@ -53,7 +53,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     private Document Doc(int id)
     {
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc-" + id, Field.Store.NO));
+        doc.Add(new StringField("id", "doc-" + id, Field.Store.No));
         doc.Add(new BinaryDocValuesField("val", ToBytes(id + 1)));
         return doc;
     }
@@ -61,7 +61,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdatesAreFlushed()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetRAMBufferSizeMB(0.00000001));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)).SetRAMBufferSizeMB(0.00000001));
         // val=1
         writer.AddDocument(Doc(0));
         // val=2
@@ -89,7 +89,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // make sure random config doesn't flush on us
         conf.SetMaxBufferedDocs(10);
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        conf.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
         IndexWriter writer = new IndexWriter(dir, conf);
         // val=1
         writer.AddDocument(Doc(0));
@@ -131,7 +131,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateFewSegments()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // prevent merges for this test
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // prevent merges for this test
         // generate few segments
         conf.SetMaxBufferedDocs(2);
         // prevent merges for this test
@@ -235,7 +235,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         // create an index with a segment with only deletes, a segment with both
         // deletes and updates and a segment with only updates
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // prevent merges for this test
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // prevent merges for this test
         // control segment flushing
         conf.SetMaxBufferedDocs(10);
         // prevent merges for this test
@@ -308,7 +308,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     {
         // update and delete different documents in the same commit session
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // otherwise the delete might force a merge
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // otherwise the delete might force a merge
         // control segment flushing
         conf.SetMaxBufferedDocs(10);
         IndexWriter writer = new IndexWriter(dir, conf);
@@ -354,7 +354,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < 4; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
+            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.No));
             doc.Add(new NumericDocValuesField("ndv", i));
             doc.Add(new BinaryDocValuesField("bdv", NewBytesRef(Convert.ToString(i))));
             doc.Add(new SortedDocValuesField("sdv", NewBytesRef(Convert.ToString(i))));
@@ -415,7 +415,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
+            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.No));
             doc.Add(new BinaryDocValuesField("bdv1", ToBytes(i)));
             doc.Add(new BinaryDocValuesField("bdv2", ToBytes(i)));
             writer.AddDocument(doc);
@@ -449,7 +449,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
+            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.No));
             if (i == 0)
             {
                 // index only one document with value
@@ -484,8 +484,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("key", "doc", Field.Store.NO));
-        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("key", "doc", Field.Store.No));
+        doc.Add(new StringField("foo", "bar", Field.Store.No));
         // flushed document
         writer.AddDocument(doc);
         writer.Commit();
@@ -513,7 +513,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         conf.SetCodec(new AnonymousAssertingCodec());
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("key", "doc", Field.Store.NO));
+        doc.Add(new StringField("key", "doc", Field.Store.No));
         doc.Add(new BinaryDocValuesField("bdv", ToBytes(5L)));
         doc.Add(new SortedDocValuesField("sorted", NewBytesRef("value")));
         // flushed document
@@ -553,7 +553,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("key", "doc", Field.Store.NO));
+        doc.Add(new StringField("key", "doc", Field.Store.No));
         doc.Add(new BinaryDocValuesField("bdv", ToBytes(5L)));
         // flushed document
         writer.AddDocument(doc);
@@ -586,13 +586,13 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int rnd = 0; rnd < numRounds; rnd++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("key", "doc", Field.Store.NO));
+            doc.Add(new StringField("key", "doc", Field.Store.No));
             doc.Add(new BinaryDocValuesField("bdv", ToBytes(-1)));
             int numDocs = AtLeast(30);
             for (int i = 0; i < numDocs; i++)
             {
                 doc.RemoveField("id");
-                doc.Add(new StringField("id", Convert.ToString(docid++), Field.Store.NO));
+                doc.Add(new StringField("id", Convert.ToString(docid++), Field.Store.No));
                 writer.AddDocument(doc);
             }
 
@@ -623,8 +623,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             // and some MPs might now merge it, thereby invalidating test's
             // assumption that the reader has no deletes).
             doc = new Document();
-            doc.Add(new StringField("id", Convert.ToString(docid++), Field.Store.NO));
-            doc.Add(new StringField("key", "doc", Field.Store.NO));
+            doc.Add(new StringField("id", Convert.ToString(docid++), Field.Store.No));
+            doc.Add(new StringField("key", "doc", Field.Store.No));
             doc.Add(new BinaryDocValuesField("bdv", ToBytes(value)));
             writer.AddDocument(doc);
             writer.ForceMerge(1, true);
@@ -664,8 +664,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("k1", "v1", Field.Store.NO));
-        doc.Add(new StringField("k2", "v2", Field.Store.NO));
+        doc.Add(new StringField("k1", "v1", Field.Store.No));
+        doc.Add(new StringField("k2", "v2", Field.Store.No));
         doc.Add(new BinaryDocValuesField("bdv", ToBytes(5L)));
         // flushed document
         writer.AddDocument(doc);
@@ -718,7 +718,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.LONG)));
+        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long)));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int valueRange = TestUtil.NextInt(Random(), 1, 1000);
         int sortValueRange = TestUtil.NextInt(Random(), 1, 1000);
@@ -727,7 +727,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         int deletedCount = 0;
         IList<OneSortDoc> docs = new List<OneSortDoc>();
         DirectoryReader r = w.GetReader();
-        int numIters = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(100);
+        int numIters = TestNightly ? AtLeast(1000) : AtLeast(100);
         for (int iter = 0; iter < numIters; iter++)
         {
             BytesRef value = ToBytes((long)Random().NextInt(valueRange));
@@ -736,11 +736,11 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 int id = docs.Count;
                 // add new doc
                 Document doc = new Document();
-                doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.YES));
+                doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.Yes));
                 doc.Add(new BinaryDocValuesField("number", value));
                 int sortValue = Random().NextInt(sortValueRange);
                 doc.Add(new NumericDocValuesField("sort", sortValue));
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: iter=" + iter + " add doc id=" + id + " sortValue=" + sortValue + " value=" + value);
                 }
@@ -752,7 +752,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             {
                 // update existing doc value
                 int idToUpdate = Random().NextInt(docs.Count);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: iter=" + iter + " update doc id=" + idToUpdate + " new value=" + value);
                 }
@@ -764,7 +764,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             if (Random().NextInt(deleteChance) == 0)
             {
                 int idToDelete = Random().NextInt(docs.Count);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: delete doc id=" + idToDelete);
                 }
@@ -779,7 +779,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
 
             if (Random().NextInt(refreshChance) == 0)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: now get reader; old reader=" + r);
                 }
@@ -787,7 +787,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 DirectoryReader r2 = w.GetReader();
                 r.Dispose();
                 r = r2;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: got reader=" + r);
                 }
@@ -871,9 +871,9 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             for (int j = 0; j < numDocs; j++)
             {
                 Document doc = new Document();
-                doc.Add(new StringField("id", "doc-" + docID, Field.Store.NO));
+                doc.Add(new StringField("id", "doc-" + docID, Field.Store.No));
                 // update key
-                doc.Add(new StringField("key", "all", Field.Store.NO));
+                doc.Add(new StringField("key", "all", Field.Store.No));
                 // add all fields with their current value
                 for (int f = 0; f < fieldValues.Length; f++)
                 {
@@ -943,28 +943,28 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateSegmentWithNoDocValues()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // prevent merges, otherwise by the time updates are applied
         // (writer.close()), the segments might have merged and that update becomes
         // legit.
         IndexWriter writer = new IndexWriter(dir, conf);
         // first segment with BDV
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc0", Field.Store.NO));
+        doc.Add(new StringField("id", "doc0", Field.Store.No));
         doc.Add(new BinaryDocValuesField("bdv", ToBytes(3L)));
         writer.AddDocument(doc);
         doc = new Document();
         // document without 'bdv' field
-        doc.Add(new StringField("id", "doc4", Field.Store.NO));
+        doc.Add(new StringField("id", "doc4", Field.Store.No));
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no BDV
         doc = new Document();
-        doc.Add(new StringField("id", "doc1", Field.Store.NO));
+        doc.Add(new StringField("id", "doc1", Field.Store.No));
         writer.AddDocument(doc);
         doc = new Document();
         // document that isn't updated
-        doc.Add(new StringField("id", "doc2", Field.Store.NO));
+        doc.Add(new StringField("id", "doc2", Field.Store.No));
         writer.AddDocument(doc);
         writer.Commit();
         // update document in the first segment - should not affect docsWithField of
@@ -981,7 +981,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             BinaryDocValues bdv = r.GetBinaryDocValues("bdv");
             AssertEquals(0, bdv.NextDoc());
             AssertEquals(5L, GetValue(bdv));
-            AssertEquals(NO_MORE_DOCS, bdv.NextDoc());
+            AssertEquals(NoMoreDocs, bdv.NextDoc());
         }
 
         reader.Dispose();
@@ -991,22 +991,22 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateSegmentWithPostingButNoDocValues()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // prevent merges, otherwise by the time updates are applied
         // (writer.close()), the segments might have merged and that update becomes
         // legit.
         IndexWriter writer = new IndexWriter(dir, conf);
         // first segment with BDV
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc0", Field.Store.NO));
-        doc.Add(new StringField("bdv", "mock-value", Field.Store.NO));
+        doc.Add(new StringField("id", "doc0", Field.Store.No));
+        doc.Add(new StringField("bdv", "mock-value", Field.Store.No));
         doc.Add(new BinaryDocValuesField("bdv", ToBytes(5L)));
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no BDV
         Document doc2 = new Document();
-        doc2.Add(new StringField("id", "doc1", Field.Store.NO));
-        doc2.Add(new StringField("bdv", "mock-value", Field.Store.NO));
+        doc2.Add(new StringField("id", "doc1", Field.Store.No));
+        doc2.Add(new StringField("bdv", "mock-value", Field.Store.No));
         ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.AddDocument(doc2));
         string expectedErrMsg = "cannot change field \"bdv\" from doc values type=BINARY to inconsistent doc values type=NONE";
         AssertEquals(expectedErrMsg, exception.GetMessage());
@@ -1039,7 +1039,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("f", "mock-value", Field.Store.NO));
+        doc.Add(new StringField("f", "mock-value", Field.Store.No));
         doc.Add(new BinaryDocValuesField("f", ToBytes(5L)));
         writer.AddDocument(doc);
         writer.Commit();
@@ -1062,11 +1062,11 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, conf);
         // create index
         int numFields = TestUtil.NextInt(Random(), 1, 4);
-        int numDocs = TEST_NIGHTLY ? AtLeast(2000) : AtLeast(200);
+        int numDocs = TestNightly ? AtLeast(2000) : AtLeast(200);
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
+            doc.Add(new StringField("id", "doc" + i, Field.Store.No));
             double group = Random().NextDouble();
             string g;
             if (group < 0.1)
@@ -1077,7 +1077,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 g = "g2";
             else
                 g = "g3";
-            doc.Add(new StringField("updKey", g, Field.Store.NO));
+            doc.Add(new StringField("updKey", g, Field.Store.No));
             for (int j = 0; j < numFields; j++)
             {
                 long value = Random().NextInt();
@@ -1088,7 +1088,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             writer.AddDocument(doc);
         }
 
-        int numThreads = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 3, 6) : 2;
+        int numThreads = TestNightly ? TestUtil.NextInt(Random(), 3, 6) : 2;
         CountDownLatch done = new CountDownLatch(numThreads);
         AtomicInt32 numUpdates = new AtomicInt32(AtLeast(100));
         // same thread updates a field as well as reopens
@@ -1253,7 +1253,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
+            doc.Add(new StringField("id", "doc" + i, Field.Store.No));
             long value = Random().NextInt();
             doc.Add(new BinaryDocValuesField("f", ToBytes(value)));
             doc.Add(new BinaryDocValuesField("cf", ToBytes(value * 2)));
@@ -1291,23 +1291,23 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     public virtual void TestChangeCodec()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // disable merges to simplify test assertions.
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // disable merges to simplify test assertions.
         // disable merges to simplify test assertions.
         conf.SetCodec(new AnonymousAssertingCodec1());
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "d0", Field.Store.NO));
+        doc.Add(new StringField("id", "d0", Field.Store.No));
         doc.Add(new BinaryDocValuesField("f1", ToBytes(5L)));
         doc.Add(new BinaryDocValuesField("f2", ToBytes(13L)));
         writer.AddDocument(doc);
         writer.Dispose();
         // change format
         // disable merges to simplify test assertions.
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         conf.SetCodec(new AnonymousAssertingCodec2());
         writer = new IndexWriter(dir, conf);
         doc = new Document();
-        doc.Add(new StringField("id", "d1", Field.Store.NO));
+        doc.Add(new StringField("id", "d1", Field.Store.No));
         doc.Add(new BinaryDocValuesField("f1", ToBytes(17L)));
         doc.Add(new BinaryDocValuesField("f2", ToBytes(2L)));
         writer.AddDocument(doc);
@@ -1361,7 +1361,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", RandomPicks.RandomFrom(Random(), randomTerms), Field.Store.NO));
+            doc.Add(new StringField("id", RandomPicks.RandomFrom(Random(), randomTerms), Field.Store.No));
             doc.Add(new BinaryDocValuesField("bdv", ToBytes(4)));
             doc.Add(new BinaryDocValuesField("control", ToBytes(8L)));
             writer.AddDocument(doc);
@@ -1419,7 +1419,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(0);
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "d0", Field.Store.NO));
+        doc.Add(new StringField("id", "d0", Field.Store.No));
         doc.Add(new BinaryDocValuesField("f1", ToBytes(1L)));
         doc.Add(new BinaryDocValuesField("f2", ToBytes(1L)));
         writer.AddDocument(doc);
@@ -1453,9 +1453,9 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         Random random = Random();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
+        conf.SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb);
         // don't flush by doc
-        conf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        conf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         IndexWriter writer = new IndexWriter(dir, conf);
         // test data: lots of documents (few 10Ks) and lots of update terms (few hundreds)
         int numDocs = AtLeast(20000);
@@ -1477,7 +1477,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             int numUpdateTerms = TestUtil.NextInt(random, 1, numTerms / 10);
             for (int j = 0; j < numUpdateTerms; j++)
             {
-                doc.Add(new StringField("upd", RandomPicks.RandomFrom(random, updateTerms), Field.Store.NO));
+                doc.Add(new StringField("upd", RandomPicks.RandomFrom(random, updateTerms), Field.Store.No));
             }
 
             for (int j = 0; j < numBinaryFields; j++)
@@ -1533,8 +1533,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("upd", "t1", Field.Store.NO));
-        doc.Add(new StringField("upd", "t2", Field.Store.NO));
+        doc.Add(new StringField("upd", "t1", Field.Store.No));
+        doc.Add(new StringField("upd", "t2", Field.Store.No));
         doc.Add(new BinaryDocValuesField("f1", ToBytes(1L)));
         doc.Add(new BinaryDocValuesField("f2", ToBytes(1L)));
         writer.AddDocument(doc);
@@ -1565,7 +1565,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc", Field.Store.NO));
+        doc.Add(new StringField("id", "doc", Field.Store.No));
         doc.Add(new BinaryDocValuesField("f1", ToBytes(1L)));
         writer.AddDocument(doc);
         writer.AddDocument(doc);
@@ -1590,7 +1590,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc", Field.Store.NO));
+        doc.Add(new StringField("id", "doc", Field.Store.No));
         doc.Add(new BinaryDocValuesField("f1", ToBytes(1L)));
         writer.AddDocument(doc);
         // update w/ multiple nonexisting terms in same field
@@ -1611,11 +1611,11 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         // LUCENE-5591: make sure we pass an IOContext with an approximate
         // segmentSize in FlushInfo
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // we want a single large enough segment so that a doc-values update writes a large file
         // manually flush
         conf.SetMaxBufferedDocs(int.MaxValue);
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        conf.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
         IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < 100; i++)
         {
@@ -1625,11 +1625,11 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.Commit();
         writer.Dispose();
         NRTCachingDirectory cachingDir = new NRTCachingDirectory(dir, 100, 1 / (1024.0 * 1024.0));
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // we want a single large enough segment so that a doc-values update writes a large file
         // manually flush
         conf.SetMaxBufferedDocs(int.MaxValue);
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        conf.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
         writer = new IndexWriter(cachingDir, conf);
         writer.UpdateBinaryDocValue(new Term("id", "doc-0"), "val", ToBytes(100L));
         // flush

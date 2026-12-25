@@ -19,14 +19,14 @@ public sealed class NorwegianLightStemFilter : TokenFilter
     /// <summary>
     /// Calls <see cref="NorwegianLightStemFilter(TokenStream, int)">NorwegianLightStemFilter(input, BOKMAAL)</see>
     /// </summary>
-    public NorwegianLightStemFilter(TokenStream input) : this(input, NorwegianLightStemmer.BOKMAAL)
+    public NorwegianLightStemFilter(TokenStream input) : this(input, NorwegianLightStemmer.Bokmaal)
     {
     }
 
     /// <summary>
     /// Creates a new NorwegianLightStemFilter
     /// </summary>
-    /// <param name="flags">set to <see cref="NorwegianLightStemmer.BOKMAAL"/>, <see cref="NorwegianLightStemmer.NYNORSK"/>, or both.</param>
+    /// <param name="flags">set to <see cref="NorwegianLightStemmer.Bokmaal"/>, <see cref="NorwegianLightStemmer.Nynorsk"/>, or both.</param>
     public NorwegianLightStemFilter(TokenStream input, int flags) : base(input)
     {
         stemmer = new NorwegianLightStemmer(flags);

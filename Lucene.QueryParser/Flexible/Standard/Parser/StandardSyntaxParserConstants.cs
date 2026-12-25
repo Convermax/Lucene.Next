@@ -20,7 +20,7 @@ public interface IStandardSyntaxParserConstants
     /// <summary>
     /// End of File.
     /// </summary>
-    internal const int EOF = 0;
+    internal const int Eof = 0;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
@@ -48,195 +48,195 @@ public interface IStandardSyntaxParserConstants
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int AND = 8;
+    internal const int And = 8;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int OR = 9;
+    internal const int or = 9;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int NOT = 10;
+    internal const int Not = 10;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int FN_PREFIX = 11;
+    internal const int FnPrefix = 11;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int PLUS = 12;
+    internal const int Plus = 12;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int MINUS = 13;
+    internal const int Minus = 13;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RPAREN = 14;
+    internal const int Rparen = 14;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int OP_COLON = 15;
+    internal const int OpColon = 15;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int OP_EQUAL = 16;
+    internal const int OpEqual = 16;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int OP_LESSTHAN = 17;
+    internal const int OpLessthan = 17;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int OP_LESSTHANEQ = 18;
+    internal const int OpLessthaneq = 18;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int OP_MORETHAN = 19;
+    internal const int OpMorethan = 19;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int OP_MORETHANEQ = 20;
+    internal const int OpMorethaneq = 20;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int CARAT = 21;
+    internal const int Carat = 21;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int TILDE = 22;
+    internal const int Tilde = 22;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int QUOTED = 23;
+    internal const int Quoted = 23;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int NUMBER = 24;
+    internal const int number = 24;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int TERM = 25;
+    internal const int term = 25;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int REGEXPTERM = 26;
+    internal const int Regexpterm = 26;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGEIN_START = 27;
+    internal const int RangeinStart = 27;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGEEX_START = 28;
+    internal const int RangeexStart = 28;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int LPAREN = 29;
+    internal const int Lparen = 29;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int ATLEAST = 30;
+    internal const int Atleast = 30;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int AFTER = 31;
+    internal const int after = 31;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int BEFORE = 32;
+    internal const int before = 32;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int CONTAINED_BY = 33;
+    internal const int containedBy = 33;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int CONTAINING = 34;
+    internal const int containing = 34;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int EXTEND = 35;
+    internal const int extend = 35;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int FN_OR = 36;
+    internal const int FnOr = 36;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int FUZZYTERM = 37;
+    internal const int Fuzzyterm = 37;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int MAXGAPS = 38;
+    internal const int Maxgaps = 38;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int MAXWIDTH = 39;
+    internal const int Maxwidth = 39;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int NON_OVERLAPPING = 40;
+    internal const int nonOverlapping = 40;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int NOT_CONTAINED_BY = 41;
+    internal const int notContainedBy = 41;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int NOT_CONTAINING = 42;
+    internal const int notContaining = 42;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int NOT_WITHIN = 43;
+    internal const int notWithin = 43;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int ORDERED = 44;
+    internal const int ordered = 44;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int OVERLAPPING = 45;
+    internal const int overlapping = 45;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int PHRASE = 46;
+    internal const int phrase = 46;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int UNORDERED = 47;
+    internal const int unordered = 47;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int UNORDERED_NO_OVERLAPS = 48;
+    internal const int unorderedNoOverlaps = 48;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int WILDCARD = 49;
+    internal const int wildcard = 49;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int WITHIN = 50;
+    internal const int within = 50;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGE_TO = 51;
+    internal const int RangeTo = 51;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGEIN_END = 52;
+    internal const int RangeinEnd = 52;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGEEX_END = 53;
+    internal const int RangeexEnd = 53;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGE_QUOTED = 54;
+    internal const int RangeQuoted = 54;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGE_GOOP = 55;
+    internal const int RangeGoop = 55;
     /// <summary>
     /// Lexical state.
     /// </summary>
@@ -248,7 +248,7 @@ public interface IStandardSyntaxParserConstants
     /// <summary>
     /// Lexical state.
     /// </summary>
-    internal const int DEFAULT = 2;
+    internal const int Default = 2;
     /// <summary>
     /// Literal token values.
     /// </summary>

@@ -16,7 +16,7 @@ namespace Lucene.Tests.Util;
 //[ThreadLeakZombies(Consequence.IGNORE_REMAINING_TESTS)]
 //[TimeoutSuite(millis: 2 * TimeUnits.HOUR)]
 //[ThreadLeakFilters(defaultFilters: true, filters: new[] { typeof(QuickPatchThreadsFilter) })]
-[TestRuleLimitSysouts.Limit(bytes: TestRuleLimitSysouts.DEFAULT_LIMIT, hardLimit: TestRuleLimitSysouts.DEFAULT_HARD_LIMIT)]
+[TestRuleLimitSysouts.Limit(bytes: TestRuleLimitSysouts.DefaultLimit, hardLimit: TestRuleLimitSysouts.DefaultHardLimit)]
 public abstract class LuceneTestCase : LuceneTestCaseParent
 {
     internal static void EnsureInitialized()
@@ -26,15 +26,15 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// <summary>
     /// Annotation for tests that should only be run during nightly builds.
     /// </summary>
-    [TestGroup(enabled: false, sysProperty: SYSPROP_NIGHTLY)]
+    [TestGroup(enabled: false, sysProperty: SyspropNightly)]
     [Tag("nightly")]
-    [TagState(enabled: false, sysProperty: SYSPROP_NIGHTLY)]
+    [TagState(enabled: false, sysProperty: SyspropNightly)]
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
     public class NightlyAttribute : FactAttribute
     {
         public NightlyAttribute() : base()
         {
-            if (JavaSystem.SystemPropertyAsBoolean(SYSPROP_NIGHTLY, false))
+            if (JavaSystem.SystemPropertyAsBoolean(SyspropNightly, false))
             {
                 Timeout = LuceneXunitMethodProvider.TestTimeoutMs;
             }
@@ -48,9 +48,9 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// <summary>
     /// Annotation for tests that should only be run during weekly builds
     /// </summary>
-    [TestGroup(enabled: false, sysProperty: SYSPROP_WEEKLY)]
+    [TestGroup(enabled: false, sysProperty: SyspropWeekly)]
     [Tag("weekly")]
-    [TagState(enabled: false, sysProperty: SYSPROP_WEEKLY)]
+    [TagState(enabled: false, sysProperty: SyspropWeekly)]
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
     public class WeeklyAttribute : FactAttribute
     {
@@ -63,9 +63,9 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// <summary>
     /// Annotation for monster tests that require special setup (e.g. use tons of disk and RAM)
     /// </summary>
-    [TestGroup(enabled: false, sysProperty: SYSPROP_MONSTER)]
+    [TestGroup(enabled: false, sysProperty: SyspropMonster)]
     [Tag("monster")]
-    [TagState(enabled: false, sysProperty: SYSPROP_MONSTER)]
+    [TagState(enabled: false, sysProperty: SyspropMonster)]
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
     public class MonsterAttribute : FactAttribute
     {
@@ -81,9 +81,9 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// <summary>
     /// Annotation for tests which exhibit a known issue and are temporarily disabled.
     /// </summary>
-    [TestGroup(enabled: false, sysProperty: SYSPROP_AWAITSFIX)]
+    [TestGroup(enabled: false, sysProperty: SyspropAwaitsfix)]
     [Tag("awaitsfix")]
-    [TagState(enabled: false, sysProperty: SYSPROP_AWAITSFIX)]
+    [TagState(enabled: false, sysProperty: SyspropAwaitsfix)]
     public class AwaitsFixAttribute : FactAttribute
     {
         public string bugUrl { get; private init; }
@@ -232,8 +232,8 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
 
     static LuceneTestCase()
     {
-        int maxFailures = JavaSystem.SystemPropertyAsInt(SYSPROP_MAXFAILURES, int.MaxValue);
-        bool failFast = JavaSystem.SystemPropertyAsBoolean(SYSPROP_FAILFAST, false);
+        int maxFailures = JavaSystem.SystemPropertyAsInt(SyspropMaxfailures, int.MaxValue);
+        bool failFast = JavaSystem.SystemPropertyAsBoolean(SyspropFailfast, false);
         if (failFast)
         {
             if (maxFailures == int.MaxValue)
@@ -242,7 +242,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
             }
             else
             {
-                JavaSystem.Err.Println("Property '" + SYSPROP_MAXFAILURES + "'=" + maxFailures + ", 'failfast' is" + " ignored.");
+                JavaSystem.Err.Println("Property '" + SyspropMaxfailures + "'=" + maxFailures + ", 'failfast' is" + " ignored.");
             }
         }
 
@@ -311,7 +311,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
         private static ITestFrameworkInfra testFrameworkInfra;
         protected override void Before()
         {
-            int maxCalls = int.Parse(JavaSystem.GetProperty(SYSPROP_RANDOM_MAXCALLS, "0"));
+            int maxCalls = int.Parse(JavaSystem.GetProperty(SyspropRandomMaxcalls, "0"));
             Func<Random> supplier = () => RandomizedContext.Current().GetRandom();
             if (maxCalls > 0)
             {
@@ -319,7 +319,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
                 supplier = () => new MaxCallCountRandom(prevSupplier(), maxCalls);
             }
 
-            int maxAcquires = int.Parse(JavaSystem.GetProperty(SYSPROP_RANDOM_MAXACQUIRES, "0"));
+            int maxAcquires = int.Parse(JavaSystem.GetProperty(SyspropRandomMaxacquires, "0"));
             if (maxAcquires > 0)
             {
                 var prevSupplier = supplier;
@@ -385,7 +385,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// </summary>
     public readonly TestRule ruleChain;
     /// <summary>
-    /// A counter of calls to {@link #random()} if {@link #SYSPROP_RANDOM_MAXACQUIRES} is defined.
+    /// A counter of calls to {@link #random()} if {@link #SyspropRandomMaxacquires} is defined.
     /// </summary>
     private static AtomicInt64 randomCalls = new AtomicInt64();
     // -----------------------------------------------------------------

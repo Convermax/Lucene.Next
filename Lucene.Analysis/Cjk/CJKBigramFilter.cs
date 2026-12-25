@@ -34,34 +34,34 @@ public sealed class CJKBigramFilter : TokenFilter
     /// <summary>
     /// bigram flag for Han Ideographs
     /// </summary>
-    public static readonly int HAN = 1;
+    public static readonly int Han = 1;
     /// <summary>
     /// bigram flag for Hiragana
     /// </summary>
-    public static readonly int HIRAGANA = 2;
+    public static readonly int Hiragana = 2;
     /// <summary>
     /// bigram flag for Katakana
     /// </summary>
-    public static readonly int KATAKANA = 4;
+    public static readonly int Katakana = 4;
     /// <summary>
     /// bigram flag for Hangul
     /// </summary>
-    public static readonly int HANGUL = 8;
+    public static readonly int Hangul = 8;
     /// <summary>
     /// when we emit a bigram, it's then marked as this type
     /// </summary>
-    public static readonly string DOUBLE_TYPE = "<DOUBLE>";
+    public static readonly string DoubleType = "<DOUBLE>";
     /// <summary>
     /// when we emit a unigram, it's then marked as this type
     /// </summary>
-    public static readonly string SINGLE_TYPE = "<SINGLE>";
+    public static readonly string SingleType = "<SINGLE>";
     // the types from standardtokenizer
-    private static readonly string HAN_TYPE = StandardTokenizer.TOKEN_TYPES[StandardTokenizer.IDEOGRAPHIC];
-    private static readonly string HIRAGANA_TYPE = StandardTokenizer.TOKEN_TYPES[StandardTokenizer.HIRAGANA];
-    private static readonly string KATAKANA_TYPE = StandardTokenizer.TOKEN_TYPES[StandardTokenizer.KATAKANA];
-    private static readonly string HANGUL_TYPE = StandardTokenizer.TOKEN_TYPES[StandardTokenizer.HANGUL];
+    private static readonly string HanType = StandardTokenizer.TokenTypes[StandardTokenizer.Ideographic];
+    private static readonly string HiraganaType = StandardTokenizer.TokenTypes[StandardTokenizer.Hiragana];
+    private static readonly string KatakanaType = StandardTokenizer.TokenTypes[StandardTokenizer.Katakana];
+    private static readonly string HangulType = StandardTokenizer.TokenTypes[StandardTokenizer.Hangul];
     // sentinel value for ignoring a script
-    private static readonly object NO = new object();
+    private static readonly object No = new object();
     // these are set to either their type or NO if we want to pass them thru
     private readonly object doHan;
     private readonly object doHiragana;
@@ -90,7 +90,7 @@ public sealed class CJKBigramFilter : TokenFilter
     /// <summary>
     /// Calls <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.CJKBigramFilter(TokenStream, int)">CJKBigramFilter(in, HAN | HIRAGANA | KATAKANA | HANGUL)</see>
     /// </summary>
-    public CJKBigramFilter(TokenStream @in) : this(@in, HAN | HIRAGANA | KATAKANA | HANGUL)
+    public CJKBigramFilter(TokenStream @in) : this(@in, Han | Hiragana | Katakana | Hangul)
     {
     }
 
@@ -105,18 +105,18 @@ public sealed class CJKBigramFilter : TokenFilter
     /// Create a new CJKBigramFilter, specifying which writing systems should be bigrammed, and whether
     /// or not unigrams should also be output.
     /// </summary>
-    /// <param name="flags">OR'ed set from <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.HAN"/>, <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.HIRAGANA"/>,
-    ///     <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.KATAKANA"/>, <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.HANGUL"/></param>
+    /// <param name="flags">OR'ed set from <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.Han"/>, <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.Hiragana"/>,
+    ///     <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.Katakana"/>, <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.Hangul"/></param>
     /// <param name="outputUnigrams">true if unigrams for the selected writing systems should also be output.
     ///     when this is false, this is only done when there are no adjacent characters to form a
     ///     bigram.</param>
     public CJKBigramFilter(TokenStream @in, int flags, bool outputUnigrams) : base(@in)
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute)); doHan = (flags & HAN) == 0 ? NO : HAN_TYPE;
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)); doHiragana = (flags & HIRAGANA) == 0 ? NO : HIRAGANA_TYPE;
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)); doKatakana = (flags & KATAKANA) == 0 ? NO : KATAKANA_TYPE;
-        posLengthAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute)); doHangul = (flags & HANGUL) == 0 ? NO : HANGUL_TYPE;
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute)); doHan = (flags & Han) == 0 ? No : HanType;
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)); doHiragana = (flags & Hiragana) == 0 ? No : HiraganaType;
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)); doKatakana = (flags & Katakana) == 0 ? No : KatakanaType;
+        posLengthAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute)); doHangul = (flags & Hangul) == 0 ? No : HangulType;
         this.outputUnigrams = outputUnigrams;
     }
 
@@ -292,7 +292,7 @@ public sealed class CJKBigramFilter : TokenFilter
         int len2 = len1 + Character.ToChars(buffer[index + 1], termBuffer, len1);
         termAtt.SetLength(len2);
         offsetAtt.SetOffset(startOffset[index], endOffset[index + 1]);
-        typeAtt.SetType(DOUBLE_TYPE);
+        typeAtt.SetType(DoubleType);
         // when outputting unigrams, all bigrams are synonyms that span two unigrams
         if (outputUnigrams)
         {
@@ -316,7 +316,7 @@ public sealed class CJKBigramFilter : TokenFilter
         int len = Character.ToChars(buffer[index], termBuffer, 0);
         termAtt.SetLength(len);
         offsetAtt.SetOffset(startOffset[index], endOffset[index]);
-        typeAtt.SetType(SINGLE_TYPE);
+        typeAtt.SetType(SingleType);
         index++;
     }
 

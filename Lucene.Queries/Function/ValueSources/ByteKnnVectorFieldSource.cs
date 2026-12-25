@@ -20,7 +20,7 @@ public class ByteKnnVectorFieldSource : ValueSource
         ByteVectorValues vectorValues = reader.GetByteVectorValues(fieldName);
         if (vectorValues == null)
         {
-            VectorFieldFunction.CheckField(reader, fieldName, VectorEncoding.BYTE);
+            VectorFieldFunction.CheckField(reader, fieldName, VectorEncoding.Byte);
             return new AnonymousVectorFieldFunction(this);
         }
 

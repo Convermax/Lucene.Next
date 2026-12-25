@@ -37,7 +37,7 @@ public class TestForTooMuchCloning : LuceneTestCase
             }
 
             Document doc = new Document();
-            doc.Add(new TextField("field", sb.ToString(), Field.Store.NO));
+            doc.Add(new TextField("field", sb.ToString(), Field.Store.No));
             w.AddDocument(doc);
         }
 

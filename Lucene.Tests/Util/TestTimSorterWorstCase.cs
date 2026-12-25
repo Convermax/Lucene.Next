@@ -11,7 +11,7 @@ public class TestTimSorterWorstCase : LuceneTestCase
         // we need large arrays to be able to reproduce this bug
         // but not so big we blow up available heap.
         int length;
-        if (TEST_NIGHTLY)
+        if (TestNightly)
         {
             length = RandomNumbers.RandomIntBetween(Random(), 140000000, 400000000);
         }

@@ -23,7 +23,7 @@ public class TestStressLockFactories : LuceneTestCase
     [SuppressForbidden(reason: "ProcessBuilder only allows to redirect to java.io.File")]
     private static ProcessBuilder ApplyRedirection(ProcessBuilder pb, int client, System.IO.FileSystemInfo dir)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             return pb.InheritIO();
         }
@@ -57,10 +57,10 @@ public class TestStressLockFactories : LuceneTestCase
 
     private void RunImpl(Type impl)
     {
-        int clients = TEST_NIGHTLY ? 5 : 2;
+        int clients = TestNightly ? 5 : 2;
         string host = "127.0.0.1";
         int delay = 1;
-        int rounds = (TEST_NIGHTLY ? 30000 : 500) * RANDOM_MULTIPLIER;
+        int rounds = (TestNightly ? 30000 : 500) * RandomMultiplier;
         System.IO.FileSystemInfo dir = CreateTempDir(impl.GetSimpleName());
         IList<Process> processes = new List<Process>(clients);
         try
@@ -108,7 +108,7 @@ public class TestStressLockFactories : LuceneTestCase
                 int clientTimeoutSeconds = 15;
                 bool doFail = false;
                 string reason = null;
-                if (p.WaitFor(clientTimeoutSeconds, TimeUnit.SECONDS))
+                if (p.WaitFor(clientTimeoutSeconds, TimeUnit.Seconds))
                 {
                     // process finished within our 15 second wait period; get its exit code
                     int exitCode = p.WaitFor();

@@ -9,9 +9,9 @@ public class TestDisjunctionDISIApproximation : LuceneTestCase
         DocIdSetIterator clause1 = DocIdSetIterator.Range(10000, 30000);
         DocIdSetIterator clause2 = DocIdSetIterator.Range(20000, 50000);
         DocIdSetIterator clause3 = DocIdSetIterator.Range(60000, 60001);
-        Scorer scorer1 = new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, clause1);
-        Scorer scorer2 = new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, clause2);
-        Scorer scorer3 = new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, clause3);
+        Scorer scorer1 = new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, clause1);
+        Scorer scorer2 = new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, clause2);
+        Scorer scorer3 = new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, clause3);
         DocIdSetIterator iterator = new DisjunctionDISIApproximation(Arrays.AsList(new DisiWrapper(scorer1, false), new DisiWrapper(scorer2, false), new DisiWrapper(scorer3, false)), 100000);
         AssertEquals(10000, iterator.NextDoc());
         AssertEquals(30000, iterator.DocIDRunEnd());
@@ -25,8 +25,8 @@ public class TestDisjunctionDISIApproximation : LuceneTestCase
     {
         DocIdSetIterator heapClause = DocIdSetIterator.Range(100, 110);
         DocIdSetIterator otherIteratorClause = DocIdSetIterator.Range(100, 200);
-        Scorer heapScorer = new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, heapClause);
-        Scorer otherIteratorScorer = new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, otherIteratorClause);
+        Scorer heapScorer = new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, heapClause);
+        Scorer otherIteratorScorer = new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, otherIteratorClause);
         DocIdSetIterator iterator = new DisjunctionDISIApproximation(Arrays.AsList(new DisiWrapper(heapScorer, false), new DisiWrapper(otherIteratorScorer, false)), 10);
         // Both clauses match doc 100, but the longer otherIterator run is ignored.
         AssertEquals(100, iterator.NextDoc());
@@ -40,19 +40,19 @@ public class TestDisjunctionDISIApproximation : LuceneTestCase
 
         // The bulk window is bounded by the length of the target array, so that no match is dropped.
         int[] docs = new int[8];
-        AssertEquals(8, iterator.IntoArray(DocIdSetIterator.NO_MORE_DOCS, docs));
+        AssertEquals(8, iterator.IntoArray(DocIdSetIterator.NoMoreDocs, docs));
         AssertArrayEquals(new int[] { 10, 11, 12, 13, 14, 15, 16, 17 }, docs);
         AssertEquals(18, iterator.DocID());
 
         docs = new int[64];
-        AssertEquals(12, iterator.IntoArray(DocIdSetIterator.NO_MORE_DOCS, docs));
+        AssertEquals(12, iterator.IntoArray(DocIdSetIterator.NoMoreDocs, docs));
         for (int i = 0; i < 12; ++i)
         {
             AssertEquals(18 + i, docs[i]);
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.DocID());
-        AssertEquals(0, iterator.IntoArray(DocIdSetIterator.NO_MORE_DOCS, docs));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.DocID());
+        AssertEquals(0, iterator.IntoArray(DocIdSetIterator.NoMoreDocs, docs));
     }
 
     public virtual void TestIntoArrayReturnsSameDocsAsNextDoc()
@@ -72,7 +72,7 @@ public class TestDisjunctionDISIApproximation : LuceneTestCase
 
             IList<int> expected = new List<int>();
             DocIdSetIterator reference = Disjunction(leadCost, Ranges(ranges));
-            for (int doc = reference.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = reference.NextDoc())
+            for (int doc = reference.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = reference.NextDoc())
             {
                 expected.Add(doc);
             }
@@ -83,7 +83,7 @@ public class TestDisjunctionDISIApproximation : LuceneTestCase
             IList<int> actual = new List<int>();
             DocIdSetIterator iterator = Disjunction(leadCost, Ranges(ranges));
             iterator.NextDoc();
-            while (iterator.DocID() != DocIdSetIterator.NO_MORE_DOCS)
+            while (iterator.DocID() != DocIdSetIterator.NoMoreDocs)
             {
                 int[] docs = new int[TestUtil.NextInt(Random(), 1, 4096)];
                 int upTo = iterator.DocID() + Random().NextInt(5_000);
@@ -124,7 +124,7 @@ public class TestDisjunctionDISIApproximation : LuceneTestCase
         IList<DisiWrapper> wrappers = new List<DisiWrapper>();
         foreach (DocIdSetIterator clause in clauses)
         {
-            wrappers.Add(new DisiWrapper(new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, clause), false));
+            wrappers.Add(new DisiWrapper(new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, clause), false));
         }
 
         return new DisjunctionDISIApproximation(wrappers, leadCost);
@@ -135,9 +135,9 @@ public class TestDisjunctionDISIApproximation : LuceneTestCase
         DocIdSetIterator clause1 = DocIdSetIterator.Range(10000, 30000);
         DocIdSetIterator clause2 = DocIdSetIterator.Range(20000, 50000);
         DocIdSetIterator clause3 = DocIdSetIterator.Range(60000, 60001);
-        Scorer scorer1 = new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, clause1);
-        Scorer scorer2 = new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, clause2);
-        Scorer scorer3 = new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, clause3);
+        Scorer scorer1 = new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, clause1);
+        Scorer scorer2 = new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, clause2);
+        Scorer scorer3 = new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, clause3);
         DocIdSetIterator iterator = new DisjunctionDISIApproximation(Arrays.AsList(new DisiWrapper(scorer1, false), new DisiWrapper(scorer2, false), new DisiWrapper(scorer3, false)), 1);
         AssertEquals(10000, iterator.NextDoc());
         AssertEquals(10001, iterator.DocIDRunEnd());

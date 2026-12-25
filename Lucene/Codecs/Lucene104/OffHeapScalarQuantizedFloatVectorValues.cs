@@ -9,7 +9,6 @@ using Lucene.Util.Hnsw;
 using Lucene.Util.Packed;
 using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.OptimizedScalarQuantizer;
-using static Lucene.Util.Quantization.ScalarEncoding;
 
 namespace Lucene.Codecs.Lucene104;
 
@@ -89,17 +88,17 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
         // unpack bytes
         switch (encoding)
         {
-            case PACKED_NIBBLE:
+            case ScalarEncoding.PackedNibble:
                 OffHeapScalarQuantizedVectorValues.UnpackNibbles(byteValue, unpackedByteVectorValue);
                 break;
-            case SINGLE_BIT_QUERY_NIBBLE:
+            case ScalarEncoding.SingleBitQueryNibble:
                 OptimizedScalarQuantizer.UnpackBinary(byteValue, unpackedByteVectorValue);
                 break;
-            case DIBIT_QUERY_NIBBLE:
+            case ScalarEncoding.DibitQueryNibble:
                 OptimizedScalarQuantizer.UntransposeDibit(byteValue, unpackedByteVectorValue);
                 break;
-            case UNSIGNED_BYTE:
-            case SEVEN_BIT:
+            case ScalarEncoding.UnsignedByte:
+            case ScalarEncoding.SevenBit:
                 {
                     DeQuantize(byteValue, vectorValue, encoding.GetBits(), correctiveValues[0], correctiveValues[1], centroid);
                     lastOrd = targetOrd;
@@ -319,7 +318,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
     /// </summary>
     private class EmptyOffHeapVectorValues : OffHeapScalarQuantizedFloatVectorValues
     {
-        internal EmptyOffHeapVectorValues(int dimension, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer) : base(dimension, 0, null, ScalarEncoding.UNSIGNED_BYTE, similarityFunction, vectorsScorer, null)
+        internal EmptyOffHeapVectorValues(int dimension, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer) : base(dimension, 0, null, ScalarEncoding.UnsignedByte, similarityFunction, vectorsScorer, null)
         {
         }
 

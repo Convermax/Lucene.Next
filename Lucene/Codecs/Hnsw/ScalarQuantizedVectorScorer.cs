@@ -15,8 +15,8 @@ public class ScalarQuantizedVectorScorer : IFlatVectorsScorer
     {
         float[] processedQuery = similarityFunction switch
         {
-            VectorSimilarityFunction.EUCLIDEAN or VectorSimilarityFunction.DOT_PRODUCT or VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => query,
-            VectorSimilarityFunction.COSINE => QueryCopy(query)
+            VectorSimilarityFunction.Euclidean or VectorSimilarityFunction.DotProduct or VectorSimilarityFunction.MaximumInnerProduct => query,
+            VectorSimilarityFunction.Cosine => QueryCopy(query)
         };
         return scalarQuantizer.Quantize(processedQuery, quantizedQuery, similarityFunction);
     }
@@ -161,7 +161,7 @@ public class ScalarQuantizedVectorScorer : IFlatVectorsScorer
 
         public override string ToString()
         {
-            return "ScalarQuantizedRandomVectorScorerSupplier(vectorSimilarityFunction=" + vectorSimilarityFunction + ")";
+            return "ScalarQuantizedRandomVectorScorerSupplier(vectorSimilarityFunction=" + vectorSimilarityFunction.Name() + ")";
         }
     }
 }

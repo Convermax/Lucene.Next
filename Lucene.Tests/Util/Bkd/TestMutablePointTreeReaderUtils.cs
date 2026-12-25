@@ -20,7 +20,7 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
     {
         int bytesPerDim = TestUtil.NextInt(Random(), 1, 16);
         int maxDoc = TestUtil.NextInt(Random(), 1, 1 << Random().NextInt(30));
-        BKDConfig config = new BKDConfig(1, 1, bytesPerDim, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        BKDConfig config = new BKDConfig(1, 1, bytesPerDim, BKDConfig.DefaultMaxPointsInLeafNode);
         Point[] points = CreateRandomPoints(config, maxDoc, new int[1], isDocIdIncremental);
         DummyPointsReader reader = new DummyPointsReader(points);
         MutablePointTreeReaderUtils.Sort(config, maxDoc, reader, 0, points.Length);
@@ -146,8 +146,8 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
 
     private static BKDConfig CreateRandomConfig()
     {
-        int numIndexDims = TestUtil.NextInt(Random(), 1, BKDConfig.MAX_INDEX_DIMS);
-        int numDims = TestUtil.NextInt(Random(), numIndexDims, BKDConfig.MAX_DIMS);
+        int numIndexDims = TestUtil.NextInt(Random(), 1, BKDConfig.MaxIndexDims);
+        int numDims = TestUtil.NextInt(Random(), numIndexDims, BKDConfig.MaxDims);
         int bytesPerDim = TestUtil.NextInt(Random(), 1, 16);
         int maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 2000);
         return new BKDConfig(numDims, numIndexDims, bytesPerDim, maxPointsInLeafNode);

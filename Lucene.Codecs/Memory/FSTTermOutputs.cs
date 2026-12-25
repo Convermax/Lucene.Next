@@ -11,7 +11,7 @@ namespace Lucene.Codecs.Memory;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
 {
-    private static readonly TermData NO_OUTPUT = new TermData();
+    private static readonly TermData noOutput = new TermData();
     // private static boolean TEST = false;
     private readonly bool hasPos;
     /// <summary>
@@ -20,7 +20,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
     /// </summary>
     internal class TermData : IAccountable
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermData));
+        private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermData));
         internal byte[] bytes;
         internal int docFreq;
         internal long totalTermFreq;
@@ -40,7 +40,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
 
         public virtual long RamBytesUsed()
         {
-            long ramBytesUsed = BASE_RAM_BYTES_USED;
+            long ramBytesUsed = BaseRamBytesUsed;
             if (bytes != null)
             {
                 ramBytesUsed += RamUsageEstimator.SizeOf(bytes);
@@ -51,7 +51,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
 
         // NOTE: actually, FST nodes are seldom
         // identical when outputs on their arcs
-        // aren't NO_OUTPUT.
+        // aren't noOutput.
         public override int GetHashCode()
         {
             int hash = 0;
@@ -91,7 +91,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
 
     internal FSTTermOutputs(FieldInfo fieldInfo)
     {
-        this.hasPos = fieldInfo.GetIndexOptions() != IndexOptions.DOCS;
+        this.hasPos = fieldInfo.GetIndexOptions() != IndexOptions.Docs;
     }
 
     public override long RamBytesUsed(TermData output)
@@ -102,10 +102,10 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
     public override TermData Common(TermData t1, TermData t2)
     {
         // if (TEST) System.out.print("common("+t1+", "+t2+") = ");
-        if (t1 == NO_OUTPUT || t2 == NO_OUTPUT)
+        if (t1 == noOutput || t2 == noOutput)
         {
-            // if (TEST) System.out.println("ret:"+NO_OUTPUT);
-            return NO_OUTPUT;
+            // if (TEST) System.out.println("ret:"+noOutput);
+            return noOutput;
         }
 
         TermData ret;
@@ -115,7 +115,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
         }
         else
         {
-            ret = NO_OUTPUT;
+            ret = noOutput;
         }
 
         // if (TEST) System.out.println("ret:"+ret);
@@ -125,7 +125,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
     public override TermData Subtract(TermData t1, TermData t2)
     {
         // if (TEST) System.out.print("subtract("+t1+", "+t2+") = ");
-        if (t2 == NO_OUTPUT)
+        if (t2 == noOutput)
         {
             // if (TEST) System.out.println("ret:"+t1);
             return t1;
@@ -134,7 +134,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
         TermData ret;
         if (StatsEqual(t1, t2) && BytesEqual(t1, t2))
         {
-            ret = NO_OUTPUT;
+            ret = noOutput;
         }
         else
         {
@@ -151,12 +151,12 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
     public override TermData Add(TermData t1, TermData t2)
     {
         // if (TEST) System.out.print("add("+t1+", "+t2+") = ");
-        if (t1 == NO_OUTPUT)
+        if (t1 == noOutput)
         {
             // if (TEST) System.out.println("ret:"+t2);
             return t2;
         }
-        else if (t2 == NO_OUTPUT)
+        else if (t2 == noOutput)
         {
             // if (TEST) System.out.println("ret:"+t1);
             return t1;
@@ -304,7 +304,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
 
     public override TermData GetNoOutput()
     {
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override string OutputToString(TermData data)

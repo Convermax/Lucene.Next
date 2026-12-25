@@ -96,10 +96,10 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(new FailOnlyOnMerge(this));
         Document doc = new Document();
-        Field idField = NewStringField("id", "", Field.Store.YES);
+        Field idField = NewStringField("id", "", Field.Store.Yes);
         doc.Add(idField);
         MyMergeScheduler mergeScheduler = new MyMergeScheduler(this);
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(mergeScheduler).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(mergeScheduler).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NewLogMergePolicy());
         MemoryStream baos = new MemoryStream();
         StreamWriter baoswriter = new StreamWriter(baos, Encoding.UTF8);
         baoswriter.AutoFlush = true;
@@ -144,7 +144,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
             MergePolicy.OneMerge merge;
             while ((merge = mergeSource.GetNextMerge()) != null)
             {
-                if (VERBOSE)
+                if (LuceneTestCaseParent.Verbose)
                 {
                     JavaSystem.Out.Println("executing merge " + merge.SegString());
                 }

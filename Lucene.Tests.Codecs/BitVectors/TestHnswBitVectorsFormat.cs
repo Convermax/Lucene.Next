@@ -16,7 +16,7 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
 
     protected override void AddRandomFields(Document doc)
     {
-        doc.Add(new KnnByteVectorField("v2", RandomVector8(30), VectorSimilarityFunction.DOT_PRODUCT));
+        doc.Add(new KnnByteVectorField("v2", RandomVector8(30), VectorSimilarityFunction.DotProduct));
     }
 
     public virtual void TestFloatVectorFails()
@@ -25,7 +25,7 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
             ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
             e.GetMessage().Contains("HnswBitVectorsFormat only supports BYTE encoding");
         }
@@ -68,8 +68,8 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
             foreach (byte[] vector in vectors)
             {
                 Document doc = new Document();
-                doc.Add(new KnnByteVectorField("v1", vector, VectorSimilarityFunction.DOT_PRODUCT));
-                doc.Add(new StringField("id", Convert.ToString(id++), Field.Store.YES));
+                doc.Add(new KnnByteVectorField("v1", vector, VectorSimilarityFunction.DotProduct));
+                doc.Add(new StringField("id", Convert.ToString(id++), Field.Store.Yes));
                 w.AddDocument(doc);
             }
 

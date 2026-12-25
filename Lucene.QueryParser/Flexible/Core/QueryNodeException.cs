@@ -29,7 +29,7 @@ namespace Lucene.QueryParsers.Flexible.Core;
 /// <seealso cref="IQueryNode"/>
 public class QueryNodeException : Exception, INLSException
 {
-    protected IMessage message = new MessageImpl(QueryParserMessages.EMPTY_MESSAGE);
+    protected IMessage message = new MessageImpl(QueryParserMessages.EmptyMessage);
     public QueryNodeException(IMessage message) : base(message.GetKey())
     {
         this.message = message;

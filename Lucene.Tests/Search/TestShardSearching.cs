@@ -33,10 +33,10 @@ public class TestShardSearching : ShardSearchingTestBase
     public virtual void TestSimple()
     {
         int numNodes = TestUtil.NextInt(Random(), 1, 10);
-        double runTimeSec = TEST_NIGHTLY ? AtLeast(5) : AtLeast(1);
+        double runTimeSec = TestNightly ? AtLeast(5) : AtLeast(1);
         int minDocsToMakeTerms = TestUtil.NextInt(Random(), 5, 20);
         int maxSearcherAgeSeconds = TestUtil.NextInt(Random(), 1, 3);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numNodes=" + numNodes + " runTimeSec=" + runTimeSec + " maxSearcherAgeSeconds=" + maxSearcherAgeSeconds);
         }
@@ -55,9 +55,9 @@ public class TestShardSearching : ShardSearchingTestBase
             {
                 // Pretend user issued a followon query:
                 prevSearchState = priorSearches[Random().NextInt(priorSearches.Count)];
-                if (VERBOSE)
+                if (Verbose)
                 {
-                    JavaSystem.Out.Println("\nTEST: follow-on query age=" + ((JavaSystem.NanoTime() - prevSearchState.searchTimeNanos) / (double)TimeUnit.SECONDS.ToNanos(1)));
+                    JavaSystem.Out.Println("\nTEST: follow-on query age=" + ((JavaSystem.NanoTime() - prevSearchState.searchTimeNanos) / (double)TimeUnit.Seconds.ToNanos(1)));
                 }
 
                 try
@@ -71,7 +71,7 @@ public class TestShardSearching : ShardSearchingTestBase
                     // much time has passed; please re-run your
                     // search") or sneakily just switch to newest
                     // searcher w/o telling them...
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  searcher expired during local shard searcher init: " + see);
                     }
@@ -82,7 +82,7 @@ public class TestShardSearching : ShardSearchingTestBase
             }
             else
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: fresh query");
                 }
@@ -127,7 +127,7 @@ public class TestShardSearching : ShardSearchingTestBase
                 catch (SearcherExpiredException see)
                 {
                     // Expected
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  searcher expired during mock reader init: " + see);
                     }
@@ -157,7 +157,7 @@ public class TestShardSearching : ShardSearchingTestBase
                             terms.Add(BytesRef.DeepCopyOf(termsEnum.Term()));
                         }
 
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("TEST: init terms: " + terms.Count + " terms");
                         }
@@ -168,7 +168,7 @@ public class TestShardSearching : ShardSearchingTestBase
                         }
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  maxDoc=" + mockReader.MaxDoc());
                     }
@@ -205,23 +205,23 @@ public class TestShardSearching : ShardSearchingTestBase
                             int what = Random().NextInt(3);
                             if (what == 0)
                             {
-                                sort = new Sort(SortField.FIELD_SCORE);
+                                sort = new Sort(SortField.FieldScore);
                             }
                             else if (what == 1)
                             {
                                 // TODO: this sort doesn't merge
                                 // correctly... it's tricky because you
                                 // could have > 2.1B docs across all shards:
-                                // sort = new Sort(SortField.FIELD_DOC);
+                                // sort = new Sort(SortField.FieldDoc);
                                 sort = null;
                             }
                             else if (what == 2)
                             {
-                                sort = new Sort(new SortField[] { new SortField("docid_intDV", SortFieldType.INT, Random().NextBoolean()) });
+                                sort = new Sort(new SortField[] { new SortField("docid_intDV", SortFieldType.Int, Random().NextBoolean()) });
                             }
                             else
                             {
-                                sort = new Sort(new SortField[] { new SortField("titleDV", SortFieldType.STRING, Random().NextBoolean()) });
+                                sort = new Sort(new SortField[] { new SortField("titleDV", SortFieldType.String, Random().NextBoolean()) });
                             }
                         }
                     }
@@ -245,7 +245,7 @@ public class TestShardSearching : ShardSearchingTestBase
                         // much time has passed; please re-run your
                         // search") or sneakily just switch to newest
                         // searcher w/o telling them...
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("  searcher expired during search: " + see);
                             see.PrintStackTrace(JavaSystem.Out);
@@ -297,7 +297,7 @@ public class TestShardSearching : ShardSearchingTestBase
             numHits += state.numHitsPaged;
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: query=" + q + " sort=" + sort + " numHits=" + numHits);
             if (state != null)
@@ -351,7 +351,7 @@ public class TestShardSearching : ShardSearchingTestBase
             @base[nodeID] = subs[nodeID].docBaseInParent;
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             /*
              for(int shardID=0;shardID<shardSearchers.length;shardID++) {
@@ -392,7 +392,7 @@ public class TestShardSearching : ShardSearchingTestBase
                 ScoreDoc sd = shardHits.scoreDocs[shardHits.scoreDocs.Length - 1];
                 // Must copy because below we rebase:
                 bottomHitShards = new ScoreDoc(sd.doc, sd.score, sd.shardIndex);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  save bottomHit=" + bottomHit);
                 }

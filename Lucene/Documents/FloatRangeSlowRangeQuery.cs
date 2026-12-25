@@ -8,7 +8,7 @@ internal class FloatRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
     private readonly string field;
     private readonly float[] min;
     private readonly float[] max;
-    internal FloatRangeSlowRangeQuery(string field, float[] min, float[] max, RangeFieldQuery.QueryType queryType) : base(field, EncodeRanges(min, max), FloatRange.BYTES, min.Length, queryType)
+    internal FloatRangeSlowRangeQuery(string field, float[] min, float[] max, RangeFieldQuery.QueryType queryType) : base(field, EncodeRanges(min, max), FloatRange.Bytes, min.Length, queryType)
     {
         this.field = field;
         this.min = min;
@@ -61,7 +61,7 @@ internal class FloatRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
 
     private static byte[] EncodeRanges(float[] min, float[] max)
     {
-        byte[] result = new byte[2 * FloatRange.BYTES * min.Length];
+        byte[] result = new byte[2 * FloatRange.Bytes * min.Length];
         FloatRange.VerifyAndEncode(min, max, result);
         return result;
     }

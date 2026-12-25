@@ -7,7 +7,7 @@ using Lucene.Tests.Util;
 namespace Lucene.Index;
 
 [SuppressCodecs("SimpleText", "Direct")]
-[TimeoutSuite(millis: 24 * TimeUnits.HOUR)]
+[TimeoutSuite(millis: 24 * TimeUnits.Hour)]
 public class TestIndexWriterMaxDocs : LuceneTestCase
 {
     // The two hour time was achieved on a Linux 3.13 system with these specs:
@@ -18,8 +18,8 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         Directory dir = NewFSDirectory(CreateTempDir("2BDocs3"));
         IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig(null));
         Document doc = new Document();
-        doc.Add(NewStringField("field", "text", Field.Store.NO));
-        for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
+        doc.Add(NewStringField("field", "text", Field.Store.No));
+        for (int i = 0; i < IndexWriter.MaxDocs; i++)
         {
             iw.AddDocument(doc); /*
       if (i%1000000 == 0) {
@@ -33,17 +33,17 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             DirectoryReader ir = DirectoryReader.Open(dir);
-            AssertEquals(IndexWriter.MAX_DOCS, ir.MaxDoc());
-            AssertEquals(IndexWriter.MAX_DOCS, ir.NumDocs());
+            AssertEquals(IndexWriter.MaxDocs, ir.MaxDoc());
+            AssertEquals(IndexWriter.MaxDocs, ir.NumDocs());
             IndexSearcher searcher = new IndexSearcher(ir);
             TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, null, int.MaxValue);
             TopDocs hits = searcher.Search(new TermQuery(new Term("field", "text")), collectorManager);
-            AssertEquals(IndexWriter.MAX_DOCS, hits.totalHits.value);
+            AssertEquals(IndexWriter.MaxDocs, hits.totalHits.value);
             // Sort by docID reversed:
-            hits = searcher.Search(new TermQuery(new Term("field", "text")), 10, new Sort(new SortField(null, SortFieldType.DOC, true)));
-            AssertEquals(IndexWriter.MAX_DOCS, hits.totalHits.value);
+            hits = searcher.Search(new TermQuery(new Term("field", "text")), 10, new Sort(new SortField(null, SortFieldType.Doc, true)));
+            AssertEquals(IndexWriter.MaxDocs, hits.totalHits.value);
             AssertEquals(10, hits.scoreDocs.Length);
-            AssertEquals(IndexWriter.MAX_DOCS - 1, hits.scoreDocs[0].doc);
+            AssertEquals(IndexWriter.MaxDocs - 1, hits.scoreDocs[0].doc);
             ir.Dispose();
             iw.ForceMerge(1);
         }
@@ -166,7 +166,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             for (int i = 0; i < 10; i++)
             {
                 Document doc = new Document();
-                doc.Add(NewStringField("id", "" + i, Field.Store.NO));
+                doc.Add(NewStringField("id", "" + i, Field.Store.No));
                 w.AddDocument(doc);
             }
 
@@ -207,12 +207,12 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         {
             Directory dir = NewDirectory();
             IndexWriterConfig iwc = new IndexWriterConfig(null);
-            iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
+            iwc.SetMergePolicy(NoMergePolicy.Instance);
             IndexWriter w = new IndexWriter(dir, iwc);
             for (int i = 0; i < 10; i++)
             {
                 Document doc = new Document();
-                doc.Add(NewStringField("id", "" + i, Field.Store.NO));
+                doc.Add(NewStringField("id", "" + i, Field.Store.No));
                 w.AddDocument(doc);
                 if (i % 2 == 0)
                 {
@@ -298,7 +298,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         }
 
         w.Dispose();
-        int remainder = IndexWriter.MAX_DOCS % 100000;
+        int remainder = IndexWriter.MaxDocs % 100000;
         Directory dir2 = NewDirectory();
         w = new IndexWriter(dir2, new IndexWriterConfig(null));
         for (int i = 0; i < remainder; i++)
@@ -307,15 +307,15 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         }
 
         w.Dispose();
-        int copies = IndexWriter.MAX_DOCS / 100000;
+        int copies = IndexWriter.MaxDocs / 100000;
         DirectoryReader ir = DirectoryReader.Open(dir);
         DirectoryReader ir2 = DirectoryReader.Open(dir2);
         IndexReader[] subReaders = new IndexReader[copies + 1];
         Arrays.Fill(subReaders, ir);
         subReaders[subReaders.Length - 1] = ir2;
         MultiReader mr = new MultiReader(subReaders);
-        AssertEquals(IndexWriter.MAX_DOCS, mr.MaxDoc());
-        AssertEquals(IndexWriter.MAX_DOCS, mr.NumDocs());
+        AssertEquals(IndexWriter.MaxDocs, mr.MaxDoc());
+        AssertEquals(IndexWriter.MaxDocs, mr.NumDocs());
         ir.Dispose();
         ir2.Dispose();
         dir.Dispose();
@@ -334,7 +334,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         }
 
         w.Dispose();
-        int remainder = IndexWriter.MAX_DOCS % 100000;
+        int remainder = IndexWriter.MaxDocs % 100000;
         // One too many:
         remainder++;
         Directory dir2 = NewDirectory();
@@ -345,7 +345,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         }
 
         w.Dispose();
-        int copies = IndexWriter.MAX_DOCS / 100000;
+        int copies = IndexWriter.MaxDocs / 100000;
         DirectoryReader ir = DirectoryReader.Open(dir);
         DirectoryReader ir2 = DirectoryReader.Open(dir2);
         IndexReader[] subReaders = new IndexReader[copies + 1];
@@ -369,7 +369,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
     public virtual void TestAddTooManyIndexesDir()
     {
         // we cheat and add the same one over again... IW wants a write lock on each
-        Directory dir = NewDirectory(Random(), NoLockFactory.INSTANCE);
+        Directory dir = NewDirectory(Random(), NoLockFactory.Instance);
         Document doc = new Document();
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null));
         for (int i = 0; i < 100000; i++)
@@ -387,7 +387,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         w.Commit();
         // 64KB
         dir2.SetMaxSizeInBytes(dir2.SizeInBytes() + 65536);
-        Directory[] dirs = new Directory[1 + (IndexWriter.MAX_DOCS / 100000)];
+        Directory[] dirs = new Directory[1 + (IndexWriter.MaxDocs / 100000)];
         for (int i = 0; i < dirs.Length; i++)
         {
             // bypass iw check for duplicate dirs
@@ -435,7 +435,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
     public virtual void TestAddTooManyIndexesCodecReader()
     {
         // we cheat and add the same one over again... IW wants a write lock on each
-        Directory dir = NewDirectory(Random(), NoLockFactory.INSTANCE);
+        Directory dir = NewDirectory(Random(), NoLockFactory.Instance);
         Document doc = new Document();
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null));
         for (int i = 0; i < 100000; i++)
@@ -455,7 +455,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         dir2.SetMaxSizeInBytes(dir2.SizeInBytes() + 65536);
         IndexReader r = DirectoryReader.Open(dir);
         CodecReader segReader = (CodecReader)r.Leaves()[0].Reader();
-        CodecReader[] readers = new CodecReader[1 + (IndexWriter.MAX_DOCS / 100000)];
+        CodecReader[] readers = new CodecReader[1 + (IndexWriter.MaxDocs / 100000)];
         for (int i = 0; i < readers.Length; i++)
         {
             readers[i] = segReader;

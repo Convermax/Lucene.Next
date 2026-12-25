@@ -12,13 +12,13 @@ public class TestNot : LuceneTestCase
         Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store);
         Document d1 = new Document();
-        d1.Add(NewTextField("field", "a b", Field.Store.YES));
+        d1.Add(NewTextField("field", "a b", Field.Store.Yes));
         writer.AddDocument(d1);
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term("field", "a")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term("field", "b")), Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term("field", "a")), Occur.Should);
+        query.Add(new TermQuery(new Term("field", "b")), Occur.MustNot);
         ScoreDoc[] hits = searcher.Search(query.Build(), 1000).scoreDocs;
         AssertEquals(0, hits.Length);
         writer.Dispose();

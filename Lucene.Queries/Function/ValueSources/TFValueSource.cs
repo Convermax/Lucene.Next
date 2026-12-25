@@ -68,17 +68,17 @@ public class TFValueSource : TermFreqValueSource
 
         public override int DocID()
         {
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
 
         public override int NextDoc()
         {
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
 
         public override int Advance(int target)
         {
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
 
         public override long Cost()

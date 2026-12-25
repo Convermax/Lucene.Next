@@ -16,7 +16,7 @@ namespace Lucene.Codecs.UniformSplit;
 ///       the neighborhood of the target block size (+- delta size)</description></item>
 /// <item><description>The selected term becomes the first term of the next block, and its MDP is the next block
 ///       key.</description></item>
-/// <item><description>The current block is written to the <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see>. And its block key is added to the <see cref="IIndexDictionary">index dictionary</see>.</description></item>
+/// <item><description>The current block is written to the <see cref="UniformSplitPostingsFormat.TermsBlocksExtension">block file</see>. And its block key is added to the <see cref="IIndexDictionary">index dictionary</see>.</description></item>
 /// </list>
 /// <para>
 /// This stateful <see cref="BlockWriter"/> is called repeatedly to add all the <see cref="BlockLine"/> terms of a field. Then

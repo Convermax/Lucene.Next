@@ -12,19 +12,19 @@ public abstract class CharFilterFactory : AbstractAnalysisFactory
     /// </summary>
     private sealed class Holder
     {
-        private static readonly AnalysisSPILoader<CharFilterFactory> LOADER = new AnalysisSPILoader<CharFilterFactory>(typeof(CharFilterFactory));
+        private static readonly AnalysisSPILoader<CharFilterFactory> loader = new AnalysisSPILoader<CharFilterFactory>(typeof(CharFilterFactory));
         private Holder()
         {
         }
 
         internal static AnalysisSPILoader<CharFilterFactory> GetLoader()
         {
-            if (LOADER == null)
+            if (loader == null)
             {
                 throw new InvalidOperationException("You tried to lookup a CharFilterFactory by name before all factories could be initialized. " + "This likely happens if you call CharFilterFactory#forName from a CharFilterFactory's ctor.");
             }
 
-            return LOADER;
+            return loader;
         }
     }
 

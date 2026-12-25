@@ -39,7 +39,7 @@ public class TestFailIfDirectoryNotClosed : WithNestedTests
         AssertFailureCount(1, r);
         Assertions.AssertThat(r.GetFailures()).AnyMatch(((failure) =>
         {
-            return failure.ToString().Contains(AssertDirectoryClosed.MSG_PREFIX);
+            return failure.ToString().Contains(AssertDirectoryClosed.MsgPrefix);
         }));
     }
 }

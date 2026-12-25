@@ -22,7 +22,7 @@ public class EnglishPossessiveFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "englishPossessive";
+    public static readonly string Name = "englishPossessive";
     /// <summary>
     /// Creates a new EnglishPossessiveFilterFactory
     /// </summary>

@@ -16,13 +16,13 @@ internal class IndonesianStemmer
 {
     private int numSyllables;
     private int flags;
-    private static readonly int REMOVED_KE = 1;
-    private static readonly int REMOVED_PENG = 2;
-    private static readonly int REMOVED_DI = 4;
-    private static readonly int REMOVED_MENG = 8;
-    private static readonly int REMOVED_TER = 16;
-    private static readonly int REMOVED_BER = 32;
-    private static readonly int REMOVED_PE = 64;
+    private static readonly int RemovedKe = 1;
+    private static readonly int RemovedPeng = 2;
+    private static readonly int RemovedDi = 4;
+    private static readonly int RemovedMeng = 8;
+    private static readonly int RemovedTer = 16;
+    private static readonly int RemovedBer = 32;
+    private static readonly int RemovedPe = 64;
     /// <summary>
     /// <para>
     /// Stem a term (returning its new length).
@@ -122,14 +122,14 @@ internal class IndonesianStemmer
     {
         if (StartsWith(text, length, "meng"))
         {
-            flags |= REMOVED_MENG;
+            flags |= RemovedMeng;
             numSyllables--;
             return DeleteN(text, 0, length, 4);
         }
 
         if (StartsWith(text, length, "meny") && length > 4 && IsVowel(text[4]))
         {
-            flags |= REMOVED_MENG;
+            flags |= RemovedMeng;
             text[3] = 's';
             numSyllables--;
             return DeleteN(text, 0, length, 3);
@@ -137,35 +137,35 @@ internal class IndonesianStemmer
 
         if (StartsWith(text, length, "men"))
         {
-            flags |= REMOVED_MENG;
+            flags |= RemovedMeng;
             numSyllables--;
             return DeleteN(text, 0, length, 3);
         }
 
         if (StartsWith(text, length, "mem"))
         {
-            flags |= REMOVED_MENG;
+            flags |= RemovedMeng;
             numSyllables--;
             return DeleteN(text, 0, length, 3);
         }
 
         if (StartsWith(text, length, "me"))
         {
-            flags |= REMOVED_MENG;
+            flags |= RemovedMeng;
             numSyllables--;
             return DeleteN(text, 0, length, 2);
         }
 
         if (StartsWith(text, length, "peng"))
         {
-            flags |= REMOVED_PENG;
+            flags |= RemovedPeng;
             numSyllables--;
             return DeleteN(text, 0, length, 4);
         }
 
         if (StartsWith(text, length, "peny") && length > 4 && IsVowel(text[4]))
         {
-            flags |= REMOVED_PENG;
+            flags |= RemovedPeng;
             text[3] = 's';
             numSyllables--;
             return DeleteN(text, 0, length, 3);
@@ -173,14 +173,14 @@ internal class IndonesianStemmer
 
         if (StartsWith(text, length, "peny"))
         {
-            flags |= REMOVED_PENG;
+            flags |= RemovedPeng;
             numSyllables--;
             return DeleteN(text, 0, length, 4);
         }
 
         if (StartsWith(text, length, "pen") && length > 3 && IsVowel(text[3]))
         {
-            flags |= REMOVED_PENG;
+            flags |= RemovedPeng;
             text[2] = 't';
             numSyllables--;
             return DeleteN(text, 0, length, 2);
@@ -188,35 +188,35 @@ internal class IndonesianStemmer
 
         if (StartsWith(text, length, "pen"))
         {
-            flags |= REMOVED_PENG;
+            flags |= RemovedPeng;
             numSyllables--;
             return DeleteN(text, 0, length, 3);
         }
 
         if (StartsWith(text, length, "pem"))
         {
-            flags |= REMOVED_PENG;
+            flags |= RemovedPeng;
             numSyllables--;
             return DeleteN(text, 0, length, 3);
         }
 
         if (StartsWith(text, length, "di"))
         {
-            flags |= REMOVED_DI;
+            flags |= RemovedDi;
             numSyllables--;
             return DeleteN(text, 0, length, 2);
         }
 
         if (StartsWith(text, length, "ter"))
         {
-            flags |= REMOVED_TER;
+            flags |= RemovedTer;
             numSyllables--;
             return DeleteN(text, 0, length, 3);
         }
 
         if (StartsWith(text, length, "ke"))
         {
-            flags |= REMOVED_KE;
+            flags |= RemovedKe;
             numSyllables--;
             return DeleteN(text, 0, length, 2);
         }
@@ -228,21 +228,21 @@ internal class IndonesianStemmer
     {
         if (StartsWith(text, length, "ber"))
         {
-            flags |= REMOVED_BER;
+            flags |= RemovedBer;
             numSyllables--;
             return DeleteN(text, 0, length, 3);
         }
 
         if (length == 7 && StartsWith(text, length, "belajar"))
         {
-            flags |= REMOVED_BER;
+            flags |= RemovedBer;
             numSyllables--;
             return DeleteN(text, 0, length, 3);
         }
 
         if (StartsWith(text, length, "be") && length > 4 && !IsVowel(text[2]) && text[3] == 'e' && text[4] == 'r')
         {
-            flags |= REMOVED_BER;
+            flags |= RemovedBer;
             numSyllables--;
             return DeleteN(text, 0, length, 2);
         }
@@ -261,7 +261,7 @@ internal class IndonesianStemmer
 
         if (StartsWith(text, length, "pe"))
         {
-            flags |= REMOVED_PE;
+            flags |= RemovedPe;
             numSyllables--;
             return DeleteN(text, 0, length, 2);
         }
@@ -271,19 +271,19 @@ internal class IndonesianStemmer
 
     private int RemoveSuffix(char[] text, int length)
     {
-        if (EndsWith(text, length, "kan") && (flags & REMOVED_KE) == 0 && (flags & REMOVED_PENG) == 0 && (flags & REMOVED_PE) == 0)
+        if (EndsWith(text, length, "kan") && (flags & RemovedKe) == 0 && (flags & RemovedPeng) == 0 && (flags & RemovedPe) == 0)
         {
             numSyllables--;
             return length - 3;
         }
 
-        if (EndsWith(text, length, "an") && (flags & REMOVED_DI) == 0 && (flags & REMOVED_MENG) == 0 && (flags & REMOVED_TER) == 0)
+        if (EndsWith(text, length, "an") && (flags & RemovedDi) == 0 && (flags & RemovedMeng) == 0 && (flags & RemovedTer) == 0)
         {
             numSyllables--;
             return length - 2;
         }
 
-        if (EndsWith(text, length, "i") && !EndsWith(text, length, "si") && (flags & REMOVED_BER) == 0 && (flags & REMOVED_KE) == 0 && (flags & REMOVED_PENG) == 0)
+        if (EndsWith(text, length, "i") && !EndsWith(text, length, "si") && (flags & RemovedBer) == 0 && (flags & RemovedKe) == 0 && (flags & RemovedPeng) == 0)
         {
             numSyllables--;
             return length - 1;

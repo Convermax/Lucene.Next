@@ -10,14 +10,14 @@ namespace Lucene.Analysis.Ro;
 /// </summary>
 internal class RomanianNormalizer
 {
-    internal const char CAPITAL_S_WITH_COMMA_BELOW = 'Ș';
-    internal const char SMALL_S_WITH_COMMA_BELOW = 'ș';
-    internal const char CAPITAL_T_WITH_COMMA_BELOW = 'Ț';
-    internal const char SMALL_T_WITH_COMMA_BELOW = 'ț';
-    internal const char CAPITAL_S_WITH_CEDILLA = 'Ş';
-    internal const char SMALL_S_WITH_CEDILLA = 'ş';
-    internal const char CAPITAL_T_WITH_CEDILLA = 'Ţ';
-    internal const char SMALL_T_WITH_CEDILLA = 'ţ';
+    internal const char CapitalSWithCommaBelow = 'Ș';
+    internal const char SmallSWithCommaBelow = 'ș';
+    internal const char CapitalTWithCommaBelow = 'Ț';
+    internal const char SmallTWithCommaBelow = 'ț';
+    internal const char CapitalSWithCedilla = 'Ş';
+    internal const char SmallSWithCedilla = 'ş';
+    internal const char CapitalTWithCedilla = 'Ţ';
+    internal const char SmallTWithCedilla = 'ţ';
     /// <summary>
     /// Normalize an input buffer of Romanian text
     /// </summary>
@@ -30,17 +30,17 @@ internal class RomanianNormalizer
         {
             switch (s[i])
             {
-                case CAPITAL_S_WITH_CEDILLA:
-                    s[i] = CAPITAL_S_WITH_COMMA_BELOW;
+                case CapitalSWithCedilla:
+                    s[i] = CapitalSWithCommaBelow;
                     break;
-                case SMALL_S_WITH_CEDILLA:
-                    s[i] = SMALL_S_WITH_COMMA_BELOW;
+                case SmallSWithCedilla:
+                    s[i] = SmallSWithCommaBelow;
                     break;
-                case CAPITAL_T_WITH_CEDILLA:
-                    s[i] = CAPITAL_T_WITH_COMMA_BELOW;
+                case CapitalTWithCedilla:
+                    s[i] = CapitalTWithCommaBelow;
                     break;
-                case SMALL_T_WITH_CEDILLA:
-                    s[i] = SMALL_T_WITH_COMMA_BELOW;
+                case SmallTWithCedilla:
+                    s[i] = SmallTWithCommaBelow;
                     break;
                 default:
                     break;

@@ -34,7 +34,7 @@ public class GroupQueryNode : QueryNodeImpl
     {
         if (query == null)
         {
-            throw new QueryNodeError(new MessageImpl(QueryParserMessages.PARAMETER_VALUE_NOT_SUPPORTED, "query", "null"));
+            throw new QueryNodeError(new MessageImpl(QueryParserMessages.ParameterValueNotSupported, "query", "null"));
         }
 
         Allocate();

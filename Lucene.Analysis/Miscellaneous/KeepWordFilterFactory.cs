@@ -23,7 +23,7 @@ public class KeepWordFilterFactory : AbstractWordsFileFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "keepWord";
+    public static readonly string Name = "keepWord";
     /// <summary>
     /// Creates a new KeepWordFilterFactory
     /// </summary>

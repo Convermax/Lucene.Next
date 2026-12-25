@@ -98,7 +98,7 @@ public abstract class StringHelper
     /// <summary>
     /// Pass this as the seed to <see cref="Murmurhash3_x86_32(BytesRef, int)"/>.
     /// </summary>
-    public static int GOOD_FAST_HASH_SEED;
+    public static int GoodFastHashSeed;
     static void StringHelperBaseInit()
     {
         string prop = JavaSystem.GetProperty("tests.seed");
@@ -106,11 +106,11 @@ public abstract class StringHelper
         {
             // So if there is a test failure that relied on hash
             // order, we remain reproducible based on the test seed:
-            GOOD_FAST_HASH_SEED = prop.HashCode();
+            GoodFastHashSeed = prop.HashCode();
         }
         else
         {
-            GOOD_FAST_HASH_SEED = (int)JavaSystem.CurrentTimeMillis();
+            GoodFastHashSeed = (int)JavaSystem.CurrentTimeMillis();
         }
     }
 
@@ -128,7 +128,7 @@ public abstract class StringHelper
         for (int i = offset; i < roundedEnd; i += 4)
         {
             // little endian load order
-            int ko = (int)BitUtil.VH_LE_INT.Get(data, i);
+            int ko = (int)BitUtil.VhLeInt.Get(data, i);
             ko *= c1;
             ko = Integer.RotateLeft(ko, 15);
             ko *= c2;
@@ -209,8 +209,8 @@ public abstract class StringHelper
         for (int i = 0; i < nblocks; i++)
         {
             int index = offset + (i << 4);
-            long k1 = (long)BitUtil.VH_LE_LONG.Get(data, index);
-            long k2 = (long)BitUtil.VH_LE_LONG.Get(data, index + 8);
+            long k1 = (long)BitUtil.VhLeLong.Get(data, index);
+            long k2 = (long)BitUtil.VhLeLong.Get(data, index + 8);
             // mix functions for k1
             k1 *= C1;
             k1 = LongUtils.RotateLeft(k1, R1);
@@ -400,7 +400,7 @@ public abstract class StringHelper
     /// <summary>
     /// length in bytes of an ID
     /// </summary>
-    public static readonly int ID_LENGTH = 16;
+    public static readonly int IdLength = 16;
     /// <summary>
     /// Generates a non-cryptographic globally unique id.
     /// </summary>
@@ -409,9 +409,9 @@ public abstract class StringHelper
         BigInteger next = nextId.GetAndUpdate((n) => new SpecialNullable<BigInteger>((n.Value + BigInteger.One) & mask128));
         byte[] bits = next.ToByteArray(isBigEndian: true);
         // toByteArray() always returns a sign bit, so it may require an extra byte (always zero)
-        if (bits.Length > ID_LENGTH)
+        if (bits.Length > IdLength)
         {
-            if (Asserts.Enabled && !(bits.Length == ID_LENGTH + 1))
+            if (Asserts.Enabled && !(bits.Length == IdLength + 1))
                 throw new InvalidOperationException("bits.length==ID_LENGTH+1");
             if (Asserts.Enabled && !(bits[0] == 0))
                 throw new InvalidOperationException("bits[0]==0");
@@ -419,7 +419,7 @@ public abstract class StringHelper
         }
         else
         {
-            byte[] result = new byte[ID_LENGTH];
+            byte[] result = new byte[IdLength];
             Array.Copy(bits, 0, result, result.Length - bits.Length, bits.Length);
             return result;
         }
@@ -445,7 +445,7 @@ public abstract class StringHelper
         {
             StringBuilder sb = new StringBuilder();
             sb.Append(Arrays.FormatHex(id));
-            if (id.Length != ID_LENGTH)
+            if (id.Length != IdLength)
             {
                 sb.Append(" (INVALID FORMAT)");
             }

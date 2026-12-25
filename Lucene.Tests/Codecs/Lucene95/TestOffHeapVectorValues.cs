@@ -134,17 +134,17 @@ public class TestOffHeapVectorValues : LuceneTestCase
 
     private OffHeapByteVectorValues CreateTestByteVectorValues(IndexInput indexInput)
     {
-        return new OffHeapByteVectorValues.DenseOffHeapVectorValues(100, 100, indexInput, 1, null, VectorSimilarityFunction.EUCLIDEAN);
+        return new OffHeapByteVectorValues.DenseOffHeapVectorValues(100, 100, indexInput, 1, null, VectorSimilarityFunction.Euclidean);
     }
 
     private OffHeapFloatVectorValues CreateTestFloatVectorValues(IndexInput indexInput)
     {
-        return new OffHeapFloatVectorValues.DenseOffHeapVectorValues(100, 100, indexInput, 4, null, VectorSimilarityFunction.EUCLIDEAN);
+        return new OffHeapFloatVectorValues.DenseOffHeapVectorValues(100, 100, indexInput, 4, null, VectorSimilarityFunction.Euclidean);
     }
 
     private OffHeapFloat16VectorValues CreateTestFloat16VectorValues(IndexInput indexInput)
     {
-        return new OffHeapFloat16VectorValues.DenseOffHeapVectorValues(100, 100, indexInput, 2, null, VectorSimilarityFunction.EUCLIDEAN);
+        return new OffHeapFloat16VectorValues.DenseOffHeapVectorValues(100, 100, indexInput, 2, null, VectorSimilarityFunction.Euclidean);
     }
 
     /// <summary>

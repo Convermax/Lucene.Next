@@ -88,14 +88,14 @@ public class SpanScorer : Scorer
         int prevStartPos = -1;
         int prevEndPos = -1;
         int startPos = spans.NextStartPosition();
-        if (Asserts.Enabled && !(startPos != Spans.NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(startPos != Spans.NoMorePositions))
             throw new InvalidOperationException("initial startPos NO_MORE_POSITIONS, " + spans);
         do
         {
             if (Asserts.Enabled && !(startPos >= prevStartPos))
                 throw new InvalidOperationException("startPos>=prevStartPos");
             int endPos = spans.EndPosition();
-            if (Asserts.Enabled && !(endPos != Spans.NO_MORE_POSITIONS))
+            if (Asserts.Enabled && !(endPos != Spans.NoMorePositions))
                 throw new InvalidOperationException("endPos!=Spans.NO_MORE_POSITIONS");
             // This assertion can fail for Or spans on the same term:
             // assert (startPos != prevStartPos) || (endPos > prevEndPos) : "non increased
@@ -115,10 +115,10 @@ public class SpanScorer : Scorer
             prevEndPos = endPos;
             startPos = spans.NextStartPosition();
         }
-        while (startPos != Spans.NO_MORE_POSITIONS);
-        if (Asserts.Enabled && !(spans.StartPosition() == Spans.NO_MORE_POSITIONS))
+        while (startPos != Spans.NoMorePositions);
+        if (Asserts.Enabled && !(spans.StartPosition() == Spans.NoMorePositions))
             throw new InvalidOperationException("incorrect final start position, " + spans);
-        if (Asserts.Enabled && !(spans.EndPosition() == Spans.NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(spans.EndPosition() == Spans.NoMorePositions))
             throw new InvalidOperationException("incorrect final end position, " + spans);
     }
 

@@ -10,8 +10,8 @@ public class TestKeywordField : LuceneTestCase
     {
         Field[] fields = new Field[]
         {
-            new KeywordField("name", NewBytesRef("value"), Field.Store.NO),
-            new KeywordField("name", NewBytesRef("value"), Field.Store.YES)
+            new KeywordField("name", NewBytesRef("value"), Field.Store.No),
+            new KeywordField("name", NewBytesRef("value"), Field.Store.Yes)
         };
         foreach (Field field in fields)
         {
@@ -44,8 +44,8 @@ public class TestKeywordField : LuceneTestCase
     {
         Field[] fields = new Field[]
         {
-            new KeywordField("name", "value", Field.Store.NO),
-            new KeywordField("name", "value", Field.Store.YES)
+            new KeywordField("name", "value", Field.Store.No),
+            new KeywordField("name", "value", Field.Store.Yes)
         };
         foreach (Field field in fields)
         {
@@ -78,7 +78,7 @@ public class TestKeywordField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(Collections.Singleton(new KeywordField("field", NewBytesRef("value"), Field.Store.YES)));
+        w.AddDocument(Collections.Singleton(new KeywordField("field", NewBytesRef("value"), Field.Store.Yes)));
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leaf = GetOnlyLeafReader(reader);
@@ -100,7 +100,7 @@ public class TestKeywordField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(Collections.Singleton(new KeywordField("field", "value", Field.Store.YES)));
+        w.AddDocument(Collections.Singleton(new KeywordField("field", "value", Field.Store.Yes)));
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leaf = GetOnlyLeafReader(reader);

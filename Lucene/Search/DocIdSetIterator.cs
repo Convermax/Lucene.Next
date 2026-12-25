@@ -4,8 +4,8 @@ namespace Lucene.Search;
 
 /// <summary>
 /// This abstract class defines methods to iterate over a set of non-decreasing doc ids. Note that
-/// this class assumes it iterates on doc Ids, and therefore <c>NO_MORE_DOCS</c> is set to <c>NO_MORE_DOCS</c> in order to be used as a sentinel object. Implementations of this class are
-/// expected to consider <c>int.MAX_VALUE</c> as an invalid value.
+/// this class assumes it iterates on doc Ids, and therefore <c>NoMoreDocs</c> is set to <c>NoMoreDocs</c> in order to be used as a sentinel object. Implementations of this class are
+/// expected to consider <c>int.MaxValue</c> as an invalid value.
 /// </summary>
 public abstract class DocIdSetIterator
 {
@@ -70,7 +70,7 @@ public abstract class DocIdSetIterator
         {
             if (target >= maxDoc)
             {
-                doc = NO_MORE_DOCS;
+                doc = NoMoreDocs;
             }
             else if (target < minDoc)
             {
@@ -111,20 +111,20 @@ public abstract class DocIdSetIterator
     /// When returned by <see cref="NextDoc()"/>, <see cref="Advance(int)"/> and <see cref="DocID()"/> it means there
     /// are no more docs in the iterator.
     /// </summary>
-    public const int NO_MORE_DOCS = int.MaxValue;
+    public const int NoMoreDocs = int.MaxValue;
     /// <summary>
     /// Returns the following:
     ///
     /// <list type="bullet">
     /// <item><description><c>-1</c> if <see cref="NextDoc()"/> or <see cref="Advance(int)"/> were not called yet.</description></item>
-    /// <item><description><see cref="NO_MORE_DOCS"/> if the iterator has exhausted.</description></item>
+    /// <item><description><see cref="NoMoreDocs"/> if the iterator has exhausted.</description></item>
     /// <item><description>Otherwise it should return the doc ID it is currently on.</description></item>
     /// </list>
     /// </summary>
     /// <remarks>Since: 2.9</remarks>
     public abstract int DocID();
     /// <summary>
-    /// Advances to the next document in the set and returns the doc it is currently on, or <see cref="NO_MORE_DOCS"/> if there are no more docs in the set.<br/>
+    /// Advances to the next document in the set and returns the doc it is currently on, or <see cref="NoMoreDocs"/> if there are no more docs in the set.<br/>
     /// <b>NOTE:</b> after the iterator has exhausted you should not call this method, as it may result
     /// in unpredicted behavior.
     /// </summary>
@@ -133,7 +133,7 @@ public abstract class DocIdSetIterator
     /// <summary>
     /// <para>
     /// Advances to the first beyond the current whose document number is greater than or equal to
-    /// <i>target</i>, and returns the document number itself. Exhausts the iterator and returns <see cref="NO_MORE_DOCS"/> if <i>target</i> is greater than the highest document number in the set.
+    /// <i>target</i>, and returns the document number itself. Exhausts the iterator and returns <see cref="NoMoreDocs"/> if <i>target</i> is greater than the highest document number in the set.
     /// </para>
     /// <para>
     /// The behavior of this method is <b>undefined</b> when called with <c>target ≤ current</c>, or after the iterator has exhausted. Both cases may result in unpredicted behavior.
@@ -153,7 +153,7 @@ public abstract class DocIdSetIterator
     /// Some implementations are considerably more efficient than that.
     /// </para>
     /// <para>
-    /// <b>NOTE:</b> this method may be called with <see cref="NO_MORE_DOCS"/> for efficiency by some
+    /// <b>NOTE:</b> this method may be called with <see cref="NoMoreDocs"/> for efficiency by some
     /// Scorers. If your implementation cannot efficiently determine that it should exhaust, it is
     /// recommended that you check for that value in each call to this method.
     /// </para>

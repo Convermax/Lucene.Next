@@ -170,7 +170,7 @@ public abstract class TermVectorsWriter : IDisposable, IAccountable
             docID++;
             if (docID == maxDoc)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
             else
             {
@@ -302,11 +302,11 @@ public abstract class TermVectorsWriter : IDisposable, IAccountable
                 StartTerm(termsEnum.Term(), freq);
                 if (hasPositions || hasOffsets)
                 {
-                    docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.OFFSETS | PostingsEnum.PAYLOADS);
+                    docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Offsets | PostingsEnum.Payloads);
                     if (Asserts.Enabled && !(docsAndPositionsEnum != null))
                         throw new InvalidOperationException("docsAndPositionsEnum!=null");
                     int docID = docsAndPositionsEnum.NextDoc();
-                    if (Asserts.Enabled && !(docID != DocIdSetIterator.NO_MORE_DOCS))
+                    if (Asserts.Enabled && !(docID != DocIdSetIterator.NoMoreDocs))
                         throw new InvalidOperationException("docID!=DocIdSetIterator.NO_MORE_DOCS");
                     if (Asserts.Enabled && !(docsAndPositionsEnum.Freq() == freq))
                         throw new InvalidOperationException("docsAndPositionsEnum.Freq()==freq");

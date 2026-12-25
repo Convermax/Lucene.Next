@@ -27,43 +27,43 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     public virtual void TestEqualities()
     {
-        Query q1 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "a")), DoubleValuesSource.Constant(1));
-        Query q2 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "b")), DoubleValuesSource.Constant(1));
-        Query q3 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "b")), DoubleValuesSource.Constant(2));
-        Query q4 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "b")), DoubleValuesSource.Constant(2));
+        Query q1 = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "a")), DoubleValuesSource.Constant(1));
+        Query q2 = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "b")), DoubleValuesSource.Constant(1));
+        Query q3 = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "b")), DoubleValuesSource.Constant(2));
+        Query q4 = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "b")), DoubleValuesSource.Constant(2));
         QueryUtils.Check(q1);
         QueryUtils.CheckUnequal(q1, q3);
         QueryUtils.CheckUnequal(q1, q2);
         QueryUtils.CheckUnequal(q2, q3);
         QueryUtils.CheckEqual(q3, q4);
-        Query bq1 = FunctionScoreQuery.BoostByValue(new TermQuery(new Term(TEXT_FIELD, "a")), DoubleValuesSource.Constant(2));
+        Query bq1 = FunctionScoreQuery.BoostByValue(new TermQuery(new Term(TextFieldName, "a")), DoubleValuesSource.Constant(2));
         QueryUtils.Check(bq1);
-        Query bq2 = FunctionScoreQuery.BoostByValue(new TermQuery(new Term(TEXT_FIELD, "a")), DoubleValuesSource.Constant(4));
+        Query bq2 = FunctionScoreQuery.BoostByValue(new TermQuery(new Term(TextFieldName, "a")), DoubleValuesSource.Constant(4));
         QueryUtils.CheckUnequal(bq1, bq2);
-        Query bq3 = FunctionScoreQuery.BoostByValue(new TermQuery(new Term(TEXT_FIELD, "b")), DoubleValuesSource.Constant(4));
+        Query bq3 = FunctionScoreQuery.BoostByValue(new TermQuery(new Term(TextFieldName, "b")), DoubleValuesSource.Constant(4));
         QueryUtils.CheckUnequal(bq1, bq3);
         QueryUtils.CheckUnequal(bq2, bq3);
-        Query bq4 = FunctionScoreQuery.BoostByValue(new TermQuery(new Term(TEXT_FIELD, "b")), DoubleValuesSource.Constant(4));
+        Query bq4 = FunctionScoreQuery.BoostByValue(new TermQuery(new Term(TextFieldName, "b")), DoubleValuesSource.Constant(4));
         QueryUtils.CheckEqual(bq3, bq4);
-        Query qq1 = FunctionScoreQuery.BoostByQuery(new TermQuery(new Term(TEXT_FIELD, "a")), new TermQuery(new Term(TEXT_FIELD, "z")), 0.1F);
+        Query qq1 = FunctionScoreQuery.BoostByQuery(new TermQuery(new Term(TextFieldName, "a")), new TermQuery(new Term(TextFieldName, "z")), 0.1F);
         QueryUtils.Check(qq1);
-        Query qq2 = FunctionScoreQuery.BoostByQuery(new TermQuery(new Term(TEXT_FIELD, "a")), new TermQuery(new Term(TEXT_FIELD, "z")), 0.2F);
+        Query qq2 = FunctionScoreQuery.BoostByQuery(new TermQuery(new Term(TextFieldName, "a")), new TermQuery(new Term(TextFieldName, "z")), 0.2F);
         QueryUtils.CheckUnequal(qq1, qq2);
-        Query qq3 = FunctionScoreQuery.BoostByQuery(new TermQuery(new Term(TEXT_FIELD, "b")), new TermQuery(new Term(TEXT_FIELD, "z")), 0.1F);
+        Query qq3 = FunctionScoreQuery.BoostByQuery(new TermQuery(new Term(TextFieldName, "b")), new TermQuery(new Term(TextFieldName, "z")), 0.1F);
         QueryUtils.CheckUnequal(qq1, qq3);
         QueryUtils.CheckUnequal(qq2, qq3);
-        Query qq4 = FunctionScoreQuery.BoostByQuery(new TermQuery(new Term(TEXT_FIELD, "a")), new TermQuery(new Term(TEXT_FIELD, "zz")), 0.1F);
+        Query qq4 = FunctionScoreQuery.BoostByQuery(new TermQuery(new Term(TextFieldName, "a")), new TermQuery(new Term(TextFieldName, "zz")), 0.1F);
         QueryUtils.CheckUnequal(qq1, qq4);
         QueryUtils.CheckUnequal(qq2, qq4);
         QueryUtils.CheckUnequal(qq3, qq4);
-        Query qq5 = FunctionScoreQuery.BoostByQuery(new TermQuery(new Term(TEXT_FIELD, "a")), new TermQuery(new Term(TEXT_FIELD, "z")), 0.1F);
+        Query qq5 = FunctionScoreQuery.BoostByQuery(new TermQuery(new Term(TextFieldName, "a")), new TermQuery(new Term(TextFieldName, "z")), 0.1F);
         QueryUtils.CheckEqual(qq1, qq5);
     }
 
     // FunctionQuery equivalent
     public virtual void TestSimpleSourceScore()
     {
-        FunctionScoreQuery q = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "first")), DoubleValuesSource.FromIntField(INT_FIELD));
+        FunctionScoreQuery q = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "first")), DoubleValuesSource.FromIntField(IntFieldName));
         QueryUtils.Check(Random(), q, searcher, Rarely());
         int[] expectedDocs = new int[]
         {
@@ -82,7 +82,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     // CustomScoreQuery and BoostedQuery equivalent
     public virtual void TestScoreModifyingSource()
     {
-        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term(TEXT_FIELD, "first")), Occur.SHOULD).Add(new TermQuery(new Term(TEXT_FIELD, "text")), Occur.SHOULD).Build();
+        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term(TextFieldName, "first")), Occur.Should).Add(new TermQuery(new Term(TextFieldName, "text")), Occur.Should).Build();
         TopDocs plain = searcher.Search(bq, 1);
         FunctionScoreQuery fq = FunctionScoreQuery.BoostByValue(bq, DoubleValuesSource.FromIntField("iii"));
         QueryUtils.Check(Random(), fq, searcher, Rarely());
@@ -109,9 +109,9 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     // BoostingQuery equivalent
     public virtual void TestCombiningMultipleQueryScores()
     {
-        TermQuery q = new TermQuery(new Term(TEXT_FIELD, "text"));
+        TermQuery q = new TermQuery(new Term(TextFieldName, "text"));
         TopDocs plain = searcher.Search(q, 1);
-        FunctionScoreQuery fq = FunctionScoreQuery.BoostByQuery(q, new TermQuery(new Term(TEXT_FIELD, "rechecking")), 100F);
+        FunctionScoreQuery fq = FunctionScoreQuery.BoostByQuery(q, new TermQuery(new Term(TextFieldName, "rechecking")), 100F);
         QueryUtils.Check(Random(), fq, searcher, Rarely());
         int[] expectedDocs = new int[]
         {
@@ -137,7 +137,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     public virtual void TestBoostsAreAppliedLast()
     {
         // Replaces JavascriptCompiler.Compile("ln(score + 4)") because lucene/expressions is not ported.
-        Query q1 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "text")), LogScorePlusFourValuesSource.INSTANCE);
+        Query q1 = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "text")), LogScorePlusFourValuesSource.Instance);
         TopDocs plain = searcher.Search(q1, 5);
         Query boosted = new BoostQuery(q1, 2);
         TopDocs afterboost = searcher.Search(boosted, 5);
@@ -159,7 +159,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        Query q = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, DoubleValuesSource.FromLongField("foo"));
+        Query q = new FunctionScoreQuery(MatchAllDocsQuery.Instance, DoubleValuesSource.FromLongField("foo"));
         QueryUtils.Check(Random(), q, searcher);
         Explanation expl = searcher.Explain(q, 0);
         AssertEquals(0, expl.GetValue().DoubleValue(), 0F);
@@ -178,7 +178,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        Query q = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, DoubleValuesSource.FromDoubleField("foo"));
+        Query q = new FunctionScoreQuery(MatchAllDocsQuery.Instance, DoubleValuesSource.FromDoubleField("foo"));
         QueryUtils.Check(Random(), q, searcher);
         Explanation expl = searcher.Explain(q, 0);
         AssertEquals(0, expl.GetValue().DoubleValue(), 0F);
@@ -190,15 +190,15 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     // check access to the score source of a functionScoreQuery
     public virtual void TestAccessToValueSource()
     {
-        FunctionScoreQuery q1 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "a")), DoubleValuesSource.Constant(31));
+        FunctionScoreQuery q1 = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "a")), DoubleValuesSource.Constant(31));
         Query q2 = new FunctionScoreQuery(q1.GetWrappedQuery(), q1.GetSource());
         QueryUtils.Check(q2);
         QueryUtils.CheckEqual(q2, q1);
-        FunctionScoreQuery q3 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "first")), DoubleValuesSource.FromIntField(INT_FIELD));
+        FunctionScoreQuery q3 = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "first")), DoubleValuesSource.FromIntField(IntFieldName));
         Query q4 = new FunctionScoreQuery(q3.GetWrappedQuery(), q3.GetSource());
         QueryUtils.CheckEqual(q3, q4);
         // Replaces JavascriptCompiler.Compile("ln(score + 4)") because lucene/expressions is not ported.
-        FunctionScoreQuery q5 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "text")), LogScorePlusFourValuesSource.INSTANCE);
+        FunctionScoreQuery q5 = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "text")), LogScorePlusFourValuesSource.Instance);
         Query q6 = new FunctionScoreQuery(q5.GetWrappedQuery(), q5.GetSource());
         QueryUtils.CheckEqual(q5, q6);
     }
@@ -206,19 +206,19 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     public virtual void TestScoreMode()
     {
         // Value Source doesn't need scores
-        AssertInnerScoreMode(ScoreMode.COMPLETE_NO_SCORES, ScoreMode.COMPLETE, DoubleValuesSource.FromDoubleField("foo"));
-        AssertInnerScoreMode(ScoreMode.COMPLETE_NO_SCORES, ScoreMode.COMPLETE_NO_SCORES, DoubleValuesSource.FromDoubleField("foo"));
-        AssertInnerScoreMode(ScoreMode.COMPLETE_NO_SCORES, ScoreMode.TOP_SCORES, DoubleValuesSource.FromDoubleField("foo"));
+        AssertInnerScoreMode(ScoreMode.CompleteNoScores, ScoreMode.Complete, DoubleValuesSource.FromDoubleField("foo"));
+        AssertInnerScoreMode(ScoreMode.CompleteNoScores, ScoreMode.CompleteNoScores, DoubleValuesSource.FromDoubleField("foo"));
+        AssertInnerScoreMode(ScoreMode.CompleteNoScores, ScoreMode.TopScores, DoubleValuesSource.FromDoubleField("foo"));
         // Value Source needs scores
-        AssertInnerScoreMode(ScoreMode.COMPLETE, ScoreMode.COMPLETE, DoubleValuesSource.SCORES);
-        AssertInnerScoreMode(ScoreMode.COMPLETE_NO_SCORES, ScoreMode.COMPLETE_NO_SCORES, DoubleValuesSource.SCORES);
-        AssertInnerScoreMode(ScoreMode.COMPLETE, ScoreMode.TOP_SCORES, DoubleValuesSource.SCORES);
+        AssertInnerScoreMode(ScoreMode.Complete, ScoreMode.Complete, DoubleValuesSource.Scores);
+        AssertInnerScoreMode(ScoreMode.CompleteNoScores, ScoreMode.CompleteNoScores, DoubleValuesSource.Scores);
+        AssertInnerScoreMode(ScoreMode.Complete, ScoreMode.TopScores, DoubleValuesSource.Scores);
     }
 
     private void AssertInnerScoreMode(ScoreMode expectedScoreMode, ScoreMode inputScoreMode, DoubleValuesSource valueSource)
     {
         ScoreMode[] scoreModeInWeight = new ScoreMode[1];
-        Query innerQ = new AnonymousTermQuery(new Term(TEXT_FIELD, "a"), scoreModeInWeight);
+        Query innerQ = new AnonymousTermQuery(new Term(TextFieldName, "a"), scoreModeInWeight);
         FunctionScoreQuery fq = new FunctionScoreQuery(innerQ, valueSource);
         fq.CreateWeight(searcher, inputScoreMode, 1F);
         AssertEquals(expectedScoreMode, scoreModeInWeight[0]);
@@ -249,8 +249,8 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             IndexWriterConfig conf = NewIndexWriterConfig();
             IndexWriter indexWriter = new IndexWriter(dir, conf);
             Document doc = new Document();
-            doc.Add(new TextField("ExampleText", "periodic function", Field.Store.NO));
-            doc.Add(new TextField("ExampleText", "plot of the original function", Field.Store.NO));
+            doc.Add(new TextField("ExampleText", "periodic function", Field.Store.No));
+            doc.Add(new TextField("ExampleText", "plot of the original function", Field.Store.No));
             indexWriter.AddDocument(doc);
             indexWriter.Commit();
             indexWriter.Dispose();
@@ -258,7 +258,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             {
                 Query q = new TermQuery(new Term("ExampleText", "function"));
                 q = FunctionScoreQuery.BoostByQuery(q, new PhraseQuery(1, "ExampleText", "function", "plot"), 2);
-                q = FunctionScoreQuery.BoostByValue(q, DoubleValuesSource.SCORES);
+                q = FunctionScoreQuery.BoostByValue(q, DoubleValuesSource.Scores);
                 AssertEquals(1, new IndexSearcher(reader).Search(q, 10).totalHits.value);
             }
         }
@@ -267,10 +267,10 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     // Weight#count is delegated to the inner weight
     public virtual void TestQueryMatchesCount()
     {
-        TermQuery query = new TermQuery(new Term(TEXT_FIELD, "first"));
+        TermQuery query = new TermQuery(new Term(TextFieldName, "first"));
         FunctionScoreQuery fq = FunctionScoreQuery.BoostByValue(query, DoubleValuesSource.FromIntField("iii"));
         int searchCount = searcher.Count(fq);
-        Weight weight = searcher.CreateWeight(fq, ScoreMode.COMPLETE, 1);
+        Weight weight = searcher.CreateWeight(fq, ScoreMode.Complete, 1);
         int weightCount = 0;
         foreach (LeafReaderContext leafReaderContext in reader.Leaves())
         {
@@ -290,7 +290,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 for (int i = 1; i <= 500; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new TextField(TEXT_FIELD, "test doc", Field.Store.NO));
+                    doc.Add(new TextField(TextFieldName, "test doc", Field.Store.No));
                     doc.Add(new NumericDocValuesField("val", i * 10));
                     indexWriter.AddDocument(doc);
                 }
@@ -302,9 +302,9 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
                 DoubleValuesSource valueSource = DoubleValuesSource.FromLongField("val");
-                Query q = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "test")), valueSource);
+                Query q = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "test")), valueSource);
 
-                Weight weight = searcher.CreateWeight(q, ScoreMode.TOP_SCORES, 1F);
+                Weight weight = searcher.CreateWeight(q, ScoreMode.TopScores, 1F);
                 LeafReaderContext ctx = reader.Leaves()[0];
                 var scorerSupplier = weight.ScorerSupplier(ctx);
                 AssertNotNull(scorerSupplier);
@@ -339,7 +339,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 for (int i = 1; i <= 200; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new TextField(TEXT_FIELD, "prune search", Field.Store.NO));
+                    doc.Add(new TextField(TextFieldName, "prune search", Field.Store.No));
                     doc.Add(new NumericDocValuesField("score_val", i));
                     indexWriter.AddDocument(doc);
                 }
@@ -350,7 +350,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query baseQuery = new TermQuery(new Term(TEXT_FIELD, "prune"));
+                Query baseQuery = new TermQuery(new Term(TextFieldName, "prune"));
                 DoubleValuesSource valSource = DoubleValuesSource.FromLongField("score_val");
                 Query scriptQuery = new FunctionScoreQuery(baseQuery, valSource);
 
@@ -374,7 +374,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 for (int i = 0; i < 512; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new TextField(TEXT_FIELD, "skipper", Field.Store.NO));
+                    doc.Add(new TextField(TextFieldName, "skipper", Field.Store.No));
                     doc.Add(NumericDocValuesField.IndexedField("val", i - 256)); // -256..255
                     indexWriter.AddDocument(doc);
                 }
@@ -385,13 +385,13 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query q = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "skipper")), DoubleValuesSource.FromLongField("val"));
-                Weight weight = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.TOP_SCORES, 2F);
+                Query q = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "skipper")), DoubleValuesSource.FromLongField("val"));
+                Weight weight = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.TopScores, 2F);
                 LeafReaderContext ctx = reader.Leaves()[0];
                 AssertNotNull(ctx.Reader().GetDocValuesSkipper("val"));
                 Scorer scorer = weight.Scorer(ctx);
                 DocIdSetIterator iterator = scorer.GetEnumerator();
-                for (int docID = iterator.NextDoc(); docID != DocIdSetIterator.NO_MORE_DOCS; docID = iterator.NextDoc())
+                for (int docID = iterator.NextDoc(); docID != DocIdSetIterator.NoMoreDocs; docID = iterator.NextDoc())
                 {
                     int upTo = scorer.AdvanceShallow(docID);
                     float maxScore = scorer.GetMaxScore(upTo);
@@ -414,12 +414,12 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 for (int i = 0; i < 2000; i++)
                 {
                     Document doc1 = new Document();
-                    doc1.Add(new TextField(TEXT_FIELD, "common", Field.Store.NO));
+                    doc1.Add(new TextField(TextFieldName, "common", Field.Store.No));
                     indexWriter.AddDocument(doc1);
                 }
                 // the best hit comes last
                 Document doc = new Document();
-                doc.Add(new TextField(TEXT_FIELD, "rare", Field.Store.NO));
+                doc.Add(new TextField(TextFieldName, "rare", Field.Store.No));
                 doc.Add(NumericDocValuesField.IndexedField("val", 1_000_000));
                 indexWriter.AddDocument(doc);
                 indexWriter.ForceMerge(1);
@@ -428,7 +428,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query q = new BooleanQuery.Builder().Add(new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "rare")), DoubleValuesSource.FromLongField("val")), Occur.SHOULD).Add(new TermQuery(new Term(TEXT_FIELD, "common")), Occur.SHOULD).Build();
+                Query q = new BooleanQuery.Builder().Add(new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "rare")), DoubleValuesSource.FromLongField("val")), Occur.Should).Add(new TermQuery(new Term(TextFieldName, "common")), Occur.Should).Build();
 
                 // more hits than the total hits threshold, so that non-competitive hits get skipped
                 TopDocs topDocs = searcher.Search(q, 10);
@@ -450,7 +450,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 for (int i = 1; i <= 100; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new TextField(TEXT_FIELD, "decreasing", Field.Store.NO));
+                    doc.Add(new TextField(TextFieldName, "decreasing", Field.Store.No));
                     doc.Add(new NumericDocValuesField("val", i * 10)); // 10..1000
                     indexWriter.AddDocument(doc);
                 }
@@ -461,13 +461,13 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query baseQuery = new TermQuery(new Term(TEXT_FIELD, "decreasing"));
+                Query baseQuery = new TermQuery(new Term(TextFieldName, "decreasing"));
                 // Monotonically decreasing function: f(x) = 10000.0 / x (Monotonicity.DECREASING)
-                DoubleValuesSource valSource = DoubleValuesSource.FromField("val", (v) => 10000.0 / v, DoubleValuesSource.Monotonicity.DECREASING);
+                DoubleValuesSource valSource = DoubleValuesSource.FromField("val", (v) => 10000.0 / v, DoubleValuesSource.Monotonicity.Decreasing);
                 Query scriptQuery = new FunctionScoreQuery(baseQuery, valSource);
 
                 LeafReaderContext ctx = reader.Leaves()[0];
-                Weight weight = scriptQuery.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                Weight weight = scriptQuery.CreateWeight(searcher, ScoreMode.TopScores, 1F);
                 ScorerSupplier supplier = weight.ScorerSupplier(ctx);
                 AssertNotNull(supplier);
                 Scorer scorer = supplier.Get(long.MaxValue);
@@ -496,7 +496,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 for (int i = 1; i <= 100; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new TextField(TEXT_FIELD, "custom test", Field.Store.NO));
+                    doc.Add(new TextField(TextFieldName, "custom test", Field.Store.No));
                     doc.Add(new NumericDocValuesField("val", i * 5)); // 5..500
                     indexWriter.AddDocument(doc);
                 }
@@ -507,14 +507,14 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query baseQuery = new TermQuery(new Term(TEXT_FIELD, "custom"));
+                Query baseQuery = new TermQuery(new Term(TextFieldName, "custom"));
 
                 // Homemade custom DoubleValuesSource class: f(x) = sqrt(x) [Increasing]
                 DoubleValuesSource customIncreasing = new AnonymousDoubleValuesSource();
 
                 Query q = new FunctionScoreQuery(baseQuery, customIncreasing);
                 LeafReaderContext ctx = reader.Leaves()[0];
-                Weight weight = q.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                Weight weight = q.CreateWeight(searcher, ScoreMode.TopScores, 1F);
                 ScorerSupplier supplier = weight.ScorerSupplier(ctx);
                 AssertNotNull(supplier);
                 Scorer scorer = supplier.Get(long.MaxValue);
@@ -604,7 +604,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 for (int i = 1; i <= 100; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new TextField(TEXT_FIELD, "nonmonotonic", Field.Store.NO));
+                    doc.Add(new TextField(TextFieldName, "nonmonotonic", Field.Store.No));
                     doc.Add(new NumericDocValuesField("val", i * 10));
                     indexWriter.AddDocument(doc);
                 }
@@ -615,15 +615,15 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query baseQuery = new TermQuery(new Term(TEXT_FIELD, "nonmonotonic"));
+                Query baseQuery = new TermQuery(new Term(TextFieldName, "nonmonotonic"));
 
                 // A non-monotonic function (neither increasing nor decreasing)
                 // specifying Monotonicity.NONE
-                DoubleValuesSource valSource = DoubleValuesSource.FromField("val", (v) => Math.Sin((double)v), DoubleValuesSource.Monotonicity.NONE);
+                DoubleValuesSource valSource = DoubleValuesSource.FromField("val", (v) => Math.Sin((double)v), DoubleValuesSource.Monotonicity.None);
                 Query scriptQuery = new FunctionScoreQuery(baseQuery, valSource);
 
                 LeafReaderContext ctx = reader.Leaves()[0];
-                Weight weight = scriptQuery.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                Weight weight = scriptQuery.CreateWeight(searcher, ScoreMode.TopScores, 1F);
                 ScorerSupplier supplier = weight.ScorerSupplier(ctx);
                 AssertNotNull(supplier);
                 Scorer scorer = supplier.Get(long.MaxValue);
@@ -634,7 +634,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
                 // Since the function is neither increasing nor decreasing (Monotonicity.NONE),
                 // we cannot compute a tight block-level max score bound using the skipper.
-                // Therefore, it must return Float.POSITIVE_INFINITY, meaning the doc block
+                // Therefore, it must return Float.PositiveInfinity, meaning the doc block
                 // cannot be pruned or skipped.
                 AssertEquals(float.PositiveInfinity, maxScore, 0F);
             }
@@ -651,7 +651,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 for (int i = 1; i <= 100; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new TextField(TEXT_FIELD, "constant test", Field.Store.NO));
+                    doc.Add(new TextField(TextFieldName, "constant test", Field.Store.No));
                     doc.Add(new NumericDocValuesField("val", i * 10));
                     indexWriter.AddDocument(doc);
                 }
@@ -662,13 +662,13 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query baseQuery = new TermQuery(new Term(TEXT_FIELD, "constant"));
+                Query baseQuery = new TermQuery(new Term(TextFieldName, "constant"));
 
                 // Create the three value sources with different monotonicity settings,
                 // all using the same constant lambda function: f(v) = 5.0
-                DoubleValuesSource sourceIncreasing = DoubleValuesSource.FromField("val", (_) => 5.0, DoubleValuesSource.Monotonicity.INCREASING);
-                DoubleValuesSource sourceDecreasing = DoubleValuesSource.FromField("val", (_) => 5.0, DoubleValuesSource.Monotonicity.DECREASING);
-                DoubleValuesSource sourceNone = DoubleValuesSource.FromField("val", (_) => 5.0, DoubleValuesSource.Monotonicity.NONE);
+                DoubleValuesSource sourceIncreasing = DoubleValuesSource.FromField("val", (_) => 5.0, DoubleValuesSource.Monotonicity.Increasing);
+                DoubleValuesSource sourceDecreasing = DoubleValuesSource.FromField("val", (_) => 5.0, DoubleValuesSource.Monotonicity.Decreasing);
+                DoubleValuesSource sourceNone = DoubleValuesSource.FromField("val", (_) => 5.0, DoubleValuesSource.Monotonicity.None);
 
                 Query qIncreasing = new FunctionScoreQuery(baseQuery, sourceIncreasing);
                 Query qDecreasing = new FunctionScoreQuery(baseQuery, sourceDecreasing);
@@ -696,19 +696,19 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 LeafReaderContext ctx = reader.Leaves()[0];
 
                 // INCREASING
-                Weight wInc = qIncreasing.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                Weight wInc = qIncreasing.CreateWeight(searcher, ScoreMode.TopScores, 1F);
                 Scorer scorerInc = wInc.ScorerSupplier(ctx).Get(long.MaxValue);
                 scorerInc.AdvanceShallow(0);
                 float maxScoreInc = scorerInc.GetMaxScore(ctx.Reader().MaxDoc());
 
                 // DECREASING
-                Weight wDec = qDecreasing.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                Weight wDec = qDecreasing.CreateWeight(searcher, ScoreMode.TopScores, 1F);
                 Scorer scorerDec = wDec.ScorerSupplier(ctx).Get(long.MaxValue);
                 scorerDec.AdvanceShallow(0);
                 float maxScoreDec = scorerDec.GetMaxScore(ctx.Reader().MaxDoc());
 
                 // NONE
-                Weight wNone = qNone.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                Weight wNone = qNone.CreateWeight(searcher, ScoreMode.TopScores, 1F);
                 Scorer scorerNone = wNone.ScorerSupplier(ctx).Get(long.MaxValue);
                 scorerNone.AdvanceShallow(0);
                 float maxScoreNone = scorerNone.GetMaxScore(ctx.Reader().MaxDoc());
@@ -722,7 +722,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                     AssertEquals(maxScoreInc, maxScoreDec, 1e-5F);
                 }
 
-                // NONE must always return Float.POSITIVE_INFINITY
+                // NONE must always return Float.PositiveInfinity
                 AssertEquals(float.PositiveInfinity, maxScoreNone, 0F);
             }
         }
@@ -730,7 +730,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     private sealed class LogScorePlusFourValuesSource : DoubleValuesSource
     {
-        internal static readonly LogScorePlusFourValuesSource INSTANCE = new LogScorePlusFourValuesSource();
+        internal static readonly LogScorePlusFourValuesSource Instance = new LogScorePlusFourValuesSource();
 
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {

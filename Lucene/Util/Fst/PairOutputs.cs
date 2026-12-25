@@ -10,7 +10,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
     where A : class
     where B : class
 {
-    private readonly Pair<A, B> NO_OUTPUT;
+    private readonly Pair<A, B> noOutput;
     private readonly Outputs<A> outputs1;
     private readonly Outputs<B> outputs2;
     /// <summary>
@@ -58,7 +58,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
     {
         this.outputs1 = outputs1;
         this.outputs2 = outputs2;
-        NO_OUTPUT = new Pair<A, B>(outputs1.GetNoOutput(), outputs2.GetNoOutput());
+        noOutput = new Pair<A, B>(outputs1.GetNoOutput(), outputs2.GetNoOutput());
     }
 
     /// <summary>
@@ -78,7 +78,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
 
         if (a == outputs1.GetNoOutput() && b == outputs2.GetNoOutput())
         {
-            return NO_OUTPUT;
+            return noOutput;
         }
         else
         {
@@ -106,7 +106,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
 
         if (noOutput1 && noOutput2)
         {
-            if (pair != NO_OUTPUT)
+            if (pair != noOutput)
             {
                 return false;
             }
@@ -171,7 +171,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
 
     public override Pair<A, B> GetNoOutput()
     {
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override string OutputToString(Pair<A, B> output)
@@ -186,10 +186,10 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         return "PairOutputs<" + outputs1 + "," + outputs2 + ">";
     }
 
-    private static readonly long BASE_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new Pair<A, B>(null, null));
+    private static readonly long BaseNumBytes = RamUsageEstimator.ShallowSizeOf(new Pair<A, B>(null, null));
     public override long RamBytesUsed(Pair<A, B> output)
     {
-        long ramBytesUsed = BASE_NUM_BYTES;
+        long ramBytesUsed = BaseNumBytes;
         if (output.output1 != null)
         {
             ramBytesUsed += outputs1.RamBytesUsed(output.output1);

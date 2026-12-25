@@ -30,7 +30,7 @@ internal sealed class TrackingTmpOutputDirectoryWrapper : FilterDirectory
         // temp file; on failure remove the mapping and delete the temp file instead
         try
         {
-            using (IndexInput @is = from.OpenInput(src, IOContext.READONCE))
+            using (IndexInput @is = from.OpenInput(src, IOContext.Readonce))
             using (IndexOutput os = CreateOutput(dest, context))
             {
                 os.CopyBytes(@is, @is.Length());

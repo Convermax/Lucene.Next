@@ -14,18 +14,18 @@ public class TestCustomSearcherSort : LuceneTestCase
     private IndexReader reader;
     private Query query = null;
     // reduced from 20000 to 2000 to speed up test...
-    private int INDEX_SIZE;
+    private int IndexSize;
     /// <summary>
     /// Create index and query for test cases.
     /// </summary>
     public override void SetUp()
     {
         base.SetUp();
-        INDEX_SIZE = AtLeast(2000);
+        IndexSize = AtLeast(2000);
         index = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), index);
         RandomGen random = new RandomGen(Random());
-        for (int i = 0; i < INDEX_SIZE; ++i)
+        for (int i = 0; i < IndexSize; ++i)
         {
             // don't decrease; if to low the
             // problem doesn't show up
@@ -40,11 +40,11 @@ public class TestCustomSearcherSort : LuceneTestCase
             if ((i % 7) == 0)
             {
                 // some documents to match the query (see below)
-                doc.Add(NewTextField("content", "test", Field.Store.YES));
+                doc.Add(NewTextField("content", "test", Field.Store.Yes));
             }
 
             // every document has a defined 'mandant' field
-            doc.Add(NewStringField("mandant", Convert.ToString(i % 3), Field.Store.YES));
+            doc.Add(NewStringField("mandant", Convert.ToString(i % 3), Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -67,7 +67,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     {
         // log("Run testFieldSortCustomSearcher");
         // define the sort criteria
-        Sort custSort = new Sort(new SortField("publicationDate_", SortFieldType.STRING), SortField.FIELD_SCORE);
+        Sort custSort = new Sort(new SortField("publicationDate_", SortFieldType.String), SortField.FieldScore);
         IndexSearcher searcher = new CustomSearcher(reader, 2);
         // search and check hits
         MatchHits(searcher, custSort);
@@ -80,7 +80,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     {
         // log("Run testFieldSortSingleSearcher");
         // define the sort criteria
-        Sort custSort = new Sort(new SortField("publicationDate_", SortFieldType.STRING), SortField.FIELD_SCORE);
+        Sort custSort = new Sort(new SortField("publicationDate_", SortFieldType.String), SortField.FieldScore);
         IndexSearcher searcher = new CustomSearcher(reader, 2);
         // search and check hits
         MatchHits(searcher, custSort);
@@ -172,7 +172,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     // Simply write to console - chosen to be independent of log4j etc
     private void Log(string message)
     {
-        if (VERBOSE)
+        if (Verbose)
             JavaSystem.Out.Println(message);
     }
 
@@ -187,16 +187,16 @@ public class TestCustomSearcherSort : LuceneTestCase
         public override TopFieldDocs Search(Query query, int nDocs, Sort sort)
         {
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
-            bq.Add(query, Occur.MUST);
-            bq.Add(new TermQuery(new Term("mandant", Convert.ToString(switcher))), Occur.MUST);
+            bq.Add(query, Occur.Must);
+            bq.Add(new TermQuery(new Term("mandant", Convert.ToString(switcher))), Occur.Must);
             return base.Search(bq.Build(), nDocs, sort);
         }
 
         public override TopDocs Search(Query query, int nDocs)
         {
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
-            bq.Add(query, Occur.MUST);
-            bq.Add(new TermQuery(new Term("mandant", Convert.ToString(switcher))), Occur.MUST);
+            bq.Add(query, Occur.Must);
+            bq.Add(new TermQuery(new Term("mandant", Convert.ToString(switcher))), Occur.Must);
             return base.Search(bq.Build(), nDocs);
         }
     }
@@ -215,7 +215,7 @@ public class TestCustomSearcherSort : LuceneTestCase
         // Just to generate some different Lucene Date strings
         public string GetLuceneDate()
         {
-            return DateTools.TimeToString(@base.GetTimeInMillis() + random.NextInt() - int.MinValue, DateTools.Resolution.DAY);
+            return DateTools.TimeToString(@base.GetTimeInMillis() + random.NextInt() - int.MinValue, DateTools.Resolution.Day);
         }
     }
 }

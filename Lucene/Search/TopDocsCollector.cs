@@ -19,7 +19,7 @@ public abstract class TopDocsCollector<T> : ICollector
     /// (enough) results.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static readonly TopDocs EMPTY_TOPDOCS = new TopDocs(new TotalHits(0, TotalHitsRelation.EQUAL_TO), new ScoreDoc[0]);
+    public static readonly TopDocs EmptyTopdocs = new TopDocs(new TotalHits(0, TotalHitsRelation.EqualTo), new ScoreDoc[0]);
     /// <summary>
     /// The priority queue which holds the top documents. Note that different implementations of
     /// PriorityQueue give different meaning to 'top documents'. HitQueue for example aggregates the
@@ -34,7 +34,7 @@ public abstract class TopDocsCollector<T> : ICollector
     /// <summary>
     /// Whether <c>TotalHits</c> is exact or a lower bound.
     /// </summary>
-    protected TotalHitsRelation totalHitsRelation = TotalHitsRelation.EQUAL_TO;
+    protected TotalHitsRelation totalHitsRelation = TotalHitsRelation.EqualTo;
     protected TopDocsCollector(PriorityQueue<T> pq)
     {
         this.pq = pq;
@@ -59,7 +59,7 @@ public abstract class TopDocsCollector<T> : ICollector
     /// </summary>
     protected virtual TopDocs NewTopDocs(ScoreDoc[] results, int start)
     {
-        return results == null ? EMPTY_TOPDOCS : new TopDocs(new TotalHits(totalHits, totalHitsRelation), results);
+        return results == null ? EmptyTopdocs : new TopDocs(new TotalHits(totalHits, totalHitsRelation), results);
     }
 
     /// <summary>

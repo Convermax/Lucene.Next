@@ -13,19 +13,19 @@ public class TestSortedSetFieldSource : LuceneTestCase
     public virtual void TestSimple()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // prevent merges for this test
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // prevent merges for this test
         // generate few segments
         conf.SetMaxBufferedDocs(2);
         // prevent merges for this test
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", new BytesRef("baz")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", new BytesRef("foo")));
         doc.Add(new SortedSetDocValuesField("value", new BytesRef("bar")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         writer.Dispose();
         DirectoryReader ir = DirectoryReader.Open(dir);

@@ -60,7 +60,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
     {
         // Return a rough estimation for allocated blocks. Note that we do not make
         // any special distinction for what the type of buffer is (direct vs. heap-based).
-        return (long)RamUsageEstimator.NUM_BYTES_OBJECT_REF * blocks.Length + Arrays.Stream(blocks).MapToLong((buf) => buf.Capacity).Sum();
+        return (long)RamUsageEstimator.NumBytesObjectRef * blocks.Length + Arrays.Stream(blocks).MapToLong((buf) => buf.Capacity).Sum();
     }
 
     public override byte ReadByte()
@@ -452,7 +452,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
     {
         if ((length | offset) < 0 || length > this.length - offset)
         {
-            throw new ArgumentException(String.Format(Locale.ROOT, "slice(offset={0}, length={1}) is out of bounds: {2}", offset, length, this));
+            throw new ArgumentException(String.Format(Locale.Root, "slice(offset={0}, length={1}) is out of bounds: {2}", offset, length, this));
         }
 
         return new ByteBuffersDataInput(SliceBufferList(Arrays.AsList(this.blocks), offset, length));
@@ -460,7 +460,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "{0} bytes, block size: {1}, blocks: {2}, position: {3}{4}", Length(), BlockSize(), blocks.Length, Position(), offset == 0 ? "" : String.Format(Locale.ROOT, " [offset: {0:N0}]", offset));
+        return String.Format(Locale.Root, "{0} bytes, block size: {1}, blocks: {2}, position: {3}{4}", Length(), BlockSize(), blocks.Length, Position(), offset == 0 ? "" : String.Format(Locale.Root, " [offset: {0:N0}]", offset));
     }
 
     private int BlockIndex(long pos)

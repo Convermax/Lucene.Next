@@ -25,12 +25,12 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
     {
         // hack to work around for JDK-8309727:
         FloatVector.FromArray(FloatVector.SPECIES_PREFERRED, new float[FloatVector.SPECIES_PREFERRED.Length], 0);
-        if (PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE < 128)
+        if (PanamaVectorConstants.PreferredVectorBitsize < 128)
         {
-            throw new NotSupportedException("Vector bit size is less than 128: " + PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE);
+            throw new NotSupportedException("Vector bit size is less than 128: " + PanamaVectorConstants.PreferredVectorBitsize);
         }
 
-        if (PanamaVectorConstants.ENABLE_INTEGER_VECTORS == false)
+        if (PanamaVectorConstants.EnableIntegerVectors == false)
         {
             throw new NotSupportedException("CPU type or flags do not guarantee support for fast integer vectorization");
         }
@@ -43,7 +43,7 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
     private void LogIncubatorSetup()
     {
         var log = Logger.GetLogger(GetType().GetName());
-        log.Info(String.Format(Locale.ENGLISH, "Java vector incubator API enabled; uses preferredBitSize={0}{1}{2}", PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE, Constants.HAS_FAST_VECTOR_FMA ? "; FMA enabled" : "", VectorizationProvider.TESTS_VECTOR_SIZE.IsPresent() ? "; testMode enabled" : ""));
+        log.Info(String.Format(Locale.English, "Java vector incubator API enabled; uses preferredBitSize={0}{1}{2}", PanamaVectorConstants.PreferredVectorBitsize, Constants.HasFastVectorFma ? "; FMA enabled" : "", VectorizationProvider.TestsVectorSize.IsPresent() ? "; testMode enabled" : ""));
     }
 
     public override IVectorUtilSupport GetVectorUtilSupport()
@@ -53,12 +53,12 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
 
     public override IFlatVectorsScorer GetLucene99FlatVectorsScorer()
     {
-        return Lucene99MemorySegmentFlatVectorsScorer.INSTANCE;
+        return Lucene99MemorySegmentFlatVectorsScorer.Instance;
     }
 
     public override IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
     {
-        return Lucene99MemorySegmentScalarQuantizedVectorScorer.INSTANCE;
+        return Lucene99MemorySegmentScalarQuantizedVectorScorer.Instance;
     }
 
     public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
@@ -77,11 +77,11 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
 
     public override IDocValuesRangeSupport GetDocValuesRangeSupport()
     {
-        return PanamaDocValuesRangeSupport.INSTANCE;
+        return PanamaDocValuesRangeSupport.Instance;
     }
 
     public override IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
     {
-        return PanamaDocValuesBulkDecodeSupport.INSTANCE;
+        return PanamaDocValuesBulkDecodeSupport.Instance;
     }
 }

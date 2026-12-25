@@ -15,7 +15,7 @@ public class TestDecompressLZ4 : LuceneTestCase
         byte[] lastLiterals = new byte[] { 1, 2, 3, 4, 5 };
         int[] distances = new int[] { 1, 2, 3, 7, 8, 15, 16, 17, 31, 32, 63, 64, 65, 255, 65535 };
         // Covers both sides of the extension byte boundaries and of the bulk copy threshold.
-        int[] lengths = new int[] { 4, 7, 8, 15, 16, 17, 18, 19, 31, 32, 63, 64, 65, 255, 256, 257, LZ4.MIN_BULK_OVERLAP_LEN - 1, LZ4.MIN_BULK_OVERLAP_LEN, LZ4.MIN_BULK_OVERLAP_LEN + 1, 511, 512, 513, 1024, 131089 };
+        int[] lengths = new int[] { 4, 7, 8, 15, 16, 17, 18, 19, 31, 32, 63, 64, 65, 255, 256, 257, LZ4.MinBulkOverlapLen - 1, LZ4.MinBulkOverlapLen, LZ4.MinBulkOverlapLen + 1, 511, 512, 513, 1024, 131089 };
 
         foreach (int distance in distances)
         {
@@ -60,9 +60,9 @@ public class TestDecompressLZ4 : LuceneTestCase
             throw new InvalidOperationException("lastLiterals.Length==5");
         var @out = ByteBuffersDataOutput.NewResettableInstance();
 
-        // Token: no literals in the high bits, length - MIN_MATCH in the low bits. A value of 15 means
+        // Token: no literals in the high bits, length - MinMatch in the low bits. A value of 15 means
         // that the rest of the length follows the distance as extension bytes.
-        int encodedLength = length - LZ4.MIN_MATCH;
+        int encodedLength = length - LZ4.MinMatch;
         @out.WriteByte((byte)Math.Min(15, encodedLength));
         @out.WriteShort((short)distance);
         if (encodedLength >= 15)
@@ -108,7 +108,7 @@ public class TestDecompressLZ4 : LuceneTestCase
     {
         // A match offset must not point before the start of the output, otherwise the match would
         // reference bytes that this call never decompressed.
-        byte[] input = new byte[] {  /* token: 0 literals, match length 4 (MIN_MATCH) */ 0x0, /* offset 8, which is greater than the 0 bytes decompressed so far */ 8, 0, /* last literals */  /* token */ 7 << 4, /* literals */ 0, 0, 0, 0, 0, 0, 0 };
+        byte[] input = new byte[] {  /* token: 0 literals, match length 4 (MinMatch) */ 0x0, /* offset 8, which is greater than the 0 bytes decompressed so far */ 8, 0, /* last literals */  /* token */ 7 << 4, /* literals */ 0, 0, 0, 0, 0, 0, 0 };
 
         byte[] output = new byte[18];
 
@@ -121,7 +121,7 @@ public class TestDecompressLZ4 : LuceneTestCase
         // With a preset dictionary the match offset may reach into the dictionary that the caller
         // placed in dest[dOff-dictLen:dOff], so the bound is dOff, not the number of bytes that this
         // call decompressed.
-        byte[] input = new byte[] {  /* token: 0 literals, match length 4 (MIN_MATCH) */ 0x0, /* offset 5, one byte past the 4-byte dictionary */ 5, 0, /* last literals */  /* token */ 7 << 4, /* literals */ 0, 0, 0, 0, 0, 0, 0 };
+        byte[] input = new byte[] {  /* token: 0 literals, match length 4 (MinMatch) */ 0x0, /* offset 5, one byte past the 4-byte dictionary */ 5, 0, /* last literals */  /* token */ 7 << 4, /* literals */ 0, 0, 0, 0, 0, 0, 0 };
 
         byte[] output = new byte[22];
         int dictLen = 4;

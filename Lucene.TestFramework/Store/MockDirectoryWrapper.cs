@@ -16,7 +16,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     internal Random randomState;
     internal bool assertNoDeleteOpenFile = false;
     internal bool trackDiskUsage = false;
-    internal bool useSlowOpenClosers = LuceneTestCase.TEST_NIGHTLY;
+    internal bool useSlowOpenClosers = LuceneTestCase.TestNightly;
     internal bool allowRandomFileNotFoundException = true;
     internal bool allowReadingFilesStillOpenForWrite = false;
     private HashSet<string> unSyncedFiles;
@@ -25,7 +25,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     internal ConcurrentDictionary<string, Exception> openLocks = new ConcurrentDictionary<string, Exception>();
     internal volatile bool crashed;
     private ThrottledIndexOutput throttledOutput;
-    private MockDirectoryWrapper.Throttling throttling = LuceneTestCase.TEST_NIGHTLY ? Throttling.SOMETIMES : Throttling.NEVER;
+    private MockDirectoryWrapper.Throttling throttling = LuceneTestCase.TestNightly ? Throttling.Sometimes : Throttling.Never;
     // for testing
     internal bool alwaysCorrupt;
     internal readonly AtomicInt32 inputCloneCount = new AtomicInt32();
@@ -115,15 +115,15 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         /// <summary>
         /// always emulate a slow hard disk. could be very slow!
         /// </summary>
-        ALWAYS,
+        Always,
         /// <summary>
         /// sometimes (0.5% of the time) emulate a slow hard disk.
         /// </summary>
-        SOMETIMES,
+        Sometimes,
         /// <summary>
         /// never throttle output
         /// </summary>
-        NEVER
+        Never
     }
 
     public virtual void SetThrottling(MockDirectoryWrapper.Throttling throttling)
@@ -248,7 +248,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         lock (this)
         {
-            if (LuceneTestCase.VERBOSE)
+            if (LuceneTestCase.Verbose)
             {
                 JavaSystem.Out.Println("MDW: corrupt unknown files");
             }
@@ -256,9 +256,9 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             HashSet<string> knownFiles = new HashSet<string>();
             foreach (string fileName in ListAll())
             {
-                if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal))
+                if (fileName.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal))
                 {
-                    if (LuceneTestCase.VERBOSE)
+                    if (LuceneTestCase.Verbose)
                     {
                         JavaSystem.Out.Println("MDW: read " + fileName + " to gather files it references");
                     }
@@ -270,7 +270,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     }
                     catch (IOException)
                     {
-                        if (LuceneTestCase.VERBOSE)
+                        if (LuceneTestCase.Verbose)
                         {
                             JavaSystem.Out.Println("MDW: exception reading segment infos " + fileName + "; files: " + Arrays.ToString(ListAll()));
                         }
@@ -283,11 +283,11 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             }
 
             HashSet<string> toCorrupt = new HashSet<string>();
-            Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
+            Matcher m = IndexFileNames.CodecFilePattern.Matcher("");
             foreach (string fileName in ListAll())
             {
                 m.Reset(fileName);
-                if (knownFiles.Contains(fileName) == false && fileName.EndsWith("write.lock", StringComparison.Ordinal) == false && (m.Matches() || fileName.StartsWith(IndexFileNames.PENDING_SEGMENTS, StringComparison.Ordinal)))
+                if (knownFiles.Contains(fileName) == false && fileName.EndsWith("write.lock", StringComparison.Ordinal) == false && (m.Matches() || fileName.StartsWith(IndexFileNames.PendingSegments, StringComparison.Ordinal)))
                 {
                     toCorrupt.Add(fileName);
                 }
@@ -505,7 +505,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         throw new InvalidOperationException();
                 }
 
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("MockDirectoryWrapper: " + action + " unsynced file: " + name);
                 }
@@ -622,7 +622,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         if (randomState.NextDouble() < randomIOExceptionRate)
         {
             IOException ioe = new IOException("a random IOException" + (message == null ? "" : " (" + message + ")"));
-            if (LuceneTestCase.VERBOSE)
+            if (LuceneTestCase.Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": MockDirectoryWrapper: now throw random exception" + (message == null ? "" : " (" + message + ")"));
                 ioe.PrintStackTrace(JavaSystem.Out);
@@ -636,7 +636,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         if (randomState.NextDouble() < randomIOExceptionRateOnOpen)
         {
-            if (LuceneTestCase.VERBOSE)
+            if (LuceneTestCase.Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": MockDirectoryWrapper: now throw random exception during open file=" + name);
                 new Exception().PrintStackTrace(JavaSystem.Out);
@@ -783,9 +783,9 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     private IndexOutput MaybeThrottle(string name, IndexOutput output)
     {
         // throttling REALLY slows down tests, so don't do it very often for SOMETIMES.
-        if (throttling == Throttling.ALWAYS || (throttling == Throttling.SOMETIMES && randomState.NextInt(200) == 0))
+        if (throttling == Throttling.Always || (throttling == Throttling.Sometimes && randomState.NextInt(200) == 0))
         {
-            if (LuceneTestCase.VERBOSE)
+            if (LuceneTestCase.Verbose)
             {
                 JavaSystem.Out.Println("MockDirectoryWrapper: throttling indexOutput (" + name + ")");
             }
@@ -818,7 +818,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             Init();
             IndexOutput delegateOutput = @in.CreateTempOutput(prefix, suffix, LuceneTestCase.NewIOContext(randomState, context));
             string name = delegateOutput.GetName();
-            if (name.ToLowerCase(Locale.ROOT).EndsWith(".tmp", StringComparison.Ordinal) == false)
+            if (name.ToLowerCase(Locale.Root).EndsWith(".tmp", StringComparison.Ordinal) == false)
             {
                 throw new InvalidOperationException("wrapped directory failed to use .tmp extension: got: " + name);
             }
@@ -888,8 +888,8 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             }
 
             context = LuceneTestCase.NewIOContext(randomState, context);
-            bool confined = context.Hints().Contains(ReadOnceHint.INSTANCE);
-            if (name.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) && confined == false)
+            bool confined = context.Hints().Contains(ReadOnceHint.Instance);
+            if (name.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal) && confined == false)
             {
                 throw new Exception("MockDirectoryWrapper: opening segments file [" + name + "] with a non-READONCE context[" + context + "]");
             }
@@ -899,7 +899,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             int randomInt = randomState.NextInt(500);
             if (useSlowOpenClosers && randomInt == 0)
             {
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("MockDirectoryWrapper: using SlowClosingMockIndexInputWrapper for file " + name);
                 }
@@ -908,7 +908,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             }
             else if (useSlowOpenClosers && randomInt == 1)
             {
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("MockDirectoryWrapper: using SlowOpeningMockIndexInputWrapper for file " + name);
                 }
@@ -993,14 +993,14 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 {
                     if (GetCheckIndexOnClose())
                     {
-                        if (LuceneTestCase.VERBOSE)
+                        if (LuceneTestCase.Verbose)
                         {
                             JavaSystem.Out.Println("\nNOTE: MockDirectoryWrapper: now crush");
                         }
 
                         // corrupt any unsynced-files
                         Crash();
-                        if (LuceneTestCase.VERBOSE)
+                        if (LuceneTestCase.Verbose)
                         {
                             JavaSystem.Out.Println("\nNOTE: MockDirectoryWrapper: now run CheckIndex");
                         }
@@ -1015,7 +1015,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     // TODO: factor this out / share w/ TestIW.assertNoUnreferencedFiles
                     if (assertNoUnreferencedFilesOnClose)
                     {
-                        if (LuceneTestCase.VERBOSE)
+                        if (LuceneTestCase.Verbose)
                         {
                             JavaSystem.Out.Println("MDW: now assert no unref'd files at close");
                         }
@@ -1024,7 +1024,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         HashSet<string> allFiles = new HashSet<string>(Arrays.AsList(ListAll()));
                         string[] startFiles = allFiles.ToArray();
                         IndexWriterConfig iwc = new IndexWriterConfig(null);
-                        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
+                        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.Instance);
                         // We must do this before opening writer otherwise writer will be angry if there are
                         // pending deletions:
                         TestUtil.DisableVirusChecker(@in);
@@ -1215,7 +1215,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     }
                     catch (Exception t)
                     {
-                        if (LuceneTestCase.VERBOSE)
+                        if (LuceneTestCase.Verbose)
                         {
                             JavaSystem.Out.Println("MockDirectoryWrapper: throw exc");
                             t.PrintStackTrace(JavaSystem.Out);

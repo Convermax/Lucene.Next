@@ -15,13 +15,13 @@ public class TestFieldType : LuceneTestCase
         AssertEquals(ft, ft2);
         AssertEquals(ft.GetHashCode(), ft2.GetHashCode());
         FieldType ft3 = new FieldType();
-        ft3.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        ft3.SetIndexOptions(IndexOptions.DocsAndFreqs);
         AssertFalse(ft3.Equals(ft));
         FieldType ft4 = new FieldType();
-        ft4.SetDocValuesType(DocValuesType.BINARY);
+        ft4.SetDocValuesType(DocValuesType.Binary);
         AssertFalse(ft4.Equals(ft));
         FieldType ft5 = new FieldType();
-        ft5.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        ft5.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
         AssertFalse(ft5.Equals(ft));
         FieldType ft6 = new FieldType();
         ft6.SetStored(true);
@@ -99,14 +99,14 @@ public class TestFieldType : LuceneTestCase
                 object[] args = new object[parameterTypes.Length];
                 if (method.Equals(setDimensionsMethodA))
                 {
-                    args[0] = 1 + Random().NextInt(PointValues.MAX_INDEX_DIMENSIONS);
-                    args[1] = 1 + Random().NextInt(PointValues.MAX_NUM_BYTES);
+                    args[0] = 1 + Random().NextInt(PointValues.MaxIndexDimensions);
+                    args[1] = 1 + Random().NextInt(PointValues.MaxNumBytes);
                 }
                 else if (method.Equals(setDimensionsMethodB))
                 {
-                    args[0] = 1 + Random().NextInt(PointValues.MAX_DIMENSIONS);
-                    args[1] = 1 + Math.Min((int)args[0] - 1, Random().NextInt(PointValues.MAX_INDEX_DIMENSIONS));
-                    args[2] = 1 + Random().NextInt(PointValues.MAX_NUM_BYTES);
+                    args[0] = 1 + Random().NextInt(PointValues.MaxDimensions);
+                    args[1] = 1 + Math.Min((int)args[0] - 1, Random().NextInt(PointValues.MaxIndexDimensions));
+                    args[2] = 1 + Random().NextInt(PointValues.MaxNumBytes);
                 }
                 else
                 {

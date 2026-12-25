@@ -9,23 +9,23 @@ namespace Lucene.Search;
 
 public class TestFuzzyTermOnShortTerms : LuceneTestCase
 {
-    private static readonly string FIELD = "field";
+    private static readonly string FieldName = "field";
     public virtual void Test()
     {
         // proves rule that edit distance between the two terms
         // must be > smaller term for there to be a match
         Analyzer a = GetAnalyzer();
         // these work
-        CountHits(a, new string[] { "abc" }, new FuzzyQuery(new Term(FIELD, "ab"), 1), 1);
-        CountHits(a, new string[] { "ab" }, new FuzzyQuery(new Term(FIELD, "abc"), 1), 1);
-        CountHits(a, new string[] { "abcde" }, new FuzzyQuery(new Term(FIELD, "abc"), 2), 1);
-        CountHits(a, new string[] { "abc" }, new FuzzyQuery(new Term(FIELD, "abcde"), 2), 1);
-        CountHits(a, new string[] { "ab" }, new FuzzyQuery(new Term(FIELD, "a"), 1), 1);
-        CountHits(a, new string[] { "a" }, new FuzzyQuery(new Term(FIELD, "ab"), 1), 1);
-        CountHits(a, new string[] { "abc" }, new FuzzyQuery(new Term(FIELD, "a"), 2), 1);
-        CountHits(a, new string[] { "a" }, new FuzzyQuery(new Term(FIELD, "abc"), 2), 1);
-        CountHits(a, new string[] { "abcd" }, new FuzzyQuery(new Term(FIELD, "ab"), 2), 1);
-        CountHits(a, new string[] { "ab" }, new FuzzyQuery(new Term(FIELD, "abcd"), 2), 1);
+        CountHits(a, new string[] { "abc" }, new FuzzyQuery(new Term(FieldName, "ab"), 1), 1);
+        CountHits(a, new string[] { "ab" }, new FuzzyQuery(new Term(FieldName, "abc"), 1), 1);
+        CountHits(a, new string[] { "abcde" }, new FuzzyQuery(new Term(FieldName, "abc"), 2), 1);
+        CountHits(a, new string[] { "abc" }, new FuzzyQuery(new Term(FieldName, "abcde"), 2), 1);
+        CountHits(a, new string[] { "ab" }, new FuzzyQuery(new Term(FieldName, "a"), 1), 1);
+        CountHits(a, new string[] { "a" }, new FuzzyQuery(new Term(FieldName, "ab"), 1), 1);
+        CountHits(a, new string[] { "abc" }, new FuzzyQuery(new Term(FieldName, "a"), 2), 1);
+        CountHits(a, new string[] { "a" }, new FuzzyQuery(new Term(FieldName, "abc"), 2), 1);
+        CountHits(a, new string[] { "abcd" }, new FuzzyQuery(new Term(FieldName, "ab"), 2), 1);
+        CountHits(a, new string[] { "ab" }, new FuzzyQuery(new Term(FieldName, "abcd"), 2), 1);
     }
 
     private void CountHits(Analyzer analyzer, string[] docs, Query q, int expected)
@@ -48,7 +48,7 @@ public class TestFuzzyTermOnShortTerms : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Simple, true);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
     }
@@ -60,7 +60,7 @@ public class TestFuzzyTermOnShortTerms : LuceneTestCase
         foreach (string s in vals)
         {
             Document d = new Document();
-            d.Add(NewTextField(FIELD, s, Field.Store.YES));
+            d.Add(NewTextField(FieldName, s, Field.Store.Yes));
             writer.AddDocument(d);
         }
 

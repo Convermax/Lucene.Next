@@ -16,7 +16,7 @@ public class TestIntArrayDocIdSet : BaseDocIdSetTestCase<IntArrayDocIdSet>
         }
 
         docs = ArrayUtil.Grow(docs, length + 1);
-        docs[l] = DocIdSetIterator.NO_MORE_DOCS;
+        docs[l] = DocIdSetIterator.NoMoreDocs;
         return new IntArrayDocIdSet(docs, l);
     }
 }

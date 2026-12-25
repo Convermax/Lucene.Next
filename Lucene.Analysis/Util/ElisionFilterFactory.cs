@@ -26,7 +26,7 @@ public class ElisionFilterFactory : TokenFilterFactory, IResourceLoaderAware
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "elision";
+    public static readonly string Name = "elision";
     private readonly string articlesFile;
     private readonly bool ignoreCase;
     private CharArraySet articles;
@@ -55,7 +55,7 @@ public class ElisionFilterFactory : TokenFilterFactory, IResourceLoaderAware
     {
         if (articlesFile == null)
         {
-            articles = FrenchAnalyzer.DEFAULT_ARTICLES;
+            articles = FrenchAnalyzer.DefaultArticles;
         }
         else
         {

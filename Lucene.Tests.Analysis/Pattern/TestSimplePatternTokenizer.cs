@@ -162,7 +162,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     {
         string regexp = "(a|b)*a(a|b){20}";
         ExpectThrows<TooComplexToDeterminizeException>(typeof(TooComplexToDeterminizeException), () =>
-            Operations.Determinize(new RegExp(regexp).ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+            Operations.Determinize(new RegExp(regexp).ToAutomaton(), Operations.DefaultDeterminizeWorkLimit));
         string token = "a" + new string('b', 20);
         Tokenizer t = new SimplePatternTokenizer(regexp);
         t.SetReader(new StringReader("c " + token + " c"));
@@ -179,7 +179,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         int iters = AtLeast(random, 100);
         for (int iter = 0; iter < iters; iter++)
         {
-            Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(random), RegExp.NONE).ToAutomaton();
+            Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(random), RegExp.None).ToAutomaton();
             if (nfa.IsDeterministic())
             {
                 iter--;
@@ -189,7 +189,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
             AutomatonTestUtil.RandomAcceptedStrings acceptedStrings;
             try
             {
-                dfa = Operations.Determinize(nfa, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+                dfa = Operations.Determinize(nfa, Operations.DefaultDeterminizeWorkLimit);
                 acceptedStrings = Operations.IsEmpty(dfa) ? null : new AutomatonTestUtil.RandomAcceptedStrings(dfa);
             }
             catch (TooComplexToDeterminizeException)
@@ -293,14 +293,14 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new AnonymousAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
         Analyzer b = new AnonymousAnalyzer1();
-        CheckRandomData(Random(), b, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), b, 200 * RandomMultiplier);
         b.Dispose();
         AssertFalse(new RegExp("[a-z]+|[a-z]+\\.[a-z]+").ToAutomaton().IsDeterministic());
         Analyzer c = new AnonymousAnalyzer2();
-        CheckRandomData(Random(), c, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), c, 200 * RandomMultiplier);
         c.Dispose();
     }
 

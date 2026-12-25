@@ -22,7 +22,7 @@ public class TestSpanContainQuery : LuceneTestCase
         for (int i = 0; i < docFields.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField(field, docFields[i], Field.Store.YES));
+            doc.Add(NewTextField(field, docFields[i], Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -53,7 +53,7 @@ public class TestSpanContainQuery : LuceneTestCase
 
     internal virtual Spans MakeSpans(SpanQuery sq)
     {
-        return sq.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        return sq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
     }
 
     internal virtual void TstEqualSpans(string mes, SpanQuery expectedQ, SpanQuery actualQ)
@@ -65,11 +65,11 @@ public class TestSpanContainQuery : LuceneTestCase
 
     internal virtual void TstEqualSpans(string mes, Spans expected, Spans actual)
     {
-        while (expected.NextDoc() != Spans.NO_MORE_DOCS)
+        while (expected.NextDoc() != Spans.NoMoreDocs)
         {
             AssertEquals(expected.DocID(), actual.NextDoc());
             AssertEquals(expected.DocID(), actual.DocID());
-            while (expected.NextStartPosition() != Spans.NO_MORE_POSITIONS)
+            while (expected.NextStartPosition() != Spans.NoMorePositions)
             {
                 AssertEquals(expected.StartPosition(), actual.NextStartPosition());
                 AssertEquals("start", expected.StartPosition(), actual.StartPosition());

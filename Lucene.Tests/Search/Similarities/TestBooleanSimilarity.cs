@@ -13,12 +13,12 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         Document doc = new Document();
-        doc.Add(new StringField("foo", "bar", Field.Store.NO));
-        doc.Add(new StringField("foo", "baz", Field.Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.No));
+        doc.Add(new StringField("foo", "baz", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("foo", "bar", Field.Store.NO));
-        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.No));
+        doc.Add(new StringField("foo", "bar", Field.Store.No));
         w.AddDocument(doc);
         DirectoryReader reader = w.GetReader();
         w.Dispose();
@@ -43,7 +43,7 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetSimilarity(new BooleanSimilarity()));
         Document doc = new Document();
-        doc.Add(new TextField("foo", "bar baz quux", Field.Store.NO));
+        doc.Add(new TextField("foo", "bar baz quux", Field.Store.No));
         w.AddDocument(doc);
         DirectoryReader reader = w.GetReader();
         w.Dispose();
@@ -71,7 +71,7 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
             int numOverlaps = Random().NextInt(length);
             int maxTermFrequency = 1;
             int uniqueTermCount = 1;
-            FieldInvertState state = new FieldInvertState(Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
+            FieldInvertState state = new FieldInvertState(Version.Latest.major, "foo", IndexOptions.DocsAndFreqs, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
             AssertEquals(sim2.ComputeNorm(state), sim1.ComputeNorm(state));
         }
     }

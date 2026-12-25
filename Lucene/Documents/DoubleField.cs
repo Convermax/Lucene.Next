@@ -22,16 +22,16 @@ namespace Lucene.Documents;
 /// <seealso cref="PointValues"/>
 public sealed class DoubleField : Field
 {
-    private static readonly FieldType FIELD_TYPE = new FieldType();
-    private static readonly FieldType FIELD_TYPE_STORED;
+    private static readonly FieldType fieldType = new FieldType();
+    private static readonly FieldType FieldTypeStored;
     static DoubleField()
     {
-        FIELD_TYPE.SetDimensions(1, sizeof(double));
-        FIELD_TYPE.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
-        FIELD_TYPE.Freeze();
-        FIELD_TYPE_STORED = new FieldType(FIELD_TYPE);
-        FIELD_TYPE_STORED.SetStored(true);
-        FIELD_TYPE_STORED.Freeze();
+        fieldType.SetDimensions(1, sizeof(double));
+        fieldType.SetDocValuesType(DocValuesType.SortedNumeric);
+        fieldType.Freeze();
+        FieldTypeStored = new FieldType(fieldType);
+        FieldTypeStored.SetStored(true);
+        FieldTypeStored.Freeze();
     }
 
     private readonly StoredValue storedValue;
@@ -43,10 +43,10 @@ public sealed class DoubleField : Field
     /// <param name="value">the double value</param>
     /// <param name="stored">whether to store the field</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public DoubleField(string name, double value, Field.Store stored) : base(name, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public DoubleField(string name, double value, Field.Store stored) : base(name, stored == Field.Store.Yes ? FieldTypeStored : fieldType)
     {
         fieldsData = NumericUtils.DoubleToSortableLong(value);
-        if (stored == Field.Store.YES)
+        if (stored == Field.Store.Yes)
         {
             storedValue = new StoredValue(value);
         }
@@ -159,7 +159,7 @@ public sealed class DoubleField : Field
     /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector)
     {
-        return new SortedNumericSortField(field, SortFieldType.DOUBLE, reverse, selector, null);
+        return new SortedNumericSortField(field, SortFieldType.Double, reverse, selector, null);
     }
 
     /// <summary>
@@ -171,6 +171,6 @@ public sealed class DoubleField : Field
     /// <param name="missingValue">a sort value to use for documents with no value in the field</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector, double missingValue)
     {
-        return new SortedNumericSortField(field, SortFieldType.DOUBLE, reverse, selector, missingValue);
+        return new SortedNumericSortField(field, SortFieldType.Double, reverse, selector, missingValue);
     }
 }

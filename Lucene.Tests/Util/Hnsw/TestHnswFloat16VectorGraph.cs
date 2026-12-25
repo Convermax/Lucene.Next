@@ -17,7 +17,7 @@ public class TestHnswFloat16VectorGraph : HnswGraphTestCase<short[]>
 
     internal override VectorEncoding GetVectorEncoding()
     {
-        return VectorEncoding.FLOAT16;
+        return VectorEncoding.Float16;
     }
 
     internal override Query KnnQuery(string field, short[] vector, int k)
@@ -104,7 +104,7 @@ public class TestHnswFloat16VectorGraph : HnswGraphTestCase<short[]>
     public virtual void TestSearchWithSkewedAcceptOrds()
     {
         int nDoc = 1000;
-        similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+        similarityFunction = VectorSimilarityFunction.Euclidean;
         Float16VectorValues vectors = CircularVectorValues(nDoc);
         IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());

@@ -18,7 +18,7 @@ public interface IBytesRefIterator
     /// <summary>
     /// Singleton BytesRefIterator that iterates over 0 BytesRefs.
     /// </summary>
-    internal static IBytesRefIterator EMPTY = new AnonymousBytesRefIterator(() => null);
+    internal static IBytesRefIterator Empty = new AnonymousBytesRefIterator(() => null);
     private class AnonymousBytesRefIterator : IBytesRefIterator
     {
         private Func<BytesRef> value;

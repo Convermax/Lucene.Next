@@ -11,16 +11,16 @@ public class TestAutomatonQueryUnicode : LuceneTestCase
     private IndexReader reader;
     private IndexSearcher searcher;
     private Directory directory;
-    private static readonly string FN = "field";
+    private static readonly string Fn = "field";
     public override void SetUp()
     {
         base.SetUp();
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         Document doc = new Document();
-        Field titleField = NewTextField("title", "some title", Field.Store.NO);
-        Field field = NewTextField(FN, "", Field.Store.NO);
-        Field footerField = NewTextField("footer", "a footer", Field.Store.NO);
+        Field titleField = NewTextField("title", "some title", Field.Store.No);
+        Field field = NewTextField(Fn, "", Field.Store.No);
+        Field footerField = NewTextField("footer", "a footer", Field.Store.No);
         doc.Add(titleField);
         doc.Add(field);
         doc.Add(footerField);
@@ -64,7 +64,7 @@ public class TestAutomatonQueryUnicode : LuceneTestCase
 
     private Term NewTerm(string value)
     {
-        return new Term(FN, value);
+        return new Term(Fn, value);
     }
 
     private long AutomatonQueryNrHits(AutomatonQuery query)
@@ -74,10 +74,10 @@ public class TestAutomatonQueryUnicode : LuceneTestCase
 
     private void AssertAutomatonHits(int expected, Automaton automaton)
     {
-        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.SCORING_BOOLEAN_REWRITE)));
-        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.CONSTANT_SCORE_REWRITE)));
-        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE)));
-        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE)));
+        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.ScoringBooleanRewrite)));
+        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.ConstantScoreRewrite)));
+        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.ConstantScoreBlendedRewrite)));
+        AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.ConstantScoreBooleanRewrite)));
     }
 
     /// <summary>

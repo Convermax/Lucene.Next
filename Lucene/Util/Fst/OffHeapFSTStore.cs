@@ -9,7 +9,7 @@ namespace Lucene.Util.Fst;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class OffHeapFSTStore<T> : IFSTReader
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OffHeapFSTStore<T>));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(OffHeapFSTStore<T>));
     private readonly IndexInput @in;
     private readonly long offset;
     private readonly long numBytes;
@@ -22,7 +22,7 @@ public sealed class OffHeapFSTStore<T> : IFSTReader
 
     public long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED;
+        return BaseRamBytesUsed;
     }
 
     public long Size()

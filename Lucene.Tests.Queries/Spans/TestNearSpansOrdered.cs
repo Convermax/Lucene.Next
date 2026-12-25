@@ -14,7 +14,7 @@ public class TestNearSpansOrdered : LuceneTestCase
     protected IndexSearcher searcher;
     protected Directory directory;
     protected IndexReader reader;
-    public static readonly string FIELD = "field";
+    public static readonly string FieldName = "field";
 
     public override void Dispose()
     {
@@ -31,7 +31,7 @@ public class TestNearSpansOrdered : LuceneTestCase
         for (int i = 0; i < docFields.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField(FIELD, docFields[i], Field.Store.NO));
+            doc.Add(NewTextField(FieldName, docFields[i], Field.Store.No));
             writer.AddDocument(doc);
         }
 
@@ -53,7 +53,7 @@ public class TestNearSpansOrdered : LuceneTestCase
     };
     protected virtual SpanNearQuery MakeQuery(string s1, string s2, string s3, int slop, bool inOrder)
     {
-        return new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FIELD, s1)), new SpanTermQuery(new Term(FIELD, s2)), new SpanTermQuery(new Term(FIELD, s3)) }, slop, inOrder);
+        return new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FieldName, s1)), new SpanTermQuery(new Term(FieldName, s2)), new SpanTermQuery(new Term(FieldName, s3)) }, slop, inOrder);
     }
 
     protected virtual SpanNearQuery MakeQuery()
@@ -63,13 +63,13 @@ public class TestNearSpansOrdered : LuceneTestCase
 
     protected virtual SpanNearQuery MakeOverlappedQuery(string sqt1, string sqt2, bool sqOrdered, string t3, bool ordered)
     {
-        return new SpanNearQuery(new SpanQuery[] { new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FIELD, sqt1)), new SpanTermQuery(new Term(FIELD, sqt2)) }, 1, sqOrdered), new SpanTermQuery(new Term(FIELD, t3)) }, 0, ordered);
+        return new SpanNearQuery(new SpanQuery[] { new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FieldName, sqt1)), new SpanTermQuery(new Term(FieldName, sqt2)) }, 1, sqOrdered), new SpanTermQuery(new Term(FieldName, t3)) }, 0, ordered);
     }
 
     public virtual void TestSpanNearQuery()
     {
         SpanNearQuery q = MakeQuery();
-        CheckHits.DoCheckHits(Random(), q, FIELD, searcher, new int[] { 0, 1 });
+        CheckHits.DoCheckHits(Random(), q, FieldName, searcher, new int[] { 0, 1 });
     }
 
     public virtual string S(Spans span)
@@ -85,7 +85,7 @@ public class TestNearSpansOrdered : LuceneTestCase
     public virtual void TestNearSpansNext()
     {
         SpanNearQuery q = MakeQuery();
-        Spans span = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        Spans span = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertNext(span, 0, 0, 3);
         AssertNext(span, 1, 0, 4);
         AssertFinished(span);
@@ -98,50 +98,50 @@ public class TestNearSpansOrdered : LuceneTestCase
     public virtual void TestNearSpansAdvanceLikeNext()
     {
         SpanNearQuery q = MakeQuery();
-        Spans span = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        Spans span = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertEquals(0, span.Advance(0));
         AssertEquals(0, span.NextStartPosition());
         AssertEquals(S(0, 0, 3), S(span));
         AssertEquals(1, span.Advance(1));
         AssertEquals(0, span.NextStartPosition());
         AssertEquals(S(1, 0, 4), S(span));
-        AssertEquals(Spans.NO_MORE_DOCS, span.Advance(2));
+        AssertEquals(Spans.NoMoreDocs, span.Advance(2));
     }
 
     public virtual void TestNearSpansNextThenAdvance()
     {
         SpanNearQuery q = MakeQuery();
-        Spans span = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
-        AssertNotSame(Spans.NO_MORE_DOCS, span.NextDoc());
+        Spans span = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        AssertNotSame(Spans.NoMoreDocs, span.NextDoc());
         AssertEquals(0, span.NextStartPosition());
         AssertEquals(S(0, 0, 3), S(span));
-        AssertNotSame(Spans.NO_MORE_DOCS, span.Advance(1));
+        AssertNotSame(Spans.NoMoreDocs, span.Advance(1));
         AssertEquals(0, span.NextStartPosition());
         AssertEquals(S(1, 0, 4), S(span));
-        AssertEquals(Spans.NO_MORE_DOCS, span.NextDoc());
+        AssertEquals(Spans.NoMoreDocs, span.NextDoc());
     }
 
     public virtual void TestNearSpansNextThenAdvancePast()
     {
         SpanNearQuery q = MakeQuery();
-        Spans span = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
-        AssertNotSame(Spans.NO_MORE_DOCS, span.NextDoc());
+        Spans span = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        AssertNotSame(Spans.NoMoreDocs, span.NextDoc());
         AssertEquals(0, span.NextStartPosition());
         AssertEquals(S(0, 0, 3), S(span));
-        AssertEquals(Spans.NO_MORE_DOCS, span.Advance(2));
+        AssertEquals(Spans.NoMoreDocs, span.Advance(2));
     }
 
     public virtual void TestNearSpansAdvancePast()
     {
         SpanNearQuery q = MakeQuery();
-        Spans span = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
-        AssertEquals(Spans.NO_MORE_DOCS, span.Advance(2));
+        Spans span = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        AssertEquals(Spans.NoMoreDocs, span.Advance(2));
     }
 
     public virtual void TestNearSpansAdvanceTo0()
     {
         SpanNearQuery q = MakeQuery();
-        Spans span = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        Spans span = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertEquals(0, span.Advance(0));
         AssertEquals(0, span.NextStartPosition());
         AssertEquals(S(0, 0, 3), S(span));
@@ -150,7 +150,7 @@ public class TestNearSpansOrdered : LuceneTestCase
     public virtual void TestNearSpansAdvanceTo1()
     {
         SpanNearQuery q = MakeQuery();
-        Spans span = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        Spans span = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertEquals(1, span.Advance(1));
         AssertEquals(0, span.NextStartPosition());
         AssertEquals(S(1, 0, 4), S(span));
@@ -162,7 +162,7 @@ public class TestNearSpansOrdered : LuceneTestCase
     public virtual void TestSpanNearScorerSkipTo1()
     {
         SpanNearQuery q = MakeQuery();
-        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);
         IndexReaderContext topReaderContext = searcher.GetTopReaderContext();
         LeafReaderContext leave = topReaderContext.Leaves()[0];
         Scorer s = w.Scorer(leave);
@@ -172,25 +172,25 @@ public class TestNearSpansOrdered : LuceneTestCase
     public virtual void TestOverlappedOrderedSpan()
     {
         SpanNearQuery q = MakeOverlappedQuery("w5", "w3", false, "w4", true);
-        CheckHits.DoCheckHits(Random(), q, FIELD, searcher, new int[] { });
+        CheckHits.DoCheckHits(Random(), q, FieldName, searcher, new int[] { });
     }
 
     public virtual void TestOverlappedNonOrderedSpan()
     {
         SpanNearQuery q = MakeOverlappedQuery("w3", "w5", true, "w4", false);
-        CheckHits.DoCheckHits(Random(), q, FIELD, searcher, new int[] { 0 });
+        CheckHits.DoCheckHits(Random(), q, FieldName, searcher, new int[] { 0 });
     }
 
     public virtual void TestNonOverlappedOrderedSpan()
     {
         SpanNearQuery q = MakeOverlappedQuery("w3", "w4", true, "w5", true);
-        CheckHits.DoCheckHits(Random(), q, FIELD, searcher, new int[] { 0 });
+        CheckHits.DoCheckHits(Random(), q, FieldName, searcher, new int[] { 0 });
     }
 
     public virtual void TestOrderedSpanIteration()
     {
-        SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanOrQuery(new SpanTermQuery(new Term(FIELD, "w1")), new SpanTermQuery(new Term(FIELD, "w2"))), new SpanTermQuery(new Term(FIELD, "w4")) }, 10, true);
-        Spans spans = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanOrQuery(new SpanTermQuery(new Term(FieldName, "w1")), new SpanTermQuery(new Term(FieldName, "w2"))), new SpanTermQuery(new Term(FieldName, "w4")) }, 10, true);
+        Spans spans = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertNext(spans, 0, 0, 4);
         AssertNext(spans, 0, 1, 4);
         AssertFinished(spans);
@@ -198,16 +198,16 @@ public class TestNearSpansOrdered : LuceneTestCase
 
     public virtual void TestOrderedSpanIterationSameTerms1()
     {
-        SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FIELD, "t1")), new SpanTermQuery(new Term(FIELD, "t2")) }, 1, true);
-        Spans spans = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FieldName, "t1")), new SpanTermQuery(new Term(FieldName, "t2")) }, 1, true);
+        Spans spans = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertNext(spans, 4, 0, 2);
         AssertFinished(spans);
     }
 
     public virtual void TestOrderedSpanIterationSameTerms2()
     {
-        SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FIELD, "t2")), new SpanTermQuery(new Term(FIELD, "t1")) }, 1, true);
-        Spans spans = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FieldName, "t2")), new SpanTermQuery(new Term(FieldName, "t1")) }, 1, true);
+        Spans spans = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertNext(spans, 4, 1, 4);
         AssertNext(spans, 4, 2, 4);
         AssertFinished(spans);
@@ -225,13 +225,13 @@ public class TestNearSpansOrdered : LuceneTestCase
 
     public virtual void TestGaps()
     {
-        SpanNearQuery q = SpanNearQuery.NewOrderedNearQuery(FIELD).AddClause(new SpanTermQuery(new Term(FIELD, "w1"))).AddGap(1).AddClause(new SpanTermQuery(new Term(FIELD, "w2"))).Build();
-        Spans spans = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        SpanNearQuery q = SpanNearQuery.NewOrderedNearQuery(FieldName).AddClause(new SpanTermQuery(new Term(FieldName, "w1"))).AddGap(1).AddClause(new SpanTermQuery(new Term(FieldName, "w2"))).Build();
+        Spans spans = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertNext(spans, 1, 0, 3);
         AssertNext(spans, 2, 0, 3);
         AssertFinished(spans);
-        q = SpanNearQuery.NewOrderedNearQuery(FIELD).AddClause(new SpanTermQuery(new Term(FIELD, "w1"))).AddGap(1).AddClause(new SpanTermQuery(new Term(FIELD, "w2"))).AddGap(1).AddClause(new SpanTermQuery(new Term(FIELD, "w3"))).SetSlop(1).Build();
-        spans = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        q = SpanNearQuery.NewOrderedNearQuery(FieldName).AddClause(new SpanTermQuery(new Term(FieldName, "w1"))).AddGap(1).AddClause(new SpanTermQuery(new Term(FieldName, "w2"))).AddGap(1).AddClause(new SpanTermQuery(new Term(FieldName, "w3"))).SetSlop(1).Build();
+        spans = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertNext(spans, 2, 0, 5);
         AssertNext(spans, 3, 0, 6);
         AssertFinished(spans);
@@ -239,8 +239,8 @@ public class TestNearSpansOrdered : LuceneTestCase
 
     public virtual void TestMultipleGaps()
     {
-        SpanQuery q = SpanNearQuery.NewOrderedNearQuery(FIELD).AddClause(new SpanTermQuery(new Term(FIELD, "g"))).AddGap(2).AddClause(new SpanTermQuery(new Term(FIELD, "g"))).Build();
-        Spans spans = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        SpanQuery q = SpanNearQuery.NewOrderedNearQuery(FieldName).AddClause(new SpanTermQuery(new Term(FieldName, "g"))).AddGap(2).AddClause(new SpanTermQuery(new Term(FieldName, "g"))).Build();
+        Spans spans = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertNext(spans, 5, 0, 4);
         AssertNext(spans, 5, 9, 13);
         AssertFinished(spans);
@@ -248,7 +248,7 @@ public class TestNearSpansOrdered : LuceneTestCase
 
     public virtual void TestNestedGaps()
     {
-        SpanQuery q = SpanNearQuery.NewOrderedNearQuery(FIELD).AddClause(new SpanOrQuery(new SpanTermQuery(new Term(FIELD, "open")), SpanNearQuery.NewOrderedNearQuery(FIELD).AddClause(new SpanTermQuery(new Term(FIELD, "go"))).AddGap(1).Build())).AddClause(new SpanTermQuery(new Term(FIELD, "webpage"))).Build();
+        SpanQuery q = SpanNearQuery.NewOrderedNearQuery(FieldName).AddClause(new SpanOrQuery(new SpanTermQuery(new Term(FieldName, "open")), SpanNearQuery.NewOrderedNearQuery(FieldName).AddClause(new SpanTermQuery(new Term(FieldName, "go"))).AddGap(1).Build())).AddClause(new SpanTermQuery(new Term(FieldName, "webpage"))).Build();
         TopDocs topDocs = searcher.Search(q, 1);
         AssertEquals(6, topDocs.scoreDocs[0].doc);
     } /*

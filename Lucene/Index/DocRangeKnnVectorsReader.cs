@@ -77,7 +77,7 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
             // documents another output owns.
             if (doc >= pclass.end)
             {
-                return doc = NO_MORE_DOCS;
+                return doc = NoMoreDocs;
             }
             // The first call seeks to the range; the rest walk inside it.
             return doc = Clamp(doc < pclass.start ? it.Advance(pclass.start) : it.NextDoc());
@@ -95,7 +95,7 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
 
         private int Clamp(int d)
         {
-            return d >= pclass.end ? NO_MORE_DOCS : d;
+            return d >= pclass.end ? NoMoreDocs : d;
         }
     }
 

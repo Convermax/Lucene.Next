@@ -11,17 +11,17 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
     /// <summary>
     /// num of empty docs injected between every doc in the index
     /// </summary>
-    private static readonly int NUM_FILLER_DOCS = TEST_NIGHTLY ? BooleanScorer.SIZE : 4;
+    private static readonly int NumFillerDocs = TestNightly ? BooleanScorer.Size : 4;
     /// <summary>
     /// num of empty docs injected prior to the first doc in the (main) index
     /// </summary>
-    private static int PRE_FILLER_DOCS;
+    private static int PreFillerDocs;
     /// <summary>
     /// If non-null then the filler docs are not empty, and need to be filtered out from queries using
     /// this as both field name &amp; field value
     /// </summary>
-    private static string EXTRA = null;
-    private static readonly Document EMPTY_DOC = new Document();
+    private static string Extra = null;
+    private static readonly Document EmptyDoc = new Document();
     /// <summary>
     /// Replaces the index created by our superclass with a new one that includes a lot of docs filler
     /// docs. {@link #qtest} will account for these extra filler docs.
@@ -30,15 +30,15 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
     [BeforeClass]
     public static void ReplaceIndex()
     {
-        EXTRA = Random().NextBoolean() ? null : "extra";
-        PRE_FILLER_DOCS = TestUtil.NextInt(Random(), 0, NUM_FILLER_DOCS / 2);
+        Extra = Random().NextBoolean() ? null : "extra";
+        PreFillerDocs = TestUtil.NextInt(Random(), 0, NumFillerDocs / 2);
         // free up what our super class created that we won't be using
         reader.Dispose();
         directory.Dispose();
         directory = NewDirectory();
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy())))
         {
-            for (int filler = 0; filler < PRE_FILLER_DOCS; filler++)
+            for (int filler = 0; filler < PreFillerDocs; filler++)
             {
                 writer.AddDocument(MakeFillerDoc());
             }
@@ -46,7 +46,7 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
             for (int i = 0; i < docFields.Length; i++)
             {
                 writer.AddDocument(CreateDoc(i));
-                for (int filler = 0; filler < NUM_FILLER_DOCS; filler++)
+                for (int filler = 0; filler < NumFillerDocs; filler++)
                 {
                     writer.AddDocument(MakeFillerDoc());
                 }
@@ -59,13 +59,13 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
 
     private static Document MakeFillerDoc()
     {
-        if (null == EXTRA)
+        if (null == Extra)
         {
-            return EMPTY_DOC;
+            return EmptyDoc;
         }
 
         Document doc = CreateDoc(TestUtil.NextInt(Random(), 0, docFields.Length - 1));
-        doc.Add(NewStringField(EXTRA, EXTRA, Field.Store.NO));
+        doc.Add(NewStringField(Extra, Extra, Field.Store.No));
         return doc;
     }
 
@@ -80,14 +80,14 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
         expDocNrs = ArrayUtil.CopyArray(expDocNrs);
         for (int i = 0; i < expDocNrs.Length; i++)
         {
-            expDocNrs[i] = PRE_FILLER_DOCS + ((NUM_FILLER_DOCS + 1) * expDocNrs[i]);
+            expDocNrs[i] = PreFillerDocs + ((NumFillerDocs + 1) * expDocNrs[i]);
         }
 
-        if (null != EXTRA)
+        if (null != Extra)
         {
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
-            builder.Add(new BooleanClause(q, Occur.MUST));
-            builder.Add(new BooleanClause(new TermQuery(new Term(EXTRA, EXTRA)), Occur.MUST_NOT));
+            builder.Add(new BooleanClause(q, Occur.Must));
+            builder.Add(new BooleanClause(new TermQuery(new Term(Extra, Extra)), Occur.MustNot));
             q = builder.Build();
         }
 
@@ -96,13 +96,13 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
 
     public override void TestMA1()
     {
-        Assume.AssumeNotNull("test is not viable with empty filler docs", EXTRA);
+        Assume.AssumeNotNull("test is not viable with empty filler docs", Extra);
         base.TestMA1();
     }
 
     public override void TestMA2()
     {
-        Assume.AssumeNotNull("test is not viable with empty filler docs", EXTRA);
+        Assume.AssumeNotNull("test is not viable with empty filler docs", Extra);
         base.TestMA2();
     }
 }

@@ -12,19 +12,19 @@ public abstract class TokenFilterFactory : AbstractAnalysisFactory
     /// </summary>
     private sealed class Holder
     {
-        private static readonly AnalysisSPILoader<TokenFilterFactory> LOADER = new AnalysisSPILoader<TokenFilterFactory>(typeof(TokenFilterFactory));
+        private static readonly AnalysisSPILoader<TokenFilterFactory> loader = new AnalysisSPILoader<TokenFilterFactory>(typeof(TokenFilterFactory));
         private Holder()
         {
         }
 
         internal static AnalysisSPILoader<TokenFilterFactory> GetLoader()
         {
-            if (LOADER == null)
+            if (loader == null)
             {
                 throw new InvalidOperationException("You tried to lookup a TokenFilterFactory by name before all factories could be initialized. " + "This likely happens if you call TokenFilterFactory#forName from a TokenFilterFactory's ctor.");
             }
 
-            return LOADER;
+            return loader;
         }
     }
 

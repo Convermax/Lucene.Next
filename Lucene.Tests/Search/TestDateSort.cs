@@ -7,8 +7,8 @@ namespace Lucene.Search;
 
 public class TestDateSort : LuceneTestCase
 {
-    private static readonly string TEXT_FIELD = "text";
-    private static readonly string DATE_TIME_FIELD = "dateTime";
+    private static readonly string TextFieldName = "text";
+    private static readonly string DateTimeField = "dateTime";
     private Directory directory;
     private IndexReader reader;
     public override void SetUp()
@@ -43,8 +43,8 @@ public class TestDateSort : LuceneTestCase
     public virtual void TestReverseDateSort()
     {
         IndexSearcher searcher = NewSearcher(reader);
-        Sort sort = new Sort(new SortField(DATE_TIME_FIELD, SortFieldType.STRING, true));
-        Query query = new TermQuery(new Term(TEXT_FIELD, "document"));
+        Sort sort = new Sort(new SortField(DateTimeField, SortFieldType.String, true));
+        Query query = new TermQuery(new Term(TextFieldName, "document"));
         // Execute the search and process the search results.
         string[] actualOrder = new string[5];
         ScoreDoc[] hits = searcher.Search(query, 1000, sort).scoreDocs;
@@ -52,7 +52,7 @@ public class TestDateSort : LuceneTestCase
         for (int i = 0; i < hits.Length; i++)
         {
             Document document = storedFields.Document(hits[i].doc);
-            string text = document[TEXT_FIELD];
+            string text = document[TextFieldName];
             actualOrder[i] = text;
         }
 
@@ -70,13 +70,13 @@ public class TestDateSort : LuceneTestCase
     {
         Document document = new Document();
         // Add the text field.
-        Field textField = NewTextField(TEXT_FIELD, text, Field.Store.YES);
+        Field textField = NewTextField(TextFieldName, text, Field.Store.Yes);
         document.Add(textField);
         // Add the date/time field.
-        string dateTimeString = DateTools.TimeToString(time, DateTools.Resolution.SECOND);
-        Field dateTimeField = NewStringField(DATE_TIME_FIELD, dateTimeString, Field.Store.YES);
+        string dateTimeString = DateTools.TimeToString(time, DateTools.Resolution.Second);
+        Field dateTimeField = NewStringField(DateTimeField, dateTimeString, Field.Store.Yes);
         document.Add(dateTimeField);
-        document.Add(new SortedDocValuesField(DATE_TIME_FIELD, NewBytesRef(dateTimeString)));
+        document.Add(new SortedDocValuesField(DateTimeField, NewBytesRef(dateTimeString)));
         return document;
     }
 }

@@ -213,7 +213,7 @@ public class DocAndScoreQuery : Query
 
             if (upTo >= upper)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
 
             return this.pclass.docs[upTo] - context.docBase;

@@ -21,7 +21,7 @@ public class TurkishLowerCaseFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "turkishLowercase";
+    public static readonly string Name = "turkishLowercase";
     /// <summary>
     /// Creates a new TurkishLowerCaseFilterFactory
     /// </summary>

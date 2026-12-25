@@ -6,7 +6,7 @@ namespace Lucene.Tests.Analysis;
 
 public sealed class ValidatingTokenFilter : TokenFilter
 {
-    private static readonly int MAX_DEBUG_TOKENS = 20;
+    private static readonly int MaxDebugTokens = 20;
     private int pos;
     private int lastStartOffset;
     // Maps position to the start/end offset:
@@ -16,7 +16,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
     private readonly IPositionLengthAttribute posLenAtt;
     private readonly IOffsetAttribute offsetAtt;
     private readonly ICharTermAttribute termAtt;
-    // record the last MAX_DEBUG_TOKENS tokens seen so they can be dumped on failure
+    // record the last MaxDebugTokens tokens seen so they can be dumped on failure
     private readonly ArrayDeque<Token> tokens = new ArrayDeque<Token>();
     private readonly string name;
     /// <summary>
@@ -139,7 +139,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
 
     private void AddToken(int startOffset, int endOffset, int posInc)
     {
-        if (tokens.Count == MAX_DEBUG_TOKENS)
+        if (tokens.Count == MaxDebugTokens)
         {
             tokens.Remove();
         }
@@ -170,7 +170,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
         buf.Append(name).Append(": ");
         foreach (Token token in tokens)
         {
-            buf.Append(String.Format(Locale.ROOT, "{0}<[{1}-{2}] +{3}> ", token, token.StartOffset(), token.EndOffset(), token.GetPositionIncrement()));
+            buf.Append(String.Format(Locale.Root, "{0}<[{1}-{2}] +{3}> ", token, token.StartOffset(), token.EndOffset(), token.GetPositionIncrement()));
         }
 
         return buf.ToString();

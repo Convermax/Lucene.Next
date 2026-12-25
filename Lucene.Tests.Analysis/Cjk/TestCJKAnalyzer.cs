@@ -142,7 +142,7 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
         {
             if (input.IncrementToken())
             {
-                typeAtt.SetType(StandardTokenizer.TOKEN_TYPES[StandardTokenizer.IDEOGRAPHIC]);
+                typeAtt.SetType(StandardTokenizer.TokenTypes[StandardTokenizer.Ideographic]);
                 return true;
             }
             else
@@ -163,9 +163,9 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenFilter filter = new FakeStandardTokenizer(tokenizer);
-            filter = new StopFilter(filter, CharArraySet.EMPTY_SET);
+            filter = new StopFilter(filter, CharArraySet.EmptySet);
             filter = new CJKBigramFilter(filter);
             return new TokenStreamComponents(tokenizer, filter);
         }
@@ -177,7 +177,7 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new CJKAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 
@@ -187,7 +187,7 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomHugeStrings()
     {
         Analyzer a = new CJKAnalyzer();
-        CheckRandomData(Random(), a, 10 * RANDOM_MULTIPLIER, 8192);
+        CheckRandomData(Random(), a, 10 * RandomMultiplier, 8192);
         a.Dispose();
     }
 

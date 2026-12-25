@@ -37,15 +37,15 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
         IList<string> shuffledFiles = new List<string>(orderedFiles);
         Collections.Shuffle(shuffledFiles, Random());
         si.SetFiles(shuffledFiles);
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         // entries file should contain files ordered by their size
-        string entriesFileName = IndexFileNames.SegmentFileName(si.name, "", Lucene90CompoundFormat.ENTRIES_EXTENSION);
+        string entriesFileName = IndexFileNames.SegmentFileName(si.name, "", Lucene90CompoundFormat.EntriesExtension);
         using (ChecksumIndexInput entriesStream = dir.OpenChecksumInput(entriesFileName))
         {
             Exception priorE = null;
             try
             {
-                CodecUtil.CheckIndexHeader(entriesStream, Lucene90CompoundFormat.ENTRY_CODEC, Lucene90CompoundFormat.VERSION_START, Lucene90CompoundFormat.VERSION_CURRENT, si.GetId(), "");
+                CodecUtil.CheckIndexHeader(entriesStream, Lucene90CompoundFormat.EntryCodec, Lucene90CompoundFormat.VersionStart, Lucene90CompoundFormat.VersionCurrent, si.GetId(), "");
                 int numEntries = entriesStream.ReadVInt();
                 long lastOffset = 0;
                 long lastLength = 0;
@@ -79,8 +79,8 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
     /// </summary>
     public virtual void TestRandomAndSequentialReadsUseTheirOwnMapping()
     {
-        IOContext normal = IOContext.DEFAULT;
-        foreach (IList<IOContext> order in ListUtils.Of(ListUtils.Of(RANDOM, normal, SEQUENTIAL), ListUtils.Of(SEQUENTIAL, normal, RANDOM), ListUtils.Of(normal, RANDOM, SEQUENTIAL)))
+        IOContext normal = IOContext.Default;
+        foreach (IList<IOContext> order in ListUtils.Of(ListUtils.Of(random, normal, Sequential), ListUtils.Of(Sequential, normal, random), ListUtils.Of(normal, random, Sequential)))
         {
             using (Directory @base = NewDirectory())
             {
@@ -102,7 +102,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 
                         foreach (IndexInput input in inputs)
                         {
-                            using (IndexInput expected = @base.OpenInput(file, IOContext.DEFAULT))
+                            using (IndexInput expected = @base.OpenInput(file, IOContext.Default))
                             {
                                 AssertSameStreams(file, expected, input);
                             }
@@ -112,7 +112,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
                     }
 
                     AssertEquals(JavaText.Format(order), Collections.NCopies(mappings, normal), dir.opens);
-                    HashSet<IOContext> advised = mappings == 1 ? Set.Of(normal) : Set.Of(RANDOM, SEQUENTIAL);
+                    HashSet<IOContext> advised = mappings == 1 ? Set.Of(normal) : Set.Of(random, Sequential);
                     AssertEquals("each copy keeps the advice of its first slice", advised, dir.advised);
                     AssertEquals(0, dir.closes);
                 }
@@ -132,15 +132,15 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
             SegmentInfo si = WriteCompound(@base);
             DataOpens dir = new DataOpens(@base, false);
             using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
-            using (IndexInput search = cfs.OpenInput("_123.0", RANDOM))
-            using (IndexInput sequential = cfs.OpenInput("_123.0", SEQUENTIAL))
+            using (IndexInput search = cfs.OpenInput("_123.0", random))
+            using (IndexInput sequential = cfs.OpenInput("_123.0", Sequential))
             {
                 AssertEquals(1, dir.opens.Count);
-                using (IndexInput expected = @base.OpenInput("_123.0", IOContext.DEFAULT))
+                using (IndexInput expected = @base.OpenInput("_123.0", IOContext.Default))
                 {
                     AssertSameStreams("_123.0", expected, sequential);
                 }
-                using (IndexInput expected = @base.OpenInput("_123.0", IOContext.DEFAULT))
+                using (IndexInput expected = @base.OpenInput("_123.0", IOContext.Default))
                 {
                     AssertSameStreams("_123.0", expected, search);
                 }
@@ -158,16 +158,16 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
             using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
             {
                 string file = "_123.0";
-                using (IndexInput search = cfs.OpenInput(file, RANDOM))
+                using (IndexInput search = cfs.OpenInput(file, random))
                 {
                     dir.gone = true;
-                    using (IndexInput sequential = cfs.OpenInput(file, SEQUENTIAL))
-                    using (IndexInput expected = @base.OpenInput(file, IOContext.DEFAULT))
+                    using (IndexInput sequential = cfs.OpenInput(file, Sequential))
+                    using (IndexInput expected = @base.OpenInput(file, IOContext.Default))
                     {
                         AssertSameStreams(file, expected, sequential);
                     }
 
-                    using (IndexInput expected = @base.OpenInput(file, IOContext.DEFAULT))
+                    using (IndexInput expected = @base.OpenInput(file, IOContext.Default))
                     {
                         AssertSameStreams(file, expected, search);
                     }
@@ -187,17 +187,17 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
     {
         using (MMapDirectory dir = new MMapDirectory(CreateTempDir("cfsAdvice")))
         {
-            dir.SetReadAdvice(MMapDirectory.ADVISE_BY_CONTEXT);
+            dir.SetReadAdvice(MMapDirectory.AdviseByContext);
             // larger than a page, so that inner files get advised
             SegmentInfo si = WriteCompound(dir, 1 << 17);
             using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
-            using (IndexInput search = cfs.OpenInput("_123.0", RANDOM))
-            using (IndexInput otherSearch = cfs.OpenInput("_123.0", RANDOM))
-            using (IndexInput sequential = cfs.OpenInput("_123.0", SEQUENTIAL))
+            using (IndexInput search = cfs.OpenInput("_123.0", random))
+            using (IndexInput otherSearch = cfs.OpenInput("_123.0", random))
+            using (IndexInput sequential = cfs.OpenInput("_123.0", Sequential))
             {
                 AssertEquals(Address(search), Address(otherSearch));
                 AssertEquals(MMapDirectory.SupportsMadvise(), Address(search) != Address(sequential));
-                using (IndexInput expected = dir.OpenInput("_123.0", IOContext.DEFAULT))
+                using (IndexInput expected = dir.OpenInput("_123.0", IOContext.Default))
                 {
                     AssertSameStreams("_123.0", expected, sequential);
                 }
@@ -218,7 +218,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
             DataOpens dir = new DataOpens(@base);
             Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
             cfs.Dispose();
-            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => cfs.OpenInput("_123.0", SEQUENTIAL));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => cfs.OpenInput("_123.0", Sequential));
             AssertEquals(1, dir.opens.Count);
             AssertEquals(1, dir.closes);
         }
@@ -231,19 +231,19 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
             SegmentInfo si = WriteCompound(@base);
             DataOpens dir = new DataOpens(@base);
             using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
-            using (IndexInput search = cfs.OpenInput("_123.0", RANDOM))
+            using (IndexInput search = cfs.OpenInput("_123.0", random))
             {
                 dir.failNextOpen = true;
-                ExpectThrows<IOException>(typeof(IOException), () => cfs.OpenInput("_123.0", SEQUENTIAL));
+                ExpectThrows<IOException>(typeof(IOException), () => cfs.OpenInput("_123.0", Sequential));
                 AssertEquals(1, dir.opens.Count);
-                using (IndexInput sequential = cfs.OpenInput("_123.0", SEQUENTIAL))
-                using (IndexInput expected = @base.OpenInput("_123.0", IOContext.DEFAULT))
+                using (IndexInput sequential = cfs.OpenInput("_123.0", Sequential))
+                using (IndexInput expected = @base.OpenInput("_123.0", IOContext.Default))
                 {
                     AssertSameStreams("_123.0", expected, sequential);
                 }
 
                 AssertEquals("the next open maps the file", 2, dir.opens.Count);
-                using (IndexInput expected = @base.OpenInput("_123.0", IOContext.DEFAULT))
+                using (IndexInput expected = @base.OpenInput("_123.0", IOContext.Default))
                 {
                     AssertSameStreams("_123.0", expected, search);
                 }
@@ -260,8 +260,8 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
             SegmentInfo si = WriteCompound(@base);
             DataOpens dir = new DataOpens(@base);
             using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
-            using (IndexInput first = cfs.OpenInput("_123.0", RANDOM))
-            using (IndexInput second = cfs.OpenInput("_123.1", RANDOM))
+            using (IndexInput first = cfs.OpenInput("_123.0", random))
+            using (IndexInput second = cfs.OpenInput("_123.1", random))
             {
                 int threadCount = 2 + Random().NextInt(4);
                 CountDownLatch start = new CountDownLatch(1);
@@ -275,7 +275,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
                         try
                         {
                             start.Await();
-                            using (IndexInput @in = cfs.OpenInput(file, SEQUENTIAL))
+                            using (IndexInput @in = cfs.OpenInput(file, Sequential))
                             {
                                 @in.Seek(@in.Length());
                             }
@@ -307,8 +307,8 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
         }
     }
 
-    private static readonly IOContext RANDOM = IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM);
-    private static readonly IOContext SEQUENTIAL = IOContext.DEFAULT.WithHints(DataAccessHint.SEQUENTIAL);
+    private static readonly IOContext random = IOContext.Default.WithHints(DataAccessHint.Random);
+    private static readonly IOContext Sequential = IOContext.Default.WithHints(DataAccessHint.Sequential);
 
     private static SegmentInfo WriteCompound(Directory dir)
     {
@@ -327,14 +327,14 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
         }
 
         si.SetFiles(files);
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         return si;
     }
 
     /// <summary>
     /// Records the contexts the compound data file is opened with and counts closes. Its slices are
     /// efficient for a context like memory-mapped inputs using {@link
-    /// MMapDirectory#ADVISE_BY_CONTEXT}, or for every context.
+    /// MMapDirectory#AdviseByContext}, or for every context.
     /// </summary>
     private class DataOpens : FilterDirectory
     {
@@ -356,7 +356,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 
         public override IndexInput OpenInput(string name, IOContext context)
         {
-            if (name.EndsWith("." + Lucene90CompoundFormat.DATA_EXTENSION) == false)
+            if (name.EndsWith("." + Lucene90CompoundFormat.DataExtension) == false)
             {
                 return base.OpenInput(name, context);
             }
@@ -424,9 +424,9 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
                 return true;
             }
 
-            ReadAdvice advice = MMapDirectory.ADVISE_BY_CONTEXT.Apply("", context).OrElseThrow();
-            ReadAdvice otherAdvice = MMapDirectory.ADVISE_BY_CONTEXT.Apply("", other).OrElseThrow();
-            return advice == ReadAdvice.NORMAL || otherAdvice == ReadAdvice.NORMAL || advice == otherAdvice;
+            ReadAdvice advice = MMapDirectory.AdviseByContext.Apply("", context).OrElseThrow();
+            ReadAdvice otherAdvice = MMapDirectory.AdviseByContext.Apply("", other).OrElseThrow();
+            return advice == ReadAdvice.Normal || otherAdvice == ReadAdvice.Normal || advice == otherAdvice;
         }
 
         public override IndexInput Clone()
@@ -450,11 +450,11 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
             SegmentInfo si = NewSegmentInfo(dir, "_123");
             CreateSequenceFile(dir, "_123.d1", (byte)0, 10_000, si.GetId(), "suffix");
             si.SetFiles(ListUtils.Of("_123.d1"));
-            si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+            si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
             using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
-            using (IndexInput expected = dir.OpenInput("_123.d1", IOContext.DEFAULT))
+            using (IndexInput expected = dir.OpenInput("_123.d1", IOContext.Default))
             {
-                IOContext context = IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM);
+                IOContext context = IOContext.Default.WithHints(DataAccessHint.Random);
                 cfs.OpenInput("_123.d1", context).Dispose();
                 using (IndexInput actual = cfs.OpenInput("_123.d1", context))
                 {

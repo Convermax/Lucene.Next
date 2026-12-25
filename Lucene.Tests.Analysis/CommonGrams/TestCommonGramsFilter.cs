@@ -93,7 +93,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string field)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new CommonGramsQueryFilter(new CommonGramsFilter(tokenizer, commonWords)));
         }
     }
@@ -134,7 +134,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string field)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new CommonGramsFilter(tokenizer, commonWords));
         }
     }
@@ -145,7 +145,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     public virtual void TestCaseSensitive()
     {
         string input = "How The s a brown s cow d like A B thing?";
-        MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer wt = new MockTokenizer(MockTokenizer.Whitespace, false);
         wt.SetReader(new StringReader(input));
         TokenFilter cgf = new CommonGramsFilter(wt, commonWords);
         AssertTokenStreamContents(cgf, new string[] { "How", "The", "The_s", "s", "s_a", "a", "a_brown", "brown", "brown_s", "s", "s_cow", "cow", "cow_d", "d", "d_like", "like", "A", "B", "thing?" });
@@ -157,7 +157,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     public virtual void TestLastWordisStopWord()
     {
         string input = "dog the";
-        MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer wt = new MockTokenizer(MockTokenizer.Whitespace, false);
         wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         TokenFilter nsf = new CommonGramsQueryFilter(cgf);
@@ -170,7 +170,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     public virtual void TestFirstWordisStopWord()
     {
         string input = "the dog";
-        MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer wt = new MockTokenizer(MockTokenizer.Whitespace, false);
         wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         TokenFilter nsf = new CommonGramsQueryFilter(cgf);
@@ -183,7 +183,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     public virtual void TestOneWordQueryStopWord()
     {
         string input = "the";
-        MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer wt = new MockTokenizer(MockTokenizer.Whitespace, false);
         wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         TokenFilter nsf = new CommonGramsQueryFilter(cgf);
@@ -196,7 +196,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     public virtual void TestOneWordQuery()
     {
         string input = "monster";
-        MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer wt = new MockTokenizer(MockTokenizer.Whitespace, false);
         wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         TokenFilter nsf = new CommonGramsQueryFilter(cgf);
@@ -209,7 +209,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     public virtual void TestFirstAndLastStopWord()
     {
         string input = "the of";
-        MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer wt = new MockTokenizer(MockTokenizer.Whitespace, false);
         wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         TokenFilter nsf = new CommonGramsQueryFilter(cgf);
@@ -222,10 +222,10 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new AnonymousAnalyzer2();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
         Analyzer b = new AnonymousAnalyzer3();
-        CheckRandomData(Random(), b, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), b, 200 * RandomMultiplier);
         b.Dispose();
     }
 
@@ -233,7 +233,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer t = new MockTokenizer(MockTokenizer.Whitespace, false);
             CommonGramsFilter cgf = new CommonGramsFilter(t, commonWords);
             return new TokenStreamComponents(t, cgf);
         }
@@ -243,7 +243,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer t = new MockTokenizer(MockTokenizer.Whitespace, false);
             CommonGramsFilter cgf = new CommonGramsFilter(t, commonWords);
             return new TokenStreamComponents(t, new CommonGramsQueryFilter(cgf));
         }

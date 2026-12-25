@@ -20,7 +20,7 @@ public class TestCharArrayMap : LuceneTestCase
             }
 
             string keyStr = new string(key);
-            string hmapKey = ignoreCase ? keyStr.ToLowerCase(Locale.ROOT) : keyStr;
+            string hmapKey = ignoreCase ? keyStr.ToLowerCase(Locale.Root) : keyStr;
             int val = Random().NextInt();
             object o1 = map.Put(key, val);
             object o2 = hmap.Put(hmapKey, val);
@@ -36,7 +36,7 @@ public class TestCharArrayMap : LuceneTestCase
 
     public virtual void DoTestCharArrayMap()
     {
-        int num = 5 * RANDOM_MULTIPLIER;
+        int num = 5 * RandomMultiplier;
         for (int i = 0; i < num; i++)
         {
             // pump this up for more random testing

@@ -34,6 +34,6 @@ public class ContainedBy : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:containedBy({0} {1})", small, big);
+        return String.Format(Locale.Root, "fn:containedBy({0} {1})", small, big);
     }
 }

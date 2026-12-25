@@ -17,7 +17,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         int nInts = 8 * 1024 * 1024;
         using (Directory dir = GetDirectory(CreateTempDir("testAceWithThreads")))
         {
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default))
             {
                 Random random = NonAssertingRandom(Random());
                 for (int i = 0; i < nInts; i++)
@@ -26,10 +26,10 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 }
             }
 
-            int iters = RANDOM_MULTIPLIER * (TEST_NIGHTLY ? 50 : 10);
+            int iters = RandomMultiplier * (TestNightly ? 50 : 10);
             for (int iter = 0; iter < iters; iter++)
             {
-                IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT);
+                IndexInput @in = dir.OpenInput("test", IOContext.Default);
                 IndexInput clone = @in.Clone();
                 byte[] accum = new byte[nInts * sizeof(int)];
                 CountDownLatch shotgun = new CountDownLatch(1);
@@ -74,7 +74,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 @out.AlignFilePointer(16);
             }
 
-            using (IndexInput @in = mmapDir.OpenInput("bytes", IOContext.DEFAULT))
+            using (IndexInput @in = mmapDir.OpenInput("bytes", IOContext.Default))
             {
                 AssertThrows(typeof(NullReferenceException), () => @in.ReadBytes(null, 0, 1));
                 AssertThrows(typeof(NullReferenceException), () => @in.ReadFloats(null, 0, 1));
@@ -85,10 +85,10 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
     public virtual void TestMadviseAvail()
     {
-        AssertEquals("madvise should be supported on Linux and Macos (64 bit)", Constants.JRE_IS_64BIT && (Constants.LINUX || Constants.MAC_OS_X), MMapDirectory.SupportsMadvise());
+        AssertEquals("madvise should be supported on Linux and Macos (64 bit)", Constants.JreIs64bit && (Constants.Linux || Constants.MacOsX), MMapDirectory.SupportsMadvise());
     }
 
-    // RANDOM is the default (see Constants.DEFAULT_READADVICE), so test with NORMAL too
+    // RANDOM is the default (see Constants.DefaultReadadvice), so test with NORMAL too
     public virtual void TestWithNormal()
     {
         int size = 8 * 1024;
@@ -96,13 +96,13 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         Random().NextBytes(bytes);
         using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testWithRandom")))
         {
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
 
-            dir.SetReadAdvice((_, _) => Optional<ReadAdvice>.Of(ReadAdvice.NORMAL));
-            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT))
+            dir.SetReadAdvice((_, _) => Optional<ReadAdvice>.Of(ReadAdvice.Normal));
+            using (IndexInput @in = dir.OpenInput("test", IOContext.Default))
             {
                 byte[] readBytes = new byte[size];
                 @in.ReadBytes(readBytes, 0, readBytes.Length);
@@ -113,15 +113,15 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
     public virtual void TestAdviseByContextFunc()
     {
-        var func = MMapDirectory.ADVISE_BY_CONTEXT;
+        var func = MMapDirectory.AdviseByContext;
         var flush = IOContext.Flush(new FlushInfo(1, 2));
         var merge = IOContext.Merge(new MergeInfo(1, 2, true, 4));
-        var random = new DefaultIOContext(DataAccessHint.RANDOM);
-        var sequential = new DefaultIOContext(DataAccessHint.SEQUENTIAL);
-        AssertEquals(ReadAdvice.SEQUENTIAL, func.Apply("a", merge).Get());
-        AssertEquals(ReadAdvice.SEQUENTIAL, func.Apply("b", flush).Get());
-        AssertEquals(ReadAdvice.SEQUENTIAL, func.Apply("c", sequential).Get());
-        AssertEquals(ReadAdvice.RANDOM, func.Apply("d", random).Get());
+        var random = new DefaultIOContext(DataAccessHint.Random);
+        var sequential = new DefaultIOContext(DataAccessHint.Sequential);
+        AssertEquals(ReadAdvice.Sequential, func.Apply("a", merge).Get());
+        AssertEquals(ReadAdvice.Sequential, func.Apply("b", flush).Get());
+        AssertEquals(ReadAdvice.Sequential, func.Apply("c", sequential).Get());
+        AssertEquals(ReadAdvice.Random, func.Apply("d", random).Get());
         // hint types other than DataAccessHint
         IList<object> hints = new List<object>();
         hints.AddAll(Enum.GetValues<FileDataHint>().Cast<object>());
@@ -132,15 +132,15 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         foreach (var hint in hints)
         {
             var context = new DefaultIOContext(hint);
-            AssertEquals(Constants.DEFAULT_READADVICE, func.Apply("e", context).Get());
+            AssertEquals(Constants.DefaultReadadvice, func.Apply("e", context).Get());
         }
 
-        var l1 = ListUtils.Of(flush, merge, random, sequential, IOContext.DEFAULT, IOContext.READONCE);
+        var l1 = ListUtils.Of(flush, merge, random, sequential, IOContext.Default, IOContext.Readonce);
         var l2 = hints.Stream().Map<IOContext>((h) => new DefaultIOContext(h));
         TestWithAdviseByContext(Stream<IOContext>.Concat(l1.Stream(), l2).ToList());
     }
 
-    // trivially exercises MMapDirectory.ADVISE_BY_CONTEXT with different contexts
+    // trivially exercises MMapDirectory.AdviseByContext with different contexts
     internal virtual void TestWithAdviseByContext(IList<IOContext> contexts)
     {
         int size = 8 * 1024;
@@ -148,12 +148,12 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         Random().NextBytes(bytes);
         using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testWithAdviseByContext")))
         {
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
 
-            dir.SetReadAdvice(MMapDirectory.ADVISE_BY_CONTEXT);
+            dir.SetReadAdvice(MMapDirectory.AdviseByContext);
             foreach (var context in contexts)
             {
                 using (IndexInput @in = dir.OpenInput("test", context))
@@ -171,13 +171,13 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     /// </summary>
     public virtual void TestIsEfficientFor()
     {
-        var random = new DefaultIOContext(DataAccessHint.RANDOM);
-        var sequential = new DefaultIOContext(DataAccessHint.SEQUENTIAL);
+        var random = new DefaultIOContext(DataAccessHint.Random);
+        var sequential = new DefaultIOContext(DataAccessHint.Sequential);
         // larger than a page, so that slices get advised
         int size = 1 << 17;
         using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testIsEfficientFor")))
         {
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default))
             {
                 @out.WriteBytes(new byte[size], 0, size);
             }
@@ -187,18 +187,18 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 AssertTrue("one advice for every context", @in.IsEfficientFor(sequential));
             }
 
-            dir.SetReadAdvice(MMapDirectory.ADVISE_BY_CONTEXT);
+            dir.SetReadAdvice(MMapDirectory.AdviseByContext);
             bool advises = MMapDirectory.SupportsMadvise();
             using (IndexInput @in = dir.OpenInput("test", random))
             {
                 AssertTrue(@in.IsEfficientFor(random));
-                AssertTrue("normal reads share a random input", @in.IsEfficientFor(IOContext.DEFAULT));
+                AssertTrue("normal reads share a random input", @in.IsEfficientFor(IOContext.Default));
                 AssertEquals(advises == false, @in.IsEfficientFor(sequential));
                 AssertEquals("a clone reads the same pages", advises == false, @in.Clone().IsEfficientFor(sequential));
                 AssertEquals("a slice reads the same pages", advises == false, @in.Slice("slice", 0, size).IsEfficientFor(sequential));
-                dir.SetReadAdvice((_, _) => Optional<ReadAdvice>.Of(ReadAdvice.NORMAL));
+                dir.SetReadAdvice((_, _) => Optional<ReadAdvice>.Of(ReadAdvice.Normal));
                 AssertEquals("an input keeps the function it was opened with", advises == false, @in.IsEfficientFor(sequential));
-                dir.SetReadAdvice(MMapDirectory.ADVISE_BY_CONTEXT);
+                dir.SetReadAdvice(MMapDirectory.AdviseByContext);
 
                 IndexInput advised = @in.Slice("advised", 0, size, sequential);
                 AssertTrue(advised.IsEfficientFor(sequential));
@@ -206,7 +206,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 AssertTrue("too small to be advised", @in.Slice("small", 0, 1, sequential).IsEfficientFor(random));
             }
 
-            using (IndexOutput @out = dir.CreateOutput("small", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("small", IOContext.Default))
             {
                 @out.WriteByte((byte)0);
             }
@@ -232,13 +232,13 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         Random().NextBytes(bytes);
         using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testPreload")))
         {
-            dir.SetPreload(MMapDirectory.PRELOAD_HINT);
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT.WithHints(PreloadHint.INSTANCE)))
+            dir.SetPreload(MMapDirectory.FilesWithPreloadHint);
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default.WithHints(PreloadHint.Instance)))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
 
-            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithHints(PreloadHint.INSTANCE)))
+            using (IndexInput @in = dir.OpenInput("test", IOContext.Default.WithHints(PreloadHint.Instance)))
             {
                 // the data should be loaded in memory
                 AssertTrue(@in.IsLoaded().OrElse(false));
@@ -257,12 +257,12 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         Random().NextBytes(bytes);
         using (Directory dir = new MMapDirectory(CreateTempDir("testConfined")))
         {
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
 
-            using (var @in = dir.OpenInput("test", IOContext.READONCE))
+            using (var @in = dir.OpenInput("test", IOContext.Readonce))
             using (var executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("testConfined")))
             {
                 // ensure accessible
@@ -270,26 +270,26 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 AssertEquals(15L, @in.Slice("test", 1, @in.Length() - 1).Length());
                 // ensure not accessible
                 Func<object> task1 = () => @in.Slice("test", 0, @in.Length());
-                var x = ExpectThrows<Exception>(ISE, () => GetAndUnwrap(executor.Submit(task1)));
+                var x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(executor.Submit(task1)));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 int offset = Random().NextInt((int)@in.Length());
                 int length = (int)@in.Length() - offset;
                 Func<object> task2 = () => @in.Slice("test", offset, length);
-                x = ExpectThrows<Exception>(ISE, () => GetAndUnwrap(executor.Submit(task2)));
+                x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(executor.Submit(task2)));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 // slice.slice
                 var slice = @in.Slice("test", 0, @in.Length());
                 Func<object> task3 = () => slice.Slice("test", 0, @in.Length());
-                x = ExpectThrows<Exception>(ISE, () => GetAndUnwrap(executor.Submit(task3)));
+                x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(executor.Submit(task3)));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 // slice.clone
-                x = ExpectThrows<Exception>(ISE, () => GetAndUnwrap(executor.Submit(() => slice.Clone())));
+                x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(executor.Submit(() => slice.Clone())));
                 AssertTrue(x.GetMessage().Contains("confined"));
             }
         }
     }
 
-    internal static readonly Type ISE = typeof(InvalidOperationException);
+    internal static readonly Type Ise = typeof(InvalidOperationException);
     internal static T GetAndUnwrap<T>(IFuture<T> future)
     {
         try
@@ -318,7 +318,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         {
             foreach (var name in names)
             {
-                using (IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+                using (IndexOutput @out = dir.CreateOutput(name, IOContext.Default))
                 {
                     @out.WriteBytes(bytes, 0, bytes.Length);
                 }
@@ -357,7 +357,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             IList<IndexInput> closeables = new List<IndexInput>();
             foreach (var name in names)
             {
-                closeables.Add(dir.OpenInput(name, IOContext.DEFAULT));
+                closeables.Add(dir.OpenInput(name, IOContext.Default));
             }
 
             foreach (IndexInput closeable in closeables)
@@ -380,7 +380,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         {
             foreach (var name in names)
             {
-                using (IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+                using (IndexOutput @out = dir.CreateOutput(name, IOContext.Default))
                 {
                     @out.WriteBytes(bytes, 0, bytes.Length);
                 }
@@ -389,7 +389,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             IList<IndexInput> closeables = new List<IndexInput>();
             foreach (var name in names)
             {
-                closeables.Add(dir.OpenInput(name, IOContext.DEFAULT));
+                closeables.Add(dir.OpenInput(name, IOContext.Default));
             }
 
             foreach (IndexInput closeable in closeables)
@@ -411,25 +411,25 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
         using (var dir = new MMapDirectory(CreateTempDir("testArenasOldArenaCloseKeepsNewerArena")))
         {
-            using (IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(name, IOContext.Default))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
 
-            string key = MMapDirectory.GROUP_BY_SEGMENT.Apply(name).OrElseThrow();
+            string key = MMapDirectory.GroupBySegment.Apply(name).OrElseThrow();
 
             // Open the same file until the permits of the first arena are exhausted, and the arenas map
-            // holds a newer arena for the group. The number of permits is at most MAX_PERMITS, so the
+            // holds a newer arena for the group. The number of permits is at most MaxPermits, so the
             // loop is bounded by one more open than that.
             IList<IndexInput> oldInputs = new List<IndexInput>();
-            oldInputs.Add(dir.OpenInput(name, IOContext.DEFAULT));
+            oldInputs.Add(dir.OpenInput(name, IOContext.Default));
             RefCountedSharedArena oldArena = dir.arenas.GetValueOrDefault(key);
             AssertNotNull(oldArena);
 
             IndexInput newInput = null;
-            for (int i = 0; i <= RefCountedSharedArena.MAX_PERMITS && newInput == null; i++)
+            for (int i = 0; i <= RefCountedSharedArena.MaxPermits && newInput == null; i++)
             {
-                IndexInput @in = dir.OpenInput(name, IOContext.DEFAULT);
+                IndexInput @in = dir.OpenInput(name, IOContext.Default);
                 if (dir.arenas.GetValueOrDefault(key) == oldArena)
                 {
                     oldInputs.Add(@in);
@@ -454,7 +454,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             AssertSame("old arena's close evicted the newer arena", newArena, dir.arenas.GetValueOrDefault(key));
 
             // Further opens of the group still share the newer arena
-            IndexInput another = dir.OpenInput(name, IOContext.DEFAULT);
+            IndexInput another = dir.OpenInput(name, IOContext.Default);
             AssertSame(newArena, dir.arenas.GetValueOrDefault(key));
             AssertEquals(1, dir.arenas.Count);
             another.Dispose();
@@ -466,7 +466,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
     public virtual void TestGroupBySegmentFunc()
     {
-        var func = MMapDirectory.GROUP_BY_SEGMENT;
+        var func = MMapDirectory.GroupBySegment;
         AssertEquals("0", func.Apply("_0.doc").OrElseThrow());
         AssertEquals("51", func.Apply("_51.si").OrElseThrow());
         AssertEquals("51-g", func.Apply("_51_1.si").OrElseThrow());
@@ -493,7 +493,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
     public virtual void TestNoGroupingFunc()
     {
-        var func = MMapDirectory.NO_GROUPING;
+        var func = MMapDirectory.NoGrouping;
         AssertFalse(func.Apply("_0.doc").IsPresent());
         AssertFalse(func.Apply("_0.si").IsPresent());
         AssertFalse(func.Apply("_54.si").IsPresent());
@@ -514,17 +514,17 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     {
         using (Directory dir = new MMapDirectory(CreateTempDir("testSliceWithContextBoundsCheck")))
         {
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default))
             {
                 @out.WriteBytes(new byte[64], 0, 64);
             }
 
-            using (var @in = dir.OpenInput("test", IOContext.DEFAULT))
+            using (var @in = dir.OpenInput("test", IOContext.Default))
             {
-                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", 1, @in.Length(), IOContext.DEFAULT));
-                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", -1, 1, IOContext.DEFAULT));
-                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", 0, @in.Length() + 1, IOContext.DEFAULT));
-                @in.Slice("s", 0, @in.Length(), IOContext.DEFAULT).Dispose();
+                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", 1, @in.Length(), IOContext.Default));
+                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", -1, 1, IOContext.Default));
+                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", 0, @in.Length() + 1, IOContext.Default));
+                @in.Slice("s", 0, @in.Length(), IOContext.Default).Dispose();
             }
         }
     }
@@ -537,7 +537,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         AssertTrue(warm.ShouldProbe(1));
         warm.OnHit();
         int probes = 0;
-        for (int i = 0; i < PrefetchBackoff.SKIP * 4; i++)
+        for (int i = 0; i < PrefetchBackoff.Skip * 4; i++)
         {
             if (warm.ShouldProbe(i + 1))
             {
@@ -565,16 +565,16 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     {
         using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testClonesSampleAtDifferentOffsets")))
         {
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default))
             {
                 @out.WriteBytes(new byte[64], 0, 64);
             }
 
-            using (var @in = (MemorySegmentIndexInput)dir.OpenInput("test", IOContext.DEFAULT))
+            using (var @in = (MemorySegmentIndexInput)dir.OpenInput("test", IOContext.Default))
             {
                 @in.backoff.OnHit(); // the first probe hit, so the file is sampling
                 int firstCallProbes = 0;
-                for (int i = 0; i < PrefetchBackoff.SKIP; i++)
+                for (int i = 0; i < PrefetchBackoff.Skip; i++)
                 {
                     MemorySegmentIndexInput clone = @in.Clone();
                     if (clone.backoff.ShouldProbe(++clone.prefetchCalls))
@@ -598,32 +598,32 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         TestPrefetchWithSegments(16 * 1024);
     }
 
-    internal static readonly Type IOOBE = typeof(IndexOutOfRangeException);
+    internal static readonly Type Ioobe = typeof(IndexOutOfRangeException);
     // does not verify that the actual segment is prefetched, but rather exercises the code and bounds
     internal virtual void TestPrefetchWithSegments(int maxChunkSize)
     {
         byte[] bytes = new byte[(maxChunkSize * 2) + 1];
         using (Directory dir = new MMapDirectory(CreateTempDir("testPrefetchWithSegments"), maxChunkSize))
         {
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
 
-            using (var @in = dir.OpenInput("test", IOContext.READONCE))
+            using (var @in = dir.OpenInput("test", IOContext.Readonce))
             {
                 @in.Prefetch(0, @in.Length());
-                ExpectThrows(IOOBE, () => @in.Prefetch(1, @in.Length()));
-                ExpectThrows(IOOBE, () => @in.Prefetch(@in.Length(), 1));
+                ExpectThrows(Ioobe, () => @in.Prefetch(1, @in.Length()));
+                ExpectThrows(Ioobe, () => @in.Prefetch(@in.Length(), 1));
                 var slice1 = @in.Slice("slice-1", 1, @in.Length() - 1);
                 slice1.Prefetch(0, slice1.Length());
-                ExpectThrows(IOOBE, () => slice1.Prefetch(1, slice1.Length()));
-                ExpectThrows(IOOBE, () => slice1.Prefetch(slice1.Length(), 1));
+                ExpectThrows(Ioobe, () => slice1.Prefetch(1, slice1.Length()));
+                ExpectThrows(Ioobe, () => slice1.Prefetch(slice1.Length(), 1));
                 // we sliced off all but one byte from the first complete memory segment
                 var slice2 = @in.Slice("slice-2", maxChunkSize - 1, @in.Length() - maxChunkSize + 1);
                 slice2.Prefetch(0, slice2.Length());
-                ExpectThrows(IOOBE, () => slice2.Prefetch(1, slice2.Length()));
-                ExpectThrows(IOOBE, () => slice2.Prefetch(slice2.Length(), 1));
+                ExpectThrows(Ioobe, () => slice2.Prefetch(1, slice2.Length()));
+                ExpectThrows(Ioobe, () => slice2.Prefetch(slice2.Length(), 1));
             }
         }
     }

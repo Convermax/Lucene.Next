@@ -1,5 +1,4 @@
 using Lucene.Search;
-using static Lucene.Queries.Spans.FilterSpans.AcceptStatus;
 
 namespace Lucene.Queries.Spans;
 
@@ -25,7 +24,7 @@ public abstract class FilterSpans : Spans
 
     /// <summary>
     /// Returns YES if the candidate should be an accepted match, NO if it should not, and
-    /// NO_MORE_IN_CURRENT_DOC if iteration should move on to the next document.
+    /// NoMoreInCurrentDoc if iteration should move on to the next document.
     /// </summary>
     protected abstract AcceptStatus Accept(Spans candidate);
     public override int NextDoc()
@@ -33,9 +32,9 @@ public abstract class FilterSpans : Spans
         while (true)
         {
             int doc = @in.NextDoc();
-            if (doc == NO_MORE_DOCS)
+            if (doc == NoMoreDocs)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
             else if (TwoPhaseCurrentDocMatches())
             {
@@ -47,7 +46,7 @@ public abstract class FilterSpans : Spans
     public override int Advance(int target)
     {
         int doc = @in.Advance(target);
-        while (doc != NO_MORE_DOCS)
+        while (doc != NoMoreDocs)
         {
             if (TwoPhaseCurrentDocMatches())
             {
@@ -76,20 +75,20 @@ public abstract class FilterSpans : Spans
         for (; ; )
         {
             startPos = @in.NextStartPosition();
-            if (startPos == NO_MORE_POSITIONS)
+            if (startPos == NoMorePositions)
             {
-                return NO_MORE_POSITIONS;
+                return NoMorePositions;
             }
 
             switch (Accept(@in))
             {
-                case YES:
+                case AcceptStatus.Yes:
                     return startPos;
-                case NO:
+                case AcceptStatus.No:
                     break;
-                case NO_MORE_IN_CURRENT_DOC:
+                case AcceptStatus.NoMoreInCurrentDoc:
                     // startPos ahead for the current doc.
-                    return startPos = NO_MORE_POSITIONS;
+                    return startPos = NoMorePositions;
             }
         }
     }
@@ -101,7 +100,7 @@ public abstract class FilterSpans : Spans
 
     public override int EndPosition()
     {
-        return atFirstInCurrentDoc ? -1 : (startPos != NO_MORE_POSITIONS) ? @in.EndPosition() : NO_MORE_POSITIONS;
+        return atFirstInCurrentDoc ? -1 : (startPos != NoMorePositions) ? @in.EndPosition() : NoMorePositions;
     }
 
     public override int Width()
@@ -211,23 +210,23 @@ public abstract class FilterSpans : Spans
     {
         atFirstInCurrentDoc = false;
         startPos = @in.NextStartPosition();
-        if (Asserts.Enabled && !(startPos != NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(startPos != NoMorePositions))
             throw new InvalidOperationException("startPos!=NO_MORE_POSITIONS");
         for (; ; )
         {
             switch (Accept(@in))
             {
-                case YES:
+                case AcceptStatus.Yes:
                     atFirstInCurrentDoc = true;
                     return true;
-                case NO:
+                case AcceptStatus.No:
                     startPos = @in.NextStartPosition();
-                    if (startPos != NO_MORE_POSITIONS)
+                    if (startPos != NoMorePositions)
                     {
                         break;
                     }
-                    goto case NO_MORE_IN_CURRENT_DOC;
-                case NO_MORE_IN_CURRENT_DOC:
+                    goto case AcceptStatus.NoMoreInCurrentDoc;
+                case AcceptStatus.NoMoreInCurrentDoc:
                     startPos = -1;
                     return false;
             }
@@ -243,15 +242,15 @@ public abstract class FilterSpans : Spans
         /// <summary>
         /// Indicates the match should be accepted
         /// </summary>
-        YES,
+        Yes,
         /// <summary>
         /// Indicates the match should be rejected
         /// </summary>
-        NO,
+        No,
         /// <summary>
         /// Indicates the match should be rejected, and the enumeration may continue with the next
         /// document.
         /// </summary>
-        NO_MORE_IN_CURRENT_DOC
+        NoMoreInCurrentDoc
     }
 }

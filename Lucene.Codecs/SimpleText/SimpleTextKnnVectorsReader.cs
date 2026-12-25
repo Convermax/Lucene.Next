@@ -16,7 +16,7 @@ namespace Lucene.Codecs.SimpleText;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextKnnVectorsReader : KnnVectorsReader
 {
-    private static readonly BytesRef EMPTY = new BytesRef("");
+    private static readonly BytesRef Empty = new BytesRef("");
     private readonly SegmentReadState readState;
     private readonly IndexInput dataIn;
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
@@ -24,34 +24,34 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     internal SimpleTextKnnVectorsReader(SegmentReadState readState)
     {
         this.readState = readState;
-        string metaFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextKnnVectorsFormat.META_EXTENSION);
-        string vectorFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextKnnVectorsFormat.VECTOR_EXTENSION);
+        string metaFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextKnnVectorsFormat.MetaExtension);
+        string vectorFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextKnnVectorsFormat.VectorExtension);
         try
         {
             using (ChecksumIndexInput @in = readState.directory.OpenChecksumInput(metaFileName))
             {
-                int fieldNumber = ReadInt(@in, FIELD_NUMBER);
+                int fieldNumber = ReadInt(@in, FieldNumber);
                 while (fieldNumber != -1)
                 {
-                    string fieldName = ReadString(@in, FIELD_NAME);
-                    long vectorDataOffset = ReadLong(@in, VECTOR_DATA_OFFSET);
-                    long vectorDataLength = ReadLong(@in, VECTOR_DATA_LENGTH);
-                    int dimension = ReadInt(@in, VECTOR_DIMENSION);
-                    int size = ReadInt(@in, SIZE);
+                    string fieldName = ReadString(@in, FieldName);
+                    long vectorDataOffset = ReadLong(@in, VectorDataOffset);
+                    long vectorDataLength = ReadLong(@in, VectorDataLength);
+                    int dimension = ReadInt(@in, VectorDimension);
+                    int size = ReadInt(@in, Size);
                     int[] docIds = new int[size];
                     for (int i = 0; i < size; i++)
                     {
-                        docIds[i] = ReadInt(@in, EMPTY);
+                        docIds[i] = ReadInt(@in, Empty);
                     }
 
                     if (Asserts.Enabled && !(fieldEntries.ContainsKey(fieldNumber) == false))
                         throw new InvalidOperationException("fieldEntries.ContainsKey(fieldNumber)==false");
                     fieldEntries.Put(fieldNumber, new FieldEntry(dimension, vectorDataOffset, vectorDataLength, docIds, readState.fieldInfos.FieldInfo(fieldName).GetVectorSimilarityFunction()));
-                    fieldNumber = ReadInt(@in, FIELD_NUMBER);
+                    fieldNumber = ReadInt(@in, FieldNumber);
                 }
 
                 SimpleTextUtil.CheckFooter(@in);
-                dataIn = readState.directory.OpenInput(vectorFileName, IOContext.DEFAULT);
+                dataIn = readState.directory.OpenInput(vectorFileName, IOContext.Default);
             }
         }
         catch (Exception t)
@@ -252,7 +252,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         clone.Seek(0);
         // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
-        long footerStartPos = dataIn.Length() - (SimpleTextUtil.CHECKSUM.length + 21);
+        long footerStartPos = dataIn.Length() - (SimpleTextUtil.checksum.length + 21);
         ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
         // when there's no actual vector data written (e.g. tested in
         // TestSimpleTextKnnVectorsFormat#testDeleteAllVectorDocs)

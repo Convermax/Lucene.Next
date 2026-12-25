@@ -34,7 +34,7 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
     {
         base.SetUp();
         dir = new ByteBuffersDirectory();
-        appAnalyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        appAnalyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(appAnalyzer));
         int numDocs = 200;
         for (int i = 0; i < numDocs; i++)
@@ -42,8 +42,8 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
             Document doc = new Document();
             string variedFieldValue = variedFieldValues[i % variedFieldValues.Length];
             string repetitiveFieldValue = repetitiveFieldValues[i % repetitiveFieldValues.Length];
-            doc.Add(new TextField("variedField", variedFieldValue, Field.Store.YES));
-            doc.Add(new TextField("repetitiveField", repetitiveFieldValue, Field.Store.YES));
+            doc.Add(new TextField("variedField", variedFieldValue, Field.Store.Yes));
+            doc.Add(new TextField("repetitiveField", repetitiveFieldValue, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -134,7 +134,7 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestTokenStream()
     {
-        QueryAutoStopWordAnalyzer a = new QueryAutoStopWordAnalyzer(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false), reader, 10);
+        QueryAutoStopWordAnalyzer a = new QueryAutoStopWordAnalyzer(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false), reader, 10);
         TokenStream ts = a.TokenStream("repetitiveField", "this boring");
         AssertTokenStreamContents(ts, new string[] { "this" });
         a.Dispose();

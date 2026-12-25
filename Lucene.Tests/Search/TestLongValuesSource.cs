@@ -4,13 +4,12 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.SortFieldType;
 
 namespace Lucene.Search;
 
 public class TestLongValuesSource : LuceneTestCase
 {
-    private static readonly long LEAST_LONG_VALUE = 45L;
+    private static readonly long LeastLongValue = 45L;
     private Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
@@ -23,12 +22,12 @@ public class TestLongValuesSource : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document document = new Document();
-            document.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
-            document.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
+            document.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.No));
+            document.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.No));
             document.Add(new NumericDocValuesField("int", Random().NextInt()));
             document.Add(new NumericDocValuesField("long", Random().NextLong()));
             if (i == 545)
-                document.Add(new NumericDocValuesField("onefield", LEAST_LONG_VALUE));
+                document.Add(new NumericDocValuesField("onefield", LeastLongValue));
             iw.AddDocument(document);
         }
 
@@ -48,11 +47,11 @@ public class TestLongValuesSource : LuceneTestCase
     {
         LongValuesSource onefield = LongValuesSource.FromLongField("onefield");
         // sort decreasing
-        TopDocs results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(onefield.GetSortField(true)));
+        TopDocs results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(onefield.GetSortField(true)));
         FieldDoc first = (FieldDoc)results.scoreDocs[0];
-        AssertEquals(LEAST_LONG_VALUE, first.fields.GetValue(0));
+        AssertEquals(LeastLongValue, first.fields.GetValue(0));
         // sort increasing
-        results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(onefield.GetSortField(false)));
+        results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(onefield.GetSortField(false)));
         first = (FieldDoc)results.scoreDocs[0];
         AssertEquals(0L, first.fields.GetValue(0));
     }
@@ -62,20 +61,20 @@ public class TestLongValuesSource : LuceneTestCase
         LongValuesSource onefield = LongValuesSource.FromLongField("onefield");
         // sort decreasing, missing last
         SortField oneFieldSort = onefield.GetSortField(true, long.MinValue);
-        TopDocs results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(oneFieldSort));
+        TopDocs results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(oneFieldSort));
         FieldDoc first = (FieldDoc)results.scoreDocs[0];
-        AssertEquals(LEAST_LONG_VALUE, first.fields.GetValue(0));
+        AssertEquals(LeastLongValue, first.fields.GetValue(0));
         // sort increasing, missing last
         oneFieldSort = onefield.GetSortField(false, long.MaxValue);
-        results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(oneFieldSort));
+        results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(oneFieldSort));
         first = (FieldDoc)results.scoreDocs[0];
-        AssertEquals(LEAST_LONG_VALUE, first.fields.GetValue(0));
+        AssertEquals(LeastLongValue, first.fields.GetValue(0));
     }
 
     public virtual void TestSimpleFieldEquivalences()
     {
-        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("int", SortFieldType.INT, Random().NextBoolean())));
-        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("long", SortFieldType.LONG, Random().NextBoolean())));
+        CheckSorts(MatchAllDocsQuery.Instance, new Sort(new SortField("int", SortFieldType.Int, Random().NextBoolean())));
+        CheckSorts(MatchAllDocsQuery.Instance, new Sort(new SortField("long", SortFieldType.Long, Random().NextBoolean())));
     }
 
     public virtual void TestHashCodeAndEquals()
@@ -94,7 +93,7 @@ public class TestLongValuesSource : LuceneTestCase
         for (int i = 0; i < n; i++)
         {
             Sort sort = RandomSort();
-            CheckSorts(MatchAllDocsQuery.INSTANCE, sort);
+            CheckSorts(MatchAllDocsQuery.Instance, sort);
             CheckSorts(new TermQuery(new Term("english", "one")), sort);
         }
     }
@@ -110,8 +109,8 @@ public class TestLongValuesSource : LuceneTestCase
         bool reversed = Random().NextBoolean();
         SortField[] fields = new SortField[]
         {
-            new SortField("int", SortFieldType.INT, reversed),
-            new SortField("long", SortFieldType.LONG, reversed)
+            new SortField("int", SortFieldType.Int, reversed),
+            new SortField("long", SortFieldType.Long, reversed)
         };
         Collections.Shuffle(Arrays.AsList(fields), Random());
         int numSorts = TestUtil.NextInt(Random(), 1, fields.Length);
@@ -128,23 +127,23 @@ public class TestLongValuesSource : LuceneTestCase
             if (Random().NextInt(3) > 0)
             {
                 SortField s = original[i];
-                bool reverse = s.GetType() == SortFieldType.SCORE || s.GetReverse();
+                bool reverse = s.GetType() == SortFieldType.Score || s.GetReverse();
                 switch (s.GetType())
                 {
-                    case INT:
+                    case SortFieldType.Int:
                         mutated[i] = LongValuesSource.FromIntField(s.GetField()).GetSortField(reverse);
                         break;
-                    case LONG:
+                    case SortFieldType.Long:
                         mutated[i] = LongValuesSource.FromLongField(s.GetField()).GetSortField(reverse);
                         break;
-                    case CUSTOM:
-                    case DOUBLE:
-                    case FLOAT:
-                    case DOC:
-                    case REWRITEABLE:
-                    case STRING:
-                    case STRING_VAL:
-                    case SCORE:
+                    case SortFieldType.Custom:
+                    case SortFieldType.Double:
+                    case SortFieldType.Float:
+                    case SortFieldType.Doc:
+                    case SortFieldType.Rewriteable:
+                    case SortFieldType.String:
+                    case SortFieldType.StringVal:
+                    case SortFieldType.Score:
                     default:
                         mutated[i] = original[i];
                         break;

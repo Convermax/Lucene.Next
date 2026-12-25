@@ -25,7 +25,7 @@ public class TestTermBytesComparator : LuceneTestCase
         };
         IList<BlockLine> lines = GenerateBlockLines(vocab);
         Directory directory = new ByteBuffersDirectory();
-        using (IndexOutput indexOutput = directory.CreateOutput("temp.bin", IOContext.DEFAULT))
+        using (IndexOutput indexOutput = directory.CreateOutput("temp.bin", IOContext.Default))
         {
             indexOutput.WriteVInt(5);
         }
@@ -50,7 +50,7 @@ public class TestTermBytesComparator : LuceneTestCase
     private void AssertAlwaysGreater(MockBlockReader blockReader, BytesRef lookedTerm)
     {
         TermsEnum.SeekStatus seekStatus = AssertGreaterUntil(-1, blockReader, lookedTerm);
-        AssertEquals(TermsEnum.SeekStatus.END, seekStatus);
+        AssertEquals(TermsEnum.SeekStatus.End, seekStatus);
     }
 
     private IList<BlockLine> GenerateBlockLines(TermBytes[] words)
@@ -67,7 +67,7 @@ public class TestTermBytesComparator : LuceneTestCase
     internal class MockBlockReader : BlockReader
     {
         private IList<BlockLine> lines;
-        internal MockBlockReader(IList<BlockLine> lines, Directory directory) : base(null, directory.OpenInput("temp.bin", IOContext.DEFAULT), CreateMockPostingReaderBase(), new FieldMetadata(null, 1), null)
+        internal MockBlockReader(IList<BlockLine> lines, Directory directory) : base(null, directory.OpenInput("temp.bin", IOContext.Default), CreateMockPostingReaderBase(), new FieldMetadata(null, 1), null)
         {
             this.lines = lines;
         }

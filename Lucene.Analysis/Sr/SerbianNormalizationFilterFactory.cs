@@ -23,7 +23,7 @@ public class SerbianNormalizationFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "serbianNormalization";
+    public static readonly string Name = "serbianNormalization";
     internal readonly string haircut;
     /// <summary>
     /// Creates a new SerbianNormalizationFilterFactory

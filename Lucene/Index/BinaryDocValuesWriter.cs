@@ -15,9 +15,9 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
     /// <summary>
     /// Maximum length for a binary field.
     /// </summary>
-    private static readonly int MAX_LENGTH = ArrayUtil.MAX_ARRAY_LENGTH;
+    private static readonly int MaxLength = ArrayUtil.MaxArrayLength;
     // 4 kB block sizes for PagedBytes storage:
-    private static readonly int BLOCK_BITS = 12;
+    private static readonly int BlockBits = 12;
     private readonly PagedBytes bytes;
     private readonly DataOutput bytesOut;
     private readonly Counter iwBytesUsed;
@@ -32,9 +32,9 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
     internal BinaryDocValuesWriter(FieldInfo fieldInfo, Counter iwBytesUsed)
     {
         this.fieldInfo = fieldInfo;
-        this.bytes = new PagedBytes(BLOCK_BITS);
+        this.bytes = new PagedBytes(BlockBits);
         this.bytesOut = bytes.GetDataOutput();
-        this.lengths = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
+        this.lengths = PackedLongValues.DeltaPackedBuilder(PackedInts.Compact);
         this.iwBytesUsed = iwBytesUsed;
         this.docsWithField = new DocsWithFieldSet();
         this.bytesUsed = lengths.RamBytesUsed() + docsWithField.RamBytesUsed();
@@ -53,9 +53,9 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
             throw new ArgumentException("field=\"" + fieldInfo.name + "\": null value not allowed");
         }
 
-        if (value.length > MAX_LENGTH)
+        if (value.length > MaxLength)
         {
-            throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\" is too large, must be <= " + MAX_LENGTH);
+            throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\" is too large, must be <= " + MaxLength);
         }
 
         maxLength = Math.Max(value.length, maxLength);
@@ -179,7 +179,7 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
         public override int NextDoc()
         {
             int docID = docsWithField.NextDoc();
-            if (docID != NO_MORE_DOCS)
+            if (docID != NoMoreDocs)
             {
                 int length = checked((int)lengthsIterator.Next());
                 value.SetLength(length);
@@ -237,7 +237,7 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
                 docID++;
                 if (docID == dvs.offsets.Length)
                 {
-                    return docID = NO_MORE_DOCS;
+                    return docID = NoMoreDocs;
                 }
             }
             while (dvs.offsets[docID] <= 0);
@@ -282,7 +282,7 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
             // 0 means no values for this document
             int offset = 1;
             int docID;
-            while ((docID = oldValues.NextDoc()) != NO_MORE_DOCS)
+            while ((docID = oldValues.NextDoc()) != NoMoreDocs)
             {
                 int newDocID = sortMap.OldToNew(docID);
                 values.Append(oldValues.BinaryValue());

@@ -46,11 +46,11 @@ public class LatLonDocValuesField : Field
     /// <para>@seelucene.geo.GeoEncodingUtils#decodeLatitude(int)</para>
     /// <para>@seelucene.geo.GeoEncodingUtils#decodeLongitude(int)</para>
     /// </remarks>
-    public static readonly FieldType TYPE = new FieldType();
+    public static readonly FieldType Type = new FieldType();
     static LatLonDocValuesField()
     {
-        TYPE.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
-        TYPE.Freeze();
+        Type.SetDocValuesType(DocValuesType.SortedNumeric);
+        Type.Freeze();
     }
 
     /// <summary>
@@ -61,7 +61,7 @@ public class LatLonDocValuesField : Field
     /// <param name="longitude">longitude value: must be within standard +/-180 coordinate bounds.</param>
     /// <exception cref="ArgumentException">if the field name is null or latitude or longitude are out of
     ///     bounds</exception>
-    public LatLonDocValuesField(string name, double latitude, double longitude) : base(name, TYPE)
+    public LatLonDocValuesField(string name, double latitude, double longitude) : base(name, Type)
     {
         SetLocationValue(latitude, longitude);
     }
@@ -86,9 +86,9 @@ public class LatLonDocValuesField : Field
     {
         // dv properties could be "unset", if you e.g. used only StoredField with this same name in the
         // segment.
-        if (fieldInfo.GetDocValuesType() != DocValuesType.NONE && fieldInfo.GetDocValuesType() != TYPE.DocValuesType())
+        if (fieldInfo.GetDocValuesType() != DocValuesType.None && fieldInfo.GetDocValuesType() != Type.DocValuesType())
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with docValuesType=" + fieldInfo.GetDocValuesType() + " but this type has docValuesType=" + TYPE.DocValuesType() + ", is the field really a LatLonDocValuesField?");
+            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with docValuesType=" + fieldInfo.GetDocValuesType().Name() + " but this type has docValuesType=" + Type.DocValuesType().Name() + ", is the field really a LatLonDocValuesField?");
         }
     }
 
@@ -116,7 +116,7 @@ public class LatLonDocValuesField : Field
     /// <see cref="FieldDoc"/> for the hits contains a Double instance with the distance in meters.
     /// </para>
     /// <para>
-    /// If a document is missing the field, then by default it is treated as having <c>double.POSITIVE_INFINITY</c> distance (missing values sort last).
+    /// If a document is missing the field, then by default it is treated as having <c>double.PositiveInfinity</c> distance (missing values sort last).
     /// </para>
     /// <para>
     /// If a document contains multiple values for the field, the <i>closest</i> distance to the
@@ -184,7 +184,7 @@ public class LatLonDocValuesField : Field
     public static Query NewSlowDistanceQuery(string field, double latitude, double longitude, double radiusMeters)
     {
         Circle circle = new Circle(latitude, longitude, radiusMeters);
-        return NewSlowGeometryQuery(field, ShapeField.QueryRelation.INTERSECTS, circle);
+        return NewSlowGeometryQuery(field, ShapeField.QueryRelation.Intersects, circle);
     }
 
     /// <summary>
@@ -200,7 +200,7 @@ public class LatLonDocValuesField : Field
     ///     null polygon.</exception>
     public static Query NewSlowPolygonQuery(string field, params Polygon[] polygons)
     {
-        return NewSlowGeometryQuery(field, ShapeField.QueryRelation.INTERSECTS, polygons);
+        return NewSlowGeometryQuery(field, ShapeField.QueryRelation.Intersects, polygons);
     }
 
     /// <summary>
@@ -217,12 +217,12 @@ public class LatLonDocValuesField : Field
     ///     <c>latLonGeometries</c> is null, empty or contain a null or line geometry.</exception>
     public static Query NewSlowGeometryQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] latLonGeometries)
     {
-        if (queryRelation == ShapeField.QueryRelation.INTERSECTS && latLonGeometries.Length == 1 && latLonGeometries[0] is Rectangle rect)
+        if (queryRelation == ShapeField.QueryRelation.Intersects && latLonGeometries.Length == 1 && latLonGeometries[0] is Rectangle rect)
         {
             return NewSlowBoxQuery(field, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
         }
 
-        if (queryRelation == ShapeField.QueryRelation.CONTAINS)
+        if (queryRelation == ShapeField.QueryRelation.Contains)
         {
             foreach (LatLonGeometry geometry in latLonGeometries)
             {

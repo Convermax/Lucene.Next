@@ -75,7 +75,7 @@ public class RAFDirectory : FSDirectory
         /// The maximum chunk size is 8192 bytes, because <c>RandomAccessFile</c> mallocs a native
         /// buffer outside of stack if the read buffer size is larger.
         /// </summary>
-        private static readonly int CHUNK_SIZE = 8192;
+        private static readonly int ChunkSize = 8192;
         /// <summary>
         /// the file channel we will read from
         /// </summary>
@@ -155,7 +155,7 @@ public class RAFDirectory : FSDirectory
                 {
                     while (b.HasRemaining())
                     {
-                        int toRead = Math.Min(CHUNK_SIZE, b.Remaining());
+                        int toRead = Math.Min(ChunkSize, b.Remaining());
                         int i = file.Read(b.Array(), b.Position(), toRead);
                         if (i < 0)
                         {

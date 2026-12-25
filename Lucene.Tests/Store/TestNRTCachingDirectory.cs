@@ -25,12 +25,12 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         Directory dir = NewDirectory();
         NRTCachingDirectory cachedDir = new NRTCachingDirectory(dir, 2.0, 25.0);
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         RandomIndexWriter w = new RandomIndexWriter(Random(), cachedDir, conf);
         LineFileDocs docs = new LineFileDocs(Random());
         int numDocs = TestUtil.NextInt(Random(), 100, 400);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numDocs=" + numDocs);
         }
@@ -109,8 +109,8 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         Directory fsDir = FSDirectory.Open(CreateTempDir("verify"));
         NRTCachingDirectory nrtDir = new NRTCachingDirectory(fsDir, 2.0, 25.0);
         string name = "foo_bar_0.tmp";
-        nrtDir.CreateOutput(name, IOContext.DEFAULT).Dispose();
-        IndexOutput @out = nrtDir.CreateTempOutput("foo", "bar", IOContext.DEFAULT);
+        nrtDir.CreateOutput(name, IOContext.Default).Dispose();
+        IndexOutput @out = nrtDir.CreateTempOutput("foo", "bar", IOContext.Default);
         AssertFalse(name.Equals(@out.GetName()));
         @out.Dispose();
         nrtDir.Dispose();
@@ -125,7 +125,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         nrtDir1.CreateOutput("foo", ioContext).Dispose();
         nrtDir1.CreateTempOutput("bar", "baz", ioContext).Dispose();
         Directory nrtDir2 = new AnonymousNRTCachingDirectory1(dir, 1, 1);
-        ioContext = IOContext.DEFAULT;
+        ioContext = IOContext.Default;
         nrtDir2.CreateOutput("foo", ioContext).Dispose();
         nrtDir2.CreateTempOutput("bar", "baz", ioContext).Dispose();
         dir.Dispose();

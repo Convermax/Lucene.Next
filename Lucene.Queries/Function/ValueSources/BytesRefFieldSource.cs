@@ -19,7 +19,7 @@ public class BytesRefFieldSource : FieldCacheSource
         FieldInfo fieldInfo = readerContext.Reader().GetFieldInfos().FieldInfo(field);
         // To be sorted or not to be sorted, that is the question
         // TODO: do it cleaner?
-        if (fieldInfo != null && fieldInfo.GetDocValuesType() == DocValuesType.BINARY)
+        if (fieldInfo != null && fieldInfo.GetDocValuesType() == DocValuesType.Binary)
         {
             BinaryDocValues arr = Index.DocValues.GetBinary(readerContext.Reader(), field);
             return new AnonymousFunctionValues(this, arr);

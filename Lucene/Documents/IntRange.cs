@@ -18,7 +18,7 @@ namespace Lucene.Documents;
 /// </para>
 /// <para>
 /// Multiple values for the same field in one document is supported, and open ended ranges can be
-/// defined using <c>Integer.MIN_VALUE</c> and <c>Integer.MAX_VALUE</c>.
+/// defined using <c>Integer.MinValue</c> and <c>Integer.MaxValue</c>.
 /// </para>
 /// <para>
 /// This field defines the following static factory methods for common search operations over
@@ -38,7 +38,7 @@ public class IntRange : Field
     /// <summary>
     /// stores integer values so number of bytes is 4
     /// </summary>
-    public static readonly int BYTES = sizeof(int);
+    public static readonly int Bytes = sizeof(int);
     /// <summary>
     /// Create a new IntRange type, from min/max parallel arrays
     /// </summary>
@@ -62,7 +62,7 @@ public class IntRange : Field
 
         FieldType ft = new FieldType();
         // dimensions is set as 2*dimension size (min/max per dimension)
-        ft.SetDimensions(dimensions * 2, BYTES);
+        ft.SetDimensions(dimensions * 2, Bytes);
         ft.Freeze();
         return ft;
     }
@@ -70,8 +70,8 @@ public class IntRange : Field
     /// <summary>
     /// Changes the values of the field.
     /// </summary>
-    /// <param name="min">array of min values. (accepts <c>Integer.NEGATIVE_INFINITY</c>)</param>
-    /// <param name="max">array of max values. (accepts <c>Integer.POSITIVE_INFINITY</c>)</param>
+    /// <param name="min">array of min values. (accepts <c>Integer.NegativeInfinity</c>)</param>
+    /// <param name="max">array of max values. (accepts <c>Integer.PositiveInfinity</c>)</param>
     /// <exception cref="ArgumentException">if <c>min</c> or <c>max</c> is invalid</exception>
     public virtual void SetRangeValues(int[] min, int[] max)
     {
@@ -84,7 +84,7 @@ public class IntRange : Field
         byte[] bytes;
         if (fieldsData == null)
         {
-            bytes = new byte[BYTES * 2 * min.Length];
+            bytes = new byte[Bytes * 2 * min.Length];
             fieldsData = new BytesRef(bytes);
         }
         else
@@ -122,7 +122,7 @@ public class IntRange : Field
     internal static byte[] Encode(int[] min, int[] max)
     {
         CheckArgs(min, max);
-        byte[] b = new byte[BYTES * 2 * min.Length];
+        byte[] b = new byte[Bytes * 2 * min.Length];
         VerifyAndEncode(min, max, b);
         return b;
     }
@@ -137,7 +137,7 @@ public class IntRange : Field
     /// </summary>
     internal static void VerifyAndEncode(int[] min, int[] max, byte[] bytes)
     {
-        for (int d = 0, i = 0, j = min.Length * BYTES; d < min.Length; ++d, i += BYTES, j += BYTES)
+        for (int d = 0, i = 0, j = min.Length * Bytes; d < min.Length; ++d, i += Bytes, j += Bytes)
         {
             if (double.IsNaN(min[d]))
             {
@@ -194,7 +194,7 @@ public class IntRange : Field
     /// </summary>
     internal static int DecodeMin(byte[] b, int dimension)
     {
-        int offset = dimension * BYTES;
+        int offset = dimension * Bytes;
         return NumericUtils.SortableBytesToInt(b, offset);
     }
 
@@ -203,7 +203,7 @@ public class IntRange : Field
     /// </summary>
     internal static int DecodeMax(byte[] b, int dimension)
     {
-        int offset = b.Length / 2 + dimension * BYTES;
+        int offset = b.Length / 2 + dimension * Bytes;
         return NumericUtils.SortableBytesToInt(b, offset);
     }
 
@@ -218,7 +218,7 @@ public class IntRange : Field
     ///     invalid</exception>
     public static Query NewIntersectsQuery(string field, int[] min, int[] max)
     {
-        return NewRelationQuery(field, min, max, QueryType.INTERSECTS);
+        return NewRelationQuery(field, min, max, QueryType.Intersects);
     }
 
     /// <summary>
@@ -232,7 +232,7 @@ public class IntRange : Field
     ///     invalid</exception>
     public static Query NewContainsQuery(string field, int[] min, int[] max)
     {
-        return NewRelationQuery(field, min, max, QueryType.CONTAINS);
+        return NewRelationQuery(field, min, max, QueryType.Contains);
     }
 
     /// <summary>
@@ -246,7 +246,7 @@ public class IntRange : Field
     ///     invalid</exception>
     public static Query NewWithinQuery(string field, int[] min, int[] max)
     {
-        return NewRelationQuery(field, min, max, QueryType.WITHIN);
+        return NewRelationQuery(field, min, max, QueryType.Within);
     }
 
     /// <summary>
@@ -262,7 +262,7 @@ public class IntRange : Field
     ///     invalid</exception>
     public static Query NewCrossesQuery(string field, int[] min, int[] max)
     {
-        return NewRelationQuery(field, min, max, QueryType.CROSSES);
+        return NewRelationQuery(field, min, max, QueryType.Crosses);
     }
 
     /// <summary>

@@ -23,7 +23,7 @@ public class TestTruncateTokenFilter : BaseTokenStreamTestCase
     public virtual void TestRandom()
     {
         var rnd = Random();
-        for (int i = 0; i < 50 * RANDOM_MULTIPLIER; i++)
+        for (int i = 0; i < 50 * RandomMultiplier; i++)
         {
             var truncateLength = rnd.NextInt(5) + 1;
             string text = TestUtil.RandomAnalysisString(rnd, 200, false);
@@ -63,14 +63,14 @@ public class TestTruncateTokenFilter : BaseTokenStreamTestCase
         var rnd = Random();
         var truncateLength = rnd.NextInt(5) + 1;
         Analyzer a = new AnonymousAnalyzer(truncateLength);
-        CheckRandomData(rnd, a, 20 * RANDOM_MULTIPLIER, truncateLength * 2);
+        CheckRandomData(rnd, a, 20 * RandomMultiplier, truncateLength * 2);
     }
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, TruncateTokenFilter.TruncateAfterCodePoints(tokenizer, truncateLength));
         }
 

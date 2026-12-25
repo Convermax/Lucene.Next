@@ -123,9 +123,9 @@ public class TestStableTflSimilarity : BaseSimilarityTestCase
 
         // the no-arg constructor uses the documented defaults
         StableTflSimilarity defaults = new StableTflSimilarity();
-        AssertEquals(StableTflSimilarity.DEFAULT_K1, defaults.GetK1(), 0F);
-        AssertEquals(StableTflSimilarity.DEFAULT_C, defaults.GetC(), 0F);
-        AssertEquals(StableTflSimilarity.DEFAULT_K3, defaults.GetK3(), 0F);
+        AssertEquals(StableTflSimilarity.DefaultK1, defaults.GetK1(), 0F);
+        AssertEquals(StableTflSimilarity.DefaultC, defaults.GetC(), 0F);
+        AssertEquals(StableTflSimilarity.DefaultK3, defaults.GetK3(), 0F);
     }
 
     public virtual void TestToString()

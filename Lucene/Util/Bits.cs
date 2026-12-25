@@ -38,8 +38,8 @@ public interface IBits
     /// </para>
     /// <code>
     /// for (int i = bitSet.nextSetBit(0);
-    ///     i != DocIdSetIterator.NO_MORE_DOCS;
-    ///     i = i + 1 &gt;= bitSet.length() ? DocIdSetIterator.NO_MORE_DOCS : bitSet.nextSetBit(i + 1)) {
+    ///     i != DocIdSetIterator.NoMoreDocs;
+    ///     i = i + 1 &gt;= bitSet.length() ? DocIdSetIterator.NoMoreDocs : bitSet.nextSetBit(i + 1)) {
     ///   if (get(offset + i) == false) {
     ///     bitSet.clear(i);
     ///   }
@@ -48,7 +48,7 @@ public interface IBits
     /// </summary>
     void ApplyMask(FixedBitSet bitSet, int offset)
     {
-        for (int i = bitSet.NextSetBit(0); i != DocIdSetIterator.NO_MORE_DOCS; i = i + 1 >= bitSet.Length() ? DocIdSetIterator.NO_MORE_DOCS : bitSet.NextSetBit(i + 1))
+        for (int i = bitSet.NextSetBit(0); i != DocIdSetIterator.NoMoreDocs; i = i + 1 >= bitSet.Length() ? DocIdSetIterator.NoMoreDocs : bitSet.NextSetBit(i + 1))
         {
             if (Get(offset + i) == false)
             {
@@ -57,7 +57,7 @@ public interface IBits
         }
     }
 
-    internal static IBits[] EMPTY_ARRAY = new IBits[0];
+    internal static IBits[] EmptyArray = new IBits[0];
     /// <summary>
     /// Bits impl of the specified length with all bits set.
     /// </summary>

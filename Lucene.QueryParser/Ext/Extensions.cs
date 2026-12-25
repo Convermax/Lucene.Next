@@ -27,12 +27,12 @@ public class Extensions
     /// <summary>
     /// The default extension field delimiter character. This constant is set to ':'
     /// </summary>
-    public static readonly char DEFAULT_EXTENSION_FIELD_DELIMITER = ':';
+    public static readonly char DefaultExtensionFieldDelimiter = ':';
     /// <summary>
-    /// Creates a new <see cref="Lucene.QueryParsers.Ext.Extensions"/> instance with the <see cref="DEFAULT_EXTENSION_FIELD_DELIMITER"/>
+    /// Creates a new <see cref="Lucene.QueryParsers.Ext.Extensions"/> instance with the <see cref="DefaultExtensionFieldDelimiter"/>
     /// as a delimiter character.
     /// </summary>
-    public Extensions() : this(DEFAULT_EXTENSION_FIELD_DELIMITER)
+    public Extensions() : this(DefaultExtensionFieldDelimiter)
     {
     }
 

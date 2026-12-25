@@ -43,7 +43,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         AssertEquals(9, iterator.LongValue());
         AssertEquals(5, iterator.NextDoc());
         AssertEquals(24, iterator.LongValue());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.NextDoc());
     }
 
     public virtual void TestUpdateAndResetSameDoc()
@@ -55,7 +55,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         NumericDocValuesFieldUpdates.Iterator iterator = updates.GetEnumerator();
         AssertEquals(0, iterator.NextDoc());
         AssertFalse(iterator.HasValue());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.NextDoc());
     }
 
     public virtual void TestUpdateAndResetUpdateSameDoc()
@@ -69,7 +69,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         AssertEquals(0, iterator.NextDoc());
         AssertTrue(iterator.HasValue());
         AssertEquals(2, iterator.LongValue());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.NextDoc());
     }
 
     public virtual void TestUpdatesAndResetRandom()
@@ -107,7 +107,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         updates.Finish();
         NumericDocValuesFieldUpdates.Iterator iterator = updates.GetEnumerator();
         int idx = 0;
-        while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+        while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
             AssertEquals(idx, iterator.DocID());
             if (values[idx] == null)
@@ -180,7 +180,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         AssertEquals(any, update.Any());
         AssertEquals(delGen, iterator.DelGen());
         int index = 0;
-        while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+        while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
             int doc = iterator.DocID();
             if (index < iterator.DocID())

@@ -10,11 +10,11 @@ public class TestCachingMergeContext : LuceneTestCase
     {
         MockMergeContext mergeContext = new MockMergeContext();
         CachingMergeContext cachingMergeContext = new CachingMergeContext(mergeContext);
-        byte[] id = new byte[StringHelper.ID_LENGTH];
+        byte[] id = new byte[StringHelper.IdLength];
         SegmentInfo segmentInfo = new SegmentInfo(
             new ByteBuffersDirectory(),
-            Version.LATEST,
-            Version.LATEST,
+            Version.Latest,
+            Version.Latest,
             "_0",
             1,
             false,

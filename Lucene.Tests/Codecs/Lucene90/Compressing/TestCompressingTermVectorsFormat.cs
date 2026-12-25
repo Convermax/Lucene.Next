@@ -12,7 +12,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
 {
     protected override Codec GetCodec()
     {
-        if (TEST_NIGHTLY)
+        if (TestNightly)
         {
             return CompressingCodec.RandomInstance(Random());
         }
@@ -24,12 +24,12 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
 
     public virtual void TestDictionaryReuse()
     {
-        FieldType type = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType type = new FieldType(TextField.TypeNotStored);
         type.SetStoreTermVectors(true);
         type.Freeze();
         using (Directory dir = NewDirectory())
         {
-            using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb).SetMergePolicy(NoMergePolicy.Instance)))
             {
                 string[] values = new string[] { "a".Repeat(128), "b".Repeat(128), null, "c".Repeat(128), "d".Repeat(128), "e".Repeat(128) };
                 foreach (string value in values)
@@ -75,7 +75,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
         doc.Add(new Field("foo", "this is a test", ft));
         iw.AddDocument(doc);
@@ -83,7 +83,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         Terms terms = ir.TermVectors().Get(0, "foo");
         AssertNotNull(terms);
         TermsEnum termsEnum = terms.GetEnumerator();
-        AssertEquals(SeekStatus.FOUND, termsEnum.SeekCeil(new BytesRef("this")));
+        AssertEquals(SeekStatus.Found, termsEnum.SeekCeil(new BytesRef("this")));
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => termsEnum.Ord());
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => termsEnum.SeekExact(0));
         ir.Dispose();
@@ -98,7 +98,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
     public virtual void TestChunkCleanup()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // we have to enforce certain things like maxDocsPerChunk to cause dirty chunks to be created
         // by this test.
         iwConf.SetCodec(CompressingCodec.RandomInstance(Random(), 4 * 1024, 4, false, 8));
@@ -107,7 +107,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         for (int i = 0; i < 5; i++)
         {
             Document subdoc = new Document();
-            FieldType subft = new FieldType(TextField.TYPE_NOT_STORED);
+            FieldType subft = new FieldType(TextField.TypeNotStored);
             subft.SetStoreTermVectors(true);
             subdoc.Add(new Field("text", "not very long at all", subft));
             iw.AddDocument(subdoc);
@@ -130,7 +130,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         iw.ForceMerge(1);
         // add one more doc and merge again
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
         doc.Add(new Field("text", "not very long at all", ft));
         iw.AddDocument(doc);

@@ -19,15 +19,15 @@ public class TestParallelTermEnum : LuceneTestCase
         rd1 = NewDirectory();
         IndexWriter iw1 = new IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
         doc = new Document();
-        doc.Add(NewTextField("field1", "the quick brown fox jumps", Field.Store.YES));
-        doc.Add(NewTextField("field2", "the quick brown fox jumps", Field.Store.YES));
+        doc.Add(NewTextField("field1", "the quick brown fox jumps", Field.Store.Yes));
+        doc.Add(NewTextField("field2", "the quick brown fox jumps", Field.Store.Yes));
         iw1.AddDocument(doc);
         iw1.Dispose();
         rd2 = NewDirectory();
         IndexWriter iw2 = new IndexWriter(rd2, NewIndexWriterConfig(new MockAnalyzer(Random())));
         doc = new Document();
-        doc.Add(NewTextField("field1", "the fox jumps over the lazy dog", Field.Store.YES));
-        doc.Add(NewTextField("field3", "the fox jumps over the lazy dog", Field.Store.YES));
+        doc.Add(NewTextField("field1", "the fox jumps over the lazy dog", Field.Store.Yes));
+        doc.Add(NewTextField("field3", "the fox jumps over the lazy dog", Field.Store.Yes));
         iw2.AddDocument(doc);
         iw2.Dispose();
         this.ir1 = GetOnlyLeafReader(DirectoryReader.Open(rd1));
@@ -52,10 +52,10 @@ public class TestParallelTermEnum : LuceneTestCase
             BytesRef b = te.Next();
             AssertNotNull(b);
             AssertEquals(t, b.Utf8ToString());
-            PostingsEnum td = TestUtil.Docs(Random(), te, null, PostingsEnum.NONE);
-            AssertTrue(td.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+            PostingsEnum td = TestUtil.Docs(Random(), te, null, PostingsEnum.None);
+            AssertTrue(td.NextDoc() != DocIdSetIterator.NoMoreDocs);
             AssertEquals(0, td.DocID());
-            AssertEquals(td.NextDoc(), DocIdSetIterator.NO_MORE_DOCS);
+            AssertEquals(td.NextDoc(), DocIdSetIterator.NoMoreDocs);
         }
 
         AssertNull(te.Next());

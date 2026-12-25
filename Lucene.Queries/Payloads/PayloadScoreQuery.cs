@@ -59,7 +59,7 @@ public class PayloadScoreQuery : SpanQuery
 
     public override void Visit(QueryVisitor visitor)
     {
-        wrappedQuery.Visit(visitor.GetSubVisitor(Occur.MUST, this));
+        wrappedQuery.Visit(visitor.GetSubVisitor(Occur.Must, this));
     }
 
     public override string ToString(string field)
@@ -117,7 +117,7 @@ public class PayloadScoreQuery : SpanQuery
 
         public override Lucene.Queries.Spans.Spans GetSpans(LeafReaderContext ctx, Postings requiredPostings)
         {
-            return innerWeight.GetSpans(ctx, requiredPostings.AtLeast(Postings.PAYLOADS));
+            return innerWeight.GetSpans(ctx, requiredPostings.AtLeast(Postings.Payloads));
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
@@ -145,7 +145,7 @@ public class PayloadScoreQuery : SpanQuery
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
-            Spans.Spans spans = GetSpans(context, Postings.PAYLOADS);
+            Spans.Spans spans = GetSpans(context, Postings.Payloads);
             if (spans == null)
             {
                 return null;
@@ -173,7 +173,7 @@ public class PayloadScoreQuery : SpanQuery
 
         protected override AcceptStatus Accept(Lucene.Queries.Spans.Spans candidate)
         {
-            return AcceptStatus.YES;
+            return AcceptStatus.Yes;
         }
 
         protected internal override void DoStartCurrentDoc()

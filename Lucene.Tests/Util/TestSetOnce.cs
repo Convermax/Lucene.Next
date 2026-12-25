@@ -9,10 +9,10 @@ public class TestSetOnce : LuceneTestCase
     {
         internal SetOnce<int> set;
         internal bool success = false;
-        internal readonly Random RAND;
+        internal readonly Random Rand;
         public SetOnceThread(Random random)
         {
-            RAND = new Random(random.NextInt());
+            Rand = new Random(random.NextInt());
         }
 
         [SuppressForbidden(reason: "Thread sleep")]
@@ -21,7 +21,7 @@ public class TestSetOnce : LuceneTestCase
             try
             {
                 // sleep for a short time
-                base.Sleep(RAND.NextInt(10));
+                base.Sleep(Rand.NextInt(10));
                 set.Set(int.Parse(GetName().Substring(2)));
                 success = true;
             }

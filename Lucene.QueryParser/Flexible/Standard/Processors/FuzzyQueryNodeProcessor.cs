@@ -22,10 +22,10 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
 /// This processor iterates the query node tree looking for every <see cref="FuzzyQueryNode"/>, when this
-/// kind of node is found, it checks on the query configuration for <c>ConfigurationKeys.FUZZY_CONFIG</c>, gets the fuzzy prefix length and default similarity from it and
+/// kind of node is found, it checks on the query configuration for <c>ConfigurationKeys.FuzzyConfig</c>, gets the fuzzy prefix length and default similarity from it and
 /// set to the fuzzy node. For more information about fuzzy prefix length check: <see cref="FuzzyQuery"/>.
 /// </summary>
-/// <remarks>See <c>ConfigurationKeys.FUZZY_CONFIG</c></remarks>
+/// <remarks>See <c>ConfigurationKeys.FuzzyConfig</c></remarks>
 /// <seealso cref="FuzzyQuery"/>
 /// <seealso cref="FuzzyQueryNode"/>
 public class FuzzyQueryNodeProcessor : QueryNodeProcessorImpl
@@ -40,7 +40,7 @@ public class FuzzyQueryNodeProcessor : QueryNodeProcessorImpl
         if (node is FuzzyQueryNode fuzzyNode)
         {
             QueryConfigHandler config = GetQueryConfigHandler();
-            Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.ANALYZER];
+            Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
             if (analyzer != null)
             {
                 // because we call utf8ToString, this will only work with the default
@@ -51,7 +51,7 @@ public class FuzzyQueryNodeProcessor : QueryNodeProcessorImpl
             }
 
             FuzzyConfig fuzzyConfig = null;
-            if ((fuzzyConfig = config[ConfigurationKeys.FUZZY_CONFIG]) != null)
+            if ((fuzzyConfig = config[ConfigurationKeys.FuzzyConfig]) != null)
             {
                 fuzzyNode.SetPrefixLength(fuzzyConfig.GetPrefixLength());
                 if (fuzzyNode.GetSimilarity() < 0)

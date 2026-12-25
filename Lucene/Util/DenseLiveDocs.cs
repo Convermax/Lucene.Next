@@ -151,7 +151,7 @@ public sealed class DenseLiveDocs : ILiveDocs
             FixedBitSet.AndRange(liveDocs, offset, bitSet, 0, length);
         }
 
-        if (length < bitSet.Length() && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NO_MORE_DOCS)
+        if (length < bitSet.Length() && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NoMoreDocs)
         {
             throw new ArgumentException("Some bits are set beyond the end of live docs");
         }
@@ -183,7 +183,7 @@ public sealed class DenseLiveDocs : ILiveDocs
 
     public override string ToString()
     {
-        return "DenseLiveDocs(maxDoc=" + maxDoc + ", deleted=" + DeletedCount() + ", deletionRate=" + String.Format(Locale.ROOT, "{0:F2}%", 100.0 * DeletedCount() / maxDoc) + ")";
+        return "DenseLiveDocs(maxDoc=" + maxDoc + ", deleted=" + DeletedCount() + ", deletionRate=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * DeletedCount() / maxDoc) + ")";
     }
 
     public bool this[int index]

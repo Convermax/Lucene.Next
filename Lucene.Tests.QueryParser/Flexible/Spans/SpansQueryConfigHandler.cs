@@ -17,7 +17,7 @@ namespace Lucene.QueryParsers.Flexible.Spans;
 
 public class SpansQueryConfigHandler : QueryConfigHandler
 {
-    public static readonly ConfigurationKey<string> UNIQUE_FIELD = ConfigurationKey.NewInstance();
+    public static readonly ConfigurationKey<string> UniqueField = ConfigurationKey.NewInstance();
     public SpansQueryConfigHandler()
     {
     }

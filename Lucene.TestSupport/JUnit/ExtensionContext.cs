@@ -37,7 +37,7 @@ public class ExtensionContext
 
     public ExecutableInvoker GetExecutableInvoker() => new ExecutableInvoker();
 
-    public ExecutionMode GetExecutionMode() => ExecutionMode.SAME_THREAD;
+    public ExecutionMode GetExecutionMode() => ExecutionMode.SameThread;
 }
 
 public class AnnotatedElement

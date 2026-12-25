@@ -38,7 +38,7 @@ internal sealed class SimpleTextBKDReader : PointValues
         this.maxPackedValue = maxPackedValue;
         this.pointCount = pointCount;
         this.docCount = docCount;
-        this.version = SimpleTextBKDWriter.VERSION_CURRENT;
+        this.version = SimpleTextBKDWriter.VersionCurrent;
         if (Asserts.Enabled && !(minPackedValue.Length == config.PackedIndexBytesLength()))
             throw new InvalidOperationException("minPackedValue.length==config.PackedIndexBytesLength()");
         if (Asserts.Enabled && !(maxPackedValue.Length == config.PackedIndexBytesLength()))
@@ -332,11 +332,11 @@ internal sealed class SimpleTextBKDReader : PointValues
                 BytesRefBuilder scratch = new BytesRefBuilder();
                 @in.Seek(this.pclass.leafBlockFPs[nodeID - this.pclass.leafNodeOffset]);
                 ReadLine(@in, scratch);
-                int count = ParseInt(scratch, BLOCK_COUNT);
+                int count = ParseInt(scratch, BlockCount);
                 for (int i = 0; i < count; i++)
                 {
                     ReadLine(@in, scratch);
-                    visitor.Visit(ParseInt(scratch, BLOCK_DOC_ID));
+                    visitor.Visit(ParseInt(scratch, BlockDocId));
                 }
             }
             else
@@ -367,9 +367,9 @@ internal sealed class SimpleTextBKDReader : PointValues
                 for (int i = 0; i < count; i++)
                 {
                     ReadLine(@in, scratch);
-                    if (Asserts.Enabled && !StartsWith(scratch, BLOCK_VALUE))
+                    if (Asserts.Enabled && !StartsWith(scratch, BlockValue))
                         throw new InvalidOperationException("StartsWith(scratch,BLOCK_VALUE)");
-                    BytesRef br = SimpleTextUtil.FromBytesRefString(StripPrefix(scratch, BLOCK_VALUE));
+                    BytesRef br = SimpleTextUtil.FromBytesRefString(StripPrefix(scratch, BlockValue));
                     if (Asserts.Enabled && !(br.length == this.pclass.config.PackedBytesLength()))
                         throw new InvalidOperationException("br.length==config.PackedBytesLength()");
                     Array.Copy(br.bytes, br.offset, scratchPackedValue, 0, this.pclass.config.PackedBytesLength());
@@ -392,11 +392,11 @@ internal sealed class SimpleTextBKDReader : PointValues
             BytesRefBuilder scratch = new BytesRefBuilder();
             @in.Seek(blockFP);
             ReadLine(@in, scratch);
-            int count = ParseInt(scratch, BLOCK_COUNT);
+            int count = ParseInt(scratch, BlockCount);
             for (int i = 0; i < count; i++)
             {
                 ReadLine(@in, scratch);
-                docIDs[i] = ParseInt(scratch, BLOCK_DOC_ID);
+                docIDs[i] = ParseInt(scratch, BlockDocId);
             }
 
             return count;

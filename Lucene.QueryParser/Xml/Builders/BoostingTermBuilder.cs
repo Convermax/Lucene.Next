@@ -27,6 +27,6 @@ public class BoostingTermBuilder : SpanBuilderBase
         string fieldName = DOMUtils.GetAttributeWithInheritanceOrFail(e, "fieldName");
         string value = DOMUtils.GetNonBlankTextOrFail(e);
         // TODO make function and decoder pluggable somehow?
-        return new PayloadScoreQuery(new SpanTermQuery(new Term(fieldName, value)), new AveragePayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
+        return new PayloadScoreQuery(new SpanTermQuery(new Term(fieldName, value)), new AveragePayloadFunction(), IPayloadDecoder.FloatDecoder);
     }
 }

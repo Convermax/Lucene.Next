@@ -16,7 +16,7 @@ public abstract class BaseSynonymParserTestCase : BaseTokenStreamTestCase
     /// <param name = "synonyms">actual synonyms. All word separators are replaced with a single space.</param>
     public static void AssertEntryEquals(SynonymMap synonymMap, string word, bool includeOrig, string[] synonyms)
     {
-        word = word.Replace(' ', SynonymMap.WORD_SEPARATOR);
+        word = word.Replace(' ', SynonymMap.WordSeparator);
         BytesRef value = Lucene.Util.Fst.Util.Get(synonymMap.fst, Lucene.Util.Fst.Util.ToUTF32(new CharsRef(word), new IntsRefBuilder()));
         AssertNotNull("No synonyms found for: " + word, value);
         ByteArrayDataInput bytesReader = new ByteArrayDataInput(value.bytes, value.offset, value.length);
@@ -30,7 +30,7 @@ public abstract class BaseSynonymParserTestCase : BaseTokenStreamTestCase
         for (int i = 0; i < count; i++)
         {
             synonymMap.words.Get(bytesReader.ReadVInt(), scratchBytes);
-            string synonym = scratchBytes.Utf8ToString().Replace(SynonymMap.WORD_SEPARATOR, ' ');
+            string synonym = scratchBytes.Utf8ToString().Replace(SynonymMap.WordSeparator, ' ');
             AssertTrue("Unexpected synonym found: " + synonym, synonymSet.Contains(synonym));
         }
     }
@@ -43,7 +43,7 @@ public abstract class BaseSynonymParserTestCase : BaseTokenStreamTestCase
     ///     out of the analyzer. All spaces will be replaced by word separators.</param>
     public static void AssertEntryAbsent(SynonymMap synonymMap, string word)
     {
-        word = word.Replace(' ', SynonymMap.WORD_SEPARATOR);
+        word = word.Replace(' ', SynonymMap.WordSeparator);
         BytesRef value = Lucene.Util.Fst.Util.Get(synonymMap.fst, Lucene.Util.Fst.Util.ToUTF32(new CharsRef(word), new IntsRefBuilder()));
         AssertNull("There should be no synonyms for: " + word, value);
     }

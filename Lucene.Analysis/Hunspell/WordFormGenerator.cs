@@ -18,8 +18,8 @@ public class WordFormGenerator
     public WordFormGenerator(Dictionary dictionary)
     {
         this.dictionary = dictionary;
-        FillAffixMap(dictionary.prefixes, AffixKind.PREFIX);
-        FillAffixMap(dictionary.suffixes, AffixKind.SUFFIX);
+        FillAffixMap(dictionary.prefixes, AffixKind.Prefix);
+        FillAffixMap(dictionary.suffixes, AffixKind.Suffix);
         stemmer = new Stemmer(dictionary);
     }
 
@@ -39,7 +39,7 @@ public class WordFormGenerator
                 for (int j = 0; j < affixIds.length; j++)
                 {
                     int id = affixIds.ints[affixIds.offset + j];
-                    char flag = dictionary.AffixData(id, AFFIX_FLAG);
+                    char flag = dictionary.AffixData(id, AffixFlag);
                     var entry = new AffixEntry(id, flag, kind, ToString(kind, io.input), Strip(id), Condition(id));
                     IList<AffixEntry> entries;
                     int index = affixes.IndexOf(flag);
@@ -68,7 +68,7 @@ public class WordFormGenerator
         char[] affixChars = new char[input.length];
         for (int i = 0; i < affixChars.Length; i++)
         {
-            affixChars[kind == AffixKind.PREFIX ? i : affixChars.Length - i - 1] = (char)input.ints[input.offset + i];
+            affixChars[kind == AffixKind.Prefix ? i : affixChars.Length - i - 1] = (char)input.ints[input.offset + i];
         }
 
         return new string(affixChars);
@@ -77,12 +77,12 @@ public class WordFormGenerator
     private IAffixCondition Condition(int affixId)
     {
         int condition = dictionary.GetAffixCondition(affixId);
-        return condition == 0 ? IAffixCondition.ALWAYS_TRUE : dictionary.patterns[condition];
+        return condition == 0 ? IAffixCondition.AlwaysTrue : dictionary.patterns[condition];
     }
 
     private string Strip(int affixId)
     {
-        int stripOrd = dictionary.AffixData(affixId, Dictionary.AFFIX_STRIP_ORD);
+        int stripOrd = dictionary.AffixData(affixId, Dictionary.AffixStripOrd);
         int stripStart = dictionary.stripOffsets[stripOrd];
         int stripEnd = dictionary.stripOffsets[stripOrd + 1];
         return new string(dictionary.stripData, stripStart, stripEnd - stripStart);
@@ -173,7 +173,7 @@ public class WordFormGenerator
         }
 
         string stem = derived.GetDictEntry().GetStem();
-        var processor = new AnonymousStemCandidateProcessor(WordContext.SIMPLE_WORD, this, stem);
+        var processor = new AnonymousStemCandidateProcessor(WordContext.SimpleWord, this, stem);
         stemmer.RemoveAffixes(chars, 0, chars.Length, true, -1, -1, -1, processor);
         return processor.foundStem && !processor.foundForbidden;
     }
@@ -205,7 +205,7 @@ public class WordFormGenerator
 
     private bool IsForbiddenWord(char[] chars, int offset, int length)
     {
-        if (dictionary.forbiddenword != FLAG_UNSET)
+        if (dictionary.forbiddenword != FlagUnset)
         {
             IntsRef forms = dictionary.LookupWord(chars, offset, length);
             if (forms != null)
@@ -295,7 +295,7 @@ public class WordFormGenerator
 
     private char[] AppendFlags(AffixEntry affix)
     {
-        char appendId = dictionary.AffixData(affix.id, AFFIX_APPEND);
+        char appendId = dictionary.AffixData(affix.id, AffixAppend);
         return appendId == 0 ? new char[0] : dictionary.flagLookup.GetFlags(appendId);
     }
 
@@ -359,7 +359,7 @@ public class WordFormGenerator
         internal virtual AffixedWord Apply(AffixedWord stem, Dictionary dictionary)
         {
             string word = stem.GetWord();
-            bool isPrefix = kind == AffixKind.PREFIX;
+            bool isPrefix = kind == AffixKind.Prefix;
             if (!(isPrefix ? word.StartsWith(strip, StringComparison.Ordinal) : word.EndsWith(strip, StringComparison.Ordinal)))
                 return null;
             string stripped = isPrefix ? word.Substring(strip.Length) : word.Substring(0, word.Length - strip.Length);
@@ -375,7 +375,7 @@ public class WordFormGenerator
 
     private bool IsCompatibleWithPreviousAffixes(AffixedWord stem, AffixKind kind, char flag)
     {
-        bool isPrefix = kind == AffixKind.PREFIX;
+        bool isPrefix = kind == AffixKind.Prefix;
         IList<Affix> sameAffixes = isPrefix ? stem.GetPrefixes() : stem.GetSuffixes();
         int size = sameAffixes.Count;
         if (size == 2)
@@ -411,7 +411,7 @@ public class WordFormGenerator
             {
                 checkCanceled();
                 stemToPossibleFlags.ComputeIfAbsent(word, (_) => new LinkedHashSet<FlagSet>());
-                var processor = new AnonymousStemCandidateProcessor1(WordContext.SIMPLE_WORD, this, word);
+                var processor = new AnonymousStemCandidateProcessor1(WordContext.SimpleWord, this, word);
                 processor.RegisterStem(word);
                 this.pclass.stemmer.RemoveAffixes(word.ToCharArray(), 0, word.Length, true, -1, -1, -1, processor);
             }
@@ -426,13 +426,13 @@ public class WordFormGenerator
                 string candidate = new string(chars, offset, length);
                 CharHashSet flags = new CharHashSet();
                 if (outerPrefix >= 0)
-                    flags.Add(this.pclass.pclass.dictionary.AffixData(outerPrefix, AFFIX_FLAG));
+                    flags.Add(this.pclass.pclass.dictionary.AffixData(outerPrefix, AffixFlag));
                 if (innerPrefix >= 0)
-                    flags.Add(this.pclass.pclass.dictionary.AffixData(innerPrefix, AFFIX_FLAG));
+                    flags.Add(this.pclass.pclass.dictionary.AffixData(innerPrefix, AffixFlag));
                 if (outerSuffix >= 0)
-                    flags.Add(this.pclass.pclass.dictionary.AffixData(outerSuffix, AFFIX_FLAG));
+                    flags.Add(this.pclass.pclass.dictionary.AffixData(outerSuffix, AffixFlag));
                 if (innerSuffix >= 0)
-                    flags.Add(this.pclass.pclass.dictionary.AffixData(innerSuffix, AFFIX_FLAG));
+                    flags.Add(this.pclass.pclass.dictionary.AffixData(innerSuffix, AffixFlag));
                 FlagSet flagSet = new FlagSet(flags, this.pclass.pclass.dictionary);
                 StemWithFlags swf = new StemWithFlags(candidate, Set.Of(flagSet));
                 if (this.pclass.forbidden.IsEmpty() || this.pclass.AllGenerated(swf).Stream().NoneMatch(this.pclass.forbidden.Contains))
@@ -535,7 +535,7 @@ public class WordFormGenerator
             {
                 if (wordSet.Contains(extra) || existingStems.Contains(extra))
                     continue;
-                if (forbidden.Contains(extra) && this.pclass.dictionary.forbiddenword != FLAG_UNSET)
+                if (forbidden.Contains(extra) && this.pclass.dictionary.forbiddenword != FlagUnset)
                 {
                     AddEntry(toEdit, toAdd, extra, CharHashSet.From(this.pclass.dictionary.forbiddenword));
                 }

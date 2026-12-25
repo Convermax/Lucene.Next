@@ -89,7 +89,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
     private readonly LongObjectHashMap<PriorityQueue<ScoreDocKey>> perKeyQueues;
     protected int maxNumPerKey;
     private readonly ArrayDeque<PriorityQueue<ScoreDocKey>> sparePerKeyQueues = new ArrayDeque<PriorityQueue<ScoreDocKey>>();
-    public DiversifiedTopDocsCollector(int numHits, int maxHitsPerKey) : base(new PriorityQueueWithSlowRemove(numHits, (a, b) => KEY_COMPARATOR.Compare(a, b) < 0))
+    public DiversifiedTopDocsCollector(int numHits, int maxHitsPerKey) : base(new PriorityQueueWithSlowRemove(numHits, (a, b) => KeyComparator.Compare(a, b) < 0))
     {
         this.globalQueue = (PriorityQueueWithSlowRemove)pq;
         this.perKeyQueues = new LongObjectHashMap<PriorityQueue<ScoreDocKey>>();
@@ -103,22 +103,22 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
     protected abstract NumericDocValues GetKeys(LeafReaderContext context);
     public override ScoreMode ScoreMode()
     {
-        return Lucene.Search.ScoreMode.COMPLETE;
+        return Lucene.Search.ScoreMode.Complete;
     }
 
     protected override TopDocs NewTopDocs(ScoreDoc[] results, int start)
     {
         if (results == null)
         {
-            return EMPTY_TOPDOCS;
+            return EmptyTopdocs;
         }
 
-        return new TopDocs(new TotalHits(totalHits, TotalHitsRelation.EQUAL_TO), results);
+        return new TopDocs(new TotalHits(totalHits, TotalHitsRelation.EqualTo), results);
     }
 
     protected virtual ScoreDocKey Insert(ScoreDocKey addition, int docBase, NumericDocValues keys)
     {
-        if (globalQueue.Count() >= numHits && KEY_COMPARATOR.Compare(addition, globalQueue.Top()) < 0)
+        if (globalQueue.Count() >= numHits && KeyComparator.Compare(addition, globalQueue.Top()) < 0)
         {
             // Queue is full and proposed addition is not a globally
             // competitive score
@@ -149,7 +149,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         {
             if (sparePerKeyQueues.IsEmpty())
             {
-                thisKeyQ = PriorityQueue.UsingComparator(maxNumPerKey, KEY_COMPARATOR);
+                thisKeyQ = PriorityQueue.UsingComparator(maxNumPerKey, KeyComparator);
             }
             else
             {
@@ -254,7 +254,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         }
     }
 
-    private static readonly IComparer<ScoreDocKey> KEY_COMPARATOR = IFloatComparator.Comparing<ScoreDocKey>((sd) => sd.score).ThenComparing(Comparator.Comparing<ScoreDocKey, int>((sd) => sd.doc, Comparator.ReverseOrder<int>()));
+    private static readonly IComparer<ScoreDocKey> KeyComparator = IFloatComparator.Comparing<ScoreDocKey>((sd) => sd.score).ThenComparing(Comparator.Comparing<ScoreDocKey, int>((sd) => sd.doc, Comparator.ReverseOrder<int>()));
     //
     /// <summary>
     /// An extension to ScoreDoc that includes a key used for grouping purposes

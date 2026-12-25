@@ -95,7 +95,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
     {
         base.Start(field, first);
         termFreqAtt = fieldState.termFreqAttribute;
-        if (Asserts.Enabled && !(field.FieldType().IndexOptions != IndexOptions.NONE))
+        if (Asserts.Enabled && !(field.FieldType().IndexOptions != IndexOptions.None))
             throw new InvalidOperationException("field.FieldType().IndexOptions()!=IndexOptions.NONE");
         if (first)
         {

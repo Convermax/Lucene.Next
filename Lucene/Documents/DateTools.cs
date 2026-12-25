@@ -18,13 +18,13 @@ namespace Lucene.Documents;
 /// </summary>
 public class DateTools
 {
-    internal static readonly TimeZoneInfo GMT = TimeZoneInfo.FindSystemTimeZoneById("GMT");
-    private static readonly ThreadLocal<Calendar> TL_CAL = new ThreadLocal<Calendar>(() => Calendar.GetInstance(GMT, Locale.ROOT));
+    internal static readonly TimeZoneInfo Gmt = TimeZoneInfo.FindSystemTimeZoneById("GMT");
+    private static readonly ThreadLocal<Calendar> TlCal = new ThreadLocal<Calendar>(() => Calendar.GetInstance(Gmt, Locale.Root));
 
     // indexed by format length
-    private static readonly ThreadLocal<SimpleDateFormat[]> TL_FORMATS = new ThreadLocal<SimpleDateFormat[]>(() =>
+    private static readonly ThreadLocal<SimpleDateFormat[]> TlFormats = new ThreadLocal<SimpleDateFormat[]>(() =>
     {
-        SimpleDateFormat[] arr = new SimpleDateFormat[((int)Resolution.MILLISECOND) + 1];
+        SimpleDateFormat[] arr = new SimpleDateFormat[((int)Resolution.Millisecond) + 1];
         foreach (Resolution resolution in Enum.GetValues<Resolution>())
         {
             arr[(int)resolution] = (SimpleDateFormat)resolution.Format().Clone();
@@ -58,7 +58,7 @@ public class DateTools
     public static string TimeToString(long time, Resolution? resolution)
     {
         DateTime date = Round(time, resolution).AsMsDateTime();
-        return TL_FORMATS.Value[(int)resolution].Format(date);
+        return TlFormats.Value[(int)resolution].Format(date);
     }
 
     /// <summary>
@@ -84,7 +84,7 @@ public class DateTools
     {
         try
         {
-            return TL_FORMATS.Value[dateString.Length].Parse(dateString);
+            return TlFormats.Value[dateString.Length].Parse(dateString);
         }
         catch (Exception e)
         {
@@ -114,48 +114,48 @@ public class DateTools
     ///     expressed as milliseconds since January 1, 1970, 00:00:00 GMT</returns>
     public static long Round(long time, Resolution? resolution)
     {
-        Calendar calInstance = TL_CAL.Value;
+        Calendar calInstance = TlCal.Value;
         calInstance.SetTimeInMillis(time);
         switch (resolution)
         {
-            case Resolution.YEAR:
-                calInstance[Calendar.MONTH] = 0;
-                calInstance[Calendar.DAY_OF_MONTH] = 1;
-                calInstance[Calendar.HOUR_OF_DAY] = 0;
-                calInstance[Calendar.MINUTE] = 0;
-                calInstance[Calendar.SECOND] = 0;
-                calInstance[Calendar.MILLISECOND] = 0;
+            case Resolution.Year:
+                calInstance[Calendar.Month] = 0;
+                calInstance[Calendar.DayOfMonth] = 1;
+                calInstance[Calendar.HourOfDay] = 0;
+                calInstance[Calendar.Minute] = 0;
+                calInstance[Calendar.Second] = 0;
+                calInstance[Calendar.Millisecond] = 0;
                 break;
-            case Resolution.MONTH:
-                calInstance[Calendar.DAY_OF_MONTH] = 1;
-                calInstance[Calendar.HOUR_OF_DAY] = 0;
-                calInstance[Calendar.MINUTE] = 0;
-                calInstance[Calendar.SECOND] = 0;
-                calInstance[Calendar.MILLISECOND] = 0;
+            case Resolution.Month:
+                calInstance[Calendar.DayOfMonth] = 1;
+                calInstance[Calendar.HourOfDay] = 0;
+                calInstance[Calendar.Minute] = 0;
+                calInstance[Calendar.Second] = 0;
+                calInstance[Calendar.Millisecond] = 0;
                 break;
-            case Resolution.DAY:
-                calInstance[Calendar.HOUR_OF_DAY] = 0;
-                calInstance[Calendar.MINUTE] = 0;
-                calInstance[Calendar.SECOND] = 0;
-                calInstance[Calendar.MILLISECOND] = 0;
+            case Resolution.Day:
+                calInstance[Calendar.HourOfDay] = 0;
+                calInstance[Calendar.Minute] = 0;
+                calInstance[Calendar.Second] = 0;
+                calInstance[Calendar.Millisecond] = 0;
                 break;
-            case Resolution.HOUR:
-                calInstance[Calendar.MINUTE] = 0;
-                calInstance[Calendar.SECOND] = 0;
-                calInstance[Calendar.MILLISECOND] = 0;
+            case Resolution.Hour:
+                calInstance[Calendar.Minute] = 0;
+                calInstance[Calendar.Second] = 0;
+                calInstance[Calendar.Millisecond] = 0;
                 break;
-            case Resolution.MINUTE:
-                calInstance[Calendar.SECOND] = 0;
-                calInstance[Calendar.MILLISECOND] = 0;
+            case Resolution.Minute:
+                calInstance[Calendar.Second] = 0;
+                calInstance[Calendar.Millisecond] = 0;
                 break;
-            case Resolution.SECOND:
-                calInstance[Calendar.MILLISECOND] = 0;
+            case Resolution.Second:
+                calInstance[Calendar.Millisecond] = 0;
                 break;
-            case Resolution.MILLISECOND:
+            case Resolution.Millisecond:
                 // don't cut off anything
                 break;
             default:
-                throw new ArgumentException("unknown resolution " + resolution);
+                throw new ArgumentException("unknown resolution " + resolution?.Name());
         }
 
         return calInstance.GetTimeInMillis();
@@ -173,7 +173,7 @@ public class DateTools
         /// <summary>
         /// Limit a date's resolution to year granularity.
         /// </summary>
-        YEAR = 4,
+        Year = 4,
         // /**
         //  * Limit a date's resolution to month granularity.
         //  */
@@ -181,7 +181,7 @@ public class DateTools
         /// <summary>
         /// Limit a date's resolution to month granularity.
         /// </summary>
-        MONTH = 6,
+        Month = 6,
         // /**
         //  * Limit a date's resolution to day granularity.
         //  */
@@ -189,7 +189,7 @@ public class DateTools
         /// <summary>
         /// Limit a date's resolution to day granularity.
         /// </summary>
-        DAY = 8,
+        Day = 8,
         // /**
         //  * Limit a date's resolution to hour granularity.
         //  */
@@ -197,7 +197,7 @@ public class DateTools
         /// <summary>
         /// Limit a date's resolution to hour granularity.
         /// </summary>
-        HOUR = 10,
+        Hour = 10,
         // /**
         //  * Limit a date's resolution to minute granularity.
         //  */
@@ -205,7 +205,7 @@ public class DateTools
         /// <summary>
         /// Limit a date's resolution to minute granularity.
         /// </summary>
-        MINUTE = 12,
+        Minute = 12,
         // /**
         //  * Limit a date's resolution to second granularity.
         //  */
@@ -213,7 +213,7 @@ public class DateTools
         /// <summary>
         /// Limit a date's resolution to second granularity.
         /// </summary>
-        SECOND = 14,
+        Second = 14,
         // /**
         //  * Limit a date's resolution to millisecond granularity.
         //  */
@@ -221,7 +221,7 @@ public class DateTools
         /// <summary>
         /// Limit a date's resolution to millisecond granularity.
         /// </summary>
-        MILLISECOND = 17
+        Millisecond = 17
         // public String toString() {
         //     return super.toString().toLowerCase(Locale.ROOT);
         // }
@@ -236,8 +236,8 @@ public static class ResolutionUtils
 
     private static SimpleDateFormat ToFormat(DateTools.Resolution v)
     {
-        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmssfff".SubstringFromTo(0, (int)v), Locale.ROOT);
-        format.SetTimeZone(DateTools.GMT);
+        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmssfff".SubstringFromTo(0, (int)v), Locale.Root);
+        format.SetTimeZone(DateTools.Gmt);
         return format;
     }
 
@@ -248,6 +248,6 @@ public static class ResolutionUtils
 
     public static string ToString(this DateTools.Resolution res)
     {
-        return Enum.GetName(res).ToLowerCase(Locale.ROOT);
+        return res.Name().ToLowerCase(Locale.Root);
     }
 }

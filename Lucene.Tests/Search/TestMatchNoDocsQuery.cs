@@ -18,7 +18,7 @@ public class TestMatchNoDocsQuery : LuceneTestCase
 
     public virtual void TestSimple()
     {
-        MatchNoDocsQuery query = MatchNoDocsQuery.INSTANCE;
+        MatchNoDocsQuery query = MatchNoDocsQuery.Instance;
         AssertEquals(query.ToString(), "MatchNoDocsQuery(\"\")");
         query = new MatchNoDocsQuery("field 'title' not found");
         AssertEquals(query.ToString(), "MatchNoDocsQuery(\"field 'title' not found\")");
@@ -39,20 +39,20 @@ public class TestMatchNoDocsQuery : LuceneTestCase
         Query query = new MatchNoDocsQuery("field not found");
         AssertEquals(searcher.Count(query), 0);
         ScoreDoc[] hits;
-        hits = searcher.Search(MatchNoDocsQuery.INSTANCE, 1000).scoreDocs;
+        hits = searcher.Search(MatchNoDocsQuery.Instance, 1000).scoreDocs;
         AssertEquals(0, hits.Length);
         AssertEquals(query.ToString(), "MatchNoDocsQuery(\"field not found\")");
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new BooleanClause(new TermQuery(new Term("key", "five")), Occur.SHOULD));
-        bq.Add(new BooleanClause(new MatchNoDocsQuery("field not found"), Occur.MUST));
+        bq.Add(new BooleanClause(new TermQuery(new Term("key", "five")), Occur.Should));
+        bq.Add(new BooleanClause(new MatchNoDocsQuery("field not found"), Occur.Must));
         query = bq.Build();
         AssertEquals(searcher.Count(query), 0);
-        hits = searcher.Search(MatchNoDocsQuery.INSTANCE, 1000).scoreDocs;
+        hits = searcher.Search(MatchNoDocsQuery.Instance, 1000).scoreDocs;
         AssertEquals(0, hits.Length);
         AssertEquals(query.ToString(), "key:five +MatchNoDocsQuery(\"field not found\")");
         bq = new BooleanQuery.Builder();
-        bq.Add(new BooleanClause(new TermQuery(new Term("key", "one")), Occur.SHOULD));
-        bq.Add(new BooleanClause(new MatchNoDocsQuery("field not found"), Occur.SHOULD));
+        bq.Add(new BooleanClause(new TermQuery(new Term("key", "one")), Occur.Should));
+        bq.Add(new BooleanClause(new MatchNoDocsQuery("field not found"), Occur.Should));
         query = bq.Build();
         AssertEquals(query.ToString(), "key:one MatchNoDocsQuery(\"field not found\")");
         AssertEquals(searcher.Count(query), 1);
@@ -67,8 +67,8 @@ public class TestMatchNoDocsQuery : LuceneTestCase
 
     public virtual void TestEquals()
     {
-        Query q1 = MatchNoDocsQuery.INSTANCE;
-        Query q2 = MatchNoDocsQuery.INSTANCE;
+        Query q1 = MatchNoDocsQuery.Instance;
+        Query q2 = MatchNoDocsQuery.Instance;
         AssertTrue(q1.Equals(q2));
         QueryUtils.Check(q1);
     }
@@ -76,7 +76,7 @@ public class TestMatchNoDocsQuery : LuceneTestCase
     private void AddDoc(string text, IndexWriter iw)
     {
         Document doc = new Document();
-        Field f = NewTextField("key", text, Field.Store.YES);
+        Field f = NewTextField("key", text, Field.Store.Yes);
         doc.Add(f);
         iw.AddDocument(doc);
     }

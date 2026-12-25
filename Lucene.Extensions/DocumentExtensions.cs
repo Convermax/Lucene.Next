@@ -118,7 +118,7 @@ namespace Lucene.Documents.Extensions
         /// <param name="document">This <see cref="Document"/>.</param>
         /// <param name="name"> field name </param>
         /// <param name="value"> 64-bit <see cref="double"/> value </param>
-        /// <param name="stored"> <see cref="Field.Store.YES"/> if the content should also be stored </param>
+        /// <param name="stored"> <see cref="Field.Store.Yes"/> if the content should also be stored </param>
         /// <returns>The field that was added to this <see cref="Document"/>.</returns>
         /// <exception cref="ArgumentNullException"> if this <paramref name="document"/> or the field <paramref name="name"/> is <c>null</c>.  </exception>
         public static DoubleField AddDoubleField(this Document document, string name, double value, Field.Store stored)
@@ -177,7 +177,7 @@ namespace Lucene.Documents.Extensions
         /// <param name="document">This <see cref="Document"/>.</param>
         /// <param name="name"> field name </param>
         /// <param name="value"> 32-bit <see cref="float"/> value </param>
-        /// <param name="stored"> <see cref="Field.Store.YES"/> if the content should also be stored </param>
+        /// <param name="stored"> <see cref="Field.Store.Yes"/> if the content should also be stored </param>
         /// <returns>The field that was added to this <see cref="Document"/>.</returns>
         /// <exception cref="ArgumentNullException"> if this <paramref name="document"/> or the field <paramref name="name"/> is <c>null</c>. </exception>
         public static FloatField AddFloadField(this Document document, string name, float value, Field.Store stored)
@@ -219,7 +219,7 @@ namespace Lucene.Documents.Extensions
         /// <param name="document">This <see cref="Document"/>.</param>
         /// <param name="name"> field name </param>
         /// <param name="value"> 32-bit <see cref="int"/> value </param>
-        /// <param name="stored"> <see cref="Field.Store.YES"/> if the content should also be stored </param>
+        /// <param name="stored"> <see cref="Field.Store.Yes"/> if the content should also be stored </param>
         /// <returns>The field that was added to this <see cref="Document"/>.</returns>
         /// <exception cref="ArgumentNullException"> if this <paramref name="document"/> or the field <paramref name="name"/> is <c>null</c>. </exception>
         public static IntField AddIntField(this Document document, string name, int value, Field.Store stored)
@@ -263,7 +263,7 @@ namespace Lucene.Documents.Extensions
         /// <param name="document">This <see cref="Document"/>.</param>
         /// <param name="name"> field name </param>
         /// <param name="value"> 64-bit <see cref="long"/> value </param>
-        /// <param name="stored"> <see cref="Field.Store.YES"/> if the content should also be stored </param>
+        /// <param name="stored"> <see cref="Field.Store.Yes"/> if the content should also be stored </param>
         /// <returns>The field that was added to this <see cref="Document"/>.</returns>
         /// <exception cref="ArgumentNullException"> if this <paramref name="document"/> or the field <paramref name="name"/> is <c>null</c>. </exception>
         public static LongField AddLongField(this Document document, string name, long value, Field.Store stored)
@@ -514,7 +514,7 @@ namespace Lucene.Documents.Extensions
         /// <param name="document">This <see cref="Document"/>.</param>
         /// <param name="name"> field name </param>
         /// <param name="value"> <see cref="string"/> value </param>
-        /// <param name="stored"> <see cref="Field.Store.YES"/> if the content should also be stored </param>
+        /// <param name="stored"> <see cref="Field.Store.Yes"/> if the content should also be stored </param>
         /// <returns>The field that was added to this <see cref="Document"/>.</returns>
         /// <exception cref="ArgumentNullException"> if this <paramref name="document"/>, the field <paramref name="name"/> or <paramref name="value"/> is <c>null</c>. </exception>
         public static StringField AddStringField(this Document document, string name, string value, Field.Store stored)
@@ -549,7 +549,7 @@ namespace Lucene.Documents.Extensions
         /// <param name="document">This <see cref="Document"/>.</param>
         /// <param name="name"> field name </param>
         /// <param name="value"> <see cref="string"/> value </param>
-        /// <param name="stored"> <see cref="Field.Store.YES"/> if the content should also be stored </param>
+        /// <param name="stored"> <see cref="Field.Store.Yes"/> if the content should also be stored </param>
         /// <returns>The field that was added to this <see cref="Document"/>.</returns>
         /// <exception cref="ArgumentNullException"> if this <paramref name="document"/>, the field <paramref name="name"/> or <paramref name="value"/> is <c>null</c>. </exception>
         public static TextField AddTextField(this Document document, string name, string value, Field.Store stored)

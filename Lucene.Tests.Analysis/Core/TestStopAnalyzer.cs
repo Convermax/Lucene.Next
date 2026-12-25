@@ -11,13 +11,13 @@ public class TestStopAnalyzer : BaseTokenStreamTestCase
     public override void SetUp()
     {
         base.SetUp();
-        IEnumerator<object> it = EnglishAnalyzer.ENGLISH_STOP_WORDS_SET.GetEnumerator();
+        IEnumerator<object> it = EnglishAnalyzer.EnglishStopWordsSet.GetEnumerator();
         while (it.MoveNext())
         {
             inValidTokens.Add(it.Current);
         }
 
-        stop = new StopAnalyzer(EnglishAnalyzer.ENGLISH_STOP_WORDS_SET);
+        stop = new StopAnalyzer(EnglishAnalyzer.EnglishStopWordsSet);
     }
 
     public override void Dispose()

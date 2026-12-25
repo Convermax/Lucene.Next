@@ -4,7 +4,7 @@ using Lucene.Util;
 namespace Lucene.Search;
 
 /// <summary>
-/// This class provides the functionality behind <see cref="MultiTermQuery.CONSTANT_SCORE_REWRITE"/>. It
+/// This class provides the functionality behind <see cref="MultiTermQuery.ConstantScoreRewrite"/>. It
 /// tries to rewrite per-segment as a boolean query that returns a constant score and otherwise fills
 /// a bit set with matches and builds a Scorer on top of this bit set.
 /// </summary>
@@ -33,7 +33,7 @@ internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQ
                 foreach (TermAndState t in collectedTerms)
                 {
                     termsEnum2.SeekExact(t.term, t.state);
-                    docs = termsEnum2.Postings(docs, PostingsEnum.NONE);
+                    docs = termsEnum2.Postings(docs, PostingsEnum.None);
                     builder.Add(docs);
                 }
             }
@@ -41,7 +41,7 @@ internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQ
             // Then keep filling the bit set with remaining terms:
             do
             {
-                docs = termsEnum.Postings(docs, PostingsEnum.NONE);
+                docs = termsEnum.Postings(docs, PostingsEnum.None);
                 // If a term contains all docs with a value for the specified field, we can discard the
                 // other terms and just use the dense term's postings:
                 int docFreq = termsEnum.DocFreq();

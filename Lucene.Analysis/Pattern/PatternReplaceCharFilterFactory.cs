@@ -24,7 +24,7 @@ public class PatternReplaceCharFilterFactory : CharFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "patternReplace";
+    public static readonly string Name = "patternReplace";
     private readonly Regex pattern;
     private readonly string replacement;
     /// <summary>

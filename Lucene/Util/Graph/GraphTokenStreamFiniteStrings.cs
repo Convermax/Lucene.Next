@@ -17,7 +17,7 @@ public sealed class GraphTokenStreamFiniteStrings
     /// <summary>
     /// Maximum level of recursion allowed in recursive operations.
     /// </summary>
-    private static readonly int MAX_RECURSION_LEVEL = 1000;
+    private static readonly int MaxRecursionLevel = 1000;
     private AttributeSource[] tokens = new AttributeSource[4];
     private readonly Lucene.Util.Automaton.Automaton det;
     private readonly Transition transition = new Transition();
@@ -56,7 +56,7 @@ public sealed class GraphTokenStreamFiniteStrings
     public GraphTokenStreamFiniteStrings(TokenStream @in)
     {
         Lucene.Util.Automaton.Automaton aut = Build(@in);
-        this.det = Operations.RemoveDeadStates(Operations.Determinize(aut, DEFAULT_DETERMINIZE_WORK_LIMIT));
+        this.det = Operations.RemoveDeadStates(Operations.Determinize(aut, DefaultDeterminizeWorkLimit));
     }
 
     /// <summary>
@@ -291,7 +291,7 @@ public sealed class GraphTokenStreamFiniteStrings
             if (visited[t.dest] == false)
             {
                 parent[t.dest] = state;
-                if (d < MAX_RECURSION_LEVEL)
+                if (d < MaxRecursionLevel)
                 {
                     ArticulationPointsRecurse(a, t.dest, d + 1, depth, low, parent, visited, points);
                 }

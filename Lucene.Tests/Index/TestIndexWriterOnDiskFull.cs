@@ -20,7 +20,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
     {
         for (int pass = 0; pass < 2; pass++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: pass=" + pass);
             }
@@ -30,7 +30,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
             bool indexExists = false;
             while (true)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: cycle: diskFree=" + diskFree);
                 }
@@ -55,7 +55,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         AddDoc(writer);
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: done adding docs; now commit");
                     }
@@ -71,7 +71,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     }
                     catch (IOException e)
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("TEST: exception on commit");
                             e.PrintStackTrace(JavaSystem.Out);
@@ -81,7 +81,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     }
                     catch (InvalidOperationException e)
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("TEST: exception on commit");
                             e.PrintStackTrace(JavaSystem.Out);
@@ -92,7 +92,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                 }
                 catch (IOException e)
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: exception on addDoc");
                         e.PrintStackTrace(JavaSystem.Out);
@@ -105,7 +105,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                 {
                     if (doAbort)
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("TEST: now rollback");
                         }
@@ -116,7 +116,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         try
                         {
-                            if (VERBOSE)
+                            if (Verbose)
                             {
                                 JavaSystem.Out.Println("TEST: now close");
                             }
@@ -125,7 +125,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         }
                         catch (IOException e)
                         {
-                            if (VERBOSE)
+                            if (Verbose)
                             {
                                 JavaSystem.Out.Println("TEST: exception on close; retry w/ no disk space limit");
                                 e.PrintStackTrace(JavaSystem.Out);
@@ -142,7 +142,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         }
                         catch (InvalidOperationException e)
                         {
-                            if (VERBOSE)
+                            if (Verbose)
                             {
                                 JavaSystem.Out.Println("TEST: exception on close; retry w/ no disk space limit");
                                 e.PrintStackTrace(JavaSystem.Out);
@@ -166,7 +166,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     }
 
                     dir.Dispose();
-                    diskFree += TEST_NIGHTLY ? TestUtil.NextInt(Random(), 400, 600) : TestUtil.NextInt(Random(), 3000, 5000);
+                    diskFree += TestNightly ? TestUtil.NextInt(Random(), 400, 600) : TestUtil.NextInt(Random(), 3000, 5000);
                 }
                 else
                 {
@@ -195,8 +195,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
     public virtual void TestAddIndexOnDiskFull()
     {
         int START_COUNT = 57;
-        int NUM_DIR = TEST_NIGHTLY ? 50 : 5;
-        int END_COUNT = START_COUNT + NUM_DIR * (TEST_NIGHTLY ? 25 : 5);
+        int NUM_DIR = TestNightly ? 50 : 5;
+        int END_COUNT = START_COUNT + NUM_DIR * (TestNightly ? 25 : 5);
         // Build up a bunch of dirs that have indexes which we
         // will then merge together by calling addIndexes(*):
         Directory[] dirs = new Directory[NUM_DIR];
@@ -257,7 +257,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
         for (int iter = 0; iter < 3; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: iter=" + iter);
             }
@@ -283,14 +283,14 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
             while (!done)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: cycle...");
                 }
 
                 // Make a new dir that will enforce disk usage:
                 MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(startDir));
-                IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy());
+                IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMergePolicy(NewLogMergePolicy());
                 iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
                 writer = new IndexWriter(dir, iwc);
                 Exception err = null;
@@ -335,7 +335,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                             rate = 0.0;
                         }
 
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             testName = "disk full test " + methodName + " with disk full at " + diskFree + " bytes";
                         }
@@ -345,13 +345,13 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         dir.SetRandomIOExceptionRateOnOpen(0.0);
                         thisDiskFree = 0;
                         rate = 0.0;
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             testName = "disk full test " + methodName + " with unlimited disk space";
                         }
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("\ncycle: " + testName);
                     }
@@ -363,13 +363,13 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         if (0 == method)
                         {
-                            if (VERBOSE)
+                            if (Verbose)
                             {
                                 JavaSystem.Out.Println("TEST: now addIndexes count=" + dirs.Length);
                             }
 
                             writer.AddIndexes(dirs);
-                            if (VERBOSE)
+                            if (Verbose)
                             {
                                 JavaSystem.Out.Println("TEST: now forceMerge");
                             }
@@ -402,7 +402,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         }
 
                         success = true;
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("  success!");
                         }
@@ -416,7 +416,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         success = false;
                         err = e;
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("  hit Exception: " + e);
                             e.PrintStackTrace(JavaSystem.Out);
@@ -438,11 +438,11 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         dir.SetRandomIOExceptionRateOnOpen(0.0);
                         writer.Rollback();
-                        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
+                        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMergePolicy(NewLogMergePolicy()));
                         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  now test readers");
                     }
@@ -512,7 +512,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     }
 
                     reader.Dispose();
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  count is " + result);
                     }
@@ -523,7 +523,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     }
                 }
 
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  start disk = " + startDiskUsage + "; input disk = " + inputDiskUsage + "; max used = " + dir.GetMaxUsedSizeInBytes());
                 }
@@ -543,7 +543,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                 writer.Dispose();
                 dir.Dispose();
                 // Try again with more free space:
-                diskFree += TEST_NIGHTLY ? TestUtil.NextInt(Random(), 4000, 8000) : TestUtil.NextInt(Random(), 40000, 80000);
+                diskFree += TestNightly ? TestUtil.NextInt(Random(), 4000, 8000) : TestUtil.NextInt(Random(), 40000, 80000);
             }
         }
 
@@ -587,7 +587,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         mp.SetMergeFactor(2);
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetReaderPooling(true).SetMergePolicy(new AnonymousFilterMergePolicy(mp)));
         Document doc = new Document();
-        doc.Add(NewTextField("f", "doctor who", Field.Store.NO));
+        doc.Add(NewTextField("f", "doctor who", Field.Store.No));
         w.AddDocument(doc);
         w.Commit();
         w.DeleteDocuments(new Term("f", "who"));
@@ -634,7 +634,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         writer.Commit();
         dir.SetMaxSizeInBytes(Math.Max(1, dir.SizeInBytes()));
         Document doc = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_STORED);
+        FieldType customType = new FieldType(TextField.TypeStored);
         doc.Add(NewField("field", "aaa bbb ccc ddd eee fff ggg hhh iii jjj", customType));
         ExpectThrows<IOException>(typeof(IOException), () =>
         {
@@ -650,7 +650,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
     private void AddDoc(IndexWriter writer)
     {
         Document doc = new Document();
-        doc.Add(NewTextField("content", "aaa", Field.Store.NO));
+        doc.Add(NewTextField("content", "aaa", Field.Store.No));
         doc.Add(new NumericDocValuesField("numericdv", 1));
         doc.Add(new IntPoint("point", 1));
         doc.Add(new IntPoint("point2d", 1, 1));
@@ -660,8 +660,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
     private void AddDocWithIndex(IndexWriter writer, int index)
     {
         Document doc = new Document();
-        doc.Add(NewTextField("content", "aaa " + index, Field.Store.NO));
-        doc.Add(NewTextField("id", "" + index, Field.Store.NO));
+        doc.Add(NewTextField("content", "aaa " + index, Field.Store.No));
+        doc.Add(NewTextField("id", "" + index, Field.Store.No));
         doc.Add(new NumericDocValuesField("numericdv", 1));
         doc.Add(new IntPoint("point", 1));
         doc.Add(new IntPoint("point2d", 1, 1));

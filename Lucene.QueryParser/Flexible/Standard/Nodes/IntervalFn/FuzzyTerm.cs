@@ -30,7 +30,7 @@ public class FuzzyTerm : IntervalFunction
     {
         this.term = term;
         this.maxEdits = maxEdits == null ? FuzzyQuery.defaultMaxEdits : maxEdits;
-        this.maxExpansions = maxExpansions == null ? Intervals.DEFAULT_MAX_EXPANSIONS : maxExpansions;
+        this.maxExpansions = maxExpansions == null ? Intervals.DefaultMaxExpansions : maxExpansions;
     }
 
     public override IntervalsSource ToIntervalSource(string field, Analyzer analyzer)
@@ -40,6 +40,6 @@ public class FuzzyTerm : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:fuzzyTerm({0} {1}{2})", AnalyzedText.RequiresQuotes(term) ? '"' + term + '"' : term, maxEdits, maxExpansions);
+        return String.Format(Locale.Root, "fn:fuzzyTerm({0} {1}{2})", AnalyzedText.RequiresQuotes(term) ? '"' + term + '"' : term, maxEdits, maxExpansions);
     }
 }

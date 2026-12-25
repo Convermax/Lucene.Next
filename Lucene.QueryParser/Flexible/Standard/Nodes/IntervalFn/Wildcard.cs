@@ -42,6 +42,6 @@ public class Wildcard : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:wildcard({0}{1})", wildcard, maxExpansions == 0 ? "" : " maxExpansions:" + maxExpansions);
+        return String.Format(Locale.Root, "fn:wildcard({0}{1})", wildcard, maxExpansions == 0 ? "" : " maxExpansions:" + maxExpansions);
     }
 }

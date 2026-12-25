@@ -38,8 +38,8 @@ public class IndexSearcher
 {
     internal static int maxClauseCount = 1024;
     // Caching is disabled by default.
-    private static IQueryCache DEFAULT_QUERY_CACHE = null;
-    private static IQueryCachingPolicy DEFAULT_CACHING_POLICY = new UsageTrackingQueryCachingPolicy();
+    private static IQueryCache defaultQueryCache = null;
+    private static IQueryCachingPolicy DefaultCachingPolicy = new UsageTrackingQueryCachingPolicy();
     private QueryTimeout queryTimeout = null;
     // partialResult may be set on one of the threads of the executor. It may be correct to not make
     // this variable volatile since joining these threads should ensure a happens-before relationship
@@ -50,12 +50,12 @@ public class IndexSearcher
     /// By default, we count hits accurately up to 1000. This makes sure that we don't spend most time
     /// on computing hit counts
     /// </summary>
-    private static readonly int TOTAL_HITS_THRESHOLD = 1000;
+    private static readonly int TotalHitsThreshold = 1000;
     /// <summary>
     /// Thresholds for index slice allocation logic. To change the default, extend <c>IndexSearcher</c> and use custom values
     /// </summary>
-    private static readonly int MAX_DOCS_PER_SLICE = 250000;
-    private static readonly int MAX_SEGMENTS_PER_SLICE = 5;
+    private static readonly int MaxDocsPerSlice = 250000;
+    private static readonly int MaxSegmentsPerSlice = 5;
     // package private for testing!
     internal readonly IndexReader reader;
     // NOTE: these members might change in incompatible ways
@@ -67,8 +67,8 @@ public class IndexSearcher
     private readonly TaskExecutor taskExecutor;
     // the default Similarity
     private static readonly Similarity defaultSimilarity = new BM25Similarity();
-    private IQueryCache queryCache = DEFAULT_QUERY_CACHE;
-    private IQueryCachingPolicy queryCachingPolicy = DEFAULT_CACHING_POLICY;
+    private IQueryCache queryCache = defaultQueryCache;
+    private IQueryCachingPolicy queryCachingPolicy = DefaultCachingPolicy;
     /// <summary>
     /// Expert: returns a default Similarity instance. In general, this method is only called to
     /// initialize searchers and writers. User code and query implementations should respect <see cref="Lucene.Search.IndexSearcher.GetSimilarity()"/>.
@@ -95,7 +95,7 @@ public class IndexSearcher
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static IQueryCache GetDefaultQueryCache()
     {
-        return DEFAULT_QUERY_CACHE;
+        return defaultQueryCache;
     }
 
     /// <summary>
@@ -104,7 +104,7 @@ public class IndexSearcher
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static void SetDefaultQueryCache(IQueryCache defaultQueryCache)
     {
-        DEFAULT_QUERY_CACHE = defaultQueryCache;
+        IndexSearcher.defaultQueryCache = defaultQueryCache;
     }
 
     /// <summary>
@@ -113,7 +113,7 @@ public class IndexSearcher
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static IQueryCachingPolicy GetDefaultQueryCachingPolicy()
     {
-        return DEFAULT_CACHING_POLICY;
+        return DefaultCachingPolicy;
     }
 
     /// <summary>
@@ -122,7 +122,7 @@ public class IndexSearcher
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static void SetDefaultQueryCachingPolicy(IQueryCachingPolicy defaultQueryCachingPolicy)
     {
-        DEFAULT_CACHING_POLICY = defaultQueryCachingPolicy;
+        DefaultCachingPolicy = defaultQueryCachingPolicy;
     }
 
     /// <summary>
@@ -266,7 +266,7 @@ public class IndexSearcher
     /// <summary>
     /// <para>
     /// Expert: Creates an array of leaf slices each holding a subset of the given leaves. Each <see cref="LeafSlice"/> is executed in a single thread. By default, segments with more than
-    /// MAX_DOCS_PER_SLICE will get their own thread.
+    /// MaxDocsPerSlice will get their own thread.
     /// </para>
     /// <para>
     /// It is possible to leverage intra-segment concurrency by splitting segments into multiple
@@ -277,7 +277,7 @@ public class IndexSearcher
     /// </summary>
     protected virtual LeafSlice[] Slices(IList<LeafReaderContext> leaves)
     {
-        return Slices(leaves, MAX_DOCS_PER_SLICE, MAX_SEGMENTS_PER_SLICE, false);
+        return Slices(leaves, MaxDocsPerSlice, MaxSegmentsPerSlice, false);
     }
 
     /// <summary>
@@ -585,7 +585,7 @@ public class IndexSearcher
         }
 
         int cappedNumHits = Math.Min(numHits, limit);
-        ICollectorManager<TopScoreDocCollector, TopDocs> manager = new TopScoreDocCollectorManager(cappedNumHits, after, TOTAL_HITS_THRESHOLD);
+        ICollectorManager<TopScoreDocCollector, TopDocs> manager = new TopScoreDocCollectorManager(cappedNumHits, after, TotalHitsThreshold);
         return Search(query, manager);
     }
 
@@ -704,7 +704,7 @@ public class IndexSearcher
 
         int cappedNumHits = Math.Min(numHits, limit);
         Sort rewrittenSort = sort.Rewrite(this);
-        ICollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(rewrittenSort, cappedNumHits, after, TOTAL_HITS_THRESHOLD);
+        ICollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(rewrittenSort, cappedNumHits, after, TotalHitsThreshold);
         TopFieldDocs topDocs = Search(query, manager);
         if (doDocScores)
         {
@@ -906,7 +906,7 @@ public class IndexSearcher
         internal int numClauses;
         public override QueryVisitor GetSubVisitor(Occur occur, Query parent)
         {
-            // Return this instance even for MUST_NOT and not an empty QueryVisitor
+            // Return this instance even for MustNot and not an empty QueryVisitor
             return this;
         }
 
@@ -954,7 +954,7 @@ public class IndexSearcher
     public virtual Explanation Explain(Query query, int doc)
     {
         query = Rewrite(query);
-        return Explain(CreateWeight(query, ScoreMode.COMPLETE, 1), doc);
+        return Explain(CreateWeight(query, ScoreMode.Complete, 1), doc);
     }
 
     /// <summary>
@@ -1023,7 +1023,7 @@ public class IndexSearcher
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class LeafSlice
     {
-        private static readonly IComparer<LeafReaderContextPartition> COMPARATOR = Comparator.ComparingInt<LeafReaderContextPartition>((l) => l.ctx.docBase).ThenComparingInt((l) => l.minDocId);
+        private static readonly IComparer<LeafReaderContextPartition> comparator = Comparator.ComparingInt<LeafReaderContextPartition>((l) => l.ctx.docBase).ThenComparingInt((l) => l.minDocId);
         /// <summary>
         /// The leaves that make up this slice.
         /// </summary>
@@ -1048,7 +1048,7 @@ public class IndexSearcher
 
         private LeafSlice(params LeafReaderContextPartition[] leafReaderContextPartitions)
         {
-            Arrays.Sort(leafReaderContextPartitions, COMPARATOR);
+            Arrays.Sort(leafReaderContextPartitions, comparator);
             this.partitions = leafReaderContextPartitions;
             int maxDocs = 0;
             foreach (LeafReaderContextPartition partition in partitions)
@@ -1087,7 +1087,7 @@ public class IndexSearcher
         public readonly int minDocId;
         public readonly int maxDocId;
         public readonly LeafReaderContext ctx;
-        // we keep track of maxDocs separately because we use NO_MORE_DOCS as upper bound when targeting
+        // we keep track of maxDocs separately because we use NoMoreDocs as upper bound when targeting
         // the entire segment. We use this only in tests.
         internal readonly int maxDocs;
         private LeafReaderContextPartition(LeafReaderContext leafReaderContext, int minDocId, int maxDocId, int maxDocs)
@@ -1118,7 +1118,7 @@ public class IndexSearcher
         /// </summary>
         public static LeafReaderContextPartition CreateForEntireSegment(LeafReaderContext ctx)
         {
-            return new LeafReaderContextPartition(ctx, 0, DocIdSetIterator.NO_MORE_DOCS, ctx.Reader().MaxDoc());
+            return new LeafReaderContextPartition(ctx, 0, DocIdSetIterator.NoMoreDocs, ctx.Reader().MaxDoc());
         }
 
         /// <summary>
@@ -1128,7 +1128,7 @@ public class IndexSearcher
         /// </summary>
         public static LeafReaderContextPartition CreateFromAndTo(LeafReaderContext ctx, int minDocId, int maxDocId)
         {
-            if (Asserts.Enabled && !(maxDocId != DocIdSetIterator.NO_MORE_DOCS))
+            if (Asserts.Enabled && !(maxDocId != DocIdSetIterator.NoMoreDocs))
                 throw new InvalidOperationException("maxDocId!=DocIdSetIterator.NO_MORE_DOCS");
             return new LeafReaderContextPartition(ctx, minDocId, maxDocId, maxDocId - minDocId);
         }

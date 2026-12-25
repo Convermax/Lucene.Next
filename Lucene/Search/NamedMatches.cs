@@ -133,7 +133,7 @@ public class NamedMatches : IMatches
 
         public override void Visit(QueryVisitor visitor)
         {
-            QueryVisitor sub = visitor.GetSubVisitor(Occur.MUST, this);
+            QueryVisitor sub = visitor.GetSubVisitor(Occur.Must, this);
             @in.Visit(sub);
         }
 

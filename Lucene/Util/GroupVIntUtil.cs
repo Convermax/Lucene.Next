@@ -10,8 +10,8 @@ namespace Lucene.Util;
 public sealed class GroupVIntUtil
 {
     // the maximum length of a single group-varint is 1 byte flag and 4 integers.
-    public static readonly int MAX_LENGTH_PER_GROUP = sizeof(byte) + 4 * sizeof(int);
-    private static readonly int[] INT_MASKS = new int[]
+    public static readonly int MaxLengthPerGroup = sizeof(byte) + 4 * sizeof(int);
+    private static readonly int[] IntMasks = new int[]
     {
         0xFF,
         0xFFFF,
@@ -44,7 +44,7 @@ public sealed class GroupVIntUtil
         }
     }
 
-    internal static readonly MemorySegment.Decoder DECODER = Decode;
+    internal static readonly MemorySegment.Decoder decoder = Decode;
     // The caller made sure that the memory holds the longest possible encoding.
     private static int Decode(ReadOnlySpan<byte> memory, int[] dst, int limit)
     {
@@ -57,13 +57,13 @@ public sealed class GroupVIntUtil
             int n2Minus1 = (flag >> 4) & 0x03;
             int n3Minus1 = (flag >> 2) & 0x03;
             int n4Minus1 = flag & 0x03;
-            dst[i] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & INT_MASKS[n1Minus1];
+            dst[i] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & IntMasks[n1Minus1];
             pos += 1 + n1Minus1;
-            dst[i + 1] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & INT_MASKS[n2Minus1];
+            dst[i + 1] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & IntMasks[n2Minus1];
             pos += 1 + n2Minus1;
-            dst[i + 2] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & INT_MASKS[n3Minus1];
+            dst[i + 2] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & IntMasks[n3Minus1];
             pos += 1 + n3Minus1;
-            dst[i + 3] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & INT_MASKS[n4Minus1];
+            dst[i + 3] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & IntMasks[n4Minus1];
             pos += 1 + n4Minus1;
         }
 
@@ -107,13 +107,13 @@ public sealed class GroupVIntUtil
             long pos = iin.GetFilePointer();
             if (iin.Length() - pos >= 4 * sizeof(int))
             {
-                dst[offset] = rin.ReadInt(pos) & INT_MASKS[n1Minus1];
+                dst[offset] = rin.ReadInt(pos) & IntMasks[n1Minus1];
                 pos += 1 + n1Minus1;
-                dst[offset + 1] = rin.ReadInt(pos) & INT_MASKS[n2Minus1];
+                dst[offset + 1] = rin.ReadInt(pos) & IntMasks[n2Minus1];
                 pos += 1 + n2Minus1;
-                dst[offset + 2] = rin.ReadInt(pos) & INT_MASKS[n3Minus1];
+                dst[offset + 2] = rin.ReadInt(pos) & IntMasks[n3Minus1];
                 pos += 1 + n3Minus1;
-                dst[offset + 3] = rin.ReadInt(pos) & INT_MASKS[n4Minus1];
+                dst[offset + 3] = rin.ReadInt(pos) & IntMasks[n4Minus1];
                 pos += 1 + n4Minus1;
                 iin.Seek(pos);
                 return;
@@ -178,7 +178,7 @@ public sealed class GroupVIntUtil
     }
 
     /// <summary>
-    /// The implementation for group-varint encoding, It uses a maximum of <see cref="MAX_LENGTH_PER_GROUP"/> bytes scratch buffer.
+    /// The implementation for group-varint encoding, It uses a maximum of <see cref="MaxLengthPerGroup"/> bytes scratch buffer.
     /// </summary>
     public static void WriteGroupVInts(DataOutput @out, byte[] scratch, int[] values, int limit)
     {
@@ -193,13 +193,13 @@ public sealed class GroupVIntUtil
             int n4Minus1 = NumBytes(values[readPos + 3]) - 1;
             int flag = (n1Minus1 << 6) | (n2Minus1 << 4) | (n3Minus1 << 2) | n4Minus1;
             scratch[writePos++] = (byte)flag;
-            BitUtil.VH_LE_INT.Set(scratch, writePos, values[readPos++]);
+            BitUtil.VhLeInt.Set(scratch, writePos, values[readPos++]);
             writePos += n1Minus1 + 1;
-            BitUtil.VH_LE_INT.Set(scratch, writePos, values[readPos++]);
+            BitUtil.VhLeInt.Set(scratch, writePos, values[readPos++]);
             writePos += n2Minus1 + 1;
-            BitUtil.VH_LE_INT.Set(scratch, writePos, values[readPos++]);
+            BitUtil.VhLeInt.Set(scratch, writePos, values[readPos++]);
             writePos += n3Minus1 + 1;
-            BitUtil.VH_LE_INT.Set(scratch, writePos, values[readPos++]);
+            BitUtil.VhLeInt.Set(scratch, writePos, values[readPos++]);
             writePos += n4Minus1 + 1;
             @out.WriteBytes(scratch, writePos);
         }

@@ -15,10 +15,10 @@ public class Locale
 
     public static implicit operator Locale(CultureInfo culture) => new Locale(culture);
 
-    public static CultureInfo ROOT => CultureInfo.InvariantCulture;
-    public static IFormatProvider ENGLISH => CultureInfo.InvariantCulture;
+    public static CultureInfo Root => CultureInfo.InvariantCulture;
+    public static IFormatProvider English => CultureInfo.InvariantCulture;
     // looked up only where it is used: a container without ICU does not have it, and everything else works there
-    public static CultureInfo US => CultureInfo.GetCultureInfo("en-US");
+    public static CultureInfo Us => CultureInfo.GetCultureInfo("en-US");
 
     public static Locale[] GetAvailableLocales()
     {

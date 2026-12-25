@@ -17,23 +17,23 @@ public class TestDocIdSetBuilder : LuceneTestCase
         {
             if (d2 != null)
             {
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, d2.GetEnumerator().NextDoc());
+                AssertEquals(DocIdSetIterator.NoMoreDocs, d2.GetEnumerator().NextDoc());
             }
         }
         else if (d2 == null)
         {
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, d1.GetEnumerator().NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, d1.GetEnumerator().NextDoc());
         }
         else
         {
             DocIdSetIterator i1 = d1.GetEnumerator();
             DocIdSetIterator i2 = d2.GetEnumerator();
-            for (int doc = i1.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = i1.NextDoc())
+            for (int doc = i1.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = i1.NextDoc())
             {
                 AssertEquals(doc, i2.NextDoc());
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, i2.NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, i2.NextDoc());
         }
     }
 
@@ -150,13 +150,13 @@ public class TestDocIdSetBuilder : LuceneTestCase
         DocIdSetIterator iterator = result.GetEnumerator();
         AssertEquals(7, iterator.NextDoc());
         AssertEquals(11, iterator.NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.NextDoc());
         AssertEquals(2, iterator.Cost());
     }
 
     public virtual void TestRandom()
     {
-        int maxDoc = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 1, 10000000) : TestUtil.NextInt(Random(), 1, 100000);
+        int maxDoc = TestNightly ? TestUtil.NextInt(Random(), 1, 10000000) : TestUtil.NextInt(Random(), 1, 100000);
         for (int i = 1; i < maxDoc / 2; i <<= 1)
         {
             int numDocs = TestUtil.NextInt(Random(), 1, i);
@@ -175,7 +175,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
             int[] array = new int[numDocs + Random().NextInt(100)];
             DocIdSetIterator it = new BitSetIterator(docs, 0L);
             int j = 0;
-            for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+            for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
             {
                 array[j++] = doc;
             }

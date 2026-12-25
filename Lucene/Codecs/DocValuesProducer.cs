@@ -36,14 +36,14 @@ public abstract class DocValuesProducer : IDisposable
     /// <summary>
     /// Returns <see cref="SortedNumericDocValues"/> for this field. The returned instance need not be
     /// thread-safe: it will only be used by a single thread. The behavior is undefined if the doc
-    /// values type of the given field is not <c>DocValuesType.SORTED_NUMERIC</c>. The return value is
+    /// values type of the given field is not <c>DocValuesType.SortedNumeric</c>. The return value is
     /// never <c>null</c>.
     /// </summary>
     public abstract SortedNumericDocValues GetSortedNumeric(FieldInfo field);
     /// <summary>
     /// Returns <see cref="SortedSetDocValues"/> for this field. The returned instance need not be
     /// thread-safe: it will only be used by a single thread. The behavior is undefined if the doc
-    /// values type of the given field is not <c>DocValuesType.SORTED_SET</c>. The return value is
+    /// values type of the given field is not <c>DocValuesType.SortedSet</c>. The return value is
     /// never <c>null</c>.
     /// </summary>
     public abstract SortedSetDocValues GetSortedSet(FieldInfo field);

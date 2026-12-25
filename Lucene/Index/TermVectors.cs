@@ -68,7 +68,7 @@ public abstract class TermVectors
     /// <summary>
     /// Instance that never returns term vectors
     /// </summary>
-    public static readonly TermVectors EMPTY = new AnonymousTermVectors();
+    public static readonly TermVectors Empty = new AnonymousTermVectors();
     private sealed class AnonymousTermVectors : TermVectors
     {
         public override Fields Get(int doc)

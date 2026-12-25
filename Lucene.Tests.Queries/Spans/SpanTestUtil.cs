@@ -153,19 +153,19 @@ public class SpanTestUtil : JUnitAssert
             // nextDoc needed before testing start/end
             if (spans.DocID() >= 0)
             {
-                AssertEquals("nextStartPosition of previous doc", Spans.NO_MORE_POSITIONS, spans.NextStartPosition());
-                AssertEquals("endPosition of previous doc", Spans.NO_MORE_POSITIONS, spans.EndPosition());
+                AssertEquals("nextStartPosition of previous doc", Spans.NoMorePositions, spans.NextStartPosition());
+                AssertEquals("endPosition of previous doc", Spans.NoMorePositions, spans.EndPosition());
             }
 
             AssertEquals("nextDoc", doc, spans.NextDoc());
-            if (doc != Spans.NO_MORE_DOCS)
+            if (doc != Spans.NoMoreDocs)
             {
                 AssertEquals("first startPosition", -1, spans.StartPosition());
                 AssertEquals("first endPosition", -1, spans.EndPosition());
             }
         }
 
-        if (doc != Spans.NO_MORE_DOCS)
+        if (doc != Spans.NoMoreDocs)
         {
             AssertEquals("nextStartPosition", start, spans.NextStartPosition());
             AssertEquals("startPosition", start, spans.StartPosition());
@@ -182,7 +182,7 @@ public class SpanTestUtil : JUnitAssert
         {
             // null Spans is empty
             // start and end positions will be ignored
-            AssertNext(spans, Spans.NO_MORE_DOCS, -2, -2);
+            AssertNext(spans, Spans.NoMoreDocs, -2, -2);
         }
     }
 }

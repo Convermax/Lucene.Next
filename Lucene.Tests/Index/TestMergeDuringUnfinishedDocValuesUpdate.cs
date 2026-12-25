@@ -26,7 +26,7 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
         {
             // Two segments to merge. "tag" is absent from both.
             Document a = new Document();
-            a.Add(new StringField("id", "a", Field.Store.NO));
+            a.Add(new StringField("id", "a", Field.Store.No));
             a.Add(new NumericDocValuesField("num", 0));
             w.AddDocument(a);
             w.Flush();
@@ -49,7 +49,7 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
             }));
             ThreadWrapper late = new ThreadWrapper(lateUpdate.Run, "late");
             late.Start();
-            AssertTrue(held.Await(60, TimeUnit.SECONDS));
+            AssertTrue(held.Await(60, TimeUnit.Seconds));
             try
             {
                 w.MaybeMerge();
@@ -89,7 +89,7 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
                 held.CountDown();
                 try
                 {
-                    release.Await(60, TimeUnit.SECONDS);
+                    release.Await(60, TimeUnit.Seconds);
                 }
                 catch (System.Threading.ThreadInterruptedException e)
                 {
@@ -108,11 +108,11 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousFilterMergePolicy() : FilterMergePolicy(NoMergePolicy.INSTANCE)
+    private sealed class AnonymousFilterMergePolicy() : FilterMergePolicy(NoMergePolicy.Instance)
     {
         public override MergeSpecification FindMerges(MergeTrigger? trigger, SegmentInfos infos, IMergeContext context)
         {
-            if (trigger != MergeTrigger.EXPLICIT)
+            if (trigger != MergeTrigger.Explicit)
             {
                 return null;
             }

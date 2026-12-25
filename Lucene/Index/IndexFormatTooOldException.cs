@@ -18,7 +18,7 @@ public class IndexFormatTooOldException : IOException
     /// <param name="resourceDescription">describes the file that was too old</param>
     /// <param name="reason">the reason for this exception if the version is not available</param>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public IndexFormatTooOldException(string resourceDescription, string reason) : base("Format version is not supported (resource " + resourceDescription + "): " + reason + ". This version of Lucene only supports indexes created with release " + Version.MIN_SUPPORTED_MAJOR + ".0 and later by default.")
+    public IndexFormatTooOldException(string resourceDescription, string reason) : base("Format version is not supported (resource " + resourceDescription + "): " + reason + ". This version of Lucene only supports indexes created with release " + Version.MinSupportedMajor + ".0 and later by default.")
     {
         this.resourceDescription = resourceDescription;
         this.reason = reason;
@@ -45,7 +45,7 @@ public class IndexFormatTooOldException : IOException
     /// <param name="minVersion">the minimum version accepted</param>
     /// <param name="maxVersion">the maximum version accepted</param>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public IndexFormatTooOldException(string resourceDescription, int? version, int? minVersion, int? maxVersion) : base("Format version is not supported (resource " + resourceDescription + "): " + version + " (needs to be between " + minVersion + " and " + maxVersion + "). This version of Lucene only supports indexes created with release " + Version.MIN_SUPPORTED_MAJOR + ".0 and later.")
+    public IndexFormatTooOldException(string resourceDescription, int? version, int? minVersion, int? maxVersion) : base("Format version is not supported (resource " + resourceDescription + "): " + version + " (needs to be between " + minVersion + " and " + maxVersion + "). This version of Lucene only supports indexes created with release " + Version.MinSupportedMajor + ".0 and later.")
     {
         this.resourceDescription = resourceDescription;
         this.version = version;

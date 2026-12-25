@@ -89,7 +89,7 @@ public class TestBaseRangeFilter : LuceneTestCase
     private static IndexReader Build(Random random, TestIndex index)
     {
         Document doc = new Document();
-        Field idField = NewStringField(random, "id", "", Field.Store.YES);
+        Field idField = NewStringField(random, "id", "", Field.Store.Yes);
         Field idDVField = new SortedDocValuesField("id", new BytesRef());
         Field intIdField = new IntPoint("id_int", 0);
         Field intDVField = new NumericDocValuesField("id_int", 0);
@@ -99,9 +99,9 @@ public class TestBaseRangeFilter : LuceneTestCase
         Field longDVField = new NumericDocValuesField("id_long", 0);
         Field doubleIdField = new DoublePoint("id_double", 0);
         Field doubleDVField = new NumericDocValuesField("id_double", 0);
-        Field randField = NewStringField(random, "rand", "", Field.Store.YES);
+        Field randField = NewStringField(random, "rand", "", Field.Store.Yes);
         Field randDVField = new SortedDocValuesField("rand", new BytesRef());
-        Field bodyField = NewStringField(random, "body", "", Field.Store.NO);
+        Field bodyField = NewStringField(random, "body", "", Field.Store.No);
         Field bodyDVField = new SortedDocValuesField("body", new BytesRef());
         doc.Add(idField);
         doc.Add(idDVField);
@@ -117,7 +117,7 @@ public class TestBaseRangeFilter : LuceneTestCase
         doc.Add(randDVField);
         doc.Add(bodyField);
         doc.Add(bodyDVField);
-        RandomIndexWriter writer = new RandomIndexWriter(random, index.index, NewIndexWriterConfig(random, new MockAnalyzer(random)).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(TestUtil.NextInt(random, 50, 1000)).SetMergePolicy(NewLogMergePolicy()));
+        RandomIndexWriter writer = new RandomIndexWriter(random, index.index, NewIndexWriterConfig(random, new MockAnalyzer(random)).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(TestUtil.NextInt(random, 50, 1000)).SetMergePolicy(NewLogMergePolicy()));
         TestUtil.ReduceOpenFiles(writer.w);
         while (true)
         {

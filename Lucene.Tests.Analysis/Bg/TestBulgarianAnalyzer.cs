@@ -21,7 +21,7 @@ public class TestBulgarianAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestCustomStopwords()
     {
-        Analyzer a = new BulgarianAnalyzer(CharArraySet.EMPTY_SET);
+        Analyzer a = new BulgarianAnalyzer(CharArraySet.EmptySet);
         AssertAnalyzesTo(a, "Как се казваш?", new string[] { "как", "се", "казваш" });
         a.Dispose();
     }
@@ -52,7 +52,7 @@ public class TestBulgarianAnalyzer : BaseTokenStreamTestCase
     {
         CharArraySet set = new CharArraySet(1, true);
         set.Add("строеве");
-        Analyzer a = new BulgarianAnalyzer(CharArraySet.EMPTY_SET, set);
+        Analyzer a = new BulgarianAnalyzer(CharArraySet.EmptySet, set);
         AssertAnalyzesTo(a, "строевете строеве", new string[] { "строй", "строеве" });
         a.Dispose();
     }
@@ -63,7 +63,7 @@ public class TestBulgarianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         BulgarianAnalyzer a = new BulgarianAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 }

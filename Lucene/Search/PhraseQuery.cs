@@ -347,7 +347,7 @@ public class PhraseQuery : Query
             return;
         }
 
-        QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Must, this);
         v.ConsumeTerms(this, terms);
     }
 
@@ -477,17 +477,17 @@ public class PhraseQuery : Query
     /// document for the positions of a term. See also <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.NextPosition()"/>.
     /// </para>
     /// <para>
-    /// Aside: Instead of being constant this could depend among others on <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsFormat.BLOCK_SIZE"/>, <c>TermsEnum.DocFreq()</c>, <c>TermsEnum.TotalTermFreq()</c>, <see cref="DocIdSetIterator.Cost()"/> (expected number of matching docs),
+    /// Aside: Instead of being constant this could depend among others on <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsFormat.BlockSize"/>, <c>TermsEnum.DocFreq()</c>, <c>TermsEnum.TotalTermFreq()</c>, <see cref="DocIdSetIterator.Cost()"/> (expected number of matching docs),
     /// <c>LeafReader.MaxDoc()</c> (total number of docs in the segment), and the seek time and block
     /// size of the device storing the index.
     /// </para>
     /// </summary>
-    private static readonly int TERM_POSNS_SEEK_OPS_PER_DOC = 256;
+    private static readonly int TermPosnsSeekOpsPerDoc = 256;
     /// <summary>
     /// Number of simple operations in <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.NextPosition()"/>
     /// when no seek or buffer refill is done.
     /// </summary>
-    private static readonly int TERM_OPS_PER_POS = 7;
+    private static readonly int TermOpsPerPos = 7;
     /// <summary>
     /// Returns an expected cost in simple operations of processing the occurrences of a term in a
     /// document that contains the term. This is for use by <see cref="TwoPhaseIterator.MatchCost"/>
@@ -501,7 +501,7 @@ public class PhraseQuery : Query
             throw new InvalidOperationException("docFreq>0");
         long totalTermFreq = termsEnum.TotalTermFreq();
         float expOccurrencesInMatchingDoc = totalTermFreq / (float)docFreq;
-        return TERM_POSNS_SEEK_OPS_PER_DOC + expOccurrencesInMatchingDoc * TERM_OPS_PER_POS;
+        return TermPosnsSeekOpsPerDoc + expOccurrencesInMatchingDoc * TermOpsPerPos;
     }
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
@@ -588,13 +588,13 @@ public class PhraseQuery : Query
                 te.SeekExact(t.Bytes(), state);
                 PostingsEnum postingsEnum;
                 ImpactsEnum impactsEnum;
-                if (scoreMode == ScoreMode.TOP_SCORES)
+                if (scoreMode == ScoreMode.TopScores)
                 {
-                    postingsEnum = impactsEnum = te.Impacts(exposeOffsets ? PostingsEnum.OFFSETS : PostingsEnum.POSITIONS);
+                    postingsEnum = impactsEnum = te.Impacts(exposeOffsets ? PostingsEnum.Offsets : PostingsEnum.Positions);
                 }
                 else
                 {
-                    postingsEnum = te.Postings(null, exposeOffsets ? PostingsEnum.OFFSETS : PostingsEnum.POSITIONS);
+                    postingsEnum = te.Postings(null, exposeOffsets ? PostingsEnum.Offsets : PostingsEnum.Positions);
                     impactsEnum = new SlowImpactsEnum(postingsEnum);
                 }
 

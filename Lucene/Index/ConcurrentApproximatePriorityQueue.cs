@@ -7,8 +7,8 @@ namespace Lucene.Index;
 /// </summary>
 internal sealed class ConcurrentApproximatePriorityQueue<T>
 {
-    internal static readonly int MIN_CONCURRENCY = 1;
-    internal static readonly int MAX_CONCURRENCY = 256;
+    internal static readonly int MinConcurrency = 1;
+    internal static readonly int MaxConcurrency = 256;
     private static int GetConcurrency()
     {
         int coreCount = Runtime.GetRuntime().AvailableProcessors();
@@ -16,8 +16,8 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
         // that if we set the concurrency too high then we'll completely lose the bias towards larger
         // DWPTs. And if we set it too low then we risk seeing contention.
         int concurrency = coreCount / 4;
-        concurrency = Math.Max(MIN_CONCURRENCY, concurrency);
-        concurrency = Math.Min(MAX_CONCURRENCY, concurrency);
+        concurrency = Math.Max(MinConcurrency, concurrency);
+        concurrency = Math.Min(MaxConcurrency, concurrency);
         return concurrency;
     }
 
@@ -30,9 +30,9 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
 
     internal ConcurrentApproximatePriorityQueue(int concurrency)
     {
-        if (concurrency < MIN_CONCURRENCY || concurrency > MAX_CONCURRENCY)
+        if (concurrency < MinConcurrency || concurrency > MaxConcurrency)
         {
-            throw new ArgumentException("concurrency must be in [" + MIN_CONCURRENCY + ", " + MAX_CONCURRENCY + "], got " + concurrency);
+            throw new ArgumentException("concurrency must be in [" + MinConcurrency + ", " + MaxConcurrency + "], got " + concurrency);
         }
 
         this.concurrency = concurrency;

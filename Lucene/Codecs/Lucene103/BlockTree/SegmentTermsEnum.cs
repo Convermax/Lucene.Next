@@ -139,7 +139,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     {
         if (ord >= stack.Length)
         {
-            SegmentTermsEnumFrame[] next = new SegmentTermsEnumFrame[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            SegmentTermsEnumFrame[] next = new SegmentTermsEnumFrame[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef)];
             Array.Copy(stack, 0, next, 0, stack.Length);
             for (int stackOrd = stack.Length; stackOrd < next.Length; stackOrd++)
             {
@@ -158,7 +158,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     {
         if (ord >= nodes.Length)
         {
-            TrieReader.Node[] next = new TrieReader.Node[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            TrieReader.Node[] next = new TrieReader.Node[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef)];
             Array.Copy(nodes, 0, next, 0, nodes.Length);
             for (int nodeOrd = nodes.Length; nodeOrd < next.Length; nodeOrd++)
             {
@@ -381,7 +381,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     term.SetByteAt(targetUpto, (byte)targetLabel);
                     term.SetLength(1 + targetUpto);
                     // if (DEBUG) {
-                    //   System.out.println("  FAST NOT_FOUND term=" + ToStringUtils.bytesRefToString(term));
+                    //   System.out.println("  FAST NotFound term=" + ToStringUtils.bytesRefToString(term));
                     // }
                     return null;
                 }
@@ -417,7 +417,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             termExists = false;
             term.SetLength(targetUpto);
             // if (DEBUG) {
-            //   System.out.println("  FAST NOT_FOUND term=" + ToStringUtils.bytesRefToString(term));
+            //   System.out.println("  FAST NotFound term=" + ToStringUtils.bytesRefToString(term));
             // }
             return null;
         }
@@ -446,7 +446,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         {
             this.pclass.currentFrame.LoadBlock();
             TermsEnum.SeekStatus result = this.pclass.currentFrame.ScanToTerm(target, true);
-            if (result == SeekStatus.FOUND)
+            if (result == SeekStatus.Found)
             {
                 // if (DEBUG) {
                 //   System.out.println("  return FOUND term=" + term.utf8ToString() + " " + term);
@@ -574,7 +574,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     // if (DEBUG) {
                     // System.out.println("  target is same as current; return FOUND");
                     // }
-                    return SeekStatus.FOUND;
+                    return SeekStatus.Found;
                 }
                 else
                 {
@@ -612,24 +612,24 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 currentFrame.LoadBlock();
                 // if (DEBUG) System.out.println("  now scanToTerm");
                 TermsEnum.SeekStatus seekresult = currentFrame.ScanToTerm(target, false);
-                if (seekresult == SeekStatus.END)
+                if (seekresult == SeekStatus.End)
                 {
                     term.CopyBytes(target);
                     termExists = false;
                     if (Next() != null)
                     {
                         // if (DEBUG) {
-                        // System.out.println("  return NOT_FOUND term=" +
+                        // System.out.println("  return NotFound term=" +
                         // ToStringUtils.bytesRefToString(term));
                         // }
-                        return SeekStatus.NOT_FOUND;
+                        return SeekStatus.NotFound;
                     }
                     else
                     {
                         // if (DEBUG) {
                         // System.out.println("  return END");
                         // }
-                        return SeekStatus.END;
+                        return SeekStatus.End;
                     }
                 }
                 else
@@ -665,23 +665,23 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         currentFrame.ScanToFloorFrame(target);
         currentFrame.LoadBlock();
         TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, false);
-        if (result == SeekStatus.END)
+        if (result == SeekStatus.End)
         {
             term.CopyBytes(target);
             termExists = false;
             if (Next() != null)
             {
                 // if (DEBUG) {
-                // System.out.println("  return NOT_FOUND term=" + term.get().utf8ToString() + " " + term);
+                // System.out.println("  return NotFound term=" + term.get().utf8ToString() + " " + term);
                 // }
-                return SeekStatus.NOT_FOUND;
+                return SeekStatus.NotFound;
             }
             else
             {
                 // if (DEBUG) {
                 // System.out.println("  return END");
                 // }
-                return SeekStatus.END;
+                return SeekStatus.End;
             }
         }
         else

@@ -21,7 +21,7 @@ public class TypeAsPayloadTokenFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "typeAsPayload";
+    public static readonly string Name = "typeAsPayload";
     /// <summary>
     /// Creates a new TypeAsPayloadTokenFilterFactory
     /// </summary>

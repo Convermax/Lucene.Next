@@ -3,7 +3,6 @@ using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Codecs.Vector;
 using Lucene.Tests.Util;
-using static Lucene.Index.VectorSimilarityFunction;
 
 namespace Lucene.Documents;
 
@@ -22,7 +21,7 @@ public class TestManyKnnDocs : LuceneTestCase
                 for (int j = 1; j <= 100000; j++)
                 {
                     Document doc = new Document();
-                    doc.Add(new KnnFloatVectorField("field", vector, DOT_PRODUCT));
+                    doc.Add(new KnnFloatVectorField("field", vector, VectorSimilarityFunction.DotProduct));
                     w.AddDocument(doc);
                     if (j % 1000 == 0)
                     {
@@ -46,7 +45,7 @@ public class TestManyKnnDocs : LuceneTestCase
         mp.SetSegmentsPerTier(256);
         iwc.SetMergePolicy(mp);
         string fieldName = "field";
-        VectorSimilarityFunction similarityFunction = DOT_PRODUCT;
+        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DotProduct;
         using (Directory dir = FSDirectory.Open(CreateTempDir("ManyKnnVectorDocs")))
         using (IndexWriter iw = new IndexWriter(dir, iwc))
         {

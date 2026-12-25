@@ -94,7 +94,7 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
         current = docIDMerger.Next();
         if (current == null)
         {
-            return NO_MORE_DOCS;
+            return NoMoreDocs;
         }
         else
         {
@@ -109,9 +109,9 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
         {
             throw new CorruptIndexException("position=" + pos + " is negative, field=\"" + field + " doc=" + current.mappedDocID, current.postings.ToString());
         }
-        else if (pos > IndexWriter.MAX_POSITION)
+        else if (pos > IndexWriter.MaxPosition)
         {
-            throw new CorruptIndexException("position=" + pos + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION + "), field=\"" + field + "\" doc=" + current.mappedDocID, current.postings.ToString());
+            throw new CorruptIndexException("position=" + pos + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MaxPosition + "), field=\"" + field + "\" doc=" + current.mappedDocID, current.postings.ToString());
         }
 
         return pos;

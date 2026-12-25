@@ -8,7 +8,7 @@ namespace Lucene.Util.Fst;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class CharSequenceOutputs : Outputs<CharsRef>
 {
-    private static readonly CharsRef NO_OUTPUT = new CharsRef();
+    private static readonly CharsRef noOutput = new CharsRef();
     private static readonly CharSequenceOutputs singleton = new CharSequenceOutputs();
     private CharSequenceOutputs()
     {
@@ -29,7 +29,7 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
         if (mismatchPos == 0)
         {
             // no common prefix
-            return NO_OUTPUT;
+            return noOutput;
         }
         else if (mismatchPos == -1)
         {
@@ -58,7 +58,7 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
             throw new InvalidOperationException("output!=null");
         if (Asserts.Enabled && !(inc != null))
             throw new InvalidOperationException("inc!=null");
-        if (inc == NO_OUTPUT)
+        if (inc == noOutput)
         {
             // no prefix removed
             return output;
@@ -66,7 +66,7 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
         else if (inc.length == output.length)
         {
             // entire output removed
-            return NO_OUTPUT;
+            return noOutput;
         }
         else
         {
@@ -84,11 +84,11 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
             throw new InvalidOperationException("prefix!=null");
         if (Asserts.Enabled && !(output != null))
             throw new InvalidOperationException("output!=null");
-        if (prefix == NO_OUTPUT)
+        if (prefix == noOutput)
         {
             return output;
         }
-        else if (output == NO_OUTPUT)
+        else if (output == noOutput)
         {
             return prefix;
         }
@@ -123,7 +123,7 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
         int len = @in.ReadVInt();
         if (len == 0)
         {
-            return NO_OUTPUT;
+            return noOutput;
         }
         else
         {
@@ -149,7 +149,7 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
 
     public override CharsRef GetNoOutput()
     {
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override string OutputToString(CharsRef output)
@@ -157,9 +157,9 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
         return output.ToString();
     }
 
-    private static readonly long BASE_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(NO_OUTPUT);
+    private static readonly long BaseNumBytes = RamUsageEstimator.ShallowSizeOf(noOutput);
     public override long RamBytesUsed(CharsRef output)
     {
-        return BASE_NUM_BYTES + RamUsageEstimator.SizeOf(output.chars);
+        return BaseNumBytes + RamUsageEstimator.SizeOf(output.chars);
     }
 }

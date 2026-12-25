@@ -27,25 +27,25 @@ internal class LatLonDocValuesQuery : Query
             throw new ArgumentException("field must not be null");
         }
 
-        if (queryRelation == ShapeField.QueryRelation.WITHIN)
+        if (queryRelation == ShapeField.QueryRelation.Within)
         {
             foreach (LatLonGeometry geometry in geometries)
             {
                 if (geometry is Line)
                 {
                     // TODO: line queries do not support within relations
-                    throw new ArgumentException("LatLonDocValuesPointQuery does not support " + ShapeField.QueryRelation.WITHIN + " queries with line geometries");
+                    throw new ArgumentException("LatLonDocValuesPointQuery does not support " + ShapeField.QueryRelation.Within.Name() + " queries with line geometries");
                 }
             }
         }
 
-        if (queryRelation == ShapeField.QueryRelation.CONTAINS)
+        if (queryRelation == ShapeField.QueryRelation.Contains)
         {
             foreach (LatLonGeometry geometry in geometries)
             {
                 if ((geometry is Point) == false)
                 {
-                    throw new ArgumentException("LatLonDocValuesPointQuery does not support " + ShapeField.QueryRelation.CONTAINS + " queries with non-points geometries");
+                    throw new ArgumentException("LatLonDocValuesPointQuery does not support " + ShapeField.QueryRelation.Contains.Name() + " queries with non-points geometries");
                 }
             }
         }
@@ -65,7 +65,7 @@ internal class LatLonDocValuesQuery : Query
             sb.Append(':');
         }
 
-        sb.Append(queryRelation).Append(':');
+        sb.Append(queryRelation.Name()).Append(':');
         sb.Append("geometries(").Append(Arrays.ToString(geometries));
         return sb.Append(")").ToString();
     }
@@ -100,7 +100,7 @@ internal class LatLonDocValuesQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        GeoEncodingUtils.Component2DPredicate component2DPredicate = queryRelation == ShapeField.QueryRelation.CONTAINS ? null : GeoEncodingUtils.CreateComponentPredicate(component2D);
+        GeoEncodingUtils.Component2DPredicate component2DPredicate = queryRelation == ShapeField.QueryRelation.Contains ? null : GeoEncodingUtils.CreateComponentPredicate(component2D);
         return new AnonymousConstantScoreWeight(this, boost, this, component2DPredicate, scoreMode);
     }
 
@@ -117,20 +117,20 @@ internal class LatLonDocValuesQuery : Query
             TwoPhaseIterator iterator;
             switch (this.pclass.queryRelation)
             {
-                case ShapeField.QueryRelation.INTERSECTS:
+                case ShapeField.QueryRelation.Intersects:
                     iterator = this.pclass.Intersects(values, component2DPredicate);
                     break;
-                case ShapeField.QueryRelation.WITHIN:
+                case ShapeField.QueryRelation.Within:
                     iterator = this.pclass.Within(values, component2DPredicate);
                     break;
-                case ShapeField.QueryRelation.DISJOINT:
+                case ShapeField.QueryRelation.Disjoint:
                     iterator = this.pclass.Disjoint(values, component2DPredicate);
                     break;
-                case ShapeField.QueryRelation.CONTAINS:
+                case ShapeField.QueryRelation.Contains:
                     iterator = this.pclass.Contains(values, this.pclass.geometries);
                     break;
                 default:
-                    throw new ArgumentException("Invalid query relationship:[" + this.pclass.queryRelation + "]");
+                    throw new ArgumentException("Invalid query relationship:[" + this.pclass.queryRelation.Name() + "]");
             }
 
             return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), boost, scoreMode, context.Reader().MaxDoc());
@@ -283,7 +283,7 @@ internal class LatLonDocValuesQuery : Query
     {
         public override bool Matches()
         {
-            IComponent2D.WithinRelation answer = IComponent2D.WithinRelation.DISJOINT;
+            IComponent2D.WithinRelation answer = IComponent2D.WithinRelation.Disjoint;
             for (int i = 0, count = values.DocValueCount(); i < count; ++i)
             {
                 long value = values.NextValue();
@@ -292,18 +292,18 @@ internal class LatLonDocValuesQuery : Query
                 foreach (IComponent2D component2D in component2Ds)
                 {
                     IComponent2D.WithinRelation relation = component2D.WithinPoint(lon, lat);
-                    if (relation == IComponent2D.WithinRelation.NOTWITHIN)
+                    if (relation == IComponent2D.WithinRelation.Notwithin)
                     {
                         return false;
                     }
-                    else if (relation != IComponent2D.WithinRelation.DISJOINT)
+                    else if (relation != IComponent2D.WithinRelation.Disjoint)
                     {
                         answer = relation;
                     }
                 }
             }
 
-            return answer == IComponent2D.WithinRelation.CANDIDATE;
+            return answer == IComponent2D.WithinRelation.Candidate;
         }
 
         public override float MatchCost()

@@ -14,7 +14,7 @@ internal class VectorValuesConsumer
     private readonly Directory directory;
     private readonly SegmentInfo segmentInfo;
     private readonly InfoStream infoStream;
-    private IAccountable accountable = IAccountable.NULL_ACCOUNTABLE;
+    private IAccountable accountable = IAccountable.NullAccountable;
     private KnnVectorsWriter writer;
     internal VectorValuesConsumer(Codec codec, Directory directory, SegmentInfo segmentInfo, InfoStream infoStream)
     {
@@ -34,7 +34,7 @@ internal class VectorValuesConsumer
                 throw new InvalidOperationException("field=\"" + fieldName + "\" was indexed as vectors but codec does not support vectors");
             }
 
-            SegmentWriteState initialWriteState = new SegmentWriteState(infoStream, directory, segmentInfo, null, null, IOContext.DEFAULT);
+            SegmentWriteState initialWriteState = new SegmentWriteState(infoStream, directory, segmentInfo, null, null, IOContext.Default);
             writer = fmt.FieldsWriter(initialWriteState);
             accountable = writer;
         }

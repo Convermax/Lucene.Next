@@ -11,22 +11,22 @@ namespace Lucene.Queries.Spans;
 /// </summary>
 public abstract class Spans : DocIdSetIterator
 {
-    public static readonly int NO_MORE_POSITIONS = int.MaxValue;
+    public static readonly int NoMorePositions = int.MaxValue;
     /// <summary>
     /// Returns the next start position for the current doc. There is always at least one start/end
-    /// position per doc. After the last start/end position at the current doc this returns <see cref="NO_MORE_POSITIONS"/>.
+    /// position per doc. After the last start/end position at the current doc this returns <see cref="NoMorePositions"/>.
     /// </summary>
     public abstract int NextStartPosition();
     /// <summary>
     /// Returns the start position in the current doc, or -1 when <see cref="NextStartPosition"/> was not
     /// yet called on the current doc. After the last start/end position at the current doc this
-    /// returns <see cref="NO_MORE_POSITIONS"/>.
+    /// returns <see cref="NoMorePositions"/>.
     /// </summary>
     public abstract int StartPosition();
     /// <summary>
     /// Returns the end position for the current start position, or -1 when <see cref="NextStartPosition"/>
     /// was not yet called on the current doc. After the last start/end position at the current doc
-    /// this returns <see cref="NO_MORE_POSITIONS"/>.
+    /// this returns <see cref="NoMorePositions"/>.
     /// </summary>
     public abstract int EndPosition();
     /// <summary>
@@ -40,7 +40,7 @@ public abstract class Spans : DocIdSetIterator
     /// Collect postings data from the leaves of the current Spans.
     /// </para>
     /// <para>
-    /// This method should only be called after <see cref="NextStartPosition()"/>, and before <see cref="NO_MORE_POSITIONS"/> has been reached.
+    /// This method should only be called after <see cref="NextStartPosition()"/>, and before <see cref="NoMorePositions"/> has been reached.
     /// </para>
     /// </summary>
     /// <param name="collector">a SpanCollector</param>

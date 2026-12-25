@@ -19,8 +19,8 @@ public class TestIndexSearcher : LuceneTestCase
         for (int i = 0; i < 100; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
-            doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
+            doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.No));
+            doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.No));
             doc.Add(new SortedDocValuesField("field2", NewBytesRef(Convert.ToString(i % 2 == 0))));
             iw.AddDocument(doc);
             if (random.NextBoolean())
@@ -42,7 +42,7 @@ public class TestIndexSearcher : LuceneTestCase
     // should not throw exception
     public virtual void TestHugeN()
     {
-        ExecutorService service = new ThreadPoolExecutor(4, 4, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("TestIndexSearcher"));
+        ExecutorService service = new ThreadPoolExecutor(4, 4, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("TestIndexSearcher"));
         IndexSearcher[] searchers = new IndexSearcher[]
         {
             new IndexSearcher(reader),
@@ -50,13 +50,13 @@ public class TestIndexSearcher : LuceneTestCase
         };
         Query[] queries = new Query[]
         {
-            MatchAllDocsQuery.INSTANCE,
+            MatchAllDocsQuery.Instance,
             new TermQuery(new Term("field", "1"))
         };
         Sort[] sorts = new Sort[]
         {
             null,
-            new Sort(new SortField("field2", SortFieldType.STRING))
+            new Sort(new SortField("field2", SortFieldType.String))
         };
         ScoreDoc[] afters = new ScoreDoc[]
         {
@@ -101,7 +101,7 @@ public class TestIndexSearcher : LuceneTestCase
         IndexSearcher s = new IndexSearcher(r);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            s.SearchAfter(new ScoreDoc(r.MaxDoc(), 0.54F), MatchAllDocsQuery.INSTANCE, 10);
+            s.SearchAfter(new ScoreDoc(r.MaxDoc(), 0.54F), MatchAllDocsQuery.Instance, 10);
         });
         IOUtils.Dispose(r, dir);
     }
@@ -116,17 +116,17 @@ public class TestIndexSearcher : LuceneTestCase
             Document doc = new Document();
             if (Random().NextBoolean())
             {
-                doc.Add(new StringField("foo", "bar", Field.Store.NO));
+                doc.Add(new StringField("foo", "bar", Field.Store.No));
             }
 
             if (Random().NextBoolean())
             {
-                doc.Add(new StringField("foo", "baz", Field.Store.NO));
+                doc.Add(new StringField("foo", "baz", Field.Store.No));
             }
 
             if (Rarely())
             {
-                doc.Add(new StringField("delete", "yes", Field.Store.NO));
+                doc.Add(new StringField("delete", "yes", Field.Store.No));
             }
 
             w.AddDocument(doc);
@@ -148,7 +148,7 @@ public class TestIndexSearcher : LuceneTestCase
             IndexReader reader = w.GetReader();
             IndexSearcher searcher = NewSearcher(reader);
             // Test multiple queries, some of them are optimized by IndexSearcher.count()
-            foreach (Query query in Arrays.AsList<Query>(MatchAllDocsQuery.INSTANCE, MatchNoDocsQuery.INSTANCE, new TermQuery(new Term("foo", "bar")), new ConstantScoreQuery(new TermQuery(new Term("foo", "baz"))), new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build()))
+            foreach (Query query in Arrays.AsList<Query>(MatchAllDocsQuery.Instance, MatchNoDocsQuery.Instance, new TermQuery(new Term("foo", "bar")), new ConstantScoreQuery(new TermQuery(new Term("foo", "baz"))), new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.Should).Add(new TermQuery(new Term("foo", "baz")), Occur.Should).Build()))
             {
                 AssertEquals(searcher.Count(query), searcher.Search(query, 1).totalHits.value);
             }
@@ -277,7 +277,7 @@ public class TestIndexSearcher : LuceneTestCase
             numExecutions.IncrementAndGet();
             task();
         }));
-        searcher.Search(MatchAllDocsQuery.INSTANCE, 10);
+        searcher.Search(MatchAllDocsQuery.Instance, 10);
         AssertEquals(leaves.Count - 1, numExecutions.Get());
     }
 

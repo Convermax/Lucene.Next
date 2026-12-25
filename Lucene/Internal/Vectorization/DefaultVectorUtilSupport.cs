@@ -13,7 +13,7 @@ internal sealed class DefaultVectorUtilSupport : IVectorUtilSupport
     [SuppressForbidden(reason: "Uses FMA only where fast and carefully contained")]
     private static float Fma(float a, float b, float c)
     {
-        if (Constants.HAS_FAST_SCALAR_FMA)
+        if (Constants.HasFastScalarFma)
         {
             return MathF.FusedMultiplyAdd(a, b, c);
             //return Math.Fma(a, b, c);
@@ -392,7 +392,7 @@ internal sealed class DefaultVectorUtilSupport : IVectorUtilSupport
             long subRet = 0;
             for (int upperBound = stripeSize & -sizeof(int); r < upperBound; r += sizeof(int))
             {
-                subRet += Integer.BitCount((int)BitUtil.VH_NATIVE_INT.Get(q, i * stripeSize + r) & (int)BitUtil.VH_NATIVE_INT.Get(d, dOffset + r));
+                subRet += Integer.BitCount((int)BitUtil.VhNativeInt.Get(q, i * stripeSize + r) & (int)BitUtil.VhNativeInt.Get(d, dOffset + r));
             }
 
             for (; r < stripeSize; r++)
@@ -534,7 +534,7 @@ internal sealed class DefaultVectorUtilSupport : IVectorUtilSupport
 
     public void Expand8(int[] arr)
     {
-        // BLOCK_SIZE is 256
+        // BlockSize is 256
         for (int i = 0; i < 64; ++i)
         {
             int l = arr[i];

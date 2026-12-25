@@ -52,7 +52,7 @@ public sealed class OfflinePointReader : IPointReader
             // file, and not read all bytes from there, don't use ChecksumIndexInput here.
             // This is typically fine, because this same file will later be read fully,
             // at another level of the BKDWriter recursion
-            @in = tempDir.OpenInput(tempFileName, IOContext.READONCE);
+            @in = tempDir.OpenInput(tempFileName, IOContext.Readonce);
         }
 
         name = tempFileName;
@@ -163,7 +163,7 @@ public sealed class OfflinePointReader : IPointReader
         public virtual int DocID()
         {
             int position = packedValueDocID.offset + packedValueLength;
-            return (int)BitUtil.VH_BE_INT.Get(packedValueDocID.bytes, position);
+            return (int)BitUtil.VhBeInt.Get(packedValueDocID.bytes, position);
         }
 
         public virtual BytesRef PackedValueDocIDBytes()

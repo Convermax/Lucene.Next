@@ -21,15 +21,15 @@ public class TestBoolean2 : LuceneTestCase
     /// <summary>
     /// num of empty docs injected between every doc in the (main) index
     /// </summary>
-    private static int NUM_FILLER_DOCS;
+    private static int NumFillerDocs;
     /// <summary>
     /// num of empty docs injected prior to the first doc in the (main) index
     /// </summary>
-    private static int PRE_FILLER_DOCS;
+    private static int PreFillerDocs;
     /// <summary>
     /// num "extra" docs containing value in "field2" added to the "big" clone of the index
     /// </summary>
-    private static readonly int NUM_EXTRA_DOCS = 6000;
+    private static readonly int NumExtraDocs = 6000;
     public static readonly string field = "field";
     private static Directory directory;
     private static Directory singleSegmentDirectory;
@@ -45,7 +45,7 @@ public class TestBoolean2 : LuceneTestCase
                 continue;
             }
 
-            copy.CopyFrom(dir, name, name, IOContext.DEFAULT);
+            copy.CopyFrom(dir, name, name, IOContext.Default);
             copy.Sync(Collections.Singleton(name));
         }
 
@@ -56,14 +56,14 @@ public class TestBoolean2 : LuceneTestCase
     {
         // in some runs, test immediate adjacency of matches - in others, force a full bucket gap
         // between docs
-        NUM_FILLER_DOCS = Random().NextBoolean() ? 0 : BooleanScorer.SIZE;
-        PRE_FILLER_DOCS = TestUtil.NextInt(Random(), 0, NUM_FILLER_DOCS / 2);
-        if (VERBOSE)
+        NumFillerDocs = Random().NextBoolean() ? 0 : BooleanScorer.Size;
+        PreFillerDocs = TestUtil.NextInt(Random(), 0, NumFillerDocs / 2);
+        if (Verbose)
         {
-            JavaSystem.Out.Println("TEST: NUM_FILLER_DOCS=" + NUM_FILLER_DOCS + " PRE_FILLER_DOCS=" + PRE_FILLER_DOCS);
+            JavaSystem.Out.Println("TEST: NUM_FILLER_DOCS=" + NumFillerDocs + " PRE_FILLER_DOCS=" + PreFillerDocs);
         }
 
-        if (NUM_FILLER_DOCS * PRE_FILLER_DOCS > 100000)
+        if (NumFillerDocs * PreFillerDocs > 100000)
         {
             directory = NewFSDirectory(CreateTempDir());
         }
@@ -78,10 +78,10 @@ public class TestBoolean2 : LuceneTestCase
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         // we'll make a ton of docs, disable store/norms/vectors
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetOmitNorms(true);
         Document doc = new Document();
-        for (int filler = 0; filler < PRE_FILLER_DOCS; filler++)
+        for (int filler = 0; filler < PreFillerDocs; filler++)
         {
             writer.AddDocument(doc);
         }
@@ -91,7 +91,7 @@ public class TestBoolean2 : LuceneTestCase
             doc.Add(new Field(field, docFields[i], ft));
             writer.AddDocument(doc);
             doc = new Document();
-            for (int filler = 0; filler < NUM_FILLER_DOCS; filler++)
+            for (int filler = 0; filler < NumFillerDocs; filler++)
             {
                 writer.AddDocument(doc);
             }
@@ -104,7 +104,7 @@ public class TestBoolean2 : LuceneTestCase
         // uses a random one)
         searcher.SetSimilarity(new ClassicSimilarity());
         // make a copy of our index using a single segment
-        if (NUM_FILLER_DOCS * PRE_FILLER_DOCS > 100000)
+        if (NumFillerDocs * PreFillerDocs > 100000)
         {
             singleSegmentDirectory = NewFSDirectory(CreateTempDir());
         }
@@ -121,7 +121,7 @@ public class TestBoolean2 : LuceneTestCase
                 continue;
             }
 
-            singleSegmentDirectory.CopyFrom(directory, fileName, fileName, IOContext.DEFAULT);
+            singleSegmentDirectory.CopyFrom(directory, fileName, fileName, IOContext.Default);
             singleSegmentDirectory.Sync(Collections.Singleton(fileName));
         }
 
@@ -142,14 +142,14 @@ public class TestBoolean2 : LuceneTestCase
         // First multiply small test index:
         mulFactor = 1;
         int docCount = 0;
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: now copy index...");
         }
 
         do
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: cycle...");
             }
@@ -165,7 +165,7 @@ public class TestBoolean2 : LuceneTestCase
             subw.Dispose();
             mulFactor *= 2;
         }
-        while (docCount < 3000 * NUM_FILLER_DOCS);
+        while (docCount < 3000 * NumFillerDocs);
         iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000));
         // randomized codecs are sometimes too costly for this test:
@@ -173,14 +173,14 @@ public class TestBoolean2 : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir2, iwc);
         doc = new Document();
         doc.Add(new Field("field2", "xxx", ft));
-        for (int i = 0; i < NUM_EXTRA_DOCS / 2; i++)
+        for (int i = 0; i < NumExtraDocs / 2; i++)
         {
             w.AddDocument(doc);
         }
 
         doc = new Document();
         doc.Add(new Field("field2", "big bad bug", ft));
-        for (int i = 0; i < NUM_EXTRA_DOCS / 2; i++)
+        for (int i = 0; i < NumExtraDocs / 2; i++)
         {
             w.AddDocument(doc);
         }
@@ -220,12 +220,12 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void QueriesTest(Query query, int[] expDocNrs)
     {
         // adjust the expected doc numbers according to our filler docs
-        if (0 < NUM_FILLER_DOCS)
+        if (0 < NumFillerDocs)
         {
             expDocNrs = ArrayUtil.CopyArray(expDocNrs);
             for (int i = 0; i < expDocNrs.Length; i++)
             {
-                expDocNrs[i] = PRE_FILLER_DOCS + ((NUM_FILLER_DOCS + 1) * expDocNrs[i]);
+                expDocNrs[i] = PreFillerDocs + ((NumFillerDocs + 1) * expDocNrs[i]);
             }
         }
 
@@ -259,8 +259,8 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries01()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.Must);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.Must);
         int[] expDocNrs = new[]
         {
             2,
@@ -272,8 +272,8 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries02()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.Must);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.Should);
         int[] expDocNrs = new[]
         {
             2,
@@ -287,8 +287,8 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries03()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term(field, "xx")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.Should);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.Should);
         int[] expDocNrs = new[]
         {
             2,
@@ -302,8 +302,8 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries04()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.Should);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.MustNot);
         int[] expDocNrs = new[]
         {
             1,
@@ -315,8 +315,8 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries05()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.Must);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.MustNot);
         int[] expDocNrs = new[]
         {
             1,
@@ -328,9 +328,9 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries06()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST_NOT);
-        query.Add(new TermQuery(new Term(field, "w5")), Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.Must);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.MustNot);
+        query.Add(new TermQuery(new Term(field, "w5")), Occur.MustNot);
         int[] expDocNrs = new[]
         {
             1
@@ -341,9 +341,9 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries07()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST_NOT);
-        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST_NOT);
-        query.Add(new TermQuery(new Term(field, "w5")), Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.MustNot);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.MustNot);
+        query.Add(new TermQuery(new Term(field, "w5")), Occur.MustNot);
         int[] expDocNrs = new int[]
         {
         };
@@ -353,9 +353,9 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries08()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term(field, "w5")), Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.Must);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.Should);
+        query.Add(new TermQuery(new Term(field, "w5")), Occur.MustNot);
         int[] expDocNrs = new[]
         {
             2,
@@ -368,10 +368,10 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries09()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "w2")), Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "zz")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.Must);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.Must);
+        query.Add(new TermQuery(new Term(field, "w2")), Occur.Must);
+        query.Add(new TermQuery(new Term(field, "zz")), Occur.Should);
         int[] expDocNrs = new[]
         {
             2,
@@ -404,7 +404,7 @@ public class TestBoolean2 : LuceneTestCase
                 q1 = RandBoolQuery(new Random(Random().NextInt()), Random().NextBoolean(), level, field, vals, null).Build();
                 // Can't sort by relevance since floating point numbers may not quite
                 // match up.
-                Sort sort = Sort.INDEXORDER;
+                Sort sort = Sort.Indexorder;
                 // baseline sim
                 QueryUtils.Check(Random(), q1, searcher);
                 try
@@ -426,9 +426,9 @@ public class TestBoolean2 : LuceneTestCase
                 ScoreDoc[] hits2 = topDocs.scoreDocs;
                 CheckHits.CheckEqual(q1, hits1, hits2);
                 BooleanQuery.Builder q3 = new BooleanQuery.Builder();
-                q3.Add(q1, Occur.SHOULD);
-                q3.Add(new PrefixQuery(new Term("field2", "b")), Occur.SHOULD);
-                AssertEquals(mulFactor * topDocs.totalHits.value + NUM_EXTRA_DOCS / 2, bigSearcher.Count(q3.Build()));
+                q3.Add(q1, Occur.Should);
+                q3.Add(new PrefixQuery(new Term("field2", "b")), Occur.Should);
+                AssertEquals(mulFactor * topDocs.totalHits.value + NumExtraDocs / 2, bigSearcher.Count(q3.Build()));
                 // test diff (randomized) scorers produce the same results on bigSearcher as well
                 hits1 = bigSearcher.Search(q1, new TopFieldCollectorManager(sort, mulFactor, 1)).scoreDocs;
                 hits2 = bigSearcher.Search(q1, new TopFieldCollectorManager(sort, mulFactor, 1)).scoreDocs;
@@ -489,22 +489,22 @@ public class TestBoolean2 : LuceneTestCase
             Occur occur;
             if (r < 2)
             {
-                occur = Occur.MUST_NOT;
+                occur = Occur.MustNot;
             }
             else if (r < 5)
             {
                 if (allowMust)
                 {
-                    occur = Occur.MUST;
+                    occur = Occur.Must;
                 }
                 else
                 {
-                    occur = Occur.SHOULD;
+                    occur = Occur.Should;
                 }
             }
             else
             {
-                occur = Occur.SHOULD;
+                occur = Occur.Should;
             }
 
             current.Add(q, occur);

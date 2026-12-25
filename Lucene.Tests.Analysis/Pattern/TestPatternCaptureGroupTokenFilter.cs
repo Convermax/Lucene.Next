@@ -118,7 +118,7 @@ public class TestPatternCaptureGroupTokenFilter : BaseTokenStreamTestCase
     public virtual void TestRandomString()
     {
         Analyzer a = new AnonymousAnalyzer();
-        CheckRandomData(Random(), a, 1000 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 1000 * RandomMultiplier);
         a.Dispose();
     }
 
@@ -126,7 +126,7 @@ public class TestPatternCaptureGroupTokenFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new PatternCaptureGroupTokenFilter(tokenizer, false, new Regex("((..)(..))", RegexOptions.Compiled)));
         }
     }
@@ -139,7 +139,7 @@ public class TestPatternCaptureGroupTokenFilter : BaseTokenStreamTestCase
             patterns[i] = new Regex(regexes[i], RegexOptions.Compiled);
         }
 
-        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader(input));
         TokenStream ts = new PatternCaptureGroupTokenFilter(tokenizer, preserveOriginal, patterns);
         AssertTokenStreamContents(ts, tokens, startOffsets, endOffsets, positions);

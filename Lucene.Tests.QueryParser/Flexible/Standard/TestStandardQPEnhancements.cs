@@ -25,13 +25,13 @@ namespace Lucene.QueryParsers.Flexible.Standard;
 
 public class TestStandardQPEnhancements : LuceneTestCase
 {
-    protected static readonly string FLD_DEFAULT = "defaultField";
-    protected static readonly string FLD_WHITESPACE = "whitespaceField";
+    protected static readonly string FldDefault = "defaultField";
+    protected static readonly string FldWhitespace = "whitespaceField";
     internal StandardQueryParser GetQueryParser()
     {
         var analyzer = new AnonymousAnalyzer();
         var qp = new StandardQueryParser(analyzer);
-        qp.SetDefaultOperator(StandardQueryConfigHandler.Operator.AND);
+        qp.SetDefaultOperator(StandardQueryConfigHandler.Operator.And);
         qp.SetMultiFields(new string[] { });
         return qp;
     }
@@ -40,13 +40,13 @@ public class TestStandardQPEnhancements : LuceneTestCase
     {
         protected override TokenStreamComponents CreateComponents(string fieldName)
         {
-            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.WHITESPACE, true));
+            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.Whitespace, true));
         }
     }
 
     public virtual void TestMinShouldMatchOperator()
     {
-        Query parsed = ParsedQuery(String.Format(Locale.ROOT, "({0}:foo OR {1}:bar OR {2}:baz)@2", FLD_WHITESPACE, FLD_WHITESPACE, FLD_WHITESPACE));
+        Query parsed = ParsedQuery(String.Format(Locale.Root, "({0}:foo OR {1}:bar OR {2}:baz)@2", FldWhitespace, FldWhitespace, FldWhitespace));
         MatcherAssert.AssertThat(((BooleanQuery)(parsed)).GetMinimumNumberShouldMatch(), Matchers.EqualTo(2));
     }
 
@@ -170,25 +170,25 @@ public class TestStandardQPEnhancements : LuceneTestCase
     {
         // Check raw parser first.
         var syntaxParser = new StandardSyntaxParser(new FastCharStream(new System.IO.StringReader(query)));
-        IQueryNode queryNode = syntaxParser.TopLevelQuery(FLD_DEFAULT);
+        IQueryNode queryNode = syntaxParser.TopLevelQuery(FldDefault);
         MatcherAssert.AssertThat(queryNode, Matchers.InstanceOf(typeof(IntervalQueryNode)));
         var queryParser = GetQueryParser();
         Query parsedQuery;
         if (RandomizedTest.RandomBoolean())
         {
-            queryParser.SetMultiFields(new string[] { FLD_DEFAULT });
+            queryParser.SetMultiFields(new string[] { FldDefault });
             parsedQuery = queryParser.Parse(query, null);
         }
         else
         {
-            parsedQuery = queryParser.Parse(query, FLD_DEFAULT);
+            parsedQuery = queryParser.Parse(query, FldDefault);
         }
 
         MatcherAssert.AssertThat(parsedQuery, Matchers.NotNullValue());
         // Emit toString() for visual diagnostics.
         IntervalQueryNode intervalQueryNode = (IntervalQueryNode)(queryNode);
         intervalQueryNode.SetAnalyzer(queryParser.GetAnalyzer());
-        System.@out.Printf(Locale.ROOT, "query: %s%n  node: %s%n  query: %s%n", query, queryNode, parsedQuery);
+        System.@out.Printf(Locale.Root, "query: %s%n  node: %s%n  query: %s%n", query, queryNode, parsedQuery);
     }
 
     protected virtual string Parsed(string query)

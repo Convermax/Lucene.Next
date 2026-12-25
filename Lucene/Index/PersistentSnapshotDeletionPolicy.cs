@@ -28,21 +28,21 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     /// <summary>
     /// Prefix used for the save file.
     /// </summary>
-    public static readonly string SNAPSHOTS_PREFIX = "snapshots_";
-    private static readonly int VERSION_START = 0;
-    private static readonly int VERSION_CURRENT = VERSION_START;
-    private static readonly string CODEC_NAME = "snapshots";
+    public static readonly string SnapshotsPrefix = "snapshots_";
+    private static readonly int VersionStart = 0;
+    private static readonly int VersionCurrent = VersionStart;
+    private static readonly string CodecName = "snapshots";
     // The index writer which maintains the snapshots metadata
     private long nextWriteGen;
     private readonly Directory dir;
     /// <summary>
     /// <see cref="Lucene.Index.PersistentSnapshotDeletionPolicy"/> wraps another <see cref="IndexDeletionPolicy"/> to enable
-    /// flexible snapshotting, passing <c>OpenMode.CREATE_OR_APPEND</c> by default.
+    /// flexible snapshotting, passing <c>OpenMode.CreateOrAppend</c> by default.
     /// </summary>
     /// <param name="primary">the <see cref="IndexDeletionPolicy"/> that is used on non-snapshotted commits.
     ///     Snapshotted commits, by definition, are not deleted until explicitly released via <see cref="Release(long)"/>.</param>
     /// <param name="dir">the <see cref="Directory"/> which will be used to persist the snapshots information.</param>
-    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Directory dir) : this(primary, dir, OpenMode.CREATE_OR_APPEND)
+    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Directory dir) : this(primary, dir, OpenMode.CreateOrAppend)
     {
     }
 
@@ -59,13 +59,13 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Directory dir, OpenMode mode) : base(primary)
     {
         this.dir = dir;
-        if (mode == OpenMode.CREATE)
+        if (mode == OpenMode.Create)
         {
             ClearPriorSnapshots();
         }
 
         LoadPriorSnapshots();
-        if (mode == OpenMode.APPEND && nextWriteGen == 0)
+        if (mode == OpenMode.Append && nextWriteGen == 0)
         {
             throw new InvalidOperationException("no snapshots stored in this directory");
         }
@@ -153,12 +153,12 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     {
         lock (this)
         {
-            string fileName = SNAPSHOTS_PREFIX + nextWriteGen;
+            string fileName = SnapshotsPrefix + nextWriteGen;
             try
             {
-                using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+                using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.Default))
                 {
-                    CodecUtil.WriteHeader(@out, CODEC_NAME, VERSION_CURRENT);
+                    CodecUtil.WriteHeader(@out, CodecName, VersionCurrent);
                     @out.WriteVInt(refCounts.Count);
                     foreach (KeyValuePair<long, int> ent in refCounts.EntrySet())
                     {
@@ -176,7 +176,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
             dir.Sync(Collections.SingletonList(fileName));
             if (nextWriteGen > 0)
             {
-                string lastSaveFile = SNAPSHOTS_PREFIX + (nextWriteGen - 1);
+                string lastSaveFile = SnapshotsPrefix + (nextWriteGen - 1);
                 // exception OK: likely it didn't exist
                 IOUtils.DeleteFilesIgnoringExceptions(dir, lastSaveFile);
             }
@@ -191,7 +191,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
         {
             foreach (string file in dir.ListAll())
             {
-                if (file.StartsWith(SNAPSHOTS_PREFIX, StringComparison.Ordinal))
+                if (file.StartsWith(SnapshotsPrefix, StringComparison.Ordinal))
                 {
                     dir.DeleteFile(file);
                 }
@@ -211,7 +211,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
         }
         else
         {
-            return SNAPSHOTS_PREFIX + (nextWriteGen - 1);
+            return SnapshotsPrefix + (nextWriteGen - 1);
         }
     }
 
@@ -229,17 +229,17 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
             IList<string> snapshotFiles = new List<string>();
             foreach (string file in dir.ListAll())
             {
-                if (file.StartsWith(SNAPSHOTS_PREFIX, StringComparison.Ordinal))
+                if (file.StartsWith(SnapshotsPrefix, StringComparison.Ordinal))
                 {
-                    long gen = long.Parse(file.Substring(SNAPSHOTS_PREFIX.Length), CultureInfo.InvariantCulture);
+                    long gen = long.Parse(file.Substring(SnapshotsPrefix.Length), CultureInfo.InvariantCulture);
                     if (genLoaded == -1 || gen > genLoaded)
                     {
                         snapshotFiles.Add(file);
                         Dictionary<long, int> m = new Dictionary<long, int>();
-                        IndexInput @in = dir.OpenInput(file, IOContext.DEFAULT);
+                        IndexInput @in = dir.OpenInput(file, IOContext.Default);
                         try
                         {
-                            CodecUtil.CheckHeader(@in, CODEC_NAME, VERSION_START, VERSION_START);
+                            CodecUtil.CheckHeader(@in, CodecName, VersionStart, VersionStart);
                             int count = @in.ReadVInt();
                             for (int i = 0; i < count; i++)
                             {
@@ -282,7 +282,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
                 if (snapshotFiles.Count > 1)
                 {
                     // Remove any broken / old snapshot files:
-                    string curFileName = SNAPSHOTS_PREFIX + genLoaded;
+                    string curFileName = SnapshotsPrefix + genLoaded;
                     foreach (string file in snapshotFiles)
                     {
                         if (!curFileName.Equals(file))

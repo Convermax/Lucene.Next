@@ -20,10 +20,10 @@ public class Test2BPositions : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BPositions"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
@@ -33,7 +33,7 @@ public class Test2BPositions : LuceneTestCase
         }
 
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetOmitNorms(true);
         Field field = new Field("field", new MyTokenStream(), ft);
         doc.Add(field);
@@ -41,7 +41,7 @@ public class Test2BPositions : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             w.AddDocument(doc);
-            if (VERBOSE && i % 100000 == 0)
+            if (Verbose && i % 100000 == 0)
             {
                 JavaSystem.Out.Println(i + " of " + numDocs + "...");
             }

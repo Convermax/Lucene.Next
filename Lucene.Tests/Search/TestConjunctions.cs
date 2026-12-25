@@ -38,16 +38,16 @@ public class TestConjunctions : LuceneTestCase
     internal static Document Doc(string v1, string v2)
     {
         Document doc = new Document();
-        doc.Add(new StringField(F1, v1, Field.Store.YES));
-        doc.Add(new TextField(F2, v2, Field.Store.YES));
+        doc.Add(new StringField(F1, v1, Field.Store.Yes));
+        doc.Add(new TextField(F2, v2, Field.Store.Yes));
         return doc;
     }
 
     public virtual void TestTermConjunctionsWithOmitTF()
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term(F1, "nutch")), Occur.MUST);
-        bq.Add(new TermQuery(new Term(F2, "is")), Occur.MUST);
+        bq.Add(new TermQuery(new Term(F1, "nutch")), Occur.Must);
+        bq.Add(new TermQuery(new Term(F2, "is")), Occur.Must);
         TopDocs td = searcher.Search(bq.Build(), 3);
         AssertEquals(1, td.totalHits.value);
         // f1:nutch + f2:is + f2:is
@@ -66,12 +66,12 @@ public class TestConjunctions : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         Document doc = new Document();
-        doc.Add(NewTextField("field", "a b", Field.Store.NO));
+        doc.Add(NewTextField("field", "a b", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
         BooleanQuery.Builder b = new BooleanQuery.Builder();
-        b.Add(new TermQuery(new Term("field", "a")), Occur.MUST);
-        b.Add(new TermQuery(new Term("field", "b")), Occur.FILTER);
+        b.Add(new TermQuery(new Term("field", "a")), Occur.Must);
+        b.Add(new TermQuery(new Term("field", "b")), Occur.Filter);
         Query q = b.Build();
         IndexSearcher s = new IndexSearcher(r);
         s.Search(q, new AnonymousCollectorManager());
@@ -132,7 +132,7 @@ public class TestConjunctions : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
     }
 }

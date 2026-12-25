@@ -153,7 +153,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
                     }
                     else
                     {
-                        long msLeft = maxMS - TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - startNS);
+                        long msLeft = maxMS - TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - startNS);
                         if (msLeft <= 0)
                         {
                             return false;
@@ -184,7 +184,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
             {
                 try
                 {
-                    reloadRequests.TryAcquire(sleepNS, TimeUnit.NANOSECONDS);
+                    reloadRequests.TryAcquire(sleepNS, TimeUnit.Nanoseconds);
                     reloadRequests.DrainPermits();
                 }
                 catch (System.Threading.ThreadInterruptedException e)

@@ -79,7 +79,7 @@ public class BooleanQueryTestFacade
 
         public override ScoreMode ScoreMode()
         {
-            return Search.ScoreMode.COMPLETE;
+            return Search.ScoreMode.Complete;
         }
 
         internal virtual void CheckNrHits()

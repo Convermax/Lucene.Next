@@ -72,9 +72,9 @@ public sealed class AssertingBulkScorer : BulkScorer
         while (next < max);
         if (max >= maxDoc || next >= maxDoc)
         {
-            if (Asserts.Enabled && !(next == DocIdSetIterator.NO_MORE_DOCS))
+            if (Asserts.Enabled && !(next == DocIdSetIterator.NoMoreDocs))
                 throw new InvalidOperationException("next==DocIdSetIterator.NO_MORE_DOCS");
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
         else
         {

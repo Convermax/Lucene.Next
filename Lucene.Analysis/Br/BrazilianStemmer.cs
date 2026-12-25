@@ -11,11 +11,11 @@ internal class BrazilianStemmer
     /// <summary>
     /// Changed term
     /// </summary>
-    private string TERM;
-    private string CT;
+    private string TermName;
+    private string Ct;
     private string R1;
     private string R2;
-    private string RV;
+    private string Rv;
     public BrazilianStemmer()
     {
     }
@@ -31,20 +31,20 @@ internal class BrazilianStemmer
         bool altered = false;
         // creates CT
         CreateCT(term);
-        if (!IsIndexable(CT))
+        if (!IsIndexable(Ct))
         {
             return null;
         }
 
-        if (!IsStemmable(CT))
+        if (!IsStemmable(Ct))
         {
-            return CT;
+            return Ct;
         }
 
-        R1 = GetR1(CT);
+        R1 = GetR1(Ct);
         R2 = GetR1(R1);
-        RV = GetRV(CT);
-        TERM = term + ";" + CT;
+        Rv = GetRV(Ct);
+        TermName = term + ";" + Ct;
         altered = Step1();
         if (!altered)
         {
@@ -61,7 +61,7 @@ internal class BrazilianStemmer
         }
 
         Step5();
-        return CT;
+        return Ct;
     }
 
     /// <summary>
@@ -373,21 +373,21 @@ internal class BrazilianStemmer
     /// </summary>
     private void CreateCT(string term)
     {
-        CT = ChangeTerm(term);
-        if (CT.Length < 2)
+        Ct = ChangeTerm(term);
+        if (Ct.Length < 2)
             return;
         // if the first character is ... , remove it
-        if ((CT.CharAt(0) == '"') || (CT.CharAt(0) == '\'') || (CT.CharAt(0) == '-') || (CT.CharAt(0) == ',') || (CT.CharAt(0) == ';') || (CT.CharAt(0) == '.') || (CT.CharAt(0) == '?') || (CT.CharAt(0) == '!'))
+        if ((Ct.CharAt(0) == '"') || (Ct.CharAt(0) == '\'') || (Ct.CharAt(0) == '-') || (Ct.CharAt(0) == ',') || (Ct.CharAt(0) == ';') || (Ct.CharAt(0) == '.') || (Ct.CharAt(0) == '?') || (Ct.CharAt(0) == '!'))
         {
-            CT = CT.Substring(1);
+            Ct = Ct.Substring(1);
         }
 
-        if (CT.Length < 2)
+        if (Ct.Length < 2)
             return;
         // if the last character is ... , remove it
-        if ((CT.CharAt(CT.Length - 1) == '-') || (CT.CharAt(CT.Length - 1) == ',') || (CT.CharAt(CT.Length - 1) == ';') || (CT.CharAt(CT.Length - 1) == '.') || (CT.CharAt(CT.Length - 1) == '?') || (CT.CharAt(CT.Length - 1) == '!') || (CT.CharAt(CT.Length - 1) == '\'') || (CT.CharAt(CT.Length - 1) == '"'))
+        if ((Ct.CharAt(Ct.Length - 1) == '-') || (Ct.CharAt(Ct.Length - 1) == ',') || (Ct.CharAt(Ct.Length - 1) == ';') || (Ct.CharAt(Ct.Length - 1) == '.') || (Ct.CharAt(Ct.Length - 1) == '?') || (Ct.CharAt(Ct.Length - 1) == '!') || (Ct.CharAt(Ct.Length - 1) == '\'') || (Ct.CharAt(Ct.Length - 1) == '"'))
         {
-            CT = CT.Substring(0, CT.Length - 1);
+            Ct = Ct.Substring(0, Ct.Length - 1);
         }
     }
 
@@ -398,273 +398,273 @@ internal class BrazilianStemmer
     /// <returns>false if no ending was removed</returns>
     private bool Step1()
     {
-        if (CT == null)
+        if (Ct == null)
             return false;
         // suffix length = 7
-        if (Suffix(CT, "uciones") && Suffix(R2, "uciones"))
+        if (Suffix(Ct, "uciones") && Suffix(R2, "uciones"))
         {
-            CT = ReplaceSuffix(CT, "uciones", "u");
+            Ct = ReplaceSuffix(Ct, "uciones", "u");
             return true;
         }
 
         // suffix length = 6
-        if (CT.Length >= 6)
+        if (Ct.Length >= 6)
         {
-            if (Suffix(CT, "imentos") && Suffix(R2, "imentos"))
+            if (Suffix(Ct, "imentos") && Suffix(R2, "imentos"))
             {
-                CT = RemoveSuffix(CT, "imentos");
+                Ct = RemoveSuffix(Ct, "imentos");
                 return true;
             }
 
-            if (Suffix(CT, "amentos") && Suffix(R2, "amentos"))
+            if (Suffix(Ct, "amentos") && Suffix(R2, "amentos"))
             {
-                CT = RemoveSuffix(CT, "amentos");
+                Ct = RemoveSuffix(Ct, "amentos");
                 return true;
             }
 
-            if (Suffix(CT, "adores") && Suffix(R2, "adores"))
+            if (Suffix(Ct, "adores") && Suffix(R2, "adores"))
             {
-                CT = RemoveSuffix(CT, "adores");
+                Ct = RemoveSuffix(Ct, "adores");
                 return true;
             }
 
-            if (Suffix(CT, "adoras") && Suffix(R2, "adoras"))
+            if (Suffix(Ct, "adoras") && Suffix(R2, "adoras"))
             {
-                CT = RemoveSuffix(CT, "adoras");
+                Ct = RemoveSuffix(Ct, "adoras");
                 return true;
             }
 
-            if (Suffix(CT, "logias") && Suffix(R2, "logias"))
+            if (Suffix(Ct, "logias") && Suffix(R2, "logias"))
             {
-                CT = ReplaceSuffix(CT, "logias", "log");
+                Ct = ReplaceSuffix(Ct, "logias", "log");
                 return true;
             }
 
-            if (Suffix(CT, "encias") && Suffix(R2, "encias"))
+            if (Suffix(Ct, "encias") && Suffix(R2, "encias"))
             {
-                CT = ReplaceSuffix(CT, "encias", "ente");
+                Ct = ReplaceSuffix(Ct, "encias", "ente");
                 return true;
             }
 
-            if (Suffix(CT, "amente") && Suffix(R1, "amente"))
+            if (Suffix(Ct, "amente") && Suffix(R1, "amente"))
             {
-                CT = RemoveSuffix(CT, "amente");
+                Ct = RemoveSuffix(Ct, "amente");
                 return true;
             }
 
-            if (Suffix(CT, "idades") && Suffix(R2, "idades"))
+            if (Suffix(Ct, "idades") && Suffix(R2, "idades"))
             {
-                CT = RemoveSuffix(CT, "idades");
+                Ct = RemoveSuffix(Ct, "idades");
                 return true;
             }
         }
 
         // suffix length = 5
-        if (CT.Length >= 5)
+        if (Ct.Length >= 5)
         {
-            if (Suffix(CT, "acoes") && Suffix(R2, "acoes"))
+            if (Suffix(Ct, "acoes") && Suffix(R2, "acoes"))
             {
-                CT = RemoveSuffix(CT, "acoes");
+                Ct = RemoveSuffix(Ct, "acoes");
                 return true;
             }
 
-            if (Suffix(CT, "imento") && Suffix(R2, "imento"))
+            if (Suffix(Ct, "imento") && Suffix(R2, "imento"))
             {
-                CT = RemoveSuffix(CT, "imento");
+                Ct = RemoveSuffix(Ct, "imento");
                 return true;
             }
 
-            if (Suffix(CT, "amento") && Suffix(R2, "amento"))
+            if (Suffix(Ct, "amento") && Suffix(R2, "amento"))
             {
-                CT = RemoveSuffix(CT, "amento");
+                Ct = RemoveSuffix(Ct, "amento");
                 return true;
             }
 
-            if (Suffix(CT, "adora") && Suffix(R2, "adora"))
+            if (Suffix(Ct, "adora") && Suffix(R2, "adora"))
             {
-                CT = RemoveSuffix(CT, "adora");
+                Ct = RemoveSuffix(Ct, "adora");
                 return true;
             }
 
-            if (Suffix(CT, "ismos") && Suffix(R2, "ismos"))
+            if (Suffix(Ct, "ismos") && Suffix(R2, "ismos"))
             {
-                CT = RemoveSuffix(CT, "ismos");
+                Ct = RemoveSuffix(Ct, "ismos");
                 return true;
             }
 
-            if (Suffix(CT, "istas") && Suffix(R2, "istas"))
+            if (Suffix(Ct, "istas") && Suffix(R2, "istas"))
             {
-                CT = RemoveSuffix(CT, "istas");
+                Ct = RemoveSuffix(Ct, "istas");
                 return true;
             }
 
-            if (Suffix(CT, "logia") && Suffix(R2, "logia"))
+            if (Suffix(Ct, "logia") && Suffix(R2, "logia"))
             {
-                CT = ReplaceSuffix(CT, "logia", "log");
+                Ct = ReplaceSuffix(Ct, "logia", "log");
                 return true;
             }
 
-            if (Suffix(CT, "ucion") && Suffix(R2, "ucion"))
+            if (Suffix(Ct, "ucion") && Suffix(R2, "ucion"))
             {
-                CT = ReplaceSuffix(CT, "ucion", "u");
+                Ct = ReplaceSuffix(Ct, "ucion", "u");
                 return true;
             }
 
-            if (Suffix(CT, "encia") && Suffix(R2, "encia"))
+            if (Suffix(Ct, "encia") && Suffix(R2, "encia"))
             {
-                CT = ReplaceSuffix(CT, "encia", "ente");
+                Ct = ReplaceSuffix(Ct, "encia", "ente");
                 return true;
             }
 
-            if (Suffix(CT, "mente") && Suffix(R2, "mente"))
+            if (Suffix(Ct, "mente") && Suffix(R2, "mente"))
             {
-                CT = RemoveSuffix(CT, "mente");
+                Ct = RemoveSuffix(Ct, "mente");
                 return true;
             }
 
-            if (Suffix(CT, "idade") && Suffix(R2, "idade"))
+            if (Suffix(Ct, "idade") && Suffix(R2, "idade"))
             {
-                CT = RemoveSuffix(CT, "idade");
+                Ct = RemoveSuffix(Ct, "idade");
                 return true;
             }
         }
 
         // suffix length = 4
-        if (CT.Length >= 4)
+        if (Ct.Length >= 4)
         {
-            if (Suffix(CT, "acao") && Suffix(R2, "acao"))
+            if (Suffix(Ct, "acao") && Suffix(R2, "acao"))
             {
-                CT = RemoveSuffix(CT, "acao");
+                Ct = RemoveSuffix(Ct, "acao");
                 return true;
             }
 
-            if (Suffix(CT, "ezas") && Suffix(R2, "ezas"))
+            if (Suffix(Ct, "ezas") && Suffix(R2, "ezas"))
             {
-                CT = RemoveSuffix(CT, "ezas");
+                Ct = RemoveSuffix(Ct, "ezas");
                 return true;
             }
 
-            if (Suffix(CT, "icos") && Suffix(R2, "icos"))
+            if (Suffix(Ct, "icos") && Suffix(R2, "icos"))
             {
-                CT = RemoveSuffix(CT, "icos");
+                Ct = RemoveSuffix(Ct, "icos");
                 return true;
             }
 
-            if (Suffix(CT, "icas") && Suffix(R2, "icas"))
+            if (Suffix(Ct, "icas") && Suffix(R2, "icas"))
             {
-                CT = RemoveSuffix(CT, "icas");
+                Ct = RemoveSuffix(Ct, "icas");
                 return true;
             }
 
-            if (Suffix(CT, "ismo") && Suffix(R2, "ismo"))
+            if (Suffix(Ct, "ismo") && Suffix(R2, "ismo"))
             {
-                CT = RemoveSuffix(CT, "ismo");
+                Ct = RemoveSuffix(Ct, "ismo");
                 return true;
             }
 
-            if (Suffix(CT, "avel") && Suffix(R2, "avel"))
+            if (Suffix(Ct, "avel") && Suffix(R2, "avel"))
             {
-                CT = RemoveSuffix(CT, "avel");
+                Ct = RemoveSuffix(Ct, "avel");
                 return true;
             }
 
-            if (Suffix(CT, "ivel") && Suffix(R2, "ivel"))
+            if (Suffix(Ct, "ivel") && Suffix(R2, "ivel"))
             {
-                CT = RemoveSuffix(CT, "ivel");
+                Ct = RemoveSuffix(Ct, "ivel");
                 return true;
             }
 
-            if (Suffix(CT, "ista") && Suffix(R2, "ista"))
+            if (Suffix(Ct, "ista") && Suffix(R2, "ista"))
             {
-                CT = RemoveSuffix(CT, "ista");
+                Ct = RemoveSuffix(Ct, "ista");
                 return true;
             }
 
-            if (Suffix(CT, "osos") && Suffix(R2, "osos"))
+            if (Suffix(Ct, "osos") && Suffix(R2, "osos"))
             {
-                CT = RemoveSuffix(CT, "osos");
+                Ct = RemoveSuffix(Ct, "osos");
                 return true;
             }
 
-            if (Suffix(CT, "osas") && Suffix(R2, "osas"))
+            if (Suffix(Ct, "osas") && Suffix(R2, "osas"))
             {
-                CT = RemoveSuffix(CT, "osas");
+                Ct = RemoveSuffix(Ct, "osas");
                 return true;
             }
 
-            if (Suffix(CT, "ador") && Suffix(R2, "ador"))
+            if (Suffix(Ct, "ador") && Suffix(R2, "ador"))
             {
-                CT = RemoveSuffix(CT, "ador");
+                Ct = RemoveSuffix(Ct, "ador");
                 return true;
             }
 
-            if (Suffix(CT, "ivas") && Suffix(R2, "ivas"))
+            if (Suffix(Ct, "ivas") && Suffix(R2, "ivas"))
             {
-                CT = RemoveSuffix(CT, "ivas");
+                Ct = RemoveSuffix(Ct, "ivas");
                 return true;
             }
 
-            if (Suffix(CT, "ivos") && Suffix(R2, "ivos"))
+            if (Suffix(Ct, "ivos") && Suffix(R2, "ivos"))
             {
-                CT = RemoveSuffix(CT, "ivos");
+                Ct = RemoveSuffix(Ct, "ivos");
                 return true;
             }
 
-            if (Suffix(CT, "iras") && Suffix(RV, "iras") && SuffixPreceded(CT, "iras", "e"))
+            if (Suffix(Ct, "iras") && Suffix(Rv, "iras") && SuffixPreceded(Ct, "iras", "e"))
             {
-                CT = ReplaceSuffix(CT, "iras", "ir");
+                Ct = ReplaceSuffix(Ct, "iras", "ir");
                 return true;
             }
         }
 
         // suffix length = 3
-        if (CT.Length >= 3)
+        if (Ct.Length >= 3)
         {
-            if (Suffix(CT, "eza") && Suffix(R2, "eza"))
+            if (Suffix(Ct, "eza") && Suffix(R2, "eza"))
             {
-                CT = RemoveSuffix(CT, "eza");
+                Ct = RemoveSuffix(Ct, "eza");
                 return true;
             }
 
-            if (Suffix(CT, "ico") && Suffix(R2, "ico"))
+            if (Suffix(Ct, "ico") && Suffix(R2, "ico"))
             {
-                CT = RemoveSuffix(CT, "ico");
+                Ct = RemoveSuffix(Ct, "ico");
                 return true;
             }
 
-            if (Suffix(CT, "ica") && Suffix(R2, "ica"))
+            if (Suffix(Ct, "ica") && Suffix(R2, "ica"))
             {
-                CT = RemoveSuffix(CT, "ica");
+                Ct = RemoveSuffix(Ct, "ica");
                 return true;
             }
 
-            if (Suffix(CT, "oso") && Suffix(R2, "oso"))
+            if (Suffix(Ct, "oso") && Suffix(R2, "oso"))
             {
-                CT = RemoveSuffix(CT, "oso");
+                Ct = RemoveSuffix(Ct, "oso");
                 return true;
             }
 
-            if (Suffix(CT, "osa") && Suffix(R2, "osa"))
+            if (Suffix(Ct, "osa") && Suffix(R2, "osa"))
             {
-                CT = RemoveSuffix(CT, "osa");
+                Ct = RemoveSuffix(Ct, "osa");
                 return true;
             }
 
-            if (Suffix(CT, "iva") && Suffix(R2, "iva"))
+            if (Suffix(Ct, "iva") && Suffix(R2, "iva"))
             {
-                CT = RemoveSuffix(CT, "iva");
+                Ct = RemoveSuffix(Ct, "iva");
                 return true;
             }
 
-            if (Suffix(CT, "ivo") && Suffix(R2, "ivo"))
+            if (Suffix(Ct, "ivo") && Suffix(R2, "ivo"))
             {
-                CT = RemoveSuffix(CT, "ivo");
+                Ct = RemoveSuffix(Ct, "ivo");
                 return true;
             }
 
-            if (Suffix(CT, "ira") && Suffix(RV, "ira") && SuffixPreceded(CT, "ira", "e"))
+            if (Suffix(Ct, "ira") && Suffix(Rv, "ira") && SuffixPreceded(Ct, "ira", "e"))
             {
-                CT = ReplaceSuffix(CT, "ira", "ir");
+                Ct = ReplaceSuffix(Ct, "ira", "ir");
                 return true;
             }
         }
@@ -684,712 +684,712 @@ internal class BrazilianStemmer
     /// <returns>false if no ending was removed</returns>
     private bool Step2()
     {
-        if (RV == null)
+        if (Rv == null)
             return false;
         // suffix length = 7
-        if (RV.Length >= 7)
+        if (Rv.Length >= 7)
         {
-            if (Suffix(RV, "issemos"))
+            if (Suffix(Rv, "issemos"))
             {
-                CT = RemoveSuffix(CT, "issemos");
+                Ct = RemoveSuffix(Ct, "issemos");
                 return true;
             }
 
-            if (Suffix(RV, "essemos"))
+            if (Suffix(Rv, "essemos"))
             {
-                CT = RemoveSuffix(CT, "essemos");
+                Ct = RemoveSuffix(Ct, "essemos");
                 return true;
             }
 
-            if (Suffix(RV, "assemos"))
+            if (Suffix(Rv, "assemos"))
             {
-                CT = RemoveSuffix(CT, "assemos");
+                Ct = RemoveSuffix(Ct, "assemos");
                 return true;
             }
 
-            if (Suffix(RV, "ariamos"))
+            if (Suffix(Rv, "ariamos"))
             {
-                CT = RemoveSuffix(CT, "ariamos");
+                Ct = RemoveSuffix(Ct, "ariamos");
                 return true;
             }
 
-            if (Suffix(RV, "eriamos"))
+            if (Suffix(Rv, "eriamos"))
             {
-                CT = RemoveSuffix(CT, "eriamos");
+                Ct = RemoveSuffix(Ct, "eriamos");
                 return true;
             }
 
-            if (Suffix(RV, "iriamos"))
+            if (Suffix(Rv, "iriamos"))
             {
-                CT = RemoveSuffix(CT, "iriamos");
+                Ct = RemoveSuffix(Ct, "iriamos");
                 return true;
             }
         }
 
         // suffix length = 6
-        if (RV.Length >= 6)
+        if (Rv.Length >= 6)
         {
-            if (Suffix(RV, "iremos"))
+            if (Suffix(Rv, "iremos"))
             {
-                CT = RemoveSuffix(CT, "iremos");
+                Ct = RemoveSuffix(Ct, "iremos");
                 return true;
             }
 
-            if (Suffix(RV, "eremos"))
+            if (Suffix(Rv, "eremos"))
             {
-                CT = RemoveSuffix(CT, "eremos");
+                Ct = RemoveSuffix(Ct, "eremos");
                 return true;
             }
 
-            if (Suffix(RV, "aremos"))
+            if (Suffix(Rv, "aremos"))
             {
-                CT = RemoveSuffix(CT, "aremos");
+                Ct = RemoveSuffix(Ct, "aremos");
                 return true;
             }
 
-            if (Suffix(RV, "avamos"))
+            if (Suffix(Rv, "avamos"))
             {
-                CT = RemoveSuffix(CT, "avamos");
+                Ct = RemoveSuffix(Ct, "avamos");
                 return true;
             }
 
-            if (Suffix(RV, "iramos"))
+            if (Suffix(Rv, "iramos"))
             {
-                CT = RemoveSuffix(CT, "iramos");
+                Ct = RemoveSuffix(Ct, "iramos");
                 return true;
             }
 
-            if (Suffix(RV, "eramos"))
+            if (Suffix(Rv, "eramos"))
             {
-                CT = RemoveSuffix(CT, "eramos");
+                Ct = RemoveSuffix(Ct, "eramos");
                 return true;
             }
 
-            if (Suffix(RV, "aramos"))
+            if (Suffix(Rv, "aramos"))
             {
-                CT = RemoveSuffix(CT, "aramos");
+                Ct = RemoveSuffix(Ct, "aramos");
                 return true;
             }
 
-            if (Suffix(RV, "asseis"))
+            if (Suffix(Rv, "asseis"))
             {
-                CT = RemoveSuffix(CT, "asseis");
+                Ct = RemoveSuffix(Ct, "asseis");
                 return true;
             }
 
-            if (Suffix(RV, "esseis"))
+            if (Suffix(Rv, "esseis"))
             {
-                CT = RemoveSuffix(CT, "esseis");
+                Ct = RemoveSuffix(Ct, "esseis");
                 return true;
             }
 
-            if (Suffix(RV, "isseis"))
+            if (Suffix(Rv, "isseis"))
             {
-                CT = RemoveSuffix(CT, "isseis");
+                Ct = RemoveSuffix(Ct, "isseis");
                 return true;
             }
 
-            if (Suffix(RV, "arieis"))
+            if (Suffix(Rv, "arieis"))
             {
-                CT = RemoveSuffix(CT, "arieis");
+                Ct = RemoveSuffix(Ct, "arieis");
                 return true;
             }
 
-            if (Suffix(RV, "erieis"))
+            if (Suffix(Rv, "erieis"))
             {
-                CT = RemoveSuffix(CT, "erieis");
+                Ct = RemoveSuffix(Ct, "erieis");
                 return true;
             }
 
-            if (Suffix(RV, "irieis"))
+            if (Suffix(Rv, "irieis"))
             {
-                CT = RemoveSuffix(CT, "irieis");
+                Ct = RemoveSuffix(Ct, "irieis");
                 return true;
             }
         }
 
         // suffix length = 5
-        if (RV.Length >= 5)
+        if (Rv.Length >= 5)
         {
-            if (Suffix(RV, "irmos"))
+            if (Suffix(Rv, "irmos"))
             {
-                CT = RemoveSuffix(CT, "irmos");
+                Ct = RemoveSuffix(Ct, "irmos");
                 return true;
             }
 
-            if (Suffix(RV, "iamos"))
+            if (Suffix(Rv, "iamos"))
             {
-                CT = RemoveSuffix(CT, "iamos");
+                Ct = RemoveSuffix(Ct, "iamos");
                 return true;
             }
 
-            if (Suffix(RV, "armos"))
+            if (Suffix(Rv, "armos"))
             {
-                CT = RemoveSuffix(CT, "armos");
+                Ct = RemoveSuffix(Ct, "armos");
                 return true;
             }
 
-            if (Suffix(RV, "ermos"))
+            if (Suffix(Rv, "ermos"))
             {
-                CT = RemoveSuffix(CT, "ermos");
+                Ct = RemoveSuffix(Ct, "ermos");
                 return true;
             }
 
-            if (Suffix(RV, "areis"))
+            if (Suffix(Rv, "areis"))
             {
-                CT = RemoveSuffix(CT, "areis");
+                Ct = RemoveSuffix(Ct, "areis");
                 return true;
             }
 
-            if (Suffix(RV, "ereis"))
+            if (Suffix(Rv, "ereis"))
             {
-                CT = RemoveSuffix(CT, "ereis");
+                Ct = RemoveSuffix(Ct, "ereis");
                 return true;
             }
 
-            if (Suffix(RV, "ireis"))
+            if (Suffix(Rv, "ireis"))
             {
-                CT = RemoveSuffix(CT, "ireis");
+                Ct = RemoveSuffix(Ct, "ireis");
                 return true;
             }
 
-            if (Suffix(RV, "asses"))
+            if (Suffix(Rv, "asses"))
             {
-                CT = RemoveSuffix(CT, "asses");
+                Ct = RemoveSuffix(Ct, "asses");
                 return true;
             }
 
-            if (Suffix(RV, "esses"))
+            if (Suffix(Rv, "esses"))
             {
-                CT = RemoveSuffix(CT, "esses");
+                Ct = RemoveSuffix(Ct, "esses");
                 return true;
             }
 
-            if (Suffix(RV, "isses"))
+            if (Suffix(Rv, "isses"))
             {
-                CT = RemoveSuffix(CT, "isses");
+                Ct = RemoveSuffix(Ct, "isses");
                 return true;
             }
 
-            if (Suffix(RV, "astes"))
+            if (Suffix(Rv, "astes"))
             {
-                CT = RemoveSuffix(CT, "astes");
+                Ct = RemoveSuffix(Ct, "astes");
                 return true;
             }
 
-            if (Suffix(RV, "assem"))
+            if (Suffix(Rv, "assem"))
             {
-                CT = RemoveSuffix(CT, "assem");
+                Ct = RemoveSuffix(Ct, "assem");
                 return true;
             }
 
-            if (Suffix(RV, "essem"))
+            if (Suffix(Rv, "essem"))
             {
-                CT = RemoveSuffix(CT, "essem");
+                Ct = RemoveSuffix(Ct, "essem");
                 return true;
             }
 
-            if (Suffix(RV, "issem"))
+            if (Suffix(Rv, "issem"))
             {
-                CT = RemoveSuffix(CT, "issem");
+                Ct = RemoveSuffix(Ct, "issem");
                 return true;
             }
 
-            if (Suffix(RV, "ardes"))
+            if (Suffix(Rv, "ardes"))
             {
-                CT = RemoveSuffix(CT, "ardes");
+                Ct = RemoveSuffix(Ct, "ardes");
                 return true;
             }
 
-            if (Suffix(RV, "erdes"))
+            if (Suffix(Rv, "erdes"))
             {
-                CT = RemoveSuffix(CT, "erdes");
+                Ct = RemoveSuffix(Ct, "erdes");
                 return true;
             }
 
-            if (Suffix(RV, "irdes"))
+            if (Suffix(Rv, "irdes"))
             {
-                CT = RemoveSuffix(CT, "irdes");
+                Ct = RemoveSuffix(Ct, "irdes");
                 return true;
             }
 
-            if (Suffix(RV, "ariam"))
+            if (Suffix(Rv, "ariam"))
             {
-                CT = RemoveSuffix(CT, "ariam");
+                Ct = RemoveSuffix(Ct, "ariam");
                 return true;
             }
 
-            if (Suffix(RV, "eriam"))
+            if (Suffix(Rv, "eriam"))
             {
-                CT = RemoveSuffix(CT, "eriam");
+                Ct = RemoveSuffix(Ct, "eriam");
                 return true;
             }
 
-            if (Suffix(RV, "iriam"))
+            if (Suffix(Rv, "iriam"))
             {
-                CT = RemoveSuffix(CT, "iriam");
+                Ct = RemoveSuffix(Ct, "iriam");
                 return true;
             }
 
-            if (Suffix(RV, "arias"))
+            if (Suffix(Rv, "arias"))
             {
-                CT = RemoveSuffix(CT, "arias");
+                Ct = RemoveSuffix(Ct, "arias");
                 return true;
             }
 
-            if (Suffix(RV, "erias"))
+            if (Suffix(Rv, "erias"))
             {
-                CT = RemoveSuffix(CT, "erias");
+                Ct = RemoveSuffix(Ct, "erias");
                 return true;
             }
 
-            if (Suffix(RV, "irias"))
+            if (Suffix(Rv, "irias"))
             {
-                CT = RemoveSuffix(CT, "irias");
+                Ct = RemoveSuffix(Ct, "irias");
                 return true;
             }
 
-            if (Suffix(RV, "estes"))
+            if (Suffix(Rv, "estes"))
             {
-                CT = RemoveSuffix(CT, "estes");
+                Ct = RemoveSuffix(Ct, "estes");
                 return true;
             }
 
-            if (Suffix(RV, "istes"))
+            if (Suffix(Rv, "istes"))
             {
-                CT = RemoveSuffix(CT, "istes");
+                Ct = RemoveSuffix(Ct, "istes");
                 return true;
             }
 
-            if (Suffix(RV, "areis"))
+            if (Suffix(Rv, "areis"))
             {
-                CT = RemoveSuffix(CT, "areis");
+                Ct = RemoveSuffix(Ct, "areis");
                 return true;
             }
 
-            if (Suffix(RV, "aveis"))
+            if (Suffix(Rv, "aveis"))
             {
-                CT = RemoveSuffix(CT, "aveis");
+                Ct = RemoveSuffix(Ct, "aveis");
                 return true;
             }
         }
 
         // suffix length = 4
-        if (RV.Length >= 4)
+        if (Rv.Length >= 4)
         {
-            if (Suffix(RV, "aria"))
+            if (Suffix(Rv, "aria"))
             {
-                CT = RemoveSuffix(CT, "aria");
+                Ct = RemoveSuffix(Ct, "aria");
                 return true;
             }
 
-            if (Suffix(RV, "eria"))
+            if (Suffix(Rv, "eria"))
             {
-                CT = RemoveSuffix(CT, "eria");
+                Ct = RemoveSuffix(Ct, "eria");
                 return true;
             }
 
-            if (Suffix(RV, "iria"))
+            if (Suffix(Rv, "iria"))
             {
-                CT = RemoveSuffix(CT, "iria");
+                Ct = RemoveSuffix(Ct, "iria");
                 return true;
             }
 
-            if (Suffix(RV, "asse"))
+            if (Suffix(Rv, "asse"))
             {
-                CT = RemoveSuffix(CT, "asse");
+                Ct = RemoveSuffix(Ct, "asse");
                 return true;
             }
 
-            if (Suffix(RV, "esse"))
+            if (Suffix(Rv, "esse"))
             {
-                CT = RemoveSuffix(CT, "esse");
+                Ct = RemoveSuffix(Ct, "esse");
                 return true;
             }
 
-            if (Suffix(RV, "isse"))
+            if (Suffix(Rv, "isse"))
             {
-                CT = RemoveSuffix(CT, "isse");
+                Ct = RemoveSuffix(Ct, "isse");
                 return true;
             }
 
-            if (Suffix(RV, "aste"))
+            if (Suffix(Rv, "aste"))
             {
-                CT = RemoveSuffix(CT, "aste");
+                Ct = RemoveSuffix(Ct, "aste");
                 return true;
             }
 
-            if (Suffix(RV, "este"))
+            if (Suffix(Rv, "este"))
             {
-                CT = RemoveSuffix(CT, "este");
+                Ct = RemoveSuffix(Ct, "este");
                 return true;
             }
 
-            if (Suffix(RV, "iste"))
+            if (Suffix(Rv, "iste"))
             {
-                CT = RemoveSuffix(CT, "iste");
+                Ct = RemoveSuffix(Ct, "iste");
                 return true;
             }
 
-            if (Suffix(RV, "arei"))
+            if (Suffix(Rv, "arei"))
             {
-                CT = RemoveSuffix(CT, "arei");
+                Ct = RemoveSuffix(Ct, "arei");
                 return true;
             }
 
-            if (Suffix(RV, "erei"))
+            if (Suffix(Rv, "erei"))
             {
-                CT = RemoveSuffix(CT, "erei");
+                Ct = RemoveSuffix(Ct, "erei");
                 return true;
             }
 
-            if (Suffix(RV, "irei"))
+            if (Suffix(Rv, "irei"))
             {
-                CT = RemoveSuffix(CT, "irei");
+                Ct = RemoveSuffix(Ct, "irei");
                 return true;
             }
 
-            if (Suffix(RV, "aram"))
+            if (Suffix(Rv, "aram"))
             {
-                CT = RemoveSuffix(CT, "aram");
+                Ct = RemoveSuffix(Ct, "aram");
                 return true;
             }
 
-            if (Suffix(RV, "eram"))
+            if (Suffix(Rv, "eram"))
             {
-                CT = RemoveSuffix(CT, "eram");
+                Ct = RemoveSuffix(Ct, "eram");
                 return true;
             }
 
-            if (Suffix(RV, "iram"))
+            if (Suffix(Rv, "iram"))
             {
-                CT = RemoveSuffix(CT, "iram");
+                Ct = RemoveSuffix(Ct, "iram");
                 return true;
             }
 
-            if (Suffix(RV, "avam"))
+            if (Suffix(Rv, "avam"))
             {
-                CT = RemoveSuffix(CT, "avam");
+                Ct = RemoveSuffix(Ct, "avam");
                 return true;
             }
 
-            if (Suffix(RV, "arem"))
+            if (Suffix(Rv, "arem"))
             {
-                CT = RemoveSuffix(CT, "arem");
+                Ct = RemoveSuffix(Ct, "arem");
                 return true;
             }
 
-            if (Suffix(RV, "erem"))
+            if (Suffix(Rv, "erem"))
             {
-                CT = RemoveSuffix(CT, "erem");
+                Ct = RemoveSuffix(Ct, "erem");
                 return true;
             }
 
-            if (Suffix(RV, "irem"))
+            if (Suffix(Rv, "irem"))
             {
-                CT = RemoveSuffix(CT, "irem");
+                Ct = RemoveSuffix(Ct, "irem");
                 return true;
             }
 
-            if (Suffix(RV, "ando"))
+            if (Suffix(Rv, "ando"))
             {
-                CT = RemoveSuffix(CT, "ando");
+                Ct = RemoveSuffix(Ct, "ando");
                 return true;
             }
 
-            if (Suffix(RV, "endo"))
+            if (Suffix(Rv, "endo"))
             {
-                CT = RemoveSuffix(CT, "endo");
+                Ct = RemoveSuffix(Ct, "endo");
                 return true;
             }
 
-            if (Suffix(RV, "indo"))
+            if (Suffix(Rv, "indo"))
             {
-                CT = RemoveSuffix(CT, "indo");
+                Ct = RemoveSuffix(Ct, "indo");
                 return true;
             }
 
-            if (Suffix(RV, "arao"))
+            if (Suffix(Rv, "arao"))
             {
-                CT = RemoveSuffix(CT, "arao");
+                Ct = RemoveSuffix(Ct, "arao");
                 return true;
             }
 
-            if (Suffix(RV, "erao"))
+            if (Suffix(Rv, "erao"))
             {
-                CT = RemoveSuffix(CT, "erao");
+                Ct = RemoveSuffix(Ct, "erao");
                 return true;
             }
 
-            if (Suffix(RV, "irao"))
+            if (Suffix(Rv, "irao"))
             {
-                CT = RemoveSuffix(CT, "irao");
+                Ct = RemoveSuffix(Ct, "irao");
                 return true;
             }
 
-            if (Suffix(RV, "adas"))
+            if (Suffix(Rv, "adas"))
             {
-                CT = RemoveSuffix(CT, "adas");
+                Ct = RemoveSuffix(Ct, "adas");
                 return true;
             }
 
-            if (Suffix(RV, "idas"))
+            if (Suffix(Rv, "idas"))
             {
-                CT = RemoveSuffix(CT, "idas");
+                Ct = RemoveSuffix(Ct, "idas");
                 return true;
             }
 
-            if (Suffix(RV, "aras"))
+            if (Suffix(Rv, "aras"))
             {
-                CT = RemoveSuffix(CT, "aras");
+                Ct = RemoveSuffix(Ct, "aras");
                 return true;
             }
 
-            if (Suffix(RV, "eras"))
+            if (Suffix(Rv, "eras"))
             {
-                CT = RemoveSuffix(CT, "eras");
+                Ct = RemoveSuffix(Ct, "eras");
                 return true;
             }
 
-            if (Suffix(RV, "iras"))
+            if (Suffix(Rv, "iras"))
             {
-                CT = RemoveSuffix(CT, "iras");
+                Ct = RemoveSuffix(Ct, "iras");
                 return true;
             }
 
-            if (Suffix(RV, "avas"))
+            if (Suffix(Rv, "avas"))
             {
-                CT = RemoveSuffix(CT, "avas");
+                Ct = RemoveSuffix(Ct, "avas");
                 return true;
             }
 
-            if (Suffix(RV, "ares"))
+            if (Suffix(Rv, "ares"))
             {
-                CT = RemoveSuffix(CT, "ares");
+                Ct = RemoveSuffix(Ct, "ares");
                 return true;
             }
 
-            if (Suffix(RV, "eres"))
+            if (Suffix(Rv, "eres"))
             {
-                CT = RemoveSuffix(CT, "eres");
+                Ct = RemoveSuffix(Ct, "eres");
                 return true;
             }
 
-            if (Suffix(RV, "ires"))
+            if (Suffix(Rv, "ires"))
             {
-                CT = RemoveSuffix(CT, "ires");
+                Ct = RemoveSuffix(Ct, "ires");
                 return true;
             }
 
-            if (Suffix(RV, "ados"))
+            if (Suffix(Rv, "ados"))
             {
-                CT = RemoveSuffix(CT, "ados");
+                Ct = RemoveSuffix(Ct, "ados");
                 return true;
             }
 
-            if (Suffix(RV, "idos"))
+            if (Suffix(Rv, "idos"))
             {
-                CT = RemoveSuffix(CT, "idos");
+                Ct = RemoveSuffix(Ct, "idos");
                 return true;
             }
 
-            if (Suffix(RV, "amos"))
+            if (Suffix(Rv, "amos"))
             {
-                CT = RemoveSuffix(CT, "amos");
+                Ct = RemoveSuffix(Ct, "amos");
                 return true;
             }
 
-            if (Suffix(RV, "emos"))
+            if (Suffix(Rv, "emos"))
             {
-                CT = RemoveSuffix(CT, "emos");
+                Ct = RemoveSuffix(Ct, "emos");
                 return true;
             }
 
-            if (Suffix(RV, "imos"))
+            if (Suffix(Rv, "imos"))
             {
-                CT = RemoveSuffix(CT, "imos");
+                Ct = RemoveSuffix(Ct, "imos");
                 return true;
             }
 
-            if (Suffix(RV, "iras"))
+            if (Suffix(Rv, "iras"))
             {
-                CT = RemoveSuffix(CT, "iras");
+                Ct = RemoveSuffix(Ct, "iras");
                 return true;
             }
 
-            if (Suffix(RV, "ieis"))
+            if (Suffix(Rv, "ieis"))
             {
-                CT = RemoveSuffix(CT, "ieis");
+                Ct = RemoveSuffix(Ct, "ieis");
                 return true;
             }
         }
 
         // suffix length = 3
-        if (RV.Length >= 3)
+        if (Rv.Length >= 3)
         {
-            if (Suffix(RV, "ada"))
+            if (Suffix(Rv, "ada"))
             {
-                CT = RemoveSuffix(CT, "ada");
+                Ct = RemoveSuffix(Ct, "ada");
                 return true;
             }
 
-            if (Suffix(RV, "ida"))
+            if (Suffix(Rv, "ida"))
             {
-                CT = RemoveSuffix(CT, "ida");
+                Ct = RemoveSuffix(Ct, "ida");
                 return true;
             }
 
-            if (Suffix(RV, "ara"))
+            if (Suffix(Rv, "ara"))
             {
-                CT = RemoveSuffix(CT, "ara");
+                Ct = RemoveSuffix(Ct, "ara");
                 return true;
             }
 
-            if (Suffix(RV, "era"))
+            if (Suffix(Rv, "era"))
             {
-                CT = RemoveSuffix(CT, "era");
+                Ct = RemoveSuffix(Ct, "era");
                 return true;
             }
 
-            if (Suffix(RV, "ira"))
+            if (Suffix(Rv, "ira"))
             {
-                CT = RemoveSuffix(CT, "ava");
+                Ct = RemoveSuffix(Ct, "ava");
                 return true;
             }
 
-            if (Suffix(RV, "iam"))
+            if (Suffix(Rv, "iam"))
             {
-                CT = RemoveSuffix(CT, "iam");
+                Ct = RemoveSuffix(Ct, "iam");
                 return true;
             }
 
-            if (Suffix(RV, "ado"))
+            if (Suffix(Rv, "ado"))
             {
-                CT = RemoveSuffix(CT, "ado");
+                Ct = RemoveSuffix(Ct, "ado");
                 return true;
             }
 
-            if (Suffix(RV, "ido"))
+            if (Suffix(Rv, "ido"))
             {
-                CT = RemoveSuffix(CT, "ido");
+                Ct = RemoveSuffix(Ct, "ido");
                 return true;
             }
 
-            if (Suffix(RV, "ias"))
+            if (Suffix(Rv, "ias"))
             {
-                CT = RemoveSuffix(CT, "ias");
+                Ct = RemoveSuffix(Ct, "ias");
                 return true;
             }
 
-            if (Suffix(RV, "ais"))
+            if (Suffix(Rv, "ais"))
             {
-                CT = RemoveSuffix(CT, "ais");
+                Ct = RemoveSuffix(Ct, "ais");
                 return true;
             }
 
-            if (Suffix(RV, "eis"))
+            if (Suffix(Rv, "eis"))
             {
-                CT = RemoveSuffix(CT, "eis");
+                Ct = RemoveSuffix(Ct, "eis");
                 return true;
             }
 
-            if (Suffix(RV, "ira"))
+            if (Suffix(Rv, "ira"))
             {
-                CT = RemoveSuffix(CT, "ira");
+                Ct = RemoveSuffix(Ct, "ira");
                 return true;
             }
 
-            if (Suffix(RV, "ear"))
+            if (Suffix(Rv, "ear"))
             {
-                CT = RemoveSuffix(CT, "ear");
+                Ct = RemoveSuffix(Ct, "ear");
                 return true;
             }
         }
 
         // suffix length = 2
-        if (RV.Length >= 2)
+        if (Rv.Length >= 2)
         {
-            if (Suffix(RV, "ia"))
+            if (Suffix(Rv, "ia"))
             {
-                CT = RemoveSuffix(CT, "ia");
+                Ct = RemoveSuffix(Ct, "ia");
                 return true;
             }
 
-            if (Suffix(RV, "ei"))
+            if (Suffix(Rv, "ei"))
             {
-                CT = RemoveSuffix(CT, "ei");
+                Ct = RemoveSuffix(Ct, "ei");
                 return true;
             }
 
-            if (Suffix(RV, "am"))
+            if (Suffix(Rv, "am"))
             {
-                CT = RemoveSuffix(CT, "am");
+                Ct = RemoveSuffix(Ct, "am");
                 return true;
             }
 
-            if (Suffix(RV, "em"))
+            if (Suffix(Rv, "em"))
             {
-                CT = RemoveSuffix(CT, "em");
+                Ct = RemoveSuffix(Ct, "em");
                 return true;
             }
 
-            if (Suffix(RV, "ar"))
+            if (Suffix(Rv, "ar"))
             {
-                CT = RemoveSuffix(CT, "ar");
+                Ct = RemoveSuffix(Ct, "ar");
                 return true;
             }
 
-            if (Suffix(RV, "er"))
+            if (Suffix(Rv, "er"))
             {
-                CT = RemoveSuffix(CT, "er");
+                Ct = RemoveSuffix(Ct, "er");
                 return true;
             }
 
-            if (Suffix(RV, "ir"))
+            if (Suffix(Rv, "ir"))
             {
-                CT = RemoveSuffix(CT, "ir");
+                Ct = RemoveSuffix(Ct, "ir");
                 return true;
             }
 
-            if (Suffix(RV, "as"))
+            if (Suffix(Rv, "as"))
             {
-                CT = RemoveSuffix(CT, "as");
+                Ct = RemoveSuffix(Ct, "as");
                 return true;
             }
 
-            if (Suffix(RV, "es"))
+            if (Suffix(Rv, "es"))
             {
-                CT = RemoveSuffix(CT, "es");
+                Ct = RemoveSuffix(Ct, "es");
                 return true;
             }
 
-            if (Suffix(RV, "is"))
+            if (Suffix(Rv, "is"))
             {
-                CT = RemoveSuffix(CT, "is");
+                Ct = RemoveSuffix(Ct, "is");
                 return true;
             }
 
-            if (Suffix(RV, "eu"))
+            if (Suffix(Rv, "eu"))
             {
-                CT = RemoveSuffix(CT, "eu");
+                Ct = RemoveSuffix(Ct, "eu");
                 return true;
             }
 
-            if (Suffix(RV, "iu"))
+            if (Suffix(Rv, "iu"))
             {
-                CT = RemoveSuffix(CT, "iu");
+                Ct = RemoveSuffix(Ct, "iu");
                 return true;
             }
 
-            if (Suffix(RV, "iu"))
+            if (Suffix(Rv, "iu"))
             {
-                CT = RemoveSuffix(CT, "iu");
+                Ct = RemoveSuffix(Ct, "iu");
                 return true;
             }
 
-            if (Suffix(RV, "ou"))
+            if (Suffix(Rv, "ou"))
             {
-                CT = RemoveSuffix(CT, "ou");
+                Ct = RemoveSuffix(Ct, "ou");
                 return true;
             }
         }
@@ -1403,11 +1403,11 @@ internal class BrazilianStemmer
     /// </summary>
     private void Step3()
     {
-        if (RV == null)
+        if (Rv == null)
             return;
-        if (Suffix(RV, "i") && SuffixPreceded(RV, "i", "c"))
+        if (Suffix(Rv, "i") && SuffixPreceded(Rv, "i", "c"))
         {
-            CT = RemoveSuffix(CT, "i");
+            Ct = RemoveSuffix(Ct, "i");
         }
     }
 
@@ -1421,29 +1421,29 @@ internal class BrazilianStemmer
     /// </summary>
     private void Step4()
     {
-        if (RV == null)
+        if (Rv == null)
             return;
-        if (Suffix(RV, "os"))
+        if (Suffix(Rv, "os"))
         {
-            CT = RemoveSuffix(CT, "os");
-            return;
-        }
-
-        if (Suffix(RV, "a"))
-        {
-            CT = RemoveSuffix(CT, "a");
+            Ct = RemoveSuffix(Ct, "os");
             return;
         }
 
-        if (Suffix(RV, "i"))
+        if (Suffix(Rv, "a"))
         {
-            CT = RemoveSuffix(CT, "i");
+            Ct = RemoveSuffix(Ct, "a");
             return;
         }
 
-        if (Suffix(RV, "o"))
+        if (Suffix(Rv, "i"))
         {
-            CT = RemoveSuffix(CT, "o");
+            Ct = RemoveSuffix(Ct, "i");
+            return;
+        }
+
+        if (Suffix(Rv, "o"))
+        {
+            Ct = RemoveSuffix(Ct, "o");
             return;
         }
     }
@@ -1459,25 +1459,25 @@ internal class BrazilianStemmer
     /// </summary>
     private void Step5()
     {
-        if (RV == null)
+        if (Rv == null)
             return;
-        if (Suffix(RV, "e"))
+        if (Suffix(Rv, "e"))
         {
-            if (SuffixPreceded(RV, "e", "gu"))
+            if (SuffixPreceded(Rv, "e", "gu"))
             {
-                CT = RemoveSuffix(CT, "e");
-                CT = RemoveSuffix(CT, "u");
+                Ct = RemoveSuffix(Ct, "e");
+                Ct = RemoveSuffix(Ct, "u");
                 return;
             }
 
-            if (SuffixPreceded(RV, "e", "ci"))
+            if (SuffixPreceded(Rv, "e", "ci"))
             {
-                CT = RemoveSuffix(CT, "e");
-                CT = RemoveSuffix(CT, "i");
+                Ct = RemoveSuffix(Ct, "e");
+                Ct = RemoveSuffix(Ct, "i");
                 return;
             }
 
-            CT = RemoveSuffix(CT, "e");
+            Ct = RemoveSuffix(Ct, "e");
             return;
         }
     }
@@ -1488,6 +1488,6 @@ internal class BrazilianStemmer
     /// <returns>TERM, CT, RV, R1 and R2</returns>
     internal virtual string Log()
     {
-        return " (TERM = " + TERM + ")" + " (CT = " + CT + ")" + " (RV = " + RV + ")" + " (R1 = " + R1 + ")" + " (R2 = " + R2 + ")";
+        return " (TERM = " + TermName + ")" + " (CT = " + Ct + ")" + " (RV = " + Rv + ")" + " (R1 = " + R1 + ")" + " (R2 = " + R2 + ")";
     }
 }

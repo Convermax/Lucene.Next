@@ -23,22 +23,22 @@ public abstract class LogMergePolicy : MergePolicy
 {
     /// <summary>
     /// Defines the allowed range of log(size) for each level. A level is computed by taking the max
-    /// segment log size, minus LEVEL_LOG_SPAN, and finding all segments falling within that range.
+    /// segment log size, minus LevelLogSpan, and finding all segments falling within that range.
     /// </summary>
-    public static readonly double LEVEL_LOG_SPAN = 0.75;
+    public static readonly double LevelLogSpan = 0.75;
     /// <summary>
     /// Default merge factor, which is how many segments are merged at a time
     /// </summary>
-    public static readonly int DEFAULT_MERGE_FACTOR = 10;
+    public static readonly int DefaultMergeFactor = 10;
     /// <summary>
     /// Default maximum segment size. A segment of this size or larger will never be merged. See
     /// <c>SetMaxMergeDocs</c>.
     /// </summary>
-    public static readonly int DEFAULT_MAX_MERGE_DOCS = int.MaxValue;
+    public static readonly int DefaultMaxMergeDocs = int.MaxValue;
     /// <summary>
     /// How many segments to merge at a time.
     /// </summary>
-    protected int mergeFactor = DEFAULT_MERGE_FACTOR;
+    protected int mergeFactor = DefaultMergeFactor;
     /// <summary>
     /// Any segments whose size is smaller than this value will be candidates for full-flush merges and
     /// merged more aggressively.
@@ -57,7 +57,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// <summary>
     /// If a segment has more than this many documents then it will never be merged.
     /// </summary>
-    protected internal int maxMergeDocs = DEFAULT_MAX_MERGE_DOCS;
+    protected internal int maxMergeDocs = DefaultMaxMergeDocs;
     /// <summary>
     /// If true, we pro-rate a segment's size by the percentage of non-deleted documents.
     /// </summary>
@@ -445,7 +445,7 @@ public abstract class LogMergePolicy : MergePolicy
 
                 long segmentSize = Size(info, mergeContext);
                 long segmentDocs = SizeDocs(info, mergeContext);
-                // Subtract to avoid long overflow when maxMergeSize == Long.MAX_VALUE.
+                // Subtract to avoid long overflow when maxMergeSize == Long.MaxValue.
                 if (firstSegmentWithDeletions != -1 && (i - firstSegmentWithDeletions == mergeFactor || segmentSize > maxMergeSize - mergeSize || segmentDocs > maxMergeDocs - mergeDocs))
                 {
                     if (Verbose(mergeContext))
@@ -552,7 +552,7 @@ public abstract class LogMergePolicy : MergePolicy
                     extra += " [skip: too large]";
                 }
 
-                Message("seg=" + SegString(mergeContext, Collections.Singleton(info)) + " level=" + infoLevel.level + " size=" + String.Format(Locale.ROOT, "{0:F3} MB", segBytes / 1024.0 / 1024.0) + extra, mergeContext);
+                Message("seg=" + SegString(mergeContext, Collections.Singleton(info)) + " level=" + infoLevel.level + " size=" + String.Format(Locale.Root, "{0:F3} MB", segBytes / 1024.0 / 1024.0) + extra, mergeContext);
             }
         }
 
@@ -587,7 +587,7 @@ public abstract class LogMergePolicy : MergePolicy
             {
                 // With a merge factor of 10, this means that the biggest segment and the smallest segment
                 // that take part of a merge have a size difference of at most 5.6x.
-                levelBottom = (float)(maxLevel - LEVEL_LOG_SPAN);
+                levelBottom = (float)(maxLevel - LevelLogSpan);
             }
             else
             {
@@ -595,7 +595,7 @@ public abstract class LogMergePolicy : MergePolicy
                 // balanced to avoid running into O(n^2) merging.
                 // With a merge factor of 10, this means that the biggest segment and the smallest segment
                 // that take part of a merge have a size difference of at most 31.6x.
-                levelBottom = (float)(maxLevel - 2 * LEVEL_LOG_SPAN);
+                levelBottom = (float)(maxLevel - 2 * LevelLogSpan);
             }
 
             int upto = numMergeableSegments - 1;
@@ -731,7 +731,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// indexing and speedier searches.
     /// </para>
     /// <para>
-    /// The default value is <c>int.MAX_VALUE</c>.
+    /// The default value is <c>int.MaxValue</c>.
     /// </para>
     /// <para>
     /// The default merge policy (<see cref="LogByteSizeMergePolicy"/>) also allows you to set this limit

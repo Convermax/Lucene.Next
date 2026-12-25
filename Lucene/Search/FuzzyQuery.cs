@@ -18,7 +18,7 @@ namespace Lucene.Search;
 /// queries.
 /// </para>
 /// <para>
-/// At most, this query will match terms up to <c>Lucene.Util.Automaton.LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE</c> edits. Higher
+/// At most, this query will match terms up to <c>Lucene.Util.Automaton.LevenshteinAutomata.MaximumSupportedDistance</c> edits. Higher
 /// distances (especially with transpositions enabled), are generally not useful and will match a
 /// significant amount of the term dictionary. If you really want this, consider using an n-gram
 /// indexing technique (such as the SpellChecker in the suggest module) instead.
@@ -33,7 +33,7 @@ namespace Lucene.Search;
 /// </summary>
 public class FuzzyQuery : MultiTermQuery
 {
-    public static readonly int defaultMaxEdits = LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE;
+    public static readonly int defaultMaxEdits = LevenshteinAutomata.MaximumSupportedDistance;
     public static readonly int defaultPrefixLength = 0;
     public static readonly int defaultMaxExpansions = 50;
     public static readonly bool defaultTranspositions = true;
@@ -55,7 +55,7 @@ public class FuzzyQuery : MultiTermQuery
     /// prefix of that length is also required.
     /// </summary>
     /// <param name="term">the term to search for</param>
-    /// <param name="maxEdits">must be <c>&gt;= 0</c> and <c>&lt;=</c> <c>LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE</c>.</param>
+    /// <param name="maxEdits">must be <c>&gt;= 0</c> and <c>&lt;=</c> <c>LevenshteinAutomata.MaximumSupportedDistance</c>.</param>
     /// <param name="prefixLength">length of common (non-fuzzy) prefix</param>
     /// <param name="maxExpansions">the maximum number of terms to match. If this number is greater than
     ///     <see cref="IndexSearcher.GetMaxClauseCount"/> when the query is rewritten, then the
@@ -65,9 +65,9 @@ public class FuzzyQuery : MultiTermQuery
     /// <param name="rewriteMethod">the rewrite method to use to build the final query</param>
     public FuzzyQuery(Term term, int maxEdits, int prefixLength, int maxExpansions, bool transpositions, RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
     {
-        if (maxEdits < 0 || maxEdits > LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE)
+        if (maxEdits < 0 || maxEdits > LevenshteinAutomata.MaximumSupportedDistance)
         {
-            throw new ArgumentException("maxEdits must be between 0 and " + LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
+            throw new ArgumentException("maxEdits must be between 0 and " + LevenshteinAutomata.MaximumSupportedDistance);
         }
 
         if (prefixLength < 0)
@@ -156,7 +156,7 @@ public class FuzzyQuery : MultiTermQuery
     /// fuzzy-matching changes in the future.
     /// </summary>
     /// <param name="term">the term to search for</param>
-    /// <param name="maxEdits">must be <c>&gt;= 0</c> and <c>&lt;=</c> <c>LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE</c>.</param>
+    /// <param name="maxEdits">must be <c>&gt;= 0</c> and <c>&lt;=</c> <c>LevenshteinAutomata.MaximumSupportedDistance</c>.</param>
     /// <param name="prefixLength">length of common (non-fuzzy) prefix</param>
     /// <param name="transpositions">true if transpositions should be treated as a primitive edit operation.
     ///     If this is false, comparisons will implement the classic Levenshtein algorithm.</param>
@@ -244,7 +244,7 @@ public class FuzzyQuery : MultiTermQuery
     {
         if (minimumSimilarity >= 1F)
         {
-            return (int)Math.Min(minimumSimilarity, LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
+            return (int)Math.Min(minimumSimilarity, LevenshteinAutomata.MaximumSupportedDistance);
         }
         else if (minimumSimilarity == 0.0F)
         {
@@ -253,7 +253,7 @@ public class FuzzyQuery : MultiTermQuery
         }
         else
         {
-            return Math.Min((int)((1D - minimumSimilarity) * termLen), LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
+            return Math.Min((int)((1D - minimumSimilarity) * termLen), LevenshteinAutomata.MaximumSupportedDistance);
         }
     }
 }

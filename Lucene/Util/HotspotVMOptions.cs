@@ -13,19 +13,19 @@ internal sealed class HotspotVMOptions
     /// <summary>
     /// True iff the Java VM is based on Hotspot and has the Hotspot MX bean readable by Lucene
     /// </summary>
-    public static readonly bool IS_HOTSPOT_VM;
+    public static readonly bool IsHotspotVm;
     /// <summary>
     /// Returns an optional with the value of a Hotspot VM option. If the VM option does not exist or
     /// is not readable, returns an empty optional.
     /// </summary>
     public static Optional<string> Get(string name)
     {
-        return ACCESSOR.Apply(Objects.RequireNonNull(name, "name"));
+        return Accessor.Apply(Objects.RequireNonNull(name, "name"));
     }
 
     //private static readonly string MANAGEMENT_FACTORY_CLASS = "java.lang.management.ManagementFactory";
     //private static readonly string HOTSPOT_BEAN_CLASS = "com.sun.management.HotSpotDiagnosticMXBean";
-    private static readonly Func<string, Optional<string>> ACCESSOR;
+    private static readonly Func<string, Optional<string>> Accessor;
     static HotspotVMOptions()
     {
         bool isHotspot = true;
@@ -92,7 +92,7 @@ internal sealed class HotspotVMOptions
         //    }
         //}
 
-        IS_HOTSPOT_VM = isHotspot;
-        ACCESSOR = accessor;
+        IsHotspotVm = isHotspot;
+        Accessor = accessor;
     }
 }

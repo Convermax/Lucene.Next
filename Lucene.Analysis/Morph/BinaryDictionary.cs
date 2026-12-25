@@ -9,9 +9,9 @@ namespace Lucene.Analysis.Morph;
 /// </summary>
 public abstract class BinaryDictionary
 {
-    public static readonly string DICT_FILENAME_SUFFIX = "$buffer.dat";
-    public static readonly string TARGETMAP_FILENAME_SUFFIX = "$targetMap.dat";
-    public static readonly string POSDICT_FILENAME_SUFFIX = "$posDict.dat";
+    public static readonly string DictFilenameSuffix = "$buffer.dat";
+    public static readonly string TargetmapFilenameSuffix = "$targetMap.dat";
+    public static readonly string PosdictFilenameSuffix = "$posDict.dat";
 }
 
 /// <summary>

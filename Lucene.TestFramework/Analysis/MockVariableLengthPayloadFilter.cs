@@ -6,10 +6,10 @@ namespace Lucene.Tests.Analysis;
 
 public sealed class MockVariableLengthPayloadFilter : TokenFilter
 {
-    private static readonly int MAXLENGTH = 129;
+    private static readonly int Maxlength = 129;
     private readonly IPayloadAttribute payloadAtt;
     private readonly Random random;
-    private readonly byte[] bytes = new byte[MAXLENGTH];
+    private readonly byte[] bytes = new byte[Maxlength];
     private readonly BytesRef payload;
     public MockVariableLengthPayloadFilter(Random random, TokenStream @in) : base(@in)
     {
@@ -23,7 +23,7 @@ public sealed class MockVariableLengthPayloadFilter : TokenFilter
         if (input.IncrementToken())
         {
             random.NextBytes(bytes);
-            payload.length = random.NextInt(MAXLENGTH);
+            payload.length = random.NextInt(Maxlength);
             payloadAtt.SetPayload(payload);
             return true;
         }

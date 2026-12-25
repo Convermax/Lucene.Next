@@ -25,7 +25,7 @@ public class FileSwitchDirectory : Directory
     private readonly Directory primaryDir;
     private readonly ISet<string> primaryExtensions;
     private bool doClose;
-    private static readonly Regex EXT_PATTERN = new Regex("\\.([a-zA-Z]+)", RegexOptions.Compiled);
+    private static readonly Regex ExtPattern = new Regex("\\.([a-zA-Z]+)", RegexOptions.Compiled);
     public FileSwitchDirectory(ISet<string> primaryExtensions, Directory primaryDir, Directory secondaryDir, bool doClose)
     {
         if (primaryExtensions.Contains("tmp"))
@@ -153,7 +153,7 @@ public class FileSwitchDirectory : Directory
         string ext = name.Substring(i + 1);
         if (ext.Equals("tmp"))
         {
-            Matcher matcher = EXT_PATTERN.Matcher(name.SubstringFromTo(0, i + 1));
+            Matcher matcher = ExtPattern.Matcher(name.SubstringFromTo(0, i + 1));
             if (matcher.Find())
             {
                 return matcher.Group(1);

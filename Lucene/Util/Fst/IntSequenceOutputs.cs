@@ -8,7 +8,7 @@ namespace Lucene.Util.Fst;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class IntSequenceOutputs : Outputs<IntsRef>
 {
-    private static readonly IntsRef NO_OUTPUT = new IntsRef();
+    private static readonly IntsRef noOutput = new IntsRef();
     private static readonly IntSequenceOutputs singleton = new IntSequenceOutputs();
     private IntSequenceOutputs()
     {
@@ -29,7 +29,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         if (mismatchPos == 0)
         {
             // no common prefix
-            return NO_OUTPUT;
+            return noOutput;
         }
         else if (mismatchPos == -1)
         {
@@ -58,7 +58,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
             throw new InvalidOperationException("output!=null");
         if (Asserts.Enabled && !(inc != null))
             throw new InvalidOperationException("inc!=null");
-        if (inc == NO_OUTPUT)
+        if (inc == noOutput)
         {
             // no prefix removed
             return output;
@@ -66,7 +66,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         else if (inc.length == output.length)
         {
             // entire output removed
-            return NO_OUTPUT;
+            return noOutput;
         }
         else
         {
@@ -84,11 +84,11 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
             throw new InvalidOperationException("prefix!=null");
         if (Asserts.Enabled && !(output != null))
             throw new InvalidOperationException("output!=null");
-        if (prefix == NO_OUTPUT)
+        if (prefix == noOutput)
         {
             return output;
         }
-        else if (output == NO_OUTPUT)
+        else if (output == noOutput)
         {
             return prefix;
         }
@@ -122,7 +122,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         int len = @in.ReadVInt();
         if (len == 0)
         {
-            return NO_OUTPUT;
+            return noOutput;
         }
         else
         {
@@ -153,7 +153,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
 
     public override IntsRef GetNoOutput()
     {
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override string OutputToString(IntsRef output)
@@ -161,10 +161,10 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         return output.ToString();
     }
 
-    private static readonly long BASE_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(NO_OUTPUT);
+    private static readonly long BaseNumBytes = RamUsageEstimator.ShallowSizeOf(noOutput);
     public override long RamBytesUsed(IntsRef output)
     {
-        return BASE_NUM_BYTES + RamUsageEstimator.SizeOf(output.ints);
+        return BaseNumBytes + RamUsageEstimator.SizeOf(output.ints);
     }
 
     public override string ToString()

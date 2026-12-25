@@ -9,7 +9,7 @@ public class ThaiRepeatFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "thaiRepeat";
+    public static readonly string Name = "thaiRepeat";
 
     /// <summary>
     /// Creates a new ThaiRepeatFilterFactory

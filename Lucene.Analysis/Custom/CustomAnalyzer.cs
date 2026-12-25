@@ -632,7 +632,7 @@ public sealed class CustomAnalyzer : Analyzer
             Version v = defaultMatchVersion.TryGet(out Version dummy);
             if (v != null)
             {
-                map.PutIfAbsent(AbstractAnalysisFactory.LUCENE_MATCH_VERSION_PARAM, v.ToString());
+                map.PutIfAbsent(AbstractAnalysisFactory.LuceneMatchVersionParam, v.ToString());
             }
 
             return map;

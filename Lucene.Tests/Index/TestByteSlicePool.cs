@@ -25,7 +25,7 @@ public class TestByteSlicePool : LuceneTestCase
 
             byte[] randomData = new byte[size];
             Random().NextBytes(randomData);
-            int upto = slicePool.NewSlice(ByteSlicePool.FIRST_LEVEL_SIZE);
+            int upto = slicePool.NewSlice(ByteSlicePool.FirstLevelSize);
             for (int offset = 0; offset < size;)
             {
                 if ((blockPool.buffer[upto] & 16) == 0)
@@ -52,10 +52,10 @@ public class TestByteSlicePool : LuceneTestCase
     {
         ByteBlockPool blockPool = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
         ByteSlicePool slicePool = new ByteSlicePool(blockPool);
-        AssertEquals(0, slicePool.NewSlice(ByteBlockPool.BYTE_BLOCK_SIZE));
+        AssertEquals(0, slicePool.NewSlice(ByteBlockPool.ByteBlockSize));
         AssertArrayEquals(blockPool.buffer, blockPool.GetBuffer(0));
         blockPool.NextBuffer();
-        AssertThrows(typeof(ArgumentException), () => slicePool.NewSlice(ByteBlockPool.BYTE_BLOCK_SIZE + 1));
+        AssertThrows(typeof(ArgumentException), () => slicePool.NewSlice(ByteBlockPool.ByteBlockSize + 1));
     }
 
     /// <summary>
@@ -80,12 +80,12 @@ public class TestByteSlicePool : LuceneTestCase
             this.blockPool = slicePool.pool;
             if (Random().NextBoolean())
             {
-                // size < ByteBlockPool.BYTE_BLOCK_SIZE
+                // size < ByteBlockPool.ByteBlockSize
                 size = TestUtil.NextInt(Random(), 100, 1000);
             }
             else
             {
-                // size > ByteBlockPool.BYTE_BLOCK_SIZE
+                // size > ByteBlockPool.ByteBlockSize
                 size = TestUtil.NextInt(Random(), 50000, 100000);
             }
 
@@ -104,7 +104,7 @@ public class TestByteSlicePool : LuceneTestCase
             {
                 // Offset into the data buffer
                 dataOffset = 0;
-                sliceLength = ByteSlicePool.FIRST_LEVEL_SIZE;
+                sliceLength = ByteSlicePool.FirstLevelSize;
                 sliceOffset = slicePool.NewSlice(sliceLength);
                 // We will need this later
                 firstSliceOffset = sliceOffset;
@@ -171,10 +171,10 @@ public class TestByteSlicePool : LuceneTestCase
             if (hasStarted == false)
             {
                 dataOffset = 0;
-                // Index into LEVEL_SIZE_ARRAY, allowing us to find the size of the current slice
+                // Index into LevelSizeArray, allowing us to find the size of the current slice
                 sliceSizeIdx = 0;
                 // 4 bytes are for the offset to the next slice, we can't use them for data
-                sliceLength = ByteSlicePool.LEVEL_SIZE_ARRAY[sliceSizeIdx] - 4;
+                sliceLength = ByteSlicePool.LevelSizeArray[sliceSizeIdx] - 4;
                 int readLengthInitial;
                 if (dataOffset + sliceLength + 3 >= size)
                 {
@@ -188,7 +188,7 @@ public class TestByteSlicePool : LuceneTestCase
 
                 Array.Copy(slice, sliceOffset, readData, dataOffset, readLengthInitial);
                 dataOffset += readLengthInitial;
-                sliceSizeIdx = Math.Min(sliceSizeIdx + 1, ByteSlicePool.LEVEL_SIZE_ARRAY.Length - 1);
+                sliceSizeIdx = Math.Min(sliceSizeIdx + 1, ByteSlicePool.LevelSizeArray.Length - 1);
                 hasStarted = true;
                 return true;
             }
@@ -200,10 +200,10 @@ public class TestByteSlicePool : LuceneTestCase
             }
 
             // No, read more
-            int globalSliceOffset = (int)BitUtil.VH_LE_INT.Get(slice, sliceOffset + sliceLength);
-            slice = blockPool.GetBuffer(globalSliceOffset / ByteBlockPool.BYTE_BLOCK_SIZE);
-            sliceOffset = globalSliceOffset % ByteBlockPool.BYTE_BLOCK_SIZE;
-            sliceLength = ByteSlicePool.LEVEL_SIZE_ARRAY[sliceSizeIdx] - 4;
+            int globalSliceOffset = (int)BitUtil.VhLeInt.Get(slice, sliceOffset + sliceLength);
+            slice = blockPool.GetBuffer(globalSliceOffset / ByteBlockPool.ByteBlockSize);
+            sliceOffset = globalSliceOffset % ByteBlockPool.ByteBlockSize;
+            sliceLength = ByteSlicePool.LevelSizeArray[sliceSizeIdx] - 4;
             int readLength;
             if (dataOffset + sliceLength + 3 >= size)
             {
@@ -217,7 +217,7 @@ public class TestByteSlicePool : LuceneTestCase
 
             Array.Copy(slice, sliceOffset, readData, dataOffset, readLength);
             dataOffset += readLength;
-            sliceSizeIdx = Math.Min(sliceSizeIdx + 1, ByteSlicePool.LEVEL_SIZE_ARRAY.Length - 1);
+            sliceSizeIdx = Math.Min(sliceSizeIdx + 1, ByteSlicePool.LevelSizeArray.Length - 1);
             return true;
         }
     }

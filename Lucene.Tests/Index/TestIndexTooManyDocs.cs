@@ -48,7 +48,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
                             {
                                 Document doc = new Document();
                                 string id = Convert.ToString(Random().NextInt(numMaxDoc * 2));
-                                doc.Add(new StringField("id", id, Field.Store.NO));
+                                doc.Add(new StringField("id", id, Field.Store.No));
                                 try
                                 {
                                     Term t = new Term("id", id);
@@ -118,7 +118,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
         }
         finally
         {
-            IndexWriter.SetMaxDocs(IndexWriter.MAX_DOCS);
+            IndexWriter.SetMaxDocs(IndexWriter.MaxDocs);
         }
     }
 }

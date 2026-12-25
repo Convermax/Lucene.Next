@@ -2,7 +2,7 @@ namespace Lucene.Util.Packed;
 
 internal class DeltaPackedLongValues : PackedLongValues
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(DeltaPackedLongValues));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(DeltaPackedLongValues));
     internal readonly long[] mins;
     internal DeltaPackedLongValues(int pageShift, int pageMask, PackedInts.Reader[] values, long[] mins, long size, long ramBytesUsed) : base(pageShift, pageMask, values, size, ramBytesUsed)
     {
@@ -30,7 +30,7 @@ internal class DeltaPackedLongValues : PackedLongValues
 
     internal new class Builder : PackedLongValues.Builder
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));
+        private static readonly long baseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));
         internal long[] mins;
         internal Builder(int pageSize, float acceptableOverheadRatio) : base(pageSize, acceptableOverheadRatio)
         {
@@ -40,7 +40,7 @@ internal class DeltaPackedLongValues : PackedLongValues
 
         internal override long BaseRamBytesUsed()
         {
-            return BASE_RAM_BYTES_USED;
+            return baseRamBytesUsed;
         }
 
         public override DeltaPackedLongValues Build()
@@ -49,7 +49,7 @@ internal class DeltaPackedLongValues : PackedLongValues
             pending = null;
             PackedInts.Reader[] values = ArrayUtil.CopyOfSubArray(this.values, 0, valuesOff);
             long[] mins = ArrayUtil.CopyOfSubArray(this.mins, 0, valuesOff);
-            long ramBytesUsed = DeltaPackedLongValues.BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(values) + RamUsageEstimator.SizeOf(mins);
+            long ramBytesUsed = DeltaPackedLongValues.BaseRamBytesUsed + RamUsageEstimator.SizeOf(values) + RamUsageEstimator.SizeOf(mins);
             return new DeltaPackedLongValues(pageShift, pageMask, values, mins, size, ramBytesUsed);
         }
 

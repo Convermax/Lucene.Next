@@ -9,7 +9,7 @@ public sealed class NoDeletionPolicy : IndexDeletionPolicy
     /// <summary>
     /// The single instance of this class.
     /// </summary>
-    public static readonly IndexDeletionPolicy INSTANCE = new NoDeletionPolicy();
+    public static readonly IndexDeletionPolicy Instance = new NoDeletionPolicy();
     private NoDeletionPolicy()
     {
     }

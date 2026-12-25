@@ -18,7 +18,7 @@ internal sealed class ReadWriteDataOutput : DataOutput, IFSTReader
     private bool frozen;
     public ReadWriteDataOutput(int blockBits)
     {
-        this.dataOutput = new ByteBuffersDataOutput(blockBits, blockBits, ALLOCATE_BB_ON_HEAP, NO_REUSE);
+        this.dataOutput = new ByteBuffersDataOutput(blockBits, blockBits, AllocateBbOnHeap, NoReuse);
         this.blockBits = blockBits;
         this.blockSize = 1 << blockBits;
         this.blockMask = blockSize - 1;

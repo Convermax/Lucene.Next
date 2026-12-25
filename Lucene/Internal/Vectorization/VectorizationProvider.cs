@@ -14,15 +14,15 @@ namespace Lucene.Internal.Vectorization;
 /// SIMD) of several algorithms used throughout Apache Lucene.
 /// </para>
 /// <para>
-/// Expert: set the <c>UPPER_JAVA_FEATURE_VERSION_SYSPROP</c> system property to increase the
+/// Expert: set the <c>UpperJavaFeatureVersionSysprop</c> system property to increase the
 /// set of Java versions this class will provide optimized implementations for.
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class VectorizationProvider
 {
-    internal static readonly Optional<int> TESTS_VECTOR_SIZE;
-    internal static readonly bool TESTS_FORCE_INTEGER_VECTORS;
+    internal static readonly Optional<int> TestsVectorSize;
+    internal static readonly bool TestsForceIntegerVectors;
     static VectorizationProvider()
     {
         var vs = Optional<int>.Empty();
@@ -34,17 +34,17 @@ public abstract class VectorizationProvider
         {
         }
 
-        TESTS_VECTOR_SIZE = vs;
+        TestsVectorSize = vs;
     }
 
-    private static readonly string UPPER_JAVA_FEATURE_VERSION_SYSPROP = "Lucene.vectorization.upperJavaFeatureVersion";
-    private static readonly int DEFAULT_UPPER_JAVA_FEATURE_VERSION = 27;
+    private static readonly string UpperJavaFeatureVersionSysprop = "Lucene.vectorization.upperJavaFeatureVersion";
+    private static readonly int DefaultUpperJavaFeatureVersion = 27;
     private static int GetUpperJavaFeatureVersion()
     {
-        int runtimeVersion = DEFAULT_UPPER_JAVA_FEATURE_VERSION;
+        int runtimeVersion = DefaultUpperJavaFeatureVersion;
         try
         {
-            string str = JavaSystem.GetProperty(UPPER_JAVA_FEATURE_VERSION_SYSPROP);
+            string str = JavaSystem.GetProperty(UpperJavaFeatureVersionSysprop);
             if (str != null)
             {
                 runtimeVersion = Math.Max(int.Parse(str, CultureInfo.InvariantCulture), runtimeVersion);
@@ -52,11 +52,11 @@ public abstract class VectorizationProvider
         }
         catch (Exception e) when (e is FormatException or OverflowException)
         {
-            Logger.GetLogger(typeof(VectorizationProvider).GetName()).Warning("Cannot read sysprop " + UPPER_JAVA_FEATURE_VERSION_SYSPROP + ", so the default value will be used.");
+            Logger.GetLogger(typeof(VectorizationProvider).GetName()).Warning("Cannot read sysprop " + UpperJavaFeatureVersionSysprop + ", so the default value will be used.");
         }
         catch (SecurityException)
         {
-            Logger.GetLogger(typeof(VectorizationProvider).GetName()).Warning("Cannot read sysprop " + UPPER_JAVA_FEATURE_VERSION_SYSPROP + ", so the default value will be used.");
+            Logger.GetLogger(typeof(VectorizationProvider).GetName()).Warning("Cannot read sysprop " + UpperJavaFeatureVersionSysprop + ", so the default value will be used.");
         }
 
         return runtimeVersion;
@@ -71,7 +71,7 @@ public abstract class VectorizationProvider
     public static VectorizationProvider GetInstance()
     {
         EnsureCaller();
-        return Objects.RequireNonNull(Holder.INSTANCE, "call to getInstance() from subclass of VectorizationProvider");
+        return Objects.RequireNonNull(Holder.Instance, "call to getInstance() from subclass of VectorizationProvider");
     }
 
     internal VectorizationProvider()
@@ -106,7 +106,7 @@ public abstract class VectorizationProvider
     /// otherwise.
     /// </summary>
     public abstract IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport();
-    private static readonly Logger LOG = Logger.GetLogger(typeof(VectorizationProvider).GetName());
+    private static readonly Logger Log = Logger.GetLogger(typeof(VectorizationProvider).GetName());
     // visible for tests
     internal static VectorizationProvider Lookup(bool testMode)
     {
@@ -118,7 +118,7 @@ public abstract class VectorizationProvider
                 if (runtimeVersion <= UPPER_JAVA_FEATURE_VERSION)
                 {
                     // only use vector module with Hotspot VM
-                    if (!Constants.IS_HOTSPOT_VM)
+                    if (!Constants.IsHotspotVm)
                     {
                         LOG.Warning("Java runtime is not using Hotspot VM; Java vector incubator API can't be enabled.");
                         return new DefaultVectorizationProvider();
@@ -137,20 +137,20 @@ public abstract class VectorizationProvider
                     // check for testMode and otherwise fallback to default if slowness could happen
                     if (!testMode)
                     {
-                        if (TESTS_VECTOR_SIZE.IsPresent())
+                        if (TestsVectorSize.IsPresent())
                         {
                             LOG.Warning("Vector bitsize enforcement; using default vectorization provider outside of testMode");
                             return new DefaultVectorizationProvider();
                         }
 
-                        if (Constants.IS_CLIENT_VM)
+                        if (Constants.IsClientVm)
                         {
                             LOG.Warning("C2 compiler is disabled; Java vector incubator API can't be enabled");
                             return new DefaultVectorizationProvider();
                         }
                     }
 
-                    if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+                    if (Constants.NativeDotProductEnabled)
                     {
                         return Lookup("NativeVectorizationProvider");
                     }
@@ -220,12 +220,12 @@ public abstract class VectorizationProvider
     }
 
     // add all possible callers here as FQCN:
-    private static readonly HashSet<string> VALID_CALLERS = Set.Of("Lucene.Codecs.Hnsw.FlatVectorScorerUtil", "Lucene.Util.VectorUtil", "Lucene.Codecs.Lucene104.Lucene104PostingsReader", "Lucene.Codecs.Lucene104.PostingIndexInput", "Lucene.Codecs.Lucene90.Lucene90DocValuesProducer", "Lucene.Tests.Util.TestSysoutsLimits");
+    private static readonly HashSet<string> ValidCallers = Set.Of("Lucene.Codecs.Hnsw.FlatVectorScorerUtil", "Lucene.Util.VectorUtil", "Lucene.Codecs.Lucene104.Lucene104PostingsReader", "Lucene.Codecs.Lucene104.PostingIndexInput", "Lucene.Codecs.Lucene90.Lucene90DocValuesProducer", "Lucene.Tests.Util.TestSysoutsLimits");
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void EnsureCaller()
     {
         var trace = new StackTrace();
-        bool validCaller = trace.GetFrames().Skip(2).Take(1).Any(f => VALID_CALLERS.Contains(f.GetMethod().DeclaringType.FullName));
+        bool validCaller = trace.GetFrames().Skip(2).Take(1).Any(f => ValidCallers.Contains(f.GetMethod().DeclaringType.FullName));
         if (!validCaller)
         {
             throw new IllegalCallerException("VectorizationProvider is internal and can only be used by known Lucene classes.");
@@ -241,6 +241,6 @@ public abstract class VectorizationProvider
         {
         }
 
-        internal static readonly VectorizationProvider INSTANCE = Lookup(false);
+        internal static readonly VectorizationProvider Instance = Lookup(false);
     }
 }

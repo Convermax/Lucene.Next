@@ -18,25 +18,25 @@ internal class SimpleTextPointsReader : PointsReader
         // Initialize readers now:
         // Read index:
         Dictionary<string, long> fieldToFileOffset = new Dictionary<string, long>();
-        string indexFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextPointsFormat.POINT_INDEX_EXTENSION);
+        string indexFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextPointsFormat.PointIndexExtension);
         using (ChecksumIndexInput @in = readState.directory.OpenChecksumInput(indexFileName))
         {
             ReadLine(@in);
-            int count = ParseInt(FIELD_COUNT);
+            int count = ParseInt(FieldCount);
             for (int i = 0; i < count; i++)
             {
                 ReadLine(@in);
-                string fieldName = StripPrefix(FIELD_FP_NAME);
+                string fieldName = StripPrefix(FieldFpName);
                 ReadLine(@in);
-                long fp = ParseLong(FIELD_FP);
+                long fp = ParseLong(FieldFp);
                 fieldToFileOffset.Put(fieldName, fp);
             }
 
             SimpleTextUtil.CheckFooter(@in);
         }
 
-        string fileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextPointsFormat.POINT_EXTENSION);
-        dataIn = readState.directory.OpenInput(fileName, IOContext.DEFAULT);
+        string fileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextPointsFormat.PointExtension);
+        dataIn = readState.directory.OpenInput(fileName, IOContext.Default);
         try
         {
             foreach (KeyValuePair<string, long> ent in fieldToFileOffset.EntrySet())
@@ -58,44 +58,44 @@ internal class SimpleTextPointsReader : PointsReader
         // NOTE: matches what writeIndex does in SimpleTextPointsWriter
         dataIn.Seek(fp);
         ReadLine(dataIn);
-        int numDataDims = ParseInt(NUM_DATA_DIMS);
+        int numDataDims = ParseInt(NumDataDims);
         ReadLine(dataIn);
-        int numIndexDims = ParseInt(NUM_INDEX_DIMS);
+        int numIndexDims = ParseInt(NumIndexDims);
         ReadLine(dataIn);
-        int bytesPerDim = ParseInt(BYTES_PER_DIM);
+        int bytesPerDim = ParseInt(BytesPerDim);
         ReadLine(dataIn);
-        int maxPointsInLeafNode = ParseInt(MAX_LEAF_POINTS);
+        int maxPointsInLeafNode = ParseInt(MaxLeafPoints);
         ReadLine(dataIn);
-        int count = ParseInt(INDEX_COUNT);
+        int count = ParseInt(IndexCount);
         ReadLine(dataIn);
-        if (Asserts.Enabled && !StartsWith(MIN_VALUE))
+        if (Asserts.Enabled && !StartsWith(MinValue))
             throw new InvalidOperationException("StartsWith(MIN_VALUE)");
-        BytesRef minValue = SimpleTextUtil.FromBytesRefString(StripPrefix(MIN_VALUE));
+        BytesRef minValue = SimpleTextUtil.FromBytesRefString(StripPrefix(MinValue));
         if (Asserts.Enabled && !(minValue.length == numIndexDims * bytesPerDim))
             throw new InvalidOperationException("minValue.length==numIndexDims*bytesPerDim");
         ReadLine(dataIn);
-        if (Asserts.Enabled && !StartsWith(MAX_VALUE))
+        if (Asserts.Enabled && !StartsWith(MaxValue))
             throw new InvalidOperationException("StartsWith(MAX_VALUE)");
-        BytesRef maxValue = SimpleTextUtil.FromBytesRefString(StripPrefix(MAX_VALUE));
+        BytesRef maxValue = SimpleTextUtil.FromBytesRefString(StripPrefix(MaxValue));
         if (Asserts.Enabled && !(maxValue.length == numIndexDims * bytesPerDim))
             throw new InvalidOperationException("maxValue.length==numIndexDims*bytesPerDim");
         ReadLine(dataIn);
-        if (Asserts.Enabled && !StartsWith(POINT_COUNT))
+        if (Asserts.Enabled && !StartsWith(PointCount))
             throw new InvalidOperationException("StartsWith(POINT_COUNT)");
-        long pointCount = ParseLong(POINT_COUNT);
+        long pointCount = ParseLong(PointCount);
         ReadLine(dataIn);
-        if (Asserts.Enabled && !StartsWith(DOC_COUNT))
+        if (Asserts.Enabled && !StartsWith(DocCount))
             throw new InvalidOperationException("StartsWith(DOC_COUNT)");
-        int docCount = ParseInt(DOC_COUNT);
+        int docCount = ParseInt(DocCount);
         long[] leafBlockFPs = new long[count];
         for (int i = 0; i < count; i++)
         {
             ReadLine(dataIn);
-            leafBlockFPs[i] = ParseLong(BLOCK_FP);
+            leafBlockFPs[i] = ParseLong(BlockFp);
         }
 
         ReadLine(dataIn);
-        count = ParseInt(SPLIT_COUNT);
+        count = ParseInt(SplitCount);
         byte[] splitPackedValues;
         int bytesPerIndexEntry;
         if (numIndexDims == 1)
@@ -112,16 +112,16 @@ internal class SimpleTextPointsReader : PointsReader
         {
             ReadLine(dataIn);
             int address = bytesPerIndexEntry * i;
-            int splitDim = ParseInt(SPLIT_DIM);
+            int splitDim = ParseInt(SplitDim);
             if (numIndexDims != 1)
             {
                 splitPackedValues[address++] = (byte)splitDim;
             }
 
             ReadLine(dataIn);
-            if (Asserts.Enabled && !StartsWith(SPLIT_VALUE))
+            if (Asserts.Enabled && !StartsWith(SplitValue))
                 throw new InvalidOperationException("StartsWith(SPLIT_VALUE)");
-            BytesRef br = SimpleTextUtil.FromBytesRefString(StripPrefix(SPLIT_VALUE));
+            BytesRef br = SimpleTextUtil.FromBytesRefString(StripPrefix(SplitValue));
             if (Asserts.Enabled && !(br.length == bytesPerDim))
                 throw new InvalidOperationException("br.length==bytesPerDim");
             Array.Copy(br.bytes, br.offset, splitPackedValues, address, bytesPerDim);
@@ -182,7 +182,7 @@ internal class SimpleTextPointsReader : PointsReader
         clone.Seek(0);
         // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
-        long footerStartPos = clone.Length() - (SimpleTextUtil.CHECKSUM.length + 21);
+        long footerStartPos = clone.Length() - (SimpleTextUtil.checksum.length + 21);
         ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
         while (true)
         {

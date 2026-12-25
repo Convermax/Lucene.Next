@@ -9,27 +9,27 @@ public class TestCapitalizationFilter : BaseTokenStreamTestCase
     public virtual void TestCapitalization()
     {
         CharArraySet keep = new CharArraySet(Arrays.AsList("and", "the", "it", "BIG"), false);
-        AssertCapitalizesTo("kiTTEN", new string[] { "Kitten" }, true, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
-        AssertCapitalizesTo("and", new string[] { "And" }, true, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
-        AssertCapitalizesTo("AnD", new string[] { "And" }, true, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
+        AssertCapitalizesTo("kiTTEN", new string[] { "Kitten" }, true, keep, true, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
+        AssertCapitalizesTo("and", new string[] { "And" }, true, keep, true, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
+        AssertCapitalizesTo("AnD", new string[] { "And" }, true, keep, true, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
         // first is not forced, but it's not a keep word, either
-        AssertCapitalizesTo("AnD", new string[] { "And" }, true, keep, false, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
-        AssertCapitalizesTo("big", new string[] { "Big" }, true, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
-        AssertCapitalizesTo("BIG", new string[] { "BIG" }, true, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
-        AssertCapitalizesToKeyword("Hello thEre my Name is Ryan", "Hello there my name is ryan", true, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
+        AssertCapitalizesTo("AnD", new string[] { "And" }, true, keep, false, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
+        AssertCapitalizesTo("big", new string[] { "Big" }, true, keep, true, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
+        AssertCapitalizesTo("BIG", new string[] { "BIG" }, true, keep, true, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
+        AssertCapitalizesToKeyword("Hello thEre my Name is Ryan", "Hello there my name is ryan", true, keep, true, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
         // now each token
-        AssertCapitalizesTo("Hello thEre my Name is Ryan", new string[] { "Hello", "There", "My", "Name", "Is", "Ryan" }, false, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
+        AssertCapitalizesTo("Hello thEre my Name is Ryan", new string[] { "Hello", "There", "My", "Name", "Is", "Ryan" }, false, keep, true, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
         // now only the long words
-        AssertCapitalizesTo("Hello thEre my Name is Ryan", new string[] { "Hello", "There", "my", "Name", "is", "Ryan" }, false, keep, true, null, 3, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
+        AssertCapitalizesTo("Hello thEre my Name is Ryan", new string[] { "Hello", "There", "my", "Name", "is", "Ryan" }, false, keep, true, null, 3, DefaultMaxWordCount, DefaultMaxTokenLength);
         // without prefix
-        AssertCapitalizesTo("McKinley", new string[] { "Mckinley" }, true, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
+        AssertCapitalizesTo("McKinley", new string[] { "Mckinley" }, true, keep, true, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
         // Now try some prefixes
         IList<char[]> okPrefix = new List<char[]>();
         okPrefix.Add("McK".ToCharArray());
-        AssertCapitalizesTo("McKinley", new string[] { "McKinley" }, true, keep, true, okPrefix, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
+        AssertCapitalizesTo("McKinley", new string[] { "McKinley" }, true, keep, true, okPrefix, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
         // now try some stuff with numbers
-        AssertCapitalizesTo("1st 2nd third", new string[] { "1st", "2nd", "Third" }, false, keep, false, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
-        AssertCapitalizesToKeyword("the The the", "The The the", false, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
+        AssertCapitalizesTo("1st 2nd third", new string[] { "1st", "2nd", "Third" }, false, keep, false, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
+        AssertCapitalizesToKeyword("the The the", "The The the", false, keep, true, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength);
     }
 
     internal static void AssertCapitalizesTo(Tokenizer tokenizer, string[] expected, bool onlyFirstWord, CharArraySet keep, bool forceFirstLetter, ICollection<char[]> okPrefix, int minWordLength, int maxWordCount, int maxTokenLength)
@@ -40,14 +40,14 @@ public class TestCapitalizationFilter : BaseTokenStreamTestCase
 
     internal static void AssertCapitalizesTo(string input, string[] expected, bool onlyFirstWord, CharArraySet keep, bool forceFirstLetter, ICollection<char[]> okPrefix, int minWordLength, int maxWordCount, int maxTokenLength)
     {
-        MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader(input));
         AssertCapitalizesTo(tokenizer, expected, onlyFirstWord, keep, forceFirstLetter, okPrefix, minWordLength, maxWordCount, maxTokenLength);
     }
 
     internal static void AssertCapitalizesToKeyword(string input, string expected, bool onlyFirstWord, CharArraySet keep, bool forceFirstLetter, ICollection<char[]> okPrefix, int minWordLength, int maxWordCount, int maxTokenLength)
     {
-        MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.KEYWORD, false);
+        MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.Keyword, false);
         tokenizer.SetReader(new StringReader(input));
         AssertCapitalizesTo(tokenizer, new string[] { expected }, onlyFirstWord, keep, forceFirstLetter, okPrefix, minWordLength, maxWordCount, maxTokenLength);
     }
@@ -58,7 +58,7 @@ public class TestCapitalizationFilter : BaseTokenStreamTestCase
     public virtual void TestRandomString()
     {
         Analyzer a = new AnonymousAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 
@@ -66,7 +66,7 @@ public class TestCapitalizationFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new CapitalizationFilter(tokenizer));
         }
     }
@@ -94,7 +94,7 @@ public class TestCapitalizationFilter : BaseTokenStreamTestCase
     {
         ExpectThrows(typeof(ArgumentException), () =>
         {
-            new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, -1, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
+            new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, -1, DefaultMaxWordCount, DefaultMaxTokenLength);
         });
     }
 
@@ -102,7 +102,7 @@ public class TestCapitalizationFilter : BaseTokenStreamTestCase
     {
         ExpectThrows(typeof(ArgumentException), () =>
         {
-            new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, 0, -10, DEFAULT_MAX_TOKEN_LENGTH);
+            new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, 0, -10, DefaultMaxTokenLength);
         });
     }
 
@@ -110,7 +110,7 @@ public class TestCapitalizationFilter : BaseTokenStreamTestCase
     {
         ExpectThrows(typeof(ArgumentException), () =>
         {
-            new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, 0, DEFAULT_MAX_WORD_COUNT, -50);
+            new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, 0, DefaultMaxWordCount, -50);
         });
     }
 }

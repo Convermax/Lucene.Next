@@ -31,8 +31,8 @@ internal class SortedDocValuesWriter : IDocValuesWriter<SortedDocValues>
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = iwBytesUsed;
         this.scratch = scratch;
-        hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
-        pending = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
+        hash = new BytesRefHash(pool, BytesRefHash.DefaultCapacity, new BytesRefHash.DirectBytesStartArray(BytesRefHash.DefaultCapacity, iwBytesUsed));
+        pending = PackedLongValues.DeltaPackedBuilder(PackedInts.Compact);
         docsWithField = new DocsWithFieldSet();
         bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed();
         iwBytesUsed.AddAndGet(bytesUsed);
@@ -50,9 +50,9 @@ internal class SortedDocValuesWriter : IDocValuesWriter<SortedDocValues>
             throw new ArgumentException("field \"" + fieldInfo.name + "\": null value not allowed");
         }
 
-        if (value.length > (BYTE_BLOCK_SIZE - 2))
+        if (value.length > (ByteBlockSize - 2))
         {
-            throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\" is too large, must be <= " + (BYTE_BLOCK_SIZE - 2));
+            throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\" is too large, must be <= " + (ByteBlockSize - 2));
         }
 
         AddOneValue(value);
@@ -95,10 +95,10 @@ internal class SortedDocValuesWriter : IDocValuesWriter<SortedDocValues>
     internal virtual void AddOrdinalTuples(int baseDocID, IList<BytesRef> dictionary, OrdinalsTupleCursor cursor)
     {
         int dictSize = dictionary.Count;
-        int[] ordToHash = dictSize <= SharedIndexingScratch.INTS_SCRATCH_SIZE ? scratch.IntsScratch() : new int[dictSize];
+        int[] ordToHash = dictSize <= SharedIndexingScratch.IntsScratchSize ? scratch.IntsScratch() : new int[dictSize];
         Arrays.Fill(ordToHash, 0, dictSize, -1);
         int batchDocID;
-        while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+        while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
             int docID = baseDocID + batchDocID;
             if (docID <= lastDocID)
@@ -137,7 +137,7 @@ internal class SortedDocValuesWriter : IDocValuesWriter<SortedDocValues>
         if (Asserts.Enabled && !(firstDocID > lastDocID))
             throw new InvalidOperationException("firstDocID>lastDocID");
         int dictSize = dictionary.Count;
-        int[] ordToHash = dictSize <= SharedIndexingScratch.INTS_SCRATCH_SIZE ? scratch.IntsScratch() : new int[dictSize];
+        int[] ordToHash = dictSize <= SharedIndexingScratch.IntsScratchSize ? scratch.IntsScratch() : new int[dictSize];
         Arrays.Fill(ordToHash, 0, dictSize, -1);
         int processed = 0;
         try
@@ -224,7 +224,7 @@ internal class SortedDocValuesWriter : IDocValuesWriter<SortedDocValues>
         int[] ords = new int[maxDoc];
         Arrays.Fill(ords, -1);
         int docID;
-        while ((docID = oldValues.NextDoc()) != NO_MORE_DOCS)
+        while ((docID = oldValues.NextDoc()) != NoMoreDocs)
         {
             int newDocID = sortMap.OldToNew(docID);
             ords[newDocID] = oldValues.OrdValue();
@@ -318,7 +318,7 @@ internal class SortedDocValuesWriter : IDocValuesWriter<SortedDocValues>
         public override int NextDoc()
         {
             int docID = docsWithField.NextDoc();
-            if (docID != NO_MORE_DOCS)
+            if (docID != NoMoreDocs)
             {
                 ord = checked((int)iter.Next());
                 ord = ordMap[ord];
@@ -398,7 +398,7 @@ internal class SortedDocValuesWriter : IDocValuesWriter<SortedDocValues>
                 docID++;
                 if (docID == ords.Length)
                 {
-                    docID = NO_MORE_DOCS;
+                    docID = NoMoreDocs;
                     break;
                 }
 

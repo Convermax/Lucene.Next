@@ -19,7 +19,7 @@ public abstract class IntroSorter : Sorter
     /// <summary>
     /// Below this size threshold, the partition selection is simplified to a single median.
     /// </summary>
-    internal static readonly int SINGLE_MEDIAN_THRESHOLD = 40;
+    internal static readonly int SingleMedianThreshold = 40;
     /// <summary>
     /// Create a new <see cref="IntroSorter"/>.
     /// </summary>
@@ -47,7 +47,7 @@ public abstract class IntroSorter : Sorter
     {
         // Sort small ranges with insertion sort.
         int size;
-        while ((size = to - from) > INSERTION_SORT_THRESHOLD)
+        while ((size = to - from) > InsertionSortThreshold)
         {
             if (--maxDepth < 0)
             {
@@ -60,7 +60,7 @@ public abstract class IntroSorter : Sorter
             int last = to - 1;
             int mid = (from + last) >>> 1;
             int pivot;
-            if (size <= SINGLE_MEDIAN_THRESHOLD)
+            if (size <= SingleMedianThreshold)
             {
                 // Select the pivot with a single median around the middle element.
                 // Do not take the median between [from, mid, last] because it hurts performance

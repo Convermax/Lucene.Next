@@ -15,7 +15,7 @@ namespace Lucene.Index;
 /// </summary>
 public sealed class Term : IComparable<Term>, IEquatable<object>, IAccountable
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(Term)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRef));
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(Term)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRef));
     internal string field;
     internal BytesRef bytes;
     /// <summary>
@@ -100,7 +100,7 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, IAccountable
         // the term might not be text, but usually is. so we make a best effort
         var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
 
-        //CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
+        //CharsetDecoder decoder = StandardCharsets.Utf8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
         try
         {
             return decoder.GetString(termText.bytes, termText.offset, termText.length);
@@ -199,7 +199,7 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, IAccountable
 
     public long RamBytesUsed()
     {
-        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(field) + (bytes != null ? RamUsageEstimator.AlignObjectSize(bytes.bytes.Length + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) : 0L);
+        return BaseRamBytes + RamUsageEstimator.SizeOfObject(field) + (bytes != null ? RamUsageEstimator.AlignObjectSize(bytes.bytes.Length + RamUsageEstimator.NumBytesArrayHeader) : 0L);
     }
 
     public BytesRef this[string fld]

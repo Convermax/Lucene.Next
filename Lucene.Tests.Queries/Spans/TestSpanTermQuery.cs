@@ -23,7 +23,7 @@ public class TestSpanTermQuery : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.No));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
         iw.Dispose();

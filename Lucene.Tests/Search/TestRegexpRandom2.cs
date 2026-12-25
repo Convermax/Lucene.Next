@@ -23,9 +23,9 @@ public class TestRegexpRandom2 : LuceneTestCase
         base.SetUp();
         dir = NewDirectory();
         fieldName = Random().NextBoolean() ? "field" : ""; // sometimes use an empty string as field name
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Keyword, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
         Document doc = new Document();
-        Field field = NewStringField(fieldName, "", Field.Store.NO);
+        Field field = NewStringField(fieldName, "", Field.Store.No);
         doc.Add(field);
         Field dvField = new SortedDocValuesField(fieldName, NewBytesRef());
         doc.Add(dvField);
@@ -40,7 +40,7 @@ public class TestRegexpRandom2 : LuceneTestCase
             writer.AddDocument(doc);
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             // utf16 order
             Collections.Sort(terms);
@@ -71,10 +71,10 @@ public class TestRegexpRandom2 : LuceneTestCase
     private class DumbRegexpQuery : MultiTermQuery
     {
         private readonly Automaton automaton;
-        internal DumbRegexpQuery(Term term, int flags) : base(term.Field(), MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE)
+        internal DumbRegexpQuery(Term term, int flags) : base(term.Field(), MultiTermQuery.ConstantScoreBlendedRewrite)
         {
             RegExp re = new RegExp(term.Text(), flags);
-            automaton = Operations.Determinize(re.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+            automaton = Operations.Determinize(re.ToAutomaton(), Operations.DefaultDeterminizeWorkLimit);
         }
 
         protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
@@ -96,7 +96,7 @@ public class TestRegexpRandom2 : LuceneTestCase
             protected override AcceptStatus Accept(BytesRef term)
             {
                 utf16.CopyUTF8Bytes(term.bytes, term.offset, term.length);
-                return runAutomaton.Run(utf16.Chars(), 0, utf16.Length()) ? AcceptStatus.YES : AcceptStatus.NO;
+                return runAutomaton.Run(utf16.Chars(), 0, utf16.Length()) ? AcceptStatus.Yes : AcceptStatus.No;
             }
 
             private readonly DumbRegexpQuery pclass;
@@ -132,7 +132,7 @@ public class TestRegexpRandom2 : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             string reg = AutomatonTestUtil.RandomRegexp(Random());
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: regexp='" + reg + "'");
             }
@@ -146,9 +146,9 @@ public class TestRegexpRandom2 : LuceneTestCase
     /// </summary>
     protected virtual void AssertSame(string regexp)
     {
-        RegexpQuery smart = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE);
-        RegexpQuery nfaQuery = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, RegexpQuery.DEFAULT_PROVIDER, MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE);
-        DumbRegexpQuery dumb = new DumbRegexpQuery(new Term(fieldName, regexp), RegExp.NONE);
+        RegexpQuery smart = new RegexpQuery(new Term(fieldName, regexp), RegExp.None);
+        RegexpQuery nfaQuery = new RegexpQuery(new Term(fieldName, regexp), RegExp.None, 0, RegexpQuery.DefaultProvider, MultiTermQuery.ConstantScoreBooleanRewrite);
+        DumbRegexpQuery dumb = new DumbRegexpQuery(new Term(fieldName, regexp), RegExp.None);
         TopDocs smartDocs = searcher1.Search(smart, 25);
         TopDocs dumbDocs = searcher2.Search(dumb, 25);
         TopDocs nfaDocs = searcher3.Search(nfaQuery, 25);

@@ -10,7 +10,7 @@ namespace Lucene.Queries.Function.ValueSources;
 /// <remarks>Since: solr 4.0</remarks>
 public class JoinDocFreqValueSource : FieldCacheSource
 {
-    public static readonly string NAME = "joindf";
+    public static readonly string Name = "joindf";
     protected readonly string qfield;
     public JoinDocFreqValueSource(string field, string qfield) : base(field)
     {
@@ -19,7 +19,7 @@ public class JoinDocFreqValueSource : FieldCacheSource
 
     public override string Description()
     {
-        return NAME + "(" + field + ":(" + qfield + "))";
+        return Name + "(" + field + ":(" + qfield + "))";
     }
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
@@ -27,7 +27,7 @@ public class JoinDocFreqValueSource : FieldCacheSource
         SortedDocValues terms = Index.DocValues.GetSorted(readerContext.Reader(), field);
         IndexReader top = ReaderUtil.GetTopLevelContext(readerContext).Reader();
         Terms t = MultiTerms.GetTerms(top, qfield);
-        TermsEnum termsEnum = t == null ? TermsEnum.EMPTY : t.GetEnumerator();
+        TermsEnum termsEnum = t == null ? TermsEnum.Empty : t.GetEnumerator();
         return new AnonymousIntDocValues(this, terms, termsEnum);
     }
 

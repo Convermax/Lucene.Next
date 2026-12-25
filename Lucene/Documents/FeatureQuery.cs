@@ -67,7 +67,7 @@ internal sealed class FeatureQuery : Query
         public override Scorer Get(long leadCost)
         {
             Similarity.SimScorer scorer = this.pclass.function.Scorer(this.aclass.boost);
-            ImpactsEnum impacts = termsEnum.Impacts(PostingsEnum.FREQS);
+            ImpactsEnum impacts = termsEnum.Impacts(PostingsEnum.Freqs);
             return new TermScorer(impacts, scorer, null, topLevelScoringClause);
         }
 
@@ -117,7 +117,7 @@ internal sealed class FeatureQuery : Query
                 return Explanation.NoMatch(desc + ". Feature " + this.pclass.featureName + " doesn't exist.");
             }
 
-            PostingsEnum postings = termsEnum.Postings(null, PostingsEnum.FREQS);
+            PostingsEnum postings = termsEnum.Postings(null, PostingsEnum.Freqs);
             if (postings.Advance(doc) != doc)
             {
                 return Explanation.NoMatch(desc + ". Feature " + this.pclass.featureName + " isn't set.");

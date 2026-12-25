@@ -47,7 +47,7 @@ public sealed class DocIdSetBuilder
         public virtual void Add(DocIdSetIterator iterator)
         {
             iterator.NextDoc();
-            iterator.IntoBitSet(DocIdSetIterator.NO_MORE_DOCS, bitSet, 0);
+            iterator.IntoBitSet(DocIdSetIterator.NoMoreDocs, bitSet, 0);
         }
 
         public virtual void Add(IntsRef docs, int docLowerBoundInclusive)
@@ -96,7 +96,7 @@ public sealed class DocIdSetBuilder
         public virtual void Add(DocIdSetIterator iterator)
         {
             int docID;
-            while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((docID = iterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 Add(docID);
             }
@@ -195,7 +195,7 @@ public sealed class DocIdSetBuilder
         for (int i = 0; i < cost; ++i)
         {
             int doc = iter.NextDoc();
-            if (doc == DocIdSetIterator.NO_MORE_DOCS)
+            if (doc == DocIdSetIterator.NoMoreDocs)
             {
                 return;
             }
@@ -203,7 +203,7 @@ public sealed class DocIdSetBuilder
             adder.Add(doc);
         }
 
-        for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
+        for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = iter.NextDoc())
         {
             Grow(1).Add(doc);
         }
@@ -364,7 +364,7 @@ public sealed class DocIdSetBuilder
 
                 if (Asserts.Enabled && !(l <= concatenated.length))
                     throw new InvalidOperationException("l<=concatenated.length");
-                concatenated.array[l] = DocIdSetIterator.NO_MORE_DOCS;
+                concatenated.array[l] = DocIdSetIterator.NoMoreDocs;
                 return new IntArrayDocIdSet(concatenated.array, l);
             }
         }

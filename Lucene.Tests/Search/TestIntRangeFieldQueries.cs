@@ -9,7 +9,7 @@ namespace Lucene.Search;
 
 public class TestIntRangeFieldQueries : BaseRangeFieldQueryTestCase
 {
-    private static readonly string FIELD_NAME = "intRangeField";
+    private static readonly string FieldName = "intRangeField";
     private int NextIntInternal()
     {
         switch (Random().NextInt(5))
@@ -55,27 +55,27 @@ public class TestIntRangeFieldQueries : BaseRangeFieldQueryTestCase
 
     protected override IntRange NewRangeField(Range r)
     {
-        return new IntRange(FIELD_NAME, ((IntTestRange)r).min, ((IntTestRange)r).max);
+        return new IntRange(FieldName, ((IntTestRange)r).min, ((IntTestRange)r).max);
     }
 
     protected override Query NewIntersectsQuery(Range r)
     {
-        return IntRange.NewIntersectsQuery(FIELD_NAME, ((IntTestRange)r).min, ((IntTestRange)r).max);
+        return IntRange.NewIntersectsQuery(FieldName, ((IntTestRange)r).min, ((IntTestRange)r).max);
     }
 
     protected override Query NewContainsQuery(Range r)
     {
-        return IntRange.NewContainsQuery(FIELD_NAME, ((IntTestRange)r).min, ((IntTestRange)r).max);
+        return IntRange.NewContainsQuery(FieldName, ((IntTestRange)r).min, ((IntTestRange)r).max);
     }
 
     protected override Query NewWithinQuery(Range r)
     {
-        return IntRange.NewWithinQuery(FIELD_NAME, ((IntTestRange)r).min, ((IntTestRange)r).max);
+        return IntRange.NewWithinQuery(FieldName, ((IntTestRange)r).min, ((IntTestRange)r).max);
     }
 
     protected override Query NewCrossesQuery(Range r)
     {
-        return IntRange.NewCrossesQuery(FIELD_NAME, ((IntTestRange)r).min, ((IntTestRange)r).max);
+        return IntRange.NewCrossesQuery(FieldName, ((IntTestRange)r).min, ((IntTestRange)r).max);
     }
 
     /// <summary>
@@ -87,43 +87,43 @@ public class TestIntRangeFieldQueries : BaseRangeFieldQueryTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // intersects (within)
         Document document = new Document();
-        document.Add(new IntRange(FIELD_NAME, new int[] { -10, -10 }, new int[] { 9, 10 }));
+        document.Add(new IntRange(FieldName, new int[] { -10, -10 }, new int[] { 9, 10 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new IntRange(FIELD_NAME, new int[] { 10, -10 }, new int[] { 20, 10 }));
+        document.Add(new IntRange(FieldName, new int[] { 10, -10 }, new int[] { 20, 10 }));
         writer.AddDocument(document);
         // intersects (contains / crosses)
         document = new Document();
-        document.Add(new IntRange(FIELD_NAME, new int[] { -20, -20 }, new int[] { 30, 30 }));
+        document.Add(new IntRange(FieldName, new int[] { -20, -20 }, new int[] { 30, 30 }));
         writer.AddDocument(document);
         // intersects (within)
         document = new Document();
-        document.Add(new IntRange(FIELD_NAME, new int[] { -11, -11 }, new int[] { 1, 11 }));
+        document.Add(new IntRange(FieldName, new int[] { -11, -11 }, new int[] { 1, 11 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new IntRange(FIELD_NAME, new int[] { 12, 1 }, new int[] { 15, 29 }));
+        document.Add(new IntRange(FieldName, new int[] { 12, 1 }, new int[] { 15, 29 }));
         writer.AddDocument(document);
         // disjoint
         document = new Document();
-        document.Add(new IntRange(FIELD_NAME, new int[] { -122, 1 }, new int[] { -115, 29 }));
+        document.Add(new IntRange(FieldName, new int[] { -122, 1 }, new int[] { -115, 29 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new IntRange(FIELD_NAME, new int[] { int.MinValue, 1 }, new int[] { -11, 29 }));
+        document.Add(new IntRange(FieldName, new int[] { int.MinValue, 1 }, new int[] { -11, 29 }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
         document = new Document();
-        document.Add(new IntRange(FIELD_NAME, new int[] { -11, -15 }, new int[] { 15, 20 }));
+        document.Add(new IntRange(FieldName, new int[] { -11, -15 }, new int[] { 15, 20 }));
         writer.AddDocument(document);
         // search
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        AssertEquals(7, searcher.Count(IntRange.NewIntersectsQuery(FIELD_NAME, new int[] { -11, -15 }, new int[] { 15, 20 })));
-        AssertEquals(3, searcher.Count(IntRange.NewWithinQuery(FIELD_NAME, new int[] { -11, -15 }, new int[] { 15, 20 })));
-        AssertEquals(2, searcher.Count(IntRange.NewContainsQuery(FIELD_NAME, new int[] { -11, -15 }, new int[] { 15, 20 })));
-        AssertEquals(4, searcher.Count(IntRange.NewCrossesQuery(FIELD_NAME, new int[] { -11, -15 }, new int[] { 15, 20 })));
+        AssertEquals(7, searcher.Count(IntRange.NewIntersectsQuery(FieldName, new int[] { -11, -15 }, new int[] { 15, 20 })));
+        AssertEquals(3, searcher.Count(IntRange.NewWithinQuery(FieldName, new int[] { -11, -15 }, new int[] { 15, 20 })));
+        AssertEquals(2, searcher.Count(IntRange.NewContainsQuery(FieldName, new int[] { -11, -15 }, new int[] { 15, 20 })));
+        AssertEquals(4, searcher.Count(IntRange.NewCrossesQuery(FieldName, new int[] { -11, -15 }, new int[] { 15, 20 })));
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();

@@ -9,7 +9,7 @@ public sealed class MockPayloadAnalyzer : Analyzer
 {
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
-        Tokenizer result = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+        Tokenizer result = new MockTokenizer(MockTokenizer.Whitespace, true);
         return new TokenStreamComponents(result, new MockPayloadFilter(result, fieldName));
     }
 }

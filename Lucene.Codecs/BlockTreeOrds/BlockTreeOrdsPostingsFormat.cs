@@ -16,11 +16,11 @@ public class BlockTreeOrdsPostingsFormat : PostingsFormat
     /// <summary>
     /// Fixed packed block size, number of integers encoded in a single packed block.
     /// </summary>
-    public static readonly int BLOCK_SIZE = 128;
+    public static readonly int BlockSize = 128;
     /// <summary>
     /// Creates <c>Lucene41PostingsFormat</c> with default settings.
     /// </summary>
-    public BlockTreeOrdsPostingsFormat() : this(OrdsBlockTreeTermsWriter.DEFAULT_MIN_BLOCK_SIZE, OrdsBlockTreeTermsWriter.DEFAULT_MAX_BLOCK_SIZE)
+    public BlockTreeOrdsPostingsFormat() : this(OrdsBlockTreeTermsWriter.DefaultMinBlockSize, OrdsBlockTreeTermsWriter.DefaultMaxBlockSize)
     {
     }
 
@@ -37,7 +37,7 @@ public class BlockTreeOrdsPostingsFormat : PostingsFormat
 
     public override string ToString()
     {
-        return GetName() + "(blocksize=" + BLOCK_SIZE + ")";
+        return GetName() + "(blocksize=" + BlockSize + ")";
     }
 
     public override FieldsConsumer FieldsConsumer(SegmentWriteState state)

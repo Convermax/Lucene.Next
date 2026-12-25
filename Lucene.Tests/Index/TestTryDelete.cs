@@ -13,7 +13,7 @@ public class TestTryDelete : LuceneTestCase
         MergePolicy policy = new LogByteSizeMergePolicy();
         IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMergePolicy(policy);
-        conf.SetOpenMode(OpenMode.CREATE_OR_APPEND);
+        conf.SetOpenMode(OpenMode.CreateOrAppend);
         IndexWriter writer = new IndexWriter(directory, conf);
         return writer;
     }
@@ -25,7 +25,7 @@ public class TestTryDelete : LuceneTestCase
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("foo", Convert.ToString(i), Field.Store.YES));
+            doc.Add(new StringField("foo", Convert.ToString(i), Field.Store.Yes));
             writer.AddDocument(doc);
         }
 

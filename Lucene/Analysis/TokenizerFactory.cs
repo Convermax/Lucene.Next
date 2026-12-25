@@ -14,19 +14,19 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
     /// </summary>
     private sealed class Holder
     {
-        private static readonly AnalysisSPILoader<TokenizerFactory> LOADER = new AnalysisSPILoader<TokenizerFactory>(typeof(TokenizerFactory));
+        private static readonly AnalysisSPILoader<TokenizerFactory> loader = new AnalysisSPILoader<TokenizerFactory>(typeof(TokenizerFactory));
         private Holder()
         {
         }
 
         internal static AnalysisSPILoader<TokenizerFactory> GetLoader()
         {
-            if (LOADER == null)
+            if (loader == null)
             {
                 throw new InvalidOperationException("You tried to lookup a TokenizerFactory by name before all factories could be initialized. " + "This likely happens if you call TokenizerFactory#forName from a TokenizerFactory ctor.");
             }
 
-            return LOADER;
+            return loader;
         }
     }
 
@@ -111,7 +111,7 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
     /// </summary>
     public Tokenizer Create()
     {
-        return Create(TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY);
+        return Create(TokenStream.DefaultTokenAttributeFactory);
     }
 
     /// <summary>

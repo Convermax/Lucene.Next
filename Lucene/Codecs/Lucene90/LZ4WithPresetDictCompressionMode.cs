@@ -14,9 +14,9 @@ namespace Lucene.Codecs.Lucene90;
 public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 {
     // Shoot for 10 sub blocks
-    private static readonly int NUM_SUB_BLOCKS = 10;
+    private static readonly int NumSubBlocks = 10;
     // And a dictionary whose size is about 2x smaller than sub blocks
-    private static readonly int DICT_SIZE_FACTOR = 2;
+    private static readonly int DictSizeFactor = 2;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -190,7 +190,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
         {
             compressed = ByteBuffersDataOutput.NewResettableInstance();
             hashTable = new LZ4.FastCompressionHashTable();
-            buffer = BytesRef.EMPTY_BYTES;
+            buffer = BytesRef.EmptyBytes;
         }
 
         private void DoCompress(byte[] bytes, int dictLen, int len, DataOutput @out)
@@ -204,8 +204,8 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
             int len = (int)(buffersInput.Length() - buffersInput.Position());
-            int dictLength = Math.Min(LZ4.MAX_DISTANCE, len / (NUM_SUB_BLOCKS * DICT_SIZE_FACTOR));
-            int blockLength = (len - dictLength + NUM_SUB_BLOCKS - 1) / NUM_SUB_BLOCKS;
+            int dictLength = Math.Min(LZ4.MaxDistance, len / (NumSubBlocks * DictSizeFactor));
+            int blockLength = (len - dictLength + NumSubBlocks - 1) / NumSubBlocks;
             buffer = ArrayUtil.GrowNoCopy(buffer, dictLength + blockLength);
             @out.WriteVInt(dictLength);
             @out.WriteVInt(blockLength);

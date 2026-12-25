@@ -94,7 +94,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
 
         if (queue.Size() == 0)
         {
-            return TermsEnum.EMPTY;
+            return TermsEnum.Empty;
         }
         else
         {
@@ -196,11 +196,11 @@ public sealed class MultiTermsEnum : BaseTermsEnum
                     int cmp = term.CompareTo(curTerm);
                     if (cmp == 0)
                     {
-                        status = SeekStatus.FOUND;
+                        status = SeekStatus.Found;
                     }
                     else if (cmp < 0)
                     {
-                        status = SeekStatus.NOT_FOUND;
+                        status = SeekStatus.NotFound;
                     }
                     else
                     {
@@ -209,7 +209,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
                 }
                 else
                 {
-                    status = SeekStatus.END;
+                    status = SeekStatus.End;
                 }
             }
             else
@@ -217,7 +217,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
                 status = currentSubs[i].SeekCeil(term);
             }
 
-            if (status == SeekStatus.FOUND)
+            if (status == SeekStatus.Found)
             {
                 top[numTop++] = currentSubs[i];
                 current = currentSubs[i].Term();
@@ -225,7 +225,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             }
             else
             {
-                if (status == SeekStatus.NOT_FOUND)
+                if (status == SeekStatus.NotFound)
                 {
                     if (Asserts.Enabled && !(currentSubs[i].Term() != null))
                         throw new InvalidOperationException("currentSubs[i].Term()!=null");
@@ -233,7 +233,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
                 }
                 else
                 {
-                    if (Asserts.Enabled && !(status == SeekStatus.END))
+                    if (Asserts.Enabled && !(status == SeekStatus.End))
                         throw new InvalidOperationException("status==SeekStatus.END");
                 }
             }
@@ -242,7 +242,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         if (numTop > 0)
         {
             // at least one sub had exact match to the requested term
-            return SeekStatus.FOUND;
+            return SeekStatus.Found;
         }
         else if (queue.Size() > 0)
         {
@@ -250,11 +250,11 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             // a term after the requested term -- advance to that
             // next term:
             PullTop();
-            return SeekStatus.NOT_FOUND;
+            return SeekStatus.NotFound;
         }
         else
         {
-            return SeekStatus.END;
+            return SeekStatus.End;
         }
     }
 
@@ -308,7 +308,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             // most impls short-circuit if you seekCeil to term
             // they are already on.
             TermsEnum.SeekStatus status = SeekCeil(current);
-            if (Asserts.Enabled && !(status == SeekStatus.FOUND))
+            if (Asserts.Enabled && !(status == SeekStatus.Found))
                 throw new InvalidOperationException("status==SeekStatus.FOUND");
             lastSeekExact = false;
         }

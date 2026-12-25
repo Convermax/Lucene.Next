@@ -11,14 +11,14 @@ public class AssertingCodec : FilterCodec
     /// </summary>
     public enum Format
     {
-        POSTINGS,
-        STORED_FIELDS,
-        TERM_VECTORS,
-        DOC_VALUES,
-        NORMS,
-        LIVE_DOCS,
-        POINTS,
-        KNN_VECTORS
+        Postings,
+        StoredFields,
+        TermVectors,
+        DocValues,
+        Norms,
+        LiveDocs,
+        Points,
+        KnnVectors
     }
 
     private readonly EnumSet<Format> suppressedFormats;
@@ -119,47 +119,47 @@ public class AssertingCodec : FilterCodec
 
     public override PostingsFormat PostingsFormat()
     {
-        return IsSuppressed(Format.POSTINGS) ? @delegate.PostingsFormat() : postings;
+        return IsSuppressed(Format.Postings) ? @delegate.PostingsFormat() : postings;
     }
 
     public override TermVectorsFormat TermVectorsFormat()
     {
-        return IsSuppressed(Format.TERM_VECTORS) ? @delegate.TermVectorsFormat() : vectors;
+        return IsSuppressed(Format.TermVectors) ? @delegate.TermVectorsFormat() : vectors;
     }
 
     public override StoredFieldsFormat StoredFieldsFormat()
     {
-        return IsSuppressed(Format.STORED_FIELDS) ? @delegate.StoredFieldsFormat() : storedFields;
+        return IsSuppressed(Format.StoredFields) ? @delegate.StoredFieldsFormat() : storedFields;
     }
 
     public override DocValuesFormat DocValuesFormat()
     {
-        return IsSuppressed(Format.DOC_VALUES) ? @delegate.DocValuesFormat() : docValues;
+        return IsSuppressed(Format.DocValues) ? @delegate.DocValuesFormat() : docValues;
     }
 
     public override NormsFormat NormsFormat()
     {
-        return IsSuppressed(Format.NORMS) ? @delegate.NormsFormat() : norms;
+        return IsSuppressed(Format.Norms) ? @delegate.NormsFormat() : norms;
     }
 
     public override LiveDocsFormat LiveDocsFormat()
     {
-        return IsSuppressed(Format.LIVE_DOCS) ? @delegate.LiveDocsFormat() : liveDocs;
+        return IsSuppressed(Format.LiveDocs) ? @delegate.LiveDocsFormat() : liveDocs;
     }
 
     public override PointsFormat PointsFormat()
     {
-        return IsSuppressed(Format.POINTS) ? @delegate.PointsFormat() : pointsFormat;
+        return IsSuppressed(Format.Points) ? @delegate.PointsFormat() : pointsFormat;
     }
 
     public override KnnVectorsFormat KnnVectorsFormat()
     {
-        return IsSuppressed(Format.KNN_VECTORS) ? @delegate.KnnVectorsFormat() : knnVectorsFormat;
+        return IsSuppressed(Format.KnnVectors) ? @delegate.KnnVectorsFormat() : knnVectorsFormat;
     }
 
     public override string ToString()
     {
-        return "Asserting(" + @delegate + (suppressedFormats.IsEmpty() ? "" : ", suppressed: " + string.Join(", ", suppressedFormats.Select(f => f.ToString()))) + ")";
+        return "Asserting(" + @delegate + (suppressedFormats.IsEmpty() ? "" : ", suppressed: " + string.Join(", ", suppressedFormats.Select(f => f.Name()))) + ")";
     }
 
     /// <summary>

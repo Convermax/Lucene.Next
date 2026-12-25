@@ -22,28 +22,28 @@ namespace Lucene.Analysis.Ckb;
 /// </summary>
 internal class SoraniNormalizer
 {
-    internal const char YEH = 'ي';
-    internal const char DOTLESS_YEH = 'ى';
-    internal const char FARSI_YEH = 'ی';
-    internal const char KAF = 'ك';
-    internal const char KEHEH = 'ک';
-    internal const char HEH = 'ه';
-    internal const char AE = 'ە';
-    internal const char ZWNJ = '‌';
-    internal const char HEH_DOACHASHMEE = 'ھ';
-    internal const char TEH_MARBUTA = 'ة';
-    internal const char REH = 'ر';
-    internal const char RREH = 'ڕ';
-    internal const char RREH_ABOVE = 'ڒ';
-    internal const char TATWEEL = 'ـ';
-    internal const char FATHATAN = 'ً';
-    internal const char DAMMATAN = 'ٌ';
-    internal const char KASRATAN = 'ٍ';
-    internal const char FATHA = 'َ';
-    internal const char DAMMA = 'ُ';
-    internal const char KASRA = 'ِ';
-    internal const char SHADDA = 'ّ';
-    internal const char SUKUN = 'ْ';
+    internal const char Yeh = 'ي';
+    internal const char DotlessYeh = 'ى';
+    internal const char FarsiYeh = 'ی';
+    internal const char Kaf = 'ك';
+    internal const char Keheh = 'ک';
+    internal const char Heh = 'ه';
+    internal const char Ae = 'ە';
+    internal const char Zwnj = '‌';
+    internal const char HehDoachashmee = 'ھ';
+    internal const char TehMarbuta = 'ة';
+    internal const char Reh = 'ر';
+    internal const char Rreh = 'ڕ';
+    internal const char RrehAbove = 'ڒ';
+    internal const char Tatweel = 'ـ';
+    internal const char Fathatan = 'ً';
+    internal const char Dammatan = 'ٌ';
+    internal const char Kasratan = 'ٍ';
+    internal const char Fatha = 'َ';
+    internal const char Damma = 'ُ';
+    internal const char Kasra = 'ِ';
+    internal const char Shadda = 'ّ';
+    internal const char Sukun = 'ْ';
     /// <summary>
     /// Normalize an input buffer of Sorani text
     /// </summary>
@@ -56,54 +56,54 @@ internal class SoraniNormalizer
         {
             switch (s[i])
             {
-                case YEH:
-                case DOTLESS_YEH:
-                    s[i] = FARSI_YEH;
+                case Yeh:
+                case DotlessYeh:
+                    s[i] = FarsiYeh;
                     break;
-                case KAF:
-                    s[i] = KEHEH;
+                case Kaf:
+                    s[i] = Keheh;
                     break;
-                case ZWNJ:
-                    if (i > 0 && s[i - 1] == HEH)
+                case Zwnj:
+                    if (i > 0 && s[i - 1] == Heh)
                     {
-                        s[i - 1] = AE;
+                        s[i - 1] = Ae;
                     }
 
                     len = Delete(s, i, len);
                     i--;
                     break;
-                case HEH:
+                case Heh:
                     if (i == len - 1)
                     {
-                        s[i] = AE;
+                        s[i] = Ae;
                     }
 
                     break;
-                case TEH_MARBUTA:
-                    s[i] = AE;
+                case TehMarbuta:
+                    s[i] = Ae;
                     break;
-                case HEH_DOACHASHMEE:
-                    s[i] = HEH;
+                case HehDoachashmee:
+                    s[i] = Heh;
                     break;
-                case REH:
+                case Reh:
                     if (i == 0)
                     {
-                        s[i] = RREH;
+                        s[i] = Rreh;
                     }
 
                     break;
-                case RREH_ABOVE:
-                    s[i] = RREH;
+                case RrehAbove:
+                    s[i] = Rreh;
                     break;
-                case TATWEEL:
-                case KASRATAN:
-                case DAMMATAN:
-                case FATHATAN:
-                case FATHA:
-                case DAMMA:
-                case KASRA:
-                case SHADDA:
-                case SUKUN:
+                case Tatweel:
+                case Kasratan:
+                case Dammatan:
+                case Fathatan:
+                case Fatha:
+                case Damma:
+                case Kasra:
+                case Shadda:
+                case Sukun:
                     len = Delete(s, i, len);
                     i--;
                     break;

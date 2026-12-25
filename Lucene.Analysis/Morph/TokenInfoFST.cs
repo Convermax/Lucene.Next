@@ -16,7 +16,7 @@ public abstract class TokenInfoFST
     private readonly int cacheCeiling;
     private readonly int cacheFloor;
     private readonly FST.Arc<Long>[] rootCache;
-    public readonly long NO_OUTPUT;
+    public readonly long NoOutput;
     protected TokenInfoFST(FST<Long> fst, int cacheCeiling, int cacheFloor)
     {
         if (cacheCeiling < cacheFloor)
@@ -27,7 +27,7 @@ public abstract class TokenInfoFST
         this.fst = fst;
         this.cacheCeiling = cacheCeiling;
         this.cacheFloor = cacheFloor;
-        NO_OUTPUT = fst.outputs.GetNoOutput();
+        NoOutput = fst.outputs.GetNoOutput();
         rootCache = CacheRootArcs();
     }
 
@@ -54,7 +54,7 @@ public abstract class TokenInfoFST
     {
         if (useCache && ch >= cacheFloor && ch <= cacheCeiling)
         {
-            if (Asserts.Enabled && !(ch != FST.END_LABEL))
+            if (Asserts.Enabled && !(ch != FST.EndLabel))
                 throw new InvalidOperationException("ch!=FST.END_LABEL");
             FST.Arc<Long> result = rootCache[ch - cacheFloor];
             if (result == null)

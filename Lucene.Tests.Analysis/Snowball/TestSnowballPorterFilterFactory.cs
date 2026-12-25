@@ -32,7 +32,7 @@ public class TestSnowballPorterFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("ridding of some stemming");
         TokenStream stream = WhitespaceMockTokenizer(reader);
-        stream = TokenFilterFactory("SnowballPorter", Version.LATEST, new StringMockResourceLoader("ridding"), "protected", "protwords.txt", "language", "English").Create(stream);
+        stream = TokenFilterFactory("SnowballPorter", Version.Latest, new StringMockResourceLoader("ridding"), "protected", "protwords.txt", "language", "English").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "ridding", "of", "some", "stem" });
     }
 

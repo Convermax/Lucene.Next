@@ -18,11 +18,11 @@ public abstract class Tokenizer : TokenStream
     /// <summary>
     /// The text source for this Tokenizer.
     /// </summary>
-    protected TextReader input = ILLEGAL_STATE_READER;
+    protected TextReader input = IllegalStateReader;
     /// <summary>
     /// Pending reader: not actually assigned to input until reset()
     /// </summary>
-    private TextReader inputPending = ILLEGAL_STATE_READER;
+    private TextReader inputPending = IllegalStateReader;
     /// <summary>
     /// Construct a tokenizer with no input, awaiting a call to <see cref="SetReader(TextReader)"/> to
     /// provide input.
@@ -53,7 +53,7 @@ public abstract class Tokenizer : TokenStream
         input.Dispose();
         // LUCENE-2387: don't hold onto Reader after close, so
         // GC can reclaim
-        inputPending = input = ILLEGAL_STATE_READER;
+        inputPending = input = IllegalStateReader;
     }
 
     /// <summary>
@@ -78,7 +78,7 @@ public abstract class Tokenizer : TokenStream
         {
             throw new NullReferenceException("input must not be null");
         }
-        else if (this.input != ILLEGAL_STATE_READER)
+        else if (this.input != IllegalStateReader)
         {
             throw new InvalidOperationException("TokenStream contract violation: close() call missing");
         }
@@ -91,7 +91,7 @@ public abstract class Tokenizer : TokenStream
     {
         base.Reset();
         input = inputPending;
-        inputPending = ILLEGAL_STATE_READER;
+        inputPending = IllegalStateReader;
     }
 
     /// <summary>
@@ -101,7 +101,7 @@ public abstract class Tokenizer : TokenStream
     {
     }
 
-    private static readonly TextReader ILLEGAL_STATE_READER = new AnonymousTextReader();
+    private static readonly TextReader IllegalStateReader = new AnonymousTextReader();
     private sealed class AnonymousTextReader : TextReader
     {
         public override int Read()

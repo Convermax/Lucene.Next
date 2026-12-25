@@ -40,7 +40,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
         {
             foreach (FieldInfo fi in allInfos)
             {
-                if (fi.GetDocValuesType() == DocValuesType.NONE)
+                if (fi.GetDocValuesType() == DocValuesType.None)
                 {
                     continue;
                 }

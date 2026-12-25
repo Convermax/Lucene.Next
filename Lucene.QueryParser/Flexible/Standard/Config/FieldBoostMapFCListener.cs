@@ -16,10 +16,10 @@ namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
 /// <summary>
 /// This listener listens for every field configuration request and assign a <c>ConfigurationKeys.BOOST</c> to the equivalent <see cref="FieldConfig"/> based on a defined map: fieldName
-/// -&gt; boostValue stored in <c>ConfigurationKeys.FIELD_BOOST_MAP</c>.
+/// -&gt; boostValue stored in <c>ConfigurationKeys.FieldBoostMap</c>.
 /// </summary>
 /// <remarks>
-/// <para>See <c>ConfigurationKeys.FIELD_BOOST_MAP</c></para>
+/// <para>See <c>ConfigurationKeys.FieldBoostMap</c></para>
 /// <para>See <c>ConfigurationKeys.BOOST</c></para>
 /// </remarks>
 /// <seealso cref="FieldConfig"/>
@@ -34,13 +34,13 @@ public class FieldBoostMapFCListener : IFieldConfigListener
 
     public virtual void BuildFieldConfig(FieldConfig fieldConfig)
     {
-        Dictionary<string, float> fieldBoostMap = this.config[ConfigurationKeys.FIELD_BOOST_MAP];
+        Dictionary<string, float> fieldBoostMap = this.config[ConfigurationKeys.FieldBoostMap];
         if (fieldBoostMap != null)
         {
             float boost = fieldBoostMap[fieldConfig.GetField()];
             if (boost != null)
             {
-                fieldConfig[ConfigurationKeys.BOOST] = boost;
+                fieldConfig[ConfigurationKeys.Boost] = boost;
             }
         }
     }

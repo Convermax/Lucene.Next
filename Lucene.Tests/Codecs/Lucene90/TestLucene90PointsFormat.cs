@@ -21,7 +21,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             // randomize parameters
             maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 500);
             double maxMBSortInHeap = 3.0 + (3 * Random().NextDouble());
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
             }
@@ -33,7 +33,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
             // standard issue
             codec = defaultCodec;
-            maxPointsInLeafNode = BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE;
+            maxPointsInLeafNode = BKDConfig.DefaultMaxPointsInLeafNode;
         }
     }
 
@@ -102,7 +102,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         byte[] pointValue = new byte[3];
         byte[] uniquePointValue = new byte[3];
         Random().NextBytes(uniquePointValue);
-        int numDocs = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(500); // at night, make sure we have several leaves
+        int numDocs = TestNightly ? AtLeast(10000) : AtLeast(500); // at night, make sure we have several leaves
         bool multiValues = Random().NextBoolean();
         int totalValues = 0;
         for (int i = 0; i < numDocs; ++i)
@@ -175,7 +175,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_INSIDE_QUERY;
+            return Relation.CellInsideQuery;
         }
     }
 
@@ -191,7 +191,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_OUTSIDE_QUERY;
+            return Relation.CellOutsideQuery;
         }
     }
 
@@ -209,10 +209,10 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
             if (Arrays.CompareUnsigned(uniquePointValue, 0, 3, maxPackedValue, 0, 3) > 0 || Arrays.CompareUnsigned(uniquePointValue, 0, 3, minPackedValue, 0, 3) < 0)
             {
-                return Relation.CELL_OUTSIDE_QUERY;
+                return Relation.CellOutsideQuery;
             }
 
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
 
         private readonly byte[] uniquePointValue;
@@ -237,7 +237,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         uniquePointValue[1] = new byte[3];
         Random().NextBytes(uniquePointValue[0]);
         Random().NextBytes(uniquePointValue[1]);
-        int numDocs = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(1000); // in nightly, make sure we have several leaves
+        int numDocs = TestNightly ? AtLeast(10000) : AtLeast(1000); // in nightly, make sure we have several leaves
         bool multiValues = Random().NextBoolean();
         int totalValues = 0;
         for (int i = 0; i < numDocs; ++i)
@@ -309,7 +309,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_INSIDE_QUERY;
+            return Relation.CellInsideQuery;
         }
     }
 
@@ -325,7 +325,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_OUTSIDE_QUERY;
+            return Relation.CellOutsideQuery;
         }
     }
 
@@ -345,11 +345,11 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             {
                 if (Arrays.CompareUnsigned(uniquePointValue[dim], 0, 3, maxPackedValue, dim * 3, dim * 3 + 3) > 0 || Arrays.CompareUnsigned(uniquePointValue[dim], 0, 3, minPackedValue, dim * 3, dim * 3 + 3) < 0)
                 {
-                    return Relation.CELL_OUTSIDE_QUERY;
+                    return Relation.CellOutsideQuery;
                 }
             }
 
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
 
         private readonly byte[][] uniquePointValue;

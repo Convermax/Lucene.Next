@@ -10,12 +10,12 @@ public class TestDocIdSetIterator : LuceneTestCase
     {
         DocIdSetIterator disi = DocIdSetIterator.Empty();
         AssertEquals(-1, disi.DocID());
-        AssertEquals(NO_MORE_DOCS, disi.NextDoc());
-        AssertEquals(NO_MORE_DOCS, disi.DocID());
+        AssertEquals(NoMoreDocs, disi.NextDoc());
+        AssertEquals(NoMoreDocs, disi.DocID());
         disi = DocIdSetIterator.Empty();
         AssertEquals(-1, disi.DocID());
-        AssertEquals(NO_MORE_DOCS, disi.Advance(42));
-        AssertEquals(NO_MORE_DOCS, disi.DocID());
+        AssertEquals(NoMoreDocs, disi.Advance(42));
+        AssertEquals(NoMoreDocs, disi.DocID());
     }
 
     public virtual void TestRangeBasic()
@@ -25,7 +25,7 @@ public class TestDocIdSetIterator : LuceneTestCase
         AssertEquals(5, disi.NextDoc());
         AssertEquals(6, disi.NextDoc());
         AssertEquals(7, disi.NextDoc());
-        AssertEquals(NO_MORE_DOCS, disi.NextDoc());
+        AssertEquals(NoMoreDocs, disi.NextDoc());
     }
 
     public virtual void TestInvalidRange()
@@ -60,7 +60,7 @@ public class TestDocIdSetIterator : LuceneTestCase
         AssertEquals(17, disi.Advance(17));
         AssertEquals(18, disi.NextDoc());
         AssertEquals(19, disi.NextDoc());
-        AssertEquals(NO_MORE_DOCS, disi.NextDoc());
+        AssertEquals(NoMoreDocs, disi.NextDoc());
     }
 
     public virtual void TestIntoBitset()
@@ -87,7 +87,7 @@ public class TestDocIdSetIterator : LuceneTestCase
             int doc = -1;
             expectedDisi.NextDoc();
             actualDisi.NextDoc();
-            while (doc != NO_MORE_DOCS)
+            while (doc != NoMoreDocs)
             {
                 int r = Random().NextInt(3);
                 switch (r)
@@ -149,9 +149,9 @@ public class TestDocIdSetIterator : LuceneTestCase
         AssertEquals(11, disi.DocID());
 
         docs = new int[16];
-        AssertEquals(9, disi.IntoArray(NO_MORE_DOCS, docs));
-        AssertEquals(NO_MORE_DOCS, disi.DocID());
-        AssertEquals(0, disi.IntoArray(NO_MORE_DOCS, docs));
+        AssertEquals(9, disi.IntoArray(NoMoreDocs, docs));
+        AssertEquals(NoMoreDocs, disi.DocID());
+        AssertEquals(0, disi.IntoArray(NoMoreDocs, docs));
     }
 
     public virtual void TestDocIDRunEndAll()
@@ -161,7 +161,7 @@ public class TestDocIdSetIterator : LuceneTestCase
         AssertEquals(13, it.DocIDRunEnd());
         AssertEquals(10, it.Advance(10));
         AssertEquals(13, it.DocIDRunEnd());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.Advance(13));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.Advance(13));
     }
 
     public virtual void TestDocIDRunEndRange()
@@ -171,6 +171,6 @@ public class TestDocIdSetIterator : LuceneTestCase
         AssertEquals(13, it.DocIDRunEnd());
         AssertEquals(10, it.Advance(10));
         AssertEquals(13, it.DocIDRunEnd());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.Advance(13));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.Advance(13));
     }
 }

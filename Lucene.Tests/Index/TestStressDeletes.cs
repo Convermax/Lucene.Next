@@ -78,7 +78,7 @@ public class TestStressDeletes : LuceneTestCase
                         if (v == null || v == false)
                         {
                             Document doc = new Document();
-                            doc.Add(NewStringField("id", "" + id, Field.Store.NO));
+                            doc.Add(NewStringField("id", "" + id, Field.Store.No));
                             w.AddDocument(doc);
                             exists.Put(id, true);
                         }

@@ -36,25 +36,25 @@ public abstract class FilteredTermsEnum : TermsEnum
         /// <summary>
         /// Accept the term and position the enum at the next term.
         /// </summary>
-        YES,
+        Yes,
         /// <summary>
         /// Accept the term and advance (<see cref="FilteredTermsEnum.NextSeekTerm(BytesRef)"/>) to the next
         /// term.
         /// </summary>
-        YES_AND_SEEK,
+        YesAndSeek,
         /// <summary>
         /// Reject the term and position the enum at the next term.
         /// </summary>
-        NO,
+        No,
         /// <summary>
         /// Reject the term and advance (<see cref="FilteredTermsEnum.NextSeekTerm(BytesRef)"/>) to the next
         /// term.
         /// </summary>
-        NO_AND_SEEK,
+        NoAndSeek,
         /// <summary>
         /// Reject the term and stop enumerating.
         /// </summary>
-        END
+        End
     }
 
     /// <summary>
@@ -98,7 +98,7 @@ public abstract class FilteredTermsEnum : TermsEnum
 
     /// <summary>
     /// <para>
-    /// On the first call to <see cref="Next"/> or if <see cref="Accept"/> returns <see cref="AcceptStatus.YES_AND_SEEK"/> or <see cref="AcceptStatus.NO_AND_SEEK"/>, this method will be called to
+    /// On the first call to <see cref="Next"/> or if <see cref="Accept"/> returns <see cref="AcceptStatus.YesAndSeek"/> or <see cref="AcceptStatus.NoAndSeek"/>, this method will be called to
     /// eventually seek the underlying TermsEnum to a new position. On the first call, <c>currentTerm</c> will be <c>null</c>, later calls will provide the term the underlying enum is
     /// positioned at. This method returns per default only one time the initial seek term and then
     /// <c>null</c>, so no repositioning is ever done.
@@ -229,7 +229,7 @@ public abstract class FilteredTermsEnum : TermsEnum
                 // Make sure we always seek forward:
                 if (Asserts.Enabled && !(actualTerm == null || t == null || t.CompareTo(actualTerm) > 0))
                     throw new InvalidOperationException("curTerm=" + actualTerm + " seekTerm=" + t);
-                if (t == null || tenum.SeekCeil(t) == SeekStatus.END)
+                if (t == null || tenum.SeekCeil(t) == SeekStatus.End)
                 {
                     // no more terms to seek to or enum exhausted
                     // System.out.println("  return null");
@@ -251,20 +251,20 @@ public abstract class FilteredTermsEnum : TermsEnum
             // check if term is accepted
             switch (Accept(actualTerm))
             {
-                case AcceptStatus.YES_AND_SEEK:
+                case AcceptStatus.YesAndSeek:
                     doSeek = true;
                     return actualTerm;
-                case AcceptStatus.YES:
+                case AcceptStatus.Yes:
                     // term accepted
                     return actualTerm;
-                case AcceptStatus.NO_AND_SEEK:
+                case AcceptStatus.NoAndSeek:
                     // invalid term, seek next time
                     doSeek = true;
                     break;
-                case AcceptStatus.END:
+                case AcceptStatus.End:
                     // we are supposed to end the enum
                     return null;
-                case AcceptStatus.NO:
+                case AcceptStatus.No:
                     // we just iterate again
                     break;
             }

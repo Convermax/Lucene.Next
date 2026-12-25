@@ -21,37 +21,37 @@ namespace Lucene.Store;
 
 internal sealed class PosixNativeAccess : NativeAccess
 {
-    private static readonly Logger LOG = Logger.GetLogger(typeof(PosixNativeAccess).GetName());
+    private static readonly Logger Log = Logger.GetLogger(typeof(PosixNativeAccess).GetName());
     // these constants were extracted from glibc and macos header files - luckily they are the same:
     /// <summary>
     /// No further special treatment.
     /// </summary>
-    public static readonly int POSIX_MADV_NORMAL = 0;
+    public static readonly int PosixMadvNormal = 0;
     /// <summary>
     /// Expect random page references.
     /// </summary>
-    public static readonly int POSIX_MADV_RANDOM = 1;
+    public static readonly int PosixMadvRandom = 1;
     /// <summary>
     /// Expect sequential page references.
     /// </summary>
-    public static readonly int POSIX_MADV_SEQUENTIAL = 2;
+    public static readonly int PosixMadvSequential = 2;
     /// <summary>
     /// Will need these pages.
     /// </summary>
-    public static readonly int POSIX_MADV_WILLNEED = 3;
+    public static readonly int PosixMadvWillneed = 3;
     /// <summary>
     /// Don't need these pages.
     /// </summary>
-    public static readonly int POSIX_MADV_DONTNEED = 4;
-    private static readonly int PAGE_SIZE;
-    private static readonly Optional<NativeAccess> INSTANCE;
+    public static readonly int PosixMadvDontneed = 4;
+    private static readonly int pageSize;
+    private static readonly Optional<NativeAccess> instance;
     private PosixNativeAccess()
     {
     }
 
     internal static Optional<NativeAccess> GetInstance()
     {
-        return INSTANCE;
+        return instance;
     }
 
     static PosixNativeAccess()
@@ -68,12 +68,12 @@ internal sealed class PosixNativeAccess : NativeAccess
             }
             catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException)
             {
-                LOG.Warning("Cannot initialize native function bindings: " + e.Message);
+                Log.Warning("Cannot initialize native function bindings: " + e.Message);
             }
         }
 
-        PAGE_SIZE = pagesize;
-        INSTANCE = instance is null ? Optional<NativeAccess>.Empty() : Optional<NativeAccess>.Of(instance);
+        pageSize = pagesize;
+        PosixNativeAccess.instance = instance is null ? Optional<NativeAccess>.Empty() : Optional<NativeAccess>.Of(instance);
     }
 
     [DllImport("libc")]
@@ -90,7 +90,7 @@ internal sealed class PosixNativeAccess : NativeAccess
 
     public override void MadviseWillNeed(MemorySegment segment)
     {
-        Madvise(segment, POSIX_MADV_WILLNEED);
+        Madvise(segment, PosixMadvWillneed);
     }
 
     private void Madvise(MemorySegment segment, int advice)
@@ -112,14 +112,14 @@ internal sealed class PosixNativeAccess : NativeAccess
     {
         return readAdvice switch
         {
-            ReadAdvice.NORMAL => POSIX_MADV_NORMAL,
-            ReadAdvice.RANDOM => POSIX_MADV_RANDOM,
-            ReadAdvice.SEQUENTIAL => POSIX_MADV_SEQUENTIAL
+            ReadAdvice.Normal => PosixMadvNormal,
+            ReadAdvice.Random => PosixMadvRandom,
+            ReadAdvice.Sequential => PosixMadvSequential
         };
     }
 
     public override int GetPageSize()
     {
-        return PAGE_SIZE;
+        return pageSize;
     }
 }

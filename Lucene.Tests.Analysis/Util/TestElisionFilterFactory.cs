@@ -10,7 +10,7 @@ public class TestElisionFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestElision()
     {
         TextReader reader = new StringReader("l'avion");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("Elision", "articles", "frenchArticles.txt").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "avion" });
@@ -22,7 +22,7 @@ public class TestElisionFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestDefaultArticles()
     {
         TextReader reader = new StringReader("l'avion");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("Elision").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "avion" });
@@ -34,7 +34,7 @@ public class TestElisionFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestCaseInsensitive()
     {
         TextReader reader = new StringReader("L'avion");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("Elision", "articles", "frenchArticles.txt", "ignoreCase", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "avion" });

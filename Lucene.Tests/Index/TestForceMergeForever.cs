@@ -19,7 +19,7 @@ public class TestForceMergeForever : LuceneTestCase
             if (merge.maxNumSegments != -1 && (first || merge.segments.Count == 1))
             {
                 first = false;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: maxNumSegments merge");
                 }
@@ -35,7 +35,7 @@ public class TestForceMergeForever : LuceneTestCase
     {
         Directory d = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         // SMS can cause this test to run indefinitely long:
         iwc.SetMergeScheduler(new ConcurrentMergeScheduler());

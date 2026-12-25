@@ -5,7 +5,7 @@ public sealed class TestObjectInputFilterFactory : BinaryOperator<ObjectInputFil
     /// <summary>
     /// An {@link ObjectInputFilter} that rejects any deserialization.
     /// </summary>
-    public static readonly ObjectInputFilter DENY_ALL_FILTER = (_) => Status.REJECTED;
+    public static readonly ObjectInputFilter DenyAllFilter = (_) => Status.Rejected;
     public ObjectInputFilter Apply(ObjectInputFilter curr, ObjectInputFilter next)
     {
         // if Gradle's deserializer is on the stack, return next filter (which is obviously null):
@@ -17,7 +17,7 @@ public sealed class TestObjectInputFilterFactory : BinaryOperator<ObjectInputFil
         // if no filter was configured, return our filter that rejects all deserialization:
         if (curr == null && next == null)
         {
-            return DENY_ALL_FILTER;
+            return DenyAllFilter;
         }
 
         // if code installs its own filter return it:

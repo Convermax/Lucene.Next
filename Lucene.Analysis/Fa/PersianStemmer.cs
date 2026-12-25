@@ -19,24 +19,24 @@ namespace Lucene.Analysis.Fa;
 /// </summary>
 internal class PersianStemmer
 {
-    private static readonly char ALEF = 'ا';
-    private static readonly char HEH = 'ه';
-    private static readonly char TEH = 'ت';
-    private static readonly char REH = 'ر';
-    private static readonly char NOON = 'ن';
-    private static readonly char YEH = 'ي';
+    private static readonly char Alef = 'ا';
+    private static readonly char Heh = 'ه';
+    private static readonly char Teh = 'ت';
+    private static readonly char Reh = 'ر';
+    private static readonly char Noon = 'ن';
+    private static readonly char Yeh = 'ي';
     // ZERO WIDTH NON-JOINER character
-    private static readonly char ZWNJ = '‌';
+    private static readonly char Zwnj = '‌';
     private static readonly char[][] suffixes = new[]
     {
-        ("" + ALEF + TEH).ToCharArray(),
-        ("" + ALEF + NOON).ToCharArray(),
-        ("" + TEH + REH + YEH + NOON).ToCharArray(),
-        ("" + TEH + REH).ToCharArray(),
-        ("" + YEH + YEH).ToCharArray(),
-        ("" + YEH).ToCharArray(),
-        ("" + HEH + ALEF).ToCharArray(),
-        ("" + ZWNJ).ToCharArray()
+        ("" + Alef + Teh).ToCharArray(),
+        ("" + Alef + Noon).ToCharArray(),
+        ("" + Teh + Reh + Yeh + Noon).ToCharArray(),
+        ("" + Teh + Reh).ToCharArray(),
+        ("" + Yeh + Yeh).ToCharArray(),
+        ("" + Yeh).ToCharArray(),
+        ("" + Heh + Alef).ToCharArray(),
+        ("" + Zwnj).ToCharArray()
     };
     /// <summary>
     /// Stem an input buffer of Persian text.

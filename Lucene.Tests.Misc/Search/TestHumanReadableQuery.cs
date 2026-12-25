@@ -17,12 +17,12 @@ public class TestHumanReadableQuery : LuceneTestCase
     public TestHumanReadableQuery()
     {
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Simple, true)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
         // writer.infoStream = System.out;
         for (int i = 0; i < 1000; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField(field, English.IntToEnglish(i), Field.Store.YES));
+            doc.Add(NewTextField(field, English.IntToEnglish(i), Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -54,8 +54,8 @@ public class TestHumanReadableQuery : LuceneTestCase
     public virtual void TestHitsEqualBooleanQuery()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "seventy")), Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "seven")), Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "seventy")), Occur.Must);
+        query.Add(new TermQuery(new Term(field, "seven")), Occur.Must);
         BooleanQuery bQuery = query.Build();
         CheckHits.DoCheckHits(Random(), bQuery, field, searcher, new int[] { 77, 177, 277, 377, 477, 577, 677, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 877, 977 });
         string description = "TestBooleanQuery";

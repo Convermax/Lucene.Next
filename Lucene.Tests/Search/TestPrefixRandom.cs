@@ -17,9 +17,9 @@ public class TestPrefixRandom : LuceneTestCase
     {
         base.SetUp();
         dir = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Keyword, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
         Document doc = new Document();
-        Field field = NewStringField("field", "", Field.Store.NO);
+        Field field = NewStringField("field", "", Field.Store.No);
         doc.Add(field);
         int num = AtLeast(1000);
         for (int i = 0; i < num; i++)
@@ -46,7 +46,7 @@ public class TestPrefixRandom : LuceneTestCase
     private class DumbPrefixQuery : MultiTermQuery
     {
         private readonly BytesRef prefix;
-        internal DumbPrefixQuery(Term term) : base(term.Field(), CONSTANT_SCORE_BLENDED_REWRITE)
+        internal DumbPrefixQuery(Term term) : base(term.Field(), ConstantScoreBlendedRewrite)
         {
             prefix = term.Bytes();
         }
@@ -67,7 +67,7 @@ public class TestPrefixRandom : LuceneTestCase
 
             protected override AcceptStatus Accept(BytesRef term)
             {
-                return StringHelper.StartsWith(term, prefix) ? AcceptStatus.YES : AcceptStatus.NO;
+                return StringHelper.StartsWith(term, prefix) ? AcceptStatus.Yes : AcceptStatus.No;
             }
         }
 

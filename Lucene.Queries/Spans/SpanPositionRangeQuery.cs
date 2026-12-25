@@ -27,7 +27,7 @@ public class SpanPositionRangeQuery : SpanPositionCheckQuery
     {
         if (Asserts.Enabled && !(spans.StartPosition() != spans.EndPosition()))
             throw new InvalidOperationException("spans.StartPosition()!=spans.EndPosition()");
-        AcceptStatus res = (spans.StartPosition() >= end) ? AcceptStatus.NO_MORE_IN_CURRENT_DOC : (spans.StartPosition() >= start && spans.EndPosition() <= end) ? AcceptStatus.YES : AcceptStatus.NO;
+        AcceptStatus res = (spans.StartPosition() >= end) ? AcceptStatus.NoMoreInCurrentDoc : (spans.StartPosition() >= start && spans.EndPosition() <= end) ? AcceptStatus.Yes : AcceptStatus.No;
         return res;
     }
 

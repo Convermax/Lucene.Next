@@ -7,7 +7,7 @@ public class TestLongsRef : LuceneTestCase
     public virtual void TestEmpty()
     {
         LongsRef i = new LongsRef();
-        AssertEquals(LongsRef.EMPTY_LONGS, i.longs);
+        AssertEquals(LongsRef.EmptyLongs, i.longs);
         AssertEquals(0, i.offset);
         AssertEquals(0, i.length);
     }

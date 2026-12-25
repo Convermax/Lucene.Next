@@ -21,6 +21,6 @@ public sealed class OrdinalTranslatedKnnCollector : IKnnCollector.Decorator
     public override TopDocs TopDocs()
     {
         TopDocs td = base.TopDocs();
-        return new TopDocs(new TotalHits(VisitedCount(), this.EarlyTerminated() ? TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO : TotalHitsRelation.EQUAL_TO), td.scoreDocs);
+        return new TopDocs(new TotalHits(VisitedCount(), this.EarlyTerminated() ? TotalHitsRelation.GreaterThanOrEqualTo : TotalHitsRelation.EqualTo), td.scoreDocs);
     }
 }

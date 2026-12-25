@@ -20,7 +20,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     private IOffsetAttribute offsetAtt;
     private void Add(string input, string output, bool keepOrig)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("  add input=" + input + " output=" + output + " keepOrig=" + keepOrig);
         }
@@ -40,7 +40,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     // the tests are a little messy
     private void Verify(string input, string output)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: verify input=" + input + " expectedOutput=" + output);
         }
@@ -51,7 +51,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         int expectedUpto = 0;
         while (tokensOut.IncrementToken())
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
             }
@@ -65,7 +65,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
                 if (atPos > 0)
                 {
                     AssertTrue(tokensOut.IncrementToken());
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
                     }
@@ -109,7 +109,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
         tokensOut.End();
         tokensOut.Dispose();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("  incr: END");
         }
@@ -132,7 +132,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Simple, true);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, false));
         }
 
@@ -158,7 +158,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Simple, true);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, false));
         }
 
@@ -182,7 +182,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         Add("e f", "baz bee", false);
         Add("z", "boo", false);
         Add("y", "bee", true);
-        tokensIn = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+        tokensIn = new MockTokenizer(MockTokenizer.Whitespace, true);
         tokensIn.SetReader(new StringReader("a"));
         tokensIn.Reset();
         AssertTrue(tokensIn.IncrementToken());
@@ -393,7 +393,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         int alphabetSize = TestUtil.NextInt(Random(), 2, 7);
         int docLen = AtLeast(3000);
         string document = GetRandomString('a', alphabetSize, docLen);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: doc=" + document);
         }
@@ -402,7 +402,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         Dictionary<string, OneSyn> synMap = new Dictionary<string, OneSyn>();
         IList<OneSyn> syns = new List<OneSyn>();
         bool dedup = Random().NextBoolean();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("  dedup=" + dedup);
         }
@@ -425,13 +425,13 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             string synOut = GetRandomString('0', 10, TestUtil.NextInt(Random(), 1, 5)).Trim();
             s.@out.Add(synOut);
             Add(synIn, synOut, s.keepOrig);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  syns[" + synIDX + "] = " + s.@in + " -> " + JavaText.Format(s.@out) + " keepOrig=" + s.keepOrig);
             }
         }
 
-        tokensIn = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+        tokensIn = new MockTokenizer(MockTokenizer.Whitespace, true);
         tokensIn.SetReader(new StringReader("a"));
         tokensIn.Reset();
         AssertTrue(tokensIn.IncrementToken());
@@ -449,7 +449,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         }
 
         string expected = SlowSynMatcher(document, syns, 5);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: expected=" + expected);
         }
@@ -521,7 +521,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Simple, true);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, ignoreCase));
         }
 
@@ -560,7 +560,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
      }
      };
 
-     checkRandomData(random, analyzer, 200*RANDOM_MULTIPLIER);
+     checkRandomData(random, analyzer, 200*RandomMultiplier);
      }
      }
      */
@@ -590,7 +590,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Simple, true);
             TokenStream syns = new SynonymFilter(tokenizer, map, ignoreCase);
             TokenStream graph = new MockGraphTokenFilter(Random(), syns);
             return new TokenStreamComponents(tokenizer, graph);
@@ -654,7 +654,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         {
             b = new SynonymMap.Builder(random.NextBoolean());
             int numEntries = AtLeast(10);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
             }
@@ -676,7 +676,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true, IndexWriter.MAX_TERM_LENGTH / 2);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Simple, true, IndexWriter.MaxTermLength / 2);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, ignoreCase));
         }
 
@@ -711,7 +711,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 
@@ -728,7 +728,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         bool keepOrig = false;
         Add("aaa", "aaaa1 aaaa2 aaaa3", keepOrig);
         Add("bbb", "bbbb1 bbbb2", keepOrig);
-        tokensIn = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+        tokensIn = new MockTokenizer(MockTokenizer.Whitespace, true);
         tokensIn.SetReader(new StringReader("a"));
         tokensIn.Reset();
         AssertTrue(tokensIn.IncrementToken());
@@ -779,7 +779,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 
@@ -807,7 +807,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 
@@ -835,7 +835,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 
@@ -861,7 +861,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 
@@ -889,7 +889,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 
@@ -906,7 +906,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         bool keepOrig = false;
         // b hangs off the end (no input token under it):
         Add("a", "a b", keepOrig);
-        tokensIn = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+        tokensIn = new MockTokenizer(MockTokenizer.Whitespace, true);
         tokensIn.SetReader(new StringReader("a"));
         tokensIn.Reset();
         AssertTrue(tokensIn.IncrementToken());
@@ -951,7 +951,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 
@@ -977,7 +977,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 
@@ -1004,7 +1004,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 
@@ -1030,7 +1030,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 

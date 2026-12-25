@@ -14,7 +14,7 @@ public class TestAnalysisSPILoader : LuceneTestCase
     {
         internal AnonymousDictionary()
         {
-            this.Put("luceneMatchVersion", Version.LATEST.ToString());
+            this.Put("luceneMatchVersion", Version.Latest.ToString());
         }
     }
 

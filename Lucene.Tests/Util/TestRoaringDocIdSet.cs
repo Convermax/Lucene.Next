@@ -95,7 +95,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
 
     public virtual void TestRandomDocIDRunEnd()
     {
-        int iters = TEST_NIGHTLY ? 50 : 5;
+        int iters = TestNightly ? 50 : 5;
         for (int iter = 0; iter < iters; iter++)
         {
             int maxDoc = Random().NextInt(50, 1 << 18);
@@ -125,7 +125,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     {
         DocIdSetIterator it = set.GetEnumerator();
         AssertNotNull(it);
-        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
             AssertTrue(bs[doc]);
             AssertEquals(ExpectedDocIDRunEnd(bs, maxDoc, doc), it.DocIDRunEnd());
@@ -294,19 +294,19 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         int maxDoc = 3 << 16; // 3 blocks; docs only in block 0
         RoaringDocIdSet set = new RoaringDocIdSet.Builder(maxDoc).Add(5).Add(10).Add(20).Build();
         DocIdSetIterator it = set.GetEnumerator();
-        while (it.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+        while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
         }
 
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
         it.IntoBitSet(maxDoc, bitSet, 0);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.DocID());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.DocID());
         AssertTrue(bitSet.ScanIsEmpty());
         it = set.GetEnumerator();
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.Advance(maxDoc));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.Advance(maxDoc));
         bitSet = new FixedBitSet(maxDoc);
         it.IntoBitSet(maxDoc, bitSet, 0);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.DocID());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.DocID());
         AssertTrue(bitSet.ScanIsEmpty());
     }
 

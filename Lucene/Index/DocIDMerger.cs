@@ -35,13 +35,13 @@ public abstract class DocIDMerger<T>
         }
 
         /// <summary>
-        /// Returns the next document ID from this sub reader, and <c>DocIdSetIterator.NO_MORE_DOCS</c>
+        /// Returns the next document ID from this sub reader, and <c>DocIdSetIterator.NoMoreDocs</c>
         /// when done
         /// </summary>
         public abstract int NextDoc();
         /// <summary>
         /// Like <see cref="NextDoc()"/> but skips over unmapped docs and returns the next mapped doc ID, or
-        /// <c>DocIdSetIterator.NO_MORE_DOCS</c> when exhausted. This method sets <c>MappedDocID</c>
+        /// <c>DocIdSetIterator.NoMoreDocs</c> when exhausted. This method sets <c>MappedDocID</c>
         /// as a side effect.
         /// </summary>
         public int NextMappedDoc()
@@ -49,9 +49,9 @@ public abstract class DocIDMerger<T>
             while (true)
             {
                 int doc = NextDoc();
-                if (doc == NO_MORE_DOCS)
+                if (doc == NoMoreDocs)
                 {
-                    return this.mappedDocID = NO_MORE_DOCS;
+                    return this.mappedDocID = NoMoreDocs;
                 }
 
                 int mappedDoc = docMap(doc);
@@ -128,7 +128,7 @@ public abstract class DocIDMerger<T>
 
         public override T Next()
         {
-            while (current.NextMappedDoc() == NO_MORE_DOCS)
+            while (current.NextMappedDoc() == NoMoreDocs)
             {
                 if (nextIndex == subs.Count)
                 {
@@ -175,7 +175,7 @@ public abstract class DocIDMerger<T>
             }
             else
             {
-                queueMinDocID = DocIdSetIterator.NO_MORE_DOCS;
+                queueMinDocID = DocIdSetIterator.NoMoreDocs;
             }
         }
 
@@ -195,7 +195,7 @@ public abstract class DocIDMerger<T>
                     current = sub;
                     first = false;
                 }
-                else if (sub.NextMappedDoc() != NO_MORE_DOCS)
+                else if (sub.NextMappedDoc() != NoMoreDocs)
                 {
                     queue.Add(sub);
                 } // else all docs in this sub were deleted; do not add it to the queue!
@@ -214,7 +214,7 @@ public abstract class DocIDMerger<T>
                 return current;
             }
 
-            if (nextDoc == NO_MORE_DOCS)
+            if (nextDoc == NoMoreDocs)
             {
                 if (queue.Size() == 0)
                 {
@@ -227,7 +227,7 @@ public abstract class DocIDMerger<T>
             }
             else
             {
-                // queue cannot be empty here: if it were, queueMinDocID == NO_MORE_DOCS, and any valid
+                // queue cannot be empty here: if it were, queueMinDocID == NoMoreDocs, and any valid
                 // nextDoc would satisfy nextDoc < queueMinDocID, taking the fast path above
                 if (Asserts.Enabled && !(queueMinDocID == queue.Top().mappedDocID))
                     throw new InvalidOperationException("queueMinDocID==queue.Top().mappedDocID");

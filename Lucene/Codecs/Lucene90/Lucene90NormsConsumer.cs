@@ -19,10 +19,10 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         {
             string dataName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, dataExtension);
             data = state.directory.CreateOutput(dataName, state.context);
-            CodecUtil.WriteIndexHeader(data, dataCodec, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(data, dataCodec, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
             string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, metaExtension);
             meta = state.directory.CreateOutput(metaName, state.context);
-            CodecUtil.WriteIndexHeader(meta, metaCodec, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(meta, metaCodec, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
             maxDoc = state.segmentInfo.MaxDoc();
         }
         catch (Exception t)
@@ -72,7 +72,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         int numDocsWithValue = 0;
         long min = long.MaxValue;
         long max = long.MinValue;
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
             numDocsWithValue++;
             long v = values.LongValue();
@@ -111,11 +111,11 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
             // docsWithFieldOffset
             meta.WriteLong(offset);
             values = normsProducer.GetNorms(field);
-            short jumpTableEntryCount = IndexedDISI.WriteBitSet(values, data, IndexedDISI.DEFAULT_DENSE_RANK_POWER);
+            short jumpTableEntryCount = IndexedDISI.WriteBitSet(values, data, IndexedDISI.DefaultDenseRankPower);
             // docsWithFieldLength
             meta.WriteLong(data.GetFilePointer() - offset);
             meta.WriteShort(jumpTableEntryCount);
-            meta.WriteByte(IndexedDISI.DEFAULT_DENSE_RANK_POWER);
+            meta.WriteByte(IndexedDISI.DefaultDenseRankPower);
         }
 
         meta.WriteInt(numDocsWithValue);
@@ -160,7 +160,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
 
     private void WriteValues(NumericDocValues values, int numBytesPerValue, IndexOutput @out)
     {
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
             long value = values.LongValue();
             switch (numBytesPerValue)

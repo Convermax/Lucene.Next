@@ -10,27 +10,27 @@ namespace Lucene.Codecs.UniformSplit;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class RamUsageUtil
 {
-    private static readonly long BYTES_REF_BASE_RAM_USAGE = ShallowSizeOfInstance(typeof(BytesRef));
-    private static readonly long BYTES_REF_BUILDER_BASE_RAM_USAGE = ShallowSizeOfInstance(typeof(BytesRefBuilder));
-    private static readonly long HASH_MAP_BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Dictionary<object, object>));
-    private static readonly long HASH_MAP_ENTRY_BASE_RAM_USAGE;
-    private static readonly long UNMODIFIABLE_ARRAY_LIST_BASE_RAM_USAGE;
+    private static readonly long BytesRefBaseRamUsage = ShallowSizeOfInstance(typeof(BytesRef));
+    private static readonly long BytesRefBuilderBaseRamUsage = ShallowSizeOfInstance(typeof(BytesRefBuilder));
+    private static readonly long HashMapBaseRamUsage = RamUsageEstimator.ShallowSizeOfInstance(typeof(Dictionary<object, object>));
+    private static readonly long HashMapEntryBaseRamUsage;
+    private static readonly long UnmodifiableArrayListBaseRamUsage;
     static RamUsageUtil()
     {
         Dictionary<object, object> map = new Dictionary<object, object>();
         map.Put(map, map);
-        HASH_MAP_ENTRY_BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOf(map.EntrySet().GetEnumerator().Next());
-        UNMODIFIABLE_ARRAY_LIST_BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOf(Collections.UnmodifiableList(new List<object>())) + RamUsageEstimator.ShallowSizeOfInstance(typeof(List<object>));
+        HashMapEntryBaseRamUsage = RamUsageEstimator.ShallowSizeOf(map.EntrySet().GetEnumerator().Next());
+        UnmodifiableArrayListBaseRamUsage = RamUsageEstimator.ShallowSizeOf(Collections.UnmodifiableList(new List<object>())) + RamUsageEstimator.ShallowSizeOfInstance(typeof(List<object>));
     }
 
     public static long RamBytesUsed(BytesRef bytesRef)
     {
-        return BYTES_REF_BASE_RAM_USAGE + RamUsageEstimator.SizeOf(bytesRef.bytes);
+        return BytesRefBaseRamUsage + RamUsageEstimator.SizeOf(bytesRef.bytes);
     }
 
     public static long RamBytesUsed(BytesRefBuilder bytesRefBuilder)
     {
-        return BYTES_REF_BUILDER_BASE_RAM_USAGE + RamBytesUsed(bytesRefBuilder.Get());
+        return BytesRefBuilderBaseRamUsage + RamBytesUsed(bytesRefBuilder.Get());
     }
 
     public static long RamBytesUsed(TermState termState)
@@ -40,21 +40,21 @@ public class RamUsageUtil
 
     public static long RamBytesUsedByByteArrayOfLength(int length)
     {
-        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(byte) * length);
+        return AlignObjectSize((long)NumBytesArrayHeader + (long)sizeof(byte) * length);
     }
 
     public static long RamBytesUsedByHashMapOfSize(int size)
     {
-        return HASH_MAP_BASE_RAM_USAGE + RamUsageUtil.RamBytesUsedByObjectArrayOfLength((int)(size / 0.6)) + HASH_MAP_ENTRY_BASE_RAM_USAGE * size;
+        return HashMapBaseRamUsage + RamUsageUtil.RamBytesUsedByObjectArrayOfLength((int)(size / 0.6)) + HashMapEntryBaseRamUsage * size;
     }
 
     public static long RamBytesUsedByUnmodifiableArrayListOfSize(int size)
     {
-        return UNMODIFIABLE_ARRAY_LIST_BASE_RAM_USAGE + RamBytesUsedByObjectArrayOfLength(size);
+        return UnmodifiableArrayListBaseRamUsage + RamBytesUsedByObjectArrayOfLength(size);
     }
 
     public static long RamBytesUsedByObjectArrayOfLength(int length)
     {
-        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)NUM_BYTES_OBJECT_REF * length);
+        return AlignObjectSize((long)NumBytesArrayHeader + (long)NumBytesObjectRef * length);
     }
 }

@@ -25,9 +25,9 @@ public class TestRawTFSimilarity : BaseSimilarityTestCase
             Document document1 = new Document();
             Document document2 = new Document();
             Document document3 = new Document();
-            document1.Add(LuceneTestCase.NewTextField("test", "one", Field.Store.YES));
-            document2.Add(LuceneTestCase.NewTextField("test", "two two", Field.Store.YES));
-            document3.Add(LuceneTestCase.NewTextField("test", "three three three", Field.Store.YES));
+            document1.Add(LuceneTestCase.NewTextField("test", "one", Field.Store.Yes));
+            document2.Add(LuceneTestCase.NewTextField("test", "two two", Field.Store.Yes));
+            document3.Add(LuceneTestCase.NewTextField("test", "three three three", Field.Store.Yes));
             indexWriter.AddDocument(document1);
             indexWriter.AddDocument(document2);
             indexWriter.AddDocument(document3);

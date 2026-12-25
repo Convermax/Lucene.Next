@@ -53,19 +53,19 @@ namespace Lucene.Codecs.Lucene99;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene99FlatVectorsFormat : FlatVectorsFormat
 {
-    internal static readonly string NAME = "Lucene99FlatVectorsFormat";
-    internal static readonly string META_CODEC_NAME = "Lucene99FlatVectorsFormatMeta";
-    internal static readonly string VECTOR_DATA_CODEC_NAME = "Lucene99FlatVectorsFormatData";
-    internal static readonly string META_EXTENSION = "vemf";
-    internal static readonly string VECTOR_DATA_EXTENSION = "vec";
-    public static readonly int VERSION_START = 0;
-    public static readonly int VERSION_CURRENT = VERSION_START;
-    internal static readonly int DIRECT_MONOTONIC_BLOCK_SHIFT = 16;
+    internal static readonly string FormatName = "Lucene99FlatVectorsFormat";
+    internal static readonly string MetaCodecName = "Lucene99FlatVectorsFormatMeta";
+    internal static readonly string VectorDataCodecName = "Lucene99FlatVectorsFormatData";
+    internal static readonly string MetaExtension = "vemf";
+    internal static readonly string VectorDataExtension = "vec";
+    public static readonly int VersionStart = 0;
+    public static readonly int VersionCurrent = VersionStart;
+    internal static readonly int DirectMonotonicBlockShift = 16;
     private readonly IFlatVectorsScorer vectorsScorer;
     /// <summary>
     /// Constructs a format
     /// </summary>
-    public Lucene99FlatVectorsFormat(IFlatVectorsScorer vectorsScorer) : base(NAME)
+    public Lucene99FlatVectorsFormat(IFlatVectorsScorer vectorsScorer) : base(FormatName)
     {
         this.vectorsScorer = vectorsScorer;
     }

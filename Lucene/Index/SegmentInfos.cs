@@ -40,7 +40,7 @@ namespace Lucene.Index;
 ///       if there's at least one segment</description></item>
 /// <item><description>NameCounter, SegCount, DeletionCount --&gt; Int32</description></item>
 /// <item><description>Generation, Version, DelGen, Checksum, FieldInfosGen, DocValuesGen --&gt; Int64</description></item>
-/// <item><description>SegID --&gt; Int8&lt;sup&gt;ID_LENGTH&lt;/sup&gt;</description></item>
+/// <item><description>SegID --&gt; Int8&lt;sup&gt;IdLength&lt;/sup&gt;</description></item>
 /// <item><description>SegName, SegCodec --&gt; String</description></item>
 /// <item><description>CommitUserData --&gt; Map&lt;String,String&gt;</description></item>
 /// <item><description>UpdatesFiles --&gt; Map&lt;Int32, Set&lt;String&gt;&gt;</description></item>
@@ -82,22 +82,22 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// The version at the time when 8.0 was released.
     /// </summary>
-    public static readonly int VERSION_74 = 9;
+    public static readonly int Version74 = 9;
     /// <summary>
     /// The version that recorded SegmentCommitInfo IDs
     /// </summary>
-    public static readonly int VERSION_86 = 10;
+    public static readonly int Version86 = 10;
 
     /// <summary>
     /// The version that records per-field incremental doc-values overlay generations.
     /// </summary>
-    public static readonly int VERSION_10_6 = 11;
+    public static readonly int Version10_6 = 11;
 
-    internal static readonly int VERSION_CURRENT = VERSION_10_6;
+    internal static readonly int VersionCurrent = Version10_6;
     /// <summary>
     /// Name of the generation reference file name
     /// </summary>
-    internal static readonly string OLD_SEGMENTS_GEN = "segments.gen";
+    internal static readonly string OldSegmentsGen = "segments.gen";
     /// <summary>
     /// Used to name new segments.
     /// </summary>
@@ -145,7 +145,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     ///     index was created before 7.0</param>
     public SegmentInfos(int indexCreatedVersionMajor)
     {
-        if (indexCreatedVersionMajor > Version.LATEST.major)
+        if (indexCreatedVersionMajor > Version.Latest.major)
         {
             throw new ArgumentException("indexCreatedVersionMajor is in the future: " + indexCreatedVersionMajor);
         }
@@ -176,7 +176,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         long max = -1;
         foreach (string file in files)
         {
-            if (file.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) && file.StartsWith(OLD_SEGMENTS_GEN, StringComparison.Ordinal) == false)
+            if (file.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal) && file.StartsWith(OldSegmentsGen, StringComparison.Ordinal) == false)
             {
                 long gen = GenerationFromSegmentsFileName(file);
                 if (gen > max)
@@ -205,7 +205,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <param name = "files">-- array of file names to check</param>
     public static string GetLastCommitSegmentsFileName(string[] files)
     {
-        return IndexFileNames.FileNameFromGeneration(IndexFileNames.SEGMENTS, "", GetLastCommitGeneration(files));
+        return IndexFileNames.FileNameFromGeneration(IndexFileNames.Segments, "", GetLastCommitGeneration(files));
     }
 
     /// <summary>
@@ -215,7 +215,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <param name = "directory">-- directory to search for the latest segments_N file</param>
     public static string GetLastCommitSegmentsFileName(Directory directory)
     {
-        return IndexFileNames.FileNameFromGeneration(IndexFileNames.SEGMENTS, "", GetLastCommitGeneration(directory));
+        return IndexFileNames.FileNameFromGeneration(IndexFileNames.Segments, "", GetLastCommitGeneration(directory));
     }
 
     /// <summary>
@@ -223,7 +223,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public string GetSegmentsFileName()
     {
-        return IndexFileNames.FileNameFromGeneration(IndexFileNames.SEGMENTS, "", lastGeneration);
+        return IndexFileNames.FileNameFromGeneration(IndexFileNames.Segments, "", lastGeneration);
     }
 
     /// <summary>
@@ -231,17 +231,17 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public static long GenerationFromSegmentsFileName(string fileName)
     {
-        if (fileName.Equals(OLD_SEGMENTS_GEN))
+        if (fileName.Equals(OldSegmentsGen))
         {
-            throw new ArgumentException("\"" + OLD_SEGMENTS_GEN + "\" is not a valid segment file name since 4.0");
+            throw new ArgumentException("\"" + OldSegmentsGen + "\" is not a valid segment file name since 4.0");
         }
-        else if (fileName.Equals(IndexFileNames.SEGMENTS))
+        else if (fileName.Equals(IndexFileNames.Segments))
         {
             return 0;
         }
-        else if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal))
+        else if (fileName.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal))
         {
-            return LongUtils.ToInt64(fileName.Substring(1 + IndexFileNames.SEGMENTS.Length), Character.MaxRadix);
+            return LongUtils.ToInt64(fileName.Substring(1 + IndexFileNames.Segments.Length), Character.MaxRadix);
         }
         else
         {
@@ -283,7 +283,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadCommit(Directory directory, string segmentFileName)
     {
-        return ReadCommit(directory, segmentFileName, Version.MIN_SUPPORTED_MAJOR);
+        return ReadCommit(directory, segmentFileName, Version.MinSupportedMajor);
     }
 
     /// <summary>
@@ -319,7 +319,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadCommit(Directory directory, ChecksumIndexInput input, long generation)
     {
-        return ReadCommit(directory, input, generation, Version.MIN_SUPPORTED_MAJOR);
+        return ReadCommit(directory, input, generation, Version.MinSupportedMajor);
     }
 
     /// <summary>
@@ -334,13 +334,13 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             // NOTE: as we want to throw IndexFormatTooOld (vs CorruptIndexException), we need
             // to read the magic ourselves.
             int magic = CodecUtil.ReadBEInt(input);
-            if (magic != CodecUtil.CODEC_MAGIC)
+            if (magic != CodecUtil.CodecMagic)
             {
-                throw new IndexFormatTooOldException(input, magic, CodecUtil.CODEC_MAGIC, CodecUtil.CODEC_MAGIC);
+                throw new IndexFormatTooOldException(input, magic, CodecUtil.CodecMagic, CodecUtil.CodecMagic);
             }
 
-            format = CodecUtil.CheckHeaderNoMagic(input, "segments", VERSION_74, VERSION_CURRENT);
-            byte[] id = new byte[StringHelper.ID_LENGTH];
+            format = CodecUtil.CheckHeaderNoMagic(input, "segments", Version74, VersionCurrent);
+            byte[] id = new byte[StringHelper.IdLength];
             input.ReadBytes(id, 0, id.Length);
             CodecUtil.CheckIndexHeaderSuffix(input, LongUtils.ToString(generation, Character.MaxRadix));
             Version luceneVersion = Version.FromBits(input.ReadVInt(), input.ReadVInt(), input.ReadVInt());
@@ -364,7 +364,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         }
         finally
         {
-            if (format >= VERSION_74)
+            if (format >= Version74)
             {
                 // oldest supported version
                 CodecUtil.CheckFooter(input, priorE);
@@ -401,13 +401,13 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         for (int seg = 0; seg < numSegments; seg++)
         {
             string segName = input.ReadString();
-            byte[] segmentID = new byte[StringHelper.ID_LENGTH];
+            byte[] segmentID = new byte[StringHelper.IdLength];
             input.ReadBytes(segmentID, 0, segmentID.Length);
             Codec codec = ReadCodec(input);
             SegmentInfo info;
             try
             {
-                info = codec.SegmentInfoFormat().Read(directory, segName, segmentID, IOContext.READONCE);
+                info = codec.SegmentInfoFormat().Read(directory, segName, segmentID, IOContext.Readonce);
             }
             catch (Exception e) when (e is CorruptIndexException or EndOfStreamException or FileNotFoundException)
             {
@@ -439,13 +439,13 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             }
 
             byte[] sciId;
-            if (format > VERSION_74)
+            if (format > Version74)
             {
                 byte marker = input.ReadByte();
                 switch (marker)
                 {
                     case 1:
-                        sciId = new byte[StringHelper.ID_LENGTH];
+                        sciId = new byte[StringHelper.IdLength];
                         input.ReadBytes(sciId, 0, sciId.Length);
                         break;
                     case 0:
@@ -480,7 +480,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             }
 
             siPerCommit.SetDocValuesUpdatesFiles(dvUpdateFiles);
-            if (format >= VERSION_10_6)
+            if (format >= Version10_6)
             {
                 int numOverlayFields = CodecUtil.ReadBEInt(input);
                 for (int i = 0; i < numOverlayFields; i++)
@@ -527,7 +527,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             // version >=7 are expected to record minVersion
             if (info.GetMinVersion() == null || info.GetMinVersion().major < minSupportedMajorVersion)
             {
-                throw new IndexFormatTooOldException(input, "Index has segments derived from Lucene version " + createdOrSegmentMinVersion + ".x and is not supported by Lucene " + Version.LATEST + ". This Lucene version only supports indexes with major version " + minSupportedMajorVersion + " or later (found: " + createdOrSegmentMinVersion + ", minimum supported: " + minSupportedMajorVersion + "). To resolve this issue re-index your data using Lucene " + minSupportedMajorVersion + ".x or later.");
+                throw new IndexFormatTooOldException(input, "Index has segments derived from Lucene version " + createdOrSegmentMinVersion + ".x and is not supported by Lucene " + Version.Latest + ". This Lucene version only supports indexes with major version " + minSupportedMajorVersion + " or later (found: " + createdOrSegmentMinVersion + ", minimum supported: " + minSupportedMajorVersion + "). To resolve this issue re-index your data using Lucene " + minSupportedMajorVersion + ".x or later.");
             }
         }
 
@@ -564,7 +564,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadLatestCommit(Directory directory)
     {
-        return ReadLatestCommit(directory, Version.MIN_SUPPORTED_MAJOR);
+        return ReadLatestCommit(directory, Version.MinSupportedMajor);
     }
 
     /// <summary>
@@ -600,13 +600,13 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     private void Write(Directory directory)
     {
         long nextGeneration = GetNextPendingGeneration();
-        string segmentFileName = IndexFileNames.FileNameFromGeneration(IndexFileNames.PENDING_SEGMENTS, "", nextGeneration);
+        string segmentFileName = IndexFileNames.FileNameFromGeneration(IndexFileNames.PendingSegments, "", nextGeneration);
         // Always advance the generation on write:
         generation = nextGeneration;
         IndexOutput segnOutput = null;
         try
         {
-            segnOutput = directory.CreateOutput(segmentFileName, IOContext.DEFAULT);
+            segnOutput = directory.CreateOutput(segmentFileName, IOContext.Default);
             Write(segnOutput);
             segnOutput.Dispose();
             directory.Sync(Collections.Singleton(segmentFileName));
@@ -628,10 +628,10 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public void Write(IndexOutput @out)
     {
-        CodecUtil.WriteIndexHeader(@out, "segments", VERSION_CURRENT, StringHelper.RandomId(), LongUtils.ToString(generation, Character.MaxRadix));
-        @out.WriteVInt(Version.LATEST.major);
-        @out.WriteVInt(Version.LATEST.minor);
-        @out.WriteVInt(Version.LATEST.bugfix);
+        CodecUtil.WriteIndexHeader(@out, "segments", VersionCurrent, StringHelper.RandomId(), LongUtils.ToString(generation, Character.MaxRadix));
+        @out.WriteVInt(Version.Latest.major);
+        @out.WriteVInt(Version.Latest.minor);
+        @out.WriteVInt(Version.Latest.bugfix);
         @out.WriteVInt(indexCreatedVersionMajor);
         CodecUtil.WriteBELong(@out, version);
         // write counter
@@ -667,7 +667,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
             @out.WriteString(si.name);
             byte[] segmentID = si.GetId();
-            if (segmentID.Length != StringHelper.ID_LENGTH)
+            if (segmentID.Length != StringHelper.IdLength)
             {
                 throw new InvalidOperationException("cannot write segment: invalid id segment=" + si.name + "id=" + StringHelper.IdToString(segmentID));
             }
@@ -697,7 +697,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             if (sciId != null)
             {
                 @out.WriteByte((byte)1);
-                if (Asserts.Enabled && !(sciId.Length == StringHelper.ID_LENGTH))
+                if (Asserts.Enabled && !(sciId.Length == StringHelper.IdLength))
                     throw new InvalidOperationException("invalid SegmentCommitInfo#id: " + Arrays.ToString(sciId));
                 @out.WriteBytes(sciId, 0, sciId.Length);
             }
@@ -714,7 +714,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 CodecUtil.WriteBEInt(@out, e.GetKey());
                 @out.WriteSetOfStrings(e.GetValue());
             }
-            // Doc-values overlays, part of the format since VERSION_10_6 (which VERSION_CURRENT always
+            // Doc-values overlays, part of the format since Version10_6 (which VersionCurrent always
             // is).
             // field -> {baseGen, deltaGenNewestFirst...}; empty for segments without overlays.
             IDictionary<int, long[]> overlays = siPerCommit.GetDocValuesOverlays();
@@ -879,7 +879,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 }
                 else if (gen > lastGen)
                 {
-                    string segmentFileName = IndexFileNames.FileNameFromGeneration(IndexFileNames.SEGMENTS, "", gen);
+                    string segmentFileName = IndexFileNames.FileNameFromGeneration(IndexFileNames.Segments, "", gen);
                     try
                     {
                         T t = DoBody(segmentFileName);
@@ -957,7 +957,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             // we try to clean up our pending_segments_N
             // Must carefully compute fileName from "generation"
             // since lastGeneration isn't incremented:
-            string pending = IndexFileNames.FileNameFromGeneration(IndexFileNames.PENDING_SEGMENTS, "", generation);
+            string pending = IndexFileNames.FileNameFromGeneration(IndexFileNames.PendingSegments, "", generation);
             // Suppress so we keep throwing the original exception
             // in our caller
             IOUtils.DeleteFilesIgnoringExceptions(dir, pending);
@@ -1026,8 +1026,8 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         string dest;
         try
         {
-            string src = IndexFileNames.FileNameFromGeneration(IndexFileNames.PENDING_SEGMENTS, "", generation);
-            dest = IndexFileNames.FileNameFromGeneration(IndexFileNames.SEGMENTS, "", generation);
+            string src = IndexFileNames.FileNameFromGeneration(IndexFileNames.PendingSegments, "", generation);
+            dest = IndexFileNames.FileNameFromGeneration(IndexFileNames.Segments, "", generation);
             dir.Rename(src, dest);
             try
             {

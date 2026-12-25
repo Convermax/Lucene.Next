@@ -6,7 +6,7 @@ internal class ContainingIntervalsSource : ConjunctionIntervalsSource
     private readonly IntervalsSource small;
     internal static IntervalsSource Build(IntervalsSource big, IntervalsSource small)
     {
-        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUpThrough(big, Disjunctions.UNLIMITED_GAPS, (s) => new ContainingIntervalsSource(s, small)));
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUpThrough(big, Disjunctions.UnlimitedGaps, (s) => new ContainingIntervalsSource(s, small)));
     }
 
     private ContainingIntervalsSource(IntervalsSource big, IntervalsSource small) : base(Arrays.AsList(big, small))
@@ -34,17 +34,17 @@ internal class ContainingIntervalsSource : ConjunctionIntervalsSource
         {
             if (bpos == false)
             {
-                return IntervalIterator.NO_MORE_INTERVALS;
+                return IntervalIterator.NoMoreIntervals;
             }
 
-            while (a.NextInterval() != IntervalIterator.NO_MORE_INTERVALS)
+            while (a.NextInterval() != IntervalIterator.NoMoreIntervals)
             {
                 while (b.Start() < a.Start() && b.End() < a.End())
                 {
-                    if (b.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
+                    if (b.NextInterval() == IntervalIterator.NoMoreIntervals)
                     {
                         bpos = false;
-                        return IntervalIterator.NO_MORE_INTERVALS;
+                        return IntervalIterator.NoMoreIntervals;
                     }
                 }
 
@@ -54,7 +54,7 @@ internal class ContainingIntervalsSource : ConjunctionIntervalsSource
                 }
             }
 
-            return IntervalIterator.NO_MORE_INTERVALS;
+            return IntervalIterator.NoMoreIntervals;
         }
     }
 

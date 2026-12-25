@@ -8,8 +8,8 @@ namespace Lucene.Analysis.TokenAttributes;
 /// </summary>
 public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytesRefAttribute
 {
-    private static readonly int MIN_BUFFER_SIZE = 10;
-    private char[] termBuffer = new char[ArrayUtil.Oversize(MIN_BUFFER_SIZE, sizeof(char))];
+    private static readonly int MinBufferSize = 10;
+    private char[] termBuffer = new char[ArrayUtil.Oversize(MinBufferSize, sizeof(char))];
     private int termLength = 0;
     /// <summary>
     /// May be used by subclasses to convert to different charsets / encodings for implementing <see cref="GetBytesRef()"/>.

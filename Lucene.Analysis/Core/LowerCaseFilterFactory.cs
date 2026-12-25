@@ -21,7 +21,7 @@ public class LowerCaseFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "lowercase";
+    public static readonly string Name = "lowercase";
     /// <summary>
     /// Creates a new LowerCaseFilterFactory
     /// </summary>

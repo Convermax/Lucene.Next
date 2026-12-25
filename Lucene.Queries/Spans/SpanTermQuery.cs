@@ -7,7 +7,7 @@ namespace Lucene.Queries.Spans;
 
 /// <summary>
 /// Matches spans containing a term. This should not be used for terms that are indexed at position
-/// Integer.MAX_VALUE.
+/// Integer.MaxValue.
 /// </summary>
 public class SpanTermQuery : SpanQuery
 {
@@ -125,7 +125,7 @@ public class SpanTermQuery : SpanQuery
             TermsEnum termsEnum = terms.GetEnumerator();
             termsEnum.SeekExact(this.pclass.term.Bytes(), state);
             PostingsEnum postings = termsEnum.Postings(null, requiredPostings.GetRequiredPostings());
-            float positionsCost = TermPositionsCost(termsEnum) * PHRASE_TO_SPAN_TERM_POSITIONS_COST;
+            float positionsCost = TermPositionsCost(termsEnum) * PhraseToSpanTermPositionsCost;
             return new TermSpans(postings, this.pclass.term, positionsCost);
         }
 
@@ -136,9 +136,9 @@ public class SpanTermQuery : SpanQuery
     /// A guess of the relative cost of dealing with the term positions when using a SpanNearQuery
     /// instead of a PhraseQuery.
     /// </summary>
-    private static readonly float PHRASE_TO_SPAN_TERM_POSITIONS_COST = 4.0F;
-    private static readonly int TERM_POSNS_SEEK_OPS_PER_DOC = 128;
-    private static readonly int TERM_OPS_PER_POS = 7;
+    private static readonly float PhraseToSpanTermPositionsCost = 4.0F;
+    private static readonly int TermPosnsSeekOpsPerDoc = 128;
+    private static readonly int TermOpsPerPos = 7;
     /// <summary>
     /// Returns an expected cost in simple operations of processing the occurrences of a term in a
     /// document that contains the term.
@@ -160,7 +160,7 @@ public class SpanTermQuery : SpanQuery
         if (Asserts.Enabled && !(totalTermFreq > 0))
             throw new InvalidOperationException("totalTermFreq>0");
         float expOccurrencesInMatchingDoc = totalTermFreq / (float)docFreq;
-        return TERM_POSNS_SEEK_OPS_PER_DOC + expOccurrencesInMatchingDoc * TERM_OPS_PER_POS;
+        return TermPosnsSeekOpsPerDoc + expOccurrencesInMatchingDoc * TermOpsPerPos;
     }
 
     public override string ToString(string field)

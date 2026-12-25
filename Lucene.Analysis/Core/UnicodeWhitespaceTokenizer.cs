@@ -34,7 +34,7 @@ public sealed class UnicodeWhitespaceTokenizer : CharTokenizer
     /// </summary>
     /// <param name="factory">the attribute factory to use for this <see cref="Lucene.Analysis.Tokenizer"/></param>
     /// <param name="maxTokenLen">maximum token length the tokenizer will emit. Must be greater than 0 and
-    ///     less than MAX_TOKEN_LENGTH_LIMIT (1024*1024)</param>
+    ///     less than MaxTokenLengthLimit (1024*1024)</param>
     /// <exception cref="ArgumentException">if maxTokenLen is invalid.</exception>
     public UnicodeWhitespaceTokenizer(AttributeFactory factory, int maxTokenLen) : base(factory, maxTokenLen)
     {
@@ -45,6 +45,6 @@ public sealed class UnicodeWhitespaceTokenizer : CharTokenizer
     /// </summary>
     protected override bool IsTokenChar(int c)
     {
-        return !UnicodeProps.WHITESPACE[c];
+        return !UnicodeProps.Whitespace[c];
     }
 }

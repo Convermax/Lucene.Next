@@ -44,7 +44,7 @@ public class TestFinnishAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new FinnishAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 }

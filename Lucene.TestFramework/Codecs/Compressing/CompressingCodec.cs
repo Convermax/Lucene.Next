@@ -40,7 +40,7 @@ public abstract class CompressingCodec : FilterCodec
     {
         int chunkSize = random.NextBoolean() ? RandomNumbers.RandomIntBetween(random, 10, 100) : RandomNumbers.RandomIntBetween(random, 10, 1 << 15);
         int chunkDocs = random.NextBoolean() ? RandomNumbers.RandomIntBetween(random, 1, 10) : RandomNumbers.RandomIntBetween(random, 64, 1024);
-        int blockSize = random.NextBoolean() ? RandomNumbers.RandomIntBetween(random, DirectMonotonicWriter.MIN_BLOCK_SHIFT, 10) : RandomNumbers.RandomIntBetween(random, DirectMonotonicWriter.MIN_BLOCK_SHIFT, DirectMonotonicWriter.MAX_BLOCK_SHIFT);
+        int blockSize = random.NextBoolean() ? RandomNumbers.RandomIntBetween(random, DirectMonotonicWriter.MinBlockShift, 10) : RandomNumbers.RandomIntBetween(random, DirectMonotonicWriter.MinBlockShift, DirectMonotonicWriter.MaxBlockShift);
         return RandomInstance(random, chunkSize, chunkDocs, false, blockSize);
     }
 

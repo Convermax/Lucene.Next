@@ -57,10 +57,10 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
     /// <summary>
     /// File extension used to store <see cref="SegmentInfo"/>.
     /// </summary>
-    public static readonly string SI_EXTENSION = "si";
-    internal static readonly string CODEC_NAME = "Lucene90SegmentInfo";
-    internal static readonly int VERSION_START = 0;
-    internal static readonly int VERSION_CURRENT = VERSION_START;
+    public static readonly string SiExtension = "si";
+    internal static readonly string CodecName = "Lucene90SegmentInfo";
+    internal static readonly int VersionStart = 0;
+    internal static readonly int VersionCurrent = VersionStart;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -70,14 +70,14 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
 
     public override SegmentInfo Read(Directory dir, string segment, byte[] segmentID, IOContext context)
     {
-        string fileName = IndexFileNames.SegmentFileName(segment, "", SI_EXTENSION);
+        string fileName = IndexFileNames.SegmentFileName(segment, "", SiExtension);
         using (ChecksumIndexInput input = dir.OpenChecksumInput(fileName))
         {
             Exception priorE = null;
             SegmentInfo si = null;
             try
             {
-                CodecUtil.CheckIndexHeader(input, CODEC_NAME, VERSION_START, VERSION_CURRENT, segmentID, "");
+                CodecUtil.CheckIndexHeader(input, CodecName, VersionStart, VersionCurrent, segmentID, "");
                 si = ParseSegmentInfo(dir, input, segment, segmentID);
             }
             catch (Exception exception)
@@ -116,8 +116,8 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
             throw new CorruptIndexException("invalid docCount: " + docCount, input);
         }
 
-        bool isCompoundFile = input.ReadByte() == SegmentInfo.YES;
-        bool hasBlocks = input.ReadByte() == SegmentInfo.YES;
+        bool isCompoundFile = input.ReadByte() == SegmentInfo.Yes;
+        bool hasBlocks = input.ReadByte() == SegmentInfo.Yes;
         IDictionary<string, string> diagnostics = input.ReadMapOfStrings();
         ISet<string> files = input.ReadSetOfStrings();
         IDictionary<string, string> attributes = input.ReadMapOfStrings();
@@ -150,12 +150,12 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
 
     public override void Write(Directory dir, SegmentInfo si, IOContext ioContext)
     {
-        string fileName = IndexFileNames.SegmentFileName(si.name, "", SI_EXTENSION);
+        string fileName = IndexFileNames.SegmentFileName(si.name, "", SiExtension);
         using (IndexOutput output = dir.CreateOutput(fileName, ioContext))
         {
             // Only add the file once we've successfully created it, else IFD assert can trip:
             si.AddFile(fileName);
-            CodecUtil.WriteIndexHeader(output, CODEC_NAME, VERSION_CURRENT, si.GetId(), "");
+            CodecUtil.WriteIndexHeader(output, CodecName, VersionCurrent, si.GetId(), "");
             WriteSegmentInfo(output, si);
             CodecUtil.WriteFooter(output);
         }
@@ -190,8 +190,8 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         if (Asserts.Enabled && !(version.prerelease == 0))
             throw new InvalidOperationException("version.prerelease==0");
         output.WriteInt(si.MaxDoc());
-        output.WriteByte((byte)(si.GetUseCompoundFile() ? SegmentInfo.YES : SegmentInfo.NO));
-        output.WriteByte((byte)(si.GetHasBlocks() ? SegmentInfo.YES : SegmentInfo.NO));
+        output.WriteByte((byte)(si.GetUseCompoundFile() ? SegmentInfo.Yes : SegmentInfo.No));
+        output.WriteByte((byte)(si.GetHasBlocks() ? SegmentInfo.Yes : SegmentInfo.No));
         output.WriteMapOfStrings(si.GetDiagnostics());
         ISet<string> files = si.Files();
         foreach (string file in files)

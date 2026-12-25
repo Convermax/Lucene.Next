@@ -414,7 +414,7 @@ internal static class Group2Numbers
         [
             float.NaN, float.NegativeInfinity, float.PositiveInfinity,
             -0.0f, 0.0f, float.Epsilon, -float.Epsilon,
-            Float.MIN_NORMAL, -Float.MIN_NORMAL, 1.0f, -1.0f,
+            Float.MinNormal, -Float.MinNormal, 1.0f, -1.0f,
             float.MaxValue, -float.MaxValue
         ];
         int[] scales = [int.MinValue, -300, -1, 0, 1, 300, int.MaxValue];
@@ -623,7 +623,7 @@ internal static class Group2Numbers
         }
         o.DigestLine("shortAll");
 
-        o.Line("fltMinNormal", FmtF(Float.MIN_NORMAL));
+        o.Line("fltMinNormal", FmtF(Float.MinNormal));
         o.Line("fltIsFinite", $"{(Float.IsFinite(1.0f) ? "true" : "false")},{(Float.IsFinite(float.PositiveInfinity) ? "true" : "false")},{(Float.IsFinite(float.NaN) ? "true" : "false")}");
         o.Line("fltCmp", $"{FloatUtils.Compare(-0.0f, 0.0f)},{FloatUtils.Compare(float.PositiveInfinity, float.NaN)}");
         o.Line("dblCmp", $"{DoubleUtils.Compare(-0.0, 0.0)},{DoubleUtils.Compare(double.PositiveInfinity, double.NaN)}");

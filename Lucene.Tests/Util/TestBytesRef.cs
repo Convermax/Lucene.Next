@@ -7,7 +7,7 @@ public class TestBytesRef : LuceneTestCase
     public virtual void TestEmpty()
     {
         BytesRef b = new BytesRef();
-        AssertEquals(BytesRef.EMPTY_BYTES, b.bytes);
+        AssertEquals(BytesRef.EmptyBytes, b.bytes);
         AssertEquals(0, b.offset);
         AssertEquals(0, b.length);
     }

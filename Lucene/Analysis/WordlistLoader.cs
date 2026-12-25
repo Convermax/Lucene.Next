@@ -11,7 +11,7 @@ namespace Lucene.Analysis;
 /// <seealso cref="IOUtils">to obtain Reader instances</seealso>
 public class WordlistLoader
 {
-    private static readonly int INITIAL_CAPACITY = 16;
+    private static readonly int InitialCapacity = 16;
     /// <summary>
     /// no instance
     /// </summary>
@@ -56,7 +56,7 @@ public class WordlistLoader
     /// <returns>An unmodifiable <see cref="CharArraySet"/> with the reader's words</returns>
     public static CharArraySet GetWordSet(TextReader reader)
     {
-        return CharArraySet.UnmodifiableSet(GetWordSet(reader, new CharArraySet(INITIAL_CAPACITY, false)));
+        return CharArraySet.UnmodifiableSet(GetWordSet(reader, new CharArraySet(InitialCapacity, false)));
     }
 
     /// <summary>
@@ -128,7 +128,7 @@ public class WordlistLoader
     /// <returns>An unmodifiable CharArraySet with the reader's words</returns>
     public static CharArraySet GetWordSet(TextReader reader, string comment)
     {
-        return CharArraySet.UnmodifiableSet(GetWordSet(reader, comment, new CharArraySet(INITIAL_CAPACITY, false)));
+        return CharArraySet.UnmodifiableSet(GetWordSet(reader, comment, new CharArraySet(InitialCapacity, false)));
     }
 
     /// <summary>
@@ -216,7 +216,7 @@ public class WordlistLoader
     /// <returns>An unmodifiable <see cref="CharArraySet"/> with the reader's words</returns>
     public static CharArraySet GetSnowballWordSet(TextReader reader)
     {
-        return CharArraySet.UnmodifiableSet(GetSnowballWordSet(reader, new CharArraySet(INITIAL_CAPACITY, false)));
+        return CharArraySet.UnmodifiableSet(GetSnowballWordSet(reader, new CharArraySet(InitialCapacity, false)));
     }
 
     /// <summary>

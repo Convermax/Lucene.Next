@@ -170,7 +170,7 @@ public class TestLongBitSet : LuceneTestCase
     // larger testsuite.
     public virtual void TestSmall()
     {
-        int iters = TEST_NIGHTLY ? AtLeast(1000) : 100;
+        int iters = TestNightly ? AtLeast(1000) : 100;
         DoRandomSets(AtLeast(1200), iters, 1);
         DoRandomSets(AtLeast(1200), iters, 2);
     }
@@ -183,7 +183,7 @@ public class TestLongBitSet : LuceneTestCase
         LongBitSet b2 = new LongBitSet(numBits);
         AssertTrue(b1.Equals(b2));
         AssertTrue(b2.Equals(b1));
-        for (int iter = 0; iter < 10 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 10 * RandomMultiplier; iter++)
         {
             int idx = Random().NextInt(numBits);
             if (!b1[idx])
@@ -209,7 +209,7 @@ public class TestLongBitSet : LuceneTestCase
         LongBitSet b2 = new LongBitSet(numBits);
         AssertTrue(b1.Equals(b2));
         AssertTrue(b2.Equals(b1));
-        for (int iter = 0; iter < 10 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 10 * RandomMultiplier; iter++)
         {
             int idx = Random().NextInt(numBits);
             if (!b1[idx])
@@ -228,7 +228,7 @@ public class TestLongBitSet : LuceneTestCase
     {
         Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new LongBitSet(LongBitSet.MAX_NUM_BITS + 1);
+            new LongBitSet(LongBitSet.MaxNumBits + 1);
         });
         AssertTrue(e.GetMessage().StartsWith("numBits must be 0 .. "));
     }
@@ -385,6 +385,6 @@ public class TestLongBitSet : LuceneTestCase
         AssertEquals((1 << (32 - 6)) + 1, LongBitSet.Bits2words(1L << 32) + 1);
         // ensure the claimed max num_bits doesn't throw exc; we can't enforce exact values here
         // because the value variees with JVM:
-        AssertTrue(LongBitSet.Bits2words(LongBitSet.MAX_NUM_BITS) > 0);
+        AssertTrue(LongBitSet.Bits2words(LongBitSet.MaxNumBits) > 0);
     }
 }

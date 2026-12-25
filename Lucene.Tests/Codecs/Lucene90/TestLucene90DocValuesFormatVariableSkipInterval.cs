@@ -46,7 +46,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 AssertEquals(0L, skipper.MaxValue(0));
                 AssertEquals(numDocs, skipper.DocCount(0));
                 skipper.Advance(skipper.MaxDocID(0) + 1);
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, skipper.MinDocID(0));
+                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.MinDocID(0));
             }
         }
     }
@@ -56,7 +56,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     {
         IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
         bool reverse = Random().NextBoolean();
-        config.SetIndexSort(new Sort(new SortField("dv", SortFieldType.LONG, reverse)));
+        config.SetIndexSort(new Sort(new SortField("dv", SortFieldType.Long, reverse)));
         using (Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
@@ -102,14 +102,14 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                     }
                 }
 
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, skipper.MinDocID(0));
+                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.MinDocID(0));
             }
         }
     }
 
     public virtual void TestNumericValuesFromSkipper()
     {
-        DoTestValuesFromSkipper(new SortField("dv", SortFieldType.LONG), v => NumericDocValuesField.IndexedField("dv", v), leaf =>
+        DoTestValuesFromSkipper(new SortField("dv", SortFieldType.Long), v => NumericDocValuesField.IndexedField("dv", v), leaf =>
         {
             NumericDocValues values = leaf.GetNumericDocValues("dv");
             AssertEquals("SkipperNumericDocValues", values.GetType().GetSimpleName());
@@ -119,12 +119,12 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
 
     public virtual void TestSortedNumericValuesFromSkipper()
     {
-        DoTestValuesFromSkipper(new SortedNumericSortField("dv", SortFieldType.LONG), v => SortedNumericDocValuesField.IndexedField("dv", v), leaf => leaf.GetSortedNumericDocValues("dv"));
+        DoTestValuesFromSkipper(new SortedNumericSortField("dv", SortFieldType.Long), v => SortedNumericDocValuesField.IndexedField("dv", v), leaf => leaf.GetSortedNumericDocValues("dv"));
     }
 
     public virtual void TestSortedValuesFromSkipper()
     {
-        DoTestValuesFromSkipper(new SortField("dv", SortFieldType.STRING), v => SortedDocValuesField.IndexedField("dv", ToBytes(v)), leaf => OrdsAsValues(DocValues.Singleton(leaf.GetSortedDocValues("dv"))));
+        DoTestValuesFromSkipper(new SortField("dv", SortFieldType.String), v => SortedDocValuesField.IndexedField("dv", ToBytes(v)), leaf => OrdsAsValues(DocValues.Singleton(leaf.GetSortedDocValues("dv"))));
     }
 
     public virtual void TestSortedSetValuesFromSkipper()
@@ -134,7 +134,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
 
     private static BytesRef ToBytes(long v)
     {
-        return new BytesRef(String.Format(Locale.ROOT, "{0:D5}", v));
+        return new BytesRef(String.Format(Locale.Root, "{0:D5}", v));
     }
 
     /// <summary>
@@ -237,7 +237,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                     AssertEquals(docValues[doc], values.NextValue());
                 }
 
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, values.NextDoc());
+                AssertEquals(DocIdSetIterator.NoMoreDocs, values.NextDoc());
 
                 // random forward jumps
                 values = valuesSupplier(leaf);
@@ -317,7 +317,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     public virtual void TestSkipperAllEqualValueWithGaps()
     {
         IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
-        config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.LONG, false)));
+        config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long, false)));
         using (Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
@@ -357,7 +357,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                     skipper.Advance(skipper.MaxDocID(0) + 1);
                 }
 
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, skipper.MinDocID(0));
+                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.MinDocID(0));
             }
         }
     }
@@ -366,7 +366,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     public virtual void TestSkipperAllEqualValueWithMultiValues()
     {
         IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
-        config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.LONG, false)));
+        config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long, false)));
         using (Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
@@ -413,7 +413,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                     skipper.Advance(skipper.MaxDocID(0) + 1);
                 }
 
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, skipper.MinDocID(0));
+                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.MinDocID(0));
             }
         }
     }

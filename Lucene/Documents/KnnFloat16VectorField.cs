@@ -28,13 +28,13 @@ public class KnnFloat16VectorField : Field
             throw new ArgumentException("cannot index an empty vector");
         }
 
-        if (similarityFunction == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVectorFloat16(v))
+        if (similarityFunction == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVectorFloat16(v))
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }
 
         FieldType type = new FieldType();
-        type.SetVectorAttributes(dimension, VectorEncoding.FLOAT16, similarityFunction);
+        type.SetVectorAttributes(dimension, VectorEncoding.Float16, similarityFunction);
         type.Freeze();
         return type;
     }
@@ -76,7 +76,7 @@ public class KnnFloat16VectorField : Field
             throw new ArgumentException("value length " + value.Length + " must match field dimension " + type.VectorDimension());
         }
 
-        if (type.VectorSimilarityFunction() == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVectorFloat16(value))
+        if (type.VectorSimilarityFunction() == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVectorFloat16(value))
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }

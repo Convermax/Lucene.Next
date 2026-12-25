@@ -10,10 +10,10 @@ public class TestStressAdvance : LuceneTestCase
 {
     public virtual void DoTestStressAdvance()
     {
-        int numIters = TEST_NIGHTLY ? 3 : 1;
+        int numIters = TestNightly ? 3 : 1;
         for (int iter = 0; iter < numIters; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -22,12 +22,12 @@ public class TestStressAdvance : LuceneTestCase
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
             HashSet<int> aDocs = new HashSet<int>();
             Document doc = new Document();
-            Field f = NewStringField("field", "", Field.Store.NO);
+            Field f = NewStringField("field", "", Field.Store.No);
             doc.Add(f);
-            Field idField = NewStringField("id", "", Field.Store.YES);
+            Field idField = NewStringField("id", "", Field.Store.Yes);
             doc.Add(idField);
             int num = AtLeast(4097);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: numDocs=" + num);
             }
@@ -46,7 +46,7 @@ public class TestStressAdvance : LuceneTestCase
 
                 idField.SetStringValue("" + id);
                 w.AddDocument(doc);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: doc upto " + id);
                 }
@@ -75,16 +75,16 @@ public class TestStressAdvance : LuceneTestCase
             PostingsEnum de = null;
             for (int iter2 = 0; iter2 < 10; iter2++)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: iter=" + iter + " iter2=" + iter2);
                 }
 
-                AssertEquals(TermsEnum.SeekStatus.FOUND, te.SeekCeil(new BytesRef("a")));
-                de = TestUtil.Docs(Random(), te, de, PostingsEnum.NONE);
+                AssertEquals(TermsEnum.SeekStatus.Found, te.SeekCeil(new BytesRef("a")));
+                de = TestUtil.Docs(Random(), te, de, PostingsEnum.None);
                 TestOne(de, aDocIDs);
-                AssertEquals(TermsEnum.SeekStatus.FOUND, te.SeekCeil(new BytesRef("b")));
-                de = TestUtil.Docs(Random(), te, de, PostingsEnum.NONE);
+                AssertEquals(TermsEnum.SeekStatus.Found, te.SeekCeil(new BytesRef("b")));
+                de = TestUtil.Docs(Random(), te, de, PostingsEnum.None);
                 TestOne(de, bDocIDs);
             }
 
@@ -96,7 +96,7 @@ public class TestStressAdvance : LuceneTestCase
 
     private void TestOne(PostingsEnum docs, IList<int> expected)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("test");
         }
@@ -104,7 +104,7 @@ public class TestStressAdvance : LuceneTestCase
         int upto = -1;
         while (upto < expected.Count)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  cycle upto=" + upto + " of " + expected.Count);
             }
@@ -113,7 +113,7 @@ public class TestStressAdvance : LuceneTestCase
             if (Random().NextInt(4) == 1 || upto == expected.Count - 1)
             {
                 // test nextDoc()
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("    do nextDoc");
                 }
@@ -125,7 +125,7 @@ public class TestStressAdvance : LuceneTestCase
             {
                 // test advance()
                 int inc = TestUtil.NextInt(Random(), 1, expected.Count - 1 - upto);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("    do advance inc=" + inc);
                 }
@@ -136,21 +136,21 @@ public class TestStressAdvance : LuceneTestCase
 
             if (upto == expected.Count)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
-                    JavaSystem.Out.Println("  expect docID=" + DocIdSetIterator.NO_MORE_DOCS + " actual=" + docID);
+                    JavaSystem.Out.Println("  expect docID=" + DocIdSetIterator.NoMoreDocs + " actual=" + docID);
                 }
 
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docID);
+                AssertEquals(DocIdSetIterator.NoMoreDocs, docID);
             }
             else
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  expect docID=" + expected[upto] + " actual=" + docID);
                 }
 
-                AssertTrue(docID != DocIdSetIterator.NO_MORE_DOCS);
+                AssertTrue(docID != DocIdSetIterator.NoMoreDocs);
                 AssertEquals(expected[upto], docID);
             }
         }

@@ -21,7 +21,7 @@ public class TotalHitCountCollector : ICollector
 
     public virtual ScoreMode ScoreMode()
     {
-        return Search.ScoreMode.COMPLETE_NO_SCORES;
+        return Search.ScoreMode.CompleteNoScores;
     }
 
     public virtual void SetWeight(Weight weight)

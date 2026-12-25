@@ -38,17 +38,17 @@ public class TestFilterDirectory : BaseDirectoryTestCase
         using (Directory srcDir = new ByteBuffersDirectory())
         using (Directory destDir = new ByteBuffersDirectory())
         {
-            using (IndexOutput @out = srcDir.CreateOutput("test.txt", IOContext.DEFAULT))
+            using (IndexOutput @out = srcDir.CreateOutput("test.txt", IOContext.Default))
             {
                 @out.WriteString("hello");
             }
 
             HashSet<string> created = new HashSet<string>();
             FilterDirectory filterDestDir = new AnonymousFilterDirectory4(created, destDir);
-            filterDestDir.CopyFrom(srcDir, "test.txt", "copied.txt", IOContext.DEFAULT);
+            filterDestDir.CopyFrom(srcDir, "test.txt", "copied.txt", IOContext.Default);
             AssertTrue("copyFrom should route through the wrapper's createOutput", created.Contains("copied.txt"));
             AssertTrue(SlowFileExists(destDir, "copied.txt"));
-            using (IndexInput @in = destDir.OpenInput("copied.txt", IOContext.DEFAULT))
+            using (IndexInput @in = destDir.OpenInput("copied.txt", IOContext.Default))
             {
                 AssertEquals("hello", @in.ReadString());
             }

@@ -17,10 +17,10 @@ internal class PorterStemmer
     private char[] b;
     private int i, j, k, k0;
     private bool dirty = false;
-    private static readonly int INITIAL_SIZE = 50;
+    private static readonly int InitialSize = 50;
     public PorterStemmer()
     {
-        b = new char[INITIAL_SIZE];
+        b = new char[InitialSize];
         i = 0;
     }
 

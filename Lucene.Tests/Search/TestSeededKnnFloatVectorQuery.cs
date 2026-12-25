@@ -10,23 +10,23 @@ namespace Lucene.Search;
 
 public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 {
-    private static readonly Query MATCH_NONE = MatchNoDocsQuery.INSTANCE;
+    private static readonly Query MatchNone = MatchNoDocsQuery.Instance;
     internal override AbstractKnnVectorQuery GetKnnVectorQuery(string field, float[] query, int k, Query queryFilter)
     {
         KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(field, query, k, queryFilter);
-        return SeededKnnVectorQuery.FromFloatQuery(knnQuery, MATCH_NONE);
+        return SeededKnnVectorQuery.FromFloatQuery(knnQuery, MatchNone);
     }
 
     internal override AbstractKnnVectorQuery GetThrowingKnnVectorQuery(string field, float[] vec, int k, Query query)
     {
         KnnFloatVectorQuery knnQuery = new TestKnnFloatVectorQuery.ThrowingKnnVectorQuery(field, vec, k, query);
-        return SeededKnnVectorQuery.FromFloatQuery(knnQuery, MATCH_NONE);
+        return SeededKnnVectorQuery.FromFloatQuery(knnQuery, MatchNone);
     }
 
     internal override AbstractKnnVectorQuery GetCappedResultsThrowingKnnVectorQuery(string field, float[] vec, int k, Query query, int maxResults)
     {
         KnnFloatVectorQuery knnQuery = new TestKnnFloatVectorQuery.CappedResultsThrowingKnnVectorQuery(field, vec, k, query, maxResults);
-        return SeededKnnVectorQuery.FromFloatQuery(knnQuery, MATCH_NONE);
+        return SeededKnnVectorQuery.FromFloatQuery(knnQuery, MatchNone);
     }
 
     internal override float[] RandomVector(int dim)
@@ -71,13 +71,13 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 for (int i = 0; i < numIters; i++)
                 {
                     // All documents as seeds
-                    Query seed = Random().NextBoolean() ? IntPoint.NewRangeQuery("tag", 1, 6) : MatchAllDocsQuery.INSTANCE;
-                    Query filter = Random().NextBoolean() ? null : MatchAllDocsQuery.INSTANCE;
+                    Query seed = Random().NextBoolean() ? IntPoint.NewRangeQuery("tag", 1, 6) : MatchAllDocsQuery.Instance;
+                    Query filter = Random().NextBoolean() ? null : MatchAllDocsQuery.Instance;
                     KnnFloatVectorQuery knnFloatVectorQuery = new KnnFloatVectorQuery("field", RandomVector(dimension), k, filter);
                     Query knnQuery = SeededKnnVectorQuery.FromFloatQuery(knnFloatVectorQuery, seed);
                     AssertEquals(0, searcher.Count(knnQuery));
                     // No seed documents -- falls back on full approx search
-                    seed = MatchNoDocsQuery.INSTANCE;
+                    seed = MatchNoDocsQuery.Instance;
                     knnQuery = SeededKnnVectorQuery.FromFloatQuery(knnFloatVectorQuery, seed);
                     AssertEquals(0, searcher.Count(knnQuery));
                 }
@@ -100,7 +100,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             // visitedLimit. This is fine since the test targets AbstractKnnVectorQuery logic, not the kNN
             // format
             // implementation.
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, 0)));
+            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DefaultMaxConn, DefaultBeamWidth, 0)));
             RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
             for (int i = 0; i < numDocs; i++)
             {
@@ -142,8 +142,8 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                         throw new InvalidOperationException("reader.HasDeletions()==false");
                     // All documents as seeds
                     AtomicInt32 seedCalls = new AtomicInt32();
-                    Query seed1 = MatchAllDocsQuery.INSTANCE;
-                    Query filter = Random().NextBoolean() ? null : MatchAllDocsQuery.INSTANCE;
+                    Query seed1 = MatchAllDocsQuery.Instance;
+                    Query filter = Random().NextBoolean() ? null : MatchAllDocsQuery.Instance;
                     KnnFloatVectorQuery knnFloatVectorQuery = new KnnFloatVectorQuery("field", RandomVector(dimension), k, filter);
                     TestSeededKnnByteVectorQuery.AssertingSeededKnnVectorQuery query = new TestSeededKnnByteVectorQuery.AssertingSeededKnnVectorQuery(knnFloatVectorQuery, seed1, null, seedCalls);
                     TopDocs results = searcher.Search(query, n);
@@ -161,7 +161,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
                     // Restrictive seed query -- 6 documents
                     Query seed2 = IntPoint.NewRangeQuery("tag", 1, 6);
-                    int seedCount = searcher.Count(new BooleanQuery.Builder().Add(seed2, Occur.MUST).Add(new FieldExistsQuery("field"), Occur.MUST).Build());
+                    int seedCount = searcher.Count(new BooleanQuery.Builder().Add(seed2, Occur.Must).Add(new FieldExistsQuery("field"), Occur.Must).Build());
                     query = new TestSeededKnnByteVectorQuery.AssertingSeededKnnVectorQuery(knnFloatVectorQuery, seed2, null, seedCount > 0 ? seedCalls : null);
                     results = searcher.Search(query, n);
                     AssertEquals(seedCalls.Get(), seedCount > 0 ? 2 : 1);
@@ -177,7 +177,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                     }
 
                     // No seed documents -- falls back on full approx search
-                    Query seed3 = MatchNoDocsQuery.INSTANCE;
+                    Query seed3 = MatchNoDocsQuery.Instance;
                     query = new TestSeededKnnByteVectorQuery.AssertingSeededKnnVectorQuery(knnFloatVectorQuery, seed3, null, null);
                     results = searcher.Search(query, n);
                     expected = Math.Min(Math.Min(n, k), reader.NumDocs());

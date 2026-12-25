@@ -16,28 +16,28 @@ public sealed class BasqueAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Basque stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Eu.stopwords.txt";
+    public static readonly string DefaultStopwordFile = "Lucene.Analysis.Eu.stopwords.txt";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>
     /// <returns>default stop words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
     /// <summary>
-    /// Atomically loads the DEFAULT_STOP_SET in a lazy fashion once the outer class accesses the
+    /// Atomically loads the DefaultStopSet in a lazy fashion once the outer class accesses the
     /// static final set the first time.;
     /// </summary>
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(BasqueAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE), "#");
+                DefaultStopSet = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(BasqueAnalyzer).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile), "#");
             }
             catch (IOException ex)
             {
@@ -49,9 +49,9 @@ public sealed class BasqueAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
+    /// Builds an analyzer with the default stop words: <see cref="DefaultStopwordFile"/>.
     /// </summary>
-    public BasqueAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    public BasqueAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {
     }
 
@@ -59,7 +59,7 @@ public sealed class BasqueAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words.
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public BasqueAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public BasqueAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 

@@ -9,26 +9,26 @@ namespace Lucene.Misc.Index;
 public class TestMultiPassIndexSplitter : LuceneTestCase
 {
     internal IndexReader input;
-    internal int NUM_DOCS = 11;
+    internal int NumDocs = 11;
     internal Directory dir;
     public override void SetUp()
     {
         base.SetUp();
         dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
         Document doc;
-        for (int i = 0; i < NUM_DOCS; i++)
+        for (int i = 0; i < NumDocs; i++)
         {
             doc = new Document();
-            doc.Add(NewStringField("id", i + "", Field.Store.YES));
-            doc.Add(NewTextField("f", i + " " + i, Field.Store.YES));
+            doc.Add(NewStringField("id", i + "", Field.Store.Yes));
+            doc.Add(NewTextField("f", i + " " + i, Field.Store.Yes));
             w.AddDocument(doc);
             if (i % 3 == 0)
                 w.Commit();
         }
 
         w.Commit();
-        w.DeleteDocuments(new Term("id", "" + (NUM_DOCS - 1)));
+        w.DeleteDocuments(new Term("id", "" + (NumDocs - 1)));
         w.Dispose();
         input = DirectoryReader.Open(dir);
     }
@@ -56,29 +56,29 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
         IndexReader ir;
         ir = DirectoryReader.Open(dirs[0]);
         // rounding error
-        AssertTrue(ir.NumDocs() - NUM_DOCS / 3 <= 1);
+        AssertTrue(ir.NumDocs() - NumDocs / 3 <= 1);
         Document doc = ir.StoredFields().Document(0);
         AssertEquals("0", doc["id"]);
         TermsEnum te = MultiTerms.GetTerms(ir, "id").GetEnumerator();
-        AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef("1")));
+        AssertEquals(TermsEnum.SeekStatus.NotFound, te.SeekCeil(new BytesRef("1")));
         AssertNotEquals("1", te.Term().Utf8ToString());
         ir.Dispose();
         ir = DirectoryReader.Open(dirs[1]);
-        AssertTrue(ir.NumDocs() - NUM_DOCS / 3 <= 1);
+        AssertTrue(ir.NumDocs() - NumDocs / 3 <= 1);
         doc = ir.StoredFields().Document(0);
         AssertEquals("1", doc["id"]);
         te = MultiTerms.GetTerms(ir, "id").GetEnumerator();
-        AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef("0")));
+        AssertEquals(TermsEnum.SeekStatus.NotFound, te.SeekCeil(new BytesRef("0")));
         AssertNotEquals("0", te.Term().Utf8ToString());
         ir.Dispose();
         ir = DirectoryReader.Open(dirs[2]);
-        AssertTrue(ir.NumDocs() - NUM_DOCS / 3 <= 1);
+        AssertTrue(ir.NumDocs() - NumDocs / 3 <= 1);
         doc = ir.StoredFields().Document(0);
         AssertEquals("2", doc["id"]);
         te = MultiTerms.GetTerms(ir, "id").GetEnumerator();
-        AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef("1")));
+        AssertEquals(TermsEnum.SeekStatus.NotFound, te.SeekCeil(new BytesRef("1")));
         AssertNotEquals("1", te.Term().Utf8ToString());
-        AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef("0")));
+        AssertEquals(TermsEnum.SeekStatus.NotFound, te.SeekCeil(new BytesRef("0")));
         AssertNotEquals("0", te.Term().Utf8ToString());
         ir.Dispose();
         foreach (Directory d in dirs)
@@ -100,25 +100,25 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
         splitter.Split(input, dirs, true);
         IndexReader ir;
         ir = DirectoryReader.Open(dirs[0]);
-        AssertTrue(ir.NumDocs() - NUM_DOCS / 3 <= 1);
+        AssertTrue(ir.NumDocs() - NumDocs / 3 <= 1);
         Document doc = ir.StoredFields().Document(0);
         AssertEquals("0", doc["id"]);
         int start = ir.NumDocs();
         ir.Dispose();
         ir = DirectoryReader.Open(dirs[1]);
-        AssertTrue(ir.NumDocs() - NUM_DOCS / 3 <= 1);
+        AssertTrue(ir.NumDocs() - NumDocs / 3 <= 1);
         doc = ir.StoredFields().Document(0);
         AssertEquals(start + "", doc["id"]);
         start += ir.NumDocs();
         ir.Dispose();
         ir = DirectoryReader.Open(dirs[2]);
-        AssertTrue(ir.NumDocs() - NUM_DOCS / 3 <= 1);
+        AssertTrue(ir.NumDocs() - NumDocs / 3 <= 1);
         doc = ir.StoredFields().Document(0);
         AssertEquals(start + "", doc["id"]);
         // make sure the deleted doc is not here
         TermsEnum te = MultiTerms.GetTerms(ir, "id").GetEnumerator();
-        Term t = new Term("id", (NUM_DOCS - 1) + "");
-        AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef(t.Text())));
+        Term t = new Term("id", (NumDocs - 1) + "");
+        AssertEquals(TermsEnum.SeekStatus.NotFound, te.SeekCeil(new BytesRef(t.Text())));
         AssertNotEquals(t.Text(), te.Term().Utf8ToString());
         ir.Dispose();
         foreach (Directory d in dirs)

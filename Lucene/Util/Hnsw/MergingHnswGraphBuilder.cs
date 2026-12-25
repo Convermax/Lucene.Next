@@ -99,7 +99,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
 
         long startTimeNs = JavaSystem.NanoTime();
 
-        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        if (infoStream.IsEnabled(HnswComponent))
         {
             string graphSizes = "";
             foreach (HnswGraph g in graphs)
@@ -107,7 +107,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
                 graphSizes += g.Size() + " ";
             }
 
-            infoStream.Message(HNSW_COMPONENT, "build graph from merging " + graphs.Length + " graphs of " + maxOrd + " vectors, graph sizes:" + graphSizes);
+            infoStream.Message(HnswComponent, "build graph from merging " + graphs.Length + " graphs of " + maxOrd + " vectors, graph sizes:" + graphSizes);
         }
 
         for (int i = 1; i < graphs.Length; i++)
@@ -117,16 +117,16 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
 
         if (initializedNodes != null && maxOrd > 0)
         {
-            for (int node = initializedNodes.NextClearBit(0, maxOrd); node != NO_MORE_DOCS; node = (node + 1 < maxOrd) ? initializedNodes.NextClearBit(node + 1, maxOrd) : NO_MORE_DOCS)
+            for (int node = initializedNodes.NextClearBit(0, maxOrd); node != NoMoreDocs; node = (node + 1 < maxOrd) ? initializedNodes.NextClearBit(node + 1, maxOrd) : NoMoreDocs)
             {
                 AddGraphNode(node);
             }
         }
 
-        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        if (infoStream.IsEnabled(HnswComponent))
         {
             double elapsedMs = (JavaSystem.NanoTime() - startTimeNs) / 1_000_000.0;
-            infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "merge completed: {0} vectors from merging {1} graphs in {2:F2} ms", maxOrd, graphs.Length, elapsedMs));
+            infoStream.Message(HnswComponent, String.Format(Locale.Root, "merge completed: {0} vectors from merging {1} graphs in {2:F2} ms", maxOrd, graphs.Length, elapsedMs));
         }
 
         return GetCompletedGraph();
@@ -161,7 +161,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
 
             IntHashSet eps = new IntHashSet();
             gS.Seek(0, u);
-            for (int v = gS.NextNeighbor(); v != NO_MORE_DOCS; v = gS.NextNeighbor())
+            for (int v = gS.NextNeighbor(); v != NoMoreDocs; v = gS.NextNeighbor())
             {
                 // if u's neighbour v is in the join set, or already added to gL (v < u),
                 // then we add v's neighbours from gL to the candidate list
@@ -171,7 +171,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
                     eps.Add(newv);
                     hnsw.Seek(0, newv);
                     int friendOrd;
-                    while ((friendOrd = hnsw.NextNeighbor()) != NO_MORE_DOCS)
+                    while ((friendOrd = hnsw.NextNeighbor()) != NoMoreDocs)
                     {
                         eps.Add(friendOrd);
                     }

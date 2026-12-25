@@ -7,8 +7,8 @@ namespace Lucene.Search;
 
 public class TestLateInteractionFloatValuesSource : LuceneTestCase
 {
-    private static readonly int DIMENSION = 16;
-    private static readonly string LATE_I_FIELD = "lateIF";
+    private static readonly int Dimension = 16;
+    private static readonly string LateIField = "lateIF";
     public virtual void TestValidations()
     {
         ExpectThrows(typeof(ArgumentException), () => new LateInteractionFloatValuesSource("fieldName", null, default));
@@ -21,11 +21,11 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
         {
             if (Random().NextBoolean())
             {
-                valueBad[i] = TestVectorUtil.RandomVector(DIMENSION);
+                valueBad[i] = TestVectorUtil.RandomVector(Dimension);
             }
             else
             {
-                valueBad[i] = TestVectorUtil.RandomVector(DIMENSION + 1);
+                valueBad[i] = TestVectorUtil.RandomVector(Dimension + 1);
             }
         }
     }
@@ -50,15 +50,15 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
                         if (Random().NextInt(100) < 30)
                         {
                             // skip value for some docs to create sparse field
-                            doc.Add(new IntField("has_li_vector", 0, Field.Store.YES));
+                            doc.Add(new IntField("has_li_vector", 0, Field.Store.Yes));
                         }
                         else
                         {
                             float[][] value = CreateMultiVector();
                             corpus.Add(value);
-                            doc.Add(new IntField("id", id++, Field.Store.YES));
-                            doc.Add(new LateInteractionField(LATE_I_FIELD, value));
-                            doc.Add(new IntField("has_li_vector", 1, Field.Store.YES));
+                            doc.Add(new IntField("id", id++, Field.Store.Yes));
+                            doc.Add(new LateInteractionField(LateIField, value));
+                            doc.Add(new IntField("has_li_vector", 1, Field.Store.Yes));
                         }
 
                         w.AddDocument(doc);
@@ -70,7 +70,7 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
                 for (int i = 0; i < 10; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new IntField("has_li_vector", 0, Field.Store.YES));
+                    doc.Add(new IntField("has_li_vector", 0, Field.Store.Yes));
                     w.AddDocument(doc);
                 }
 
@@ -78,22 +78,22 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
             }
 
             float[][] queryVector = CreateMultiVector();
-            LateInteractionFloatValuesSource source = new LateInteractionFloatValuesSource(LATE_I_FIELD, queryVector, vectorSimilarityFunction, (a, b, s) => scoreFunction.Compare(a, b, s));
+            LateInteractionFloatValuesSource source = new LateInteractionFloatValuesSource(LateIField, queryVector, vectorSimilarityFunction, (a, b, s) => scoreFunction.Compare(a, b, s));
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
                     DoubleValues values = source.GetValues(ctx, null);
-                    FieldInfo fi = ctx.Reader().GetFieldInfos().FieldInfo(LATE_I_FIELD);
+                    FieldInfo fi = ctx.Reader().GetFieldInfos().FieldInfo(LateIField);
                     if (fi == null)
                     {
-                        AssertEquals(values, DoubleValues.EMPTY);
+                        AssertEquals(values, DoubleValues.Empty);
                         continue;
                     }
 
-                    BinaryDocValues disi = ctx.Reader().GetBinaryDocValues(LATE_I_FIELD);
+                    BinaryDocValues disi = ctx.Reader().GetBinaryDocValues(LateIField);
                     StoredFields storedFields = ctx.Reader().StoredFields();
-                    while (disi.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                    while (disi.NextDoc() != DocIdSetIterator.NoMoreDocs)
                     {
                         int doc = disi.DocID();
                         int idValue = int.Parse(storedFields.Document(doc)["id"]);
@@ -123,7 +123,7 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
             docVector[i] = TestVectorUtil.RandomVector(queryVector[0].Length);
         }
 
-        float score = LateInteractionFloatValuesSource.ScoreFunction.SUM_MAX_SIM.Compare(queryVector, docVector, VectorSimilarityFunction.COSINE);
+        float score = LateInteractionFloatValuesSource.ScoreFunction.SumMaxSim.Compare(queryVector, docVector, VectorSimilarityFunction.Cosine);
         AssertEquals(queryVector.Length, score, 1E-5);
     }
 
@@ -132,7 +132,7 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
         float[][] value = new float[Random().NextInt(3, 5)][];
         for (int i = 0; i < value.Length; i++)
         {
-            value[i] = TestVectorUtil.RandomVector(DIMENSION);
+            value[i] = TestVectorUtil.RandomVector(Dimension);
         }
 
         return value;

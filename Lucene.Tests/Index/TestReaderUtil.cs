@@ -34,7 +34,7 @@ public class TestReaderUtil : LuceneTestCase
     public virtual void TestTracksOriginalPositions()
     {
         using (Directory dir = NewDirectory())
-        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance)))
         {
             for (int i = 0; i < 10; i++)
             {
@@ -88,7 +88,7 @@ public class TestReaderUtil : LuceneTestCase
     public virtual void TestSkipsSegmentsWithNoHits()
     {
         using (Directory dir = NewDirectory())
-        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance)))
         {
             // Create 4 segments (docs 0-9, 10-19, 20-29, 30-39).
             for (int seg = 0; seg < 4; seg++)
@@ -161,7 +161,7 @@ public class TestReaderUtil : LuceneTestCase
             }
 
             using (Directory dir = NewDirectory())
-            using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance)))
             {
                 for (int seg = 0; seg < numSegments; seg++)
                 {

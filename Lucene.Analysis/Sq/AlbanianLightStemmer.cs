@@ -11,9 +11,9 @@ public class AlbanianLightStemmer
     /// Suffixes removed by the stemmer are only removed when at least this many characters remain
     /// (Karanikolas' "at least remain letters" condition).
     /// </summary>
-    private static readonly int MINIMUM_STEM_LENGTH = 3;
+    private static readonly int MinimumStemLength = 3;
 
-    private static readonly string[] INFLECTIONS =
+    private static readonly string[] Inflections =
     {
         // class 1 admirative imperfect plural (punuakëshim)
         "uakeshim",
@@ -174,7 +174,7 @@ public class AlbanianLightStemmer
         "o",
     };
 
-    private static readonly string[] DERIVATIONS =
+    private static readonly string[] Derivations =
     {
         // "shm" is what is left of the feminine "-shme" once the inflection step has
         // taken its final vowel. "-ist" (artist, komunist) also covers the feminine "-iste"
@@ -208,7 +208,7 @@ public class AlbanianLightStemmer
                 {
                     unstripped = len;
                     len = RemoveInflections(s, len);
-                    len = RemoveLongest(s, len, DERIVATIONS, false);
+                    len = RemoveLongest(s, len, Derivations, false);
                 }
                 while (len < unstripped);
             }
@@ -228,7 +228,7 @@ public class AlbanianLightStemmer
         do
         {
             before = len;
-            len = RemoveLongest(s, len, INFLECTIONS, true);
+            len = RemoveLongest(s, len, Inflections, true);
         }
         while (len < before);
         return len;
@@ -236,13 +236,13 @@ public class AlbanianLightStemmer
 
     /// <summary>
     /// Removes the first (longest) suffix of <c>suffixes</c> that ends the buffer and leaves at least
-    /// <see cref="MINIMUM_STEM_LENGTH"/> characters.
+    /// <see cref="MinimumStemLength"/> characters.
     /// </summary>
     private static int RemoveLongest(char[] s, int len, string[] suffixes, bool inflection)
     {
         foreach (string suffix in suffixes)
         {
-            if (len - suffix.Length >= MINIMUM_STEM_LENGTH
+            if (len - suffix.Length >= MinimumStemLength
                 && EndsWith(s, len, suffix)
                 && (inflection ? IsInflection(s, len, suffix) : IsDerivation(s, len, suffix)))
             {

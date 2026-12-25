@@ -24,10 +24,10 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
 /// This processor is used to convert <see cref="TermRangeQueryNode"/>s to <see cref="PointRangeQueryNode"/>s. It
-/// looks for <c>ConfigurationKeys.POINTS_CONFIG</c> set in the <see cref="FieldConfig"/> of every <see cref="TermRangeQueryNode"/> found. If <c>ConfigurationKeys.POINTS_CONFIG</c> is found, it considers that
+/// looks for <c>ConfigurationKeys.PointsConfig</c> set in the <see cref="FieldConfig"/> of every <see cref="TermRangeQueryNode"/> found. If <c>ConfigurationKeys.PointsConfig</c> is found, it considers that
 /// <see cref="TermRangeQueryNode"/> to be a numeric range query and convert it to <see cref="PointRangeQueryNode"/>.
 /// </summary>
-/// <remarks>See <c>ConfigurationKeys.POINTS_CONFIG</c></remarks>
+/// <remarks>See <c>ConfigurationKeys.PointsConfig</c></remarks>
 /// <seealso cref="TermRangeQueryNode"/>
 /// <seealso cref="PointsConfig"/>
 /// <seealso cref="PointRangeQueryNode"/>
@@ -50,7 +50,7 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
                 FieldConfig fieldConfig = config.GetFieldConfig(StringUtils.ToString(termRangeNode.GetField()));
                 if (fieldConfig != null)
                 {
-                    PointsConfig numericConfig = fieldConfig[ConfigurationKeys.POINTS_CONFIG];
+                    PointsConfig numericConfig = fieldConfig[ConfigurationKeys.PointsConfig];
                     if (numericConfig != null)
                     {
                         FieldQueryNode lower = termRangeNode.GetLowerBound();
@@ -67,7 +67,7 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
                             }
                             catch (ParseException e)
                             {
-                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.COULD_NOT_PARSE_NUMBER, lower.GetTextAsString(), numberFormat.GetType().GetCanonicalName()), e);
+                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.CouldNotParseNumber, lower.GetTextAsString(), numberFormat.GetType().GetCanonicalName()), e);
                             }
                         }
 
@@ -79,7 +79,7 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
                             }
                             catch (ParseException e)
                             {
-                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.COULD_NOT_PARSE_NUMBER, upper.GetTextAsString(), numberFormat.GetType().GetCanonicalName()), e);
+                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.CouldNotParseNumber, upper.GetTextAsString(), numberFormat.GetType().GetCanonicalName()), e);
                             }
                         }
 

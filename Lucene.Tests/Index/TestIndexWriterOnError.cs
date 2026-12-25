@@ -22,7 +22,7 @@ public class TestIndexWriterOnError : LuceneTestCase
         int analyzerSeed = Random().NextInt();
         Analyzer analyzer = new AnonymousAnalyzer(analyzerSeed);
         MockDirectoryWrapper dir = null;
-        int numIterations = TEST_NIGHTLY ? AtLeast(100) : AtLeast(5);
+        int numIterations = TestNightly ? AtLeast(100) : AtLeast(5);
         for (int iter = 0; iter < numIterations; iter++)
         {
             try
@@ -35,7 +35,7 @@ public class TestIndexWriterOnError : LuceneTestCase
 
                 // disable slow things: we don't rely upon sleeps here.
                 dir = NewMockDirectory();
-                dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+                dir.SetThrottling(MockDirectoryWrapper.Throttling.Never);
                 dir.SetUseSlowOpenClosers(false);
                 IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
                 // just for now, try to keep this test reproducible
@@ -49,7 +49,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                 for (int i = 0; i < numDocs; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
+                    doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.No));
                     doc.Add(new NumericDocValuesField("dv", i));
                     doc.Add(new BinaryDocValuesField("dv2", new BytesRef(Convert.ToString(i))));
                     doc.Add(new SortedDocValuesField("dv3", new BytesRef(Convert.ToString(i))));
@@ -57,14 +57,14 @@ public class TestIndexWriterOnError : LuceneTestCase
                     doc.Add(new SortedSetDocValuesField("dv4", new BytesRef(Convert.ToString(i - 1))));
                     doc.Add(new SortedNumericDocValuesField("dv5", i));
                     doc.Add(new SortedNumericDocValuesField("dv5", i - 1));
-                    doc.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
+                    doc.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.No));
                     // ensure we store something
                     doc.Add(new StoredField("stored1", "foo"));
                     doc.Add(new StoredField("stored1", "bar"));
                     // ensure we get some payloads
-                    doc.Add(NewTextField("text_payloads", TestUtil.RandomAnalysisString(Random(), 6, true), Field.Store.NO));
+                    doc.Add(NewTextField("text_payloads", TestUtil.RandomAnalysisString(Random(), 6, true), Field.Store.No));
                     // ensure we get some vectors
-                    FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+                    FieldType ft = new FieldType(TextField.TypeNotStored);
                     ft.SetStoreTermVectors(true);
                     doc.Add(NewField("text_vectors", TestUtil.RandomAnalysisString(Random(), 6, true), ft));
                     doc.Add(new IntPoint("point", Random().NextInt()));
@@ -100,8 +100,8 @@ public class TestIndexWriterOnError : LuceneTestCase
                     {
                         // block docs
                         Document doc2 = new Document();
-                        doc2.Add(NewStringField("id", Convert.ToString(-i), Field.Store.NO));
-                        doc2.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
+                        doc2.Add(NewStringField("id", Convert.ToString(-i), Field.Store.No));
+                        doc2.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.No));
                         doc2.Add(new StoredField("stored1", "foo"));
                         doc2.Add(new StoredField("stored1", "bar"));
                         doc2.Add(NewField("text_vectors", TestUtil.RandomAnalysisString(Random(), 6, true), ft));
@@ -180,7 +180,7 @@ public class TestIndexWriterOnError : LuceneTestCase
         }
 
         dir.Dispose();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST PASSED: dumping fake-exception-log:...");
             JavaSystem.Out.Println(exceptionLog.ToString(Encoding.UTF8));
@@ -191,7 +191,7 @@ public class TestIndexWriterOnError : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             // we are going to make it angry
             tokenizer.SetEnableChecks(false);
             TokenStream stream = tokenizer;

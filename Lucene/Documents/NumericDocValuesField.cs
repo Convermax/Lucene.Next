@@ -20,15 +20,15 @@ public class NumericDocValuesField : Field
     /// <summary>
     /// Type for numeric DocValues.
     /// </summary>
-    public static readonly FieldType TYPE = new FieldType();
-    private static readonly FieldType INDEXED_TYPE;
+    public static readonly FieldType Type = new FieldType();
+    private static readonly FieldType IndexedType;
     static NumericDocValuesField()
     {
-        TYPE.SetDocValuesType(DocValuesType.NUMERIC);
-        TYPE.Freeze();
-        INDEXED_TYPE = new FieldType(TYPE);
-        INDEXED_TYPE.SetDocValuesSkipIndexType(DocValuesSkipIndexType.RANGE);
-        INDEXED_TYPE.Freeze();
+        Type.SetDocValuesType(DocValuesType.Numeric);
+        Type.Freeze();
+        IndexedType = new FieldType(Type);
+        IndexedType.SetDocValuesSkipIndexType(DocValuesSkipIndexType.Range);
+        IndexedType.Freeze();
     }
 
     /// <summary>
@@ -40,7 +40,7 @@ public class NumericDocValuesField : Field
     /// <exception cref="ArgumentException">if the field name is null</exception>
     public static NumericDocValuesField IndexedField(string name, long value)
     {
-        return new NumericDocValuesField(name, value, INDEXED_TYPE);
+        return new NumericDocValuesField(name, value, IndexedType);
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public class NumericDocValuesField : Field
     /// <param name="value">64-bit long value or <c>null</c> if the existing fields value should be
     ///     removed on update</param>
     /// <exception cref="ArgumentException">if the field name is null</exception>
-    public NumericDocValuesField(string name, long? value) : this(name, value, TYPE)
+    public NumericDocValuesField(string name, long? value) : this(name, value, Type)
     {
     }
 

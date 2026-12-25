@@ -5,5 +5,5 @@ namespace Lucene.Store;
 /// </summary>
 public enum PreloadHint : int
 {
-    INSTANCE
+    Instance
 }

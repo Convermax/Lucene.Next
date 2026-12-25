@@ -18,7 +18,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Messages;
 /// </summary>
 public class QueryParserMessages : NLS
 {
-    private static readonly string BUNDLE_NAME = typeof(QueryParserMessages).GetName();
+    private static readonly string BundleName = typeof(QueryParserMessages).GetName();
     private QueryParserMessages()
     {
     }
@@ -27,27 +27,27 @@ public class QueryParserMessages : NLS
     {
         // register all string ids with NLS class and initialize static string
         // values
-        NLS.InitializeMessages(BUNDLE_NAME, typeof(QueryParserMessages));
+        NLS.InitializeMessages(BundleName, typeof(QueryParserMessages));
     }
 
     // static string must match the strings in the property files.
-    public static string INVALID_SYNTAX;
-    public static string INVALID_SYNTAX_CANNOT_PARSE;
-    public static string INVALID_SYNTAX_FUZZY_LIMITS;
-    public static string INVALID_SYNTAX_FUZZY_EDITS;
-    public static string INVALID_SYNTAX_ESCAPE_UNICODE_TRUNCATION;
-    public static string INVALID_SYNTAX_ESCAPE_CHARACTER;
-    public static string INVALID_SYNTAX_ESCAPE_NONE_HEX_UNICODE;
-    public static string NODE_ACTION_NOT_SUPPORTED;
-    public static string PARAMETER_VALUE_NOT_SUPPORTED;
-    public static string LUCENE_QUERY_CONVERSION_ERROR;
-    public static string EMPTY_MESSAGE;
-    public static string WILDCARD_NOT_SUPPORTED;
-    public static string TOO_MANY_BOOLEAN_CLAUSES;
-    public static string LEADING_WILDCARD_NOT_ALLOWED;
-    public static string COULD_NOT_PARSE_NUMBER;
-    public static string NUMBER_CLASS_NOT_SUPPORTED_BY_NUMERIC_RANGE_QUERY;
-    public static string UNSUPPORTED_NUMERIC_DATA_TYPE;
-    public static string NUMERIC_CANNOT_BE_EMPTY;
-    public static string ANALYZER_REQUIRED;
+    public static string InvalidSyntax;
+    public static string InvalidSyntaxCannotParse;
+    public static string InvalidSyntaxFuzzyLimits;
+    public static string InvalidSyntaxFuzzyEdits;
+    public static string InvalidSyntaxEscapeUnicodeTruncation;
+    public static string InvalidSyntaxEscapeCharacter;
+    public static string InvalidSyntaxEscapeNoneHexUnicode;
+    public static string NodeActionNotSupported;
+    public static string ParameterValueNotSupported;
+    public static string LuceneQueryConversionError;
+    public static string EmptyMessage;
+    public static string WildcardNotSupported;
+    public static string TooManyBooleanClauses;
+    public static string LeadingWildcardNotAllowed;
+    public static string CouldNotParseNumber;
+    public static string NumberClassNotSupportedByNumericRangeQuery;
+    public static string UnsupportedNumericDataType;
+    public static string NumericCannotBeEmpty;
+    public static string AnalyzerRequired;
 }

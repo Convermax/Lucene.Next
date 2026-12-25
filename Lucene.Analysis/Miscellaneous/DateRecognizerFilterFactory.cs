@@ -40,9 +40,9 @@ public class DateRecognizerFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "dateRecognizer";
-    public static readonly string DATE_PATTERN = "datePattern";
-    public static readonly string LOCALE = "locale";
+    public static readonly string Name = "dateRecognizer";
+    public static readonly string DatePattern = "datePattern";
+    public static readonly string Locale = "locale";
     private readonly DateFormat dateFormat;
     private readonly Locale locale;
     /// <summary>
@@ -50,8 +50,8 @@ public class DateRecognizerFilterFactory : TokenFilterFactory
     /// </summary>
     public DateRecognizerFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        this.locale = GetLocale(Get(args, LOCALE));
-        this.dateFormat = GetDataFormat(Get(args, DATE_PATTERN));
+        this.locale = GetLocale(Get(args, Locale));
+        this.dateFormat = GetDataFormat(Get(args, DatePattern));
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
@@ -75,7 +75,7 @@ public class DateRecognizerFilterFactory : TokenFilterFactory
     {
         if (localeStr == null)
         {
-            return Locale.ENGLISH;
+            return Lucene.Support.Locale.English;
         }
         else
         {

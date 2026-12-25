@@ -21,7 +21,7 @@ namespace Lucene.Analysis.Payloads;
 /// <seealso cref="IPayloadEncoder"/>
 public sealed class DelimitedPayloadTokenFilter : TokenFilter
 {
-    public static readonly char DEFAULT_DELIMITER = '|';
+    public static readonly char DefaultDelimiter = '|';
     private readonly char delimiter;
     private readonly ICharTermAttribute termAtt;
     private readonly IPayloadAttribute payAtt;

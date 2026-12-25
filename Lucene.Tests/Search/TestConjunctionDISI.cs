@@ -230,7 +230,7 @@ public class TestConjunctionDISI : LuceneTestCase
     private static FixedBitSet ToBitSet(int maxDoc, DocIdSetIterator iterator)
     {
         FixedBitSet set = new FixedBitSet(maxDoc);
-        for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())
+        for (int doc = iterator.NextDoc(); doc != NoMoreDocs; doc = iterator.NextDoc())
         {
             set.Set(doc);
         }
@@ -268,12 +268,12 @@ public class TestConjunctionDISI : LuceneTestCase
                     case 0:
                         // simple iterator
                         sets[i] = set;
-                        iterators[i] = new ConstantScoreScorer(0F, ScoreMode.TOP_SCORES, AnonymizeIterator(new BitDocIdSet(set).GetEnumerator()));
+                        iterators[i] = new ConstantScoreScorer(0F, ScoreMode.TopScores, AnonymizeIterator(new BitDocIdSet(set).GetEnumerator()));
                         break;
                     case 1:
                         // bitSet iterator
                         sets[i] = set;
-                        iterators[i] = new ConstantScoreScorer(0F, ScoreMode.TOP_SCORES, new BitDocIdSet(set).GetEnumerator());
+                        iterators[i] = new ConstantScoreScorer(0F, ScoreMode.TopScores, new BitDocIdSet(set).GetEnumerator());
                         break;
                     default:
                         // scorer with approximation
@@ -308,7 +308,7 @@ public class TestConjunctionDISI : LuceneTestCase
                 {
                     // simple iterator
                     sets[i] = set;
-                    iterators[i] = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, new BitDocIdSet(set).GetEnumerator());
+                    iterators[i] = new ConstantScoreScorer(0F, ScoreMode.CompleteNoScores, new BitDocIdSet(set).GetEnumerator());
                 }
                 else
                 {
@@ -352,12 +352,12 @@ public class TestConjunctionDISI : LuceneTestCase
                     case 0:
                         // simple iterator
                         sets[i] = set;
-                        newIterator = new ConstantScoreScorer(0F, ScoreMode.TOP_SCORES, AnonymizeIterator(new BitDocIdSet(set).GetEnumerator()));
+                        newIterator = new ConstantScoreScorer(0F, ScoreMode.TopScores, AnonymizeIterator(new BitDocIdSet(set).GetEnumerator()));
                         break;
                     case 1:
                         // bitSet iterator
                         sets[i] = set;
-                        newIterator = new ConstantScoreScorer(0F, ScoreMode.TOP_SCORES, new BitDocIdSet(set).GetEnumerator());
+                        newIterator = new ConstantScoreScorer(0F, ScoreMode.TopScores, new BitDocIdSet(set).GetEnumerator());
                         break;
                     default:
                         // scorer with approximation
@@ -409,7 +409,7 @@ public class TestConjunctionDISI : LuceneTestCase
                 {
                     // simple iterator
                     sets[i] = set;
-                    scorers.Add(new ConstantScoreScorer(0F, ScoreMode.TOP_SCORES, new BitDocIdSet(set).GetEnumerator()));
+                    scorers.Add(new ConstantScoreScorer(0F, ScoreMode.TopScores, new BitDocIdSet(set).GetEnumerator()));
                 }
                 else
                 {
@@ -435,7 +435,7 @@ public class TestConjunctionDISI : LuceneTestCase
                 }
                 else
                 {
-                    subConjunction = new ConstantScoreScorer(0F, ScoreMode.TOP_SCORES, ConjunctionUtils.IntersectScorers(subIterators));
+                    subConjunction = new ConstantScoreScorer(0F, ScoreMode.TopScores, ConjunctionUtils.IntersectScorers(subIterators));
                 }
 
                 scorers[subSeqStart] = subConjunction;
@@ -449,7 +449,7 @@ public class TestConjunctionDISI : LuceneTestCase
             if (scorers.Count == 1)
             {
                 // ConjunctionDISI needs two iterators
-                scorers.Add(new ConstantScoreScorer(0F, ScoreMode.TOP_SCORES, DocIdSetIterator.All(maxDoc)));
+                scorers.Add(new ConstantScoreScorer(0F, ScoreMode.TopScores, DocIdSetIterator.All(maxDoc)));
             }
 
             DocIdSetIterator conjunction = ConjunctionUtils.IntersectScorers(scorers);
@@ -469,7 +469,7 @@ public class TestConjunctionDISI : LuceneTestCase
 
     public virtual void TestIllegalAdvancementOfSubIteratorsTripsAssertion()
     {
-        AssumeTrue("Assertions must be enabled for this test!", TEST_ASSERTS_ENABLED);
+        AssumeTrue("Assertions must be enabled for this test!", TestAssertsEnabled);
         int maxDoc = 100;
         int numIterators = TestUtil.NextInt(Random(), 2, 5);
         FixedBitSet set = RandomSet(maxDoc);
@@ -506,8 +506,8 @@ public class TestConjunctionDISI : LuceneTestCase
         }
 
         DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(Arrays.AsList(iterators));
-        AssertEquals(NO_MORE_DOCS, conjunction.NextDoc());
-        AssertEquals(NO_MORE_DOCS, conjunction.DocID());
+        AssertEquals(NoMoreDocs, conjunction.NextDoc());
+        AssertEquals(NoMoreDocs, conjunction.DocID());
     }
 
     public virtual void TestBitSetConjunctionIntoBitSet()
@@ -542,7 +542,7 @@ public class TestConjunctionDISI : LuceneTestCase
         expected.Set(4100);
         AssertEquals(expected, actual);
         AssertEquals(8190, conjunction.DocID());
-        AssertEquals(NO_MORE_DOCS, conjunction.NextDoc());
+        AssertEquals(NoMoreDocs, conjunction.NextDoc());
     }
 
     public virtual void TestBitSetConjunctionIntoBitSetMultipleWindows()
@@ -568,7 +568,7 @@ public class TestConjunctionDISI : LuceneTestCase
         AssertTrue(secondWindow[4]);
         AssertTrue(secondWindow[4094]);
         AssertEquals(2, secondWindow.Cardinality());
-        AssertEquals(NO_MORE_DOCS, conjunction.DocID());
+        AssertEquals(NoMoreDocs, conjunction.DocID());
     }
 
     public virtual void TestBitSetConjunctionIntoBitSetIgnoresLeadOnlyDocsPastDestination()
@@ -584,7 +584,7 @@ public class TestConjunctionDISI : LuceneTestCase
         conjunction.IntoBitSet(20, actual, 0);
         AssertTrue(actual[2]);
         AssertEquals(1, actual.Cardinality());
-        AssertEquals(NO_MORE_DOCS, conjunction.DocID());
+        AssertEquals(NoMoreDocs, conjunction.DocID());
     }
 
     public virtual void TestBitSetConjunctionIntoBitSetUsesBulkPathWhenLeadCostIsHigh()
@@ -645,7 +645,7 @@ public class TestConjunctionDISI : LuceneTestCase
         {
             if (++index == docs.Length)
             {
-                return doc = NO_MORE_DOCS;
+                return doc = NoMoreDocs;
             }
 
             return doc = docs[index];

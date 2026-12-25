@@ -15,7 +15,7 @@ public class TestFieldInvertState : LuceneTestCase
     private class NeverForgetsSimilarity : Similarity
     {
         public FieldInvertState lastState;
-        internal static readonly NeverForgetsSimilarity INSTANCE = new NeverForgetsSimilarity();
+        internal static readonly NeverForgetsSimilarity Instance = new NeverForgetsSimilarity();
         private NeverForgetsSimilarity()
         {
         }
@@ -36,13 +36,13 @@ public class TestFieldInvertState : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetSimilarity(NeverForgetsSimilarity.INSTANCE);
+        iwc.SetSimilarity(NeverForgetsSimilarity.Instance);
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        Field field = new Field("field", new CannedTokenStream(new Token("a", 0, 1), new Token("b", 2, 3), new Token("c", 4, 5)), TextField.TYPE_NOT_STORED);
+        Field field = new Field("field", new CannedTokenStream(new Token("a", 0, 1), new Token("b", 2, 3), new Token("c", 4, 5)), TextField.TypeNotStored);
         doc.Add(field);
         w.AddDocument(doc);
-        FieldInvertState fis = NeverForgetsSimilarity.INSTANCE.lastState;
+        FieldInvertState fis = NeverForgetsSimilarity.Instance.lastState;
         AssertEquals(1, fis.GetMaxTermFrequency());
         AssertEquals(3, fis.GetUniqueTermCount());
         AssertEquals(0, fis.GetNumOverlap());
@@ -55,7 +55,7 @@ public class TestFieldInvertState : LuceneTestCase
         int numUniqueTokens = TestUtil.NextInt(Random(), 1, 25);
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetSimilarity(NeverForgetsSimilarity.INSTANCE);
+        iwc.SetSimilarity(NeverForgetsSimilarity.Instance);
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         int numTokens = AtLeast(10000);
@@ -94,10 +94,10 @@ public class TestFieldInvertState : LuceneTestCase
             tokens[i] = token;
         }
 
-        Field field = new Field("field", new CannedTokenStream(tokens), TextField.TYPE_NOT_STORED);
+        Field field = new Field("field", new CannedTokenStream(tokens), TextField.TypeNotStored);
         doc.Add(field);
         w.AddDocument(doc);
-        FieldInvertState fis = NeverForgetsSimilarity.INSTANCE.lastState;
+        FieldInvertState fis = NeverForgetsSimilarity.Instance.lastState;
         AssertEquals(maxTermFreq, fis.GetMaxTermFrequency());
         AssertEquals(counts.Count, fis.GetUniqueTermCount());
         AssertEquals(numStacked, fis.GetNumOverlap());

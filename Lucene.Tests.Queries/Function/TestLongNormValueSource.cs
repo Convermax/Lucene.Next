@@ -26,7 +26,7 @@ public class TestLongNormValueSource : LuceneTestCase
             using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig))
             {
                 // the leading number is the number of terms / positions for that value
-                var store = Field.Store.YES;
+                var store = Field.Store.Yes;
                 Document doc = new Document();
                 doc.Add(new StringField("id", "6", store));
                 doc.Add(new TextField(field, "this is a test test test", store));

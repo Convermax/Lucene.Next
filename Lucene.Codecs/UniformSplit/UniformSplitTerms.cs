@@ -58,7 +58,7 @@ public class UniformSplitTerms : Terms
     protected virtual void CheckIntersectAutomatonType(CompiledAutomaton automaton)
     {
         // This check is consistent with other impls and precondition stated in javadoc.
-        if (automaton.type != CompiledAutomaton.AutomatonType.NORMAL)
+        if (automaton.type != CompiledAutomaton.AutomatonType.Normal)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }
@@ -91,17 +91,17 @@ public class UniformSplitTerms : Terms
 
     public override bool HasFreqs()
     {
-        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
+        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
     }
 
     public override bool HasOffsets()
     {
-        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
     }
 
     public override bool HasPositions()
     {
-        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
     }
 
     public override bool HasPayloads()

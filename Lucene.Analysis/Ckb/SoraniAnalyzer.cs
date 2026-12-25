@@ -15,28 +15,28 @@ public sealed class SoraniAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Kurdish stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Ckb.stopwords.txt";
+    public static readonly string DefaultStopwordFile = "Lucene.Analysis.Ckb.stopwords.txt";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>
     /// <returns>default stop words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
     /// <summary>
-    /// Atomically loads the DEFAULT_STOP_SET in a lazy fashion once the outer class accesses the
+    /// Atomically loads the DefaultStopSet in a lazy fashion once the outer class accesses the
     /// static final set the first time.;
     /// </summary>
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(SoraniAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
+                DefaultStopSet = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(SoraniAnalyzer).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile));
             }
             catch (IOException ex)
             {
@@ -48,9 +48,9 @@ public sealed class SoraniAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
+    /// Builds an analyzer with the default stop words: <see cref="DefaultStopwordFile"/>.
     /// </summary>
-    public SoraniAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    public SoraniAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {
     }
 
@@ -58,7 +58,7 @@ public sealed class SoraniAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words.
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public SoraniAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public SoraniAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 

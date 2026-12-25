@@ -23,7 +23,7 @@ public class CommonGramsFilterFactory : AbstractWordsFileFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "commonGrams";
+    public static readonly string Name = "commonGrams";
     /// <summary>
     /// Creates a new CommonGramsFilterFactory
     /// </summary>
@@ -46,7 +46,7 @@ public class CommonGramsFilterFactory : AbstractWordsFileFilterFactory
 
     protected override CharArraySet CreateDefaultWords()
     {
-        return new CharArraySet(EnglishAnalyzer.ENGLISH_STOP_WORDS_SET, IsIgnoreCase());
+        return new CharArraySet(EnglishAnalyzer.EnglishStopWordsSet, IsIgnoreCase());
     }
 
     public override TokenFilter Create(TokenStream input)

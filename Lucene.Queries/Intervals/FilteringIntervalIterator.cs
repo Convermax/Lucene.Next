@@ -15,7 +15,7 @@ internal abstract class FilteringIntervalIterator : ConjunctionIntervalIterator
     {
         if (bpos == false)
         {
-            return NO_MORE_INTERVALS;
+            return NoMoreIntervals;
         }
 
         return a.Start();
@@ -25,7 +25,7 @@ internal abstract class FilteringIntervalIterator : ConjunctionIntervalIterator
     {
         if (bpos == false)
         {
-            return NO_MORE_INTERVALS;
+            return NoMoreIntervals;
         }
 
         return a.End();
@@ -38,6 +38,6 @@ internal abstract class FilteringIntervalIterator : ConjunctionIntervalIterator
 
     protected override void Reset()
     {
-        bpos = b.NextInterval() != NO_MORE_INTERVALS;
+        bpos = b.NextInterval() != NoMoreIntervals;
     }
 }

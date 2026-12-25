@@ -18,7 +18,7 @@ public class TestUniformSplitPostingFormat : BasePostingsFormatTestCase
 
     protected virtual PostingsFormat GetPostingsFormat()
     {
-        return checkEncoding ? new UniformSplitRot13PostingsFormat() : new UniformSplitPostingsFormat(UniformSplitTermsWriter.DEFAULT_TARGET_NUM_BLOCK_LINES, UniformSplitTermsWriter.DEFAULT_DELTA_NUM_LINES, null, null, Random().NextBoolean());
+        return checkEncoding ? new UniformSplitRot13PostingsFormat() : new UniformSplitPostingsFormat(UniformSplitTermsWriter.DefaultTargetNumBlockLines, UniformSplitTermsWriter.DefaultDeltaNumLines, null, null, Random().NextBoolean());
     }
 
     protected override Codec GetCodec()

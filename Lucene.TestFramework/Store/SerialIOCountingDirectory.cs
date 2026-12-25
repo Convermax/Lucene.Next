@@ -12,9 +12,9 @@ public class SerialIOCountingDirectory : FilterDirectory
     }
 
     // 4096 bytes per page
-    private static readonly int PAGE_SHIFT = 12;
+    private static readonly int PageShift = 12;
     // Assumed number of pages that are read ahead
-    private static readonly int PAGE_READAHEAD = 4;
+    private static readonly int PageReadahead = 4;
     private readonly LongAdder counter = new LongAdder();
     private readonly CloseableThreadLocal<PerThreadData> perThreadData = new AnonymousCloseableThreadLocal();
     private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal<PerThreadData>
@@ -55,7 +55,7 @@ public class SerialIOCountingDirectory : FilterDirectory
 
     public override IndexInput OpenInput(string name, IOContext context)
     {
-        if (context.Hints().Contains(FileTypeHint.INDEX))
+        if (context.Hints().Contains(FileTypeHint.Index))
         {
             // expected to be small and fit in the page cache, only count 1 at open time
             counter.Increment();
@@ -92,19 +92,19 @@ public class SerialIOCountingDirectory : FilterDirectory
                 return;
             }
 
-            long firstPage = (sliceOffset + offset) >> PAGE_SHIFT;
-            long lastPage = (sliceOffset + offset + len - 1) >> PAGE_SHIFT;
+            long firstPage = (sliceOffset + offset) >> PageShift;
+            long lastPage = (sliceOffset + offset + len - 1) >> PageShift;
             for (long page = firstPage; page <= lastPage; ++page)
             {
                 long readAheadUpto;
-                if (context.Hints().Contains(DataAccessHint.RANDOM))
+                if (context.Hints().Contains(DataAccessHint.Random))
                 {
                     readAheadUpto = currentPage;
                 }
                 else
                 {
                     // Assume that the next few pages are always free to read thanks to read-ahead.
-                    readAheadUpto = currentPage + PAGE_READAHEAD;
+                    readAheadUpto = currentPage + PageReadahead;
                 }
 
                 if (pendingPages.Contains(page) == false && (page < currentPage || page > readAheadUpto))
@@ -121,17 +121,17 @@ public class SerialIOCountingDirectory : FilterDirectory
 
         public override bool Prefetch(long offset, long length)
         {
-            long firstPage = (sliceOffset + offset) >> PAGE_SHIFT;
-            long lastPage = (sliceOffset + offset + length - 1) >> PAGE_SHIFT;
+            long firstPage = (sliceOffset + offset) >> PageShift;
+            long lastPage = (sliceOffset + offset + length - 1) >> PageShift;
             long readAheadUpto;
-            if (context.Hints().Contains(DataAccessHint.RANDOM))
+            if (context.Hints().Contains(DataAccessHint.Random))
             {
                 readAheadUpto = currentPage;
             }
             else
             {
                 // Assume that the next few pages are always free to read thanks to read-ahead.
-                readAheadUpto = currentPage + PAGE_READAHEAD;
+                readAheadUpto = currentPage + PageReadahead;
             }
 
             var data = this.pclass.perThreadData.Get();

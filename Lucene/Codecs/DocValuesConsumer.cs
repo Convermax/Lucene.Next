@@ -87,31 +87,31 @@ public abstract class DocValuesConsumer : IDisposable
         foreach (FieldInfo mergeFieldInfo in mergeState.mergeFieldInfos)
         {
             DocValuesType type = mergeFieldInfo.GetDocValuesType();
-            if (type != DocValuesType.NONE)
+            if (type != DocValuesType.None)
             {
-                if (type == DocValuesType.NUMERIC)
+                if (type == DocValuesType.Numeric)
                 {
                     MergeNumericField(mergeFieldInfo, mergeState);
                 }
-                else if (type == DocValuesType.BINARY)
+                else if (type == DocValuesType.Binary)
                 {
                     MergeBinaryField(mergeFieldInfo, mergeState);
                 }
-                else if (type == DocValuesType.SORTED)
+                else if (type == DocValuesType.Sorted)
                 {
                     MergeSortedField(mergeFieldInfo, mergeState);
                 }
-                else if (type == DocValuesType.SORTED_SET)
+                else if (type == DocValuesType.SortedSet)
                 {
                     MergeSortedSetField(mergeFieldInfo, mergeState);
                 }
-                else if (type == DocValuesType.SORTED_NUMERIC)
+                else if (type == DocValuesType.SortedNumeric)
                 {
                     MergeSortedNumericField(mergeFieldInfo, mergeState);
                 }
                 else
                 {
-                    throw new InvalidOperationException("type=" + type);
+                    throw new InvalidOperationException("type=" + type.Name());
                 }
             }
         }
@@ -188,7 +188,7 @@ public abstract class DocValuesConsumer : IDisposable
             if (docValuesProducer != null)
             {
                 FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.NUMERIC)
+                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.Numeric)
                 {
                     values = docValuesProducer.GetNumeric(readerFieldInfo);
                 }
@@ -230,7 +230,7 @@ public abstract class DocValuesConsumer : IDisposable
             current = docIDMerger.Next();
             if (current == null)
             {
-                docID = NO_MORE_DOCS;
+                docID = NoMoreDocs;
             }
             else
             {
@@ -339,7 +339,7 @@ public abstract class DocValuesConsumer : IDisposable
             if (docValuesProducer != null)
             {
                 FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.BINARY)
+                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.Binary)
                 {
                     values = docValuesProducer.GetBinary(readerFieldInfo);
                 }
@@ -371,7 +371,7 @@ public abstract class DocValuesConsumer : IDisposable
             current = docIDMerger.Next();
             if (current == null)
             {
-                docID = NO_MORE_DOCS;
+                docID = NoMoreDocs;
             }
             else
             {
@@ -483,7 +483,7 @@ public abstract class DocValuesConsumer : IDisposable
             if (docValuesProducer != null)
             {
                 FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SORTED_NUMERIC)
+                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SortedNumeric)
                 {
                     values = docValuesProducer.GetSortedNumeric(readerFieldInfo);
                 }
@@ -539,7 +539,7 @@ public abstract class DocValuesConsumer : IDisposable
             currentSub = docIDMerger.Next();
             if (currentSub == null)
             {
-                docID = NO_MORE_DOCS;
+                docID = NoMoreDocs;
             }
             else
             {
@@ -750,7 +750,7 @@ public abstract class DocValuesConsumer : IDisposable
             if (docValuesProducer != null)
             {
                 FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(fieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SORTED)
+                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.Sorted)
                 {
                     values = docValuesProducer.GetSorted(readerFieldInfo);
                 }
@@ -781,7 +781,7 @@ public abstract class DocValuesConsumer : IDisposable
             {
                 LongBitSet bitset = new LongBitSet(dv.GetValueCount());
                 int docID;
-                while ((docID = dv.NextDoc()) != NO_MORE_DOCS)
+                while ((docID = dv.NextDoc()) != NoMoreDocs)
                 {
                     if (liveDocs[docID])
                     {
@@ -798,7 +798,7 @@ public abstract class DocValuesConsumer : IDisposable
             }
         }
 
-        return OrdinalMap.Build(null, liveTerms, weights, PackedInts.COMPACT);
+        return OrdinalMap.Build(null, liveTerms, weights, PackedInts.Compact);
     }
 
     /// <summary>
@@ -816,7 +816,7 @@ public abstract class DocValuesConsumer : IDisposable
             if (docValuesProducer != null)
             {
                 FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(fieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SORTED)
+                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.Sorted)
                 {
                     values = docValuesProducer.GetSorted(readerFieldInfo);
                 }
@@ -864,7 +864,7 @@ public abstract class DocValuesConsumer : IDisposable
             current = docIDMerger.Next();
             if (current == null)
             {
-                docID = NO_MORE_DOCS;
+                docID = NoMoreDocs;
             }
             else
             {
@@ -1025,7 +1025,7 @@ public abstract class DocValuesConsumer : IDisposable
             {
                 LongBitSet bitset = new LongBitSet(dv.GetValueCount());
                 int docID;
-                while ((docID = dv.NextDoc()) != NO_MORE_DOCS)
+                while ((docID = dv.NextDoc()) != NoMoreDocs)
                 {
                     if (liveDocs[docID])
                     {
@@ -1041,7 +1041,7 @@ public abstract class DocValuesConsumer : IDisposable
             }
         }
 
-        return OrdinalMap.Build(null, liveTerms, weights, PackedInts.COMPACT);
+        return OrdinalMap.Build(null, liveTerms, weights, PackedInts.Compact);
     }
 
     /// <summary>
@@ -1058,7 +1058,7 @@ public abstract class DocValuesConsumer : IDisposable
             if (docValuesProducer != null)
             {
                 FieldInfo fieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
-                if (fieldInfo != null && fieldInfo.GetDocValuesType() == DocValuesType.SORTED_SET)
+                if (fieldInfo != null && fieldInfo.GetDocValuesType() == DocValuesType.SortedSet)
                 {
                     values = docValuesProducer.GetSortedSet(fieldInfo);
                 }
@@ -1092,7 +1092,7 @@ public abstract class DocValuesConsumer : IDisposable
             if (docValuesProducer != null)
             {
                 FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SORTED_SET)
+                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SortedSet)
                 {
                     values = docValuesProducer.GetSortedSet(readerFieldInfo);
                 }
@@ -1148,7 +1148,7 @@ public abstract class DocValuesConsumer : IDisposable
             currentSub = docIDMerger.Next();
             if (currentSub == null)
             {
-                docID = NO_MORE_DOCS;
+                docID = NoMoreDocs;
             }
             else
             {
@@ -1235,11 +1235,11 @@ public abstract class DocValuesConsumer : IDisposable
         {
             if (liveTerms[Ord()])
             {
-                return AcceptStatus.YES;
+                return AcceptStatus.Yes;
             }
             else
             {
-                return AcceptStatus.NO;
+                return AcceptStatus.No;
             }
         }
     }

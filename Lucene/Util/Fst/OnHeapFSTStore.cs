@@ -8,7 +8,7 @@ namespace Lucene.Util.Fst;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class OnHeapFSTStore : IFSTReader
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OnHeapFSTStore));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(OnHeapFSTStore));
     /// <summary>
     /// A <see cref="ReadWriteDataOutput"/>, used during reading when the FST is very large (more than 1 GB).
     /// If the FST is less than 1 GB then bytesArray is set instead.
@@ -43,7 +43,7 @@ public sealed class OnHeapFSTStore : IFSTReader
 
     public long RamBytesUsed()
     {
-        long size = BASE_RAM_BYTES_USED;
+        long size = BaseRamBytesUsed;
         if (bytesArray != null)
         {
             size += bytesArray.Length;

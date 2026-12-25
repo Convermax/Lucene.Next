@@ -18,13 +18,13 @@ public class TestUniqueTermCount : LuceneTestCase
     {
         base.SetUp();
         dir = NewDirectory();
-        MockAnalyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true);
+        MockAnalyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         config.SetMergePolicy(NewLogMergePolicy());
         config.SetSimilarity(new TestSimilarity());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
-        Field foo = NewTextField("foo", "", Field.Store.NO);
+        Field foo = NewTextField("foo", "", Field.Store.No);
         doc.Add(foo);
         for (int i = 0; i < 100; i++)
         {

@@ -86,7 +86,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
     {
         int numDocs = AtLeast(count);
         int dimensions = Dimension();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numDocs=" + numDocs);
         }
@@ -108,7 +108,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
             {
                 // some docs don't have a box:
                 ranges[id][0].isMissing = true;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  id=" + id + " is missing");
                 }
@@ -154,7 +154,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                         ranges[id][0].SetMax(d, ranges[oldID][0].GetMax(d));
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  id=" + id + " box=" + Arrays.ToString(ranges[id]) + " (same box as doc=" + oldID + ")");
                     }
@@ -171,7 +171,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                             {
                                 // even is min
                                 ranges[id][0].SetMin(d, ranges[oldID][0].GetMin(d));
-                                if (VERBOSE)
+                                if (Verbose)
                                 {
                                     JavaSystem.Out.Println("  id=" + id + " box=" + Arrays.ToString(ranges[id]) + " (same min[" + d + "] as doc=" + oldID + ")");
                                 }
@@ -180,7 +180,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                             {
                                 // odd is max
                                 ranges[id][0].SetMax(d, ranges[oldID][0].GetMax(d));
-                                if (VERBOSE)
+                                if (Verbose)
                                 {
                                     JavaSystem.Out.Println("  id=" + id + " box=" + Arrays.ToString(ranges[id]) + " (same max[" + d + "] as doc=" + oldID + ")");
                                 }
@@ -225,7 +225,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         for (int id = 0; id < ranges.Length; ++id)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "" + id, Field.Store.NO));
+            doc.Add(new StringField("id", "" + id, Field.Store.No));
             doc.Add(new NumericDocValuesField("id", id));
             if (ranges[id][0].isMissing == false)
             {
@@ -241,7 +241,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                 int idToDelete = Random().NextInt(id);
                 w.DeleteDocuments(new Term("id", "" + idToDelete));
                 deleted.Add(idToDelete);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  delete id=" + idToDelete);
                 }
@@ -262,7 +262,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
@@ -274,26 +274,26 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
             Range.QueryType queryType;
             if (rv == 0)
             {
-                queryType = Range.QueryType.INTERSECTS;
+                queryType = Range.QueryType.Intersects;
                 query = NewIntersectsQuery(queryRange);
             }
             else if (rv == 1)
             {
-                queryType = Range.QueryType.CONTAINS;
+                queryType = Range.QueryType.Contains;
                 query = NewContainsQuery(queryRange);
             }
             else if (rv == 2)
             {
-                queryType = Range.QueryType.WITHIN;
+                queryType = Range.QueryType.Within;
                 query = NewWithinQuery(queryRange);
             }
             else
             {
-                queryType = Range.QueryType.CROSSES;
+                queryType = Range.QueryType.Crosses;
                 query = NewCrossesQuery(queryRange);
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  query=" + query);
             }
@@ -340,7 +340,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                         b.Append(ranges[id][n]);
                     }
 
-                    b.Append("\n queryType=").Append(queryType).Append("\n");
+                    b.Append("\n queryType=").Append(queryType.Name()).Append("\n");
                     b.Append(" deleted?=").Append(liveDocs != null && liveDocs[docID] == false);
                     Fail("wrong hit (first of possibly more):\n\n" + b);
                 }
@@ -370,20 +370,20 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 
     protected virtual bool ExpectedBBoxQueryResult(Range queryRange, Range range, Range.QueryType queryType)
     {
-        if (queryRange.IsEqual(range) && queryType != Range.QueryType.CROSSES)
+        if (queryRange.IsEqual(range) && queryType != Range.QueryType.Crosses)
         {
             return true;
         }
 
         Range.QueryType? relation = range.Relate(queryRange);
-        if (queryType == Range.QueryType.INTERSECTS)
+        if (queryType == Range.QueryType.Intersects)
         {
             return relation != null;
         }
-        else if (queryType == Range.QueryType.CROSSES)
+        else if (queryType == Range.QueryType.Crosses)
         {
             // by definition, RangeFields that CONTAIN the query are also considered to cross
-            return relation == queryType || relation == Range.QueryType.CONTAINS;
+            return relation == queryType || relation == Range.QueryType.Contains;
         }
 
         return relation == queryType;
@@ -400,10 +400,10 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         /// </summary>
         public enum QueryType
         {
-            INTERSECTS,
-            WITHIN,
-            CONTAINS,
-            CROSSES
+            Intersects,
+            Within,
+            Contains,
+            Crosses
         }
 
         public abstract int NumDimensions();
@@ -424,14 +424,14 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
             }
             else if (IsWithin(other))
             {
-                return QueryType.WITHIN;
+                return QueryType.Within;
             }
             else if (Contains(other))
             {
-                return QueryType.CONTAINS;
+                return QueryType.Contains;
             }
 
-            return QueryType.CROSSES;
+            return QueryType.Crosses;
         }
     }
 }

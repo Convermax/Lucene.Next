@@ -62,7 +62,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
     private static FixedBitSet Collect(BulkScorer scorer, int maxDoc, IBits acceptDocs)
     {
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector(result), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector(result), acceptDocs, 0, DocIdSetIterator.NoMoreDocs);
         return result;
     }
 
@@ -89,7 +89,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
     {
         int maxDoc = 100000;
         FixedBitSet match = ModBitSet(maxDoc, TestUtil.NextInt(Random(), 2, 50));
-        BulkScorer scorer = new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE_NO_SCORES, new BulkTwoPhase(SupersetOf(match, maxDoc), match));
+        BulkScorer scorer = new ConstantScoreBulkScorer(1F, ScoreMode.CompleteNoScores, new BulkTwoPhase(SupersetOf(match, maxDoc), match));
         // AssertingBulkScorer randomly splits the scored range into smaller ranges.
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         AssertEquals(match, Collect(scorer, maxDoc, null));
@@ -100,7 +100,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         int maxDoc = 100000;
         FixedBitSet match = ModBitSet(maxDoc, 5);
         FixedBitSet acceptDocs = ModBitSet(maxDoc, 2);
-        BulkScorer scorer = new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE_NO_SCORES, new BulkTwoPhase(SupersetOf(match, maxDoc), match));
+        BulkScorer scorer = new ConstantScoreBulkScorer(1F, ScoreMode.CompleteNoScores, new BulkTwoPhase(SupersetOf(match, maxDoc), match));
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet expected = match.Clone();
         expected.And(acceptDocs);
@@ -115,9 +115,9 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         int maxDoc = 100000;
         FixedBitSet match = ModBitSet(maxDoc, 5);
         FixedBitSet competitive = ModBitSet(maxDoc, 7);
-        BulkScorer scorer = new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE_NO_SCORES, new BulkTwoPhase(SupersetOf(match, maxDoc), match));
+        BulkScorer scorer = new ConstantScoreBulkScorer(1F, ScoreMode.CompleteNoScores, new BulkTwoPhase(SupersetOf(match, maxDoc), match));
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector1(competitive, result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector1(competitive, result), null, 0, DocIdSetIterator.NoMoreDocs);
         FixedBitSet expected = match.Clone();
         expected.And(competitive);
         AssertEquals(expected, result);
@@ -155,7 +155,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         // Sparse approximation (cardinality well below maxDoc/32) so it is not routed to
         // DenseConjunctionBulkScorer.
         FixedBitSet match = ModBitSet(maxDoc, 1000);
-        ConstantScoreScorerSupplier supplier = ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(new BulkTwoPhase(match.Clone(), match)), 1F, ScoreMode.COMPLETE_NO_SCORES, maxDoc);
+        ConstantScoreScorerSupplier supplier = ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(new BulkTwoPhase(match.Clone(), match)), 1F, ScoreMode.CompleteNoScores, maxDoc);
         BulkScorer bulkScorer = supplier.BulkScorer();
         AssertTrue("expected ConstantScoreBulkScorer but got " + bulkScorer.GetType().GetName(), bulkScorer is ConstantScoreBulkScorer);
         AssertEquals(match, Collect(bulkScorer, maxDoc, null));
@@ -164,15 +164,15 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
     public virtual void TestSupplierRoutesPlainIteratorsByCost()
     {
         int maxDoc = 100_000;
-        // Matches fewer than 1 doc out of SPARSE_THRESHOLD_INVERSE: collected one doc at a time.
+        // Matches fewer than 1 doc out of SparseThresholdInverse: collected one doc at a time.
         FixedBitSet sparse = ModBitSet(maxDoc, 1000);
-        BulkScorer bulkScorer = ConstantScoreScorerSupplier.FromIterator(new BitSetIterator(sparse, sparse.Cardinality()), 1F, ScoreMode.COMPLETE_NO_SCORES, maxDoc).BulkScorer();
+        BulkScorer bulkScorer = ConstantScoreScorerSupplier.FromIterator(new BitSetIterator(sparse, sparse.Cardinality()), 1F, ScoreMode.CompleteNoScores, maxDoc).BulkScorer();
         AssertTrue("expected DefaultBulkScorer but got " + bulkScorer.GetType().GetName(), bulkScorer is Weight.DefaultBulkScorer);
         AssertEquals(sparse, Collect(bulkScorer, maxDoc, null));
 
         // Denser, but below the threshold of DenseConjunctionBulkScorer: collected through bit sets.
         FixedBitSet dense = ModBitSet(maxDoc, 64);
-        bulkScorer = ConstantScoreScorerSupplier.FromIterator(new BitSetIterator(dense, dense.Cardinality()), 1F, ScoreMode.COMPLETE_NO_SCORES, maxDoc).BulkScorer();
+        bulkScorer = ConstantScoreScorerSupplier.FromIterator(new BitSetIterator(dense, dense.Cardinality()), 1F, ScoreMode.CompleteNoScores, maxDoc).BulkScorer();
         AssertTrue("expected ConstantScoreBulkScorer but got " + bulkScorer.GetType().GetName(), bulkScorer is ConstantScoreBulkScorer);
         AssertEquals(dense, Collect(bulkScorer, maxDoc, null));
     }
@@ -185,7 +185,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         // ConstantScoreBulkScorer:
         // its default intoBitSet confirms matches one doc at a time, so this is no worse than leap-frog
         // while still batching live-docs masking and collection.
-        ConstantScoreScorerSupplier supplier = ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(new RandomTwoPhaseView(Random(), new BitSetIterator(match, match.ApproximateCardinality()))), 1F, ScoreMode.COMPLETE_NO_SCORES, maxDoc);
+        ConstantScoreScorerSupplier supplier = ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(new RandomTwoPhaseView(Random(), new BitSetIterator(match, match.ApproximateCardinality()))), 1F, ScoreMode.CompleteNoScores, maxDoc);
         BulkScorer bulkScorer = supplier.BulkScorer();
         AssertTrue("expected ConstantScoreBulkScorer but got " + bulkScorer.GetType().GetName(), bulkScorer is ConstantScoreBulkScorer);
         AssertEquals(match, Collect(bulkScorer, maxDoc, null));
@@ -204,7 +204,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         int maxDoc = 100000;
         FixedBitSet match = ModBitSet(maxDoc, 5);
         DocIdSetIterator wrapped = TwoPhaseIterator.AsDocIdSetIterator(new BulkTwoPhase(SupersetOf(match, maxDoc), match));
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE_NO_SCORES, wrapped));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new ConstantScoreBulkScorer(1F, ScoreMode.CompleteNoScores, wrapped));
         AssertEquals("Iterator must not wrap a TwoPhaseIterator", e.GetMessage());
     }
 }

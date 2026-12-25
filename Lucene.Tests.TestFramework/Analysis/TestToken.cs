@@ -89,7 +89,7 @@ public class TestToken : LuceneTestCase
 
     public virtual void TestTokenAttributeFactory()
     {
-        TokenStream ts = new MockTokenizer(Token.TOKEN_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, false, MockTokenizer.DEFAULT_MAX_TOKEN_LENGTH);
+        TokenStream ts = new MockTokenizer(Token.TokenAttributeFactory, MockTokenizer.Whitespace, false, MockTokenizer.DefaultMaxTokenLength);
         ((Tokenizer)ts).SetReader(new StringReader("foo bar"));
         AssertTrue("SenselessAttribute is not implemented by SenselessAttributeImpl", ts.AddAttribute<ISenselessAttribute>(typeof(ISenselessAttribute)) is SenselessAttribute);
         AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute)) is Token);
@@ -121,7 +121,7 @@ public class TestToken : LuceneTestCase
             this.Put(typeof(IPositionIncrementAttribute).GetName() + "#positionIncrement", 3);
             this.Put(typeof(IPositionLengthAttribute).GetName() + "#positionLength", 11);
             this.Put(typeof(IPayloadAttribute).GetName() + "#payload", null);
-            this.Put(typeof(ITypeAttribute).GetName() + "#type", ITypeAttribute.DEFAULT_TYPE);
+            this.Put(typeof(ITypeAttribute).GetName() + "#type", ITypeAttribute.DefaultType);
             this.Put(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute).GetName() + "#flags", 8);
             this.Put(typeof(ITermFrequencyAttribute).GetName() + "#termFrequency", 42);
         }

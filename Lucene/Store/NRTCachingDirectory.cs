@@ -45,7 +45,7 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
     private readonly ByteBuffersDirectory cacheDirectory;
     private readonly long maxMergeSizeBytes;
     private readonly long maxCachedBytes;
-    private static readonly bool VERBOSE = false;
+    private static readonly bool Verbose = false;
     /// <summary>
     /// We will cache a newly created output if 1) it's a flush or a merge and the estimated size of
     /// the merged segment is <c>&lt;= maxMergeSizeMB</c>, and 2) the total cached bytes is <c>&lt;= maxCachedMB</c>
@@ -65,7 +65,7 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
             }
 
             cacheSize.AddAndGet(content.Size());
-            return ByteBuffersDirectory.OUTPUT_AS_MANY_BUFFERS.Apply(fileName, content);
+            return ByteBuffersDirectory.OutputAsManyBuffers.Apply(fileName, content);
         });
     }
 
@@ -89,7 +89,7 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
     {
         lock (this)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("nrtdir.deleteFile name=" + name);
             }
@@ -138,14 +138,14 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
 
     public override IndexOutput CreateOutput(string name, IOContext context)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("nrtdir.createOutput name=" + name);
         }
 
         if (DoCacheWrite(name, context))
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  to cache");
             }
@@ -160,7 +160,7 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
 
     public override void Sync(ICollection<string> fileNames)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("nrtdir.sync files=" + JavaText.Format(fileNames));
         }
@@ -188,14 +188,14 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
     {
         lock (this)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("nrtdir.openInput name=" + name);
             }
 
             if (cacheDirectory.FileExists(name))
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  from cache");
                 }
@@ -257,7 +257,7 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
 
     public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("nrtdir.createTempOutput prefix=" + prefix + " suffix=" + suffix);
         }
@@ -340,7 +340,7 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
         // if (cache.fileNameExists(name)) { ... } else { ... }:
         lock (this)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("nrtdir.unCache name=" + fileName);
             }
@@ -353,7 +353,7 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
 
             if (Asserts.Enabled && !(SlowFileExists(@in, fileName) == false))
                 throw new InvalidOperationException("fileName=" + fileName + " exists both in cache and in delegate");
-            @in.CopyFrom(cacheDirectory, fileName, fileName, IOContext.DEFAULT);
+            @in.CopyFrom(cacheDirectory, fileName, fileName, IOContext.Default);
             cacheSize.AddAndGet(-cacheDirectory.FileLength(fileName));
             cacheDirectory.DeleteFile(fileName);
         }

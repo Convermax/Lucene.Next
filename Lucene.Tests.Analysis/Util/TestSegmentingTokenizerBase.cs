@@ -124,8 +124,8 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        CheckRandomData(Random(), sentence, 200 * RANDOM_MULTIPLIER);
-        CheckRandomData(Random(), sentenceAndWord, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), sentence, 200 * RandomMultiplier);
+        CheckRandomData(Random(), sentenceAndWord, 200 * RandomMultiplier);
     }
 
     /// <summary>
@@ -156,11 +156,11 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
         internal bool hasSentence;
         private ICharTermAttribute termAtt;
         private IOffsetAttribute offsetAtt;
-        public WholeSentenceTokenizer() : this(BUFFERMAX)
+        public WholeSentenceTokenizer() : this(Buffermax)
         {
         }
 
-        public WholeSentenceTokenizer(int bufferSize) : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.ROOT), bufferSize)
+        public WholeSentenceTokenizer(int bufferSize) : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.Root), bufferSize)
         {
             termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
@@ -202,7 +202,7 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
         private ICharTermAttribute termAtt;
         private IOffsetAttribute offsetAtt;
         private IPositionIncrementAttribute posIncAtt;
-        public SentenceAndWordTokenizer() : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.ROOT))
+        public SentenceAndWordTokenizer() : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.Root))
         {
             termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));

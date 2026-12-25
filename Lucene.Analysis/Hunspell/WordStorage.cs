@@ -24,23 +24,23 @@ namespace Lucene.Analysis.Hunspell;
 /// </summary>
 internal abstract class WordStorage
 {
-    private static readonly int OFFSET_BITS = 25;
-    private static readonly int OFFSET_MASK = (1 << OFFSET_BITS) - 1;
-    private static readonly int COLLISION_MASK = 0x40;
-    private static readonly int SUGGESTIBLE_MASK = 0x20;
-    private static readonly int MAX_STORED_LENGTH = SUGGESTIBLE_MASK - 1;
+    private static readonly int offsetBits = 25;
+    private static readonly int OffsetMask = (1 << offsetBits) - 1;
+    private static readonly int CollisionMask = 0x40;
+    private static readonly int SuggestibleMask = 0x20;
+    private static readonly int MaxStoredLength = SuggestibleMask - 1;
     private readonly int maxEntryLength;
     private readonly bool hasCustomMorphData;
     /// <summary>
     /// A map from word's hash (modulo array's length) into an int containing:
     ///
     /// <list type="bullet">
-    /// <item><description>lower <see cref="OFFSET_BITS"/>: the offset in <c>WordData</c> of the last entry with this
+    /// <item><description>lower <see cref="offsetBits"/>: the offset in <c>WordData</c> of the last entry with this
     ///       hash</description></item>
     /// <item><description>the remaining highest bits: COLLISION+SUGGESTIBLE+LENGTH info for that entry, i.e. one
     ///       bit indicating whether there are other entries with the same hash, one bit indicating
     ///       whether this entry makes sense to be used in suggestions, and the length of the entry in
-    ///       chars, or <see cref="MAX_STORED_LENGTH"/> if the length exceeds that limit (next highest bits)</description></item>
+    ///       chars, or <see cref="MaxStoredLength"/> if the length exceeds that limit (next highest bits)</description></item>
     /// </list>
     /// </summary>
     private readonly int[] hashTable;
@@ -88,8 +88,8 @@ internal abstract class WordStorage
             return null;
         }
 
-        int pos = entryCode & OFFSET_MASK;
-        int mask = entryCode >>> OFFSET_BITS;
+        int pos = entryCode & OffsetMask;
+        int mask = entryCode >>> offsetBits;
         char lastChar = word[offset + length - 1];
         ByteArrayDataInput @in = new ByteArrayDataInput(wordData);
         while (true)
@@ -127,12 +127,12 @@ internal abstract class WordStorage
 
     private static bool HasCollision(int mask)
     {
-        return (mask & COLLISION_MASK) != 0;
+        return (mask & CollisionMask) != 0;
     }
 
     private static bool HasSuggestibleEntries(int mask)
     {
-        return (mask & SUGGESTIBLE_MASK) != 0;
+        return (mask & SuggestibleMask) != 0;
     }
 
     /// <summary>
@@ -156,8 +156,8 @@ internal abstract class WordStorage
         var entry = new MyFlyweightEntry(chars, @in, this);
         foreach (int entryCode in hashTable)
         {
-            int pos = entryCode & OFFSET_MASK;
-            int mask = entryCode >>> OFFSET_BITS;
+            int pos = entryCode & OffsetMask;
+            int mask = entryCode >>> offsetBits;
             while (pos != 0)
             {
                 int wordStart = maxLength - 1;
@@ -200,16 +200,16 @@ internal abstract class WordStorage
 
     private bool HasLength(int mask, int length)
     {
-        int lenCode = mask & MAX_STORED_LENGTH;
-        return lenCode == MAX_STORED_LENGTH ? length >= MAX_STORED_LENGTH : lenCode == length;
+        int lenCode = mask & MaxStoredLength;
+        return lenCode == MaxStoredLength ? length >= MaxStoredLength : lenCode == length;
     }
 
     private static bool HasLengthInRange(int mask, int minLength, int maxLength)
     {
-        int lenCode = mask & MAX_STORED_LENGTH;
-        if (lenCode == MAX_STORED_LENGTH)
+        int lenCode = mask & MaxStoredLength;
+        if (lenCode == MaxStoredLength)
         {
-            return maxLength >= MAX_STORED_LENGTH;
+            return maxLength >= MaxStoredLength;
         }
 
         return lenCode >= minLength && lenCode <= maxLength;
@@ -359,7 +359,7 @@ internal abstract class WordStorage
             bool isSuggestible = false;
             foreach (char[] flags in group)
             {
-                if (!HasFlag(flags, Dictionary.HIDDEN_FLAG))
+                if (!HasFlag(flags, Dictionary.HiddenFlag))
                 {
                     hasNonHidden = true;
                 }
@@ -373,7 +373,7 @@ internal abstract class WordStorage
             for (int i = 0; i < group.Count; i++)
             {
                 char[] flags = group[i];
-                if (hasNonHidden && group.Count > 1 && HasFlag(flags, Dictionary.HIDDEN_FLAG))
+                if (hasNonHidden && group.Count > 1 && HasFlag(flags, Dictionary.HiddenFlag))
                 {
                     continue;
                 }
@@ -396,15 +396,15 @@ internal abstract class WordStorage
             }
 
             int pos = dataWriter.GetPosition();
-            if (pos >= 1 << OFFSET_BITS)
+            if (pos >= 1 << offsetBits)
             {
                 throw new Exception("Too much word data, please report this to dev@lucene.apache.org");
             }
 
             int hash = Math.Abs(CharsRef.StringHashCode(currentEntry.ToCharArray(), 0, currentEntry.Length) % hashTable.Length);
             int prevCode = hashTable[hash];
-            int mask = (prevCode == 0 ? 0 : COLLISION_MASK) | (isSuggestible ? SUGGESTIBLE_MASK : 0) | Math.Min(currentEntry.Length, MAX_STORED_LENGTH);
-            hashTable[hash] = (mask << OFFSET_BITS) | pos;
+            int mask = (prevCode == 0 ? 0 : CollisionMask) | (isSuggestible ? SuggestibleMask : 0) | Math.Min(currentEntry.Length, MaxStoredLength);
+            hashTable[hash] = (mask << offsetBits) | pos;
             if (++chainLengths[hash] > 20)
             {
                 throw new Exception("Too many collisions. " + ("Try a larger Dictionary#hashFactor (now " + hashFactor + "). ") + "If this doesn't help, please report this to dev@lucene.apache.org");
@@ -415,8 +415,8 @@ internal abstract class WordStorage
             dataWriter.WriteVInt(pos - lastPos);
             if (prevCode != 0)
             {
-                dataWriter.WriteByte((byte)(prevCode >>> OFFSET_BITS));
-                dataWriter.WriteVInt(pos - (prevCode & OFFSET_MASK));
+                dataWriter.WriteByte((byte)(prevCode >>> offsetBits));
+                dataWriter.WriteVInt(pos - (prevCode & OffsetMask));
             }
 
             IntSequenceOutputs.GetSingleton().Write(currentOrds.Get(), dataWriter);
@@ -506,7 +506,7 @@ internal abstract class WordStorage
 
         public override bool HasTitleCase()
         {
-            return Character.IsUpper(chars.CharAt(0)) && WordCaseUtils.CaseOf(chars) == WordCase.TITLE;
+            return Character.IsUpper(chars.CharAt(0)) && WordCaseUtils.CaseOf(chars) == WordCase.Title;
         }
 
         public override CharsRef Root()

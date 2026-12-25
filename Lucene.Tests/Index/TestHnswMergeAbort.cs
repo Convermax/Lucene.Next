@@ -19,22 +19,22 @@ namespace Lucene.Index;
 /// </summary>
 public class TestHnswMergeAbort : LuceneTestCase
 {
-    private static readonly int DIM = 96;
-    private static readonly int SEGMENTS = 4;
-    private static readonly int DOCS_PER_SEGMENT = 1_000;
-    private static readonly int BEAM_WIDTH = 100;
+    private static readonly int Dim = 96;
+    private static readonly int Segments = 4;
+    private static readonly int DocsPerSegment = 1_000;
+    private static readonly int BeamWidth = 100;
     // always build a graph, no matter how small the segment is
-    private static readonly int TINY_SEGMENTS_THRESHOLD = 0;
-    private static readonly int LIVE_DOCS_AFTER_DELETES = SEGMENTS * DOCS_PER_SEGMENT / 2;
+    private static readonly int TinySegmentsThreshold = 0;
+    private static readonly int LiveDocsAfterDeletes = Segments * DocsPerSegment / 2;
 
     /// <summary>
-    /// Every segment carries more than {@code IncrementalHnswGraphMerger#DELETE_PCT_THRESHOLD}
+    /// Every segment carries more than {@code IncrementalHnswGraphMerger#DeletePctThreshold}
     /// deletions, so no source graph is eligible as a base and the merged graph is rebuilt from
     /// scratch via {@code HnswGraphBuilder#addVectors}.
     /// </summary>
     public virtual void TestRollbackDuringFullRebuildMerge()
     {
-        DoTestRollbackDuringMerge(true, new Lucene99HnswVectorsFormat(16, BEAM_WIDTH, TINY_SEGMENTS_THRESHOLD), "build graph from " + LIVE_DOCS_AFTER_DELETES + " vectors");
+        DoTestRollbackDuringMerge(true, new Lucene99HnswVectorsFormat(16, BeamWidth, TinySegmentsThreshold), "build graph from " + LiveDocsAfterDeletes + " vectors");
     }
 
     /// <summary>
@@ -43,7 +43,7 @@ public class TestHnswMergeAbort : LuceneTestCase
     /// </summary>
     public virtual void TestRollbackDuringGraphJoinMerge()
     {
-        DoTestRollbackDuringMerge(false, new Lucene99HnswVectorsFormat(16, BEAM_WIDTH, TINY_SEGMENTS_THRESHOLD), "build graph from merging " + SEGMENTS + " graphs");
+        DoTestRollbackDuringMerge(false, new Lucene99HnswVectorsFormat(16, BeamWidth, TinySegmentsThreshold), "build graph from merging " + Segments + " graphs");
     }
 
     /// <summary>
@@ -56,12 +56,12 @@ public class TestHnswMergeAbort : LuceneTestCase
         ExecutorService mergeExec = Executors.NewFixedThreadPool(2, new NamedThreadFactory("hnsw-merge-worker"));
         try
         {
-            DoTestRollbackDuringMerge(true, new Lucene99HnswVectorsFormat(16, BEAM_WIDTH, 2, mergeExec, TINY_SEGMENTS_THRESHOLD), "build graph from " + LIVE_DOCS_AFTER_DELETES + " vectors, with 2 workers");
+            DoTestRollbackDuringMerge(true, new Lucene99HnswVectorsFormat(16, BeamWidth, 2, mergeExec, TinySegmentsThreshold), "build graph from " + LiveDocsAfterDeletes + " vectors, with 2 workers");
         }
         finally
         {
             mergeExec.Shutdown();
-            AssertTrue(mergeExec.AwaitTermination(30, TimeUnit.SECONDS));
+            AssertTrue(mergeExec.AwaitTermination(30, TimeUnit.Seconds));
         }
     }
 
@@ -71,7 +71,7 @@ public class TestHnswMergeAbort : LuceneTestCase
     /// </summary>
     public virtual void TestRollbackDuringQuantizedMerge()
     {
-        DoTestRollbackDuringMerge(true, new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE, 16, BEAM_WIDTH, 1, null, TINY_SEGMENTS_THRESHOLD), "build graph from " + LIVE_DOCS_AFTER_DELETES + " vectors");
+        DoTestRollbackDuringMerge(true, new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.SingleBitQueryNibble, 16, BeamWidth, 1, null, TinySegmentsThreshold), "build graph from " + LiveDocsAfterDeletes + " vectors");
     }
 
     private void DoTestRollbackDuringMerge(bool withDeletes, KnnVectorsFormat format, string expectedBuildStart)
@@ -80,19 +80,19 @@ public class TestHnswMergeAbort : LuceneTestCase
         {
             IndexWriterConfig cfg = new IndexWriterConfig();
             cfg.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
-            cfg.SetMergePolicy(NoMergePolicy.INSTANCE);
+            cfg.SetMergePolicy(NoMergePolicy.Instance);
             using (IndexWriter w = new IndexWriter(dir, cfg))
             {
                 Random r = Random();
                 int id = 0;
-                for (int s = 0; s < SEGMENTS; s++)
+                for (int s = 0; s < Segments; s++)
                 {
-                    for (int i = 0; i < DOCS_PER_SEGMENT; i++, id++)
+                    for (int i = 0; i < DocsPerSegment; i++, id++)
                     {
                         Document doc = new Document();
-                        doc.Add(new StringField("id", Convert.ToString(id), Field.Store.NO));
-                        float[] v = new float[DIM];
-                        for (int j = 0; j < DIM; j++)
+                        doc.Add(new StringField("id", Convert.ToString(id), Field.Store.No));
+                        float[] v = new float[Dim];
+                        for (int j = 0; j < Dim; j++)
                         {
                             v[j] = r.NextFloat();
                         }
@@ -143,7 +143,7 @@ public class TestHnswMergeAbort : LuceneTestCase
             IList<string> midMerge = ListUtils.Of<string>();
             try
             {
-                AssertTrue("HNSW graph construction never started", buildStarted.Await(120, TimeUnit.SECONDS));
+                AssertTrue("HNSW graph construction never started", buildStarted.Await(120, TimeUnit.Seconds));
                 // Capture the handoff while the graph build is parked. If no tragedy is recorded, rollback
                 // can delete an unreferenced temporary file, so the final listing alone cannot prove
                 // cleanup. MockDirectoryWrapper also fails on close if the handoff remains open.
@@ -177,7 +177,7 @@ public class TestHnswMergeAbort : LuceneTestCase
             }
             finally
             {
-                merger.Join(TimeUnit.MINUTES.ToMillis(5));
+                merger.Join(TimeUnit.Minutes.ToMillis(5));
                 AssertFalse("merge thread did not terminate", merger.IsAlive());
             }
 
@@ -203,7 +203,7 @@ public class TestHnswMergeAbort : LuceneTestCase
                     // always lands mid-build
                     try
                     {
-                        releasedAfterAbort.Set(mergeAborted.Await(2, TimeUnit.MINUTES));
+                        releasedAfterAbort.Set(mergeAborted.Await(2, TimeUnit.Minutes));
                     }
                     catch (System.Threading.ThreadInterruptedException e)
                     {

@@ -13,7 +13,7 @@ namespace Lucene.Analysis.Synonym.Word2Vec;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class Word2VecSynonymProvider
 {
-    private static readonly VectorSimilarityFunction SIMILARITY_FUNCTION = VectorSimilarityFunction.DOT_PRODUCT;
+    private static readonly VectorSimilarityFunction SimilarityFunction = VectorSimilarityFunction.DotProduct;
     private readonly Word2VecModel word2VecModel;
     private readonly OnHeapHnswGraph hnswGraph;
     private readonly DefaultFlatVectorScorer defaultFlatVectorScorer = new DefaultFlatVectorScorer();
@@ -24,8 +24,8 @@ public class Word2VecSynonymProvider
     public Word2VecSynonymProvider(Word2VecModel model)
     {
         this.word2VecModel = model;
-        IRandomVectorScorerSupplier scorerSupplier = defaultFlatVectorScorer.GetRandomVectorScorerSupplier(SIMILARITY_FUNCTION, word2VecModel);
-        HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, HnswGraphBuilder.randSeed, word2VecModel.Size());
+        IRandomVectorScorerSupplier scorerSupplier = defaultFlatVectorScorer.GetRandomVectorScorerSupplier(SimilarityFunction, word2VecModel);
+        HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, DefaultMaxConn, DefaultBeamWidth, HnswGraphBuilder.randSeed, word2VecModel.Size());
         this.hnswGraph = builder.Build(word2VecModel.Size());
     }
 
@@ -40,7 +40,7 @@ public class Word2VecSynonymProvider
         float[] query = word2VecModel.VectorValue(term);
         if (query != null)
         {
-            IRandomVectorScorer scorer = defaultFlatVectorScorer.GetRandomVectorScorer(SIMILARITY_FUNCTION, word2VecModel, query);
+            IRandomVectorScorer scorer = defaultFlatVectorScorer.GetRandomVectorScorer(SimilarityFunction, word2VecModel, query);
             IKnnCollector synonyms = HnswGraphSearcher.Search(scorer, maxSynonymsPerTerm + 1, hnswGraph, null, int.MaxValue);
             TopDocs topDocs = synonyms.TopDocs();
             for (int i = 0; i < topDocs.scoreDocs.Length; i++)

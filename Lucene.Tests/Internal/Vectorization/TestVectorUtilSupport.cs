@@ -2,7 +2,7 @@ namespace Lucene.Internal.Vectorization;
 
 public class TestVectorUtilSupport : BaseVectorizationTestCase
 {
-    private static readonly int[] VECTOR_SIZES = new[]
+    private static readonly int[] VectorSizes = new[]
     {
         1,
         4,
@@ -31,7 +31,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
     private double delta;
     public static IEnumerable<object[]> ParametersFactory()
     {
-        return WrapperUtils.Create(() => IntStream.Of(VECTOR_SIZES).Boxed().Map((i) => new object[] { i }).GetEnumerator());
+        return WrapperUtils.Create(() => IntStream.Of(VectorSizes).Boxed().Map((i) => new object[] { i }).GetEnumerator());
     }
 
     [Theory]
@@ -151,10 +151,10 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(a, Pack(b)));
         AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(b, Pack(a)));
         AssertIntReturningProviders((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProduct(a, b));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProduct(a, b));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
     }
 
     [Theory]
@@ -165,7 +165,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         Random().NextBytes(packed);
         byte[] expected = new byte[size * 2];
         byte[] actual = new byte[expected.Length];
-        LUCENE_PROVIDER.GetVectorUtilSupport().Int4Unpack(packed, expected);
+        LuceneProvider.GetVectorUtilSupport().Int4Unpack(packed, expected);
         VectorUtilSupport().Int4Unpack(packed, actual);
         AssertArrayEquals(expected, actual);
     }
@@ -178,7 +178,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
             actual[i] = Random().NextInt();
         }
         int[] expected = (int[])actual.Clone();
-        LUCENE_PROVIDER.GetVectorUtilSupport().Expand8(expected);
+        LuceneProvider.GetVectorUtilSupport().Expand8(expected);
         VectorUtilSupport().Expand8(actual);
         AssertArrayEquals(expected, actual);
     }
@@ -198,10 +198,10 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(a, Pack(b)));
         AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(b, Pack(a)));
         AssertIntReturningProviders((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProduct(a, b));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProduct(a, b));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
         byte MIN_VALUE = 0;
         Arrays.Fill(a, MIN_VALUE);
         Arrays.Fill(b, MIN_VALUE);
@@ -209,10 +209,10 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(a, Pack(b)));
         AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(b, Pack(a)));
         AssertIntReturningProviders((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProduct(a, b));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProduct(a, b));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
     }
 
     [Theory]
@@ -233,10 +233,10 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertIntReturningProviders((p) => p.Int4SquareDistanceSinglePacked(a, Pack(b)));
         AssertIntReturningProviders((p) => p.Int4SquareDistanceSinglePacked(b, Pack(a)));
         AssertIntReturningProviders((p) => p.Int4SquareDistanceBothPacked(Pack(a), Pack(b)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistance(a, b));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(a, Pack(b)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(b, Pack(a)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceBothPacked(Pack(a), Pack(b)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistance(a, b));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(a, Pack(b)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(b, Pack(a)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceBothPacked(Pack(a), Pack(b)));
     }
 
     [Theory]
@@ -255,10 +255,10 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertIntReturningProviders((p) => p.Int4SquareDistanceSinglePacked(a, Pack(b)));
         AssertIntReturningProviders((p) => p.Int4SquareDistanceSinglePacked(b, Pack(a)));
         AssertIntReturningProviders((p) => p.Int4SquareDistanceBothPacked(Pack(a), Pack(b)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistance(a, b));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(a, Pack(b)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(b, Pack(a)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceBothPacked(Pack(a), Pack(b)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistance(a, b));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(a, Pack(b)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(b, Pack(a)));
+        AssertEquals(LuceneProvider.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceBothPacked(Pack(a), Pack(b)));
     }
 
     [Theory]
@@ -368,12 +368,12 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
 
     protected virtual IVectorUtilSupport VectorUtilSupport()
     {
-        return PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport();
+        return PanamaOrNativeProvider.GetVectorUtilSupport();
     }
 
     private void AssertFloatReturningProviders(ToDoubleFunction<IVectorUtilSupport> func)
     {
-        double luceneProviderResults = func(LUCENE_PROVIDER.GetVectorUtilSupport());
+        double luceneProviderResults = func(LuceneProvider.GetVectorUtilSupport());
         double panamaProviderResults = func(VectorUtilSupport());
         double delta = Math.Max(this.delta, this.delta * Math.Max(luceneProviderResults, panamaProviderResults));
         AssertEquals(luceneProviderResults, panamaProviderResults, delta);
@@ -381,11 +381,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
 
     private void AssertIntReturningProviders(ToIntFunction<IVectorUtilSupport> func)
     {
-        AssertEquals(func(LUCENE_PROVIDER.GetVectorUtilSupport()), func(VectorUtilSupport()));
+        AssertEquals(func(LuceneProvider.GetVectorUtilSupport()), func(VectorUtilSupport()));
     }
 
     private void AssertLongReturningProviders(ToLongFunction<IVectorUtilSupport> func)
     {
-        AssertEquals(func(LUCENE_PROVIDER.GetVectorUtilSupport()), func(VectorUtilSupport()));
+        AssertEquals(func(LuceneProvider.GetVectorUtilSupport()), func(VectorUtilSupport()));
     }
 }

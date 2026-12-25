@@ -200,7 +200,7 @@ public sealed class IndexReaderFunctions
             TermsEnum te = terms.GetEnumerator();
             if (te.SeekExact(term.Bytes()) == false)
             {
-                return DoubleValues.EMPTY;
+                return DoubleValues.Empty;
             }
 
             PostingsEnum pe = te.Postings(null);

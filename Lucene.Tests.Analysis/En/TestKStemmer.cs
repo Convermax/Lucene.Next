@@ -17,7 +17,7 @@ public class TestKStemmer : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(tokenizer, new KStemFilter(tokenizer));
         }
     }
@@ -33,7 +33,7 @@ public class TestKStemmer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
     }
 
     /// <summary>

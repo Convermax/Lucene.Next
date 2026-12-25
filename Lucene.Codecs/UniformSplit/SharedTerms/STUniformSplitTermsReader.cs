@@ -13,7 +13,7 @@ namespace Lucene.Codecs.UniformSplit.SharedTerms;
 public class STUniformSplitTermsReader : UniformSplitTermsReader
 {
     /// <seealso cref="Lucene.Codecs.UniformSplit.UniformSplitTermsReader.UniformSplitTermsReader(PostingsReaderBase, SegmentReadState, BlockDecoder, bool)"/>
-    public STUniformSplitTermsReader(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(postingsReader, state, blockDecoder, dictionaryOnHeap, FieldMetadata.Serializer.INSTANCE, NAME, UniformSplitPostingsFormat.VERSION_START, VERSION_CURRENT, TERMS_BLOCKS_EXTENSION, TERMS_DICTIONARY_EXTENSION)
+    public STUniformSplitTermsReader(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(postingsReader, state, blockDecoder, dictionaryOnHeap, FieldMetadata.Serializer.Instance, FormatName, UniformSplitPostingsFormat.VersionStart, VersionCurrent, TermsBlocksExtension, TermsDictionaryExtension)
     {
     }
 

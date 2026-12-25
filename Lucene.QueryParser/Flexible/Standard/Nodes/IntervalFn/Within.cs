@@ -35,6 +35,6 @@ public class Within : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:within({0} {1} {2})", source, positions, reference);
+        return String.Format(Locale.Root, "fn:within({0} {1} {2})", source, positions, reference);
     }
 }

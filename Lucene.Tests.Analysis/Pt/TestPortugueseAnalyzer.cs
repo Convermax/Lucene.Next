@@ -44,7 +44,7 @@ public class TestPortugueseAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer analyzer = new PortugueseAnalyzer();
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
         analyzer.Dispose();
     }
 }

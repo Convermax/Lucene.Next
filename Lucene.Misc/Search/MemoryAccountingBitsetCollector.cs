@@ -53,7 +53,7 @@ public class MemoryAccountingBitsetCollector : SimpleCollector
 
     public override ScoreMode ScoreMode()
     {
-        return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
+        return Lucene.Search.ScoreMode.CompleteNoScores;
     }
 
     internal virtual int GetMinDocBase()

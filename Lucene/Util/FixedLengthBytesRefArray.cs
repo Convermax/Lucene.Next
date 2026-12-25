@@ -66,7 +66,7 @@ public sealed class FixedLengthBytesRefArray : ISortableBytesRefArray
             currentBlock++;
             if (currentBlock == blocks.Length)
             {
-                int size = ArrayUtil.Oversize(currentBlock + 1, RamUsageEstimator.NUM_BYTES_OBJECT_REF);
+                int size = ArrayUtil.Oversize(currentBlock + 1, RamUsageEstimator.NumBytesObjectRef);
                 byte[][] next = new byte[size][];
                 Array.Copy(blocks, 0, next, 0, blocks.Length);
                 blocks = next;

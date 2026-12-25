@@ -178,7 +178,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
                 {
                     if (segmentIndex == segmentPostingsList.Count - 1)
                     {
-                        return this.docId = NO_MORE_DOCS;
+                        return this.docId = NoMoreDocs;
                     }
                     else
                     {
@@ -191,7 +191,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
                 }
 
                 int docId = postingsEnum.NextDoc();
-                if (docId == NO_MORE_DOCS)
+                if (docId == NoMoreDocs)
                 {
                     postingsEnumExhausted = true;
                 }

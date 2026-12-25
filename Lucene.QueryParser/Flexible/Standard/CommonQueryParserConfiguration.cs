@@ -40,13 +40,13 @@ public interface ICommonQueryParserConfiguration
     /// <remarks>See <c>SetEnablePositionIncrements(bool)</c></remarks>
     bool GetEnablePositionIncrements();
     /// <summary>
-    /// By default QueryParser uses <c>Lucene.Search.MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE</c> when creating a <see cref="PrefixQuery"/>, <see cref="WildcardQuery"/> or <see cref="TermRangeQuery"/>. This implementation is generally
+    /// By default QueryParser uses <c>Lucene.Search.MultiTermQuery.ConstantScoreBlendedRewrite</c> when creating a <see cref="PrefixQuery"/>, <see cref="WildcardQuery"/> or <see cref="TermRangeQuery"/>. This implementation is generally
     /// preferable because it a) Runs faster b) Does not have the scarcity of terms unduly influence
     /// score c) avoids any <c>Lucene.Search.IndexSearcher.TooManyClauses</c> exception.
     /// However, if your application really needs to use the old-fashioned <see cref="BooleanQuery"/>
     /// expansion rewriting and the above points are not relevant then use this to change the rewrite
     /// method. As another alternative, if you prefer all terms to be rewritten as a filter up-front,
-    /// you can use <c>Lucene.Search.MultiTermQuery.CONSTANT_SCORE_REWRITE</c>. For more
+    /// you can use <c>Lucene.Search.MultiTermQuery.ConstantScoreRewrite</c>. For more
     /// information on the different rewrite methods available, see <c>Lucene.Search.MultiTermQuery</c> documentation.
     /// </summary>
     void SetMultiTermRewriteMethod(RewriteMethod method);

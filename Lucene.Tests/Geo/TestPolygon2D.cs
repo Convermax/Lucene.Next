@@ -25,21 +25,21 @@ public class TestPolygon2D : LuceneTestCase
         AssertTrue(polygon.Contains(-25, 25));
         // in the ocean
         AssertFalse(polygon.Contains(-51, 51));
-        // relate(box): this can conservatively return CELL_CROSSES_QUERY
+        // relate(box): this can conservatively return CellCrossesQuery
         // on the island
-        AssertEquals(Relation.CELL_INSIDE_QUERY, polygon.Relate(-2, 2, -2, 2));
+        AssertEquals(Relation.CellInsideQuery, polygon.Relate(-2, 2, -2, 2));
         // in the hole
-        AssertEquals(Relation.CELL_OUTSIDE_QUERY, polygon.Relate(6, 7, 6, 7));
+        AssertEquals(Relation.CellOutsideQuery, polygon.Relate(6, 7, 6, 7));
         // on the mainland
-        AssertEquals(Relation.CELL_INSIDE_QUERY, polygon.Relate(24, 25, 24, 25));
+        AssertEquals(Relation.CellInsideQuery, polygon.Relate(24, 25, 24, 25));
         // in the ocean
-        AssertEquals(Relation.CELL_OUTSIDE_QUERY, polygon.Relate(51, 52, 51, 52));
-        AssertEquals(Relation.CELL_CROSSES_QUERY, polygon.Relate(-60, 60, -60, 60)); // enclosing us completely
-        AssertEquals(Relation.CELL_CROSSES_QUERY, polygon.Relate(49, 51, 49, 51)); // overlapping the mainland
+        AssertEquals(Relation.CellOutsideQuery, polygon.Relate(51, 52, 51, 52));
+        AssertEquals(Relation.CellCrossesQuery, polygon.Relate(-60, 60, -60, 60)); // enclosing us completely
+        AssertEquals(Relation.CellCrossesQuery, polygon.Relate(49, 51, 49, 51)); // overlapping the mainland
         // overlapping the hole
-        AssertEquals(Relation.CELL_CROSSES_QUERY, polygon.Relate(9, 11, 9, 11));
+        AssertEquals(Relation.CellCrossesQuery, polygon.Relate(9, 11, 9, 11));
         // overlapping the island
-        AssertEquals(Relation.CELL_CROSSES_QUERY, polygon.Relate(5, 6, 5, 6));
+        AssertEquals(Relation.CellCrossesQuery, polygon.Relate(5, 6, 5, 6));
     }
 
     public virtual void TestPacMan()
@@ -84,7 +84,7 @@ public class TestPolygon2D : LuceneTestCase
         double yMax = 1;
         // test cell crossing poly
         IComponent2D polygon = Polygon2D.Create(new Polygon(py, px));
-        AssertEquals(Relation.CELL_CROSSES_QUERY, polygon.Relate(yMin, yMax, xMin, xMax));
+        AssertEquals(Relation.CellCrossesQuery, polygon.Relate(yMin, yMax, xMin, xMax));
     }
 
     public virtual void TestBoundingBox()
@@ -142,7 +142,7 @@ public class TestPolygon2D : LuceneTestCase
             {
                 Rectangle rectangle = GeoTestUtil.NextBoxNear(polygon);
                 // allowed to conservatively return false
-                if (impl.Relate(rectangle.minLat, rectangle.maxLat, rectangle.minLon, rectangle.maxLon) == Relation.CELL_INSIDE_QUERY)
+                if (impl.Relate(rectangle.minLat, rectangle.maxLat, rectangle.minLon, rectangle.maxLon) == Relation.CellInsideQuery)
                 {
                     for (int k = 0; k < 500; k++)
                     {
@@ -192,7 +192,7 @@ public class TestPolygon2D : LuceneTestCase
             {
                 Rectangle rectangle = GeoTestUtil.NextBoxNear(polygon);
                 // allowed to conservatively return false
-                if (impl.Relate(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat) == Relation.CELL_INSIDE_QUERY)
+                if (impl.Relate(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat) == Relation.CellInsideQuery)
                 {
                     for (int k = 0; k < 100; k++)
                     {
@@ -242,7 +242,7 @@ public class TestPolygon2D : LuceneTestCase
             {
                 Rectangle rectangle = GeoTestUtil.NextBoxNear(polygon);
                 // allowed to conservatively return true.
-                if (impl.Relate(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat) == Relation.CELL_OUTSIDE_QUERY)
+                if (impl.Relate(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat) == Relation.CellOutsideQuery)
                 {
                     for (int k = 0; k < 1000; k++)
                     {
@@ -293,7 +293,7 @@ public class TestPolygon2D : LuceneTestCase
             {
                 Rectangle rectangle = GeoTestUtil.NextBoxNear(polygon);
                 // allowed to conservatively return false.
-                if (impl.Relate(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat) == Relation.CELL_OUTSIDE_QUERY)
+                if (impl.Relate(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat) == Relation.CellOutsideQuery)
                 {
                     for (int k = 0; k < 100; k++)
                     {

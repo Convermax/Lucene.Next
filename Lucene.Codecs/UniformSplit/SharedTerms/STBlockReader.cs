@@ -59,14 +59,14 @@ public class STBlockReader : BlockReader
     public override TermsEnum.SeekStatus SeekCeil(BytesRef searchedTerm)
     {
         TermsEnum.SeekStatus seekStatus = SeekCeilIgnoreField(searchedTerm);
-        if (seekStatus != SeekStatus.END)
+        if (seekStatus != SeekStatus.End)
         {
             if (!TermOccursInField())
             {
                 // The term does not occur for the field.
                 // We have to move the iterator to the next valid term for the field.
                 BytesRef nextTerm = Next();
-                seekStatus = nextTerm == null ? SeekStatus.END : SeekStatus.NOT_FOUND;
+                seekStatus = nextTerm == null ? SeekStatus.End : SeekStatus.NotFound;
             }
         }
 

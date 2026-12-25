@@ -309,7 +309,7 @@ internal sealed class IntersectTermsEnumFrame
                 else
                 {
                     termState.docFreq = token >>> 1;
-                    if (ite.fr.fieldInfo.GetIndexOptions() == IndexOptions.DOCS)
+                    if (ite.fr.fieldInfo.GetIndexOptions() == IndexOptions.Docs)
                     {
                         termState.totalTermFreq = termState.docFreq;
                     }

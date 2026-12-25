@@ -21,7 +21,7 @@ public class RemoveDuplicatesTokenFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "removeDuplicates";
+    public static readonly string Name = "removeDuplicates";
     /// <summary>
     /// Creates a new RemoveDuplicatesTokenFilterFactory
     /// </summary>

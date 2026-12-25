@@ -10,7 +10,7 @@ public class TestTurkishLowerCaseFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestCasing()
     {
         TextReader reader = new StringReader("AĞACI");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("TurkishLowerCase").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "ağacı" });

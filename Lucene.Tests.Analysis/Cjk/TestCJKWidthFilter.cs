@@ -16,7 +16,7 @@ public class TestCJKWidthFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer source = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(source, new CJKWidthFilter(source));
         }
     }
@@ -49,7 +49,7 @@ public class TestCJKWidthFilter : BaseTokenStreamTestCase
 
     public virtual void TestRandomData()
     {
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
     }
 
     public virtual void TestEmptyTerm()

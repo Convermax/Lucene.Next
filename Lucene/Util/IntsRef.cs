@@ -4,7 +4,7 @@ namespace Lucene.Util;
 
 /// <summary>
 /// Represents int[], as a slice (offset + length) into an existing int[]. The <c>Ints</c> member
-/// should never be null; use <c>EMPTY_INTS</c> if necessary.
+/// should never be null; use <c>EmptyInts</c> if necessary.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class IntsRef : IComparable<IntsRef>, ICloneable
@@ -12,7 +12,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// <summary>
     /// An empty integer array for convenience
     /// </summary>
-    public static readonly int[] EMPTY_INTS = new int[0];
+    public static readonly int[] EmptyInts = new int[0];
     /// <summary>
     /// The contents of the IntsRef. Should never be <c>null</c>.
     /// </summary>
@@ -26,11 +26,11 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// </summary>
     public int length;
     /// <summary>
-    /// Create a IntsRef with <see cref="EMPTY_INTS"/>
+    /// Create a IntsRef with <see cref="EmptyInts"/>
     /// </summary>
     public IntsRef()
     {
-        ints = EMPTY_INTS;
+        ints = EmptyInts;
     }
 
     /// <summary>

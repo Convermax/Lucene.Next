@@ -49,7 +49,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
 
     protected override Circle NextCircle()
     {
-        double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2.0 + 1.0;
+        double radiusMeters = Random().NextDouble() * GeoUtils.EarthMeanRadiusMeters * Math.PI / 2.0 + 1.0;
         return new Circle(NextLatitude(), NextLongitude(), radiusMeters);
     }
 
@@ -158,30 +158,30 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
     /// </summary>
     public enum ShapeType
     {
-        POINT,
-        LINE,
-        POLYGON,
-        MIXED
+        Point,
+        Line,
+        Polygon,
+        Mixed
     }
 }
 
 public static class BaseLatLonSpatialTestCaseShapeTypeUtils
 {
     static BaseLatLonSpatialTestCase.ShapeType[] subList = new BaseLatLonSpatialTestCase.ShapeType[] {
-        BaseLatLonSpatialTestCase.ShapeType.POINT,
-        BaseLatLonSpatialTestCase.ShapeType.LINE,
-        BaseLatLonSpatialTestCase.ShapeType.POLYGON
+        BaseLatLonSpatialTestCase.ShapeType.Point,
+        BaseLatLonSpatialTestCase.ShapeType.Line,
+        BaseLatLonSpatialTestCase.ShapeType.Polygon
     };
     //TODO: this instance of new Random() should be from parent class, but its go from nowhere
     public static object NextShape(this BaseLatLonSpatialTestCase.ShapeType type)
     {
         switch (type)
         {
-            case BaseLatLonSpatialTestCase.ShapeType.POINT:
+            case BaseLatLonSpatialTestCase.ShapeType.Point:
                 return GeoTestUtil.NextPoint();
-            case BaseLatLonSpatialTestCase.ShapeType.LINE:
+            case BaseLatLonSpatialTestCase.ShapeType.Line:
                 return GeoTestUtil.NextLine();
-            case BaseLatLonSpatialTestCase.ShapeType.POLYGON:
+            case BaseLatLonSpatialTestCase.ShapeType.Polygon:
                 while (true)
                 {
                     Polygon p = GeoTestUtil.NextPolygon();
@@ -195,7 +195,7 @@ public static class BaseLatLonSpatialTestCaseShapeTypeUtils
                         // if we can't tessellate; then random polygon generator created a malformed shape
                     }
                 }
-            case BaseLatLonSpatialTestCase.ShapeType.MIXED:
+            case BaseLatLonSpatialTestCase.ShapeType.Mixed:
                 return RandomPicks.RandomFrom(new Random(), subList).NextShape();
             default:
                 throw new NotImplementedException();

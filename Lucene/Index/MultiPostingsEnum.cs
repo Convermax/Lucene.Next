@@ -106,7 +106,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
                     doc = current.Advance(target - currentBase);
                 }
 
-                if (doc == NO_MORE_DOCS)
+                if (doc == NoMoreDocs)
                 {
                     current = null;
                 }
@@ -117,7 +117,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
             }
             else if (upto == numSubs - 1)
             {
-                return this.doc = NO_MORE_DOCS;
+                return this.doc = NoMoreDocs;
             }
             else
             {
@@ -136,7 +136,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
             {
                 if (upto == numSubs - 1)
                 {
-                    return this.doc = NO_MORE_DOCS;
+                    return this.doc = NoMoreDocs;
                 }
                 else
                 {
@@ -147,7 +147,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
             }
 
             int doc = current.NextDoc();
-            if (doc != NO_MORE_DOCS)
+            if (doc != NoMoreDocs)
             {
                 return this.doc = currentBase + doc;
             }

@@ -7,11 +7,11 @@ using Xunit;
 namespace Lucene.Tests.Util;
 
 [Randomized]
-[DetectThreadLeaks(scope: DetectThreadLeaks.Scope.SUITE)]
+[DetectThreadLeaks(scope: DetectThreadLeaks.Scope.Suite)]
 [DetectThreadLeaks.LingerTime(millis: 20000)]
 [DetectThreadLeaks.ExcludeThreads(typeof(SystemThreadFilter), typeof(IsSystemThread))]
 //[Timeout(value: 2, unit: TimeUnit.HOURS)]
-[Execution(value: ExecutionMode.SAME_THREAD, reason: "single-threaded for backward compatibility.")]
+[Execution(value: ExecutionMode.SameThread, reason: "single-threaded for backward compatibility.")]
 [ExtendWith(typeof(EnsureSequentialExecution))]
 [TestMethodOrder(typeof(CustomMethodOrderer))]
 public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
@@ -110,7 +110,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
      // state.
     internal sealed class SuiteFailureTracker : IAfterAllCallback, IBeforeAllCallback, ITestWatcher, ISuiteFailureState, IInvocationInterceptor
     {
-        private static readonly ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.Create(typeof(SuiteFailureTracker));
+        private static readonly ExtensionContext.Namespace Namespace = ExtensionContext.Namespace.Create(typeof(SuiteFailureTracker));
         private volatile bool hadFailures;
         public void BeforeAll(ExtensionContext context)
         {
@@ -118,7 +118,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             // Register a Closeable invoked after all the other callbacks have been called:
             // @BeforeAll/@AfterAll lifecycle methods and peer extension afterAll callbacks
             // (e.g. DetectThreadLeaks).
-            context.GetStore(NAMESPACE).Put("failureCheck", new ActionDisposable(() => CheckContextException(context)));
+            context.GetStore(Namespace).Put("failureCheck", new ActionDisposable(() => CheckContextException(context)));
         }
 
         public void AfterAll(ExtensionContext context)
@@ -335,8 +335,8 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
 
     internal class PrintReproduceInfoExtension : IBeforeAllCallback, ITestWatcher, IInvocationInterceptor
     {
-        public static readonly string TEST_REPRO_LEAD = TestEnvInfo.TEST_REPRO_LEAD;
-        public static readonly string TEST_ENV_LEAD = TestEnvInfo.TEST_ENV_LEAD;
+        public static readonly string TestReproLead = TestEnvInfo.TestReproLead;
+        public static readonly string TestEnvLead = TestEnvInfo.TestEnvLead;
         // Used for tests only to replace syserrs.
         public static Stream debugStream;
         internal TestEnvInfo testEnvInfo;
@@ -539,7 +539,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         var testMethodsWithoutAnnotations = ReflectionSupport.FindMethods(testInfo.GetTestClass().OrElseThrow(), (m) =>
         {
             return m.Name.StartsWith("Test", StringComparison.Ordinal) && !ModifierSupport.IsStatic(m) && !AnnotationSupport.IsAnnotated(m, typeof(Test));
-        }, HierarchyTraversalMode.BOTTOM_UP);
+        }, HierarchyTraversalMode.BottomUp);
         if (testMethodsWithoutAnnotations.Count > 0)
         {
             throw new InvalidOperationException("test* methods must be annotated with @Test in junit5/jupiter, the following are not: " + string.Concat(testMethodsWithoutAnnotations.Select(m => "\n  - " + m.DeclaringType?.FullName + "#" + m.Name)));

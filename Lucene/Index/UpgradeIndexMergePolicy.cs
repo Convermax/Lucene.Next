@@ -44,7 +44,7 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
     /// </summary>
     protected virtual bool ShouldUpgradeSegment(SegmentCommitInfo si)
     {
-        return !Version.LATEST.Equals(si.info.GetVersion());
+        return !Version.Latest.Equals(si.info.GetVersion());
     }
 
     public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)

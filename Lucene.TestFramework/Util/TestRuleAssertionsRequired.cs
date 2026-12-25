@@ -26,7 +26,7 @@ public class TestRuleAssertionsRequired : TestRule
     internal static void CheckAssertionStatus()
     {
         var assertsEnabled = Asserts.Enabled;
-        if (assertsEnabled != LuceneTestCase.TEST_ASSERTS_ENABLED)
+        if (assertsEnabled != LuceneTestCase.TestAssertsEnabled)
         {
             string msg = "Assertions mismatch: ";
             if (assertsEnabled)
@@ -38,7 +38,7 @@ public class TestRuleAssertionsRequired : TestRule
                 msg += "-ea was not specified";
             }
 
-            if (LuceneTestCase.TEST_ASSERTS_ENABLED)
+            if (LuceneTestCase.TestAssertsEnabled)
             {
                 msg += " but -Dtests.asserts=true";
             }

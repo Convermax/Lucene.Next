@@ -11,7 +11,7 @@ internal sealed class LatLonPointSortField : SortField
 {
     internal readonly double latitude;
     internal readonly double longitude;
-    internal LatLonPointSortField(string field, double latitude, double longitude) : base(field, SortFieldType.CUSTOM, false, double.PositiveInfinity)
+    internal LatLonPointSortField(string field, double latitude, double longitude) : base(field, SortFieldType.Custom, false, double.PositiveInfinity)
     {
         if (field == null)
         {

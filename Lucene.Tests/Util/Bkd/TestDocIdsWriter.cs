@@ -6,10 +6,10 @@ namespace Lucene.Util.Bkd;
 
 public class TestDocIdsWriter : LuceneTestCase
 {
-    private static readonly int[] VERSIONS = new int[]
+    private static readonly int[] Versions = new int[]
     {
-        BKDWriter.VERSION_META_FILE,
-        BKDWriter.VERSION_CURRENT
+        BKDWriter.VersionMetaFile,
+        BKDWriter.VersionCurrent
     };
     public virtual void TestRandom()
     {
@@ -18,7 +18,7 @@ public class TestDocIdsWriter : LuceneTestCase
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
-                int count = Random().NextBoolean() ? 1 + Random().NextInt(5000) : BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE;
+                int count = Random().NextBoolean() ? 1 + Random().NextInt(5000) : BKDConfig.DefaultMaxPointsInLeafNode;
                 int[] docIDs = new int[count];
                 int bpv = TestUtil.NextInt(Random(), 1, 32);
                 for (int i = 0; i < docIDs.Length; ++i)
@@ -58,7 +58,7 @@ public class TestDocIdsWriter : LuceneTestCase
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
-                int count = Random().NextBoolean() ? 1 + Random().NextInt(5000) : BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE;
+                int count = Random().NextBoolean() ? 1 + Random().NextInt(5000) : BKDConfig.DefaultMaxPointsInLeafNode;
                 int[] docIDs = new int[count];
                 int min = Random().NextInt(1000);
                 int bpv = TestUtil.NextInt(Random(), 1, 16);
@@ -117,9 +117,9 @@ public class TestDocIdsWriter : LuceneTestCase
     {
         long len;
         // It is hard to get BPV24-encoded docs in TextLuceneXXPointsFormat, test bwc here as well.
-        int version = VERSIONS[Random().NextInt(VERSIONS.Length)];
+        int version = Versions[Random().NextInt(Versions.Length)];
         DocIdsWriter docIdsWriter = new DocIdsWriter(ints.Length, version);
-        using (IndexOutput @out = dir.CreateOutput("tmp", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("tmp", IOContext.Default))
         {
             docIdsWriter.WriteDocIds(ints, 0, ints.Length, @out);
             len = @out.GetFilePointer();
@@ -130,7 +130,7 @@ public class TestDocIdsWriter : LuceneTestCase
             }
         }
 
-        using (IndexInput @in = dir.OpenInput("tmp", IOContext.READONCE))
+        using (IndexInput @in = dir.OpenInput("tmp", IOContext.Readonce))
         {
             int[] read = new int[ints.Length];
             docIdsWriter.ReadInts(@in, ints.Length, read);
@@ -138,7 +138,7 @@ public class TestDocIdsWriter : LuceneTestCase
             AssertEquals(len, @in.GetFilePointer());
         }
 
-        using (IndexInput @in = dir.OpenInput("tmp", IOContext.READONCE))
+        using (IndexInput @in = dir.OpenInput("tmp", IOContext.Readonce))
         {
             int[] read = new int[ints.Length];
             docIdsWriter.ReadInts(@in, ints.Length, new AnonymousIntersectVisitor(read), new int[ints.Length]);

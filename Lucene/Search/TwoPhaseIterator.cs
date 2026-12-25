@@ -65,9 +65,9 @@ public abstract class TwoPhaseIterator
         {
             for (; ; doc = @in.NextDoc())
             {
-                if (doc == NO_MORE_DOCS)
+                if (doc == NoMoreDocs)
                 {
-                    return NO_MORE_DOCS;
+                    return NoMoreDocs;
                 }
                 else if (twoPhaseIterator.Matches())
                 {
@@ -89,7 +89,7 @@ public abstract class TwoPhaseIterator
 
     /// <summary>
     /// Return whether the current doc ID that <see cref="Approximation()"/> is on matches. This method
-    /// should only be called when the iterator is positioned -- ie. not when <see cref="DocIdSetIterator.DocID()"/> is <c>-1</c> or <see cref="DocIdSetIterator.NO_MORE_DOCS"/> -- and at most
+    /// should only be called when the iterator is positioned -- ie. not when <see cref="DocIdSetIterator.DocID()"/> is <c>-1</c> or <see cref="DocIdSetIterator.NoMoreDocs"/> -- and at most
     /// once.
     /// </summary>
     public abstract bool Matches();
@@ -178,7 +178,7 @@ public abstract class TwoPhaseIterator
     {
         DocIdSetIterator approximation = Approximation();
         int upperBound = Math.Min(bitSet.Length(), upTo - offset);
-        for (int i = bitSet.NextSetBit(0); i != DocIdSetIterator.NO_MORE_DOCS && i < upperBound; i = i + 1 >= bitSet.Length() ? DocIdSetIterator.NO_MORE_DOCS : bitSet.NextSetBit(i + 1))
+        for (int i = bitSet.NextSetBit(0); i != DocIdSetIterator.NoMoreDocs && i < upperBound; i = i + 1 >= bitSet.Length() ? DocIdSetIterator.NoMoreDocs : bitSet.NextSetBit(i + 1))
         {
             int doc = offset + i;
             int approxDoc = approximation.DocID();

@@ -97,7 +97,7 @@ public class TestMergeDocValuesCarryOverRace : LuceneTestCase
     private static Document Doc(string key)
     {
         Document doc = new Document();
-        doc.Add(new StringField("key", key, Field.Store.NO));
+        doc.Add(new StringField("key", key, Field.Store.No));
         doc.Add(new NumericDocValuesField("n", 0));
         return doc;
     }
@@ -113,7 +113,7 @@ public class TestMergeDocValuesCarryOverRace : LuceneTestCase
     {
         try
         {
-            AssertTrue("timed out", latch.Await(30, TimeUnit.SECONDS));
+            AssertTrue("timed out", latch.Await(30, TimeUnit.Seconds));
         }
         catch (System.Threading.ThreadInterruptedException e)
         {

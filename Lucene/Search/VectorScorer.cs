@@ -11,7 +11,7 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface IVectorScorer
 {
-    internal static int DEFAULT_BULK_BATCH_SIZE = 64;
+    internal static int DefaultBulkBatchSize = 64;
     /// <summary>
     /// Compute the score for the current document ID.
     /// </summary>
@@ -44,10 +44,10 @@ public interface IVectorScorer
                 iterator.NextDoc();
             }
 
-            buffer.GrowNoCopy(DEFAULT_BULK_BATCH_SIZE);
+            buffer.GrowNoCopy(DefaultBulkBatchSize);
             int size = 0;
             float maxScore = float.NegativeInfinity;
-            for (int doc = iterator.DocID(); doc < upTo && size < DEFAULT_BULK_BATCH_SIZE; doc = iterator.NextDoc())
+            for (int doc = iterator.DocID(); doc < upTo && size < DefaultBulkBatchSize; doc = iterator.NextDoc())
             {
                 if (liveDocs == null || liveDocs[doc])
                 {
@@ -91,9 +91,9 @@ public interface IVectorScorer
                     matches.NextDoc();
                 }
 
-                buffer.GrowNoCopy(DEFAULT_BULK_BATCH_SIZE);
+                buffer.GrowNoCopy(DefaultBulkBatchSize);
                 int size = 0;
-                for (int doc = matches.DocID(); doc < upTo && size < DEFAULT_BULK_BATCH_SIZE; doc = matches.NextDoc())
+                for (int doc = matches.DocID(); doc < upTo && size < DefaultBulkBatchSize; doc = matches.NextDoc())
                 {
                     if (liveDocs == null || liveDocs[doc])
                     {
@@ -127,11 +127,11 @@ public interface IVectorScorer
                 {
                     matches.NextDoc();
                 }
-                buffer.GrowNoCopy(DEFAULT_BULK_BATCH_SIZE);
-                docIds = ArrayUtil.GrowNoCopy(docIds, DEFAULT_BULK_BATCH_SIZE);
+                buffer.GrowNoCopy(DefaultBulkBatchSize);
+                docIds = ArrayUtil.GrowNoCopy(docIds, DefaultBulkBatchSize);
                 int size = 0;
                 for (int doc = matches.DocID();
-                    doc < upTo && size < DEFAULT_BULK_BATCH_SIZE;
+                    doc < upTo && size < DefaultBulkBatchSize;
                     doc = matches.NextDoc())
                 {
                     if (liveDocs == null || liveDocs.Get(doc))

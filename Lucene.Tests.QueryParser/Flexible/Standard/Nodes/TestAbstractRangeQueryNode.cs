@@ -42,7 +42,7 @@ public class TestAbstractRangeQueryNode : LuceneTestCase
     /* GITHUB#7865 bug in toQueryString() */
     public virtual void TestPointRangeQueryNode()
     {
-        NumberFormat format = NumberFormat.GetIntegerInstance(Locale.ROOT);
+        NumberFormat format = NumberFormat.GetIntegerInstance(Locale.Root);
         PointQueryNode lower = new PointQueryNode("FIELD", 1, format);
         PointQueryNode upper = new PointQueryNode("FIELD", 999, format);
         PointRangeQueryNode origNode = new PointRangeQueryNode(lower, upper, true, true, new PointsConfig(format, typeof(int)));

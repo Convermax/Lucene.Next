@@ -26,14 +26,14 @@ internal sealed class LatLonShapeQuery : SpatialQuery
 
     private static LatLonGeometry[] ValidateGeometries(ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries)
     {
-        if (geometries != null && queryRelation == QueryRelation.WITHIN)
+        if (geometries != null && queryRelation == QueryRelation.Within)
         {
             foreach (LatLonGeometry geometry in geometries)
             {
                 if (geometry is Line)
                 {
                     // TODO: line queries do not support within relations
-                    throw new ArgumentException("LatLonShapeQuery does not support " + QueryRelation.WITHIN + " queries with line geometries");
+                    throw new ArgumentException("LatLonShapeQuery does not support " + QueryRelation.Within.Name() + " queries with line geometries");
                 }
             }
         }
@@ -56,9 +56,9 @@ internal sealed class LatLonShapeQuery : SpatialQuery
         protected override PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
         {
             double minLat = GeoEncodingUtils.DecodeLatitude(NumericUtils.SortableBytesToInt(minTriangle, 0));
-            double minLon = GeoEncodingUtils.DecodeLongitude(NumericUtils.SortableBytesToInt(minTriangle, ShapeField.BYTES));
-            double maxLat = GeoEncodingUtils.DecodeLatitude(NumericUtils.SortableBytesToInt(maxTriangle, 2 * ShapeField.BYTES));
-            double maxLon = GeoEncodingUtils.DecodeLongitude(NumericUtils.SortableBytesToInt(maxTriangle, 3 * ShapeField.BYTES));
+            double minLon = GeoEncodingUtils.DecodeLongitude(NumericUtils.SortableBytesToInt(minTriangle, ShapeField.Bytes));
+            double maxLat = GeoEncodingUtils.DecodeLatitude(NumericUtils.SortableBytesToInt(maxTriangle, 2 * ShapeField.Bytes));
+            double maxLon = GeoEncodingUtils.DecodeLongitude(NumericUtils.SortableBytesToInt(maxTriangle, 3 * ShapeField.Bytes));
             // check internal node against query
             return component2D.Relate(minLon, maxLon, minLat, maxLat);
         }
@@ -71,14 +71,14 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case DecodedTriangle.TYPE.POINT:
+                    case DecodedTriangle.TYPE.Point:
                         {
                             double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                             double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
                             return component2D.Contains(alon, alat);
                         }
 
-                    case DecodedTriangle.TYPE.LINE:
+                    case DecodedTriangle.TYPE.Line:
                         {
                             double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                             double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
@@ -87,7 +87,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                             return component2D.IntersectsLine(alon, alat, blon, blat);
                         }
 
-                    case DecodedTriangle.TYPE.TRIANGLE:
+                    case DecodedTriangle.TYPE.Triangle:
                         {
                             double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                             double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
@@ -99,7 +99,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
                 }
             };
         }
@@ -112,14 +112,14 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case DecodedTriangle.TYPE.POINT:
+                    case DecodedTriangle.TYPE.Point:
                         {
                             double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                             double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
                             return component2D.Contains(alon, alat);
                         }
 
-                    case DecodedTriangle.TYPE.LINE:
+                    case DecodedTriangle.TYPE.Line:
                         {
                             double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                             double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
@@ -128,7 +128,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                             return component2D.ContainsLine(alon, alat, blon, blat);
                         }
 
-                    case DecodedTriangle.TYPE.TRIANGLE:
+                    case DecodedTriangle.TYPE.Triangle:
                         {
                             double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                             double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
@@ -140,7 +140,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
                 }
             };
         }
@@ -153,14 +153,14 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case DecodedTriangle.TYPE.POINT:
+                    case DecodedTriangle.TYPE.Point:
                         {
                             double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                             double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
                             return component2D.WithinPoint(alon, alat);
                         }
 
-                    case DecodedTriangle.TYPE.LINE:
+                    case DecodedTriangle.TYPE.Line:
                         {
                             double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                             double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
@@ -169,7 +169,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                             return component2D.WithinLine(alon, alat, scratchTriangle.ab, blon, blat);
                         }
 
-                    case DecodedTriangle.TYPE.TRIANGLE:
+                    case DecodedTriangle.TYPE.Triangle:
                         {
                             double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                             double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
@@ -181,7 +181,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
                 }
             };
         }

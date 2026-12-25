@@ -14,5 +14,5 @@ public interface IPayloadDecoder
     /// <summary>
     /// A <see cref="IPayloadDecoder"/> that interprets the bytes of a payload as a float
     /// </summary>
-    internal static IPayloadDecoder.ComputePayloadFactor FLOAT_DECODER = (bytes) => bytes == null ? 1 : bytes.bytes[bytes.offset];
+    internal static IPayloadDecoder.ComputePayloadFactor FloatDecoder = (bytes) => bytes == null ? 1 : bytes.bytes[bytes.offset];
 }

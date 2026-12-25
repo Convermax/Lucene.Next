@@ -12,7 +12,7 @@ public class FileSystemProvider
 
     public virtual void Copy(FileSystemInfo source, FileSystemInfo target, CopyOption[] options)
     {
-        bool overwrite = options.Any(o => o is Files.StandardCopyOptionWrapper { Option: StandardCopyOption.REPLACE_EXISTING });
+        bool overwrite = options.Any(o => o is Files.StandardCopyOptionWrapper { Option: StandardCopyOption.ReplaceExisting });
         Files.WithJavaErrors(target, () =>
         {
             if (Directory.Exists(source.FullName))
@@ -107,7 +107,7 @@ public class FileSystemProvider
     public virtual void Move(FileSystemInfo source, FileSystemInfo target, CopyOption[] options)
     {
         // The JDK replaces an existing target on an atomic move too, on Windows and on Unix.
-        bool overwrite = options.Any(o => o is Files.StandardCopyOptionWrapper { Option: StandardCopyOption.REPLACE_EXISTING or StandardCopyOption.ATOMIC_MOVE });
+        bool overwrite = options.Any(o => o is Files.StandardCopyOptionWrapper { Option: StandardCopyOption.ReplaceExisting or StandardCopyOption.AtomicMove });
         Files.WithJavaErrors(target, () =>
         {
             if (Directory.Exists(source.FullName))

@@ -28,19 +28,19 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Denotes a flush trigger is disabled.
     /// </summary>
-    public static readonly int DISABLE_AUTO_FLUSH = -1;
+    public static readonly int DisableAutoFlush = -1;
     /// <summary>
     /// Disabled by default (because IndexWriter flushes by RAM usage by default).
     /// </summary>
-    public static readonly int DEFAULT_MAX_BUFFERED_DELETE_TERMS = DISABLE_AUTO_FLUSH;
+    public static readonly int DefaultMaxBufferedDeleteTerms = DisableAutoFlush;
     /// <summary>
     /// Disabled by default (because IndexWriter flushes by RAM usage by default).
     /// </summary>
-    public static readonly int DEFAULT_MAX_BUFFERED_DOCS = DISABLE_AUTO_FLUSH;
+    public static readonly int DefaultMaxBufferedDocs = DisableAutoFlush;
     /// <summary>
     /// Default value is 16 MB (which means flush when buffered docs consume approximately 16 MB RAM).
     /// </summary>
-    public static readonly double DEFAULT_RAM_BUFFER_SIZE_MB = 16.0;
+    public static readonly double DefaultRamBufferSizeMb = 16.0;
     // We changed this default to true with concurrent deletes/updates (LUCENE-7868),
     // because we will otherwise need to open and close segment readers more frequently.
     // False is still supported, but will have worse performance since readers will
@@ -48,31 +48,31 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Default setting (true) for <see cref="SetReaderPooling"/>.
     /// </summary>
-    public static readonly bool DEFAULT_READER_POOLING = true;
+    public static readonly bool DefaultReaderPooling = true;
     /// <summary>
     /// Default value is 1945. Change using <see cref="SetRAMPerThreadHardLimitMB(int)"/>
     /// </summary>
-    public static readonly int DEFAULT_RAM_PER_THREAD_HARD_LIMIT_MB = 1945;
+    public static readonly int DefaultRamPerThreadHardLimitMb = 1945;
     /// <summary>
     /// Default value for compound file system for newly written segments (set to <c>true</c>).
     /// For batch indexing with very large ram buffers use <c>false</c>
     /// </summary>
-    public static readonly bool DEFAULT_USE_COMPOUND_FILE_SYSTEM = true;
+    public static readonly bool DefaultUseCompoundFileSystem = true;
     /// <summary>
     /// Default value for whether calls to <see cref="IndexWriter.Dispose()"/> include a commit.
     /// </summary>
-    public static readonly bool DEFAULT_COMMIT_ON_CLOSE = true;
+    public static readonly bool DefaultCommitOnClose = true;
     /// <summary>
     /// Default value for time to wait for merges on commit or getReader (when using a <see cref="MergePolicy"/> that implements <see cref="MergePolicy.FindFullFlushMerges"/>).
     /// </summary>
-    public static readonly long DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS = 500;
+    public static readonly long DefaultMaxFullFlushMergeWaitMillis = 500;
 
     /// <summary>
     /// Default maximum number of sparse doc-values overlays a field keeps before they are folded into
     /// one: <c>8</c>. <c>0</c> disables the feature (classic full-column rewrite); higher values
     /// lower write amplification but keep more overlays (hence more files) live to merge at read time.
     /// </summary>
-    public static readonly int DEFAULT_MAX_DOC_VALUES_OVERLAYS = 8;
+    public static readonly int DefaultMaxDocValuesOverlays = 8;
 
     // indicates whether this config instance is already attached to a writer.
     // not final so that it can be cloned properly.
@@ -139,21 +139,21 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// </para>
     /// <para>
     /// <b>NOTE</b>: Changing the creation version reduces backward compatibility guarantees. The
-    /// value must be between <c>Version.MIN_SUPPORTED_MAJOR</c> and the major of <c>Version.LATEST</c>, inclusive. A lower creation version means the index will become unopenable
-    /// sooner when <c>Version.MIN_SUPPORTED_MAJOR</c> is later bumped.
+    /// value must be between <c>Version.MinSupportedMajor</c> and the major of <c>Version.LATEST</c>, inclusive. A lower creation version means the index will become unopenable
+    /// sooner when <c>Version.MinSupportedMajor</c> is later bumped.
     /// </para>
     /// </summary>
     /// <param name="indexCreatedVersionMajor">the major version to use for compatibility</param>
     public IndexWriterConfig SetIndexCreatedVersionMajor(int indexCreatedVersionMajor)
     {
-        if (indexCreatedVersionMajor > Version.LATEST.major)
+        if (indexCreatedVersionMajor > Version.Latest.major)
         {
-            throw new ArgumentException("indexCreatedVersionMajor may not be in the future: current major version is " + Version.LATEST.major + ", but got: " + indexCreatedVersionMajor);
+            throw new ArgumentException("indexCreatedVersionMajor may not be in the future: current major version is " + Version.Latest.major + ", but got: " + indexCreatedVersionMajor);
         }
 
-        if (indexCreatedVersionMajor < Version.MIN_SUPPORTED_MAJOR)
+        if (indexCreatedVersionMajor < Version.MinSupportedMajor)
         {
-            throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + Version.MIN_SUPPORTED_MAJOR + ", but got: " + indexCreatedVersionMajor);
+            throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + Version.MinSupportedMajor + ", but got: " + indexCreatedVersionMajor);
         }
 
         this.createdVersionMajor = indexCreatedVersionMajor;
@@ -328,7 +328,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// rewriting the whole column. This trades some read cost for much lower write amplification on
     /// frequently updated fields. Pass <c>0</c> to disable the feature and keep the classic
     /// full-column rewrite; any value <c>&gt; 0</c> enables it, keeping up to that many overlays before
-    /// a fold. Enabled by default (see <see cref="DEFAULT_MAX_DOC_VALUES_OVERLAYS"/>).
+    /// a fold. Enabled by default (see <see cref="DefaultMaxDocValuesOverlays"/>).
     /// </para>
     /// <para>
     /// Only takes effect when IndexWriter is first created.
@@ -370,7 +370,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <see cref="GetRAMBufferSizeMB()"/> has not been exceeded. This is a safety limit to prevent a <see cref="DocumentsWriterPerThread"/> from address space exhaustion due to its internal 32 bit signed
     /// integer based memory addressing. The given value must be less that 2GB (2048MB)
     /// </summary>
-    /// <seealso cref="DEFAULT_RAM_PER_THREAD_HARD_LIMIT_MB"/>
+    /// <seealso cref="DefaultRamPerThreadHardLimitMb"/>
     public IndexWriterConfig SetRAMPerThreadHardLimitMB(int perThreadHardLimitMB)
     {
         if (perThreadHardLimitMB <= 0 || perThreadHardLimitMB >= 2048)
@@ -419,7 +419,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
 
     /// <summary>
     /// Information about merges, deletes and a message when maxFieldLength is reached will be printed
-    /// to this. Must not be null, but <c>InfoStream.NO_OUTPUT</c> may be used to suppress output.
+    /// to this. Must not be null, but <c>InfoStream.noOutput</c> may be used to suppress output.
     /// </summary>
     public IndexWriterConfig SetInfoStream(InfoStream infoStream)
     {
@@ -484,7 +484,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Expert: sets the amount of time to wait for merges (during <see cref="IndexWriter.Commit"/> or <see cref="IndexWriter.GetReader(bool, bool)"/>) returned by MergePolicy.findFullFlushMerges(...). If
     /// this time is reached, we proceed with the commit based on segments merged up to that point. The
     /// merges are not aborted, and will still run to completion independent of the commit or getReader
-    /// call, like natural segment merges. The default is <c><see cref="Lucene.Index.IndexWriterConfig.DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS"/></c>.
+    /// call, like natural segment merges. The default is <c><see cref="Lucene.Index.IndexWriterConfig.DefaultMaxFullFlushMergeWaitMillis"/></c>.
     /// </para>
     /// <para>
     /// Note: Which segments would get merged depends on the implementation of <c>MergePolicy.FindFullFlushMerges(MergeTrigger, SegmentInfos, MergeContext)</c>
@@ -615,14 +615,14 @@ public enum OpenMode
     /// <summary>
     /// Creates a new index or overwrites an existing one.
     /// </summary>
-    CREATE,
+    Create,
     /// <summary>
     /// Opens an existing index.
     /// </summary>
-    APPEND,
+    Append,
     /// <summary>
     /// Creates a new index, if one does not exist, otherwise opens the index and documents will be
     /// appended.
     /// </summary>
-    CREATE_OR_APPEND
+    CreateOrAppend
 }

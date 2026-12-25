@@ -19,7 +19,7 @@ public class SpanishPluralStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "spanishPluralStem";
+    public static readonly string Name = "spanishPluralStem";
     /// <summary>
     /// Default ctor for compatibility with SPI
     /// </summary>

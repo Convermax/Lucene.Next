@@ -18,15 +18,15 @@ public class TopDocs
     /// <summary>
     /// Internal comparator with shardIndex
     /// </summary>
-    private static readonly IComparer<ScoreDoc> SHARD_INDEX_TIE_BREAKER = Comparator.ComparingInt<ScoreDoc>((d) => d.shardIndex);
+    private static readonly IComparer<ScoreDoc> ShardIndexTieBreaker = Comparator.ComparingInt<ScoreDoc>((d) => d.shardIndex);
     /// <summary>
     /// Internal comparator with docID
     /// </summary>
-    private static readonly IComparer<ScoreDoc> DOC_ID_TIE_BREAKER = Comparator.ComparingInt<ScoreDoc>((d) => d.doc);
+    private static readonly IComparer<ScoreDoc> DocIdTieBreaker = Comparator.ComparingInt<ScoreDoc>((d) => d.doc);
     /// <summary>
     /// Default comparator
     /// </summary>
-    private static readonly IComparer<ScoreDoc> DEFAULT_TIE_BREAKER = SHARD_INDEX_TIE_BREAKER.ThenComparing(DOC_ID_TIE_BREAKER);
+    private static readonly IComparer<ScoreDoc> DefaultTieBreaker = ShardIndexTieBreaker.ThenComparing(DocIdTieBreaker);
     /// <summary>
     /// Constructs a TopDocs.
     /// </summary>
@@ -156,7 +156,7 @@ public class TopDocs
             for (int compIDX = 0; compIDX < sortFields.Length; compIDX++)
             {
                 SortField sortField = sortFields[compIDX];
-                comparators[compIDX] = sortField.GetComparator(1, Pruning.NONE);
+                comparators[compIDX] = sortField.GetComparator(1, Pruning.None);
                 reverseMul[compIDX] = sortField.GetReverse() ? -1 : 1;
             }
         }
@@ -207,7 +207,7 @@ public class TopDocs
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static TopDocs Merge(int start, int topN, TopDocs[] shardHits)
     {
-        return MergeAux(null, start, topN, shardHits, DEFAULT_TIE_BREAKER);
+        return MergeAux(null, start, topN, shardHits, DefaultTieBreaker);
     }
 
     /// <summary>
@@ -255,7 +255,7 @@ public class TopDocs
             throw new ArgumentException("sort must be non-null when merging field-docs");
         }
 
-        return (TopFieldDocs)MergeAux(sort, start, topN, shardHits, DEFAULT_TIE_BREAKER);
+        return (TopFieldDocs)MergeAux(sort, start, topN, shardHits, DefaultTieBreaker);
     }
 
     /// <summary>
@@ -289,7 +289,7 @@ public class TopDocs
         }
 
         long totalHitCount = 0;
-        TotalHitsRelation totalHitsRelation = TotalHitsRelation.EQUAL_TO;
+        TotalHitsRelation totalHitsRelation = TotalHitsRelation.EqualTo;
         int availHitCount = 0;
         for (int shardIDX = 0; shardIDX < shardHits.Length; shardIDX++)
         {
@@ -299,9 +299,9 @@ public class TopDocs
             totalHitCount += shard.totalHits.value;
             // If any hit count is a lower bound then the merged
             // total hit count is a lower bound as well
-            if (shard.totalHits.relation == TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO)
+            if (shard.totalHits.relation == TotalHitsRelation.GreaterThanOrEqualTo)
             {
-                totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
+                totalHitsRelation = TotalHitsRelation.GreaterThanOrEqualTo;
             }
 
             if (shard.scoreDocs != null && shard.scoreDocs.Length > 0)
@@ -448,7 +448,7 @@ public class TopDocs
             rrfScoreDocs[i] = new ScoreDoc(doc, score, shardIndex);
         }
 
-        TotalHits totalHits = new TotalHits(totalHitCount, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO);
+        TotalHits totalHits = new TotalHits(totalHitCount, TotalHitsRelation.GreaterThanOrEqualTo);
         return new TopDocs(totalHits, rrfScoreDocs);
     }
 }

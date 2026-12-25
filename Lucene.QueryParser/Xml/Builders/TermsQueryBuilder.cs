@@ -45,7 +45,7 @@ public class TermsQueryBuilder : IQueryBuilder
                 while (ts.IncrementToken())
                 {
                     term = new Term(fieldName, termAtt.GetBytesRef());
-                    bq.Add(new BooleanClause(new TermQuery(term), Occur.SHOULD));
+                    bq.Add(new BooleanClause(new TermQuery(term), Occur.Should));
                 }
 
                 ts.End();

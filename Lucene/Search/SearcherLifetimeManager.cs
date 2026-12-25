@@ -66,7 +66,7 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SearcherLifetimeManager : IDisposable
 {
-    internal static readonly double NANOS_PER_SEC = 1000000000.0;
+    internal static readonly double NanosPerSec = 1000000000.0;
     private class SearcherTracker : IComparable<SearcherTracker>, IDisposable
     {
         public readonly IndexSearcher searcher;
@@ -79,7 +79,7 @@ public class SearcherLifetimeManager : IDisposable
             searcher.GetIndexReader().IncRef();
             // Use nanoTime not currentTimeMillis since it [in
             // theory] reduces risk from clock shift
-            recordTimeSec = JavaSystem.NanoTime() / NANOS_PER_SEC;
+            recordTimeSec = JavaSystem.NanoTime() / NanosPerSec;
         }
 
         // Newer searchers are sort before older ones:
@@ -251,7 +251,7 @@ public class SearcherLifetimeManager : IDisposable
 
             Collections.Sort(trackers);
             double lastRecordTimeSec = 0.0;
-            double now = JavaSystem.NanoTime() / NANOS_PER_SEC;
+            double now = JavaSystem.NanoTime() / NanosPerSec;
             foreach (SearcherTracker tracker in trackers)
             {
                 double ageSec;

@@ -12,7 +12,7 @@ public abstract class FSLockFactory : LockFactory
     /// </summary>
     public static FSLockFactory GetDefault()
     {
-        return NativeFSLockFactory.INSTANCE;
+        return NativeFSLockFactory.Instance;
     }
 
     public override Lock ObtainLock(Directory dir, string lockName)

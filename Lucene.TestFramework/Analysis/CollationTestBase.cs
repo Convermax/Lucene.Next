@@ -19,8 +19,8 @@ public abstract class CollationTestBase : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(analyzer));
         Document doc = new Document();
-        doc.Add(new TextField("content", "ساب", Field.Store.YES));
-        doc.Add(new StringField("body", "body", Field.Store.YES));
+        doc.Add(new TextField("content", "ساب", Field.Store.Yes));
+        doc.Add(new StringField("body", "body", Field.Store.Yes));
         writer.AddDocument(doc);
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
@@ -32,13 +32,13 @@ public abstract class CollationTestBase : LuceneTestCase
         // Collator (or an Arabic one for the case when Farsi searcher not
         // supported).
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(query, Occur.MUST);
-        bq.Add(new TermRangeQuery("content", firstBeg, firstEnd, true, true), Occur.FILTER);
+        bq.Add(query, Occur.Must);
+        bq.Add(new TermRangeQuery("content", firstBeg, firstEnd, true, true), Occur.Filter);
         ScoreDoc[] result = searcher.Search(bq.Build(), 1).scoreDocs;
         AssertEquals("The index Term should not be included.", 0, result.Length);
         bq = new BooleanQuery.Builder();
-        bq.Add(query, Occur.MUST);
-        bq.Add(new TermRangeQuery("content", secondBeg, secondEnd, true, true), Occur.FILTER);
+        bq.Add(query, Occur.Must);
+        bq.Add(new TermRangeQuery("content", secondBeg, secondEnd, true, true), Occur.Filter);
         result = searcher.Search(bq.Build(), 1).scoreDocs;
         AssertEquals("The index Term should be included.", 1, result.Length);
         reader.Dispose();
@@ -54,7 +54,7 @@ public abstract class CollationTestBase : LuceneTestCase
         // orders the U+0698 character before the U+0633 character, so the single
         // index Term below should NOT be returned by a TermRangeQuery with a Farsi
         // Collator (or an Arabic one for the case when Farsi is not supported).
-        doc.Add(new TextField("content", "ساب", Field.Store.YES));
+        doc.Add(new TextField("content", "ساب", Field.Store.Yes));
         writer.AddDocument(doc);
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
@@ -74,8 +74,8 @@ public abstract class CollationTestBase : LuceneTestCase
         Directory farsiIndex = NewDirectory();
         IndexWriter writer = new IndexWriter(farsiIndex, new IndexWriterConfig(analyzer));
         Document doc = new Document();
-        doc.Add(new TextField("content", "ساب", Field.Store.YES));
-        doc.Add(new StringField("body", "body", Field.Store.YES));
+        doc.Add(new TextField("content", "ساب", Field.Store.Yes));
+        doc.Add(new StringField("body", "body", Field.Store.Yes));
         writer.AddDocument(doc);
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(farsiIndex);

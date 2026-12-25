@@ -8,7 +8,7 @@ public interface IQueryParserConstants
     /// <summary>
     /// End of File.
     /// </summary>
-    internal const int EOF = 0;
+    internal const int Eof = 0;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
@@ -36,15 +36,15 @@ public interface IQueryParserConstants
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int OR = 8;
+    internal const int or = 8;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int AND = 9;
+    internal const int And = 9;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int NOT = 10;
+    internal const int Not = 10;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
@@ -56,47 +56,47 @@ public interface IQueryParserConstants
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int LPAREN = 13;
+    internal const int Lparen = 13;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RPAREN = 14;
+    internal const int Rparen = 14;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int COMMA = 15;
+    internal const int Comma = 15;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int COLON = 16;
+    internal const int Colon = 16;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int CARAT = 17;
+    internal const int Carat = 17;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int TRUNCQUOTED = 18;
+    internal const int Truncquoted = 18;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int QUOTED = 19;
+    internal const int Quoted = 19;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int SUFFIXTERM = 20;
+    internal const int Suffixterm = 20;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int TRUNCTERM = 21;
+    internal const int Truncterm = 21;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int TERM = 22;
+    internal const int term = 22;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int NUMBER = 23;
+    internal const int number = 23;
     /// <summary>
     /// Lexical state.
     /// </summary>
@@ -104,7 +104,7 @@ public interface IQueryParserConstants
     /// <summary>
     /// Lexical state.
     /// </summary>
-    internal const int DEFAULT = 1;
+    internal const int Default = 1;
     /// <summary>
     /// Literal token values.
     /// </summary>

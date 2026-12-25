@@ -108,6 +108,6 @@ public class LMDirichletSimilarity : LMSimilarity
 
     public override string GetName()
     {
-        return String.Format(Locale.ROOT, "Dirichlet({0:F6})", GetMu());
+        return String.Format(Locale.Root, "Dirichlet({0:F6})", GetMu());
     }
 }

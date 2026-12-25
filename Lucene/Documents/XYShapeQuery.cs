@@ -40,9 +40,9 @@ internal sealed class XYShapeQuery : SpatialQuery
         protected override PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
         {
             double minY = XYEncodingUtils.Decode(NumericUtils.SortableBytesToInt(minTriangle, 0));
-            double minX = XYEncodingUtils.Decode(NumericUtils.SortableBytesToInt(minTriangle, ShapeField.BYTES));
-            double maxY = XYEncodingUtils.Decode(NumericUtils.SortableBytesToInt(maxTriangle, 2 * ShapeField.BYTES));
-            double maxX = XYEncodingUtils.Decode(NumericUtils.SortableBytesToInt(maxTriangle, 3 * ShapeField.BYTES));
+            double minX = XYEncodingUtils.Decode(NumericUtils.SortableBytesToInt(minTriangle, ShapeField.Bytes));
+            double maxY = XYEncodingUtils.Decode(NumericUtils.SortableBytesToInt(maxTriangle, 2 * ShapeField.Bytes));
+            double maxX = XYEncodingUtils.Decode(NumericUtils.SortableBytesToInt(maxTriangle, 3 * ShapeField.Bytes));
             // check internal node against query
             return component2D.Relate(minX, maxX, minY, maxY);
         }
@@ -55,14 +55,14 @@ internal sealed class XYShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case DecodedTriangle.TYPE.POINT:
+                    case DecodedTriangle.TYPE.Point:
                         {
                             double y = Decode(scratchTriangle.aY);
                             double x = Decode(scratchTriangle.aX);
                             return component2D.Contains(x, y);
                         }
 
-                    case DecodedTriangle.TYPE.LINE:
+                    case DecodedTriangle.TYPE.Line:
                         {
                             double aY = Decode(scratchTriangle.aY);
                             double aX = Decode(scratchTriangle.aX);
@@ -71,7 +71,7 @@ internal sealed class XYShapeQuery : SpatialQuery
                             return component2D.IntersectsLine(aX, aY, bX, bY);
                         }
 
-                    case DecodedTriangle.TYPE.TRIANGLE:
+                    case DecodedTriangle.TYPE.Triangle:
                         {
                             double aY = Decode(scratchTriangle.aY);
                             double aX = Decode(scratchTriangle.aX);
@@ -83,7 +83,7 @@ internal sealed class XYShapeQuery : SpatialQuery
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
                 }
             };
         }
@@ -96,14 +96,14 @@ internal sealed class XYShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case DecodedTriangle.TYPE.POINT:
+                    case DecodedTriangle.TYPE.Point:
                         {
                             double y = Decode(scratchTriangle.aY);
                             double x = Decode(scratchTriangle.aX);
                             return component2D.Contains(x, y);
                         }
 
-                    case DecodedTriangle.TYPE.LINE:
+                    case DecodedTriangle.TYPE.Line:
                         {
                             double aY = Decode(scratchTriangle.aY);
                             double aX = Decode(scratchTriangle.aX);
@@ -112,7 +112,7 @@ internal sealed class XYShapeQuery : SpatialQuery
                             return component2D.ContainsLine(aX, aY, bX, bY);
                         }
 
-                    case DecodedTriangle.TYPE.TRIANGLE:
+                    case DecodedTriangle.TYPE.Triangle:
                         {
                             double aY = Decode(scratchTriangle.aY);
                             double aX = Decode(scratchTriangle.aX);
@@ -124,7 +124,7 @@ internal sealed class XYShapeQuery : SpatialQuery
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
                 }
             };
         }
@@ -137,14 +137,14 @@ internal sealed class XYShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case DecodedTriangle.TYPE.POINT:
+                    case DecodedTriangle.TYPE.Point:
                         {
                             double y = Decode(scratchTriangle.aY);
                             double x = Decode(scratchTriangle.aX);
                             return component2D.WithinPoint(x, y);
                         }
 
-                    case DecodedTriangle.TYPE.LINE:
+                    case DecodedTriangle.TYPE.Line:
                         {
                             double aY = Decode(scratchTriangle.aY);
                             double aX = Decode(scratchTriangle.aX);
@@ -153,7 +153,7 @@ internal sealed class XYShapeQuery : SpatialQuery
                             return component2D.WithinLine(aX, aY, scratchTriangle.ab, bX, bY);
                         }
 
-                    case DecodedTriangle.TYPE.TRIANGLE:
+                    case DecodedTriangle.TYPE.Triangle:
                         {
                             double aY = Decode(scratchTriangle.aY);
                             double aX = Decode(scratchTriangle.aX);
@@ -165,7 +165,7 @@ internal sealed class XYShapeQuery : SpatialQuery
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
                 }
             };
         }

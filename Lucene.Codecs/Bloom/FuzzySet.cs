@@ -33,8 +33,8 @@ public class FuzzySet : IAccountable
     /// </summary>
     public enum ContainsResult
     {
-        MAYBE,
-        NO
+        Maybe,
+        No
     }
 
     private readonly FixedBitSet filter;
@@ -129,11 +129,11 @@ public class FuzzySet : IAccountable
             int bloomPos = ((int)(lsb + i * msb)) & bloomSize;
             if (filter[bloomPos] == false)
             {
-                return ContainsResult.NO;
+                return ContainsResult.No;
             }
         }
 
-        return ContainsResult.MAYBE;
+        return ContainsResult.Maybe;
     }
 
     /// <summary>
@@ -230,7 +230,7 @@ public class FuzzySet : IAccountable
             do
             {
                 bitIndex = filter.NextSetBit(bitIndex);
-                if (bitIndex != DocIdSetIterator.NO_MORE_DOCS)
+                if (bitIndex != DocIdSetIterator.NoMoreDocs)
                 {
                     // Project the larger number into a smaller one effectively
                     // modulo-ing by using the target bitset size as a mask

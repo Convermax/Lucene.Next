@@ -13,13 +13,13 @@ namespace Lucene.Misc;
 [SuppressForbidden(reason: "System.out required: command line tool")]
 public class IndexMergeTool
 {
-    internal static readonly string USAGE = "Usage: IndexMergeTool [OPTION...] <mergedIndex> <index1> <index2> [index3] ...\n" + "Merges source indexes 'index1' .. 'indexN' into 'mergedIndex'\n" + "\n" + "OPTIONS:\n" + " -merge-policy ClassName  specifies MergePolicy class (must be in CLASSPATH).The default is\n" + "                          'org.apache.lucene.index.TieredMergePolicy.TieredMergePolicy'\n" + " -max-segments N          force-merge's the index to a maximum of N segments. Default is\n" + "                          to execute only the merges according to the merge policy.\n" + " -verbose                 print additional details.\n";
+    internal static readonly string Usage = "Usage: IndexMergeTool [OPTION...] <mergedIndex> <index1> <index2> [index3] ...\n" + "Merges source indexes 'index1' .. 'indexN' into 'mergedIndex'\n" + "\n" + "OPTIONS:\n" + " -merge-policy ClassName  specifies MergePolicy class (must be in CLASSPATH).The default is\n" + "                          'org.apache.lucene.index.TieredMergePolicy.TieredMergePolicy'\n" + " -max-segments N          force-merge's the index to a maximum of N segments. Default is\n" + "                          to execute only the merges according to the merge policy.\n" + " -verbose                 print additional details.\n";
     [SuppressForbidden(reason: "System.err required (verbose mode): command line tool")]
     internal class Options
     {
         internal string mergedIndexPath;
         internal string[] indexPaths;
-        internal IndexWriterConfig config = new IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE);
+        internal IndexWriterConfig config = new IndexWriterConfig(null).SetOpenMode(OpenMode.Create);
         internal int maxSegments = 0;
         internal static Options Parse(string[] args)
         {
@@ -51,7 +51,7 @@ public class IndexMergeTool
                         options.config.SetInfoStream(JavaSystem.Err);
                         break;
                     default:
-                        throw new ArgumentException("unrecognized option: '" + args[index] + "'\n" + USAGE);
+                        throw new ArgumentException("unrecognized option: '" + args[index] + "'\n" + Usage);
                 }
 
                 index++;
@@ -61,7 +61,7 @@ public class IndexMergeTool
             int numPaths = args.Length - index;
             if (numPaths < 3)
             {
-                throw new ArgumentException("not enough parameters.\n" + USAGE);
+                throw new ArgumentException("not enough parameters.\n" + Usage);
             }
 
             options.mergedIndexPath = args[index];

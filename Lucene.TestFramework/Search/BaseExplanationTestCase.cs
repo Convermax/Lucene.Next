@@ -15,11 +15,11 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
     protected static IndexReader reader;
     protected static Directory directory;
     protected static Analyzer analyzer;
-    public static readonly string KEY = "KEY";
+    public static readonly string Key = "KEY";
     // boost on this field is the same as the iterator for the doc
-    public static readonly string FIELD = "field";
+    public static readonly string FieldName = "field";
     // same contents, but no field boost
-    public static readonly string ALTFIELD = "alt";
+    public static readonly string Altfield = "alt";
 
     [AfterClass]
     public static void AfterClassTestExplanations()
@@ -53,11 +53,11 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
     public static Document CreateDoc(int index)
     {
         Document doc = new Document();
-        doc.Add(NewStringField(KEY, "" + index, Field.Store.NO));
-        doc.Add(new SortedDocValuesField(KEY, new BytesRef("" + index)));
-        Field f = NewTextField(FIELD, docFields[index], Field.Store.NO);
+        doc.Add(NewStringField(Key, "" + index, Field.Store.No));
+        doc.Add(new SortedDocValuesField(Key, new BytesRef("" + index)));
+        Field f = NewTextField(FieldName, docFields[index], Field.Store.No);
         doc.Add(f);
-        doc.Add(NewTextField(ALTFIELD, docFields[index], Field.Store.NO));
+        doc.Add(NewTextField(Altfield, docFields[index], Field.Store.No));
         return doc;
     }
 
@@ -77,12 +77,12 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
         if (Random().NextBoolean())
         {
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
-            bq.Add(q, Occur.SHOULD);
-            bq.Add(new TermQuery(new Term("NEVER", "MATCH")), Occur.SHOULD);
+            bq.Add(q, Occur.Should);
+            bq.Add(new TermQuery(new Term("NEVER", "MATCH")), Occur.Should);
             q = bq.Build();
         }
 
-        CheckHits.CheckHitCollector(Random(), q, FIELD, searcher, expDocNrs);
+        CheckHits.CheckHitCollector(Random(), q, FieldName, searcher, expDocNrs);
     }
 
     /// <summary>
@@ -107,7 +107,7 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         foreach (int term in terms)
         {
-            query.Add(new BooleanClause(new TermQuery(new Term(KEY, "" + term)), Occur.SHOULD));
+            query.Add(new BooleanClause(new TermQuery(new Term(Key, "" + term)), Occur.Should));
         }
 
         return query.Build();
@@ -121,7 +121,7 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
         Term[] t = new Term[s.Length];
         for (int i = 0; i < s.Length; i++)
         {
-            t[i] = new Term(FIELD, s[i]);
+            t[i] = new Term(FieldName, s[i]);
         }
 
         return t;
@@ -134,8 +134,8 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
     public virtual Query OptB(Query q)
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(q, Occur.SHOULD);
-        bq.Add(new TermQuery(new Term("NEVER", "MATCH")), Occur.MUST_NOT);
+        bq.Add(q, Occur.Should);
+        bq.Add(new TermQuery(new Term("NEVER", "MATCH")), Occur.MustNot);
         return bq.Build();
     }
 
@@ -146,8 +146,8 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
     public virtual Query ReqB(Query q)
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(q, Occur.MUST);
-        bq.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
+        bq.Add(q, Occur.Must);
+        bq.Add(new TermQuery(new Term(FieldName, "w1")), Occur.Should);
         return bq.Build();
     }
 }

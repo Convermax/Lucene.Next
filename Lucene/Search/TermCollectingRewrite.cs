@@ -37,7 +37,7 @@ public abstract class TermCollectingRewrite<B> : RewriteMethod
             TermsEnum termsEnum = GetTermsEnum(query, terms, collector.attributes);
             if (Asserts.Enabled && !(termsEnum != null))
                 throw new InvalidOperationException("termsEnum!=null");
-            if (termsEnum == TermsEnum.EMPTY)
+            if (termsEnum == TermsEnum.Empty)
                 continue;
             collector.SetReaderContext(topReaderContext, context);
             collector.SetNextEnum(termsEnum);

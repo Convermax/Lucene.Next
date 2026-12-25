@@ -12,12 +12,12 @@ public class StoredField : Field
     /// <summary>
     /// Type for a stored-only field.
     /// </summary>
-    public static readonly FieldType TYPE;
+    public static readonly FieldType Type;
     static StoredField()
     {
-        TYPE = new FieldType();
-        TYPE.SetStored(true);
-        TYPE.Freeze();
+        Type = new FieldType();
+        Type.SetStored(true);
+        Type.Freeze();
     }
 
     /// <summary>
@@ -59,7 +59,7 @@ public class StoredField : Field
     /// <param name="name">field name</param>
     /// <param name="value">byte array pointing to binary content (not copied)</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public StoredField(string name, byte[] value) : base(name, value, TYPE)
+    public StoredField(string name, byte[] value) : base(name, value, Type)
     {
     }
 
@@ -77,7 +77,7 @@ public class StoredField : Field
     /// <param name="offset">starting position of the byte array</param>
     /// <param name="length">valid length of the byte array</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public StoredField(string name, byte[] value, int offset, int length) : base(name, value, offset, length, TYPE)
+    public StoredField(string name, byte[] value, int offset, int length) : base(name, value, offset, length, Type)
     {
     }
 
@@ -93,7 +93,7 @@ public class StoredField : Field
     /// <param name="name">field name</param>
     /// <param name="value">BytesRef pointing to binary content (not copied)</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public StoredField(string name, BytesRef value) : base(name, value, TYPE)
+    public StoredField(string name, BytesRef value) : base(name, value, Type)
     {
     }
 
@@ -103,7 +103,7 @@ public class StoredField : Field
     /// <param name="name">field name</param>
     /// <param name="value">BytesRef pointing to binary content (not copied)</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public StoredField(string name, StoredFieldDataInput value) : base(name, TYPE)
+    public StoredField(string name, StoredFieldDataInput value) : base(name, Type)
     {
         if (value == null)
         {
@@ -119,7 +119,7 @@ public class StoredField : Field
     /// <param name="name">field name</param>
     /// <param name="value">string value</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public StoredField(string name, string value) : base(name, value, TYPE)
+    public StoredField(string name, string value) : base(name, value, Type)
     {
     }
 
@@ -152,7 +152,7 @@ public class StoredField : Field
     /// <param name="name">field name</param>
     /// <param name="value">integer value</param>
     /// <exception cref="ArgumentException">if the field name is null.</exception>
-    public StoredField(string name, int value) : base(name, TYPE)
+    public StoredField(string name, int value) : base(name, Type)
     {
         fieldsData = value;
     }
@@ -163,7 +163,7 @@ public class StoredField : Field
     /// <param name="name">field name</param>
     /// <param name="value">float value</param>
     /// <exception cref="ArgumentException">if the field name is null.</exception>
-    public StoredField(string name, float value) : base(name, TYPE)
+    public StoredField(string name, float value) : base(name, Type)
     {
         fieldsData = value;
     }
@@ -174,7 +174,7 @@ public class StoredField : Field
     /// <param name="name">field name</param>
     /// <param name="value">long value</param>
     /// <exception cref="ArgumentException">if the field name is null.</exception>
-    public StoredField(string name, long value) : base(name, TYPE)
+    public StoredField(string name, long value) : base(name, Type)
     {
         fieldsData = value;
     }
@@ -185,7 +185,7 @@ public class StoredField : Field
     /// <param name="name">field name</param>
     /// <param name="value">double value</param>
     /// <exception cref="ArgumentException">if the field name is null.</exception>
-    public StoredField(string name, double value) : base(name, TYPE)
+    public StoredField(string name, double value) : base(name, Type)
     {
         fieldsData = value;
     }

@@ -52,17 +52,17 @@ public class TestCheckIndex : BaseTestCheckIndex
         {
             int liveDocCount = 1 + Random().NextInt(10);
             IndexWriterConfig config = NewIndexWriterConfig();
-            config.SetIndexSort(new Sort(new SortField("sort_field", SortFieldType.INT, true)));
+            config.SetIndexSort(new Sort(new SortField("sort_field", SortFieldType.Int, true)));
             config.SetSoftDeletesField("soft_delete");
             // preserves soft-deletes across merges
-            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, config.GetMergePolicy()));
+            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.Instance, config.GetMergePolicy()));
             using (IndexWriter w = new IndexWriter(dir, config))
             {
                 for (int i = 0; i < liveDocCount; i++)
                 {
                     Document doc = new Document();
                     // stored field
-                    doc.Add(new StringField("id", System.Convert.ToString(Random().NextInt()), Field.Store.YES));
+                    doc.Add(new StringField("id", System.Convert.ToString(Random().NextInt()), Field.Store.Yes));
                     doc.Add(new StoredField("field", "value" + TestUtil.RandomSimpleString(Random())));
                     // vector
                     doc.Add(new KnnFloatVectorField("v1", RandomVector(3)));
@@ -78,7 +78,7 @@ public class TestCheckIndex : BaseTestCheckIndex
                     // term vector
                     Token token1 = new AnonymousToken("bar", 0, 3);
                     Token token2 = new AnonymousToken1("bar", 4, 8);
-                    FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+                    FieldType ft = new FieldType(TextField.TypeNotStored);
                     ft.SetStoreTermVectors(true);
                     ft.SetStoreTermVectorPositions(true);
                     ft.SetStoreTermVectorPayloads(true);
@@ -93,7 +93,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             }
 
             MemoryStream output = new MemoryStream();
-            CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
+            CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndexLevel.MinLevelForIntegrityChecks, true, true, output);
             AssertEquals(1, status.segmentInfos.Count);
             CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
             // confirm live docs testing status
@@ -190,7 +190,7 @@ public class TestCheckIndex : BaseTestCheckIndex
     // Never deletes any commit points!  Do not use in production!!
     private class DeleteNothingIndexDeletionPolicy : IndexDeletionPolicy
     {
-        public static readonly IndexDeletionPolicy INSTANCE = new DeleteNothingIndexDeletionPolicy();
+        public static readonly IndexDeletionPolicy Instance = new DeleteNothingIndexDeletionPolicy();
         private DeleteNothingIndexDeletionPolicy()
         {
         }
@@ -215,19 +215,19 @@ public class TestCheckIndex : BaseTestCheckIndex
             // disable this normally useful test infra feature since this test intentionally leaves broken
             // indices:
             dir.SetCheckIndexOnClose(false);
-            IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexDeletionPolicy(DeleteNothingIndexDeletionPolicy.INSTANCE);
+            IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance).SetIndexDeletionPolicy(DeleteNothingIndexDeletionPolicy.Instance);
             using (IndexWriter iw = new IndexWriter(dir, iwc))
             {
                 // create first segment, and commit point referencing only segment 0
                 Document doc = new Document();
-                doc.Add(new StringField("id", "a", Field.Store.NO));
+                doc.Add(new StringField("id", "a", Field.Store.No));
                 iw.AddDocument(doc);
                 iw.Commit();
                 // NOTE: we are (illegally) relying on precise file naming here -- if Codec or IW's
                 // behaviour changes, this may need fixing:
                 AssertTrue(SlowFileExists(dir, "_0.si"));
                 // create second segment, and another commit point referencing only segment 1
-                doc.Add(new StringField("id", "a", Field.Store.NO));
+                doc.Add(new StringField("id", "a", Field.Store.No));
                 iw.UpdateDocument(new Term("id", "a"), doc);
                 iw.Commit();
                 // NOTE: we are (illegally) relying on precise file naming here -- if Codec or IW's
@@ -262,13 +262,13 @@ public class TestCheckIndex : BaseTestCheckIndex
                 // this test intentionally leaves a broken index behind
                 dir.SetCheckIndexOnClose(false);
 
-                IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+                IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
                 using (IndexWriter iw = new IndexWriter(dir, iwc))
                 {
                     for (int seg = 0; seg < 2; seg++)
                     {
                         Document doc = new Document();
-                        doc.Add(new StringField("id", "d" + seg, Field.Store.NO));
+                        doc.Add(new StringField("id", "d" + seg, Field.Store.No));
                         iw.AddDocument(doc);
                         iw.Commit();
                     }
@@ -328,13 +328,13 @@ public class TestCheckIndex : BaseTestCheckIndex
         {
             using (Directory dir = NewDirectory())
             {
-                IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+                IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
                 using (IndexWriter iw = new IndexWriter(dir, iwc))
                 {
                     for (int seg = 0; seg < 2; seg++)
                     {
                         Document doc = new Document();
-                        doc.Add(new StringField("id", "d" + seg, Field.Store.NO));
+                        doc.Add(new StringField("id", "d" + seg, Field.Store.No));
                         iw.AddDocument(doc);
                         iw.Commit();
                     }
@@ -397,14 +397,14 @@ public class TestCheckIndex : BaseTestCheckIndex
     private static void Truncate(Directory dir, string name)
     {
         byte[] bytes;
-        using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
+        using (IndexInput @in = dir.OpenInput(name, IOContext.Readonce))
         {
             bytes = new byte[(int)(@in.Length() * 0.7)];
             @in.ReadBytes(bytes, 0, bytes.Length);
         }
 
         dir.DeleteFile(name);
-        using (IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput(name, IOContext.Default))
         {
             @out.WriteBytes(bytes, bytes.Length);
         }

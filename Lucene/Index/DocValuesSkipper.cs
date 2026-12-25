@@ -32,13 +32,13 @@ public abstract class DocValuesSkipper
     /// </summary>
     public abstract int NumLevels();
     /// <summary>
-    /// Return the minimum doc ID of the interval on the given level, inclusive. This returns <c>-1</c> if <see cref="Advance(int)"/> has not been called yet and <c>DocIdSetIterator.NO_MORE_DOCS</c>
+    /// Return the minimum doc ID of the interval on the given level, inclusive. This returns <c>-1</c> if <see cref="Advance(int)"/> has not been called yet and <c>DocIdSetIterator.NoMoreDocs</c>
     /// if the iterator is exhausted. This method is non-increasing when <c>level</c> increases. Said
     /// otherwise <c>minDocID(level+1) &lt;= minDocId(level)</c>.
     /// </summary>
     public abstract int MinDocID(int level);
     /// <summary>
-    /// Return the maximum doc ID of the interval on the given level, inclusive. This returns <c>-1</c> if <see cref="Advance(int)"/> has not been called yet and <c>DocIdSetIterator.NO_MORE_DOCS</c>
+    /// Return the maximum doc ID of the interval on the given level, inclusive. This returns <c>-1</c> if <see cref="Advance(int)"/> has not been called yet and <c>DocIdSetIterator.NoMoreDocs</c>
     /// if the iterator is exhausted. This method is non-decreasing when <c>level</c> decreases. Said
     /// otherwise <c>maxDocID(level+1) &gt;= maxDocId(level)</c>.
     /// </summary>
@@ -121,7 +121,7 @@ public abstract class DocValuesSkipper
         }
 
         // check if the current interval intersects the provided range
-        while (MinDocID(0) != DocIdSetIterator.NO_MORE_DOCS && (MinValue(0) > maxValue || MaxValue(0) < minValue))
+        while (MinDocID(0) != DocIdSetIterator.NoMoreDocs && (MinValue(0) > maxValue || MaxValue(0) < minValue))
         {
             int maxDocID = MaxDocID(0);
             int nextLevel = 1;
@@ -137,7 +137,7 @@ public abstract class DocValuesSkipper
     }
 
     /// <summary>
-    /// Returns the minimum value for a field across all segments, or <c>long.MIN_VALUE</c> if not
+    /// Returns the minimum value for a field across all segments, or <c>long.MinValue</c> if not
     /// available
     /// </summary>
     /// <param name="reader">the index reader to be queried</param>
@@ -169,7 +169,7 @@ public abstract class DocValuesSkipper
     }
 
     /// <summary>
-    /// Returns the maximum value for a field across all segments, or <c>long.MIN_VALUE</c> if not
+    /// Returns the maximum value for a field across all segments, or <c>long.MinValue</c> if not
     /// available
     /// </summary>
     /// <param name="reader">the index reader to be queried</param>

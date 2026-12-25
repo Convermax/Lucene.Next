@@ -36,12 +36,12 @@ internal class FeatureDoubleValuesSource : DoubleValuesSource
         TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(featureName))
         {
-            PostingsEnum currentReaderPostingsValues = termsEnum.Postings(null, PostingsEnum.FREQS);
+            PostingsEnum currentReaderPostingsValues = termsEnum.Postings(null, PostingsEnum.Freqs);
             return new FeatureDoubleValues(currentReaderPostingsValues);
         }
         else
         {
-            return DoubleValues.EMPTY;
+            return DoubleValues.Empty;
         }
     }
 

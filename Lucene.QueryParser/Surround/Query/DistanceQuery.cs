@@ -76,7 +76,7 @@ public class DistanceQuery : ComposedQuery, IDistanceSubQuery
                     sncf.Clear();
                 }
 
-                return MatchNoDocsQuery.INSTANCE;
+                return MatchNoDocsQuery.Instance;
             }
 
             spanClauses[qi] = sncf.MakeSpanClause();

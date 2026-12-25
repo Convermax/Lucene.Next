@@ -13,14 +13,14 @@ public class TestRegexpQuery : LuceneTestCase
     private IndexSearcher searcher;
     private IndexReader reader;
     private Directory directory;
-    private static readonly string FN = "field";
+    private static readonly string Fn = "field";
     public TestRegexpQuery()
     {
         base.SetUp();
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         Document doc = new Document();
-        doc.Add(NewTextField(FN, "the quick brown fox jumps over the lazy ??? dog 493432 49344 [foo] 12.3 \\ ς", Field.Store.NO));
+        doc.Add(NewTextField(Fn, "the quick brown fox jumps over the lazy ??? dog 493432 49344 [foo] 12.3 \\ ς", Field.Store.No));
         writer.AddDocument(doc);
         reader = writer.GetReader();
         writer.Dispose();
@@ -36,7 +36,7 @@ public class TestRegexpQuery : LuceneTestCase
 
     private Term NewTerm(string value)
     {
-        return new Term(FN, value);
+        return new Term(Fn, value);
     }
 
     private long RegexQueryNrHits(string regex)
@@ -47,7 +47,7 @@ public class TestRegexpQuery : LuceneTestCase
 
     private long CaseInsensitiveRegexQueryNrHits(string regex)
     {
-        RegexpQuery query = new RegexpQuery(NewTerm(regex), RegExp.ALL, RegExp.CASE_INSENSITIVE, RegexpQuery.DEFAULT_PROVIDER, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
+        RegexpQuery query = new RegexpQuery(NewTerm(regex), RegExp.All, RegExp.CaseInsensitive, RegexpQuery.DefaultProvider, MultiTermQuery.ConstantScoreBlendedRewrite);
         return searcher.Count(query);
     }
 
@@ -79,7 +79,7 @@ public class TestRegexpQuery : LuceneTestCase
         foreach (string category in categories)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("category", category, Field.Store.YES));
+            doc.Add(NewStringField("category", category, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -113,7 +113,7 @@ public class TestRegexpQuery : LuceneTestCase
         foreach (string category in categories)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("category", category, Field.Store.YES));
+            doc.Add(NewStringField("category", category, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -190,7 +190,7 @@ public class TestRegexpQuery : LuceneTestCase
     public virtual void TestCustomProvider()
     {
         AutomatonProvider myProvider = new AnonymousAutomatonProvider().GetAutomaton;
-        RegexpQuery query = new RegexpQuery(NewTerm("<quickBrown>"), RegExp.ALL, 0, myProvider, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
+        RegexpQuery query = new RegexpQuery(NewTerm("<quickBrown>"), RegExp.All, 0, myProvider, MultiTermQuery.ConstantScoreBlendedRewrite);
         AssertEquals(1, searcher.Search(query, 5).totalHits.value);
     }
 

@@ -49,7 +49,7 @@ public abstract class DataOutput
     /// Writes an int as four bytes (LE byte order).
     /// </summary>
     /// <seealso cref="DataInput.ReadInt()"/>
-    /// <remarks>See <c>BitUtil.VH_LE_INT</c></remarks>
+    /// <remarks>See <c>BitUtil.VhLeInt</c></remarks>
     public virtual void WriteInt(int i)
     {
         WriteByte((byte)i);
@@ -62,7 +62,7 @@ public abstract class DataOutput
     /// Writes a short as two bytes (LE byte order).
     /// </summary>
     /// <seealso cref="DataInput.ReadShort()"/>
-    /// <remarks>See <c>BitUtil.VH_LE_SHORT</c></remarks>
+    /// <remarks>See <c>BitUtil.VhLeShort</c></remarks>
     public virtual void WriteShort(short i)
     {
         WriteByte((byte)i);
@@ -205,7 +205,7 @@ public abstract class DataOutput
     /// Writes a long as eight bytes (LE byte order).
     /// </summary>
     /// <seealso cref="DataInput.ReadLong()"/>
-    /// <remarks>See <c>BitUtil.VH_LE_LONG</c></remarks>
+    /// <remarks>See <c>BitUtil.VhLeLong</c></remarks>
     public virtual void WriteLong(long i)
     {
         WriteInt((int)i);
@@ -270,7 +270,7 @@ public abstract class DataOutput
         WriteBytes(utf8Result.bytes, utf8Result.offset, utf8Result.length);
     }
 
-    private static readonly int COPY_BUFFER_SIZE = 16384;
+    private static readonly int CopyBufferSize = 16384;
     private byte[] copyBuffer;
     /// <summary>
     /// Copy numBytes bytes from input to ourself.
@@ -281,12 +281,12 @@ public abstract class DataOutput
             throw new InvalidOperationException("numBytes=" + numBytes);
         long left = numBytes;
         if (copyBuffer == null)
-            copyBuffer = new byte[COPY_BUFFER_SIZE];
+            copyBuffer = new byte[CopyBufferSize];
         while (left > 0)
         {
             int toCopy;
-            if (left > COPY_BUFFER_SIZE)
-                toCopy = COPY_BUFFER_SIZE;
+            if (left > CopyBufferSize)
+                toCopy = CopyBufferSize;
             else
                 toCopy = (int)left;
             input.ReadBytes(copyBuffer, 0, toCopy);
@@ -347,7 +347,7 @@ public abstract class DataOutput
     {
         if (groupVIntBytes == null)
         {
-            groupVIntBytes = new byte[GroupVIntUtil.MAX_LENGTH_PER_GROUP];
+            groupVIntBytes = new byte[GroupVIntUtil.MaxLengthPerGroup];
         }
 
         GroupVIntUtil.WriteGroupVInts(this, groupVIntBytes, values, limit);

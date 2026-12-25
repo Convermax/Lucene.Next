@@ -5,7 +5,7 @@ namespace Lucene.Internal.Hppc;
 
 public class TestIntHashSet : LuceneTestCase
 {
-    private static readonly int EMPTY_KEY = 0;
+    private static readonly int EmptyKey = 0;
     private readonly int keyE = 0;
     private readonly int key1 = Cast(1);
     private readonly int key2 = Cast(2);
@@ -49,7 +49,7 @@ public class TestIntHashSet : LuceneTestCase
         MatcherAssert.AssertThat(set.IndexExists(set.IndexOf(key2)), Is(false));
         MatcherAssert.AssertThat(set.IndexGet(set.IndexOf(keyE)), Is(EqualTo(keyE)));
         MatcherAssert.AssertThat(set.IndexGet(set.IndexOf(key1)), Is(EqualTo(key1)));
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(InvalidOperationException), () =>
             {
@@ -86,20 +86,20 @@ public class TestIntHashSet : LuceneTestCase
     public virtual void TestEmptyKey()
     {
         IntHashSet set = new IntHashSet();
-        bool b = set.Add(EMPTY_KEY);
+        bool b = set.Add(EmptyKey);
         MatcherAssert.AssertThat(b, Is(true));
-        MatcherAssert.AssertThat(set.Add(EMPTY_KEY), Is(false));
+        MatcherAssert.AssertThat(set.Add(EmptyKey), Is(false));
         MatcherAssert.AssertThat(set.Size(), Is(EqualTo(1)));
         MatcherAssert.AssertThat(set.IsEmpty(), Is(false));
-        MatcherAssert.AssertThat(Set(set.ToArray()), Is(EqualTo(Set(EMPTY_KEY))));
-        MatcherAssert.AssertThat(set.Contains(EMPTY_KEY), Is(true));
-        int index = set.IndexOf(EMPTY_KEY);
+        MatcherAssert.AssertThat(Set(set.ToArray()), Is(EqualTo(Set(EmptyKey))));
+        MatcherAssert.AssertThat(set.Contains(EmptyKey), Is(true));
+        int index = set.IndexOf(EmptyKey);
         MatcherAssert.AssertThat(set.IndexExists(index), Is(true));
-        MatcherAssert.AssertThat(set.IndexGet(index), Is(EqualTo(EMPTY_KEY)));
-        MatcherAssert.AssertThat(set.IndexReplace(index, EMPTY_KEY), Is(EqualTo(EMPTY_KEY)));
+        MatcherAssert.AssertThat(set.IndexGet(index), Is(EqualTo(EmptyKey)));
+        MatcherAssert.AssertThat(set.IndexReplace(index, EmptyKey), Is(EqualTo(EmptyKey)));
         if (Random().NextBoolean())
         {
-            b = set.Remove(EMPTY_KEY);
+            b = set.Remove(EmptyKey);
             MatcherAssert.AssertThat(b, Is(true));
         }
         else
@@ -110,16 +110,16 @@ public class TestIntHashSet : LuceneTestCase
         MatcherAssert.AssertThat(set.Size(), Is(EqualTo(0)));
         MatcherAssert.AssertThat(set.IsEmpty(), Is(true));
         MatcherAssert.AssertThat(Set(set.ToArray()), Is(Empty<HashSet<int>, int>()));
-        MatcherAssert.AssertThat(set.Contains(EMPTY_KEY), Is(false));
-        index = set.IndexOf(EMPTY_KEY);
+        MatcherAssert.AssertThat(set.Contains(EmptyKey), Is(false));
+        index = set.IndexOf(EmptyKey);
         MatcherAssert.AssertThat(set.IndexExists(index), Is(false));
-        set.IndexInsert(index, EMPTY_KEY);
+        set.IndexInsert(index, EmptyKey);
         set.Add(key1);
         MatcherAssert.AssertThat(set.Size(), Is(EqualTo(2)));
-        MatcherAssert.AssertThat(set.Contains(EMPTY_KEY), Is(true));
-        index = set.IndexOf(EMPTY_KEY);
+        MatcherAssert.AssertThat(set.Contains(EmptyKey), Is(true));
+        index = set.IndexOf(EmptyKey);
         MatcherAssert.AssertThat(set.IndexExists(index), Is(true));
-        MatcherAssert.AssertThat(set.IndexGet(index), Is(EqualTo(EMPTY_KEY)));
+        MatcherAssert.AssertThat(set.IndexGet(index), Is(EqualTo(EmptyKey)));
     }
 
     public virtual void TestEnsureCapacity()

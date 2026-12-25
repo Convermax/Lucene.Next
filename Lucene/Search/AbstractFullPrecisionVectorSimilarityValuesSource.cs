@@ -32,7 +32,7 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
         if (vectorValues == null)
         {
             CheckField(ctx);
-            return DoubleValues.EMPTY;
+            return DoubleValues.Empty;
         }
 
         FieldInfo fi = ctx.Reader().GetFieldInfos().FieldInfo(fieldName);
@@ -51,7 +51,7 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
             IVectorScorer scorer = FullPrecisionRescorer(vectorValues);
             if (scorer == null)
             {
-                return DoubleValues.EMPTY;
+                return DoubleValues.Empty;
             }
 
             DocIdSetIterator iterator1 = scorer.GetEnumerator();

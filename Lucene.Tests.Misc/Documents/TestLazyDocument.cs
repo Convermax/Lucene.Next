@@ -9,8 +9,8 @@ namespace Lucene.Misc.Documents;
 
 public class TestLazyDocument : LuceneTestCase
 {
-    public readonly int NUM_DOCS = AtLeast(10);
-    public readonly string[] FIELDS = new string[]
+    public readonly int NumDocs = AtLeast(10);
+    public readonly string[] fields = new string[]
     {
         "a",
         "b",
@@ -24,7 +24,7 @@ public class TestLazyDocument : LuceneTestCase
         "j",
         "k"
     };
-    public readonly int NUM_VALUES = AtLeast(100);
+    public readonly int NumValues = AtLeast(100);
     public Directory dir;
     public override void Dispose()
     {
@@ -50,20 +50,20 @@ public class TestLazyDocument : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer));
         try
         {
-            for (int docid = 0; docid < NUM_DOCS; docid++)
+            for (int docid = 0; docid < NumDocs; docid++)
             {
                 Document d = new Document();
-                d.Add(NewStringField("docid", "" + docid, Field.Store.YES));
-                d.Add(NewStringField("never_load", "fail", Field.Store.YES));
-                foreach (string f in FIELDS)
+                d.Add(NewStringField("docid", "" + docid, Field.Store.Yes));
+                d.Add(NewStringField("never_load", "fail", Field.Store.Yes));
+                foreach (string f in fields)
                 {
-                    for (int val = 0; val < NUM_VALUES; val++)
+                    for (int val = 0; val < NumValues; val++)
                     {
-                        d.Add(NewStringField(f, docid + "_" + f + "_" + val, Field.Store.YES));
+                        d.Add(NewStringField(f, docid + "_" + f + "_" + val, Field.Store.Yes));
                     }
                 }
 
-                d.Add(NewStringField("load_later", "yes", Field.Store.YES));
+                d.Add(NewStringField("load_later", "yes", Field.Store.Yes));
                 writer.AddDocument(d);
             }
         }
@@ -75,7 +75,7 @@ public class TestLazyDocument : LuceneTestCase
 
     public virtual void TestLazy()
     {
-        int id = Random().NextInt(NUM_DOCS);
+        int id = Random().NextInt(NumDocs);
         IndexReader reader = DirectoryReader.Open(dir);
         try
         {
@@ -83,7 +83,7 @@ public class TestLazyDocument : LuceneTestCase
             IndexSearcher searcher = NewSearcher(reader);
             ScoreDoc[] hits = searcher.Search(q, 100).scoreDocs;
             AssertEquals("Too many docs", 1, hits.Length);
-            LazyTestingStoredFieldVisitor visitor = new LazyTestingStoredFieldVisitor(new LazyDocument(reader, hits[0].doc), FIELDS);
+            LazyTestingStoredFieldVisitor visitor = new LazyTestingStoredFieldVisitor(new LazyDocument(reader, hits[0].doc), fields);
             reader.StoredFields().Document(hits[0].doc, visitor);
             Document d = visitor.doc;
             int numFieldValues = 0;
@@ -117,18 +117,18 @@ public class TestLazyDocument : LuceneTestCase
                 }
             }
 
-            if (VERBOSE)
+            if (Verbose)
                 JavaSystem.Out.Println("numFieldValues == " + numFieldValues);
-            AssertEquals("numFieldValues", 1 + (NUM_VALUES * FIELDS.Length), numFieldValues);
+            AssertEquals("numFieldValues", 1 + (NumValues * fields.Length), numFieldValues);
             foreach (string subfieldName in fieldValueCounts.KeySet())
             {
-                AssertEquals("fieldName count: " + subfieldName, NUM_VALUES, (int)fieldValueCounts[subfieldName]);
+                AssertEquals("fieldName count: " + subfieldName, NumValues, (int)fieldValueCounts[subfieldName]);
             }
 
             // pick a single field name to load a single value
-            string fieldName = FIELDS[Random().NextInt(FIELDS.Length)];
+            string fieldName = fields[Random().NextInt(fields.Length)];
             IIndexableField[] fieldValues = d.GetFields(fieldName);
-            AssertEquals("#vals in field: " + fieldName, NUM_VALUES, fieldValues.Length);
+            AssertEquals("#vals in field: " + fieldName, NumValues, fieldValues.Length);
             int valNum = Random().NextInt(fieldValues.Length);
             AssertEquals(id + "_" + fieldName + "_" + valNum, fieldValues[valNum].StringValue());
             // now every value of fieldName should be loaded
@@ -206,11 +206,11 @@ public class TestLazyDocument : LuceneTestCase
         {
             if (fieldInfo.name.Equals("docid"))
             {
-                return Status.YES;
+                return Status.Yes;
             }
             else if (fieldInfo.name.Equals("never_load"))
             {
-                return Status.NO;
+                return Status.No;
             }
             else
             {
@@ -220,12 +220,12 @@ public class TestLazyDocument : LuceneTestCase
                 }
             }
 
-            return Status.NO;
+            return Status.No;
         }
 
         public override void StringField(FieldInfo fieldInfo, string value)
         {
-            FieldType ft = new FieldType(TextField.TYPE_STORED);
+            FieldType ft = new FieldType(TextField.TypeStored);
             ft.SetStoreTermVectors(fieldInfo.HasTermVectors());
             ft.SetOmitNorms(fieldInfo.OmitsNorms());
             ft.SetIndexOptions(fieldInfo.GetIndexOptions());

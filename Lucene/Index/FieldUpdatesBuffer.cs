@@ -8,15 +8,15 @@ namespace Lucene.Index;
 /// stored without de-duplicating the update term. In general we try to optimize for several
 /// use-cases. For instance we try to use constant space for update terms field since the common case
 /// always updates on the same field. Also for docUpTo we try to optimize for the case when updates
-/// should be applied to all docs ie. docUpTo=Integer.MAX_VALUE. In other cases each update will
+/// should be applied to all docs ie. docUpTo=Integer.MaxValue. In other cases each update will
 /// likely have a different docUpTo. Along the same lines this impl optimizes the case when all
 /// updates have a value. Lastly, if all updates share the same value for a numeric field we only
 /// store the value once.
 /// </summary>
 internal sealed class FieldUpdatesBuffer
 {
-    private static readonly long SELF_SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldUpdatesBuffer));
-    private static readonly long STRING_SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(string));
+    private static readonly long SelfShallowSize = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldUpdatesBuffer));
+    private static readonly long StringShallowSize = RamUsageEstimator.ShallowSizeOfInstance(typeof(string));
     private readonly Counter bytesUsed;
     private int numUpdates = 1;
     // we use a very simple approach and store the update term values without de-duplication
@@ -35,7 +35,7 @@ internal sealed class FieldUpdatesBuffer
     private long maxNumeric = long.MinValue;
     private long minNumeric = long.MaxValue;
     private string[] fields;
-    // the actual doc-values type of the updated field. A SORTED_NUMERIC update sets a single long
+    // the actual doc-values type of the updated field. A SortedNumeric update sets a single long
     // value per doc, identical to a numeric update, so it shares the numeric buffering path but keeps
     // its own type so the write/read side can apply the singleton wrapping.
     private readonly DocValuesType type;
@@ -44,7 +44,7 @@ internal sealed class FieldUpdatesBuffer
     private FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate initialValue, int docUpTo, DocValuesType type)
     {
         this.bytesUsed = bytesUsed;
-        this.bytesUsed.AddAndGet(SELF_SHALLOW_SIZE);
+        this.bytesUsed.AddAndGet(SelfShallowSize);
         termValues = new BytesRefArray(bytesUsed);
         termValues.Append(initialValue.term.bytes);
         fields = new string[]
@@ -63,19 +63,19 @@ internal sealed class FieldUpdatesBuffer
         }
 
         this.type = type;
-        // NUMERIC and SORTED_NUMERIC updates both carry a single long, so they share the storage path.
-        this.isNumeric = type == DocValuesType.NUMERIC || type == DocValuesType.SORTED_NUMERIC;
+        // NUMERIC and SortedNumeric updates both carry a single long, so they share the storage path.
+        this.isNumeric = type == DocValuesType.Numeric || type == DocValuesType.SortedNumeric;
         byteValues = isNumeric ? null : new BytesRefArray(bytesUsed);
     }
 
     private static long SizeOfString(string @string)
     {
-        return STRING_SHALLOW_SIZE + (@string.Length * (long)sizeof(char));
+        return StringShallowSize + (@string.Length * (long)sizeof(char));
     }
 
     internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.NumericDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, initialValue.type)
     {
-        // NUMERIC and SORTED_NUMERIC share this buffer; the update carries which one.
+        // NUMERIC and SortedNumeric share this buffer; the update carries which one.
         if (initialValue.HasValue())
         {
             numericValues = new long[]
@@ -95,7 +95,7 @@ internal sealed class FieldUpdatesBuffer
         bytesUsed.AddAndGet(sizeof(long));
     }
 
-    internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.BinaryDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, DocValuesType.BINARY)
+    internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.BinaryDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, DocValuesType.Binary)
     {
         if (initialValue.HasValue())
         {
@@ -148,7 +148,7 @@ internal sealed class FieldUpdatesBuffer
                     Arrays.Fill(array, 1, ord, fields[0]);
                 }
 
-                bytesUsed.AddAndGet((array.Length - fields.Length) * (long)RamUsageEstimator.NUM_BYTES_OBJECT_REF);
+                bytesUsed.AddAndGet((array.Length - fields.Length) * (long)RamUsageEstimator.NumBytesObjectRef);
                 fields = array;
             }
 
@@ -259,7 +259,7 @@ internal sealed class FieldUpdatesBuffer
         bool sortedTerms = HasSingleValue() && hasValues == null && fields.Length == 1;
         if (sortedTerms)
         {
-            termSortState = termValues.Sort(BytesRefComparator.NATURAL, true);
+            termSortState = termValues.Sort(BytesRefComparator.Natural, true);
             if (Asserts.Enabled && !AssertTermAndDocInOrder())
                 throw new InvalidOperationException("AssertTermAndDocInOrder()");
             bytesUsed.AddAndGet(termSortState.RamBytesUsed());

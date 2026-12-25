@@ -23,9 +23,9 @@ public class DelimitedPayloadTokenFilterFactory : TokenFilterFactory, IResourceL
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "delimitedPayload";
-    public static readonly string ENCODER_ATTR = "encoder";
-    public static readonly string DELIMITER_ATTR = "delimiter";
+    public static readonly string Name = "delimitedPayload";
+    public static readonly string EncoderAttr = "encoder";
+    public static readonly string DelimiterAttr = "delimiter";
     private readonly string encoderClass;
     private readonly char delimiter;
     private IPayloadEncoder encoder;
@@ -34,8 +34,8 @@ public class DelimitedPayloadTokenFilterFactory : TokenFilterFactory, IResourceL
     /// </summary>
     public DelimitedPayloadTokenFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        encoderClass = Require(args, ENCODER_ATTR);
-        delimiter = GetChar(args, DELIMITER_ATTR, '|');
+        encoderClass = Require(args, EncoderAttr);
+        delimiter = GetChar(args, DelimiterAttr, '|');
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

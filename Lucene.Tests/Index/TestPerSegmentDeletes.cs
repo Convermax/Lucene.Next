@@ -189,7 +189,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         TermsEnum ctermsEnum = MultiTerms.GetTerms(reader, term.field).GetEnumerator();
         if (ctermsEnum.SeekExact(new BytesRef(term.Text())))
         {
-            PostingsEnum postingsEnum = TestUtil.Docs(Random(), ctermsEnum, null, PostingsEnum.NONE);
+            PostingsEnum postingsEnum = TestUtil.Docs(Random(), ctermsEnum, null, PostingsEnum.None);
             return ToArray(postingsEnum);
         }
 
@@ -200,7 +200,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
     {
         int[] docs = new int[0];
         int numDocs = 0;
-        while (postingsEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+        while (postingsEnum.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
             int docID = postingsEnum.DocID();
             docs = ArrayUtil.Grow(docs, numDocs + 1);

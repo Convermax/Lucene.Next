@@ -67,7 +67,7 @@ public class TestFingerprintFilter : BaseTokenStreamTestCase
         {
             MockTokenizer tokenizer = WhitespaceMockTokenizer("B2 A1 C3 B2");
             tokenizer.SetEnableChecks(consumeAll);
-            TokenStream stream = new FingerprintFilter(tokenizer, FingerprintFilter.DEFAULT_MAX_OUTPUT_TOKEN_SIZE, '_');
+            TokenStream stream = new FingerprintFilter(tokenizer, FingerprintFilter.DefaultMaxOutputTokenSize, '_');
             AssertTokenStreamContents(stream, new string[] { "A1_B2_C3" });
         }
     }

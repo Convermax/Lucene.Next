@@ -27,12 +27,12 @@ public class ThreadPoolExecutor : ExecutorService
 
     public ThreadPoolExecutor(ThreadFactory threadFactory)
     {
-        Init(0, int.MaxValue, 60L, TimeUnit.SECONDS, true, threadFactory);
+        Init(0, int.MaxValue, 60L, TimeUnit.Seconds, true, threadFactory);
     }
 
     public ThreadPoolExecutor(int threadCount, ThreadFactory threadFactory)
     {
-        Init(threadCount, threadCount, 0L, TimeUnit.MILLISECONDS, false, threadFactory);
+        Init(threadCount, threadCount, 0L, TimeUnit.Milliseconds, false, threadFactory);
     }
 
     public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, object unit, SynchronousQueue synchronousQueue, ThreadFactory threadFactory)

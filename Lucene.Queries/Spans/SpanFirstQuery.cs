@@ -27,11 +27,11 @@ public class SpanFirstQuery : SpanPositionRangeQuery
         if (Asserts.Enabled && !(spans.StartPosition() != spans.EndPosition()))
             throw new InvalidOperationException("start equals end: " + spans.StartPosition());
         if (spans.StartPosition() >= end)
-            return AcceptStatus.NO_MORE_IN_CURRENT_DOC;
+            return AcceptStatus.NoMoreInCurrentDoc;
         else if (spans.EndPosition() <= end)
-            return AcceptStatus.YES;
+            return AcceptStatus.Yes;
         else
-            return AcceptStatus.NO;
+            return AcceptStatus.No;
     }
 
     public override string ToString(string field)

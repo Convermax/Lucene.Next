@@ -70,7 +70,7 @@ public sealed class ConstantScoreQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        query.Visit(visitor.GetSubVisitor(Occur.FILTER, this));
+        query.Visit(visitor.GetSubVisitor(Occur.Filter, this));
     }
 
     /// <summary>
@@ -148,17 +148,17 @@ public sealed class ConstantScoreQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        // If the score mode is exhaustive then pass COMPLETE_NO_SCORES, otherwise pass TOP_DOCS to make
+        // If the score mode is exhaustive then pass CompleteNoScores, otherwise pass TopDocs to make
         // sure to not disable any of the dynamic pruning optimizations for queries sorted by field or
         // top scores.
         ScoreMode innerScoreMode;
         if (scoreMode.IsExhaustive())
         {
-            innerScoreMode = ScoreMode.COMPLETE_NO_SCORES;
+            innerScoreMode = ScoreMode.CompleteNoScores;
         }
         else
         {
-            innerScoreMode = ScoreMode.TOP_DOCS;
+            innerScoreMode = ScoreMode.TopDocs;
         }
 
         Weight innerWeight = searcher.CreateWeight(query, innerScoreMode, 1F);

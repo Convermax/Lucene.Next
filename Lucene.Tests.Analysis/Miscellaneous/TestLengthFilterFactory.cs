@@ -7,9 +7,9 @@ public class TestLengthFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestPositionIncrements()
     {
         TextReader reader = new StringReader("foo foobar super-duper-trooper");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
-        stream = TokenFilterFactory("Length", LengthFilterFactory.MIN_KEY, "4", LengthFilterFactory.MAX_KEY, "10").Create(stream);
+        stream = TokenFilterFactory("Length", LengthFilterFactory.MinKey, "4", LengthFilterFactory.MaxKey, "10").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "foobar" }, new int[] { 2 });
     }
 
@@ -20,7 +20,7 @@ public class TestLengthFilterFactory : BaseTokenStreamFactoryTestCase
     {
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            TokenFilterFactory("Length", LengthFilterFactory.MIN_KEY, "4", LengthFilterFactory.MAX_KEY, "5", "bogusArg", "bogusValue");
+            TokenFilterFactory("Length", LengthFilterFactory.MinKey, "4", LengthFilterFactory.MaxKey, "5", "bogusArg", "bogusValue");
         });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
@@ -33,9 +33,9 @@ public class TestLengthFilterFactory : BaseTokenStreamFactoryTestCase
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TextReader reader = new StringReader("foo foobar super-duper-trooper");
-            TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
             ((Tokenizer)stream).SetReader(reader);
-            TokenFilterFactory("Length", LengthFilterFactory.MIN_KEY, "5", LengthFilterFactory.MAX_KEY, "4").Create(stream);
+            TokenFilterFactory("Length", LengthFilterFactory.MinKey, "5", LengthFilterFactory.MaxKey, "4").Create(stream);
         });
         AssertTrue(expected.GetMessage().Contains("maximum length must not be greater than minimum length"));
     }

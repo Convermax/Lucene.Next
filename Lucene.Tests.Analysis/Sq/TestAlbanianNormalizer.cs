@@ -99,7 +99,7 @@ public class TestAlbanianNormalizer : BaseTokenStreamTestCase
 
     private void Check(string input, string expected)
     {
-        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader(input));
         TokenFilter tf = new AlbanianNormalizationFilter(tokenizer);
         AssertTokenStreamContents(tf, new string[] { expected });

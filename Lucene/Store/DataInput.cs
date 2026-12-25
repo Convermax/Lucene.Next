@@ -50,7 +50,7 @@ public abstract class DataInput : ICloneable
     /// Reads two bytes and returns a short (LE byte order).
     /// </summary>
     /// <seealso cref="DataOutput.WriteShort(short)"/>
-    /// <remarks>See <c>BitUtil.VH_LE_SHORT</c></remarks>
+    /// <remarks>See <c>BitUtil.VhLeShort</c></remarks>
     public virtual short ReadShort()
     {
         byte b1 = ReadByte();
@@ -77,7 +77,7 @@ public abstract class DataInput : ICloneable
     /// Reads four bytes and returns an int (LE byte order).
     /// </summary>
     /// <seealso cref="DataOutput.WriteInt(int)"/>
-    /// <remarks>See <c>BitUtil.VH_LE_INT</c></remarks>
+    /// <remarks>See <c>BitUtil.VhLeInt</c></remarks>
     public virtual int ReadInt()
     {
         byte b1 = ReadByte();
@@ -127,7 +127,7 @@ public abstract class DataInput : ICloneable
     /// Reads eight bytes and returns a long (LE byte order).
     /// </summary>
     /// <seealso cref="DataOutput.WriteLong(long)"/>
-    /// <remarks>See <c>BitUtil.VH_LE_LONG</c></remarks>
+    /// <remarks>See <c>BitUtil.VhLeLong</c></remarks>
     public virtual long ReadLong()
     {
         return (ReadInt() & 0xFFFFFFFFL) | (((long)ReadInt()) << 32);

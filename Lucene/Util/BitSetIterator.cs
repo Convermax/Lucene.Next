@@ -49,7 +49,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     }
 
     // 16 DenseConjunctionBulkScorer windows, so callers using a prefix of a run don't scan it all
-    internal static readonly int MAX_RUN_END_SCAN = 1 << 16;
+    internal static readonly int MaxRunEndScan = 1 << 16;
 
     private readonly BitSet bits;
     private readonly int length;
@@ -97,7 +97,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     {
         if (target >= length)
         {
-            return doc = NO_MORE_DOCS;
+            return doc = NoMoreDocs;
         }
 
         return doc = bits.NextSetBit(target);
@@ -110,7 +110,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
 
     public override int DocIDRunEnd()
     {
-        if (Asserts.Enabled && !(doc != NO_MORE_DOCS))
+        if (Asserts.Enabled && !(doc != NoMoreDocs))
             throw new InvalidOperationException("doc!=NO_MORE_DOCS");
         // Called once per window by DenseConjunctionBulkScorer: resume from the known run end and
         // bound the scan, otherwise a long run is rescanned on every call, which is quadratic.
@@ -120,11 +120,11 @@ public class BitSetIterator : AbstractDocIdSetIterator
             runEnd = doc + 1;
         }
 
-        int upTo = doc + Math.Min(length - doc, MAX_RUN_END_SCAN);
+        int upTo = doc + Math.Min(length - doc, MaxRunEndScan);
         if (runEnd < upTo)
         {
             int end = bits.NextClearBit(runEnd, upTo);
-            runEnd = end == NO_MORE_DOCS ? upTo : end;
+            runEnd = end == NoMoreDocs ? upTo : end;
         }
 
         return runEnd;

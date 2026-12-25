@@ -9,11 +9,11 @@ public class TestDocsWithFieldSet : LuceneTestCase
     {
         DocsWithFieldSet set = new DocsWithFieldSet();
         DocIdSetIterator it = set.GetEnumerator();
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
         set.Add(0);
         it = set.GetEnumerator();
         AssertEquals(0, it.NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
         long ramBytesUsed = set.RamBytesUsed();
         for (int i = 1; i < 1000; ++i)
         {
@@ -27,7 +27,7 @@ public class TestDocsWithFieldSet : LuceneTestCase
             AssertEquals(i, it.NextDoc());
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
     }
 
     public virtual void TestSparse()
@@ -37,13 +37,13 @@ public class TestDocsWithFieldSet : LuceneTestCase
         set.Add(doc);
         DocIdSetIterator it = set.GetEnumerator();
         AssertEquals(doc, it.NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
         int doc2 = doc + TestUtil.NextInt(Random(), 1, 100);
         set.Add(doc2);
         it = set.GetEnumerator();
         AssertEquals(doc, it.NextDoc());
         AssertEquals(doc2, it.NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
     }
 
     public virtual void TestAddRange()
@@ -57,7 +57,7 @@ public class TestDocsWithFieldSet : LuceneTestCase
             AssertEquals(i, it.NextDoc());
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
         set.AddRange(10, 13);
         AssertEquals(8, set.Cardinality());
         it = set.GetEnumerator();
@@ -71,7 +71,7 @@ public class TestDocsWithFieldSet : LuceneTestCase
             AssertEquals(i, it.NextDoc());
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
     }
 
     /// <summary>
@@ -96,7 +96,7 @@ public class TestDocsWithFieldSet : LuceneTestCase
             AssertEquals(i, it.NextDoc());
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
     }
 
     public virtual void TestAddRangeRejectsInverted()
@@ -123,6 +123,6 @@ public class TestDocsWithFieldSet : LuceneTestCase
         }
 
         AssertEquals(nextDoc, it.NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
     }
 }

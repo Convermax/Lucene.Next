@@ -18,7 +18,7 @@ public sealed class TermScorer : Scorer
     private readonly NumericDocValues norms;
     private readonly ImpactsDISI impactsDisi;
     private readonly MaxScoreCache maxScoreCache;
-    private long[] normValues = LongsRef.EMPTY_LONGS;
+    private long[] normValues = LongsRef.EmptyLongs;
     /// <summary>
     /// Construct a <see cref="TermScorer"/> that will iterate all documents.
     /// </summary>

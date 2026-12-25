@@ -54,9 +54,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
     };
     internal enum Mode
     {
-        SCORER,
-        BULK_SCORER,
-        DOC_VALUES
+        Scorer,
+        BulkScorer,
+        DocValues
     }
 
     public TestMinShouldMatch2()
@@ -112,7 +112,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         int howMany = TestUtil.NextInt(Random(), 1, list.Count);
         for (int i = 0; i < howMany; i++)
         {
-            doc.Add(new StringField("field", list[i], Field.Store.NO));
+            doc.Add(new StringField("field", list[i], Field.Store.No));
             doc.Add(new SortedSetDocValuesField("dv", new BytesRef(list[i])));
         }
     }
@@ -122,18 +122,18 @@ public class TestMinShouldMatch2 : LuceneTestCase
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         foreach (string value in values)
         {
-            bq.Add(new TermQuery(new Term("field", value)), Occur.SHOULD);
+            bq.Add(new TermQuery(new Term("field", value)), Occur.Should);
         }
 
         bq.SetMinimumNumberShouldMatch(minShouldMatch);
-        BooleanWeight weight = (BooleanWeight)searcher.CreateWeight(searcher.Rewrite(bq.Build()), ScoreMode.COMPLETE, 1);
+        BooleanWeight weight = (BooleanWeight)searcher.CreateWeight(searcher.Rewrite(bq.Build()), ScoreMode.Complete, 1);
         switch (mode)
         {
-            case Mode.DOC_VALUES:
+            case Mode.DocValues:
                 return new SlowMinShouldMatchScorer(weight, reader, searcher);
-            case Mode.SCORER:
+            case Mode.Scorer:
                 return weight.Scorer(reader.GetContext());
-            case Mode.BULK_SCORER:
+            case Mode.BulkScorer:
                 ScorerSupplier ss = weight.ScorerSupplier(reader.GetContext());
                 BulkScorer bulkScorer = ss.BulkScorer();
                 if (bulkScorer == null)
@@ -156,14 +156,14 @@ public class TestMinShouldMatch2 : LuceneTestCase
     {
         if (actual == null)
         {
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, expected.GetEnumerator().NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, expected.GetEnumerator().NextDoc());
             return;
         }
 
         int doc;
         DocIdSetIterator expectedIt = expected.GetEnumerator();
         DocIdSetIterator actualIt = actual.GetEnumerator();
-        while ((doc = expectedIt.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+        while ((doc = expectedIt.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
             AssertEquals(doc, actualIt.NextDoc());
             float expectedScore = expected.Score();
@@ -171,14 +171,14 @@ public class TestMinShouldMatch2 : LuceneTestCase
             AssertEquals(expectedScore, actualScore, 0D);
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, actualIt.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, actualIt.NextDoc());
     }
 
     private void AssertAdvance(Scorer expected, Scorer actual, int amount)
     {
         if (actual == null)
         {
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, expected.GetEnumerator().NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, expected.GetEnumerator().NextDoc());
             return;
         }
 
@@ -186,7 +186,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         DocIdSetIterator actualIt = actual.GetEnumerator();
         int prevDoc = 0;
         int doc;
-        while ((doc = expectedIt.Advance(prevDoc + amount)) != DocIdSetIterator.NO_MORE_DOCS)
+        while ((doc = expectedIt.Advance(prevDoc + amount)) != DocIdSetIterator.NoMoreDocs)
         {
             AssertEquals(doc, actualIt.Advance(prevDoc + amount));
             float expectedScore = expected.Score();
@@ -195,7 +195,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
             prevDoc = doc;
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, actualIt.Advance(prevDoc + amount));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, actualIt.Advance(prevDoc + amount));
     }
 
     /// <summary>
@@ -209,11 +209,11 @@ public class TestMinShouldMatch2 : LuceneTestCase
             {
                 for (int rare = 0; rare < rareTerms.Length; rare++)
                 {
-                    Scorer expected = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.DOC_VALUES);
-                    Scorer actual = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.SCORER);
+                    Scorer expected = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.DocValues);
+                    Scorer actual = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.Scorer);
                     AssertNext(expected, actual);
-                    expected = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.DOC_VALUES);
-                    actual = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.BULK_SCORER);
+                    expected = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.DocValues);
+                    actual = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.BulkScorer);
                     AssertNext(expected, actual);
                 }
             }
@@ -233,11 +233,11 @@ public class TestMinShouldMatch2 : LuceneTestCase
                 {
                     for (int rare = 0; rare < rareTerms.Length; rare++)
                     {
-                        Scorer expected = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.DOC_VALUES);
-                        Scorer actual = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.SCORER);
+                        Scorer expected = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.DocValues);
+                        Scorer actual = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.Scorer);
                         AssertAdvance(expected, actual, amount);
-                        expected = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.DOC_VALUES);
-                        actual = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.BULK_SCORER);
+                        expected = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.DocValues);
+                        actual = Scorer(new string[] { commonTerms[common], mediumTerms[medium], rareTerms[rare] }, 2, Mode.BulkScorer);
                         AssertAdvance(expected, actual, amount);
                     }
                 }
@@ -257,11 +257,11 @@ public class TestMinShouldMatch2 : LuceneTestCase
         string[] terms = termsList.ToArray();
         for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
         {
-            Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
-            Scorer actual = Scorer(terms, minNrShouldMatch, Mode.SCORER);
+            Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DocValues);
+            Scorer actual = Scorer(terms, minNrShouldMatch, Mode.Scorer);
             AssertNext(expected, actual);
-            expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
-            actual = Scorer(terms, minNrShouldMatch, Mode.BULK_SCORER);
+            expected = Scorer(terms, minNrShouldMatch, Mode.DocValues);
+            actual = Scorer(terms, minNrShouldMatch, Mode.BulkScorer);
             AssertNext(expected, actual);
         }
     }
@@ -280,11 +280,11 @@ public class TestMinShouldMatch2 : LuceneTestCase
         {
             for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
             {
-                Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
-                Scorer actual = Scorer(terms, minNrShouldMatch, Mode.SCORER);
+                Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DocValues);
+                Scorer actual = Scorer(terms, minNrShouldMatch, Mode.Scorer);
                 AssertAdvance(expected, actual, amount);
-                expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
-                actual = Scorer(terms, minNrShouldMatch, Mode.BULK_SCORER);
+                expected = Scorer(terms, minNrShouldMatch, Mode.DocValues);
+                actual = Scorer(terms, minNrShouldMatch, Mode.BulkScorer);
                 AssertAdvance(expected, actual, amount);
             }
         }
@@ -305,11 +305,11 @@ public class TestMinShouldMatch2 : LuceneTestCase
             string[] terms = termsList.SubList(0, numTerms).ToArray();
             for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
             {
-                Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
-                Scorer actual = Scorer(terms, minNrShouldMatch, Mode.SCORER);
+                Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DocValues);
+                Scorer actual = Scorer(terms, minNrShouldMatch, Mode.Scorer);
                 AssertNext(expected, actual);
-                expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
-                actual = Scorer(terms, minNrShouldMatch, Mode.BULK_SCORER);
+                expected = Scorer(terms, minNrShouldMatch, Mode.DocValues);
+                actual = Scorer(terms, minNrShouldMatch, Mode.BulkScorer);
                 AssertNext(expected, actual);
             }
         }
@@ -333,11 +333,11 @@ public class TestMinShouldMatch2 : LuceneTestCase
                 string[] terms = termsList.SubList(0, numTerms).ToArray();
                 for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
                 {
-                    Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
-                    Scorer actual = Scorer(terms, minNrShouldMatch, Mode.SCORER);
+                    Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DocValues);
+                    Scorer actual = Scorer(terms, minNrShouldMatch, Mode.Scorer);
                     AssertAdvance(expected, actual, amount);
-                    expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
-                    actual = Scorer(terms, minNrShouldMatch, Mode.SCORER);
+                    expected = Scorer(terms, minNrShouldMatch, Mode.DocValues);
+                    actual = Scorer(terms, minNrShouldMatch, Mode.Scorer);
                     AssertAdvance(expected, actual, amount);
                 }
             }
@@ -416,7 +416,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         {
             public override int NextDoc()
             {
-                if (Asserts.Enabled && !(this.pclass.currentDoc != NO_MORE_DOCS))
+                if (Asserts.Enabled && !(this.pclass.currentDoc != NoMoreDocs))
                     throw new InvalidOperationException("currentDoc!=NO_MORE_DOCS");
                 for (this.pclass.currentDoc = this.pclass.currentDoc + 1; this.pclass.currentDoc < this.pclass.maxDoc; this.pclass.currentDoc++)
                 {
@@ -455,7 +455,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
                     }
                 }
 
-                return this.pclass.currentDoc = NO_MORE_DOCS;
+                return this.pclass.currentDoc = NoMoreDocs;
             }
 
             public override int Advance(int target)

@@ -1,11 +1,10 @@
 using Lucene.Index;
-using static Lucene.Documents.Columns.LongColumn.NumericKindEnum;
 
 namespace Lucene.Documents.Columns;
 
 /// <summary>
 /// <para>
-/// A <see cref="Column"/> that provides long values. Used for NUMERIC and SORTED_NUMERIC doc values and for stored
+/// A <see cref="Column"/> that provides long values. Used for NUMERIC and SortedNumeric doc values and for stored
 /// numeric fields.
 /// </para>
 /// <para>
@@ -33,26 +32,26 @@ public abstract class LongColumn : Column
         /// <summary>
         /// Type of integer values.
         /// </summary>
-        INT,
+        Int,
         /// <summary>
         /// Type of long values.
         /// </summary>
-        LONG,
+        Long,
         /// <summary>
         /// Type of float values.
         /// </summary>
-        FLOAT,
+        Float,
         /// <summary>
         /// Type of double values.
         /// </summary>
-        DOUBLE
+        Double
     }
 
     private readonly NumericKindEnum numericKind;
     /// <summary>
     /// Creates a LongColumn with <c>NumericKind.LONG</c>.
     /// </summary>
-    protected LongColumn(string name, IIndexableFieldType fieldType, DensityEnum density) : this(name, fieldType, density, NumericKindEnum.LONG)
+    protected LongColumn(string name, IIndexableFieldType fieldType, DensityEnum density) : this(name, fieldType, density, NumericKindEnum.Long)
     {
     }
 
@@ -96,10 +95,10 @@ public abstract class LongColumn : Column
     {
         return numericKind switch
         {
-            INT => StoredValueType.INTEGER,
-            LONG => StoredValueType.LONG,
-            FLOAT => StoredValueType.FLOAT,
-            DOUBLE => StoredValueType.DOUBLE
+            NumericKindEnum.Int => StoredValueType.Integer,
+            NumericKindEnum.Long => StoredValueType.Long,
+            NumericKindEnum.Float => StoredValueType.Float,
+            NumericKindEnum.Double => StoredValueType.Double
         };
     }
 }

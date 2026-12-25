@@ -316,12 +316,12 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
 
         if (codePointMultiplier > 0)
         {
-            throw new ParseException(new MessageImpl(QueryParserMessages.INVALID_SYNTAX_ESCAPE_UNICODE_TRUNCATION));
+            throw new ParseException(new MessageImpl(QueryParserMessages.InvalidSyntaxEscapeUnicodeTruncation));
         }
 
         if (lastCharWasEscapeChar)
         {
-            throw new ParseException(new MessageImpl(QueryParserMessages.INVALID_SYNTAX_ESCAPE_CHARACTER));
+            throw new ParseException(new MessageImpl(QueryParserMessages.InvalidSyntaxEscapeCharacter));
         }
 
         return new UnescapedCharSequence(output, wasEscaped, 0, length);
@@ -346,7 +346,7 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
         }
         else
         {
-            throw new ParseException(new MessageImpl(QueryParserMessages.INVALID_SYNTAX_ESCAPE_NONE_HEX_UNICODE, c));
+            throw new ParseException(new MessageImpl(QueryParserMessages.InvalidSyntaxEscapeNoneHexUnicode, c));
         }
     }
 

@@ -16,7 +16,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     private SearcherLifetimeManager.IPruner pruner;
     public virtual void DoTestSearcherManager()
     {
-        pruner = new SearcherLifetimeManager.PruneByAge(TEST_NIGHTLY ? TestUtil.NextInt(Random(), 1, 10) : 1);
+        pruner = new SearcherLifetimeManager.PruneByAge(TestNightly ? TestUtil.NextInt(Random(), 1, 10) : 1);
         RunTest("TestSearcherManager");
     }
 
@@ -94,7 +94,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         {
             try
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("[" + Thread.CurrentThread.GetName() + "]: launch reopen thread");
                 }
@@ -119,7 +119,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             }
             catch (Exception t)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: reopen thread hit exc");
                     t.PrintStackTrace(JavaSystem.Out);
@@ -203,7 +203,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     protected override void DoClose()
     {
         AssertTrue(warmCalled);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: now close SearcherManager");
         }
@@ -225,7 +225,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         ExecutorService es = Random().NextBoolean() ? null : Executors.NewCachedThreadPool(new NamedThreadFactory("testIntermediateClose"));
         SearcherFactory factory = new AnonymousSearcherFactory1(triedReopen, awaitEnterWarm, awaitClose, es);
         SearcherManager searcherManager = Random().NextBoolean() ? new SearcherManager(dir, factory) : new SearcherManager(writer, Random().NextBoolean(), false, factory);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("sm created");
         }
@@ -246,13 +246,13 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         Exception[] exc = new Exception[1];
         ThreadWrapper thread = new ThreadWrapper(new AnonymousRunnable(triedReopen, searcherManager, success, exc).Run);
         thread.Start();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("THREAD started");
         }
 
         awaitEnterWarm.Await();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("NOW call close");
         }
@@ -272,7 +272,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         if (es != null)
         {
             es.Shutdown();
-            es.AwaitTermination(1, TimeUnit.SECONDS);
+            es.AwaitTermination(1, TimeUnit.Seconds);
         }
     }
 
@@ -328,7 +328,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             try
             {
                 triedReopen.Set(true);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("NOW call maybeRefresh");
                 }
@@ -341,7 +341,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             }
             catch (Exception e)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("FAIL: unexpected exc");
                     e.PrintStackTrace(JavaSystem.Out);
@@ -650,7 +650,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         Directory dir = NewFSDirectory(CreateTempDir());
         AtomicReference<IndexWriter> writerRef = new AtomicReference<IndexWriter>();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(IndexWriter.MAX_TERM_LENGTH);
+        analyzer.SetMaxTokenLength(IndexWriter.MaxTermLength);
         writerRef.Set(new IndexWriter(dir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(analyzer))));
         AtomicReference<SearcherManager> mgrRef = new AtomicReference<SearcherManager>();
         mgrRef.Set(new SearcherManager(writerRef.Get(), null));
@@ -678,12 +678,12 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         {
             try
             {
-                int numDocs = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(200);
+                int numDocs = TestNightly ? AtLeast(10000) : AtLeast(200);
                 for (int i = 0; i < numDocs; i++)
                 {
                     IndexWriter w = writerRef.Get();
                     Document doc = new Document();
-                    doc.Add(NewTextField("field", TestUtil.RandomAnalysisString(Random(), 256, false), Field.Store.YES));
+                    doc.Add(NewTextField("field", TestUtil.RandomAnalysisString(Random(), 256, false), Field.Store.Yes));
                     w.AddDocument(doc);
                     if (Random().NextInt(1000) == 17)
                     {
@@ -700,7 +700,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                     }
                 }
 
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: index count=" + writerRef.Get().GetDocStats().maxDoc);
                 }
@@ -756,7 +756,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                     }
                 }
 
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: search totCount=" + totCount);
                 }
@@ -803,7 +803,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                     }
                 }
 
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: refresh count=" + refreshCount + " aceCount=" + aceCount);
                 }
@@ -853,7 +853,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                     }
                 }
 
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: close count=" + closeCount + " aceCount=" + aceCount);
                 }
@@ -901,13 +901,13 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     public virtual void TestStepWiseCommitRefresh()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance));
         int docId = 0;
         // create initial commit
         for (int i = 0; i < 20; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("docId", "doc-" + docId++, Field.Store.YES));
+            doc.Add(NewStringField("docId", "doc-" + docId++, Field.Store.Yes));
             w.AddDocument(doc);
         }
 
@@ -919,7 +919,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             for (int j = 0; j < 20; j++)
             {
                 Document doc = new Document();
-                doc.Add(NewStringField("docId", "doc-" + docId++, Field.Store.YES));
+                doc.Add(NewStringField("docId", "doc-" + docId++, Field.Store.Yes));
                 w.AddDocument(doc);
             }
 

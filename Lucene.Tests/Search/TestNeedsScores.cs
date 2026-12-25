@@ -18,13 +18,13 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
         for (int i = 0; i < 5; i++)
         {
             Document doc = new Document();
-            doc.Add(new TextField("field", "this is document " + i, Field.Store.NO));
+            doc.Add(new TextField("field", "this is document " + i, Field.Store.No));
             iw.AddDocument(doc);
         }
 
         reader = iw.GetReader();
         searcher = NewSearcher(reader);
-        // Needed so that the cache doesn't consume weights with ScoreMode.COMPLETE_NO_SCORES for the
+        // Needed so that the cache doesn't consume weights with ScoreMode.CompleteNoScores for the
         // purpose of populating the cache.
         searcher.SetQueryCache(null);
         iw.Dispose();
@@ -44,8 +44,8 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
         Query required = new TermQuery(new Term("field", "this"));
         Query prohibited = new TermQuery(new Term("field", "3"));
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new AssertNeedsScores(required, ScoreMode.TOP_SCORES), Occur.MUST);
-        bq.Add(new AssertNeedsScores(prohibited, ScoreMode.COMPLETE_NO_SCORES), Occur.MUST_NOT);
+        bq.Add(new AssertNeedsScores(required, ScoreMode.TopScores), Occur.Must);
+        bq.Add(new AssertNeedsScores(prohibited, ScoreMode.CompleteNoScores), Occur.MustNot);
         // we exclude 3
         AssertEquals(4, searcher.Search(bq.Build(), 5).totalHits.value);
     }
@@ -57,17 +57,17 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
     {
         Query term = new TermQuery(new Term("field", "this"));
         // Counting queries and top-score queries that compute the hit count should use
-        // COMPLETE_NO_SCORES
-        Query constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.COMPLETE_NO_SCORES));
+        // CompleteNoScores
+        Query constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.CompleteNoScores));
         AssertEquals(5, searcher.Count(constantScore));
         TopDocs hits = searcher.Search(constantScore, new TopScoreDocCollectorManager(5, null, int.MaxValue));
         AssertEquals(5, hits.totalHits.value);
         // Queries that support dynamic pruning like top-score or top-doc queries that do not compute
-        // the hit count should use TOP_DOCS
-        constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.TOP_DOCS));
+        // the hit count should use TopDocs
+        constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.TopDocs));
         AssertEquals(5, searcher.Search(constantScore, 5).totalHits.value);
-        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FIELD_DOC)).totalHits.value);
-        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FIELD_DOC, SortField.FIELD_SCORE)).totalHits.value);
+        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FieldDoc)).totalHits.value);
+        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FieldDoc, SortField.FieldScore)).totalHits.value);
     }
 
     /// <summary>
@@ -75,8 +75,8 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
     /// </summary>
     public virtual void TestSortByField()
     {
-        Query query = new AssertNeedsScores(MatchAllDocsQuery.INSTANCE, ScoreMode.TOP_DOCS);
-        AssertEquals(5, searcher.Search(query, 5, Sort.INDEXORDER).totalHits.value);
+        Query query = new AssertNeedsScores(MatchAllDocsQuery.Instance, ScoreMode.TopDocs);
+        AssertEquals(5, searcher.Search(query, 5, Sort.Indexorder).totalHits.value);
     }
 
     /// <summary>
@@ -84,8 +84,8 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
     /// </summary>
     public virtual void TestSortByScore()
     {
-        Query query = new AssertNeedsScores(MatchAllDocsQuery.INSTANCE, ScoreMode.TOP_SCORES);
-        AssertEquals(5, searcher.Search(query, 5, Sort.RELEVANCE).totalHits.value);
+        Query query = new AssertNeedsScores(MatchAllDocsQuery.Instance, ScoreMode.TopScores);
+        AssertEquals(5, searcher.Search(query, 5, Sort.Relevance).totalHits.value);
     }
 
     /// <summary>

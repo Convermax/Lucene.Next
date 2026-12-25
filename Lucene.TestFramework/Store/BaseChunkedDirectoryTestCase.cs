@@ -42,7 +42,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         io.WriteVInt(5);
         io.WriteGroupVInts(values, values.Length);
         io.Dispose();
-        IndexInput one = dir.OpenInput("bytes", IOContext.DEFAULT);
+        IndexInput one = dir.OpenInput("bytes", IOContext.Default);
         IndexInput two = one.Clone();
         // clone of clone
         IndexInput three = two.Clone();
@@ -102,7 +102,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     public virtual void TestSeekZero()
     {
-        int upto = TEST_NIGHTLY ? 31 : 3;
+        int upto = TestNightly ? 31 : 3;
         for (int i = 0; i < upto; i++)
         {
             Directory dir = GetDirectory(CreateTempDir("testSeekZero"), 1 << i);
@@ -117,7 +117,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     public virtual void TestSeekSliceZero()
     {
-        int upto = TEST_NIGHTLY ? 31 : 3;
+        int upto = TestNightly ? 31 : 3;
         for (int i = 0; i < upto; i++)
         {
             Directory dir = GetDirectory(CreateTempDir("testSeekSliceZero"), 1 << i);
@@ -176,7 +176,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     public virtual void TestSeeking()
     {
-        int numIters = TEST_NIGHTLY ? 10 : 1;
+        int numIters = TestNightly ? 10 : 1;
         for (int i = 0; i < numIters; i++)
         {
             Directory dir = GetDirectory(CreateTempDir("testSeeking"), 1 << i);
@@ -211,7 +211,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
     // the various offset+length and just does readBytes.
     public virtual void TestSlicedSeeking()
     {
-        int numIters = TEST_NIGHTLY ? 10 : 1;
+        int numIters = TestNightly ? 10 : 1;
         for (int i = 0; i < numIters; i++)
         {
             Directory dir = GetDirectory(CreateTempDir("testSlicedSeeking"), 1 << i);
@@ -243,7 +243,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     public override void TestSliceOfSlice()
     {
-        int upto = TEST_NIGHTLY ? 10 : 8;
+        int upto = TestNightly ? 10 : 8;
         for (int i = 0; i < upto; i++)
         {
             Directory dir = GetDirectory(CreateTempDir("testSliceOfSlice"), 1 << i);
@@ -288,7 +288,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     public virtual void TestRandomChunkSizes()
     {
-        int num = TEST_NIGHTLY ? AtLeast(10) : 3;
+        int num = TestNightly ? AtLeast(10) : 3;
         for (int i = 0; i < num; i++)
         {
             AssertChunking(Random(), TestUtil.NextInt(Random(), 20, 100));
@@ -302,8 +302,8 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         MockDirectoryWrapper dir = new MockDirectoryWrapper(random, chunkedDir);
         RandomIndexWriter writer = new RandomIndexWriter(random, dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetMergePolicy(NewLogMergePolicy()));
         Document doc = new Document();
-        Field docid = NewStringField("docid", "0", Field.Store.YES);
-        Field junk = NewStringField("junk", "", Field.Store.YES);
+        Field docid = NewStringField("docid", "0", Field.Store.Yes);
+        Field junk = NewStringField("junk", "", Field.Store.Yes);
         doc.Add(docid);
         doc.Add(junk);
         int numDocs = 100;
@@ -330,7 +330,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     public virtual void TestBytesCrossBoundary()
     {
-        int num = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 100, 1000) : TestUtil.NextInt(Random(), 50, 100);
+        int num = TestNightly ? TestUtil.NextInt(Random(), 100, 1000) : TestUtil.NextInt(Random(), 50, 100);
         byte[] bytes = new byte[num];
         Random().NextBytes(bytes);
         using (Directory dir = GetDirectory(CreateTempDir("testBytesCrossBoundary"), 16))

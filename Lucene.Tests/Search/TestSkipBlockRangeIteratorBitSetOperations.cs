@@ -8,7 +8,7 @@ namespace Lucene.Search;
 public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTests
 {
     // Use enough docs to span at least 4 skip blocks (default skip block size = 4096 docs).
-    private static readonly int DOC_COUNT = 4096 * 4;
+    private static readonly int DocCount = 4096 * 4;
     private Directory dir;
     private DirectoryReader reader;
     private IndexSearcher searcher;
@@ -20,8 +20,8 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         IndexWriterConfig iwc = new IndexWriterConfig();
         iwc.SetCodec(new Lucene104Codec());
         IndexWriter w = new IndexWriter(dir, iwc);
-        values = new long[DOC_COUNT];
-        for (int i = 0; i < DOC_COUNT; i++)
+        values = new long[DocCount];
+        for (int i = 0; i < DocCount; i++)
         {
             // deterministic: 0..99 repeating
             values[i] = i % 100;
@@ -55,7 +55,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         LeafReaderContext ctx = reader.Leaves()[0];
         // Use a range that won't be rewritten to MatchAll or MatchNone
         Query q = SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40);
-        Weight weight = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F);
+        Weight weight = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F);
         ScorerSupplier ss = weight.ScorerSupplier(ctx);
         AssertNotNull("ScorerSupplier must not be null", ss);
         AssertTrue("ScorerSupplier must be a ConstantScoreScorerSupplier", ss is ConstantScoreScorerSupplier);
@@ -68,7 +68,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     {
         LeafReaderContext ctx = reader.Leaves()[0];
         Query q = SortedNumericDocValuesField.NewSlowRangeQuery("multi_age", 20, 40);
-        Weight weight = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F);
+        Weight weight = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F);
         ScorerSupplier ss = weight.ScorerSupplier(ctx);
         AssertNotNull("ScorerSupplier must not be null", ss);
         AssertTrue("ScorerSupplier must be a ConstantScoreScorerSupplier", ss is ConstantScoreScorerSupplier);
@@ -96,7 +96,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     public virtual void TestMultiFieldRangeCorrectness()
     {
         int expectedBoth = 0;
-        for (int i = 0; i < DOC_COUNT; i++)
+        for (int i = 0; i < DocCount; i++)
         {
             long age = values[i];
             long score = (i * 7L) % 1000;
@@ -106,7 +106,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
 
         Query ageOnly = SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40);
         Query scoreOnly = SortedNumericDocValuesField.NewSlowRangeQuery("score", 100, 500);
-        Query both = new BooleanQuery.Builder().Add(ageOnly, Occur.FILTER).Add(scoreOnly, Occur.FILTER).Build();
+        Query both = new BooleanQuery.Builder().Add(ageOnly, Occur.Filter).Add(scoreOnly, Occur.Filter).Build();
         AssertEquals("Multi-field count must match linear scan", expectedBoth, searcher.Count(both));
         AssertTrue("Conjunction must be <= age-only count", searcher.Count(both) <= searcher.Count(ageOnly));
         AssertTrue("Conjunction must be <= score-only count", searcher.Count(both) <= searcher.Count(scoreOnly));
@@ -114,7 +114,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
 
     public virtual void TestResultsAreRepeatable()
     {
-        Query q = new BooleanQuery.Builder().Add(SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40), Occur.FILTER).Add(SortedNumericDocValuesField.NewSlowRangeQuery("score", 100, 500), Occur.FILTER).Build();
+        Query q = new BooleanQuery.Builder().Add(SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40), Occur.Filter).Add(SortedNumericDocValuesField.NewSlowRangeQuery("score", 100, 500), Occur.Filter).Build();
         int count1 = searcher.Count(q);
         int count2 = searcher.Count(q);
         AssertEquals("Results must be deterministic", count1, count2);
@@ -133,13 +133,13 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         // very restrictive
         Query scoreQ = SortedNumericDocValuesField.NewSlowRangeQuery("score", 0, 0);
         int expectedScore0 = 0;
-        for (int i = 0; i < DOC_COUNT; i++)
+        for (int i = 0; i < DocCount; i++)
         {
             if ((i * 7L) % 1000 == 0)
                 expectedScore0++;
         }
 
-        Query combined = new BooleanQuery.Builder().Add(ageQ, Occur.FILTER).Add(scoreQ, Occur.FILTER).Build();
+        Query combined = new BooleanQuery.Builder().Add(ageQ, Occur.Filter).Add(scoreQ, Occur.Filter).Build();
         AssertEquals("Should match only docs where score=0", expectedScore0, searcher.Count(combined));
     }
 
@@ -160,7 +160,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         iter.IntoBitSet(2048, bitSet, 0);
         FixedBitSet expected = new FixedBitSet(2048);
         values = DocValues(queryMin, queryMax);
-        for (int d = values.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS && d < 2048; d = values.NextDoc())
+        for (int d = values.NextDoc(); d != DocIdSetIterator.NoMoreDocs && d < 2048; d = values.NextDoc())
         {
             if (values.LongValue() >= queryMin && values.LongValue() <= queryMax)
             {
@@ -202,7 +202,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         LeafReaderContext ctx = r.Leaves()[0];
         int maxDoc = ctx.Reader().MaxDoc();
         // 4096
-        int windowSize = DenseConjunctionBulkScorer.WINDOW_SIZE;
+        int windowSize = DenseConjunctionBulkScorer.WindowSize;
         FixedBitSet expected = new FixedBitSet(windowSize);
         NumericDocValues refValues = ctx.Reader().GetNumericDocValues("age");
         for (int d = 0; d < Math.Min(maxDoc, windowSize); d++)
@@ -297,7 +297,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     }
 
     /// <summary>
-    /// Tests YES_IF_PRESENT block path — sparse field, only even docs have a value.
+    /// Tests YesIfPresent block path — sparse field, only even docs have a value.
     /// </summary>
     public virtual void TestIntoBitSetSparseField()
     {
@@ -322,7 +322,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
                 Document doc = new Document();
                 if (i % 2 == 0)
                 {
-                    // All values within [20, 40] so blocks are YES_IF_PRESENT (not MAYBE)
+                    // All values within [20, 40] so blocks are YesIfPresent (not MAYBE)
                     long val = 20 + (i % 21);
                     doc.Add(NumericDocValuesField.IndexedField("sparse", val));
                     expectedDocs.Add(i);
@@ -394,7 +394,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         AssertNotNull(skipper);
         DocIdSetIterator iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(dv, skipper, 20, 40));
         IList<int> actual = new List<int>();
-        for (int d = iter.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS; d = iter.NextDoc())
+        for (int d = iter.NextDoc(); d != DocIdSetIterator.NoMoreDocs; d = iter.NextDoc())
         {
             actual.Add(d);
         }
@@ -441,12 +441,12 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
             }
         }
 
-        // Test 4: advance() past all docs returns NO_MORE_DOCS
+        // Test 4: advance() past all docs returns NoMoreDocs
         skipper = ctx.Reader().GetDocValuesSkipper("age");
         dv = ctx.Reader().GetNumericDocValues("age");
         iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(dv, skipper, 20, 40));
         int doc = iter.Advance(ctx.Reader().MaxDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, doc);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, doc);
     }
 
     /// <summary>
@@ -471,7 +471,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     /// <summary>
     /// Tests the DocValuesRangeIterator iteration and intoBitSet paths using the fake NumericDocValues
     /// and DocValuesSkipper from BaseDocValuesSkipperTests, which exercises all block types (YES, NO,
-    /// MAYBE, YES_IF_PRESENT) across both dense and sparse regions.
+    /// MAYBE, YesIfPresent) across both dense and sparse regions.
     /// </summary>
     public virtual void TestAllBlockTypesWithFakeSkipper()
     {
@@ -480,7 +480,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         // Collect expected matching docs by brute-force scan (up to 2048, the skipper's range)
         IList<int> expected = new List<int>();
         NumericDocValues refValues = DocValues(queryMin, queryMax);
-        for (int d = refValues.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS && d < 2048; d = refValues.NextDoc())
+        for (int d = refValues.NextDoc(); d != DocIdSetIterator.NoMoreDocs && d < 2048; d = refValues.NextDoc())
         {
             long v = refValues.LongValue();
             if (v >= queryMin && v <= queryMax)
@@ -495,7 +495,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
         DocIdSetIterator iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax));
         IList<int> actual = new List<int>();
-        for (int d = iter.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS; d = iter.NextDoc())
+        for (int d = iter.NextDoc(); d != DocIdSetIterator.NoMoreDocs; d = iter.NextDoc())
         {
             actual.Add(d);
         }
@@ -505,7 +505,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         // - advance into YES block (docs 0-127)
         // - advance into NO block, should skip to MAYBE (docs 512+)
         // - advance into MAYBE block
-        // - advance into YES_IF_PRESENT block (docs 1024+, sparse)
+        // - advance into YesIfPresent block (docs 1024+, sparse)
         // - advance past end
         values = DocValues(queryMin, queryMax);
         skipper = DocValuesSkipper(queryMin, queryMax, true);
@@ -518,12 +518,12 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         int doc = iter.Advance(200);
         AssertTrue("advance(200) should skip NO blocks, got " + doc, doc >= 512);
         AssertTrue("advance(200) result must be in expected", expected.Contains(doc));
-        // advance into sparse region (YES_IF_PRESENT, docs 1024+)
+        // advance into sparse region (YesIfPresent, docs 1024+)
         doc = iter.Advance(1024);
         AssertTrue("advance(1024) should find a doc >= 1024, got " + doc, doc >= 1024);
         AssertTrue("advance(1024) result must be in expected", expected.Contains(doc));
         // advance past all docs
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iter.Advance(2048));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, iter.Advance(2048));
         // Test intoBitSet() across all block types
         values = DocValues(queryMin, queryMax);
         skipper = DocValuesSkipper(queryMin, queryMax, true);
@@ -541,7 +541,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         }
 
         // No unexpected docs should be set
-        for (int d = bitSet.NextSetBit(0); d != DocIdSetIterator.NO_MORE_DOCS; d = d + 1 < bitSet.Length() ? bitSet.NextSetBit(d + 1) : DocIdSetIterator.NO_MORE_DOCS)
+        for (int d = bitSet.NextSetBit(0); d != DocIdSetIterator.NoMoreDocs; d = d + 1 < bitSet.Length() ? bitSet.NextSetBit(d + 1) : DocIdSetIterator.NoMoreDocs)
         {
             AssertTrue("Doc " + d + " set in bitset but not in expected", expected.Contains(d));
         }
@@ -607,47 +607,47 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithDeltaEncoding()
     {
         long delta = 1_000_000L;
-        long[] values = RangeValues(DOC_COUNT, doc => delta + doc);
+        long[] values = RangeValues(DocCount, doc => delta + doc);
         AssertRangeIntoBitSetMatchesPerDocEvaluation("delta-only encoded range must match decoded evaluation", values, delta + 127, delta + 4097);
     }
 
     public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithGcdEncoding()
     {
-        long[] values = RangeValues(DOC_COUNT, doc => doc * 1_000L);
+        long[] values = RangeValues(DocCount, doc => doc * 1_000L);
         AssertRangeIntoBitSetMatchesPerDocEvaluation("gcd encoded range must match decoded evaluation", values, 123_456L, 4_567_890L);
     }
 
     public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithGcdAndDeltaEncoding()
     {
         long delta = 1_000_000L;
-        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        long[] values = RangeValues(DocCount, doc => delta + doc * 100L);
         AssertRangeIntoBitSetMatchesPerDocEvaluation("gcd+delta encoded range must match decoded evaluation", values, delta + 123, delta + 456_789);
     }
 
     public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWhenGcdRangeFallsBetweenValues()
     {
-        long[] values = RangeValues(DOC_COUNT, doc => 10L + doc * 5L);
+        long[] values = RangeValues(DocCount, doc => 10L + doc * 5L);
         AssertRangeIntoBitSetMatchesPerDocEvaluation("gcd encoded gap range must match no docs", values, 11, 14);
     }
 
     public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithOpenLowerBound()
     {
         long delta = 1_000_000L;
-        long[] values = RangeValues(DOC_COUNT, doc => delta + doc);
+        long[] values = RangeValues(DocCount, doc => delta + doc);
         AssertRangeIntoBitSetMatchesPerDocEvaluation("open Long.MIN_VALUE lower bound must saturate and match all docs up to the upper bound", values, long.MinValue, delta + 127);
     }
 
     public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithOpenUpperBound()
     {
         long delta = 1_000_000L;
-        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        long[] values = RangeValues(DocCount, doc => delta + doc * 100L);
         AssertRangeIntoBitSetMatchesPerDocEvaluation("open Long.MAX_VALUE upper bound must saturate and match all docs from the lower bound", values, delta + 50L * 100L, long.MaxValue);
     }
 
     public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithBothOpenBounds()
     {
         long delta = 1_000_000L;
-        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        long[] values = RangeValues(DocCount, doc => delta + doc * 100L);
         AssertRangeIntoBitSetMatchesPerDocEvaluation("fully open range must match every doc", values, long.MinValue, long.MaxValue);
     }
 
@@ -657,7 +657,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         // (minValue - delta) is negative even though Math.subtractExact succeeds. This exercises the
         // Math.max(0, encodedMin) clamp.
         long delta = 1_000_000L;
-        long[] values = RangeValues(DOC_COUNT, doc => delta + doc);
+        long[] values = RangeValues(DocCount, doc => delta + doc);
         AssertRangeIntoBitSetMatchesPerDocEvaluation("negative encoded lower bound must clamp to 0 and match docs up to the upper bound", values, delta - 50, delta + 100);
     }
 
@@ -666,30 +666,30 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         // The whole query range is below the stored minimum, so encodedMin > encodedMax after the
         // bound transformation and the SIMD path is skipped without iterating.
         long delta = 1_000_000L;
-        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        long[] values = RangeValues(DocCount, doc => delta + doc * 100L);
         AssertRangeIntoBitSetMatchesPerDocEvaluation("query range below stored values must match no docs", values, delta - 1_000L, delta - 1L);
     }
 
     public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithRangeAboveStoredValues()
     {
         long delta = 1_000_000L;
-        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
-        long max = delta + (DOC_COUNT - 1L) * 100L;
+        long[] values = RangeValues(DocCount, doc => delta + doc * 100L);
+        long max = delta + (DocCount - 1L) * 100L;
         AssertRangeIntoBitSetMatchesPerDocEvaluation("query range above stored values must match no docs", values, max + 1L, max + 1_000L);
     }
 
     public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithFullGcdDeltaRange()
     {
         long delta = 1_000_000L;
-        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
-        AssertRangeIntoBitSetMatchesPerDocEvaluation("full gcd+delta encoded range must match all docs", values, delta, delta + (DOC_COUNT - 1L) * 100L);
+        long[] values = RangeValues(DocCount, doc => delta + doc * 100L);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("full gcd+delta encoded range must match all docs", values, delta, delta + (DocCount - 1L) * 100L);
     }
 
     public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithSingleGcdDeltaValue()
     {
         long delta = 1_000_000L;
         long value = delta + 123L * 100L;
-        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        long[] values = RangeValues(DocCount, doc => delta + doc * 100L);
         AssertRangeIntoBitSetMatchesPerDocEvaluation("single gcd+delta encoded value range must match one doc", values, value, value);
     }
 
@@ -821,13 +821,13 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
 
         public override int NextDoc()
         {
-            return ++doc < maxDoc ? doc : NO_MORE_DOCS;
+            return ++doc < maxDoc ? doc : NoMoreDocs;
         }
 
         public override int Advance(int target)
         {
             doc = target;
-            return doc < maxDoc ? doc : NO_MORE_DOCS;
+            return doc < maxDoc ? doc : NoMoreDocs;
         }
 
         public override long Cost()
@@ -1234,7 +1234,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
 
     /// <summary>
     /// Directly tests applyMask() against a linear scan restricted to a random candidate set, across
-    /// all block types (YES, NO, MAYBE, YES_IF_PRESENT).
+    /// all block types (YES, NO, MAYBE, YesIfPresent).
     /// </summary>
     public virtual void TestApplyMaskMatchesLinearScanRestrictedToCandidates()
     {
@@ -1253,7 +1253,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
 
         NumericDocValues refValues = DocValues(queryMin, queryMax);
         FixedBitSet expected = new FixedBitSet(2048);
-        for (int d = refValues.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS && d < 2048; d = refValues.NextDoc())
+        for (int d = refValues.NextDoc(); d != DocIdSetIterator.NoMoreDocs && d < 2048; d = refValues.NextDoc())
         {
             if (candidates.Get(d) && refValues.LongValue() >= queryMin && refValues.LongValue() <= queryMax)
             {
@@ -1295,7 +1295,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     }
 
     /// <summary>
-    /// A YES_IF_PRESENT block means every doc that has a value matches; applyMask must clear
+    /// A YesIfPresent block means every doc that has a value matches; applyMask must clear
     /// candidates whose doc has no value while leaving present candidates set.
     /// </summary>
     public virtual void TestApplyMaskClearsAbsentCandidatesInYesIfPresentBlock()
@@ -1307,7 +1307,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
         DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
         // Docs [1088, 1152) are sparse (only even docs have a value) but every present value is
-        // within [queryMin, queryMax]: a YES_IF_PRESENT block.
+        // within [queryMin, queryMax]: a YesIfPresent block.
         AssertEquals(1088, iter.Approximation().Advance(1088));
 
         FixedBitSet candidates = new FixedBitSet(2048);
@@ -1365,7 +1365,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
 
     /// <summary>
     /// When there are no candidates anywhere in the requested range, applyMask must never touch doc
-    /// values -- not even to bulk-scan presence for a YES_IF_PRESENT block or evaluate the predicate
+    /// values -- not even to bulk-scan presence for a YesIfPresent block or evaluate the predicate
     /// for a MAYBE block.
     /// </summary>
     public virtual void TestApplyMaskTouchesNoDocValuesWhenNoCandidates()

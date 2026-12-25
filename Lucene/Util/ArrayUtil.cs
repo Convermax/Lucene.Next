@@ -6,11 +6,11 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class ArrayUtil
 {
-    private static readonly string PARSING_EXCEPTION_MESSAGE = "Unable to parse";
+    private static readonly string ParsingExceptionMessage = "Unable to parse";
     /// <summary>
-    /// Maximum length for an array (int.MaxValue - RamUsageEstimator.NUM_BYTES_ARRAY_HEADER).
+    /// Maximum length for an array (int.MaxValue - RamUsageEstimator.NumBytesArrayHeader).
     /// </summary>
-    public static readonly int MAX_ARRAY_LENGTH = int.MaxValue - RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
+    public static readonly int MaxArrayLength = int.MaxValue - RamUsageEstimator.NumBytesArrayHeader;
     // no instance
     private ArrayUtil()
     {
@@ -81,18 +81,18 @@ public sealed class ArrayUtil
             int digit = Character.Digit(chars[i + offset], radix);
             if (digit == -1)
             {
-                throw new NumberFormatException(PARSING_EXCEPTION_MESSAGE);
+                throw new NumberFormatException(ParsingExceptionMessage);
             }
 
             if (max > result)
             {
-                throw new NumberFormatException(PARSING_EXCEPTION_MESSAGE);
+                throw new NumberFormatException(ParsingExceptionMessage);
             }
 
             int next = result * radix - digit;
             if (next > result)
             {
-                throw new NumberFormatException(PARSING_EXCEPTION_MESSAGE);
+                throw new NumberFormatException(ParsingExceptionMessage);
             }
 
             result = next;
@@ -103,7 +103,7 @@ public sealed class ArrayUtil
             result = -result;
             if (result < 0)
             {
-                throw new NumberFormatException(PARSING_EXCEPTION_MESSAGE);
+                throw new NumberFormatException(ParsingExceptionMessage);
             }
         }
 
@@ -142,9 +142,9 @@ public sealed class ArrayUtil
             return 0;
         }
 
-        if (minTargetSize > MAX_ARRAY_LENGTH)
+        if (minTargetSize > MaxArrayLength)
         {
-            throw new ArgumentException("requested array size " + minTargetSize + " exceeds maximum array in java (" + MAX_ARRAY_LENGTH + ")");
+            throw new ArgumentException("requested array size " + minTargetSize + " exceeds maximum array in java (" + MaxArrayLength + ")");
         }
 
         // asymptotic exponential growth by 1/8th, favors
@@ -161,13 +161,13 @@ public sealed class ArrayUtil
 
         int newSize = minTargetSize + extra;
         // add 7 to allow for worst case byte alignment addition below:
-        if (newSize + 7 < 0 || newSize + 7 > MAX_ARRAY_LENGTH)
+        if (newSize + 7 < 0 || newSize + 7 > MaxArrayLength)
         {
             // int overflowed, or we exceeded the maximum array length
-            return MAX_ARRAY_LENGTH;
+            return MaxArrayLength;
         }
 
-        if (Constants.JRE_IS_64BIT)
+        if (Constants.JreIs64bit)
         {
             // round up to 8 byte alignment in 64bit env
             return bytesPerElement switch
@@ -228,7 +228,7 @@ public sealed class ArrayUtil
             throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
-            int newLength = Oversize(minSize, RamUsageEstimator.NUM_BYTES_OBJECT_REF);
+            int newLength = Oversize(minSize, RamUsageEstimator.NumBytesObjectRef);
             return GrowExact(array, newLength);
         }
         else
@@ -997,7 +997,7 @@ public sealed class ArrayUtil
     /// </summary>
     public static int CompareUnsigned8(byte[] a, int aOffset, byte[] b, int bOffset)
     {
-        return LongUtils.CompareUnsigned((long)BitUtil.VH_BE_LONG.Get(a, aOffset), (long)BitUtil.VH_BE_LONG.Get(b, bOffset));
+        return LongUtils.CompareUnsigned((long)BitUtil.VhBeLong.Get(a, aOffset), (long)BitUtil.VhBeLong.Get(b, bOffset));
     }
 
     /// <summary>
@@ -1005,6 +1005,6 @@ public sealed class ArrayUtil
     /// </summary>
     public static int CompareUnsigned4(byte[] a, int aOffset, byte[] b, int bOffset)
     {
-        return Integer.CompareUnsigned((int)BitUtil.VH_BE_INT.Get(a, aOffset), (int)BitUtil.VH_BE_INT.Get(b, bOffset));
+        return Integer.CompareUnsigned((int)BitUtil.VhBeInt.Get(a, aOffset), (int)BitUtil.VhBeInt.Get(b, bOffset));
     }
 }

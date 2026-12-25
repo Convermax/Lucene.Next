@@ -74,7 +74,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
     {
         int i = 0;
         int limit = numNodes & ~3;
-        float maxScore = Float.NEGATIVE_INFINITY;
+        float maxScore = Float.NegativeInfinity;
         for (; i < limit; i += 4)
         {
             long offset1 = (long)(nodes[i]) * vectorByteSize;
@@ -122,7 +122,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
     internal abstract float NormalizeRawScore(float value);
     internal sealed class CosineScorer : Lucene99MemorySegmentFloatVectorScorer
     {
-        internal static readonly MemorySegmentBulkVectorOps.Cosine COS_OPS = MemorySegmentBulkVectorOps.COS_INSTANCE;
+        internal static readonly MemorySegmentBulkVectorOps.Cosine CosOps = MemorySegmentBulkVectorOps.CosInstance;
         internal CosineScorer(MemorySegment seg, FloatVectorValues values, float[] query) : base(seg, values, query)
         {
         }
@@ -131,12 +131,12 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         {
             CheckOrdinal(node);
             // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.COSINE.Compare(query, values.VectorValue(node));
+            return VectorSimilarityFunction.Cosine.Compare(query, values.VectorValue(node));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
         {
-            COS_OPS.CosineBulk(seg, scores, query, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
+            CosOps.CosineBulk(seg, scores, query, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
         }
 
         internal override float NormalizeRawScore(float rawScore)
@@ -147,7 +147,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
 
     internal sealed class DotProductScorer : Lucene99MemorySegmentFloatVectorScorer
     {
-        internal static readonly MemorySegmentBulkVectorOps.DotProduct DOT_OPS = MemorySegmentBulkVectorOps.DOT_INSTANCE;
+        internal static readonly MemorySegmentBulkVectorOps.DotProduct DotOps = MemorySegmentBulkVectorOps.DotInstance;
         internal DotProductScorer(MemorySegment input, FloatVectorValues values, float[] query) : base(input, values, query)
         {
         }
@@ -156,12 +156,12 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         {
             CheckOrdinal(node);
             // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.DOT_PRODUCT.Compare(query, values.VectorValue(node));
+            return VectorSimilarityFunction.DotProduct.Compare(query, values.VectorValue(node));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
         {
-            DOT_OPS.DotProductBulk(seg, scores, query, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
+            DotOps.DotProductBulk(seg, scores, query, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
         }
 
         internal override float NormalizeRawScore(float rawScore)
@@ -172,7 +172,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
 
     internal sealed class EuclideanScorer : Lucene99MemorySegmentFloatVectorScorer
     {
-        internal static readonly MemorySegmentBulkVectorOps.SqrDistance SQR_OPS = MemorySegmentBulkVectorOps.SQR_INSTANCE;
+        internal static readonly MemorySegmentBulkVectorOps.SqrDistance SqrOps = MemorySegmentBulkVectorOps.SqrInstance;
         internal EuclideanScorer(MemorySegment seg, FloatVectorValues values, float[] query) : base(seg, values, query)
         {
         }
@@ -181,12 +181,12 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         {
             CheckOrdinal(node);
             // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.EUCLIDEAN.Compare(query, values.VectorValue(node));
+            return VectorSimilarityFunction.Euclidean.Compare(query, values.VectorValue(node));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
         {
-            SQR_OPS.SqrDistanceBulk(seg, scores, query, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
+            SqrOps.SqrDistanceBulk(seg, scores, query, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
         }
 
         internal override float NormalizeRawScore(float rawScore)
@@ -197,7 +197,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
 
     internal sealed class MaxInnerProductScorer : Lucene99MemorySegmentFloatVectorScorer
     {
-        internal static readonly MemorySegmentBulkVectorOps.DotProduct DOT_OPS = MemorySegmentBulkVectorOps.DOT_INSTANCE;
+        internal static readonly MemorySegmentBulkVectorOps.DotProduct DotOps = MemorySegmentBulkVectorOps.DotInstance;
         internal MaxInnerProductScorer(MemorySegment seg, FloatVectorValues values, float[] query) : base(seg, values, query)
         {
         }
@@ -206,12 +206,12 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         {
             CheckOrdinal(node);
             // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT.Compare(query, values.VectorValue(node));
+            return VectorSimilarityFunction.MaximumInnerProduct.Compare(query, values.VectorValue(node));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
         {
-            DOT_OPS.DotProductBulk(seg, scores, query, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
+            DotOps.DotProductBulk(seg, scores, query, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
         }
 
         internal override float NormalizeRawScore(float rawScore)

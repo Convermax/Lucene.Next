@@ -50,7 +50,7 @@ public class TestTopDocsCollector : LuceneTestCase
         {
             if (results == null)
             {
-                return EMPTY_TOPDOCS;
+                return EmptyTopdocs;
             }
 
             return new TopDocs(new TotalHits(totalHits, totalHitsRelation), results);
@@ -87,11 +87,11 @@ public class TestTopDocsCollector : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.CompleteNoScores;
         }
     }
 
-    // Scores array to be used by MyTopDocsCollector. If it is changed, MAX_SCORE
+    // Scores array to be used by MyTopDocsCollector. If it is changed, MaxScore
     // must also change.
     private static readonly float[] scores = new float[]
     {
@@ -126,12 +126,12 @@ public class TestTopDocsCollector : LuceneTestCase
         4.1858315F,
         0.28146625F
     };
-    private static readonly float MAX_SCORE = 9.17561F;
+    private static readonly float MaxScore = 9.17561F;
     private Directory dir;
     private IndexReader reader;
     private TopDocsCollector<ScoreDoc> DoSearch(int numResults)
     {
-        Query q = MatchAllDocsQuery.INSTANCE;
+        Query q = MatchAllDocsQuery.Instance;
         IndexSearcher searcher = NewSearcher(reader);
         return searcher.Search(q, new MyTopDocsCollectorManager(numResults));
     }
@@ -256,7 +256,7 @@ public class TestTopDocsCollector : LuceneTestCase
     {
         TopDocsCollector<ScoreDoc> tdc = DoSearch(15);
         ScoreDoc[] sd = tdc.TopDocs().scoreDocs;
-        AssertEquals(MAX_SCORE, sd[0].score, 0F);
+        AssertEquals(MaxScore, sd[0].score, 0F);
         for (int i = 1; i < sd.Length; i++)
         {
             AssertTrue(sd[i - 1].score >= sd[i].score);
@@ -283,7 +283,7 @@ public class TestTopDocsCollector : LuceneTestCase
     public virtual void TestSetMinCompetitiveScore()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance));
         Document doc = new Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
@@ -332,9 +332,9 @@ public class TestTopDocsCollector : LuceneTestCase
 
     public virtual void TestSharedCountCollectorManager()
     {
-        Query q = MatchAllDocsQuery.INSTANCE;
+        Query q = MatchAllDocsQuery.Instance;
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance));
         Document doc = new Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc));
         w.Flush();
@@ -353,7 +353,7 @@ public class TestTopDocsCollector : LuceneTestCase
     public virtual void TestTotalHits()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance));
         Document doc = new Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc));
         w.Flush();
@@ -382,7 +382,7 @@ public class TestTopDocsCollector : LuceneTestCase
             TopDocs topDocs = collector.TopDocs();
             AssertEquals(4, topDocs.totalHits.value);
             AssertEquals(totalHitsThreshold < 4, scorer.minCompetitiveScore != null);
-            AssertEquals(new TotalHits(4, totalHitsThreshold < 4 ? TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO : TotalHitsRelation.EQUAL_TO), topDocs.totalHits);
+            AssertEquals(new TotalHits(4, totalHitsThreshold < 4 ? TotalHitsRelation.GreaterThanOrEqualTo : TotalHitsRelation.EqualTo), topDocs.totalHits);
         }
 
         reader.Dispose();
@@ -392,10 +392,10 @@ public class TestTopDocsCollector : LuceneTestCase
     public virtual void TestRelationVsTopDocsCount()
     {
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance)))
         {
             Document doc = new Document();
-            doc.Add(new TextField("f", "foo bar", Field.Store.NO));
+            doc.Add(new TextField("f", "foo bar", Field.Store.No));
             w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
             w.Flush();
             w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
@@ -406,15 +406,15 @@ public class TestTopDocsCollector : LuceneTestCase
                 TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 10);
                 TopDocs topDocs = searcher.Search(new TermQuery(new Term("f", "foo")), collectorManager);
                 AssertEquals(10, topDocs.totalHits.value);
-                AssertEquals(TotalHitsRelation.EQUAL_TO, topDocs.totalHits.relation);
+                AssertEquals(TotalHitsRelation.EqualTo, topDocs.totalHits.relation);
                 collectorManager = new TopScoreDocCollectorManager(2, 2);
                 topDocs = searcher.Search(new TermQuery(new Term("f", "foo")), collectorManager);
                 AssertTrue(10 >= topDocs.totalHits.value);
-                AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
+                AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, topDocs.totalHits.relation);
                 collectorManager = new TopScoreDocCollectorManager(10, 2);
                 topDocs = searcher.Search(new TermQuery(new Term("f", "foo")), collectorManager);
                 AssertEquals(10, topDocs.totalHits.value);
-                AssertEquals(TotalHitsRelation.EQUAL_TO, topDocs.totalHits.relation);
+                AssertEquals(TotalHitsRelation.EqualTo, topDocs.totalHits.relation);
             }
         }
     }
@@ -422,7 +422,7 @@ public class TestTopDocsCollector : LuceneTestCase
     public virtual void TestConcurrentMinScore()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance));
         Document doc = new Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
@@ -505,7 +505,7 @@ public class TestTopDocsCollector : LuceneTestCase
         AssertEquals(MathUtils.NextUp(11F), scorer3.minCompetitiveScore, 0F);
         TopDocs topDocs = manager.Reduce(Arrays.AsList(collector, collector2, collector3));
         AssertEquals(11, topDocs.totalHits.value);
-        AssertEquals(new TotalHits(11, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), topDocs.totalHits);
+        AssertEquals(new TotalHits(11, TotalHitsRelation.GreaterThanOrEqualTo), topDocs.totalHits);
         leafCollector.SetScorer(scorer);
         leafCollector2.SetScorer(scorer2);
         leafCollector3.SetScorer(scorer3);
@@ -526,17 +526,17 @@ public class TestTopDocsCollector : LuceneTestCase
             Document doc = new Document();
             for (int j = 0; j < numAs; ++j)
             {
-                doc.Add(new StringField("f", "A", Field.Store.NO));
+                doc.Add(new StringField("f", "A", Field.Store.No));
             }
 
             for (int j = 0; j < numBs; ++j)
             {
-                doc.Add(new StringField("f", "B", Field.Store.NO));
+                doc.Add(new StringField("f", "B", Field.Store.No));
             }
 
             for (int j = 0; j < numCs; ++j)
             {
-                doc.Add(new StringField("f", "C", Field.Store.NO));
+                doc.Add(new StringField("f", "C", Field.Store.No));
             }
 
             w.AddDocument(doc);
@@ -549,7 +549,7 @@ public class TestTopDocsCollector : LuceneTestCase
             new TermQuery(new Term("f", "A")),
             new TermQuery(new Term("f", "B")),
             new TermQuery(new Term("f", "C")),
-            new BooleanQuery.Builder().Add(new TermQuery(new Term("f", "A")), Occur.MUST).Add(new TermQuery(new Term("f", "B")), Occur.SHOULD).Build()
+            new BooleanQuery.Builder().Add(new TermQuery(new Term("f", "A")), Occur.Must).Add(new TermQuery(new Term("f", "B")), Occur.Should).Build()
         };
         foreach (Query query in queries)
         {

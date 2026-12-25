@@ -58,7 +58,7 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
 
     public virtual CharSequence GetTermEscaped(IEscapeQuerySyntax escaper)
     {
-        return escaper.Escape(numberFormat.Format(this.value), Locale.ROOT, Type.NORMAL);
+        return escaper.Escape(numberFormat.Format(this.value), Locale.Root, Type.NORMAL);
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)

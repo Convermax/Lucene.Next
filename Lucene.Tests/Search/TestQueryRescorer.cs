@@ -46,8 +46,8 @@ public class TestQueryRescorer : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document d = new Document();
-            d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
-            d.Add(NewTextField(fieldName, RandomSentence(), Field.Store.NO));
+            d.Add(NewStringField("id", Convert.ToString(i), Field.Store.Yes));
+            d.Add(NewTextField(fieldName, RandomSentence(), Field.Store.No));
             w.AddDocument(d);
         }
 
@@ -119,20 +119,20 @@ public class TestQueryRescorer : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         Document doc = new Document();
-        doc.Add(NewStringField("id", "0", Field.Store.YES));
-        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
+        doc.Add(NewStringField("id", "0", Field.Store.Yes));
+        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         // 1 extra token, but wizard and oz are close;
-        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
+        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         w.Dispose();
         // Do ordinary BooleanQuery:
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
-        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.Should);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
         searcher.SetSimilarity(new ClassicSimilarity());
         TopDocs hits = searcher.Search(bq.Build(), 10);
@@ -156,20 +156,20 @@ public class TestQueryRescorer : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         Document doc = new Document();
-        doc.Add(NewStringField("id", "0", Field.Store.YES));
-        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
+        doc.Add(NewStringField("id", "0", Field.Store.Yes));
+        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         // 1 extra token, but wizard and oz are close;
-        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
+        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         w.Dispose();
         // Do ordinary BooleanQuery:
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
-        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.Should);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
         searcher.SetSimilarity(new ClassicSimilarity());
         TopDocs hits = searcher.Search(bq.Build(), 10);
@@ -190,20 +190,20 @@ public class TestQueryRescorer : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         Document doc = new Document();
-        doc.Add(NewStringField("id", "0", Field.Store.YES));
-        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
+        doc.Add(NewStringField("id", "0", Field.Store.Yes));
+        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         // 1 extra token, but wizard and oz are close;
-        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
+        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         w.Dispose();
         // Do ordinary BooleanQuery:
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
-        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.Should);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
         AssertEquals(2, hits.totalHits.value);
@@ -244,20 +244,20 @@ public class TestQueryRescorer : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         Document doc = new Document();
-        doc.Add(NewStringField("id", "0", Field.Store.YES));
-        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
+        doc.Add(NewStringField("id", "0", Field.Store.Yes));
+        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         // 1 extra token, but wizard and oz are close;
-        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
+        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         w.Dispose();
         // Do ordinary BooleanQuery:
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
-        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.Should);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
         AssertEquals(2, hits.totalHits.value);
@@ -315,20 +315,20 @@ public class TestQueryRescorer : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         Document doc = new Document();
-        doc.Add(NewStringField("id", "0", Field.Store.YES));
-        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
+        doc.Add(NewStringField("id", "0", Field.Store.Yes));
+        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         // 1 extra token, but wizard and oz are close;
-        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
+        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         w.Dispose();
         // Do ordinary BooleanQuery:
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
-        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.Should);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
         AssertEquals(2, hits.totalHits.value);
@@ -355,7 +355,7 @@ public class TestQueryRescorer : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", "" + i, Field.Store.YES));
+            doc.Add(NewStringField("id", "" + i, Field.Store.Yes));
             int numTokens = TestUtil.NextInt(Random(), 1, 10);
             StringBuilder b = new StringBuilder();
             for (int j = 0; j < numTokens; j++)
@@ -363,7 +363,7 @@ public class TestQueryRescorer : LuceneTestCase
                 b.Append("a ");
             }
 
-            doc.Add(NewTextField("field", b.ToString(), Field.Store.NO));
+            doc.Add(NewTextField("field", b.ToString(), Field.Store.No));
             idToNum[i] = Random().NextInt(maxValue);
             doc.Add(new NumericDocValuesField("num", idToNum[i]));
             w.AddDocument(doc);
@@ -498,7 +498,7 @@ public class TestQueryRescorer : LuceneTestCase
                 this.aclass.docID++;
                 if (this.aclass.docID >= context.Reader().MaxDoc())
                 {
-                    return NO_MORE_DOCS;
+                    return NoMoreDocs;
                 }
 
                 return this.aclass.docID;

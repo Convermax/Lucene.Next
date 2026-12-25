@@ -9,7 +9,7 @@ namespace Lucene.Documents;
 /// </summary>
 internal sealed class SortedNumericDocValuesSetQuery : Query, IAccountable
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(SortedNumericDocValuesSetQuery));
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(SortedNumericDocValuesSetQuery));
     private readonly string field;
     private readonly DocValuesLongHashSet numbers;
     internal SortedNumericDocValuesSetQuery(string field, long[] numbers)
@@ -50,14 +50,14 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, IAccountable
 
     public long RamBytesUsed()
     {
-        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(field) + RamUsageEstimator.SizeOfObject(numbers);
+        return BaseRamBytes + RamUsageEstimator.SizeOfObject(field) + RamUsageEstimator.SizeOfObject(numbers);
     }
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
         if (numbers.Size() == 0)
         {
-            return MatchNoDocsQuery.INSTANCE;
+            return MatchNoDocsQuery.Instance;
         }
 
         return base.Rewrite(indexSearcher);

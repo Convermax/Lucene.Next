@@ -2,7 +2,7 @@ namespace Lucene.Support;
 
 public class FloatUtils
 {
-    public static float MIN_NORMAL = 1.17549435E-38F;
+    public static float MinNormal = 1.17549435E-38F;
 
     public static int Compare(float f1, float f2)
     {

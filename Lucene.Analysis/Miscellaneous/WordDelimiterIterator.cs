@@ -9,18 +9,18 @@ namespace Lucene.Analysis.Miscellaneous;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class WordDelimiterIterator
 {
-    internal const byte LOWER = 0x01;
-    internal const byte UPPER = 0x02;
-    internal const byte DIGIT = 0x04;
-    internal const byte SUBWORD_DELIM = 0x08;
+    internal const byte Lower = 0x01;
+    internal const byte Upper = 0x02;
+    internal const byte Digit = 0x04;
+    internal const byte SubwordDelim = 0x08;
     // combinations: for testing, not for setting bits
-    public const byte ALPHA = 0x03;
-    public const byte ALPHANUM = 0x07;
+    public const byte Alpha = 0x03;
+    public const byte Alphanum = 0x07;
     /// <summary>
     /// Indicates the end of iteration
     /// </summary>
-    public static readonly int DONE = -1;
-    public static readonly byte[] DEFAULT_WORD_DELIM_TABLE;
+    public static readonly int Done = -1;
+    public static readonly byte[] DefaultWordDelimTable;
     internal char[] text;
     internal int length;
     /// <summary>
@@ -43,12 +43,12 @@ public sealed class WordDelimiterIterator
     private bool hasFinalPossessive = false;
     /// <summary>
     /// If false, causes case changes to be ignored (subwords will only be generated given
-    /// SUBWORD_DELIM tokens). (Defaults to true)
+    /// SubwordDelim tokens). (Defaults to true)
     /// </summary>
     internal readonly bool splitOnCaseChange;
     /// <summary>
     /// If false, causes numeric changes to be ignored (subwords will only be generated given
-    /// SUBWORD_DELIM tokens). (Defaults to true)
+    /// SubwordDelim tokens). (Defaults to true)
     /// </summary>
     internal readonly bool splitOnNumerics;
     /// <summary>
@@ -76,26 +76,26 @@ public sealed class WordDelimiterIterator
             byte code = 0;
             if (Character.IsLower(i))
             {
-                code |= LOWER;
+                code |= Lower;
             }
             else if (Character.IsUpper(i))
             {
-                code |= UPPER;
+                code |= Upper;
             }
             else if (Character.IsDigit(i))
             {
-                code |= DIGIT;
+                code |= Digit;
             }
 
             if (code == 0)
             {
-                code = SUBWORD_DELIM;
+                code = SubwordDelim;
             }
 
             tab[i] = code;
         }
 
-        DEFAULT_WORD_DELIM_TABLE = tab;
+        DefaultWordDelimTable = tab;
     }
 
     /// <summary>
@@ -117,24 +117,24 @@ public sealed class WordDelimiterIterator
 
     public override string ToString()
     {
-        if (end == DONE)
+        if (end == Done)
         {
             return "DONE";
         }
 
-        return new string(text, current, end - current) + " [" + current + "-" + end + "]" + " type=" + String.Format(Locale.ROOT, "0x{0:x}", Type());
+        return new string(text, current, end - current) + " [" + current + "-" + end + "]" + " type=" + String.Format(Locale.Root, "0x{0:x}", Type());
     }
 
     /// <summary>
     /// Advance to the next subword in the string.
     /// </summary>
-    /// <returns>index of the next subword, or <see cref="DONE"/> if all subwords have been returned</returns>
+    /// <returns>index of the next subword, or <see cref="Done"/> if all subwords have been returned</returns>
     internal int Next()
     {
         current = end;
-        if (current == DONE)
+        if (current == Done)
         {
-            return DONE;
+            return Done;
         }
 
         if (skipPossessive)
@@ -151,7 +151,7 @@ public sealed class WordDelimiterIterator
 
         if (current >= endBounds)
         {
-            return end = DONE;
+            return end = Done;
         }
 
         for (end = current + 1; end < endBounds; end++)
@@ -180,7 +180,7 @@ public sealed class WordDelimiterIterator
     /// <returns>type of the current word</returns>
     internal int Type()
     {
-        if (end == DONE)
+        if (end == Done)
         {
             return 0;
         }
@@ -188,9 +188,9 @@ public sealed class WordDelimiterIterator
         int type = CharType(text[current]);
         switch (type)
         {
-            case LOWER:
-            case UPPER:
-                return ALPHA;
+            case Lower:
+            case Upper:
+                return Alpha;
             default:
                 return type;
         }
@@ -320,64 +320,64 @@ public sealed class WordDelimiterIterator
         switch (Character.GetType(ch))
         {
             case UppercaseLetter:
-                return UPPER;
+                return Upper;
             case LowercaseLetter:
-                return LOWER;
+                return Lower;
             case TitlecaseLetter:
             case ModifierLetter:
             case OtherLetter:
             case NonSpacingMark:
             case EnclosingMark:
             case SpacingCombiningMark:
-                return ALPHA;
+                return Alpha;
             case DecimalDigitNumber:
             case LetterNumber:
             case OtherNumber:
-                return DIGIT;
+                return Digit;
             case Surrogate:
-                return ALPHA | DIGIT;
+                return Alpha | Digit;
             default:
-                return SUBWORD_DELIM;
+                return SubwordDelim;
         }
     }
 
     /// <summary>
-    /// Checks if the given word type includes <see cref="ALPHA"/>
+    /// Checks if the given word type includes <see cref="Alpha"/>
     /// </summary>
     /// <param name="type">Word type to check</param>
     /// <returns><c>true</c> if the type contains ALPHA, <c>false</c> otherwise</returns>
     internal static bool IsAlpha(int type)
     {
-        return (type & ALPHA) != 0;
+        return (type & Alpha) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes <see cref="DIGIT"/>
+    /// Checks if the given word type includes <see cref="Digit"/>
     /// </summary>
     /// <param name="type">Word type to check</param>
     /// <returns><c>true</c> if the type contains DIGIT, <c>false</c> otherwise</returns>
     internal static bool IsDigit(int type)
     {
-        return (type & DIGIT) != 0;
+        return (type & Digit) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes <see cref="SUBWORD_DELIM"/>
+    /// Checks if the given word type includes <see cref="SubwordDelim"/>
     /// </summary>
     /// <param name="type">Word type to check</param>
-    /// <returns><c>true</c> if the type contains SUBWORD_DELIM, <c>false</c> otherwise</returns>
+    /// <returns><c>true</c> if the type contains SubwordDelim, <c>false</c> otherwise</returns>
     internal static bool IsSubwordDelim(int type)
     {
-        return (type & SUBWORD_DELIM) != 0;
+        return (type & SubwordDelim) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes <see cref="UPPER"/>
+    /// Checks if the given word type includes <see cref="Upper"/>
     /// </summary>
     /// <param name="type">Word type to check</param>
     /// <returns><c>true</c> if the type contains UPPER, <c>false</c> otherwise</returns>
     internal static bool IsUpper(int type)
     {
-        return (type & UPPER) != 0;
+        return (type & Upper) != 0;
     }
 }

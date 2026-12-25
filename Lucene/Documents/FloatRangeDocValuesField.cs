@@ -14,7 +14,7 @@ public class FloatRangeDocValuesField : BinaryRangeDocValuesField
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public FloatRangeDocValuesField(string field, float[] min, float[] max) : base(field, FloatRange.Encode(min, max), min.Length, FloatRange.BYTES)
+    public FloatRangeDocValuesField(string field, float[] min, float[] max) : base(field, FloatRange.Encode(min, max), min.Length, FloatRange.Bytes)
     {
         CheckArgs(min, max);
         this.field = field;
@@ -61,7 +61,7 @@ public class FloatRangeDocValuesField : BinaryRangeDocValuesField
     /// <seealso cref="FloatRange.NewIntersectsQuery"/>
     public static Query NewSlowIntersectsQuery(string field, float[] min, float[] max)
     {
-        return NewSlowRangeQuery(field, min, max, RangeFieldQuery.QueryType.INTERSECTS);
+        return NewSlowRangeQuery(field, min, max, RangeFieldQuery.QueryType.Intersects);
     }
 
     /// <summary>

@@ -39,8 +39,8 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         }
     }
 
-    private static readonly long NO_OUTPUT = 0L;
-    private static readonly object NO_OUTPUT_OBJ = NO_OUTPUT;
+    private static readonly long noOutput = 0L;
+    private static readonly object NoOutputObj = noOutput;
     private readonly bool doShare;
     private static readonly UpToTwoPositiveIntOutputs singletonShare = new UpToTwoPositiveIntOutputs(true);
     private static readonly UpToTwoPositiveIntOutputs singletonNoShare = new UpToTwoPositiveIntOutputs(false);
@@ -58,7 +58,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
     {
         if (v == 0)
         {
-            return NO_OUTPUT;
+            return noOutput;
         }
         else
         {
@@ -79,9 +79,9 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
             throw new InvalidOperationException("Valid(_output2,false)");
         long output1 = (long)_output1;
         long output2 = (long)_output2;
-        if (output1 == NO_OUTPUT || output2 == NO_OUTPUT)
+        if (output1 == noOutput || output2 == noOutput)
         {
-            return NO_OUTPUT_OBJ;
+            return NoOutputObj;
         }
         else if (doShare)
         {
@@ -97,7 +97,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         }
         else
         {
-            return NO_OUTPUT_OBJ;
+            return NoOutputObj;
         }
     }
 
@@ -111,13 +111,13 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         long inc = (long)_inc;
         if (Asserts.Enabled && !(output >= inc))
             throw new InvalidOperationException("output>=inc");
-        if (inc == NO_OUTPUT)
+        if (inc == noOutput)
         {
             return _output;
         }
         else if (output.Equals(inc))
         {
-            return NO_OUTPUT_OBJ;
+            return NoOutputObj;
         }
         else
         {
@@ -135,11 +135,11 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         if (_output is long)
         {
             long output = (long)_output;
-            if (prefix == NO_OUTPUT)
+            if (prefix == noOutput)
             {
                 return _output;
             }
-            else if (output == NO_OUTPUT)
+            else if (output == noOutput)
             {
                 return _prefix;
             }
@@ -182,7 +182,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
             long v = code >>> 1;
             if (v == 0)
             {
-                return NO_OUTPUT_OBJ;
+                return NoOutputObj;
             }
             else
             {
@@ -200,7 +200,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
 
     private bool Valid(long o)
     {
-        if (Asserts.Enabled && !(o == NO_OUTPUT || o > 0))
+        if (Asserts.Enabled && !(o == noOutput || o > 0))
             throw new InvalidOperationException("o==NO_OUTPUT||o>0");
         return true;
     }
@@ -226,7 +226,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
 
     public override object GetNoOutput()
     {
-        return NO_OUTPUT_OBJ;
+        return NoOutputObj;
     }
 
     public override string OutputToString(object output)
@@ -243,7 +243,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         return new TwoLongs((long)first, (long)second);
     }
 
-    private static readonly long TWO_LONGS_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new TwoLongs(0, 0));
+    private static readonly long TwoLongsNumBytes = RamUsageEstimator.ShallowSizeOf(new TwoLongs(0, 0));
     public override long RamBytesUsed(object o)
     {
         if (o is long)
@@ -254,7 +254,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         {
             if (Asserts.Enabled && !(o is TwoLongs))
                 throw new InvalidOperationException("oisTwoLongs");
-            return TWO_LONGS_NUM_BYTES;
+            return TwoLongsNumBytes;
         }
     }
 

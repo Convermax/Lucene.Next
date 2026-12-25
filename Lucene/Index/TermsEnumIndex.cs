@@ -21,7 +21,7 @@ internal class TermsEnumIndex
         // Use Big Endian so that longs are comparable
         if (term.length >= sizeof(long))
         {
-            return (long)BitUtil.VH_BE_LONG.Get(term.bytes, term.offset);
+            return (long)BitUtil.VhBeLong.Get(term.bytes, term.offset);
         }
         else
         {
@@ -29,7 +29,7 @@ internal class TermsEnumIndex
             int o;
             if (sizeof(int) <= term.length)
             {
-                l = (int)BitUtil.VH_BE_INT.Get(term.bytes, term.offset);
+                l = (int)BitUtil.VhBeInt.Get(term.bytes, term.offset);
                 o = sizeof(int);
             }
             else
@@ -40,7 +40,7 @@ internal class TermsEnumIndex
 
             if (o + sizeof(short) <= term.length)
             {
-                l = (l << (sizeof(short) * 8)) | (long)ShortUtils.ToUnsignedLong((short)BitUtil.VH_BE_SHORT.Get(term.bytes, term.offset + o));
+                l = (l << (sizeof(short) * 8)) | (long)ShortUtils.ToUnsignedLong((short)BitUtil.VhBeShort.Get(term.bytes, term.offset + o));
                 o += sizeof(short);
             }
 
@@ -92,7 +92,7 @@ internal class TermsEnumIndex
     internal virtual TermsEnum.SeekStatus SeekCeil(BytesRef term)
     {
         TermsEnum.SeekStatus status = termsEnum.SeekCeil(term);
-        if (status == SeekStatus.END)
+        if (status == SeekStatus.End)
         {
             SetTerm(null);
         }

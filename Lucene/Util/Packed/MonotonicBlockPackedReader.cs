@@ -16,11 +16,11 @@ public class MonotonicBlockPackedReader : LongValues, IAccountable
     }
 
     // #bits in a block
-    private static readonly int BLOCK_SIZE = (sizeof(byte) * 8);
-    // The #bits representing BLOCK_SIZE
-    private static readonly int BLOCK_BITS = 3;
-    // x % BLOCK_SIZE
-    private static readonly int MOD_MASK = BLOCK_SIZE - 1;
+    private static readonly int BlockSize = (sizeof(byte) * 8);
+    // The #bits representing BlockSize
+    private static readonly int BlockBits = 3;
+    // x % BlockSize
+    private static readonly int ModMask = BlockSize - 1;
     internal readonly int blockShift, blockMask;
     internal readonly long valueCount;
     internal readonly long[] minValues;
@@ -39,7 +39,7 @@ public class MonotonicBlockPackedReader : LongValues, IAccountable
     private MonotonicBlockPackedReader(IndexInput @in, int packedIntsVersion, int blockSize, long valueCount)
     {
         this.valueCount = valueCount;
-        blockShift = CheckBlockSize(blockSize, MIN_BLOCK_SIZE, MAX_BLOCK_SIZE);
+        blockShift = CheckBlockSize(blockSize, MinBlockSize, MaxBlockSize);
         blockMask = blockSize - 1;
         int numBlocks = NumBlocks(valueCount, blockSize);
         minValues = new long[numBlocks];
@@ -59,17 +59,17 @@ public class MonotonicBlockPackedReader : LongValues, IAccountable
 
             if (bitsPerValue == 0)
             {
-                subReaders[i] = LongValues.ZEROES;
+                subReaders[i] = LongValues.Zeroes;
             }
             else
             {
                 int size = (int)Math.Min(blockSize, valueCount - (long)i * blockSize);
-                int byteCount = checked((int)PackedInts.Format.PACKED.ByteCount(packedIntsVersion, size, bitsPerValue));
+                int byteCount = checked((int)PackedInts.Format.Packed.ByteCount(packedIntsVersion, size, bitsPerValue));
                 totalByteCount += byteCount;
                 byte[] blocks = new byte[byteCount];
                 @in.ReadBytes(blocks, 0, byteCount);
                 long maskRight = ((1L << bitsPerValue) - 1);
-                int bpvMinusBlockSize = bitsPerValue - BLOCK_SIZE;
+                int bpvMinusBlockSize = bitsPerValue - BlockSize;
                 subReaders[i] = new AnonymousLongValues(bitsPerValue, bpvMinusBlockSize, blocks, maskRight);
             }
         }
@@ -85,9 +85,9 @@ public class MonotonicBlockPackedReader : LongValues, IAccountable
             // The abstract index in a bit stream
             long majorBitPos = index * bitsPerValue;
             // The offset of the first block in the backing byte-array
-            int blockOffset = (int)(majorBitPos >>> BLOCK_BITS);
+            int blockOffset = (int)(majorBitPos >>> BlockBits);
             // The number of value-bits after the first byte
-            long endBits = (majorBitPos & MOD_MASK) + bpvMinusBlockSize;
+            long endBits = (majorBitPos & ModMask) + bpvMinusBlockSize;
             if (endBits <= 0)
             {
                 // Single block
@@ -96,13 +96,13 @@ public class MonotonicBlockPackedReader : LongValues, IAccountable
 
             // Multiple blocks
             long value = ((blocks[blockOffset++] & 0xFFL) << (int)endBits) & maskRight;
-            while (endBits > BLOCK_SIZE)
+            while (endBits > BlockSize)
             {
-                endBits -= BLOCK_SIZE;
+                endBits -= BlockSize;
                 value |= (blocks[blockOffset++] & 0xFFL) << (int)endBits;
             }
 
-            return value | ((blocks[blockOffset] & 0xFFL) >>> (int)(BLOCK_SIZE - endBits));
+            return value | ((blocks[blockOffset] & 0xFFL) >>> (int)(BlockSize - endBits));
         }
 
         private readonly int bitsPerValue;

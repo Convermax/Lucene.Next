@@ -30,7 +30,7 @@ public abstract class PointsFormat
     /// <summary>
     /// A <c>PointsFormat</c> that has nothing indexed
     /// </summary>
-    public static readonly PointsFormat EMPTY = new AnonymousPointsFormat();
+    public static readonly PointsFormat Empty = new AnonymousPointsFormat();
     private sealed class AnonymousPointsReader : PointsReader
     {
         public override void Dispose()

@@ -208,7 +208,7 @@ public class TestFuzzyQuery : LuceneTestCase
     public virtual void Test2()
     {
         Directory directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, new MockAnalyzer(Random(), MockTokenizer.Keyword, false));
         AddDoc("LANGE", writer);
         AddDoc("LUETH", writer);
         AddDoc("PIRSING", writer);
@@ -304,10 +304,10 @@ public class TestFuzzyQuery : LuceneTestCase
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         string commonSearchTerm = "michael";
         FuzzyQuery commonQuery = new FuzzyQuery(new Term("field", commonSearchTerm), 2, 1);
-        query.Add(commonQuery, Occur.SHOULD);
+        query.Add(commonQuery, Occur.Should);
         string rareSearchTerm = "cutting";
         FuzzyQuery rareQuery = new FuzzyQuery(new Term("field", rareSearchTerm), 2, 1);
-        query.Add(rareQuery, Occur.SHOULD);
+        query.Add(rareQuery, Occur.Should);
         ScoreDoc[] hits = searcher.Search(query.Build(), 1000).scoreDocs;
         // Matches on the rare surname should be worth more than matches on the common forename
         AssertEquals(7, hits.Length);
@@ -455,7 +455,7 @@ public class TestFuzzyQuery : LuceneTestCase
         AssertTrue(expected.GetMessage().Contains("maxEdits"));
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new FuzzyQuery(new Term("field", "foo"), LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE + 1, 0, 1, false);
+            new FuzzyQuery(new Term("field", "foo"), LevenshteinAutomata.MaximumSupportedDistance + 1, 0, 1, false);
         });
         AssertTrue(expected.GetMessage().Contains("maxEdits must be between"));
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
@@ -478,7 +478,7 @@ public class TestFuzzyQuery : LuceneTestCase
     private void AddDoc(string text, RandomIndexWriter writer)
     {
         Document doc = new Document();
-        doc.Add(NewTextField("field", text, Field.Store.YES));
+        doc.Add(NewTextField("field", text, Field.Store.Yes));
         writer.AddDocument(doc);
     }
 
@@ -512,7 +512,7 @@ public class TestFuzzyQuery : LuceneTestCase
         foreach (string term in terms)
         {
             Document doc = new Document();
-            doc.Add(new StringField("field", term, Field.Store.YES));
+            doc.Add(new StringField("field", term, Field.Store.Yes));
             w.AddDocument(doc);
         }
 

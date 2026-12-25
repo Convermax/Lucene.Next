@@ -7,20 +7,20 @@ public class TestXYPolygonShapeDVQueries : BaseXYShapeDocValueTestCase
 {
     protected override ShapeType GetShapeType()
     {
-        return ShapeType.POLYGON;
+        return ShapeType.Polygon;
     }
 
     protected override Field[] CreateIndexableFields(string field, object shape)
     {
         XYPolygon polygon = (XYPolygon)shape;
         Field[] fields = new Field[1];
-        fields[0] = XYShape.CreateDocValueField(FIELD_NAME, polygon);
+        fields[0] = XYShape.CreateDocValueField(FieldName, polygon);
         return fields;
     }
 
     protected override Validator GetValidator()
     {
-        return new TestXYPolygonShapeQueries.PolygonValidator(this.ENCODER);
+        return new TestXYPolygonShapeQueries.PolygonValidator(this.encoder);
     }
 
     /// <summary>

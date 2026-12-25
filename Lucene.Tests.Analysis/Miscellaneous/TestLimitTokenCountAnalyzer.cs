@@ -59,7 +59,7 @@ public class TestLimitTokenCountAnalyzer : BaseTokenStreamTestCase
                 b.Append(" a");
             b.Append(" x");
             b.Append(" z");
-            doc.Add(NewTextField("field", b.ToString(), Field.Store.NO));
+            doc.Add(NewTextField("field", b.ToString(), Field.Store.No));
             writer.AddDocument(doc);
             writer.Dispose();
             IndexReader reader = DirectoryReader.Open(dir);

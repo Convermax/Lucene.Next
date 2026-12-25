@@ -108,7 +108,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
         public override int GetDocIdUpTo(int level)
         {
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
     }
 
@@ -136,7 +136,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
     internal override float MaxFreq()
     {
-        // Load freqs eagerly so maxFreq() can be called before resetPositions() in TOP_SCORES
+        // Load freqs eagerly so maxFreq() can be called before resetPositions() in TopScores
         // mode. PhraseScorer uses this to short-circuit non-competitive documents
         // before paying the cost of resetPositions() + initPhrasePositions().
         float maxFreq = 0;
@@ -853,7 +853,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         {
             // i is the group no.
             FixedBitSet bits = bb[i];
-            for (int ord = bits.NextSetBit(0); ord != DocIdSetIterator.NO_MORE_DOCS; ord = ord + 1 >= bits.Length() ? DocIdSetIterator.NO_MORE_DOCS : bits.NextSetBit(ord + 1))
+            for (int ord = bits.NextSetBit(0); ord != DocIdSetIterator.NoMoreDocs; ord = ord + 1 >= bits.Length() ? DocIdSetIterator.NoMoreDocs : bits.NextSetBit(ord + 1))
             {
                 tg.Put(t[ord], i);
             }

@@ -4,7 +4,7 @@ namespace Lucene.Search;
 
 internal sealed class ReqExclBulkScorer : BulkScorer
 {
-    private static readonly int WINDOW_SIZE = 4096;
+    private static readonly int WindowSize = 4096;
     private readonly BulkScorer req;
     private readonly DocIdSetIterator exclApproximation;
     private readonly TwoPhaseIterator exclTwoPhase;
@@ -49,9 +49,9 @@ internal sealed class ReqExclBulkScorer : BulkScorer
         double reqFraction = (double)Math.Min(maxDoc, reqCost) / maxDoc;
         double exclFraction = (double)Math.Min(maxDoc, exclApproxCost) / maxDoc;
 
-        double windowCost = exclFraction * (ReqExclScorer.ADVANCE_COST + matchCost * (1 - reqFraction));
+        double windowCost = exclFraction * (ReqExclScorer.AdvanceCost + matchCost * (1 - reqFraction));
         double switches = 2 * exclFraction * reqFraction / (exclFraction + reqFraction);
-        double leapFrogCost = switches * 2 * ReqExclScorer.ADVANCE_COST;
+        double leapFrogCost = switches * 2 * ReqExclScorer.AdvanceCost;
         return (windowCost / 128) < leapFrogCost;
     }
 
@@ -108,7 +108,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
         while (upTo < max)
         {
             int windowMin = upTo;
-            int windowMax = (int)Math.Min((long)max, (long)windowMin + WINDOW_SIZE);
+            int windowMax = (int)Math.Min((long)max, (long)windowMin + WindowSize);
 
             if (exclApproximation.DocID() < windowMin)
             {
@@ -153,7 +153,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
 
     internal sealed class WindowBits : IBits
     {
-        internal readonly FixedBitSet windowMask = new FixedBitSet(WINDOW_SIZE);
+        internal readonly FixedBitSet windowMask = new FixedBitSet(WindowSize);
         private int windowBase;
         private int windowEnd;
         private int length;
@@ -179,7 +179,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
 
         public void ApplyMask(FixedBitSet bitSet, int offset)
         {
-            int bitSetEnd = Math.Min(DocIdSetIterator.NO_MORE_DOCS, offset + bitSet.Length());
+            int bitSetEnd = Math.Min(DocIdSetIterator.NoMoreDocs, offset + bitSet.Length());
             // The absolute doc ID ranges for bitSet and the current window.
             int from = Math.Max(windowBase, offset);
             int to = Math.Min(windowEnd, bitSetEnd);

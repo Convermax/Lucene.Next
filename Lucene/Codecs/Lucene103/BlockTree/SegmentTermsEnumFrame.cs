@@ -484,7 +484,7 @@ internal sealed class SegmentTermsEnumFrame
                 else
                 {
                     state.docFreq = token >>> 1;
-                    if (ste.fr.fieldInfo.GetIndexOptions() == IndexOptions.DOCS)
+                    if (ste.fr.fieldInfo.GetIndexOptions() == IndexOptions.Docs)
                     {
                         state.totalTermFreq = state.docFreq;
                     }
@@ -585,7 +585,7 @@ internal sealed class SegmentTermsEnumFrame
     private int startBytePos;
     private int suffixLength;
     private long subCode;
-    internal CompressionAlgorithm compressionAlg = CompressionAlgorithm.NO_COMPRESSION;
+    internal CompressionAlgorithm compressionAlg = CompressionAlgorithm.NoCompression;
     // Target's prefix matches this block's prefix; we
     // scan the entries to check if the suffix matches.
     public TermsEnum.SeekStatus ScanToTermLeaf(BytesRef target, bool exactOnly)
@@ -601,7 +601,7 @@ internal sealed class SegmentTermsEnumFrame
                 FillTerm();
             }
 
-            return SeekStatus.END;
+            return SeekStatus.End;
         }
 
         if (Asserts.Enabled && !PrefixMatches(target))
@@ -621,16 +621,16 @@ internal sealed class SegmentTermsEnumFrame
             else if (cmp > 0)
             {
                 // Done!  Current entry is after target --
-                // return NOT_FOUND:
+                // return NotFound:
                 FillTerm();
                 // if (DEBUG) System.out.println("        not found");
-                return SeekStatus.NOT_FOUND;
+                return SeekStatus.NotFound;
             }
             else
             {
                 FillTerm();
                 // if (DEBUG) System.out.println("        found!");
-                return SeekStatus.FOUND;
+                return SeekStatus.Found;
             }
         }
         while (nextEnt < entCount);
@@ -652,7 +652,7 @@ internal sealed class SegmentTermsEnumFrame
         // TODO: not consistent that in the
         // not-exact case we don't next() into the next
         // frame here
-        return SeekStatus.END;
+        return SeekStatus.End;
     }
 
     // Target's prefix matches this block's prefix;
@@ -671,7 +671,7 @@ internal sealed class SegmentTermsEnumFrame
                 FillTerm();
             }
 
-            return SeekStatus.END;
+            return SeekStatus.End;
         }
 
         if (Asserts.Enabled && !PrefixMatches(target))
@@ -704,7 +704,7 @@ internal sealed class SegmentTermsEnumFrame
                 suffixesReader.SetPosition(startBytePos + suffixLength);
                 FillTerm();
                 // if (DEBUG) System.out.println("        found!");
-                return SeekStatus.FOUND;
+                return SeekStatus.Found;
             }
         }
 
@@ -721,7 +721,7 @@ internal sealed class SegmentTermsEnumFrame
         TermsEnum.SeekStatus seekStatus;
         if (end < entCount - 1)
         {
-            seekStatus = SeekStatus.NOT_FOUND;
+            seekStatus = SeekStatus.NotFound;
             // If binary search ended at the less term, and greater term exists.
             // We need to advance to the greater term.
             if (cmp < 0)
@@ -735,7 +735,7 @@ internal sealed class SegmentTermsEnumFrame
         }
         else
         {
-            seekStatus = SeekStatus.END;
+            seekStatus = SeekStatus.End;
             suffixesReader.SetPosition(startBytePos + suffixLength);
             if (exactOnly)
             {
@@ -763,7 +763,7 @@ internal sealed class SegmentTermsEnumFrame
                 ste.termExists = subCode == 0;
             }
 
-            return SeekStatus.END;
+            return SeekStatus.End;
         }
 
         if (Asserts.Enabled && !PrefixMatches(target))
@@ -796,7 +796,7 @@ internal sealed class SegmentTermsEnumFrame
             else if (cmp > 0)
             {
                 // Done!  Current entry is after target --
-                // return NOT_FOUND:
+                // return NotFound:
                 FillTerm();
                 if (!exactOnly && !ste.termExists)
                 {
@@ -816,7 +816,7 @@ internal sealed class SegmentTermsEnumFrame
                 }
 
                 // if (DEBUG) System.out.println("        not found");
-                return SeekStatus.NOT_FOUND;
+                return SeekStatus.NotFound;
             }
             else
             {
@@ -824,7 +824,7 @@ internal sealed class SegmentTermsEnumFrame
                     throw new InvalidOperationException("ste.termExists");
                 FillTerm();
                 // if (DEBUG) System.out.println("        found!");
-                return SeekStatus.FOUND;
+                return SeekStatus.Found;
             }
         }
 
@@ -846,7 +846,7 @@ internal sealed class SegmentTermsEnumFrame
         // TODO: not consistent that in the
         // not-exact case we don't next() into the next
         // frame here
-        return SeekStatus.END;
+        return SeekStatus.End;
     }
 
     private void FillTerm()

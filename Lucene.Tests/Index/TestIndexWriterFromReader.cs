@@ -135,7 +135,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         HashSet<int> nrtLiveIDs = new HashSet<int>();
         for (int op = 0; op < numOps; op++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nITER op=" + op + " nrtReaderNumDocs=" + nrtReaderNumDocs + " writerNumDocs=" + writerNumDocs + " r=" + r + " r.numDocs()=" + r.NumDocs());
             }
@@ -145,20 +145,20 @@ public class TestIndexWriterFromReader : LuceneTestCase
             switch (x)
             {
                 case 0:
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  add doc id=" + op);
                     }
 
                     // add doc
                     Document doc = new Document();
-                    doc.Add(NewStringField("id", "" + op, Field.Store.NO));
+                    doc.Add(NewStringField("id", "" + op, Field.Store.No));
                     w.AddDocument(doc);
                     liveIDs.Add(op);
                     writerNumDocs++;
                     break;
                 case 1:
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  delete doc");
                     }
@@ -167,7 +167,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                     if (liveIDs.Count > 0)
                     {
                         int id = Random().NextInt(op);
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("    id=" + id);
                         }
@@ -175,7 +175,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         w.DeleteDocuments(new Term("id", "" + id));
                         if (liveIDs.Remove(id))
                         {
-                            if (VERBOSE)
+                            if (Verbose)
                             {
                                 JavaSystem.Out.Println("    really deleted");
                             }
@@ -185,7 +185,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                     }
                     else
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("    nothing to delete yet");
                         }
@@ -194,7 +194,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                     break;
                 case 2:
                     // reopen NRT reader
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  reopen NRT reader");
                     }
@@ -204,7 +204,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                     {
                         r.Dispose();
                         r = r2;
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("    got new reader oldNumDocs=" + nrtReaderNumDocs + " newNumDocs=" + writerNumDocs);
                         }
@@ -214,7 +214,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                     }
                     else
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("    reader is unchanged");
                         }
@@ -230,7 +230,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         // rollback writer to last nrt reader
                         if (Random().NextBoolean())
                         {
-                            if (VERBOSE)
+                            if (Verbose)
                             {
                                 JavaSystem.Out.Println("  close writer and open new writer from non-NRT reader numDocs=" + w.GetDocStats().numDocs);
                             }
@@ -244,7 +244,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         }
                         else
                         {
-                            if (VERBOSE)
+                            if (Verbose)
                             {
                                 JavaSystem.Out.Println("  rollback writer and open new writer from NRT reader numDocs=" + w.GetDocStats().numDocs);
                             }
@@ -263,7 +263,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
 
                     break;
                 case 4:
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("    commit");
                     }
@@ -284,12 +284,12 @@ public class TestIndexWriterFromReader : LuceneTestCase
         // Empty first commit:
         w.Commit();
         Document doc = new Document();
-        doc.Add(NewStringField("f0", "foo", Field.Store.NO));
+        doc.Add(NewStringField("f0", "foo", Field.Store.No));
         w.AddDocument(doc);
         DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
         doc = new Document();
-        doc.Add(NewStringField("f1", "foo", Field.Store.NO));
+        doc.Add(NewStringField("f1", "foo", Field.Store.No));
         w.AddDocument(doc);
         DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
         AssertNotNull(r2);
@@ -301,8 +301,8 @@ public class TestIndexWriterFromReader : LuceneTestCase
         IndexWriter w2 = new IndexWriter(dir, iwc);
         r2.Dispose();
         doc = new Document();
-        doc.Add(NewStringField("f1", "foo", Field.Store.NO));
-        doc.Add(NewStringField("f0", "foo", Field.Store.NO));
+        doc.Add(NewStringField("f1", "foo", Field.Store.No));
+        doc.Add(NewStringField("f0", "foo", Field.Store.No));
         w2.AddDocument(doc);
         w2.Dispose();
         dir.Dispose();
@@ -318,7 +318,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         AssertEquals(1, r.MaxDoc());
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetOpenMode(OpenMode.CREATE);
+        iwc.SetOpenMode(OpenMode.Create);
         iwc.SetIndexCommit(r.GetIndexCommit());
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {

@@ -7,7 +7,7 @@ public class TestBKDRadixSort : LuceneTestCase
     public virtual void TestRandom()
     {
         BKDConfig config = GetRandomConfig();
-        int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DefaultMaxPointsInLeafNode);
         HeapPointWriter points = new HeapPointWriter(config, numPoints);
         byte[] value = new byte[config.PackedBytesLength()];
         for (int i = 0; i < numPoints; i++)
@@ -22,7 +22,7 @@ public class TestBKDRadixSort : LuceneTestCase
     public virtual void TestRandomAllEquals()
     {
         BKDConfig config = GetRandomConfig();
-        int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DefaultMaxPointsInLeafNode);
         HeapPointWriter points = new HeapPointWriter(config, numPoints);
         byte[] value = new byte[config.PackedBytesLength()];
         Random().NextBytes(value);
@@ -37,7 +37,7 @@ public class TestBKDRadixSort : LuceneTestCase
     public virtual void TestRandomLastByteTwoValues()
     {
         BKDConfig config = GetRandomConfig();
-        int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DefaultMaxPointsInLeafNode);
         HeapPointWriter points = new HeapPointWriter(config, numPoints);
         byte[] value = new byte[config.PackedBytesLength()];
         Random().NextBytes(value);
@@ -59,7 +59,7 @@ public class TestBKDRadixSort : LuceneTestCase
     public virtual void TestRandomFewDifferentValues()
     {
         BKDConfig config = GetRandomConfig();
-        int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DefaultMaxPointsInLeafNode);
         HeapPointWriter points = new HeapPointWriter(config, numPoints);
         int numberValues = Random().NextInt(8) + 2;
         byte[][] differentValues = new byte[numberValues][].Init(config.PackedBytesLength());
@@ -79,7 +79,7 @@ public class TestBKDRadixSort : LuceneTestCase
     public virtual void TestRandomDataDimDifferent()
     {
         BKDConfig config = GetRandomConfig();
-        int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DefaultMaxPointsInLeafNode);
         HeapPointWriter points = new HeapPointWriter(config, numPoints);
         byte[] value = new byte[config.PackedBytesLength()];
         int totalDataDimension = config.numDims - config.numIndexDims;
@@ -165,8 +165,8 @@ public class TestBKDRadixSort : LuceneTestCase
 
     private BKDConfig GetRandomConfig()
     {
-        int numIndexDims = TestUtil.NextInt(Random(), 1, BKDConfig.MAX_INDEX_DIMS);
-        int numDims = TestUtil.NextInt(Random(), numIndexDims, BKDConfig.MAX_DIMS);
+        int numIndexDims = TestUtil.NextInt(Random(), 1, BKDConfig.MaxIndexDims);
+        int numDims = TestUtil.NextInt(Random(), numIndexDims, BKDConfig.MaxDims);
         int bytesPerDim = TestUtil.NextInt(Random(), 2, 30);
         int maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 2000);
         return new BKDConfig(numDims, numIndexDims, bytesPerDim, maxPointsInLeafNode);

@@ -78,7 +78,7 @@ public abstract class BitSet : IBits, IAccountable
     /// </summary>
     public abstract int PrevSetBit(int index);
     /// <summary>
-    /// Returns the index of the first set bit starting at the index specified. <c>DocIdSetIterator.NO_MORE_DOCS</c> is returned if there are no more set bits.
+    /// Returns the index of the first set bit starting at the index specified. <c>DocIdSetIterator.NoMoreDocs</c> is returned if there are no more set bits.
     /// </summary>
     public virtual int NextSetBit(int index)
     {
@@ -88,11 +88,11 @@ public abstract class BitSet : IBits, IAccountable
     }
 
     /// <summary>
-    /// Returns the index of the first set bit from start (inclusive) until end (exclusive). <c>DocIdSetIterator.NO_MORE_DOCS</c> is returned if there are no more set bits.
+    /// Returns the index of the first set bit from start (inclusive) until end (exclusive). <c>DocIdSetIterator.NoMoreDocs</c> is returned if there are no more set bits.
     /// </summary>
     public abstract int NextSetBit(int start, int end);
     /// <summary>
-    /// Returns the index of the first unset (clear) bit at or after <c>index</c>, or <c>DocIdSetIterator.NO_MORE_DOCS</c> if every bit in <c>[index, length())</c> is set.
+    /// Returns the index of the first unset (clear) bit at or after <c>index</c>, or <c>DocIdSetIterator.NoMoreDocs</c> if every bit in <c>[index, length())</c> is set.
     /// </summary>
     public virtual int NextClearBit(int index)
     {
@@ -100,7 +100,7 @@ public abstract class BitSet : IBits, IAccountable
     }
 
     /// <summary>
-    /// Returns the first unset bit in <c>[start, upperBound)</c>, or <c>DocIdSetIterator.NO_MORE_DOCS</c> if none.
+    /// Returns the first unset bit in <c>[start, upperBound)</c>, or <c>DocIdSetIterator.NoMoreDocs</c> if none.
     /// </summary>
     public abstract int NextClearBit(int start, int upperBound);
     /// <summary>
@@ -121,7 +121,7 @@ public abstract class BitSet : IBits, IAccountable
     public virtual void Or(DocIdSetIterator iter)
     {
         CheckUnpositioned(iter);
-        for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
+        for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = iter.NextDoc())
         {
             Set(doc);
         }

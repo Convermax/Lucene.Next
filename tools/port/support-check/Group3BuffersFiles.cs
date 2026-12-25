@@ -836,22 +836,22 @@ internal static class Group3BuffersFiles
         public override FileVisitResult PreVisitDirectory(FileSystemInfo dir, BasicFileAttributes attrs)
         {
             Log.Add("pre:" + dir.GetFileName());
-            return FileVisitResult.CONTINUE;
+            return FileVisitResult.Continue;
         }
         public override FileVisitResult VisitFile(FileSystemInfo file, BasicFileAttributes attrs)
         {
             Log.Add("file:" + file.GetFileName());
-            return FileVisitResult.CONTINUE;
+            return FileVisitResult.Continue;
         }
         public override FileVisitResult VisitFileFailed(FileSystemInfo file, IOException exc)
         {
             Log.Add("fail:" + file.GetFileName());
-            return FileVisitResult.CONTINUE;
+            return FileVisitResult.Continue;
         }
         public override FileVisitResult PostVisitDirectory(FileSystemInfo dir, IOException impossible)
         {
             Log.Add("post:" + dir.GetFileName());
-            return FileVisitResult.CONTINUE;
+            return FileVisitResult.Continue;
         }
     }
 
@@ -942,14 +942,14 @@ internal static class Group3BuffersFiles
             FileSystemInfo appMissing = root.Resolve("app-missing.txt");
             @out.Line("out.appendMissing", @out.Catch(() =>
             {
-                using Stream os = Files.NewOutputStream(appMissing, OpenOption.APPEND);
+                using Stream os = Files.NewOutputStream(appMissing, OpenOption.Append);
                 os.WriteByte(1);
             }));
-            @out.Line("out.readRejected", @out.Catch(() => Files.NewOutputStream(fileA, OpenOption.READ)));
-            @out.Line("in.writeRejected", @out.Catch(() => Files.NewInputStream(fileA, OpenOption.WRITE)));
+            @out.Line("out.readRejected", @out.Catch(() => Files.NewOutputStream(fileA, OpenOption.Read)));
+            @out.Line("in.writeRejected", @out.Catch(() => Files.NewInputStream(fileA, OpenOption.Write)));
 
             FileSystemInfo doc = root.Resolve("doc.txt");
-            using (Stream os = Files.NewOutputStream(doc, OpenOption.CREATE_NEW, OpenOption.DELETE_ON_CLOSE))
+            using (Stream os = Files.NewOutputStream(doc, OpenOption.CreateNew, OpenOption.DeleteOnClose))
             {
                 os.WriteByte(42);
             }
@@ -969,7 +969,7 @@ internal static class Group3BuffersFiles
             FileSystemInfo moveDst = root.Resolve("a-moved.txt");
             Files.Move(copyDst, moveDst);
             @out.Line("move.exists", @out.Catch(() => Files.Move(fileA, moveDst)));
-            Files.Move(moveDst, copyDst, StandardCopyOption.REPLACE_EXISTING);
+            Files.Move(moveDst, copyDst, StandardCopyOption.ReplaceExisting);
             @out.Line("move.replace", Files.Exists(copyDst) && !Files.Exists(moveDst));
             @out.Count(4);
 
@@ -1035,7 +1035,7 @@ internal static class Group3BuffersFiles
             FileSystemInfo f = root.Resolve("data.bin");
             byte[] payload = Encoding.ASCII.GetBytes("0123456789ABCDEF");
 
-            using (FileChannel fc = FileChannel.Open(f, OpenOption.CREATE_NEW, OpenOption.READ, OpenOption.WRITE))
+            using (FileChannel fc = FileChannel.Open(f, OpenOption.CreateNew, OpenOption.Read, OpenOption.Write))
             {
                 @out.Line("fc.write", fc.Write(ByteBuffer.Wrap(payload)));
                 @out.Line("fc.posAfterW", fc.Position());
@@ -1077,13 +1077,13 @@ internal static class Group3BuffersFiles
                 @out.Count(16);
             }
 
-            using (FileChannel rfc = FileChannel.Open(f, OpenOption.READ))
+            using (FileChannel rfc = FileChannel.Open(f, OpenOption.Read))
             {
                 @out.Line("rfc.truncRO", @out.Catch(() => rfc.Truncate(2)));
                 @out.Line("rfc.readRo", @out.Catch(() => rfc.Read(ByteBuffer.Allocate(2).AsReadOnlyBuffer())));
             }
 
-            using (SeekableByteChannel sbc = Files.NewByteChannel(f, OpenOption.READ, OpenOption.WRITE))
+            using (SeekableByteChannel sbc = Files.NewByteChannel(f, OpenOption.Read, OpenOption.Write))
             {
                 @out.Line("sbc.isOpen", sbc.IsOpen());
                 @out.Line("sbc.size", sbc.Size());
@@ -1119,7 +1119,7 @@ internal static class Group3BuffersFiles
             @out.Line("rbc.readEof", rbc.Read(ByteBuffer.Allocate(4)));
             @out.Count(3);
 
-            using (AsynchronousFileChannel afc = AsynchronousFileChannel.Open(f, new HashSet<OpenOption> { OpenOption.READ, OpenOption.WRITE }, null))
+            using (AsynchronousFileChannel afc = AsynchronousFileChannel.Open(f, new HashSet<OpenOption> { OpenOption.Read, OpenOption.Write }, null))
             {
                 @out.Line("afc.isOpen", afc.IsOpen());
                 @out.Line("afc.size", afc.Count());

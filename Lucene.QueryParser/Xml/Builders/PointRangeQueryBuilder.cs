@@ -41,13 +41,13 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <term>lowerTerm</term>
 /// <description>Specified by <c>type</c></description>
 /// <description>No</description>
-/// <description>Integer.MIN_VALUE Long.MIN_VALUE Float.NEGATIVE_INFINITY Double.NEGATIVE_INFINITY</description>
+/// <description>Integer.MinValue Long.MinValue Float.NegativeInfinity Double.NegativeInfinity</description>
 /// </item>
 /// <item>
 /// <term>upperTerm</term>
 /// <description>Specified by <c>type</c></description>
 /// <description>No</description>
-/// <description>Integer.MAX_VALUE Long.MAX_VALUE Float.POSITIVE_INFINITY Double.POSITIVE_INFINITY</description>
+/// <description>Integer.MaxValue Long.MaxValue Float.PositiveInfinity Double.PositiveInfinity</description>
 /// </item>
 /// <item>
 /// <term>type</term>
@@ -67,7 +67,7 @@ public class PointRangeQueryBuilder : IQueryBuilder
         string field = DOMUtils.GetAttributeWithInheritanceOrFail(e, "fieldName");
         string lowerTerm = DOMUtils.GetAttribute(e, "lowerTerm", null);
         string upperTerm = DOMUtils.GetAttribute(e, "upperTerm", null);
-        string type = DOMUtils.GetAttribute(e, "type", "int").ToLowerCase(Locale.ROOT);
+        string type = DOMUtils.GetAttribute(e, "type", "int").ToLowerCase(Locale.Root);
         try
         {
             return type switch
@@ -75,7 +75,7 @@ public class PointRangeQueryBuilder : IQueryBuilder
                 "int" => IntPoint.NewRangeQuery(field, (lowerTerm == null ? int.MinValue : int.Parse(lowerTerm)), (upperTerm == null ? int.MaxValue : int.Parse(upperTerm))),
                 "long" => LongPoint.NewRangeQuery(field, (lowerTerm == null ? long.MinValue : long.Parse(lowerTerm)), (upperTerm == null ? long.MaxValue : long.Parse(upperTerm))),
                 "double" => DoublePoint.NewRangeQuery(field, (lowerTerm == null ? double.NegativeInfinity : Double.ParseDouble(lowerTerm)), (upperTerm == null ? double.PositiveInfinity : Double.ParseDouble(upperTerm))),
-                "float" => FloatPoint.NewRangeQuery(field, (lowerTerm == null ? Float.NEGATIVE_INFINITY : Float.ParseFloat(lowerTerm)), (upperTerm == null ? Float.POSITIVE_INFINITY : Float.ParseFloat(upperTerm))),
+                "float" => FloatPoint.NewRangeQuery(field, (lowerTerm == null ? Float.NegativeInfinity : Float.ParseFloat(lowerTerm)), (upperTerm == null ? Float.PositiveInfinity : Float.ParseFloat(upperTerm))),
                 _ => new ParserException("type attribute must be one of: [long, int, double, float]")
             };
         }

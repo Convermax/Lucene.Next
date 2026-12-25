@@ -15,15 +15,15 @@ internal class BufferedUpdates : IAccountable
      Query key, Integer val, int hash, Entry next
      (OBJ_HEADER + 3*POINTER + INT).  Query we often
      undercount (say 24 bytes).  Integer is OBJ_HEADER + INT. */
-    internal static readonly int BYTES_PER_DEL_QUERY = 5 * RamUsageEstimator.NUM_BYTES_OBJECT_REF + 2 * RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int) + 24;
+    internal static readonly int BytesPerDelQuery = 5 * RamUsageEstimator.NumBytesObjectRef + 2 * RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(int) + 24;
     internal readonly AtomicInt32 numFieldUpdates = new AtomicInt32();
     internal readonly DeletedTerms deleteTerms = new DeletedTerms();
     internal readonly Dictionary<Query, int> deleteQueries = new Dictionary<Query, int>();
     internal readonly Dictionary<string, FieldUpdatesBuffer> fieldUpdates = new Dictionary<string, FieldUpdatesBuffer>();
-    public static readonly int MAX_INT = int.MaxValue;
+    public static readonly int MaxInt = int.MaxValue;
     private readonly Counter bytesUsed = Counter.NewCounter(true);
     internal readonly Counter fieldUpdatesBytesUsed = Counter.NewCounter(true);
-    private static readonly bool VERBOSE_DELETES = false;
+    private static readonly bool VerboseDeletes = false;
     internal long gen;
     internal readonly string segmentName;
     public BufferedUpdates(string segmentName)
@@ -33,7 +33,7 @@ internal class BufferedUpdates : IAccountable
 
     public override string ToString()
     {
-        if (VERBOSE_DELETES)
+        if (VerboseDeletes)
         {
             return ("gen=" + gen) + (", deleteTerms=" + deleteTerms) + (", deleteQueries=" + JavaText.Format(deleteQueries)) + (", fieldUpdates=" + JavaText.Format(fieldUpdates)) + (", bytesUsed=" + bytesUsed);
         }
@@ -70,7 +70,7 @@ internal class BufferedUpdates : IAccountable
         // increment bytes used only if the query wasn't added so far.
         if (current == null)
         {
-            bytesUsed.AddAndGet(BYTES_PER_DEL_QUERY);
+            bytesUsed.AddAndGet(BytesPerDelQuery);
         }
     }
 
@@ -263,7 +263,7 @@ internal class BufferedUpdates : IAccountable
         }
 
         /// <summary>
-        /// Used for <see cref="BufferedUpdates.VERBOSE_DELETES"/>.
+        /// Used for <see cref="BufferedUpdates.VerboseDeletes"/>.
         /// </summary>
         public override string ToString()
         {
@@ -281,16 +281,16 @@ internal class BufferedUpdates : IAccountable
 
     private class BytesRefIntMap
     {
-        private static readonly long INIT_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefIntMap)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.SizeOf(new int[BytesRefHash.DEFAULT_CAPACITY]);
+        private static readonly long InitRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefIntMap)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.SizeOf(new int[BytesRefHash.DefaultCapacity]);
         private readonly Counter counter;
         internal readonly BytesRefHash bytesRefHash;
         internal int[] values;
         internal BytesRefIntMap(ByteBlockPool pool, Counter counter)
         {
             this.counter = counter;
-            this.bytesRefHash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, counter));
-            this.values = new int[BytesRefHash.DEFAULT_CAPACITY];
-            counter.AddAndGet(INIT_RAM_BYTES);
+            this.bytesRefHash = new BytesRefHash(pool, BytesRefHash.DefaultCapacity, new BytesRefHash.DirectBytesStartArray(BytesRefHash.DefaultCapacity, counter));
+            this.values = new int[BytesRefHash.DefaultCapacity];
+            counter.AddAndGet(InitRamBytes);
         }
 
         internal HashSet<BytesRef> KeySet()

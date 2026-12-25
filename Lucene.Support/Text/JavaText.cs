@@ -22,6 +22,7 @@ public static class JavaText
         float f => Format(f),
         double d => Format(d),
         Thread thread => Format(thread),
+        Enum constant when constant.GetType().FullName!.StartsWith("Lucene.", StringComparison.Ordinal) => EnumUtils.Java(constant.ToString()),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
         IEnumerable items and not Array when !HasText(items.GetType()) => FormatCollection(items),
         _ when value.GetType() is { IsGenericType: true } type && type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>) =>

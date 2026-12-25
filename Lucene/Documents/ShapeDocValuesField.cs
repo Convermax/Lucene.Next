@@ -27,15 +27,15 @@ public abstract class ShapeDocValuesField : Field
     /// <summary>
     /// FieldType for ShapeDocValues field
     /// </summary>
-    protected static readonly FieldType FIELD_TYPE = new FieldType();
+    protected static readonly FieldType fieldType = new FieldType();
     static ShapeDocValuesField()
     {
-        FIELD_TYPE.SetDocValuesType(DocValuesType.BINARY);
-        FIELD_TYPE.SetOmitNorms(true);
-        FIELD_TYPE.Freeze();
+        fieldType.SetDocValuesType(DocValuesType.Binary);
+        fieldType.SetOmitNorms(true);
+        fieldType.Freeze();
     }
 
-    internal ShapeDocValuesField(string name, ShapeDocValues shapeDocValues) : base(name, FIELD_TYPE)
+    internal ShapeDocValuesField(string name, ShapeDocValues shapeDocValues) : base(name, fieldType)
     {
         this.shapeDocValues = shapeDocValues;
         this.fieldsData = shapeDocValues.BinaryValue();
@@ -54,7 +54,7 @@ public abstract class ShapeDocValuesField : Field
     /// </summary>
     public override IIndexableFieldType FieldType()
     {
-        return FIELD_TYPE;
+        return fieldType;
     }
 
     /// <summary>

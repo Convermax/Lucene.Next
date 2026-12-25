@@ -11,50 +11,50 @@ namespace Lucene.Search;
 
 public class TestSloppyPhraseQuery : LuceneTestCase
 {
-    private static readonly string S_1 = "A A A";
-    private static readonly string S_2 = "A 1 2 3 A 4 5 6 A";
-    private static readonly Document DOC_1 = MakeDocument("X " + S_1 + " Y");
-    private static readonly Document DOC_2 = MakeDocument("X " + S_2 + " Y");
-    private static readonly Document DOC_3 = MakeDocument("X " + S_1 + " A Y");
-    private static readonly Document DOC_1_B = MakeDocument("X " + S_1 + " Y N N N N " + S_1 + " Z");
-    private static readonly Document DOC_2_B = MakeDocument("X " + S_2 + " Y N N N N " + S_2 + " Z");
-    private static readonly Document DOC_3_B = MakeDocument("X " + S_1 + " A Y N N N N " + S_1 + " A Y");
-    private static readonly Document DOC_4 = MakeDocument("A A X A X B A X B B A A X B A A");
-    private static readonly Document DOC_5_3 = MakeDocument("H H H X X X H H H X X X H H H");
-    private static readonly Document DOC_5_4 = MakeDocument("H H H H");
-    private static readonly PhraseQuery QUERY_1 = MakePhraseQuery(S_1);
-    private static readonly PhraseQuery QUERY_2 = MakePhraseQuery(S_2);
-    private static readonly PhraseQuery QUERY_4 = MakePhraseQuery("X A A");
-    private static readonly PhraseQuery QUERY_5_4 = MakePhraseQuery("H H H H");
+    private static readonly string S1 = "A A A";
+    private static readonly string S2 = "A 1 2 3 A 4 5 6 A";
+    private static readonly Document Doc1 = MakeDocument("X " + S1 + " Y");
+    private static readonly Document Doc2 = MakeDocument("X " + S2 + " Y");
+    private static readonly Document Doc3 = MakeDocument("X " + S1 + " A Y");
+    private static readonly Document Doc1B = MakeDocument("X " + S1 + " Y N N N N " + S1 + " Z");
+    private static readonly Document Doc2B = MakeDocument("X " + S2 + " Y N N N N " + S2 + " Z");
+    private static readonly Document Doc3B = MakeDocument("X " + S1 + " A Y N N N N " + S1 + " A Y");
+    private static readonly Document Doc4 = MakeDocument("A A X A X B A X B B A A X B A A");
+    private static readonly Document Doc5_3 = MakeDocument("H H H X X X H H H X X X H H H");
+    private static readonly Document Doc5_4 = MakeDocument("H H H H");
+    private static readonly PhraseQuery Query1 = MakePhraseQuery(S1);
+    private static readonly PhraseQuery Query2 = MakePhraseQuery(S2);
+    private static readonly PhraseQuery Query4 = MakePhraseQuery("X A A");
+    private static readonly PhraseQuery Query5_4 = MakePhraseQuery("H H H H");
     /// <summary>
-    /// Test DOC_4 and QUERY_4. QUERY_4 has a fuzzy (len=1) match to DOC_4, so all slop values &gt; 0
-    /// should succeed. But only the 3rd sequence of A's in DOC_4 will do.
+    /// Test Doc4 and Query4. Query4 has a fuzzy (len=1) match to Doc4, so all slop values &gt; 0
+    /// should succeed. But only the 3rd sequence of A's in Doc4 will do.
     /// </summary>
     public virtual void TestDoc4_Query4_All_Slops_Should_match()
     {
         for (int slop = 0; slop < 30; slop++)
         {
             int numResultsExpected = slop < 1 ? 0 : 1;
-            CheckPhraseQuery(DOC_4, QUERY_4, slop, numResultsExpected);
+            CheckPhraseQuery(Doc4, Query4, slop, numResultsExpected);
         }
     }
 
     /// <summary>
-    /// Test DOC_1 and QUERY_1. QUERY_1 has an exact match to DOC_1, so all slop values should succeed.
+    /// Test Doc1 and Query1. Query1 has an exact match to Doc1, so all slop values should succeed.
     /// Before LUCENE-1310, a slop value of 1 did not succeed.
     /// </summary>
     public virtual void TestDoc1_Query1_All_Slops_Should_match()
     {
         for (int slop = 0; slop < 30; slop++)
         {
-            float freq1 = CheckPhraseQuery(DOC_1, QUERY_1, slop, 1);
-            float freq2 = CheckPhraseQuery(DOC_1_B, QUERY_1, slop, 1);
+            float freq1 = CheckPhraseQuery(Doc1, Query1, slop, 1);
+            float freq2 = CheckPhraseQuery(Doc1B, Query1, slop, 1);
             AssertTrue("slop=" + slop + " freq2=" + freq2 + " should be greater than score1 " + freq1, freq2 > freq1);
         }
     }
 
     /// <summary>
-    /// Test DOC_2 and QUERY_1. 6 should be the minimum slop to make QUERY_1 match DOC_2. Before
+    /// Test Doc2 and Query1. 6 should be the minimum slop to make Query1 match Doc2. Before
     /// LUCENE-1310, 7 was the minimum.
     /// </summary>
     public virtual void TestDoc2_Query1_Slop_6_or_more_Should_match()
@@ -62,38 +62,38 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         for (int slop = 0; slop < 30; slop++)
         {
             int numResultsExpected = slop < 6 ? 0 : 1;
-            float freq1 = CheckPhraseQuery(DOC_2, QUERY_1, slop, numResultsExpected);
+            float freq1 = CheckPhraseQuery(Doc2, Query1, slop, numResultsExpected);
             if (numResultsExpected > 0)
             {
-                float freq2 = CheckPhraseQuery(DOC_2_B, QUERY_1, slop, 1);
+                float freq2 = CheckPhraseQuery(Doc2B, Query1, slop, 1);
                 AssertTrue("slop=" + slop + " freq2=" + freq2 + " should be greater than freq1 " + freq1, freq2 > freq1);
             }
         }
     }
 
     /// <summary>
-    /// Test DOC_2 and QUERY_2. QUERY_2 has an exact match to DOC_2, so all slop values should succeed.
+    /// Test Doc2 and Query2. Query2 has an exact match to Doc2, so all slop values should succeed.
     /// Before LUCENE-1310, 0 succeeds, 1 through 7 fail, and 8 or greater succeeds.
     /// </summary>
     public virtual void TestDoc2_Query2_All_Slops_Should_match()
     {
         for (int slop = 0; slop < 30; slop++)
         {
-            float freq1 = CheckPhraseQuery(DOC_2, QUERY_2, slop, 1);
-            float freq2 = CheckPhraseQuery(DOC_2_B, QUERY_2, slop, 1);
+            float freq1 = CheckPhraseQuery(Doc2, Query2, slop, 1);
+            float freq2 = CheckPhraseQuery(Doc2B, Query2, slop, 1);
             AssertTrue("slop=" + slop + " freq2=" + freq2 + " should be greater than freq1 " + freq1, freq2 > freq1);
         }
     }
 
     /// <summary>
-    /// Test DOC_3 and QUERY_1. QUERY_1 has an exact match to DOC_3, so all slop values should succeed.
+    /// Test Doc3 and Query1. Query1 has an exact match to Doc3, so all slop values should succeed.
     /// </summary>
     public virtual void TestDoc3_Query1_All_Slops_Should_match()
     {
         for (int slop = 0; slop < 30; slop++)
         {
-            float freq1 = CheckPhraseQuery(DOC_3, QUERY_1, slop, 1);
-            float freq2 = CheckPhraseQuery(DOC_3_B, QUERY_1, slop, 1);
+            float freq1 = CheckPhraseQuery(Doc3, Query1, slop, 1);
+            float freq2 = CheckPhraseQuery(Doc3B, Query1, slop, 1);
             AssertTrue("slop=" + slop + " freq2=" + freq2 + " should be greater than freq1 " + freq1, freq2 > freq1);
         }
     }
@@ -109,13 +109,13 @@ public class TestSloppyPhraseQuery : LuceneTestCase
             for (int trial = 0; trial < nRepeats; trial++)
             {
                 // should steadily always find this one
-                CheckPhraseQuery(DOC_5_4, QUERY_5_4, slop, 1);
+                CheckPhraseQuery(Doc5_4, Query5_4, slop, 1);
             }
 
             for (int trial = 0; trial < nRepeats; trial++)
             {
                 // should steadily never find this one
-                CheckPhraseQuery(DOC_5_3, QUERY_5_4, slop, 0);
+                CheckPhraseQuery(Doc5_3, Query5_4, slop, 0);
             }
         }
     }
@@ -133,7 +133,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         builder.SetSlop(slop);
         query = builder.Build();
         MockDirectoryWrapper ramDir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), ramDir, new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), ramDir, new MockAnalyzer(Random(), MockTokenizer.Whitespace, false));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
         // Disable assertions as the collector expects a PhraseScorer, not an asserting wrapper.
@@ -153,7 +153,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
     private static Document MakeDocument(string docText)
     {
         Document doc = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetOmitNorms(true);
         Field f = new Field("f", docText, customType);
         doc.Add(f);
@@ -217,7 +217,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
     }
 
@@ -245,7 +245,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
     }
 
@@ -267,7 +267,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetOmitNorms(true);
         Field f = new Field("lyrics", "", customType);
         Document doc = new Document();
@@ -306,7 +306,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewField("lyrics", document, new FieldType(TextField.TYPE_NOT_STORED)));
+        doc.Add(NewField("lyrics", document, new FieldType(TextField.TypeNotStored)));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
         iw.Dispose();
@@ -330,7 +330,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewField("lyrics", document, new FieldType(TextField.TYPE_NOT_STORED)));
+        doc.Add(NewField("lyrics", document, new FieldType(TextField.TypeNotStored)));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
         iw.Dispose();

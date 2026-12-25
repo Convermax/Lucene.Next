@@ -46,10 +46,10 @@ internal sealed class Point2D : IComponent2D
     {
         if (IComponent2D.ContainsPoint(x, y, minX, maxX, minY, maxY))
         {
-            return PointValues.Relation.CELL_CROSSES_QUERY;
+            return PointValues.Relation.CellCrossesQuery;
         }
 
-        return PointValues.Relation.CELL_OUTSIDE_QUERY;
+        return PointValues.Relation.CellOutsideQuery;
     }
 
     public bool IntersectsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
@@ -74,23 +74,23 @@ internal sealed class Point2D : IComponent2D
 
     public WithinRelation WithinPoint(double x, double y)
     {
-        return Contains(x, y) ? WithinRelation.CANDIDATE : WithinRelation.DISJOINT;
+        return Contains(x, y) ? WithinRelation.Candidate : WithinRelation.Disjoint;
     }
 
     public WithinRelation WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         // can be improved?
-        return IntersectsLine(minX, maxX, minY, maxY, aX, aY, bX, bY) ? WithinRelation.CANDIDATE : WithinRelation.DISJOINT;
+        return IntersectsLine(minX, maxX, minY, maxY, aX, aY, bX, bY) ? WithinRelation.Candidate : WithinRelation.Disjoint;
     }
 
     public WithinRelation WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         if (IComponent2D.PointInTriangle(minX, maxX, minY, maxY, x, y, aX, aY, bX, bY, cX, cY))
         {
-            return WithinRelation.CANDIDATE;
+            return WithinRelation.Candidate;
         }
 
-        return WithinRelation.DISJOINT;
+        return WithinRelation.Disjoint;
     }
 
     /// <summary>
@@ -99,8 +99,8 @@ internal sealed class Point2D : IComponent2D
     internal static IComponent2D Create(Point point)
     {
         // Points behave as rectangles
-        double qLat = point.GetLat() == GeoUtils.MAX_LAT_INCL ? point.GetLat() : GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitudeCeil(point.GetLat()));
-        double qLon = point.GetLon() == GeoUtils.MAX_LON_INCL ? point.GetLon() : GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitudeCeil(point.GetLon()));
+        double qLat = point.GetLat() == GeoUtils.MaxLatIncl ? point.GetLat() : GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitudeCeil(point.GetLat()));
+        double qLon = point.GetLon() == GeoUtils.MaxLonIncl ? point.GetLon() : GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitudeCeil(point.GetLon()));
         return new Point2D(qLon, qLat);
     }
 

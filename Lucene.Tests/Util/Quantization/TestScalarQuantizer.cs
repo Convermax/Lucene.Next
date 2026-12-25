@@ -15,7 +15,7 @@ public class TestScalarQuantizer : LuceneTestCase
             int dims = Random().NextInt(9) + 1;
             int numVecs = Random().NextInt(9) + 10;
             float[][] floats = RandomFloats(numVecs, dims);
-            if (function == VectorSimilarityFunction.COSINE)
+            if (function == VectorSimilarityFunction.Cosine)
             {
                 foreach (float[] v in floats)
                 {
@@ -32,9 +32,9 @@ public class TestScalarQuantizer : LuceneTestCase
             )
             {
                 FloatVectorValues floatVectorValues = FromFloats(floats);
-                if (function == VectorSimilarityFunction.COSINE)
+                if (function == VectorSimilarityFunction.Cosine)
                 {
-                    function = VectorSimilarityFunction.DOT_PRODUCT;
+                    function = VectorSimilarityFunction.DotProduct;
                 }
 
                 ScalarQuantizer scalarQuantizer = Random().NextBoolean() ? ScalarQuantizer.FromVectors(floatVectorValues, 0.9F, numVecs, bits) : ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, function, numVecs, bits);
@@ -72,7 +72,7 @@ public class TestScalarQuantizer : LuceneTestCase
             {
                 FloatVectorValues floatVectorValues = FromFloats(floats);
                 ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => ScalarQuantizer.FromVectors(floatVectorValues, 0.9F, numVecs, bits));
-                VectorSimilarityFunction actualFunction = function == VectorSimilarityFunction.COSINE ? VectorSimilarityFunction.DOT_PRODUCT : function;
+                VectorSimilarityFunction actualFunction = function == VectorSimilarityFunction.Cosine ? VectorSimilarityFunction.DotProduct : function;
                 ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, actualFunction, numVecs, bits));
             }
         }
@@ -82,7 +82,7 @@ public class TestScalarQuantizer : LuceneTestCase
     {
         int dims = 128;
         int numVecs = 100;
-        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
+        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DotProduct;
         float[][] floats = RandomFloats(numVecs, dims);
         FloatVectorValues floatVectorValues = FromFloats(floats);
         ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, 1, numVecs, (byte)7);
@@ -121,7 +121,7 @@ public class TestScalarQuantizer : LuceneTestCase
     {
         int dims = 128;
         int numVecs = 100;
-        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
+        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DotProduct;
         float[][] floats = RandomFloats(numVecs, dims);
         FloatVectorValues floatVectorValues = FromFloats(floats);
         ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, 1, numVecs, (byte)8);
@@ -178,22 +178,22 @@ public class TestScalarQuantizer : LuceneTestCase
         // Should not throw
         {
             TestSimpleFloatVectorValues floatVectorValues = FromFloatsWithRandomDeletions(floats, Random().NextInt(numVecs - 1) + 1);
-            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(floatVectorValues.numLiveVectors - 1, SCRATCH_SIZE + 1));
+            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(floatVectorValues.numLiveVectors - 1, ScratchSize + 1));
         }
 
         {
             TestSimpleFloatVectorValues floatVectorValues = FromFloatsWithRandomDeletions(floats, Random().NextInt(numVecs - 1) + 1);
-            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(floatVectorValues.numLiveVectors - 1, SCRATCH_SIZE + 1));
+            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(floatVectorValues.numLiveVectors - 1, ScratchSize + 1));
         }
 
         {
             TestSimpleFloatVectorValues floatVectorValues = FromFloatsWithRandomDeletions(floats, Random().NextInt(numVecs - 1) + 1);
-            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(floatVectorValues.numLiveVectors - 1, SCRATCH_SIZE + 1));
+            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(floatVectorValues.numLiveVectors - 1, ScratchSize + 1));
         }
 
         {
             TestSimpleFloatVectorValues floatVectorValues = FromFloatsWithRandomDeletions(floats, Random().NextInt(numVecs - 1) + 1);
-            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(Random().NextInt(floatVectorValues.floats.Length - 1) + 1, SCRATCH_SIZE + 1));
+            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(Random().NextInt(floatVectorValues.floats.Length - 1) + 1, ScratchSize + 1));
         }
     }
 
@@ -201,7 +201,7 @@ public class TestScalarQuantizer : LuceneTestCase
     {
         int dims = 128;
         int numVecs = 100;
-        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
+        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DotProduct;
         float[][] floats = RandomFloats(numVecs, dims);
         foreach (float[] v in floats)
         {
@@ -370,7 +370,7 @@ public class TestScalarQuantizer : LuceneTestCase
                     }
                 }
 
-                return doc = NO_MORE_DOCS;
+                return doc = NoMoreDocs;
             }
 
             public override int Index()

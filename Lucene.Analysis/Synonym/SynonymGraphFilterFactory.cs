@@ -47,7 +47,7 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, IResourceLoaderAwar
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "synonymGraph";
+    public static readonly string Name = "synonymGraph";
     private readonly bool ignoreCase;
     private readonly string tokenizerFactory;
     private readonly string synonyms;

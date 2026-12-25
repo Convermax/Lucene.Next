@@ -18,7 +18,7 @@ namespace Lucene.Analysis.Core;
 /// Options:
 ///
 /// <list type="bullet">
-/// <item><description>maxTokenLen: max token length, must be greater than 0 and less than MAX_TOKEN_LENGTH_LIMIT
+/// <item><description>maxTokenLen: max token length, must be greater than 0 and less than MaxTokenLengthLimit
 ///       (1024*1024). It is rare to need to change this else <see cref="CharTokenizer"/>::DEFAULT_MAX_TOKEN_LEN</description></item>
 /// </list>
 /// </summary>
@@ -31,17 +31,17 @@ public class LetterTokenizerFactory : TokenizerFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "letter";
+    public static readonly string Name = "letter";
     private readonly int maxTokenLen;
     /// <summary>
     /// Creates a new LetterTokenizerFactory
     /// </summary>
     public LetterTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
-        maxTokenLen = GetInt(args, "maxTokenLen", CharTokenizer.DEFAULT_MAX_WORD_LEN);
-        if (maxTokenLen > MAX_TOKEN_LENGTH_LIMIT || maxTokenLen <= 0)
+        maxTokenLen = GetInt(args, "maxTokenLen", CharTokenizer.DefaultMaxWordLen);
+        if (maxTokenLen > MaxTokenLengthLimit || maxTokenLen <= 0)
         {
-            throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MAX_TOKEN_LENGTH_LIMIT + " passed: " + maxTokenLen);
+            throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MaxTokenLengthLimit + " passed: " + maxTokenLen);
         }
 
         if (!args.IsEmpty())

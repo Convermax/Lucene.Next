@@ -30,7 +30,7 @@ public class TestRangeFilteredBulkScorer : LuceneTestCase
         var collector = new RangeRecordingCollector();
         int next = bs.Score(collector, null, 55, 200);
         AssertTrue(collector.ranges.IsEmpty());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, next);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, next);
     }
 
     public virtual void TestEmptyScoringWindowInsideRange()

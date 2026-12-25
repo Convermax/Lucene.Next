@@ -246,14 +246,14 @@ public class TestUAX29URLEmailAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
     }
 
     public virtual void TestMaxTokenLengthDefault()
     {
         StringBuilder bToken = new StringBuilder();
         // exact max length:
-        for (int i = 0; i < UAX29URLEmailAnalyzer.DEFAULT_MAX_TOKEN_LENGTH; i++)
+        for (int i = 0; i < UAX29URLEmailAnalyzer.DefaultMaxTokenLength; i++)
         {
             bToken.Append('b');
         }

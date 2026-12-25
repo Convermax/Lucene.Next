@@ -44,7 +44,7 @@ internal sealed class SharedExecutorService : IBeforeAfterCallback
 
             if (executor == null)
             {
-                executor = new ThreadPoolExecutor(threadCount, threadCount, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("LuceneTestCase"));
+                executor = new ThreadPoolExecutor(threadCount, threadCount, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("LuceneTestCase"));
                 // uncomment to intensify LUCENE-3840
                 // executor.prestartAllCoreThreads();
             }

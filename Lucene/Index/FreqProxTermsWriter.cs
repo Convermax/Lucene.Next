@@ -26,7 +26,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 DocIdSetIterator postings = iterator.NextTerm(term.Field(), term.Bytes());
                 if (postings != null)
                 {
-                    if (Asserts.Enabled && !(docId < PostingsEnum.NO_MORE_DOCS))
+                    if (Asserts.Enabled && !(docId < PostingsEnum.NoMoreDocs))
                         throw new InvalidOperationException("docId<PostingsEnum.NO_MORE_DOCS");
                     int doc;
                     while ((doc = postings.NextDoc()) < docId)
@@ -58,7 +58,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             if (perField.GetNumTerms() > 0)
             {
                 perField.SortTerms();
-                if (Asserts.Enabled && !(perField.indexOptions != IndexOptions.NONE))
+                if (Asserts.Enabled && !(perField.indexOptions != IndexOptions.None))
                     throw new InvalidOperationException("perField.indexOptions!=IndexOptions.NONE");
                 allFields.Add(perField);
             }
@@ -159,7 +159,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
         public override PostingsEnum Postings(PostingsEnum reuse, int flags)
         {
-            if (indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS) && PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS))
+            if (indexOptions.Subsumes(IndexOptions.DocsAndFreqs) && PostingsEnum.FeatureRequested(flags, PostingsEnum.Freqs))
             {
                 PostingsEnum freqinReuse;
                 SortingPostingsEnum freqwrapReuse;
@@ -181,8 +181,8 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 // since this code is expected to be used during addIndexes which will
                 // ask for everything. if that assumption changes in the future, we can
                 // factor in whether 'flags' says offsets are not required.
-                bool storePositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-                bool storeOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+                bool storePositions = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+                bool storeOffsets = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
                 freqwrapReuse.Reset(docMap, inDocsAndPositions, storePositions, storeOffsets);
                 return freqwrapReuse;
             }
@@ -212,7 +212,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
     {
         private readonly LSBRadixSorter sorter;
         private PostingsEnum @in;
-        private int[] docs = IntsRef.EMPTY_INTS;
+        private int[] docs = IntsRef.EmptyInts;
         private int docIt;
         private int upTo;
         internal SortingDocsEnum()
@@ -224,7 +224,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         {
             this.@in = @in;
             int i = 0;
-            for (int doc = @in.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = @in.NextDoc())
+            for (int doc = @in.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = @in.NextDoc())
             {
                 if (docs.Length <= i)
                 {
@@ -240,7 +240,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 docs = ArrayUtil.Grow(docs);
             }
 
-            docs[upTo] = DocIdSetIterator.NO_MORE_DOCS;
+            docs[upTo] = DocIdSetIterator.NoMoreDocs;
             int maxDoc = docMap.Size();
             int numBits = PackedInts.BitsRequired(Math.Max(0, maxDoc - 1));
             // Even though LSBRadixSorter cannot take advantage of partial ordering like TimSorter it is
@@ -316,8 +316,8 @@ internal sealed class FreqProxTermsWriter : TermsHash
             private long[] tmpOffsets;
             public DocOffsetSorter(int numTempSlots) : base(numTempSlots)
             {
-                this.tmpDocs = IntsRef.EMPTY_INTS;
-                this.tmpOffsets = LongsRef.EMPTY_LONGS;
+                this.tmpDocs = IntsRef.EmptyInts;
+                this.tmpOffsets = LongsRef.EmptyLongs;
             }
 
             public void Reset(int[] docs, long[] offsets)
@@ -372,8 +372,8 @@ internal sealed class FreqProxTermsWriter : TermsHash
         }
 
         private DocOffsetSorter sorter;
-        private int[] docs = IntsRef.EMPTY_INTS;
-        private long[] offsets = LongsRef.EMPTY_LONGS;
+        private int[] docs = IntsRef.EmptyInts;
+        private long[] offsets = LongsRef.EmptyLongs;
         private int upto;
         private ByteBuffersDataInput postingInput;
         private PostingsEnum @in;
@@ -402,7 +402,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             buffer.Reset();
             int doc;
             int i = 0;
-            while ((doc = @in.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((doc = @in.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 if (i == docs.Length)
                 {
@@ -468,7 +468,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
         public override int DocID()
         {
-            return docIt < 0 ? -1 : docIt >= upto ? NO_MORE_DOCS : docs[docIt];
+            return docIt < 0 ? -1 : docIt >= upto ? NoMoreDocs : docs[docIt];
         }
 
         public override int EndOffset()
@@ -489,7 +489,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         public override int NextDoc()
         {
             if (++docIt >= upto)
-                return DocIdSetIterator.NO_MORE_DOCS;
+                return DocIdSetIterator.NoMoreDocs;
             postingInput.Seek(offsets[docIt]);
             currFreq = postingInput.ReadVInt();
             // reset variables used in nextPosition

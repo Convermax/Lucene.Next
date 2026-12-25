@@ -41,7 +41,7 @@ public class ProximityQueryNode : BooleanQueryNode
         //     }
         // }
         //
-        PARAGRAPH,
+        Paragraph,
         // SENTENCE {
         //
         //     @Override
@@ -50,7 +50,7 @@ public class ProximityQueryNode : BooleanQueryNode
         //     }
         // }
         //
-        SENTENCE,
+        Sentence,
         // NUMBER {
         //
         //     @Override
@@ -59,7 +59,7 @@ public class ProximityQueryNode : BooleanQueryNode
         //     }
         // }
         //
-        NUMBER
+        Number
         // --------------------
         // TODO enum body members
         // abstract ICharSequence toQueryString();
@@ -101,11 +101,11 @@ public class ProximityQueryNode : BooleanQueryNode
         this.proximityType = type;
         this.inorder = inorder;
         this.field = field;
-        if (type == Type.NUMBER)
+        if (type == Type.Number)
         {
             if (distance <= 0)
             {
-                throw new QueryNodeError(new MessageImpl(QueryParserMessages.PARAMETER_VALUE_NOT_SUPPORTED, "distance", distance));
+                throw new QueryNodeError(new MessageImpl(QueryParserMessages.ParameterValueNotSupported, "distance", distance));
             }
             else
             {
@@ -149,9 +149,9 @@ public class ProximityQueryNode : BooleanQueryNode
     {
         string distanceSTR = ((this.distance == -1) ? ("") : (" distance='" + this.distance) + "'");
         if (GetChildren() == null || GetChildren().Count == 0)
-            return "<proximity field='" + this.field + "' inorder='" + JavaText.Format(this.inorder) + "' type='" + this.proximityType.ToString() + "'" + distanceSTR + "/>";
+            return "<proximity field='" + this.field + "' inorder='" + JavaText.Format(this.inorder) + "' type='" + this.proximityType.Name() + "'" + distanceSTR + "/>";
         StringBuilder sb = new StringBuilder();
-        sb.Append("<proximity field='").Append(this.field).Append("' inorder='").Append(JavaText.Format(this.inorder)).Append("' type='").Append(this.proximityType.ToString()).Append("'").Append(distanceSTR).Append(">");
+        sb.Append("<proximity field='").Append(this.field).Append("' inorder='").Append(JavaText.Format(this.inorder)).Append("' type='").Append(this.proximityType.Name()).Append("'").Append(distanceSTR).Append(">");
         foreach (IQueryNode child in GetChildren())
         {
             sb.Append("\n");

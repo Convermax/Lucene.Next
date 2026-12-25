@@ -1,9 +1,8 @@
-using Lucene.Store;
 using System.Text;
 using Lucene.Index;
 using Lucene.Search.Comparators;
+using Lucene.Store;
 using Lucene.Util;
-using static Lucene.Search.SortFieldType;
 
 namespace Lucene.Search;
 
@@ -33,11 +32,11 @@ public class SortField : IEquatable<object>
     /// <summary>
     /// Represents sorting by document score (relevance).
     /// </summary>
-    public static readonly SortField FIELD_SCORE = new SortField(null, SortFieldType.SCORE);
+    public static readonly SortField FieldScore = new SortField(null, SortFieldType.Score);
     /// <summary>
     /// Represents sorting by document number (index order).
     /// </summary>
-    public static readonly SortField FIELD_DOC = new SortField(null, SortFieldType.DOC);
+    public static readonly SortField FieldDoc = new SortField(null, SortFieldType.Doc);
     private readonly string field;
     // defaults to determining type dynamically
     private readonly SortFieldType type;
@@ -102,7 +101,7 @@ public class SortField : IEquatable<object>
     public SortField(string field, IFieldComparatorSource comparator, bool reverse)
     {
         this.field = field;
-        this.type = SortFieldType.CUSTOM;
+        this.type = SortFieldType.Custom;
         this.reverse = reverse;
         this.comparatorSource = comparator;
         // missingValue factored into comparator source
@@ -148,11 +147,11 @@ public class SortField : IEquatable<object>
         /// <summary>
         /// The name this Provider is registered under
         /// </summary>
-        public static readonly string NAME = "SortField";
+        public static readonly string ProviderName = "SortField";
         /// <summary>
         /// Creates a new Provider
         /// </summary>
-        public Provider() : base(NAME)
+        public Provider() : base(ProviderName)
         {
         }
 
@@ -166,32 +165,32 @@ public class SortField : IEquatable<object>
                 // missing object
                 switch (type)
                 {
-                    case SortFieldType.STRING:
+                    case SortFieldType.String:
                         int missingString = @in.ReadInt();
                         if (missingString == 1)
                         {
-                            return new SortField(field, type, reverse, STRING_FIRST);
+                            return new SortField(field, type, reverse, StringFirst);
                         }
                         else
                         {
-                            return new SortField(field, type, reverse, STRING_LAST);
+                            return new SortField(field, type, reverse, StringLast);
                         }
 
-                    case INT:
+                    case SortFieldType.Int:
                         return new SortField(field, type, reverse, @in.ReadInt());
-                    case LONG:
+                    case SortFieldType.Long:
                         return new SortField(field, type, reverse, @in.ReadLong());
-                    case FLOAT:
+                    case SortFieldType.Float:
                         return new SortField(field, type, reverse, NumericUtils.SortableIntToFloat(@in.ReadInt()));
-                    case DOUBLE:
+                    case SortFieldType.Double:
                         return new SortField(field, type, reverse, NumericUtils.SortableLongToDouble(@in.ReadLong()));
-                    case CUSTOM:
-                    case DOC:
-                    case REWRITEABLE:
-                    case STRING_VAL:
-                    case SCORE:
+                    case SortFieldType.Custom:
+                    case SortFieldType.Doc:
+                    case SortFieldType.Rewriteable:
+                    case SortFieldType.StringVal:
+                    case SortFieldType.Score:
                     default:
-                        throw new ArgumentException("Cannot deserialize sort of type " + type);
+                        throw new ArgumentException("Cannot deserialize sort of type " + type.Name());
                 }
             }
 
@@ -209,7 +208,7 @@ public class SortField : IEquatable<object>
         string type = @in.ReadString();
         try
         {
-            return Enum.Parse<SortFieldType>(type);
+            return EnumUtils.ValueOf<SortFieldType>(type);
         }
         catch (ArgumentException e)
         {
@@ -220,7 +219,7 @@ public class SortField : IEquatable<object>
     private void Serialize(DataOutput @out)
     {
         @out.WriteString(field);
-        @out.WriteString(type.ToString());
+        @out.WriteString(type.Name());
         @out.WriteInt(reverse ? 1 : 0);
         if (missingValue == null)
         {
@@ -231,12 +230,12 @@ public class SortField : IEquatable<object>
             @out.WriteInt(1);
             switch (type)
             {
-                case SortFieldType.STRING:
-                    if (missingValue == STRING_LAST)
+                case SortFieldType.String:
+                    if (missingValue == StringLast)
                     {
                         @out.WriteInt(0);
                     }
-                    else if (missingValue == STRING_FIRST)
+                    else if (missingValue == StringFirst)
                     {
                         @out.WriteInt(1);
                     }
@@ -246,25 +245,25 @@ public class SortField : IEquatable<object>
                     }
 
                     break;
-                case SortFieldType.INT:
+                case SortFieldType.Int:
                     @out.WriteInt((int)missingValue);
                     break;
-                case SortFieldType.LONG:
+                case SortFieldType.Long:
                     @out.WriteLong((long)missingValue);
                     break;
-                case SortFieldType.FLOAT:
+                case SortFieldType.Float:
                     @out.WriteInt(NumericUtils.FloatToSortableInt((float)missingValue));
                     break;
-                case SortFieldType.DOUBLE:
+                case SortFieldType.Double:
                     @out.WriteLong(NumericUtils.DoubleToSortableLong((double)missingValue));
                     break;
-                case SortFieldType.CUSTOM:
-                case SortFieldType.DOC:
-                case SortFieldType.REWRITEABLE:
-                case SortFieldType.STRING_VAL:
-                case SortFieldType.SCORE:
+                case SortFieldType.Custom:
+                case SortFieldType.Doc:
+                case SortFieldType.Rewriteable:
+                case SortFieldType.StringVal:
+                case SortFieldType.Score:
                 default:
-                    throw new ArgumentException("Cannot serialize SortField of type " + type);
+                    throw new ArgumentException("Cannot serialize SortField of type " + type.Name());
             }
         }
     }
@@ -272,7 +271,7 @@ public class SortField : IEquatable<object>
     /// <summary>
     /// Pass this as a missingValue constructor parameter to have missing string values sort first.
     /// </summary>
-    public static readonly object STRING_FIRST = new Anonymousobject();
+    public static readonly object StringFirst = new Anonymousobject();
     private sealed class Anonymousobject : object
     {
         public override string ToString()
@@ -284,7 +283,7 @@ public class SortField : IEquatable<object>
     /// <summary>
     /// Pass this as a missingValue constructor parameter to have missing string values sort last.
     /// </summary>
-    public static readonly object STRING_LAST = new Anonymousobject1();
+    public static readonly object StringLast = new Anonymousobject1();
     private sealed class Anonymousobject1 : object
     {
         public override string ToString()
@@ -308,15 +307,15 @@ public class SortField : IEquatable<object>
     {
         if (field == null)
         {
-            if (type != SortFieldType.SCORE && type != SortFieldType.DOC)
+            if (type != SortFieldType.Score && type != SortFieldType.Doc)
             {
                 throw new ArgumentException("field can only be null when type is SCORE or DOC");
             }
         }
 
-        if (type == SortFieldType.STRING)
+        if (type == SortFieldType.String)
         {
-            if (missingValue != null && missingValue != STRING_FIRST && missingValue != STRING_LAST)
+            if (missingValue != null && missingValue != StringFirst && missingValue != StringLast)
             {
                 throw new ArgumentException("For Type.STRING, missing value must be either STRING_FIRST or STRING_LAST");
             }
@@ -363,34 +362,34 @@ public class SortField : IEquatable<object>
         StringBuilder buffer = new StringBuilder();
         switch (type)
         {
-            case SortFieldType.SCORE:
+            case SortFieldType.Score:
                 buffer.Append("<score>");
                 break;
-            case SortFieldType.DOC:
+            case SortFieldType.Doc:
                 buffer.Append("<doc>");
                 break;
-            case SortFieldType.STRING:
+            case SortFieldType.String:
                 buffer.Append("<string" + ": \"").Append(field).Append("\">");
                 break;
-            case SortFieldType.STRING_VAL:
+            case SortFieldType.StringVal:
                 buffer.Append("<string_val" + ": \"").Append(field).Append("\">");
                 break;
-            case SortFieldType.INT:
+            case SortFieldType.Int:
                 buffer.Append("<int" + ": \"").Append(field).Append("\">");
                 break;
-            case SortFieldType.LONG:
+            case SortFieldType.Long:
                 buffer.Append("<long: \"").Append(field).Append("\">");
                 break;
-            case SortFieldType.FLOAT:
+            case SortFieldType.Float:
                 buffer.Append("<float" + ": \"").Append(field).Append("\">");
                 break;
-            case SortFieldType.DOUBLE:
+            case SortFieldType.Double:
                 buffer.Append("<double" + ": \"").Append(field).Append("\">");
                 break;
-            case SortFieldType.CUSTOM:
+            case SortFieldType.Custom:
                 buffer.Append("<custom:\"").Append(field).Append("\": ").Append(comparatorSource).Append('>');
                 break;
-            case SortFieldType.REWRITEABLE:
+            case SortFieldType.Rewriteable:
                 buffer.Append("<rewriteable: \"").Append(field).Append("\">");
                 break;
             default:
@@ -447,39 +446,39 @@ public class SortField : IEquatable<object>
         FieldComparator fieldComparator;
         switch (type)
         {
-            case SortFieldType.SCORE:
+            case SortFieldType.Score:
                 fieldComparator = new FieldComparator.RelevanceComparator(numHits);
                 break;
-            case SortFieldType.DOC:
+            case SortFieldType.Doc:
                 fieldComparator = new DocComparator(numHits, reverse, pruning);
                 break;
-            case SortFieldType.INT:
+            case SortFieldType.Int:
                 fieldComparator = new IntComparator(numHits, field, (int?)missingValue, reverse, pruning);
                 break;
-            case SortFieldType.FLOAT:
+            case SortFieldType.Float:
                 fieldComparator = new Lucene.Search.Comparators.FloatComparator(numHits, field, (float?)missingValue, reverse, pruning);
                 break;
-            case SortFieldType.LONG:
+            case SortFieldType.Long:
                 fieldComparator = new LongComparator(numHits, field, (long?)missingValue, reverse, pruning);
                 break;
-            case SortFieldType.DOUBLE:
+            case SortFieldType.Double:
                 fieldComparator = new DoubleComparator(numHits, field, (double?)missingValue, reverse, pruning);
                 break;
-            case SortFieldType.CUSTOM:
+            case SortFieldType.Custom:
                 if (Asserts.Enabled && !(comparatorSource != null))
                     throw new InvalidOperationException("comparatorSource!=null");
                 fieldComparator = comparatorSource.NewComparator(field, numHits, pruning, reverse);
                 break;
-            case SortFieldType.STRING:
-                fieldComparator = new TermOrdValComparator(numHits, field, missingValue == STRING_LAST, reverse, pruning);
+            case SortFieldType.String:
+                fieldComparator = new TermOrdValComparator(numHits, field, missingValue == StringLast, reverse, pruning);
                 break;
-            case SortFieldType.STRING_VAL:
-                fieldComparator = new FieldComparator.TermValComparator(numHits, field, missingValue == STRING_LAST);
+            case SortFieldType.StringVal:
+                fieldComparator = new FieldComparator.TermValComparator(numHits, field, missingValue == StringLast);
                 break;
-            case SortFieldType.REWRITEABLE:
+            case SortFieldType.Rewriteable:
                 throw new InvalidOperationException("SortField needs to be rewritten through Sort.rewrite(..) and SortField.rewrite(..)");
             default:
-                throw new InvalidOperationException("Illegal sort type: " + type);
+                throw new InvalidOperationException("Illegal sort type: " + type.Name());
         }
 
         return fieldComparator;
@@ -487,7 +486,7 @@ public class SortField : IEquatable<object>
 
     /// <summary>
     /// Rewrites this SortField, returning a new SortField if a change is made. Subclasses should
-    /// override this define their rewriting behavior when this SortField is of type <see cref="Lucene.Search.SortFieldType.REWRITEABLE"/>
+    /// override this define their rewriting behavior when this SortField is of type <see cref="Lucene.Search.SortFieldType.Rewriteable"/>
     /// </summary>
     /// <param name="searcher">IndexSearcher to use during rewriting</param>
     /// <returns>New rewritten SortField, or <c>this</c> if nothing has changed.</returns>
@@ -503,7 +502,7 @@ public class SortField : IEquatable<object>
     /// </summary>
     public virtual bool NeedsScores()
     {
-        return type == SortFieldType.SCORE;
+        return type == SortFieldType.Score;
     }
 
     /// <summary>
@@ -523,21 +522,21 @@ public class SortField : IEquatable<object>
     {
         switch (type)
         {
-            case SortFieldType.STRING:
-                return new IIndexSorter.StringSorter(Provider.NAME, missingValue, reverse, (reader) => DocValues.GetSorted(reader, field));
-            case SortFieldType.INT:
-                return new IIndexSorter.IntSorter(Provider.NAME, (int?)missingValue, reverse, (reader) => DocValues.GetNumeric(reader, field));
-            case SortFieldType.LONG:
-                return new IIndexSorter.LongSorter(Provider.NAME, (long?)missingValue, reverse, (reader) => DocValues.GetNumeric(reader, field));
-            case SortFieldType.DOUBLE:
-                return new IIndexSorter.DoubleSorter(Provider.NAME, (double?)missingValue, reverse, (reader) => DocValues.GetNumeric(reader, field));
-            case SortFieldType.FLOAT:
-                return new IIndexSorter.FloatSorter(Provider.NAME, (float?)missingValue, reverse, (reader) => DocValues.GetNumeric(reader, field));
-            case SortFieldType.CUSTOM:
-            case SortFieldType.DOC:
-            case SortFieldType.REWRITEABLE:
-            case SortFieldType.STRING_VAL:
-            case SortFieldType.SCORE:
+            case SortFieldType.String:
+                return new IIndexSorter.StringSorter(Provider.ProviderName, missingValue, reverse, (reader) => DocValues.GetSorted(reader, field));
+            case SortFieldType.Int:
+                return new IIndexSorter.IntSorter(Provider.ProviderName, (int?)missingValue, reverse, (reader) => DocValues.GetNumeric(reader, field));
+            case SortFieldType.Long:
+                return new IIndexSorter.LongSorter(Provider.ProviderName, (long?)missingValue, reverse, (reader) => DocValues.GetNumeric(reader, field));
+            case SortFieldType.Double:
+                return new IIndexSorter.DoubleSorter(Provider.ProviderName, (double?)missingValue, reverse, (reader) => DocValues.GetNumeric(reader, field));
+            case SortFieldType.Float:
+                return new IIndexSorter.FloatSorter(Provider.ProviderName, (float?)missingValue, reverse, (reader) => DocValues.GetNumeric(reader, field));
+            case SortFieldType.Custom:
+            case SortFieldType.Doc:
+            case SortFieldType.Rewriteable:
+            case SortFieldType.StringVal:
+            case SortFieldType.Score:
             default:
                 return null;
         }
@@ -552,50 +551,50 @@ public enum SortFieldType
     /// <summary>
     /// Sort by document score (relevance). Sort values are Float and higher values are at the front.
     /// </summary>
-    SCORE,
+    Score,
     /// <summary>
     /// Sort by document number (index order). Sort values are Integer and lower values are at the
     /// front.
     /// </summary>
-    DOC,
+    Doc,
     /// <summary>
     /// Sort using term values as Strings. Sort values are String and lower values are at the front.
     /// </summary>
-    STRING,
+    String,
     /// <summary>
     /// Sort using term values as encoded Integers. Sort values are Integer and lower values are at
     /// the front. Fields must either be not indexed, or indexed with <see cref="Lucene.Documents.IntPoint"/>.
     /// </summary>
-    INT,
+    Int,
     /// <summary>
     /// Sort using term values as encoded Floats. Sort values are Float and lower values are at the
     /// front. Fields must either be not indexed, or indexed with <see cref="Lucene.Documents.FloatPoint"/>.
     /// </summary>
-    FLOAT,
+    Float,
     /// <summary>
     /// Sort using term values as encoded Longs. Sort values are Long and lower values are at the
     /// front. Fields must either be not indexed, or indexed with <see cref="Lucene.Documents.LongPoint"/>.
     /// </summary>
-    LONG,
+    Long,
     /// <summary>
     /// Sort using term values as encoded Doubles. Sort values are Double and lower values are at the
     /// front. Fields must either be not indexed, or indexed with <see cref="Lucene.Documents.DoublePoint"/>.
     /// </summary>
-    DOUBLE,
+    Double,
     /// <summary>
     /// Sort using a custom Comparator. Sort values are any Comparable and sorting is done according
     /// to natural order.
     /// </summary>
-    CUSTOM,
+    Custom,
     /// <summary>
     /// Sort using term values as Strings, but comparing by value (using String.compareTo) for all
-    /// comparisons. This is typically slower than <see cref="STRING"/>, which uses ordinals to do the
+    /// comparisons. This is typically slower than <see cref="String"/>, which uses ordinals to do the
     /// sorting.
     /// </summary>
-    STRING_VAL,
+    StringVal,
     /// <summary>
     /// Force rewriting of SortField using <see cref="SortField.Rewrite(IndexSearcher)"/> before it can be
     /// used for sorting
     /// </summary>
-    REWRITEABLE
+    Rewriteable
 }

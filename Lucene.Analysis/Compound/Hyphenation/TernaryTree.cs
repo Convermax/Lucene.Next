@@ -81,7 +81,7 @@ public class TernaryTree : ICloneable
     // number of items in tree
     protected int length;
     // allocation size for arrays
-    protected static readonly int BLOCK_SIZE = 2048;
+    protected static readonly int BlockSize = 2048;
     internal TernaryTree()
     {
         Init();
@@ -92,10 +92,10 @@ public class TernaryTree : ICloneable
         root = (char)0;
         freenode = (char)1;
         length = 0;
-        lo = new char[BLOCK_SIZE];
-        hi = new char[BLOCK_SIZE];
-        eq = new char[BLOCK_SIZE];
-        sc = new char[BLOCK_SIZE];
+        lo = new char[BlockSize];
+        hi = new char[BlockSize];
+        eq = new char[BlockSize];
+        sc = new char[BlockSize];
         kv = new CharVector();
     }
 
@@ -111,7 +111,7 @@ public class TernaryTree : ICloneable
         int len = key.Length + 1;
         if (freenode + len > eq.Length)
         {
-            RedimNodeArrays(eq.Length + BLOCK_SIZE);
+            RedimNodeArrays(eq.Length + BlockSize);
         }
 
         char[] strkey = new char[len--];
@@ -125,7 +125,7 @@ public class TernaryTree : ICloneable
         int len = Strlen(key) + 1;
         if (freenode + len > eq.Length)
         {
-            RedimNodeArrays(eq.Length + BLOCK_SIZE);
+            RedimNodeArrays(eq.Length + BlockSize);
         }
 
         root = Insert(root, key, start, val);

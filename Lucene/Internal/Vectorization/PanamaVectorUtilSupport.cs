@@ -33,30 +33,30 @@ namespace Lucene.Internal.Vectorization;
 internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
 {
     // preferred vector sizes, which can be altered for testing
-    private static readonly VectorSpecies<float> FLOAT_SPECIES;
-    private static readonly VectorSpecies<double> DOUBLE_SPECIES = PanamaVectorConstants.PREFERRED_DOUBLE_SPECIES;
-    // This create a vector species which we make sure have exact half bits of DOUBLE_SPECIES
-    private static readonly VectorSpecies<int> INT_FOR_DOUBLE_SPECIES = VectorSpecies.Of(typeof(int), VectorShape.ForBitSize(DOUBLE_SPECIES.VectorBitSize() / 2));
-    private static readonly VectorSpecies<int> INT_SPECIES = PanamaVectorConstants.PRERERRED_INT_SPECIES;
-    private static readonly VectorSpecies<byte> BYTE_SPECIES;
-    private static readonly VectorSpecies<short> SHORT_SPECIES;
-    private static readonly VectorSpecies<byte> BYTE_SPECIES_128 = ByteVector.SPECIES_128;
-    private static readonly VectorSpecies<byte> BYTE_SPECIES_256 = ByteVector.SPECIES_256;
-    internal static readonly int VECTOR_BITSIZE;
+    private static readonly VectorSpecies<float> FloatSpecies;
+    private static readonly VectorSpecies<double> DoubleSpecies = PanamaVectorConstants.PreferredDoubleSpecies;
+    // This create a vector species which we make sure have exact half bits of DoubleSpecies
+    private static readonly VectorSpecies<int> IntForDoubleSpecies = VectorSpecies.Of(typeof(int), VectorShape.ForBitSize(DoubleSpecies.VectorBitSize() / 2));
+    private static readonly VectorSpecies<int> IntSpecies = PanamaVectorConstants.PrererredIntSpecies;
+    private static readonly VectorSpecies<byte> ByteSpecies;
+    private static readonly VectorSpecies<short> ShortSpecies;
+    private static readonly VectorSpecies<byte> ByteSpecies128 = ByteVector.SPECIES_128;
+    private static readonly VectorSpecies<byte> ByteSpecies256 = ByteVector.SPECIES_256;
+    internal static readonly int VectorBitsize;
     static PanamaVectorUtilSupport()
     {
-        VECTOR_BITSIZE = PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE;
-        FLOAT_SPECIES = INT_SPECIES.WithLanes<float>(typeof(float));
+        VectorBitsize = PanamaVectorConstants.PreferredVectorBitsize;
+        FloatSpecies = IntSpecies.WithLanes<float>(typeof(float));
         // compute BYTE/SHORT sizes relative to preferred integer vector size
-        if (VECTOR_BITSIZE >= 256)
+        if (VectorBitsize >= 256)
         {
-            BYTE_SPECIES = ByteVector.SPECIES_MAX.WithShape(VectorShape.ForBitSize(VECTOR_BITSIZE >> 2));
-            SHORT_SPECIES = ShortVector.SPECIES_MAX.WithShape(VectorShape.ForBitSize(VECTOR_BITSIZE >> 1));
+            ByteSpecies = ByteVector.SPECIES_MAX.WithShape(VectorShape.ForBitSize(VectorBitsize >> 2));
+            ShortSpecies = ShortVector.SPECIES_MAX.WithShape(VectorShape.ForBitSize(VectorBitsize >> 1));
         }
         else
         {
-            BYTE_SPECIES = null;
-            SHORT_SPECIES = null;
+            ByteSpecies = null;
+            ShortSpecies = null;
         }
     }
 
@@ -64,7 +64,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     [SuppressForbidden(reason: "Uses FMA only where fast and carefully contained")]
     internal static FloatVector Fma(FloatVector a, FloatVector b, FloatVector c)
     {
-        if (Constants.HAS_FAST_VECTOR_FMA)
+        if (Constants.HasFastVectorFma)
         {
             return a.Fma(b, c);
         }
@@ -77,7 +77,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     [SuppressForbidden(reason: "Uses FMA only where fast and carefully contained")]
     internal static float Fma(float a, float b, float c)
     {
-        if (Constants.HAS_FAST_SCALAR_FMA)
+        if (Constants.HasFastScalarFma)
         {
             return MathF.FusedMultiplyAdd(a, b, c);
             //return Math.Fma(a, b, c);
@@ -93,9 +93,9 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int i = 0;
         float res = 0;
         // if the array size is large (> 2x platform vector size), it's worth the overhead to vectorize
-        if (a.Length > 2 * FLOAT_SPECIES.Length)
+        if (a.Length > 2 * FloatSpecies.Length)
         {
-            i += FLOAT_SPECIES.LoopBound(a.Length);
+            i += FloatSpecies.LoopBound(a.Length);
             res += DotProductBody(a, b, i);
         }
 
@@ -116,36 +116,36 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int i = 0;
         // vector loop is unrolled 4x (4 accumulators in parallel)
         // we don't know how many the cpu can do at once, some can do 2, some 4
-        FloatVector acc1 = FloatVector.Zero(FLOAT_SPECIES);
-        FloatVector acc2 = FloatVector.Zero(FLOAT_SPECIES);
-        FloatVector acc3 = FloatVector.Zero(FLOAT_SPECIES);
-        FloatVector acc4 = FloatVector.Zero(FLOAT_SPECIES);
-        int unrolledLimit = limit - 3 * FLOAT_SPECIES.Length;
-        for (; i < unrolledLimit; i += 4 * FLOAT_SPECIES.Length)
+        FloatVector acc1 = FloatVector.Zero(FloatSpecies);
+        FloatVector acc2 = FloatVector.Zero(FloatSpecies);
+        FloatVector acc3 = FloatVector.Zero(FloatSpecies);
+        FloatVector acc4 = FloatVector.Zero(FloatSpecies);
+        int unrolledLimit = limit - 3 * FloatSpecies.Length;
+        for (; i < unrolledLimit; i += 4 * FloatSpecies.Length)
         {
             // one
-            FloatVector va = FloatVector.FromArray(FLOAT_SPECIES, a, i);
-            FloatVector vb = FloatVector.FromArray(FLOAT_SPECIES, b, i);
+            FloatVector va = FloatVector.FromArray(FloatSpecies, a, i);
+            FloatVector vb = FloatVector.FromArray(FloatSpecies, b, i);
             acc1 = Fma(va, vb, acc1);
             // two
-            FloatVector vc = FloatVector.FromArray(FLOAT_SPECIES, a, i + FLOAT_SPECIES.Length);
-            FloatVector vd = FloatVector.FromArray(FLOAT_SPECIES, b, i + FLOAT_SPECIES.Length);
+            FloatVector vc = FloatVector.FromArray(FloatSpecies, a, i + FloatSpecies.Length);
+            FloatVector vd = FloatVector.FromArray(FloatSpecies, b, i + FloatSpecies.Length);
             acc2 = Fma(vc, vd, acc2);
             // three
-            FloatVector ve = FloatVector.FromArray(FLOAT_SPECIES, a, i + 2 * FLOAT_SPECIES.Length);
-            FloatVector vf = FloatVector.FromArray(FLOAT_SPECIES, b, i + 2 * FLOAT_SPECIES.Length);
+            FloatVector ve = FloatVector.FromArray(FloatSpecies, a, i + 2 * FloatSpecies.Length);
+            FloatVector vf = FloatVector.FromArray(FloatSpecies, b, i + 2 * FloatSpecies.Length);
             acc3 = Fma(ve, vf, acc3);
             // four
-            FloatVector vg = FloatVector.FromArray(FLOAT_SPECIES, a, i + 3 * FLOAT_SPECIES.Length);
-            FloatVector vh = FloatVector.FromArray(FLOAT_SPECIES, b, i + 3 * FLOAT_SPECIES.Length);
+            FloatVector vg = FloatVector.FromArray(FloatSpecies, a, i + 3 * FloatSpecies.Length);
+            FloatVector vh = FloatVector.FromArray(FloatSpecies, b, i + 3 * FloatSpecies.Length);
             acc4 = Fma(vg, vh, acc4);
         }
 
         // vector tail: less scalar computations for unaligned sizes, esp with big vector sizes
-        for (; i < limit; i += FLOAT_SPECIES.Length)
+        for (; i < limit; i += FloatSpecies.Length)
         {
-            FloatVector va = FloatVector.FromArray(FLOAT_SPECIES, a, i);
-            FloatVector vb = FloatVector.FromArray(FLOAT_SPECIES, b, i);
+            FloatVector va = FloatVector.FromArray(FloatSpecies, a, i);
+            FloatVector vb = FloatVector.FromArray(FloatSpecies, b, i);
             acc1 = Fma(va, vb, acc1);
         }
 
@@ -162,9 +162,9 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         float norm1 = 0;
         float norm2 = 0;
         // if the array size is large (> 2x platform vector size), it's worth the overhead to vectorize
-        if (a.Length > 2 * FLOAT_SPECIES.Length)
+        if (a.Length > 2 * FloatSpecies.Length)
         {
-            i += FLOAT_SPECIES.LoopBound(a.Length);
+            i += FloatSpecies.LoopBound(a.Length);
             float[] ret = CosineBody(a, b, i);
             sum += ret[0];
             norm1 += ret[1];
@@ -190,34 +190,34 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int i = 0;
         // vector loop is unrolled 2x (2 accumulators in parallel)
         // each iteration has 3 FMAs, so its a lot already, no need to unroll more
-        FloatVector sum1 = FloatVector.Zero(FLOAT_SPECIES);
-        FloatVector sum2 = FloatVector.Zero(FLOAT_SPECIES);
-        FloatVector norm1_1 = FloatVector.Zero(FLOAT_SPECIES);
-        FloatVector norm1_2 = FloatVector.Zero(FLOAT_SPECIES);
-        FloatVector norm2_1 = FloatVector.Zero(FLOAT_SPECIES);
-        FloatVector norm2_2 = FloatVector.Zero(FLOAT_SPECIES);
-        int unrolledLimit = limit - FLOAT_SPECIES.Length;
-        for (; i < unrolledLimit; i += 2 * FLOAT_SPECIES.Length)
+        FloatVector sum1 = FloatVector.Zero(FloatSpecies);
+        FloatVector sum2 = FloatVector.Zero(FloatSpecies);
+        FloatVector norm1_1 = FloatVector.Zero(FloatSpecies);
+        FloatVector norm1_2 = FloatVector.Zero(FloatSpecies);
+        FloatVector norm2_1 = FloatVector.Zero(FloatSpecies);
+        FloatVector norm2_2 = FloatVector.Zero(FloatSpecies);
+        int unrolledLimit = limit - FloatSpecies.Length;
+        for (; i < unrolledLimit; i += 2 * FloatSpecies.Length)
         {
             // one
-            FloatVector va = FloatVector.FromArray(FLOAT_SPECIES, a, i);
-            FloatVector vb = FloatVector.FromArray(FLOAT_SPECIES, b, i);
+            FloatVector va = FloatVector.FromArray(FloatSpecies, a, i);
+            FloatVector vb = FloatVector.FromArray(FloatSpecies, b, i);
             sum1 = Fma(va, vb, sum1);
             norm1_1 = Fma(va, va, norm1_1);
             norm2_1 = Fma(vb, vb, norm2_1);
             // two
-            FloatVector vc = FloatVector.FromArray(FLOAT_SPECIES, a, i + FLOAT_SPECIES.Length);
-            FloatVector vd = FloatVector.FromArray(FLOAT_SPECIES, b, i + FLOAT_SPECIES.Length);
+            FloatVector vc = FloatVector.FromArray(FloatSpecies, a, i + FloatSpecies.Length);
+            FloatVector vd = FloatVector.FromArray(FloatSpecies, b, i + FloatSpecies.Length);
             sum2 = Fma(vc, vd, sum2);
             norm1_2 = Fma(vc, vc, norm1_2);
             norm2_2 = Fma(vd, vd, norm2_2);
         }
 
         // vector tail: less scalar computations for unaligned sizes, esp with big vector sizes
-        for (; i < limit; i += FLOAT_SPECIES.Length)
+        for (; i < limit; i += FloatSpecies.Length)
         {
-            FloatVector va = FloatVector.FromArray(FLOAT_SPECIES, a, i);
-            FloatVector vb = FloatVector.FromArray(FLOAT_SPECIES, b, i);
+            FloatVector va = FloatVector.FromArray(FloatSpecies, a, i);
+            FloatVector vb = FloatVector.FromArray(FloatSpecies, b, i);
             sum1 = Fma(va, vb, sum1);
             norm1_1 = Fma(va, va, norm1_1);
             norm2_1 = Fma(vb, vb, norm2_1);
@@ -236,9 +236,9 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int i = 0;
         float res = 0;
         // if the array size is large (> 2x platform vector size), it's worth the overhead to vectorize
-        if (a.Length > 2 * FLOAT_SPECIES.Length)
+        if (a.Length > 2 * FloatSpecies.Length)
         {
-            i += FLOAT_SPECIES.LoopBound(a.Length);
+            i += FloatSpecies.LoopBound(a.Length);
             res += SquareDistanceBody(a, b, i);
         }
 
@@ -260,40 +260,40 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int i = 0;
         // vector loop is unrolled 4x (4 accumulators in parallel)
         // we don't know how many the cpu can do at once, some can do 2, some 4
-        FloatVector acc1 = FloatVector.Zero(FLOAT_SPECIES);
-        FloatVector acc2 = FloatVector.Zero(FLOAT_SPECIES);
-        FloatVector acc3 = FloatVector.Zero(FLOAT_SPECIES);
-        FloatVector acc4 = FloatVector.Zero(FLOAT_SPECIES);
-        int unrolledLimit = limit - 3 * FLOAT_SPECIES.Length;
-        for (; i < unrolledLimit; i += 4 * FLOAT_SPECIES.Length)
+        FloatVector acc1 = FloatVector.Zero(FloatSpecies);
+        FloatVector acc2 = FloatVector.Zero(FloatSpecies);
+        FloatVector acc3 = FloatVector.Zero(FloatSpecies);
+        FloatVector acc4 = FloatVector.Zero(FloatSpecies);
+        int unrolledLimit = limit - 3 * FloatSpecies.Length;
+        for (; i < unrolledLimit; i += 4 * FloatSpecies.Length)
         {
             // one
-            FloatVector va = FloatVector.FromArray(FLOAT_SPECIES, a, i);
-            FloatVector vb = FloatVector.FromArray(FLOAT_SPECIES, b, i);
+            FloatVector va = FloatVector.FromArray(FloatSpecies, a, i);
+            FloatVector vb = FloatVector.FromArray(FloatSpecies, b, i);
             FloatVector diff1 = va.Sub(vb);
             acc1 = Fma(diff1, diff1, acc1);
             // two
-            FloatVector vc = FloatVector.FromArray(FLOAT_SPECIES, a, i + FLOAT_SPECIES.Length);
-            FloatVector vd = FloatVector.FromArray(FLOAT_SPECIES, b, i + FLOAT_SPECIES.Length);
+            FloatVector vc = FloatVector.FromArray(FloatSpecies, a, i + FloatSpecies.Length);
+            FloatVector vd = FloatVector.FromArray(FloatSpecies, b, i + FloatSpecies.Length);
             FloatVector diff2 = vc.Sub(vd);
             acc2 = Fma(diff2, diff2, acc2);
             // three
-            FloatVector ve = FloatVector.FromArray(FLOAT_SPECIES, a, i + 2 * FLOAT_SPECIES.Length);
-            FloatVector vf = FloatVector.FromArray(FLOAT_SPECIES, b, i + 2 * FLOAT_SPECIES.Length);
+            FloatVector ve = FloatVector.FromArray(FloatSpecies, a, i + 2 * FloatSpecies.Length);
+            FloatVector vf = FloatVector.FromArray(FloatSpecies, b, i + 2 * FloatSpecies.Length);
             FloatVector diff3 = ve.Sub(vf);
             acc3 = Fma(diff3, diff3, acc3);
             // four
-            FloatVector vg = FloatVector.FromArray(FLOAT_SPECIES, a, i + 3 * FLOAT_SPECIES.Length);
-            FloatVector vh = FloatVector.FromArray(FLOAT_SPECIES, b, i + 3 * FLOAT_SPECIES.Length);
+            FloatVector vg = FloatVector.FromArray(FloatSpecies, a, i + 3 * FloatSpecies.Length);
+            FloatVector vh = FloatVector.FromArray(FloatSpecies, b, i + 3 * FloatSpecies.Length);
             FloatVector diff4 = vg.Sub(vh);
             acc4 = Fma(diff4, diff4, acc4);
         }
 
         // vector tail: less scalar computations for unaligned sizes, esp with big vector sizes
-        for (; i < limit; i += FLOAT_SPECIES.Length)
+        for (; i < limit; i += FloatSpecies.Length)
         {
-            FloatVector va = FloatVector.FromArray(FLOAT_SPECIES, a, i);
-            FloatVector vb = FloatVector.FromArray(FLOAT_SPECIES, b, i);
+            FloatVector va = FloatVector.FromArray(FloatSpecies, a, i);
+            FloatVector vb = FloatVector.FromArray(FloatSpecies, b, i);
             FloatVector diff = va.Sub(vb);
             acc1 = Fma(diff, diff, acc1);
         }
@@ -398,14 +398,14 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         if (a.Length() >= 16)
         {
             // compute vectorized dot product consistent with VPDPBUSD instruction
-            if (VECTOR_BITSIZE >= 512)
+            if (VectorBitsize >= 512)
             {
-                i += BYTE_SPECIES.LoopBound(a.Length());
+                i += ByteSpecies.LoopBound(a.Length());
                 res += DotProductBody512(a, b, i, signed);
             }
-            else if (VECTOR_BITSIZE == 256)
+            else if (VectorBitsize == 256)
             {
-                i += BYTE_SPECIES.LoopBound(a.Length());
+                i += ByteSpecies.LoopBound(a.Length());
                 res += DotProductBody256(a, b, i, signed);
             }
             else
@@ -440,19 +440,19 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     /// </summary>
     private static int DotProductBody512(IByteVectorLoader a, IByteVectorLoader b, int limit, bool signed)
     {
-        IntVector acc = IntVector.Zero(INT_SPECIES);
+        IntVector acc = IntVector.Zero(IntSpecies);
         var conversion_short = signed ? B2S : ZERO_EXTEND_B2S;
         var conversion_int = signed ? S2I : ZERO_EXTEND_S2I;
-        for (int i = 0; i < limit; i += BYTE_SPECIES.Length)
+        for (int i = 0; i < limit; i += ByteSpecies.Length)
         {
-            ByteVector va8 = a.Load(BYTE_SPECIES, i);
-            ByteVector vb8 = b.Load(BYTE_SPECIES, i);
+            ByteVector va8 = a.Load(ByteSpecies, i);
+            ByteVector vb8 = b.Load(ByteSpecies, i);
             // 16-bit multiply: avoid AVX-512 heavy multiply on zmm
-            Vector<short> va16 = va8.ConvertShape(conversion_short, SHORT_SPECIES, 0);
-            Vector<short> vb16 = vb8.ConvertShape(conversion_short, SHORT_SPECIES, 0);
+            Vector<short> va16 = va8.ConvertShape(conversion_short, ShortSpecies, 0);
+            Vector<short> vb16 = vb8.ConvertShape(conversion_short, ShortSpecies, 0);
             Vector<short> prod16 = va16.Mul(vb16);
             // 32-bit add
-            Vector<int> prod32 = prod16.ConvertShape(conversion_int, INT_SPECIES, 0);
+            Vector<int> prod32 = prod16.ConvertShape(conversion_int, IntSpecies, 0);
             acc = acc.Add(prod32);
         }
 
@@ -509,28 +509,28 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
 
     private class Int4Constants
     {
-        internal static readonly VectorSpecies<byte> BYTE_SPECIES;
-        internal static readonly VectorSpecies<short> SHORT_SPECIES;
-        internal static readonly int CHUNK;
+        internal static readonly VectorSpecies<byte> ByteSpecies;
+        internal static readonly VectorSpecies<short> ShortSpecies;
+        internal static readonly int Chunk;
         static Int4Constants()
         {
-            if (VECTOR_BITSIZE >= 512)
+            if (VectorBitsize >= 512)
             {
-                BYTE_SPECIES = ByteVector.SPECIES_512;
-                SHORT_SPECIES = ShortVector.SPECIES_512;
-                CHUNK = 8192;
+                ByteSpecies = ByteVector.SPECIES_512;
+                ShortSpecies = ShortVector.SPECIES_512;
+                Chunk = 8192;
             }
-            else if (VECTOR_BITSIZE == 256)
+            else if (VectorBitsize == 256)
             {
-                BYTE_SPECIES = ByteVector.SPECIES_256;
-                SHORT_SPECIES = ShortVector.SPECIES_256;
-                CHUNK = 4096;
+                ByteSpecies = ByteVector.SPECIES_256;
+                ShortSpecies = ShortVector.SPECIES_256;
+                Chunk = 4096;
             }
             else
             {
-                BYTE_SPECIES = ByteVector.SPECIES_128;
-                SHORT_SPECIES = ShortVector.SPECIES_128;
-                CHUNK = 2048;
+                ByteSpecies = ByteVector.SPECIES_128;
+                ShortSpecies = ShortVector.SPECIES_128;
+                Chunk = 2048;
             }
         }
     }
@@ -556,7 +556,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int res = 0;
         if (a.Length() >= 32)
         {
-            i += Int4Constants.BYTE_SPECIES.LoopBound(a.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(a.Length());
             res += Int4DotProductBody(a, b, i);
         }
 
@@ -573,17 +573,17 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator
-        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
+        for (int i = 0; i < limit; i += Int4Constants.Chunk)
         {
-            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
-            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.Length)
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            int innerLimit = Math.Min(limit - i, Int4Constants.Chunk);
+            for (int j = 0; j < innerLimit; j += Int4Constants.ByteSpecies.Length)
             {
                 // unpacked
-                ByteVector vb8 = b.Load(Int4Constants.BYTE_SPECIES, i + j);
+                ByteVector vb8 = b.Load(Int4Constants.ByteSpecies, i + j);
                 // unpacked
-                ByteVector va8 = a.Load(Int4Constants.BYTE_SPECIES, i + j);
+                ByteVector va8 = a.Load(Int4Constants.ByteSpecies, i + j);
                 ShortVector prod16 = va8.Mul(vb8).ReinterpretAsShorts();
                 acc0 = acc0.Add(prod16.Lanewise(LSHR, 8));
                 acc1 = acc1.Add(prod16.And((short)(0xFF)));
@@ -613,7 +613,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int res = 0;
         if (packed.Length() >= 32)
         {
-            i += Int4Constants.BYTE_SPECIES.LoopBound(packed.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(packed.Length());
             res += Int4DotProductSinglePackedBody(unpacked, packed, i);
         }
 
@@ -634,19 +634,19 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator
-        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
+        for (int i = 0; i < limit; i += Int4Constants.Chunk)
         {
-            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
-            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.Length)
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            int innerLimit = Math.Min(limit - i, Int4Constants.Chunk);
+            for (int j = 0; j < innerLimit; j += Int4Constants.ByteSpecies.Length)
             {
                 // packed
-                ByteVector vb8 = packed.Load(Int4Constants.BYTE_SPECIES, i + j);
+                ByteVector vb8 = packed.Load(Int4Constants.ByteSpecies, i + j);
                 // lower
-                ByteVector vc8 = unpacked.Load(Int4Constants.BYTE_SPECIES, i + j);
+                ByteVector vc8 = unpacked.Load(Int4Constants.ByteSpecies, i + j);
                 // upper
-                ByteVector va8 = unpacked.Load(Int4Constants.BYTE_SPECIES, i + j + packed.Length());
+                ByteVector va8 = unpacked.Load(Int4Constants.ByteSpecies, i + j + packed.Length());
                 ShortVector prod16 = vb8.And((byte)(0x0F)).Mul(va8).ReinterpretAsShorts();
                 acc0 = acc0.Add(prod16.Lanewise(LSHR, 8).Add(prod16.And((short)(0xFF))));
                 ShortVector prod16a = vb8.Lanewise(LSHR, 4).Mul(vc8).ReinterpretAsShorts();
@@ -677,7 +677,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int res = 0;
         if (a.Length() >= 32)
         {
-            i += Int4Constants.BYTE_SPECIES.LoopBound(a.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(a.Length());
             res += Int4DotProductBothPackedBody(a, b, i);
         }
 
@@ -697,17 +697,17 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator
-        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
+        for (int i = 0; i < limit; i += Int4Constants.Chunk)
         {
-            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
-            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.Length)
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            int innerLimit = Math.Min(limit - i, Int4Constants.Chunk);
+            for (int j = 0; j < innerLimit; j += Int4Constants.ByteSpecies.Length)
             {
                 // packed
-                var vb8 = b.Load(Int4Constants.BYTE_SPECIES, i + j);
+                var vb8 = b.Load(Int4Constants.ByteSpecies, i + j);
                 // packed
-                var va8 = a.Load(Int4Constants.BYTE_SPECIES, i + j);
+                var va8 = a.Load(Int4Constants.ByteSpecies, i + j);
                 // upper
                 ShortVector prod16 = vb8.And((byte)(0x0F)).Mul(va8.And((byte)(0x0F))).ReinterpretAsShorts();
                 acc0 = acc0.Add(prod16.Lanewise(LSHR, 8).Add(prod16.And((short)(0xFF))));
@@ -749,14 +749,14 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         if (a.Length() >= 16)
         {
             int[] ret;
-            if (VECTOR_BITSIZE >= 512)
+            if (VectorBitsize >= 512)
             {
-                i += BYTE_SPECIES.LoopBound(a.Length());
+                i += ByteSpecies.LoopBound(a.Length());
                 ret = CosineBody512(a, b, i);
             }
-            else if (VECTOR_BITSIZE == 256)
+            else if (VectorBitsize == 256)
             {
-                i += BYTE_SPECIES.LoopBound(a.Length());
+                i += ByteSpecies.LoopBound(a.Length());
                 ret = CosineBody256(a, b, i);
             }
             else
@@ -789,23 +789,23 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     /// </summary>
     private static int[] CosineBody512(IByteVectorLoader a, IByteVectorLoader b, int limit)
     {
-        IntVector accSum = IntVector.Zero(INT_SPECIES);
-        IntVector accNorm1 = IntVector.Zero(INT_SPECIES);
-        IntVector accNorm2 = IntVector.Zero(INT_SPECIES);
-        for (int i = 0; i < limit; i += BYTE_SPECIES.Length)
+        IntVector accSum = IntVector.Zero(IntSpecies);
+        IntVector accNorm1 = IntVector.Zero(IntSpecies);
+        IntVector accNorm2 = IntVector.Zero(IntSpecies);
+        for (int i = 0; i < limit; i += ByteSpecies.Length)
         {
-            ByteVector va8 = a.Load(BYTE_SPECIES, i);
-            ByteVector vb8 = b.Load(BYTE_SPECIES, i);
+            ByteVector va8 = a.Load(ByteSpecies, i);
+            ByteVector vb8 = b.Load(ByteSpecies, i);
             // 16-bit multiply: avoid AVX-512 heavy multiply on zmm
-            Vector<short> va16 = va8.ConvertShape(B2S, SHORT_SPECIES, 0);
-            Vector<short> vb16 = vb8.ConvertShape(B2S, SHORT_SPECIES, 0);
+            Vector<short> va16 = va8.ConvertShape(B2S, ShortSpecies, 0);
+            Vector<short> vb16 = vb8.ConvertShape(B2S, ShortSpecies, 0);
             Vector<short> norm1_16 = va16.Mul(va16);
             Vector<short> norm2_16 = vb16.Mul(vb16);
             Vector<short> prod16 = va16.Mul(vb16);
             // sum into accumulators: 32-bit add
-            Vector<int> norm1_32 = norm1_16.ConvertShape(S2I, INT_SPECIES, 0);
-            Vector<int> norm2_32 = norm2_16.ConvertShape(S2I, INT_SPECIES, 0);
-            Vector<int> prod32 = prod16.ConvertShape(S2I, INT_SPECIES, 0);
+            Vector<int> norm1_32 = norm1_16.ConvertShape(S2I, IntSpecies, 0);
+            Vector<int> norm2_32 = norm2_16.ConvertShape(S2I, IntSpecies, 0);
+            Vector<int> prod32 = prod16.ConvertShape(S2I, IntSpecies, 0);
             accNorm1 = accNorm1.Add(norm1_32);
             accNorm2 = accNorm2.Add(norm2_32);
             accSum = accSum.Add(prod32);
@@ -927,9 +927,9 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         // only vectorize if we'll at least enter the loop a single time
         if (a.Length() >= 16)
         {
-            if (VECTOR_BITSIZE >= 256)
+            if (VectorBitsize >= 256)
             {
-                i += BYTE_SPECIES.LoopBound(a.Length());
+                i += ByteSpecies.LoopBound(a.Length());
                 res += SquareDistanceBody256(a, b, i, signed);
             }
             else
@@ -965,16 +965,16 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     /// </summary>
     private static int SquareDistanceBody256(IByteVectorLoader a, IByteVectorLoader b, int limit, bool signed)
     {
-        IntVector acc = IntVector.Zero(INT_SPECIES);
+        IntVector acc = IntVector.Zero(IntSpecies);
         var conversion = signed ? B2I : ZERO_EXTEND_B2I;
-        for (int i = 0; i < limit; i += BYTE_SPECIES.Length)
+        for (int i = 0; i < limit; i += ByteSpecies.Length)
         {
-            ByteVector va8 = a.Load(BYTE_SPECIES, i);
-            ByteVector vb8 = b.Load(BYTE_SPECIES, i);
+            ByteVector va8 = a.Load(ByteSpecies, i);
+            ByteVector vb8 = b.Load(ByteSpecies, i);
             // 32-bit sub, multiply, and add into accumulators
             // TODO: uses AVX-512 heavy multiply on zmm, should we just use 256-bit vectors on AVX-512?
-            Vector<int> va32 = va8.ConvertShape(conversion, INT_SPECIES, 0);
-            Vector<int> vb32 = vb8.ConvertShape(conversion, INT_SPECIES, 0);
+            Vector<int> va32 = va8.ConvertShape(conversion, IntSpecies, 0);
+            Vector<int> vb32 = vb8.ConvertShape(conversion, IntSpecies, 0);
             Vector<int> diff32 = va32.Sub(vb32);
             acc = acc.Add(diff32.Mul(diff32));
         }
@@ -1033,7 +1033,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int res = 0;
         if (a.Length() >= 32)
         {
-            i += Int4Constants.BYTE_SPECIES.LoopBound(a.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(a.Length());
             res += Int4SquareDistanceBody(a, b, i);
         }
 
@@ -1051,17 +1051,17 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator
-        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
+        for (int i = 0; i < limit; i += Int4Constants.Chunk)
         {
-            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
-            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.Length)
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            int innerLimit = Math.Min(limit - i, Int4Constants.Chunk);
+            for (int j = 0; j < innerLimit; j += Int4Constants.ByteSpecies.Length)
             {
                 // unpacked
-                var vb8 = b.Load(Int4Constants.BYTE_SPECIES, i + j);
+                var vb8 = b.Load(Int4Constants.ByteSpecies, i + j);
                 // unpacked
-                var va8 = a.Load(Int4Constants.BYTE_SPECIES, i + j);
+                var va8 = a.Load(Int4Constants.ByteSpecies, i + j);
                 ShortVector diff8 = vb8.Sub(va8).Abs().ReinterpretAsShorts();
                 ShortVector diff16 = diff8.And((short)(0xFF));
                 acc0 = acc0.Add(diff16.Mul(diff16));
@@ -1093,7 +1093,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int res = 0;
         if (packed.Length() >= 32)
         {
-            i += Int4Constants.BYTE_SPECIES.LoopBound(packed.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(packed.Length());
             res += Int4SquareDistanceSinglePackedBody(unpacked, packed, i);
         }
 
@@ -1115,19 +1115,19 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator
-        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
+        for (int i = 0; i < limit; i += Int4Constants.Chunk)
         {
-            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
-            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.Length)
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            int innerLimit = Math.Min(limit - i, Int4Constants.Chunk);
+            for (int j = 0; j < innerLimit; j += Int4Constants.ByteSpecies.Length)
             {
                 // packed
-                ByteVector vb8 = packed.Load(Int4Constants.BYTE_SPECIES, i + j);
+                ByteVector vb8 = packed.Load(Int4Constants.ByteSpecies, i + j);
                 // lower
-                ByteVector vc8 = unpacked.Load(Int4Constants.BYTE_SPECIES, i + j);
+                ByteVector vc8 = unpacked.Load(Int4Constants.ByteSpecies, i + j);
                 // upper
-                ByteVector va8 = unpacked.Load(Int4Constants.BYTE_SPECIES, i + j + packed.Length());
+                ByteVector va8 = unpacked.Load(Int4Constants.ByteSpecies, i + j + packed.Length());
                 ByteVector diff8 = vb8.And((byte)(0x0F)).Sub(va8);
                 ShortVector prod16 = diff8.Mul(diff8).ReinterpretAsShorts();
                 acc0 = acc0.Add(prod16.And((short)(0xFF)).Add(prod16.Lanewise(LSHR, 8)));
@@ -1160,7 +1160,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int res = 0;
         if (a.Length() >= 32)
         {
-            i += Int4Constants.BYTE_SPECIES.LoopBound(a.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(a.Length());
             res += Int4SquareDistanceBothPackedBody(a, b, i);
         }
 
@@ -1181,17 +1181,17 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator
-        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
+        for (int i = 0; i < limit; i += Int4Constants.Chunk)
         {
-            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
-            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
-            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.Length)
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.ShortSpecies);
+            int innerLimit = Math.Min(limit - i, Int4Constants.Chunk);
+            for (int j = 0; j < innerLimit; j += Int4Constants.ByteSpecies.Length)
             {
                 // packed
-                var vb8 = b.Load(Int4Constants.BYTE_SPECIES, i + j);
+                var vb8 = b.Load(Int4Constants.ByteSpecies, i + j);
                 // packed
-                var va8 = a.Load(Int4Constants.BYTE_SPECIES, i + j);
+                var va8 = a.Load(Int4Constants.ByteSpecies, i + j);
                 // upper
                 ByteVector diff8 = vb8.And((byte)(0x0F)).Sub(va8.And((byte)(0x0F)));
                 ShortVector prod16 = diff8.Mul(diff8).ReinterpretAsShorts();
@@ -1213,20 +1213,20 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     // On x86 we need at least 8 lanes so the overhead of the vector approach plus counting trues on
     // vector masks pays off. On aarch64 the vector path also beats the scalar fallback at 4 lanes
     // (Graviton2 on NEON-128 and Graviton4 on 128-bit SVE2), so enable it there too.
-    private static readonly bool ENABLE_FIND_NEXT_GEQ_VECTOR_OPTO = INT_SPECIES.Length >= 8 || Constants.OS_ARCH.Equals("aarch64");
+    private static readonly bool EnableFindNextGeqVectorOpto = IntSpecies.Length >= 8 || Constants.OsArch.Equals("aarch64");
     public int FindNextGEQ(int[] buffer, int target, int from, int to)
     {
-        if (ENABLE_FIND_NEXT_GEQ_VECTOR_OPTO)
+        if (EnableFindNextGeqVectorOpto)
         {
             // This effectively implements the V1 intersection algorithm from
             // D. Lemire, L. Boytsov, N. Kurz SIMD Compression and the Intersection of Sorted Integers
-            // with T = INT_SPECIES.length(), ie. T=8 with AVX2 and T=16 with AVX-512
+            // with T = IntSpecies.length(), ie. T=8 with AVX2 and T=16 with AVX-512
             // https://arxiv.org/pdf/1401.6399
-            for (; from + INT_SPECIES.Length < to; from += INT_SPECIES.Length + 1)
+            for (; from + IntSpecies.Length < to; from += IntSpecies.Length + 1)
             {
-                if (buffer[from + INT_SPECIES.Length] >= target)
+                if (buffer[from + IntSpecies.Length] >= target)
                 {
-                    IntVector vector = IntVector.FromArray(INT_SPECIES, buffer, from);
+                    IntVector vector = IntVector.FromArray(IntSpecies, buffer, from);
                     VectorMask<int> mask = vector.Compare(VectorOperators.LT, target);
                     return from + mask.TrueCount();
                 }
@@ -1251,11 +1251,11 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         // 128 / 8 == 16
         if (d.Length >= 16)
         {
-            if (VECTOR_BITSIZE >= 256)
+            if (VectorBitsize >= 256)
             {
                 return Int4BitDotProduct256(q, d);
             }
-            else if (VECTOR_BITSIZE == 128)
+            else if (VectorBitsize == 128)
             {
                 return Int4BitDotProduct128(q, d);
             }
@@ -1281,11 +1281,11 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int stripeSize = d.Length / 2;
         if (stripeSize >= 16)
         {
-            if (VECTOR_BITSIZE >= 256)
+            if (VectorBitsize >= 256)
             {
                 return Int4DibitDotProduct256(q, d);
             }
-            else if (VECTOR_BITSIZE == 128)
+            else if (VectorBitsize == 128)
             {
                 return Int4DibitDotProduct128(q, d);
             }
@@ -1326,11 +1326,11 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
             var sum3 = LongVector.Zero(LongVector.SPECIES_256);
             for (; i < limit; i += ByteVector.SPECIES_256.Length)
             {
-                var vq0 = ByteVector.FromArray(BYTE_SPECIES_256, q, i).ReinterpretAsLongs();
-                var vq1 = ByteVector.FromArray(BYTE_SPECIES_256, q, i + stripeSize).ReinterpretAsLongs();
-                var vq2 = ByteVector.FromArray(BYTE_SPECIES_256, q, i + stripeSize * 2).ReinterpretAsLongs();
-                var vq3 = ByteVector.FromArray(BYTE_SPECIES_256, q, i + stripeSize * 3).ReinterpretAsLongs();
-                var vd = ByteVector.FromArray(BYTE_SPECIES_256, d, dOffset + i).ReinterpretAsLongs();
+                var vq0 = ByteVector.FromArray(ByteSpecies256, q, i).ReinterpretAsLongs();
+                var vq1 = ByteVector.FromArray(ByteSpecies256, q, i + stripeSize).ReinterpretAsLongs();
+                var vq2 = ByteVector.FromArray(ByteSpecies256, q, i + stripeSize * 2).ReinterpretAsLongs();
+                var vq3 = ByteVector.FromArray(ByteSpecies256, q, i + stripeSize * 3).ReinterpretAsLongs();
+                var vd = ByteVector.FromArray(ByteSpecies256, d, dOffset + i).ReinterpretAsLongs();
                 sum0 = sum0.Add(vq0.And(vd).Lanewise(VectorOperators.BIT_COUNT));
                 sum1 = sum1.Add(vq1.And(vd).Lanewise(VectorOperators.BIT_COUNT));
                 sum2 = sum2.Add(vq2.And(vd).Lanewise(VectorOperators.BIT_COUNT));
@@ -1352,11 +1352,11 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
             int limit = ByteVector.SPECIES_128.LoopBound(stripeSize);
             for (; i < limit; i += ByteVector.SPECIES_128.Length)
             {
-                var vq0 = ByteVector.FromArray(BYTE_SPECIES_128, q, i).ReinterpretAsLongs();
-                var vq1 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize).ReinterpretAsLongs();
-                var vq2 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize * 2).ReinterpretAsLongs();
-                var vq3 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize * 3).ReinterpretAsLongs();
-                var vd = ByteVector.FromArray(BYTE_SPECIES_128, d, dOffset + i).ReinterpretAsLongs();
+                var vq0 = ByteVector.FromArray(ByteSpecies128, q, i).ReinterpretAsLongs();
+                var vq1 = ByteVector.FromArray(ByteSpecies128, q, i + stripeSize).ReinterpretAsLongs();
+                var vq2 = ByteVector.FromArray(ByteSpecies128, q, i + stripeSize * 2).ReinterpretAsLongs();
+                var vq3 = ByteVector.FromArray(ByteSpecies128, q, i + stripeSize * 3).ReinterpretAsLongs();
+                var vd = ByteVector.FromArray(ByteSpecies128, d, dOffset + i).ReinterpretAsLongs();
                 sum0 = sum0.Add(vq0.And(vd).Lanewise(VectorOperators.BIT_COUNT));
                 sum1 = sum1.Add(vq1.And(vd).Lanewise(VectorOperators.BIT_COUNT));
                 sum2 = sum2.Add(vq2.And(vd).Lanewise(VectorOperators.BIT_COUNT));
@@ -1395,11 +1395,11 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int limit = ByteVector.SPECIES_128.LoopBound(stripeSize);
         for (; i < limit; i += ByteVector.SPECIES_128.Length)
         {
-            var vd = ByteVector.FromArray(BYTE_SPECIES_128, d, dOffset + i).ReinterpretAsInts();
-            var vq0 = ByteVector.FromArray(BYTE_SPECIES_128, q, i).ReinterpretAsInts();
-            var vq1 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize).ReinterpretAsInts();
-            var vq2 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize * 2).ReinterpretAsInts();
-            var vq3 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize * 3).ReinterpretAsInts();
+            var vd = ByteVector.FromArray(ByteSpecies128, d, dOffset + i).ReinterpretAsInts();
+            var vq0 = ByteVector.FromArray(ByteSpecies128, q, i).ReinterpretAsInts();
+            var vq1 = ByteVector.FromArray(ByteSpecies128, q, i + stripeSize).ReinterpretAsInts();
+            var vq2 = ByteVector.FromArray(ByteSpecies128, q, i + stripeSize * 2).ReinterpretAsInts();
+            var vq3 = ByteVector.FromArray(ByteSpecies128, q, i + stripeSize * 3).ReinterpretAsInts();
             sum0 = sum0.Add(vd.And(vq0).Lanewise(VectorOperators.BIT_COUNT));
             sum1 = sum1.Add(vd.And(vq1).Lanewise(VectorOperators.BIT_COUNT));
             sum2 = sum2.Add(vd.And(vq2).Lanewise(VectorOperators.BIT_COUNT));
@@ -1429,13 +1429,13 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
             throw new InvalidOperationException("vector.length==dest.length");
         float correction = 0;
         int i = 0;
-        // only vectorize if we have a viable BYTE_SPECIES we can use for output
-        if (VECTOR_BITSIZE >= 256)
+        // only vectorize if we have a viable ByteSpecies we can use for output
+        if (VectorBitsize >= 256)
         {
-            FloatVector sum = FloatVector.Zero(FLOAT_SPECIES);
-            for (; i < FLOAT_SPECIES.LoopBound(vector.Length); i += FLOAT_SPECIES.Length)
+            FloatVector sum = FloatVector.Zero(FloatSpecies);
+            for (; i < FloatSpecies.LoopBound(vector.Length); i += FloatSpecies.Length)
             {
-                FloatVector v = FloatVector.FromArray(FLOAT_SPECIES, vector, i);
+                FloatVector v = FloatVector.FromArray(FloatSpecies, vector, i);
                 // Make sure the value is within the quantile range, cutting off the tails
                 // see first parenthesis in equation: byte = (float - minQuantile) * 127/(maxQuantile -
                 // minQuantile)
@@ -1445,10 +1445,10 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
                 // Math.round rounds to positive infinity, so do the same by +0.5 then truncating to int
                 Vector<int> roundedDxs = Fma(dxc, dxc.Broadcast(scale), dxc.Broadcast(0.5F)).Convert(VectorOperators.F2I, 0);
                 // output this to the array
-                ((ByteVector)(roundedDxs.CastShape(BYTE_SPECIES, 0))).IntoArray(dest, i);
+                ((ByteVector)(roundedDxs.CastShape(ByteSpecies, 0))).IntoArray(dest, i);
                 // We multiply by `alpha` here to get the quantized value back into the original range
                 // to aid in calculating the corrective offset
-                FloatVector dxq = ((FloatVector)(roundedDxs.CastShape(FLOAT_SPECIES, 0))).Mul(alpha);
+                FloatVector dxq = ((FloatVector)(roundedDxs.CastShape(FloatSpecies, 0))).Mul(alpha);
                 // Calculate the corrective offset that needs to be applied to the score
                 // in addition to the `byte * minQuantile * alpha` term in the equation
                 // we add the `(dx - dxq) * dxq` term to account for the fact that the quantized value
@@ -1469,19 +1469,19 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         float correction = 0;
         int i = 0;
-        // only vectorize if we have a viable BYTE_SPECIES that we can use
-        if (VECTOR_BITSIZE >= 256)
+        // only vectorize if we have a viable ByteSpecies that we can use
+        if (VectorBitsize >= 256)
         {
-            FloatVector sum = FloatVector.Zero(FLOAT_SPECIES);
-            for (; i < BYTE_SPECIES.LoopBound(vector.Length); i += BYTE_SPECIES.Length)
+            FloatVector sum = FloatVector.Zero(FloatSpecies);
+            for (; i < ByteSpecies.LoopBound(vector.Length); i += ByteSpecies.Length)
             {
-                FloatVector fv = (FloatVector)(ByteVector.FromArray(BYTE_SPECIES, vector, i).ConvertShape(ZERO_EXTEND_B2S, SHORT_SPECIES, 0).CastShape(FLOAT_SPECIES, 0));
+                FloatVector fv = (FloatVector)(ByteVector.FromArray(ByteSpecies, vector, i).ConvertShape(ZERO_EXTEND_B2S, ShortSpecies, 0).CastShape(FloatSpecies, 0));
                 // undo the old quantization
                 FloatVector v = Fma(fv, fv.Broadcast(oldAlpha), fv.Broadcast(oldMinQuantile));
                 // same operations as in quantize above
                 FloatVector dxc = v.Min(maxQuantile).Max(minQuantile).Sub(minQuantile);
                 Vector<int> roundedDxs = Fma(dxc, dxc.Broadcast(scale), dxc.Broadcast(0.5F)).Convert(VectorOperators.F2I, 0);
-                FloatVector dxq = ((FloatVector)(roundedDxs.CastShape(FLOAT_SPECIES, 0))).Mul(alpha);
+                FloatVector dxq = ((FloatVector)(roundedDxs.CastShape(FloatSpecies, 0))).Mul(alpha);
                 sum = Fma(v.Sub(minQuantile / 2F), v.Broadcast(minQuantile), Fma(v.Sub(minQuantile).Sub(dxq), dxq, sum));
             }
 
@@ -1498,15 +1498,15 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int newUpto = 0;
         int i = 0;
-        if (Constants.HAS_FAST_COMPRESS_MASK_CAST)
+        if (Constants.HasFastCompressMaskCast)
         {
-            for (int bound = DOUBLE_SPECIES.LoopBound(upTo); i < bound; i += DOUBLE_SPECIES.Length)
+            for (int bound = DoubleSpecies.LoopBound(upTo); i < bound; i += DoubleSpecies.Length)
             {
-                DoubleVector scoreVector = DoubleVector.FromArray(DOUBLE_SPECIES, scoreBuffer, i);
-                IntVector docVector = IntVector.FromArray(INT_FOR_DOUBLE_SPECIES, docBuffer, i);
+                DoubleVector scoreVector = DoubleVector.FromArray(DoubleSpecies, scoreBuffer, i);
+                IntVector docVector = IntVector.FromArray(IntForDoubleSpecies, docBuffer, i);
                 VectorMask<double> mask = scoreVector.Compare(VectorOperators.GE, minScoreInclusive);
                 scoreVector.Compress(mask).IntoArray(scoreBuffer, newUpto);
-                docVector.Compress(mask.Cast(INT_FOR_DOUBLE_SPECIES)).IntoArray(docBuffer, newUpto);
+                docVector.Compress(mask.Cast(IntForDoubleSpecies)).IntoArray(docBuffer, newUpto);
                 newUpto += mask.TrueCount();
             }
         }
@@ -1549,9 +1549,9 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         float invNorm = 1.0F / (float)(Math.Sqrt(squaredNorm));
         int i = 0;
         // if the array size is large (> 2x platform vector size), it's worth the overhead to vectorize
-        if (v.Length > 2 * FLOAT_SPECIES.Length)
+        if (v.Length > 2 * FloatSpecies.Length)
         {
-            i += FLOAT_SPECIES.LoopBound(v.Length);
+            i += FloatSpecies.LoopBound(v.Length);
             L2normalizeBody(v, invNorm, i);
         }
 
@@ -1565,32 +1565,32 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
 
     private void L2normalizeBody(float[] v, float invNorm, int limit)
     {
-        FloatVector invNormVector = FloatVector.Broadcast(FLOAT_SPECIES, invNorm);
+        FloatVector invNormVector = FloatVector.Broadcast(FloatSpecies, invNorm);
         int i = 0;
-        int unrolledLimit = limit - 3 * FLOAT_SPECIES.Length;
-        for (; i < unrolledLimit; i += 4 * FLOAT_SPECIES.Length)
+        int unrolledLimit = limit - 3 * FloatSpecies.Length;
+        for (; i < unrolledLimit; i += 4 * FloatSpecies.Length)
         {
-            FloatVector.FromArray(FLOAT_SPECIES, v, i).Mul(invNormVector).IntoArray(v, i);
-            FloatVector.FromArray(FLOAT_SPECIES, v, i + FLOAT_SPECIES.Length).Mul(invNormVector).IntoArray(v, i + FLOAT_SPECIES.Length);
-            FloatVector.FromArray(FLOAT_SPECIES, v, i + 2 * FLOAT_SPECIES.Length).Mul(invNormVector).IntoArray(v, i + 2 * FLOAT_SPECIES.Length);
-            FloatVector.FromArray(FLOAT_SPECIES, v, i + 3 * FLOAT_SPECIES.Length).Mul(invNormVector).IntoArray(v, i + 3 * FLOAT_SPECIES.Length);
+            FloatVector.FromArray(FloatSpecies, v, i).Mul(invNormVector).IntoArray(v, i);
+            FloatVector.FromArray(FloatSpecies, v, i + FloatSpecies.Length).Mul(invNormVector).IntoArray(v, i + FloatSpecies.Length);
+            FloatVector.FromArray(FloatSpecies, v, i + 2 * FloatSpecies.Length).Mul(invNormVector).IntoArray(v, i + 2 * FloatSpecies.Length);
+            FloatVector.FromArray(FloatSpecies, v, i + 3 * FloatSpecies.Length).Mul(invNormVector).IntoArray(v, i + 3 * FloatSpecies.Length);
         }
 
-        for (; i < limit; i += FLOAT_SPECIES.Length)
+        for (; i < limit; i += FloatSpecies.Length)
         {
-            FloatVector.FromArray(FLOAT_SPECIES, v, i).Mul(invNormVector).IntoArray(v, i);
+            FloatVector.FromArray(FloatSpecies, v, i).Mul(invNormVector).IntoArray(v, i);
         }
     }
 
-    private static readonly bool EXPAND_8_VECTOR_OPTIMIZATION = INT_SPECIES.Length >= 4;
+    private static readonly bool Expand8VectorOptimization = IntSpecies.Length >= 4;
     public void Expand8(int[] arr)
     {
-        // BLOCK_SIZE is 256
-        if (EXPAND_8_VECTOR_OPTIMIZATION)
+        // BlockSize is 256
+        if (Expand8VectorOptimization)
         {
-            for (int i = 0; i < 64; i += INT_SPECIES.Length)
+            for (int i = 0; i < 64; i += IntSpecies.Length)
             {
-                IntVector v = IntVector.FromArray(INT_SPECIES, arr, i);
+                IntVector v = IntVector.FromArray(IntSpecies, arr, i);
                 v.Lanewise(LSHR, 24).IntoArray(arr, i);
                 v.Lanewise(LSHR, 16).And(0xFF).IntoArray(arr, 64 + i);
                 v.Lanewise(LSHR, 8).And(0xFF).IntoArray(arr, 128 + i);

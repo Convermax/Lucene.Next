@@ -29,7 +29,7 @@ public class NormalizeCharMap
                     map.ReadFirstRealTargetArc(scratchArc.Target(), scratchArc, fstReader);
                     while (true)
                     {
-                        if (Asserts.Enabled && !(scratchArc.Label() != FST.END_LABEL))
+                        if (Asserts.Enabled && !(scratchArc.Label() != FST.EndLabel))
                             throw new InvalidOperationException("scratchArc.Label()!=FST.END_LABEL");
                         cachedRootArcs.Put((char)scratchArc.Label(), new FST.Arc<CharsRef>().CopyFrom(scratchArc));
                         if (scratchArc.IsLast())
@@ -92,7 +92,7 @@ public class NormalizeCharMap
             try
             {
                 Outputs<CharsRef> outputs = CharSequenceOutputs.GetSingleton();
-                FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.InputType.BYTE2, outputs).Build();
+                FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.InputType.Byte2, outputs).Build();
                 IntsRefBuilder scratch = new IntsRefBuilder();
                 foreach (KeyValuePair<string, string> ent in pendingPairs.EntrySet())
                 {

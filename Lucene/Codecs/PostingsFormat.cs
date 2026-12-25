@@ -27,26 +27,26 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.INamedSPI
     /// </summary>
     private sealed class Holder
     {
-        private static readonly NamedSPILoader<PostingsFormat> LOADER = new NamedSPILoader<PostingsFormat>(typeof(PostingsFormat));
+        private static readonly NamedSPILoader<PostingsFormat> loader = new NamedSPILoader<PostingsFormat>(typeof(PostingsFormat));
         private Holder()
         {
         }
 
         internal static NamedSPILoader<PostingsFormat> GetLoader()
         {
-            if (LOADER == null)
+            if (loader == null)
             {
                 throw new InvalidOperationException("You tried to lookup a PostingsFormat by name before all formats could be initialized. " + "This likely happens if you call PostingsFormat#forName from a PostingsFormat's ctor.");
             }
 
-            return LOADER;
+            return loader;
         }
     }
 
     /// <summary>
     /// Zero-length <c>PostingsFormat</c> array.
     /// </summary>
-    public static readonly PostingsFormat[] EMPTY = new PostingsFormat[0];
+    public static readonly PostingsFormat[] Empty = new PostingsFormat[0];
     /// <summary>
     /// Unique name that's used to retrieve this format when reading the index.
     /// </summary>

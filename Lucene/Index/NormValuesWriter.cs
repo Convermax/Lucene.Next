@@ -19,7 +19,7 @@ internal class NormValuesWriter
     public NormValuesWriter(FieldInfo fieldInfo, Counter iwBytesUsed)
     {
         docsWithField = new DocsWithFieldSet();
-        pending = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
+        pending = PackedLongValues.DeltaPackedBuilder(PackedInts.Compact);
         bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed();
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = iwBytesUsed;
@@ -128,7 +128,7 @@ internal class NormValuesWriter
         public override int NextDoc()
         {
             int docID = docsWithField.NextDoc();
-            if (docID != NO_MORE_DOCS)
+            if (docID != NoMoreDocs)
             {
                 value = iter.Next();
             }

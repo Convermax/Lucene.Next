@@ -41,12 +41,12 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
     {
         protected override PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
         {
-            if (this.pclass.queryRelation == QueryRelation.INTERSECTS || this.pclass.queryRelation == QueryRelation.DISJOINT)
+            if (this.pclass.queryRelation == QueryRelation.Intersects || this.pclass.queryRelation == QueryRelation.Disjoint)
             {
-                return encodedRectangle.IntersectRangeBBox(ShapeField.BYTES, 0, minTriangle, 3 * ShapeField.BYTES, 2 * ShapeField.BYTES, maxTriangle);
+                return encodedRectangle.IntersectRangeBBox(ShapeField.Bytes, 0, minTriangle, 3 * ShapeField.Bytes, 2 * ShapeField.Bytes, maxTriangle);
             }
 
-            return encodedRectangle.RelateRangeBBox(ShapeField.BYTES, 0, minTriangle, 3 * ShapeField.BYTES, 2 * ShapeField.BYTES, maxTriangle);
+            return encodedRectangle.RelateRangeBBox(ShapeField.Bytes, 0, minTriangle, 3 * ShapeField.Bytes, 2 * ShapeField.Bytes, maxTriangle);
         }
 
         protected override Predicate<byte[]> Intersects()
@@ -57,12 +57,12 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case DecodedTriangle.TYPE.POINT:
+                    case DecodedTriangle.TYPE.Point:
                         {
                             return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY);
                         }
 
-                    case DecodedTriangle.TYPE.LINE:
+                    case DecodedTriangle.TYPE.Line:
                         {
                             int aY = scratchTriangle.aY;
                             int aX = scratchTriangle.aX;
@@ -71,7 +71,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                             return encodedRectangle.IntersectsLine(aX, aY, bX, bY);
                         }
 
-                    case DecodedTriangle.TYPE.TRIANGLE:
+                    case DecodedTriangle.TYPE.Triangle:
                         {
                             int aY = scratchTriangle.aY;
                             int aX = scratchTriangle.aX;
@@ -83,7 +83,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
                 }
             };
         }
@@ -96,12 +96,12 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case DecodedTriangle.TYPE.POINT:
+                    case DecodedTriangle.TYPE.Point:
                         {
                             return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY);
                         }
 
-                    case DecodedTriangle.TYPE.LINE:
+                    case DecodedTriangle.TYPE.Line:
                         {
                             int aY = scratchTriangle.aY;
                             int aX = scratchTriangle.aX;
@@ -110,7 +110,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                             return encodedRectangle.ContainsLine(aX, aY, bX, bY);
                         }
 
-                    case DecodedTriangle.TYPE.TRIANGLE:
+                    case DecodedTriangle.TYPE.Triangle:
                         {
                             int aY = scratchTriangle.aY;
                             int aX = scratchTriangle.aX;
@@ -122,7 +122,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
                 }
             };
         }
@@ -141,23 +141,23 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case DecodedTriangle.TYPE.POINT:
+                    case DecodedTriangle.TYPE.Point:
                         {
-                            return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY) ? IComponent2D.WithinRelation.NOTWITHIN : IComponent2D.WithinRelation.DISJOINT;
+                            return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY) ? IComponent2D.WithinRelation.Notwithin : IComponent2D.WithinRelation.Disjoint;
                         }
 
-                    case DecodedTriangle.TYPE.LINE:
+                    case DecodedTriangle.TYPE.Line:
                         {
                             return encodedRectangle.WithinLine(scratchTriangle.aX, scratchTriangle.aY, scratchTriangle.ab, scratchTriangle.bX, scratchTriangle.bY);
                         }
 
-                    case DecodedTriangle.TYPE.TRIANGLE:
+                    case DecodedTriangle.TYPE.Triangle:
                         {
                             return encodedRectangle.WithinTriangle(scratchTriangle.aX, scratchTriangle.aY, scratchTriangle.ab, scratchTriangle.bX, scratchTriangle.bY, scratchTriangle.bc, scratchTriangle.cX, scratchTriangle.cY, scratchTriangle.ca);
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
                 }
             };
         }
@@ -208,13 +208,13 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         private readonly byte[] west;
         internal EncodedLatLonRectangle(double minLat, double maxLat, double minLon, double maxLon) : base(EncodeLongitudeCeil(ValidateMinLon(minLon, maxLon)), EncodeLongitude(maxLon), EncodeLatitudeCeil(minLat), EncodeLatitude(maxLat), ValidateMinLon(minLon, maxLon) > maxLon)
         {
-            this.bbox = new byte[4 * BYTES];
+            this.bbox = new byte[4 * Bytes];
             if (wrapsCoordinateSystem)
             {
                 // crossing dateline is split into east/west boxes
-                this.west = new byte[4 * BYTES];
-                Encode(MIN_LON_ENCODED, this.maxX, this.minY, this.maxY, this.west);
-                Encode(this.minX, MAX_LON_ENCODED, this.minY, this.maxY, this.bbox);
+                this.west = new byte[4 * Bytes];
+                Encode(MinLonEncoded, this.maxX, this.minY, this.maxY, this.west);
+                Encode(this.minX, MaxLonEncoded, this.minY, this.maxY, this.bbox);
             }
             else
             {
@@ -243,13 +243,13 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         {
             if (b == null)
             {
-                b = new byte[4 * BYTES];
+                b = new byte[4 * Bytes];
             }
 
             NumericUtils.IntToSortableBytes(minY, b, 0);
-            NumericUtils.IntToSortableBytes(minX, b, BYTES);
-            NumericUtils.IntToSortableBytes(maxY, b, 2 * BYTES);
-            NumericUtils.IntToSortableBytes(maxX, b, 3 * BYTES);
+            NumericUtils.IntToSortableBytes(minX, b, Bytes);
+            NumericUtils.IntToSortableBytes(maxY, b, 2 * Bytes);
+            NumericUtils.IntToSortableBytes(maxX, b, 3 * Bytes);
         }
 
         internal bool CrossesDateline()
@@ -263,7 +263,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         internal virtual PointValues.Relation RelateRangeBBox(int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
         {
             PointValues.Relation eastRelation = CompareBBoxToRangeBBox(this.bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
-            if (this.CrossesDateline() && eastRelation == Relation.CELL_OUTSIDE_QUERY)
+            if (this.CrossesDateline() && eastRelation == Relation.CellOutsideQuery)
             {
                 return CompareBBoxToRangeBBox(this.west, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
             }
@@ -277,7 +277,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         internal virtual PointValues.Relation IntersectRangeBBox(int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
         {
             PointValues.Relation eastRelation = IntersectBBoxWithRangeBBox(this.bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
-            if (this.CrossesDateline() && eastRelation == Relation.CELL_OUTSIDE_QUERY)
+            if (this.CrossesDateline() && eastRelation == Relation.CellOutsideQuery)
             {
                 return IntersectBBoxWithRangeBBox(this.west, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
             }
@@ -294,15 +294,15 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
             // check bounding box (DISJOINT)
             if (Disjoint(bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle))
             {
-                return Relation.CELL_OUTSIDE_QUERY;
+                return Relation.CellOutsideQuery;
             }
 
-            if (ArrayUtil.CompareUnsigned4(minTriangle, minXOffset, bbox, BYTES) >= 0 && ArrayUtil.CompareUnsigned4(maxTriangle, maxXOffset, bbox, 3 * BYTES) <= 0 && ArrayUtil.CompareUnsigned4(minTriangle, minYOffset, bbox, 0) >= 0 && ArrayUtil.CompareUnsigned4(maxTriangle, maxYOffset, bbox, 2 * BYTES) <= 0)
+            if (ArrayUtil.CompareUnsigned4(minTriangle, minXOffset, bbox, Bytes) >= 0 && ArrayUtil.CompareUnsigned4(maxTriangle, maxXOffset, bbox, 3 * Bytes) <= 0 && ArrayUtil.CompareUnsigned4(minTriangle, minYOffset, bbox, 0) >= 0 && ArrayUtil.CompareUnsigned4(maxTriangle, maxYOffset, bbox, 2 * Bytes) <= 0)
             {
-                return Relation.CELL_INSIDE_QUERY;
+                return Relation.CellInsideQuery;
             }
 
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
 
         /// <summary>
@@ -314,36 +314,36 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
             // check bounding box (DISJOINT)
             if (Disjoint(bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle))
             {
-                return Relation.CELL_OUTSIDE_QUERY;
+                return Relation.CellOutsideQuery;
             }
 
-            if (ArrayUtil.CompareUnsigned4(minTriangle, minXOffset, bbox, BYTES) >= 0 && ArrayUtil.CompareUnsigned4(minTriangle, minYOffset, bbox, 0) >= 0)
+            if (ArrayUtil.CompareUnsigned4(minTriangle, minXOffset, bbox, Bytes) >= 0 && ArrayUtil.CompareUnsigned4(minTriangle, minYOffset, bbox, 0) >= 0)
             {
-                if (ArrayUtil.CompareUnsigned4(maxTriangle, minXOffset, bbox, 3 * BYTES) <= 0 && ArrayUtil.CompareUnsigned4(maxTriangle, maxYOffset, bbox, 2 * BYTES) <= 0)
+                if (ArrayUtil.CompareUnsigned4(maxTriangle, minXOffset, bbox, 3 * Bytes) <= 0 && ArrayUtil.CompareUnsigned4(maxTriangle, maxYOffset, bbox, 2 * Bytes) <= 0)
                 {
-                    return Relation.CELL_INSIDE_QUERY;
+                    return Relation.CellInsideQuery;
                 }
 
-                if (ArrayUtil.CompareUnsigned4(maxTriangle, maxXOffset, bbox, 3 * BYTES) <= 0 && ArrayUtil.CompareUnsigned4(maxTriangle, minYOffset, bbox, 2 * BYTES) <= 0)
+                if (ArrayUtil.CompareUnsigned4(maxTriangle, maxXOffset, bbox, 3 * Bytes) <= 0 && ArrayUtil.CompareUnsigned4(maxTriangle, minYOffset, bbox, 2 * Bytes) <= 0)
                 {
-                    return Relation.CELL_INSIDE_QUERY;
+                    return Relation.CellInsideQuery;
                 }
             }
 
-            if (ArrayUtil.CompareUnsigned4(maxTriangle, maxXOffset, bbox, 3 * BYTES) <= 0 && ArrayUtil.CompareUnsigned4(maxTriangle, maxYOffset, bbox, 2 * BYTES) <= 0)
+            if (ArrayUtil.CompareUnsigned4(maxTriangle, maxXOffset, bbox, 3 * Bytes) <= 0 && ArrayUtil.CompareUnsigned4(maxTriangle, maxYOffset, bbox, 2 * Bytes) <= 0)
             {
-                if (ArrayUtil.CompareUnsigned4(minTriangle, minXOffset, bbox, BYTES) >= 0 && ArrayUtil.CompareUnsigned4(minTriangle, maxYOffset, bbox, 0) >= 0)
+                if (ArrayUtil.CompareUnsigned4(minTriangle, minXOffset, bbox, Bytes) >= 0 && ArrayUtil.CompareUnsigned4(minTriangle, maxYOffset, bbox, 0) >= 0)
                 {
-                    return Relation.CELL_INSIDE_QUERY;
+                    return Relation.CellInsideQuery;
                 }
 
-                if (ArrayUtil.CompareUnsigned4(minTriangle, maxXOffset, bbox, BYTES) >= 0 && ArrayUtil.CompareUnsigned4(minTriangle, minYOffset, bbox, 0) >= 0)
+                if (ArrayUtil.CompareUnsigned4(minTriangle, maxXOffset, bbox, Bytes) >= 0 && ArrayUtil.CompareUnsigned4(minTriangle, minYOffset, bbox, 0) >= 0)
                 {
-                    return Relation.CELL_INSIDE_QUERY;
+                    return Relation.CellInsideQuery;
                 }
             }
 
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
 
         /// <summary>
@@ -351,7 +351,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         /// </summary>
         private bool Disjoint(byte[] bbox, int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
         {
-            return ArrayUtil.CompareUnsigned4(minTriangle, minXOffset, bbox, 3 * BYTES) > 0 || ArrayUtil.CompareUnsigned4(maxTriangle, maxXOffset, bbox, BYTES) < 0 || ArrayUtil.CompareUnsigned4(minTriangle, minYOffset, bbox, 2 * BYTES) > 0 || ArrayUtil.CompareUnsigned4(maxTriangle, maxYOffset, bbox, 0) < 0;
+            return ArrayUtil.CompareUnsigned4(minTriangle, minXOffset, bbox, 3 * Bytes) > 0 || ArrayUtil.CompareUnsigned4(maxTriangle, maxXOffset, bbox, Bytes) < 0 || ArrayUtil.CompareUnsigned4(minTriangle, minYOffset, bbox, 2 * Bytes) > 0 || ArrayUtil.CompareUnsigned4(maxTriangle, maxYOffset, bbox, 0) < 0;
         }
     }
 }

@@ -49,10 +49,10 @@ public class TestPatternReplaceFilter : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new AnonymousAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
         Analyzer b = new AnonymousAnalyzer1();
-        CheckRandomData(Random(), b, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), b, 200 * RandomMultiplier);
         b.Dispose();
     }
 
@@ -60,7 +60,7 @@ public class TestPatternReplaceFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream filter = new PatternReplaceFilter(tokenizer, new Regex("a", RegexOptions.Compiled), "b", false);
             return new TokenStreamComponents(tokenizer, filter);
         }
@@ -70,7 +70,7 @@ public class TestPatternReplaceFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream filter = new PatternReplaceFilter(tokenizer, new Regex("a", RegexOptions.Compiled), "b", true);
             return new TokenStreamComponents(tokenizer, filter);
         }
@@ -115,7 +115,7 @@ public class TestPatternReplaceFilter : BaseTokenStreamTestCase
 
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             KeywordMarkerFilter keywordFilter = new AnonymousKeywordMarkerFilter(tokenizer);
             return new TokenStreamComponents(tokenizer, new PatternReplaceFilter(keywordFilter, new Regex("a", RegexOptions.Compiled), "X", true, ignoreKeywords));
         }

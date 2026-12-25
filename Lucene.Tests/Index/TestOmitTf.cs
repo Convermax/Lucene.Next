@@ -35,11 +35,11 @@ public class TestOmitTf : LuceneTestCase
         }
     }
 
-    private static readonly FieldType omitType = new FieldType(TextField.TYPE_NOT_STORED);
-    private static readonly FieldType normalType = new FieldType(TextField.TYPE_NOT_STORED);
+    private static readonly FieldType omitType = new FieldType(TextField.TypeNotStored);
+    private static readonly FieldType normalType = new FieldType(TextField.TypeNotStored);
     static TestOmitTf()
     {
-        omitType.SetIndexOptions(IndexOptions.DOCS);
+        omitType.SetIndexOptions(IndexOptions.Docs);
     }
 
     // Make sure first adding docs that do not omitTermFreqAndPositions for
@@ -67,8 +67,8 @@ public class TestOmitTf : LuceneTestCase
         writer.Dispose();
         LeafReader reader = GetOnlyLeafReader(DirectoryReader.Open(ram));
         FieldInfos fi = reader.GetFieldInfos();
-        AssertEquals("OmitTermFreqAndPositions field bit should not be set.", IndexOptions.DOCS_AND_FREQS_AND_POSITIONS, fi.FieldInfo("f1").GetIndexOptions());
-        AssertEquals("OmitTermFreqAndPositions field bit should be set.", IndexOptions.DOCS, fi.FieldInfo("f2").GetIndexOptions());
+        AssertEquals("OmitTermFreqAndPositions field bit should not be set.", IndexOptions.DocsAndFreqsAndPositions, fi.FieldInfo("f1").GetIndexOptions());
+        AssertEquals("OmitTermFreqAndPositions field bit should be set.", IndexOptions.Docs, fi.FieldInfo("f2").GetIndexOptions());
         reader.Dispose();
         ram.Dispose();
     }
@@ -158,8 +158,8 @@ public class TestOmitTf : LuceneTestCase
         searcher.Search(q3, new AnonymousCollectorManager2());
         searcher.Search(q4, new AnonymousCollectorManager3());
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(q1, Occur.MUST);
-        bq.Add(q4, Occur.MUST);
+        bq.Add(q1, Occur.Must);
+        bq.Add(q4, Occur.Must);
         int count = searcher.Count(bq.Build());
         AssertEquals(15, count);
         reader.Dispose();
@@ -269,8 +269,8 @@ public class TestOmitTf : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
-        ft.SetIndexOptions(IndexOptions.DOCS);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
+        ft.SetIndexOptions(IndexOptions.Docs);
         ft.Freeze();
         Field f = NewField("foo", "bar", ft);
         doc.Add(f);
@@ -288,7 +288,7 @@ public class TestOmitTf : LuceneTestCase
         internal Scorable scorer;
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
 
         public override void SetScorer(Scorable scorer)

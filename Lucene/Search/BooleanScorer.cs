@@ -10,9 +10,9 @@ namespace Lucene.Search;
 /// </summary>
 internal sealed class BooleanScorer : BulkScorer
 {
-    internal static readonly int SHIFT = 12;
-    internal static readonly int SIZE = 1 << SHIFT;
-    internal static readonly int MASK = SIZE - 1;
+    internal static readonly int Shift = 12;
+    internal static readonly int Size = 1 << Shift;
+    internal static readonly int Mask = Size - 1;
     internal class Bucket
     {
         internal double score;
@@ -22,7 +22,7 @@ internal sealed class BooleanScorer : BulkScorer
     // One bucket per doc ID in the window, non-null if scores are needed or if frequencies need to be
     // counted
     internal readonly Bucket[] buckets;
-    internal readonly FixedBitSet matching = new FixedBitSet(SIZE);
+    internal readonly FixedBitSet matching = new FixedBitSet(Size);
     internal readonly DisiWrapper[] leads;
     internal readonly PriorityQueue<DisiWrapper> head;
     internal readonly PriorityQueue<DisiWrapper> tail;
@@ -45,7 +45,7 @@ internal sealed class BooleanScorer : BulkScorer
 
         if (needsScores || minShouldMatch > 1)
         {
-            buckets = new Bucket[SIZE];
+            buckets = new Bucket[Size];
             for (int i = 0; i < buckets.Length; i++)
             {
                 buckets[i] = new Bucket();
@@ -108,7 +108,7 @@ internal sealed class BooleanScorer : BulkScorer
                     {
                         int doc = docAndScoreBuffer.docs[index];
                         float score = docAndScoreBuffer.features[index];
-                        int d = doc & MASK;
+                        int d = doc & Mask;
                         matching.Set(d);
                         Bucket bucket = buckets[d];
                         bucket.freq++;
@@ -125,7 +125,7 @@ internal sealed class BooleanScorer : BulkScorer
                 {
                     if (acceptDocs == null || acceptDocs[doc])
                     {
-                        int d = doc & MASK;
+                        int d = doc & Mask;
                         matching.Set(d);
                         Bucket bucket = buckets[d];
                         bucket.freq++;
@@ -251,7 +251,7 @@ internal sealed class BooleanScorer : BulkScorer
     {
         if (Asserts.Enabled && !(tail.Size() == 0))
             throw new InvalidOperationException("tail.Count==0");
-        int nextWindowBase = head.Top().doc & ~MASK;
+        int nextWindowBase = head.Top().doc & ~Mask;
         int end = Math.Max(windowMax, Math.Min(max, nextWindowBase));
         DocIdSetIterator it = w.iterator;
         int doc = w.doc;
@@ -277,9 +277,9 @@ internal sealed class BooleanScorer : BulkScorer
     private DisiWrapper ScoreWindow(DisiWrapper top, ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         // find the window that the next match belongs to
-        int windowBase = top.doc & ~MASK;
+        int windowBase = top.doc & ~Mask;
         int windowMin = Math.Max(min, windowBase);
-        int windowMax = Math.Min(max, windowBase + SIZE);
+        int windowMax = Math.Min(max, windowBase + Size);
         // Fill 'leads' with all scorers from 'head' that are in the right window
         leads[0] = head.Pop();
         int maxFreq = 1;

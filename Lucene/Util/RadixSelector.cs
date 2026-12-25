@@ -16,19 +16,19 @@ public abstract class RadixSelector : Selector
     // this is used as a protection against the fact that radix sort performs
     // worse when there are long common prefixes (probably because of cache
     // locality)
-    private static readonly int LEVEL_THRESHOLD = 8;
+    private static readonly int LevelThreshold = 8;
     // size of histograms: 256 + 1 to indicate that the string is finished
-    private static readonly int HISTOGRAM_SIZE = 257;
+    private static readonly int HistogramSize = 257;
     // buckets below this size will be sorted with introselect
-    private static readonly int LENGTH_THRESHOLD = 100;
+    private static readonly int LengthThreshold = 100;
     // we store one histogram per recursion level
-    private readonly int[] histogram = new int[HISTOGRAM_SIZE];
+    private readonly int[] histogram = new int[HistogramSize];
     private readonly int[] commonPrefix;
     private readonly int maxLength;
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name="maxLength">the maximum length of keys, pass <c>int.MAX_VALUE</c> if unknown.</param>
+    /// <param name="maxLength">the maximum length of keys, pass <c>int.MaxValue</c> if unknown.</param>
     protected RadixSelector(int maxLength)
     {
         this.maxLength = maxLength;
@@ -130,7 +130,7 @@ public abstract class RadixSelector : Selector
 
     private void Select(int from, int to, int k, int d, int l)
     {
-        if (to - from <= LENGTH_THRESHOLD || l >= LEVEL_THRESHOLD)
+        if (to - from <= LengthThreshold || l >= LevelThreshold)
         {
             GetFallbackSelector(d).Select(from, to, k);
         }
@@ -165,7 +165,7 @@ public abstract class RadixSelector : Selector
         if (Asserts.Enabled && !AssertHistogram(commonPrefixLength, histogram))
             throw new InvalidOperationException("AssertHistogram(commonPrefixLength,histogram)");
         int bucketFrom = from;
-        for (int bucket = 0; bucket < HISTOGRAM_SIZE; ++bucket)
+        for (int bucket = 0; bucket < HistogramSize; ++bucket)
         {
             int bucketTo = bucketFrom + histogram[bucket];
             if (bucketTo > k)
@@ -213,7 +213,7 @@ public abstract class RadixSelector : Selector
     }
 
     /// <summary>
-    /// Return a number for the k-th character between 0 and <see cref="HISTOGRAM_SIZE"/>.
+    /// Return a number for the k-th character between 0 and <see cref="HistogramSize"/>.
     /// </summary>
     private int GetBucket(int i, int k)
     {

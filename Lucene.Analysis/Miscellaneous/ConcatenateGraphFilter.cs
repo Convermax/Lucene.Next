@@ -25,11 +25,11 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// <summary>
     /// Represents the default separator between tokens.
     /// </summary>
-    public static readonly int SEP_LABEL = TokenStreamToAutomaton.POS_SEP;
-    public static readonly int DEFAULT_MAX_GRAPH_EXPANSIONS = Operations.DEFAULT_DETERMINIZE_WORK_LIMIT;
-    public static readonly Rune DEFAULT_TOKEN_SEPARATOR = new Rune(SEP_LABEL);
-    public static readonly bool DEFAULT_PRESERVE_SEP = true;
-    public static readonly bool DEFAULT_PRESERVE_POSITION_INCREMENTS = true;
+    public static readonly int SepLabel = TokenStreamToAutomaton.PosSep;
+    public static readonly int DefaultMaxGraphExpansions = Operations.DefaultDeterminizeWorkLimit;
+    public static readonly Rune DefaultTokenSeparator = new Rune(SepLabel);
+    public static readonly bool DefaultPreserveSep = true;
+    public static readonly bool DefaultPreservePositionIncrements = true;
     private readonly IBytesRefBuilderTermAttribute bytesAtt;
     private readonly IPositionIncrementAttribute posIncrAtt;
     private readonly IOffsetAttribute offsetAtt;
@@ -50,7 +50,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// This constructor uses the default settings of the constants in this class.
     /// </para>
     /// </summary>
-    public ConcatenateGraphFilter(TokenStream inputTokenStream) : this(inputTokenStream, DEFAULT_TOKEN_SEPARATOR, DEFAULT_PRESERVE_POSITION_INCREMENTS, DEFAULT_MAX_GRAPH_EXPANSIONS)
+    public ConcatenateGraphFilter(TokenStream inputTokenStream) : this(inputTokenStream, DefaultTokenSeparator, DefaultPreservePositionIncrements, DefaultMaxGraphExpansions)
     {
     }
 
@@ -62,7 +62,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// <param name="tokenSeparator">Separator to use for concatenation. Can be null, in this case tokens will
     ///     be concatenated without any separators.</param>
     /// <param name="preservePositionIncrements">Whether to add an empty token for missing positions. The
-    ///     effect is a consecutive <see cref="SEP_LABEL"/>. When false, it's as if there were no missing
+    ///     effect is a consecutive <see cref="SepLabel"/>. When false, it's as if there were no missing
     ///     positions (we pretend the surrounding tokens were adjacent).</param>
     /// <param name="maxGraphExpansions">If the tokenStream graph has more than this many possible paths
     ///     through, then we'll throw <see cref="TooComplexToDeterminizeException"/> to preserve the
@@ -90,7 +90,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// <param name="tokenSeparator">Separator to use for concatenation. Can be null, in this case tokens will
     ///     be concatenated without any separators.</param>
     /// <param name="preservePositionIncrements">Whether to add an empty token for missing positions. The
-    ///     effect is a consecutive <see cref="SEP_LABEL"/>. When false, it's as if there were no missing
+    ///     effect is a consecutive <see cref="SepLabel"/>. When false, it's as if there were no missing
     ///     positions (we pretend the surrounding tokens were adjacent).</param>
     /// <param name="maxGraphExpansions">If the tokenStream graph has more than this many possible paths
     ///     through, then we'll throw <see cref="TooComplexToDeterminizeException"/> to preserve the
@@ -103,9 +103,9 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// <summary>
     /// Calls <see cref="ConcatenateGraphFilter(TokenStream)"/>
     /// </summary>
-    /// <param name="preserveSep">Whether <see cref="SEP_LABEL"/> should separate the input tokens in the
+    /// <param name="preserveSep">Whether <see cref="SepLabel"/> should separate the input tokens in the
     ///     concatenated token</param>
-    public ConcatenateGraphFilter(TokenStream inputTokenStream, bool preserveSep, bool preservePositionIncrements, int maxGraphExpansions) : this(inputTokenStream, preserveSep ? DEFAULT_TOKEN_SEPARATOR : null, preservePositionIncrements, maxGraphExpansions)
+    public ConcatenateGraphFilter(TokenStream inputTokenStream, bool preserveSep, bool preservePositionIncrements, int maxGraphExpansions) : this(inputTokenStream, preserveSep ? DefaultTokenSeparator : null, preservePositionIncrements, maxGraphExpansions)
     {
     }
 
@@ -237,7 +237,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     }
 
     /// <summary>
-    /// Just escapes the <see cref="SEP_LABEL"/> byte with an extra.
+    /// Just escapes the <see cref="SepLabel"/> byte with an extra.
     /// </summary>
     private sealed class EscapingTokenStreamToAutomaton : TokenStreamToAutomaton
     {
@@ -298,9 +298,9 @@ public sealed class ConcatenateGraphFilter : TokenStream
             for (int j = 0; j < count; j++)
             {
                 a.GetNextTransition(t);
-                if (t.min == TokenStreamToAutomaton.POS_SEP)
+                if (t.min == TokenStreamToAutomaton.PosSep)
                 {
-                    if (Asserts.Enabled && !(t.max == TokenStreamToAutomaton.POS_SEP))
+                    if (Asserts.Enabled && !(t.max == TokenStreamToAutomaton.PosSep))
                         throw new InvalidOperationException("t.max==TokenStreamToAutomaton.POS_SEP");
                     if (tokenSeparator != null)
                     {
@@ -312,9 +312,9 @@ public sealed class ConcatenateGraphFilter : TokenStream
                         result.AddEpsilon(state, t.dest);
                     }
                 }
-                else if (t.min == TokenStreamToAutomaton.HOLE)
+                else if (t.min == TokenStreamToAutomaton.Hole)
                 {
-                    if (Asserts.Enabled && !(t.max == TokenStreamToAutomaton.HOLE))
+                    if (Asserts.Enabled && !(t.max == TokenStreamToAutomaton.Hole))
                         throw new InvalidOperationException("t.max==TokenStreamToAutomaton.HOLE");
                     // Just remove the hole: there will then be two
                     // SEP tokens next to each other, which will only

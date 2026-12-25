@@ -77,7 +77,7 @@ public class TestStressRamUsageEstimator : LuceneTestCase
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
                 long estimated = ShallowSizeOf(all);
-                if (estimated > 50 * RamUsageEstimator.ONE_MB)
+                if (estimated > 50 * RamUsageEstimator.OneMb)
                 {
                     break;
                 }

@@ -9,10 +9,10 @@ namespace Lucene.Codecs.Lucene104;
 /// </summary>
 internal sealed class PForUtil
 {
-    private static readonly int MAX_EXCEPTIONS = 7;
+    private static readonly int MaxExceptions = 7;
     internal static bool AllEqual(int[] l)
     {
-        for (int i = 1; i < ForUtil.BLOCK_SIZE; ++i)
+        for (int i = 1; i < ForUtil.BlockSize; ++i)
         {
             if (l[i] != l[0])
             {
@@ -25,8 +25,8 @@ internal sealed class PForUtil
 
     static PForUtil()
     {
-        if (Asserts.Enabled && !(ForUtil.BLOCK_SIZE <= 256))
-            throw new InvalidOperationException("blocksize must fit in one byte. got " + ForUtil.BLOCK_SIZE);
+        if (Asserts.Enabled && !(ForUtil.BlockSize <= 256))
+            throw new InvalidOperationException("blocksize must fit in one byte. got " + ForUtil.BlockSize);
     }
 
     private readonly ForUtil forUtil;
@@ -43,7 +43,7 @@ internal sealed class PForUtil
         // histogram of bit widths
         int[] histogram = new int[32];
         int maxBitsRequired = 0;
-        for (int i = 0; i < ForUtil.BLOCK_SIZE; ++i)
+        for (int i = 0; i < ForUtil.BlockSize; ++i)
         {
             int v = ints[i];
             int bits = PackedInts.BitsRequired(v);
@@ -58,7 +58,7 @@ internal sealed class PForUtil
         int numExceptions = 0;
         for (int b = maxBitsRequired; b >= minBits; --b)
         {
-            if (cumulativeExceptions > MAX_EXCEPTIONS)
+            if (cumulativeExceptions > MaxExceptions)
             {
                 break;
             }
@@ -73,7 +73,7 @@ internal sealed class PForUtil
         if (numExceptions > 0)
         {
             int exceptionCount = 0;
-            for (int i = 0; i < ForUtil.BLOCK_SIZE; ++i)
+            for (int i = 0; i < ForUtil.BlockSize; ++i)
             {
                 if (ints[i] > maxUnpatchedValue)
                 {
@@ -118,7 +118,7 @@ internal sealed class PForUtil
         int bitsPerValue = token & 0x1f;
         if (bitsPerValue == 0)
         {
-            Arrays.Fill(ints, 0, ForUtil.BLOCK_SIZE, @in.ReadVInt());
+            Arrays.Fill(ints, 0, ForUtil.BlockSize, @in.ReadVInt());
         }
         else
         {

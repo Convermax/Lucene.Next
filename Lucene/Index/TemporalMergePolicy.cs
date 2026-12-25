@@ -82,7 +82,7 @@ public class TemporalMergePolicy : MergePolicy
     // Use exponential window sizing
     private bool useExponentialBuckets = true;
     // Maximum window size (1 year)
-    private long maxWindowSizeSeconds = TimeUnit.DAYS.ToSeconds(365);
+    private long maxWindowSizeSeconds = TimeUnit.Days.ToSeconds(365);
     private long maxAgeSeconds = long.MaxValue; // Don't compact segments older than this (default: no limit)
     // Maximum segments to merge from a window at once
     private int maxThreshold = 8;
@@ -362,7 +362,7 @@ public class TemporalMergePolicy : MergePolicy
     /// selection.
     /// </para>
     /// <para>
-    /// Default is <c>long.MAX_VALUE</c> (no age limit, all segments are merge candidates).
+    /// Default is <c>long.MaxValue</c> (no age limit, all segments are merge candidates).
     /// </para>
     /// </summary>
     public virtual TemporalMergePolicy SetMaxAgeSeconds(long maxAgeSeconds)
@@ -725,7 +725,7 @@ public class TemporalMergePolicy : MergePolicy
         try
         {
             Directory readerDir = si.GetUseCompoundFile() ? (compoundDir = si.GetCodec().CompoundFormat().GetCompoundReader(si.dir, si)) : si.dir;
-            FieldInfos fieldInfos = si.GetCodec().FieldInfosFormat().Read(readerDir, si, "", IOContext.READONCE);
+            FieldInfos fieldInfos = si.GetCodec().FieldInfosFormat().Read(readerDir, si, "", IOContext.Readonce);
             // Validate that the temporal field exists and is a point field
             FieldInfo fieldInfo = fieldInfos.FieldInfo(temporalField);
             if (fieldInfo == null)
@@ -741,7 +741,7 @@ public class TemporalMergePolicy : MergePolicy
 
             // Read point values using the codec
             PointsFormat pointsFormat = si.GetCodec().PointsFormat();
-            using (PointsReader pointsReader = pointsFormat.FieldsReader(new SegmentReadState(readerDir, si, fieldInfos, IOContext.READONCE)))
+            using (PointsReader pointsReader = pointsFormat.FieldsReader(new SegmentReadState(readerDir, si, fieldInfos, IOContext.Readonce)))
             {
                 PointValues pointValues = pointsReader.GetValues(temporalField);
                 if (pointValues == null)

@@ -55,7 +55,7 @@ public class TestIndexOutputAlignment : LuceneTestCase
         {
             using (IndexOutput @out = new OutputStreamIndexOutput("test output", "test", new MemoryStream(), 8192))
             {
-                for (int i = 0; i < 10 * RANDOM_MULTIPLIER; i++)
+                for (int i = 0; i < 10 * RandomMultiplier; i++)
                 {
                     // write some bytes
                     int length = Random().NextInt(32);

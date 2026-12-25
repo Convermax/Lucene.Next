@@ -11,11 +11,11 @@ public sealed class FreqAndNormBuffer
     /// <summary>
     /// Term frequencies
     /// </summary>
-    public int[] freqs = IntsRef.EMPTY_INTS;
+    public int[] freqs = IntsRef.EmptyInts;
     /// <summary>
     /// Length normalization factors
     /// </summary>
-    public long[] norms = LongsRef.EMPTY_LONGS;
+    public long[] norms = LongsRef.EmptyLongs;
     /// <summary>
     /// Number of valid entries in the doc ID and float-valued feature arrays.
     /// </summary>

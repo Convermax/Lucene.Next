@@ -12,7 +12,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestPoint()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.POINT + "(101.0 10.0)");
+        b.Append(ShapeType.Point.Name() + "(101.0 10.0)");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is double[]);
         double[] point = (double[])shape;
@@ -28,7 +28,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestEmptyPoint()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.POINT + SimpleWKTShapeParser.SPACE + SimpleWKTShapeParser.EMPTY);
+        b.Append(ShapeType.Point.Name() + SimpleWKTShapeParser.Space + SimpleWKTShapeParser.Empty);
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertNull(shape);
     }
@@ -39,7 +39,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestMultiPoint()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.MULTIPOINT + "(101.0 10.0, 180.0 90.0, -180.0 -90.0)");
+        b.Append(ShapeType.Multipoint.Name() + "(101.0 10.0, 180.0 90.0, -180.0 -90.0)");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is double[][]);
         double[][] pts = (double[][])shape;
@@ -58,7 +58,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestEmptyMultiPoint()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.MULTIPOINT + SimpleWKTShapeParser.SPACE + SimpleWKTShapeParser.EMPTY);
+        b.Append(ShapeType.Multipoint.Name() + SimpleWKTShapeParser.Space + SimpleWKTShapeParser.Empty);
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertNull(shape);
     }
@@ -69,7 +69,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestLine()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.LINESTRING + "(101.0 10.0, 180.0 90.0, -180.0 -90.0)");
+        b.Append(ShapeType.Linestring.Name() + "(101.0 10.0, 180.0 90.0, -180.0 -90.0)");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Line);
         Line line = (Line)shape;
@@ -88,7 +88,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestEmptyLine()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.LINESTRING + SimpleWKTShapeParser.SPACE + SimpleWKTShapeParser.EMPTY);
+        b.Append(ShapeType.Linestring.Name() + SimpleWKTShapeParser.Space + SimpleWKTShapeParser.Empty);
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertNull(shape);
     }
@@ -99,7 +99,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestMultiLine()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.MULTILINESTRING + "((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0, 100.0 0.0),");
+        b.Append(ShapeType.Multilinestring.Name() + "((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0, 100.0 0.0),");
         b.Append("(10.0 2.0, 11.0 2.0, 11.0 3.0, 10.0 3.0, 10.0 2.0))");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Line[]);
@@ -113,7 +113,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestEmptyMultiLine()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.MULTILINESTRING + SimpleWKTShapeParser.SPACE + SimpleWKTShapeParser.EMPTY);
+        b.Append(ShapeType.Multilinestring.Name() + SimpleWKTShapeParser.Space + SimpleWKTShapeParser.Empty);
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertNull(shape);
     }
@@ -124,7 +124,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestPolygon()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.POLYGON + "((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0, 100.0 0.0))\n");
+        b.Append(ShapeType.Polygon.Name() + "((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0, 100.0 0.0))\n");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Polygon);
         Polygon polygon = (Polygon)shape;
@@ -137,7 +137,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestPolygonWithHole()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.POLYGON + "((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0, 100.0 0.0), ");
+        b.Append(ShapeType.Polygon.Name() + "((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0, 100.0 0.0), ");
         b.Append("(100.5 0.5, 100.5 0.75, 100.75 0.75, 100.75 0.5, 100.5 0.5))");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Polygon);
@@ -153,7 +153,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestMultiPolygon()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.MULTIPOLYGON + "(((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0, 100.0 0.0)),");
+        b.Append(ShapeType.Multipolygon.Name() + "(((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0, 100.0 0.0)),");
         b.Append("((10.0 2.0, 11.0 2.0, 11.0 3.0, 10.0 3.0, 10.0 2.0)))");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Polygon[]);
@@ -169,7 +169,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestPolygonNotClosed()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.POLYGON + "((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0))\n");
+        b.Append(ShapeType.Polygon.Name() + "((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0))\n");
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             SimpleWKTShapeParser.Parse(b.ToString());
@@ -183,7 +183,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestEnvelope()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.ENVELOPE + "(-180.0, 180.0, 90.0, -90.0)");
+        b.Append(ShapeType.Envelope.Name() + "(-180.0, 180.0, 90.0, -90.0)");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Rectangle);
         Rectangle bbox = (Rectangle)shape;
@@ -199,12 +199,12 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     public virtual void TestGeometryCollection()
     {
         StringBuilder b = new StringBuilder();
-        b.Append(ShapeType.GEOMETRYCOLLECTION + "(");
-        b.Append(ShapeType.MULTIPOLYGON + "(((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0, 100.0 0.0)),");
+        b.Append(ShapeType.Geometrycollection.Name() + "(");
+        b.Append(ShapeType.Multipolygon.Name() + "(((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0, 100.0 0.0)),");
         b.Append("((10.0 2.0, 11.0 2.0, 11.0 3.0, 10.0 3.0, 10.0 2.0))),");
-        b.Append(ShapeType.POINT + "(101.0 10.0),");
-        b.Append(ShapeType.LINESTRING + "(101.0 10.0, 180.0 90.0, -180.0 -90.0),");
-        b.Append(ShapeType.ENVELOPE + "(-180.0, 180.0, 90.0, -90.0)");
+        b.Append(ShapeType.Point.Name() + "(101.0 10.0),");
+        b.Append(ShapeType.Linestring.Name() + "(101.0 10.0, 180.0 90.0, -180.0 -90.0),");
+        b.Append(ShapeType.Envelope.Name() + "(-180.0, 180.0, 90.0, -90.0)");
         b.Append(")");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is object[]);

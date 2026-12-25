@@ -83,13 +83,13 @@ public class TestExitableDirectoryReader : LuceneTestCase
         Directory directory = NewDirectory();
         IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document d1 = new Document();
-        d1.Add(NewTextField("default", "one two", Field.Store.YES));
+        d1.Add(NewTextField("default", "one two", Field.Store.Yes));
         writer.AddDocument(d1);
         Document d2 = new Document();
-        d2.Add(NewTextField("default", "one three", Field.Store.YES));
+        d2.Add(NewTextField("default", "one three", Field.Store.Yes));
         writer.AddDocument(d2);
         Document d3 = new Document();
-        d3.Add(NewTextField("default", "ones two four", Field.Store.YES));
+        d3.Add(NewTextField("default", "ones two four", Field.Store.Yes));
         writer.AddDocument(d3);
         writer.ForceMerge(1);
         writer.Commit();
@@ -148,7 +148,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 for (int i = 0; i < 50; i++)
                 {
                     Document d1 = new Document();
-                    d1.Add(NewTextField("default", "term" + i, Field.Store.YES));
+                    d1.Add(NewTextField("default", "term" + i, Field.Store.Yes));
                     writer.AddDocument(d1);
                 }
 
@@ -171,8 +171,8 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 searcher.Search(query, 300);
                 reader.Dispose();
                 // The number of sampled query time out check here depends on two factors:
-                // 1. ExitableDirectoryReader.ExitableTermsEnum.NUM_CALLS_PER_TIMEOUT_CHECK
-                // 2. MultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD
+                // 1. ExitableDirectoryReader.ExitableTermsEnum.NumCallsPerTimeoutCheck
+                // 2. MultiTermQueryConstantScoreWrapper.BooleanRewriteTermCountThreshold
                 AssertEquals(5, queryTimeout.GetShouldExitCallCount());
             }
         }
@@ -254,7 +254,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 for (int i = 0; i < numTerms; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new StringField("f", String.Format(Locale.ROOT, "{0:D10}", i), Field.Store.NO));
+                    doc.Add(new StringField("f", String.Format(Locale.Root, "{0:D10}", i), Field.Store.No));
                     writer.AddDocument(doc);
                 }
 
@@ -302,7 +302,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         Directory directory = NewDirectory();
         IndexWriter w = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
-        StringField fooField = new StringField("foo", "bar", Field.Store.NO);
+        StringField fooField = new StringField("foo", "bar", Field.Store.No);
         doc.Add(fooField);
         w.AddDocument(doc);
         w.Flush();
@@ -440,9 +440,9 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 value[j] = Random().NextFloat();
             }
 
-            FieldType fieldType = KnnFloatVectorField.CreateFieldType(dimension, VectorSimilarityFunction.COSINE);
+            FieldType fieldType = KnnFloatVectorField.CreateFieldType(dimension, VectorSimilarityFunction.Cosine);
             doc.Add(new KnnFloatVectorField("vector", value, fieldType));
-            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -502,8 +502,8 @@ public class TestExitableDirectoryReader : LuceneTestCase
             Document doc = new Document();
             byte[] value = new byte[dimension];
             Random().NextBytes(value);
-            doc.Add(new KnnByteVectorField("vector", value, VectorSimilarityFunction.COSINE));
-            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
+            doc.Add(new KnnByteVectorField("vector", value, VectorSimilarityFunction.Cosine));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -554,7 +554,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
     private static void ScanAndRetrieve(LeafReader leaf, KnnVectorValues values)
     {
         KnnVectorValues.DocIndexIterator iter = values.GetEnumerator();
-        for (iter.NextDoc(); iter.DocID() != DocIdSetIterator.NO_MORE_DOCS && iter.DocID() < leaf.MaxDoc();)
+        for (iter.NextDoc(); iter.DocID() != DocIdSetIterator.NoMoreDocs && iter.DocID() < leaf.MaxDoc();)
         {
             int docId = iter.DocID();
             if (docId >= leaf.MaxDoc())
@@ -572,7 +572,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 iter.NextDoc();
             }
 
-            if (Random().NextBoolean() && iter.DocID() != DocIdSetIterator.NO_MORE_DOCS && values is FloatVectorValues)
+            if (Random().NextBoolean() && iter.DocID() != DocIdSetIterator.NoMoreDocs && values is FloatVectorValues)
             {
                 ((FloatVectorValues)values).VectorValue(iter.Index());
             }
@@ -581,7 +581,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
 
     private static void Scan(LeafReader leaf, DocValuesIterator iter)
     {
-        for (iter.NextDoc(); iter.DocID() != DocIdSetIterator.NO_MORE_DOCS && iter.DocID() < leaf.MaxDoc();)
+        for (iter.NextDoc(); iter.DocID() != DocIdSetIterator.NoMoreDocs && iter.DocID() < leaf.MaxDoc();)
         {
             int nextDocId = iter.DocID() + 1;
             if (Random().NextBoolean() && nextDocId < leaf.MaxDoc())

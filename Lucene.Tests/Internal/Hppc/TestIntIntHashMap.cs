@@ -137,7 +137,7 @@ public class TestIntIntHashMap : LuceneTestCase
         AssertFalse(map.IndexExists(map.IndexOf(key2)));
         AssertEquals(value1, map.IndexGet(map.IndexOf(keyE)));
         AssertEquals(value2, map.IndexGet(map.IndexOf(key1)));
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(InvalidOperationException), () =>
             {

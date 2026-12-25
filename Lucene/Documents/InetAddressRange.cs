@@ -36,13 +36,13 @@ public class InetAddressRange : Field
     /// <summary>
     /// The number of bytes per dimension : sync w/ <c>InetAddressPoint</c>
     /// </summary>
-    public static readonly int BYTES = InetAddressPoint.BYTES;
-    private static readonly FieldType TYPE;
+    public static readonly int Bytes = InetAddressPoint.Bytes;
+    private static readonly FieldType Type;
     static InetAddressRange()
     {
-        TYPE = new FieldType();
-        TYPE.SetDimensions(2, BYTES);
-        TYPE.Freeze();
+        Type = new FieldType();
+        Type.SetDimensions(2, Bytes);
+        Type.Freeze();
     }
 
     /// <summary>
@@ -51,7 +51,7 @@ public class InetAddressRange : Field
     /// <param name="name">field name. must not be null.</param>
     /// <param name="min">range min value; defined as an <c>InetAddress</c></param>
     /// <param name="max">range max value; defined as an <c>InetAddress</c></param>
-    public InetAddressRange(string name, IPAddress min, IPAddress max) : base(name, TYPE)
+    public InetAddressRange(string name, IPAddress min, IPAddress max) : base(name, Type)
     {
         SetRangeValues(min, max);
     }
@@ -66,7 +66,7 @@ public class InetAddressRange : Field
         byte[] bytes;
         if (fieldsData == null)
         {
-            bytes = new byte[BYTES * 2];
+            bytes = new byte[Bytes * 2];
             fieldsData = new BytesRef(bytes);
         }
         else
@@ -86,13 +86,13 @@ public class InetAddressRange : Field
         byte[] minEncoded = InetAddressPoint.Encode(min);
         byte[] maxEncoded = InetAddressPoint.Encode(max);
         // ensure min is lt max
-        if (Arrays.CompareUnsigned(minEncoded, 0, BYTES, maxEncoded, 0, BYTES) > 0)
+        if (Arrays.CompareUnsigned(minEncoded, 0, Bytes, maxEncoded, 0, Bytes) > 0)
         {
             throw new ArgumentException("min value cannot be greater than max value for InetAddressRange field");
         }
 
-        Array.Copy(minEncoded, 0, bytes, 0, BYTES);
-        Array.Copy(maxEncoded, 0, bytes, BYTES, BYTES);
+        Array.Copy(minEncoded, 0, bytes, 0, Bytes);
+        Array.Copy(maxEncoded, 0, bytes, Bytes, Bytes);
     }
 
     /// <summary>
@@ -100,7 +100,7 @@ public class InetAddressRange : Field
     /// </summary>
     private static byte[] Encode(IPAddress min, IPAddress max)
     {
-        byte[] b = new byte[BYTES * 2];
+        byte[] b = new byte[Bytes * 2];
         Encode(min, max, b);
         return b;
     }
@@ -116,7 +116,7 @@ public class InetAddressRange : Field
     ///     invalid</exception>
     public static Query NewIntersectsQuery(string field, IPAddress min, IPAddress max)
     {
-        return NewRelationQuery(field, min, max, QueryType.INTERSECTS);
+        return NewRelationQuery(field, min, max, QueryType.Intersects);
     }
 
     /// <summary>
@@ -130,7 +130,7 @@ public class InetAddressRange : Field
     ///     invalid</exception>
     public static Query NewContainsQuery(string field, IPAddress min, IPAddress max)
     {
-        return NewRelationQuery(field, min, max, QueryType.CONTAINS);
+        return NewRelationQuery(field, min, max, QueryType.Contains);
     }
 
     /// <summary>
@@ -144,7 +144,7 @@ public class InetAddressRange : Field
     ///     invalid</exception>
     public static Query NewWithinQuery(string field, IPAddress min, IPAddress max)
     {
-        return NewRelationQuery(field, min, max, QueryType.WITHIN);
+        return NewRelationQuery(field, min, max, QueryType.Within);
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public class InetAddressRange : Field
     ///     invalid</exception>
     public static Query NewCrossesQuery(string field, IPAddress min, IPAddress max)
     {
-        return NewRelationQuery(field, min, max, QueryType.CROSSES);
+        return NewRelationQuery(field, min, max, QueryType.Crosses);
     }
 
     /// <summary>
@@ -189,8 +189,8 @@ public class InetAddressRange : Field
     /// <returns>The string representation for the range at the provided dimension</returns>
     private static string ToString(byte[] ranges, int dimension)
     {
-        byte[] min = ArrayUtil.CopyOfSubArray(ranges, 0, BYTES);
-        byte[] max = ArrayUtil.CopyOfSubArray(ranges, BYTES, BYTES + BYTES);
+        byte[] min = ArrayUtil.CopyOfSubArray(ranges, 0, Bytes);
+        byte[] max = ArrayUtil.CopyOfSubArray(ranges, Bytes, Bytes + Bytes);
         return "[" + InetAddressPoint.Decode(min) + " : " + InetAddressPoint.Decode(max) + "]";
     }
 }

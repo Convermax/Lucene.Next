@@ -8,7 +8,7 @@ namespace Lucene.Util.Hnsw;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class AbstractHnswGraphSearcher
 {
-    internal static readonly int UNK_EP = -1;
+    internal static readonly int UnkEp = -1;
     /// <summary>
     /// Search a given level of the graph starting at the given entry points.
     /// </summary>
@@ -43,7 +43,7 @@ public abstract class AbstractHnswGraphSearcher
         int[] eps = FindBestEntryPoint(scorer, graph, results);
         if (Asserts.Enabled && !(eps != null && eps.Length > 0))
             throw new InvalidOperationException("eps!=null&&eps.length>0");
-        if (eps[0] == UNK_EP)
+        if (eps[0] == UnkEp)
         {
             return;
         }

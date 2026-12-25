@@ -139,11 +139,11 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
     /// <summary>
     /// Suggested default value for the <c>minItemsInBlock</c> parameter to <see cref="Lucene103BlockTreeTermsWriter(SegmentWriteState, PostingsWriterBase, int, int)"/>.
     /// </summary>
-    public static readonly int DEFAULT_MIN_BLOCK_SIZE = 25;
+    public static readonly int DefaultMinBlockSize = 25;
     /// <summary>
     /// Suggested default value for the <c>maxItemsInBlock</c> parameter to <see cref="Lucene103BlockTreeTermsWriter(SegmentWriteState, PostingsWriterBase, int, int)"/>.
     /// </summary>
-    public static readonly int DEFAULT_MAX_BLOCK_SIZE = 48;
+    public static readonly int DefaultMaxBlockSize = 48;
     private readonly IndexOutput metaOut;
     private readonly IndexOutput termsOut;
     private readonly IndexOutput indexOut;
@@ -159,7 +159,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
     /// minItemsPerBlock and maxItemsPerBlock, though in some cases the blocks may be smaller than the
     /// min.
     /// </summary>
-    public Lucene103BlockTreeTermsWriter(SegmentWriteState state, PostingsWriterBase postingsWriter, int minItemsInBlock, int maxItemsInBlock) : this(state, postingsWriter, minItemsInBlock, maxItemsInBlock, Lucene103BlockTreeTermsReader.VERSION_CURRENT)
+    public Lucene103BlockTreeTermsWriter(SegmentWriteState state, PostingsWriterBase postingsWriter, int minItemsInBlock, int maxItemsInBlock) : this(state, postingsWriter, minItemsInBlock, maxItemsInBlock, Lucene103BlockTreeTermsReader.VersionCurrent)
     {
     }
 
@@ -171,27 +171,27 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         ValidateSettings(minItemsInBlock, maxItemsInBlock);
         this.minItemsInBlock = minItemsInBlock;
         this.maxItemsInBlock = maxItemsInBlock;
-        if (version < Lucene103BlockTreeTermsReader.VERSION_START || version > Lucene103BlockTreeTermsReader.VERSION_CURRENT)
+        if (version < Lucene103BlockTreeTermsReader.VersionStart || version > Lucene103BlockTreeTermsReader.VersionCurrent)
         {
-            throw new ArgumentException("Expected version in range [" + Lucene103BlockTreeTermsReader.VERSION_START + ", " + Lucene103BlockTreeTermsReader.VERSION_CURRENT + "], but got " + version);
+            throw new ArgumentException("Expected version in range [" + Lucene103BlockTreeTermsReader.VersionStart + ", " + Lucene103BlockTreeTermsReader.VersionCurrent + "], but got " + version);
         }
 
         this.version = version;
         this.maxDoc = state.segmentInfo.MaxDoc();
         this.fieldInfos = state.fieldInfos;
         this.postingsWriter = postingsWriter;
-        string termsName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene103BlockTreeTermsReader.TERMS_EXTENSION);
+        string termsName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene103BlockTreeTermsReader.TermsExtension);
         termsOut = state.directory.CreateOutput(termsName, state.context);
         IndexOutput metaOut = null, indexOut = null;
         try
         {
-            CodecUtil.WriteIndexHeader(termsOut, Lucene103BlockTreeTermsReader.TERMS_CODEC_NAME, version, state.segmentInfo.GetId(), state.segmentSuffix);
-            string indexName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene103BlockTreeTermsReader.TERMS_INDEX_EXTENSION);
+            CodecUtil.WriteIndexHeader(termsOut, Lucene103BlockTreeTermsReader.TermsCodecName, version, state.segmentInfo.GetId(), state.segmentSuffix);
+            string indexName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene103BlockTreeTermsReader.TermsIndexExtension);
             indexOut = state.directory.CreateOutput(indexName, state.context);
-            CodecUtil.WriteIndexHeader(indexOut, Lucene103BlockTreeTermsReader.TERMS_INDEX_CODEC_NAME, version, state.segmentInfo.GetId(), state.segmentSuffix);
-            string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene103BlockTreeTermsReader.TERMS_META_EXTENSION);
+            CodecUtil.WriteIndexHeader(indexOut, Lucene103BlockTreeTermsReader.TermsIndexCodecName, version, state.segmentInfo.GetId(), state.segmentSuffix);
+            string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene103BlockTreeTermsReader.TermsMetaExtension);
             metaOut = state.directory.CreateOutput(metaName, state.context);
-            CodecUtil.WriteIndexHeader(metaOut, Lucene103BlockTreeTermsReader.TERMS_META_CODEC_NAME, version, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(metaOut, Lucene103BlockTreeTermsReader.TermsMetaCodecName, version, state.segmentInfo.GetId(), state.segmentSuffix);
             // have consumer write its format/header
             postingsWriter.Init(metaOut, state);
             this.metaOut = metaOut;
@@ -602,7 +602,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             {
                 // Block contains only ordinary terms:
                 subIndices = null;
-                StatsWriter statsWriter = new StatsWriter(this.statsWriter, fieldInfo.GetIndexOptions() != IndexOptions.DOCS);
+                StatsWriter statsWriter = new StatsWriter(this.statsWriter, fieldInfo.GetIndexOptions() != IndexOptions.Docs);
                 for (int i = start; i < end; i++)
                 {
                     PendingEntry ent = pending[i];
@@ -638,7 +638,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             {
                 // Block has at least one prefix term or a sub block:
                 subIndices = new List<TrieBuilder>();
-                StatsWriter statsWriter = new StatsWriter(this.statsWriter, fieldInfo.GetIndexOptions() != IndexOptions.DOCS);
+                StatsWriter statsWriter = new StatsWriter(this.statsWriter, fieldInfo.GetIndexOptions() != IndexOptions.Docs);
                 for (int i = start; i < end; i++)
                 {
                     PendingEntry ent = pending[i];
@@ -694,7 +694,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
 
             // Write suffixes byte[] blob to terms dict output, either uncompressed, compressed with LZ4
             // or with LowercaseAsciiCompression.
-            CompressionAlgorithm compressionAlg = CompressionAlgorithm.NO_COMPRESSION;
+            CompressionAlgorithm compressionAlg = CompressionAlgorithm.NoCompression;
             // If there are 2 suffix bytes or less per term, then we don't bother compressing as suffix
             // are unlikely what
             // makes the terms dictionary large, and it also tends to be frequently the case for dense IDs
@@ -719,11 +719,11 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                     if (spareWriter.Size() < suffixWriter.Length() - (suffixWriter.Length() >>> 2))
                     {
                         // LZ4 saved more than 25%, go for it
-                        compressionAlg = CompressionAlgorithm.LZ4;
+                        compressionAlg = CompressionAlgorithm.Lz4;
                     }
                 }
 
-                if (compressionAlg == CompressionAlgorithm.NO_COMPRESSION)
+                if (compressionAlg == CompressionAlgorithm.NoCompression)
                 {
                     spareWriter.Reset();
                     if (spareBytes.Length < suffixWriter.Length())
@@ -733,7 +733,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
 
                     if (LowercaseAsciiCompression.Compress(suffixWriter.Bytes(), suffixWriter.Length(), spareBytes, spareWriter))
                     {
-                        compressionAlg = CompressionAlgorithm.LOWERCASE_ASCII;
+                        compressionAlg = CompressionAlgorithm.LowercaseAscii;
                     }
                 }
             }
@@ -746,7 +746,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
 
             token |= (long)compressionAlg;
             this.pclass.termsOut.WriteVLong(token);
-            if (compressionAlg == CompressionAlgorithm.NO_COMPRESSION)
+            if (compressionAlg == CompressionAlgorithm.NoCompression)
             {
                 this.pclass.termsOut.WriteBytes(suffixWriter.Bytes(), suffixWriter.Length());
             }
@@ -795,7 +795,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         internal TermsWriter(FieldInfo fieldInfo, Lucene103BlockTreeTermsWriter pclass)
         {
             this.fieldInfo = fieldInfo;
-            if (Asserts.Enabled && !(fieldInfo.GetIndexOptions() != IndexOptions.NONE))
+            if (Asserts.Enabled && !(fieldInfo.GetIndexOptions() != IndexOptions.None))
                 throw new InvalidOperationException("fieldInfo.GetIndexOptions()!=IndexOptions.NONE");
             this.pclass = pclass;
             docsSeen = new FixedBitSet(this.pclass.maxDoc);
@@ -812,7 +812,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             {
                 if (Asserts.Enabled && !(state.docFreq != 0))
                     throw new InvalidOperationException("state.docFreq!=0");
-                if (Asserts.Enabled && !(fieldInfo.GetIndexOptions() == IndexOptions.DOCS || state.totalTermFreq >= state.docFreq))
+                if (Asserts.Enabled && !(fieldInfo.GetIndexOptions() == IndexOptions.Docs || state.totalTermFreq >= state.docFreq))
                     throw new InvalidOperationException("postingsWriter=" + this.pclass.postingsWriter);
                 PushTerm(text);
                 PendingTerm term = new PendingTerm(text, state);
@@ -900,9 +900,9 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                 this.pclass.fields.Add(metaOut);
                 metaOut.WriteVInt(fieldInfo.number);
                 metaOut.WriteVLong(numTerms);
-                if (Asserts.Enabled && !(fieldInfo.GetIndexOptions() != IndexOptions.NONE))
+                if (Asserts.Enabled && !(fieldInfo.GetIndexOptions() != IndexOptions.None))
                     throw new InvalidOperationException("fieldInfo.GetIndexOptions()!=IndexOptions.NONE");
-                if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                if (fieldInfo.GetIndexOptions() != IndexOptions.Docs)
                 {
                     metaOut.WriteVLong(sumTotalTermFreq);
                 }
@@ -924,7 +924,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             }
             else
             {
-                if (Asserts.Enabled && !(sumTotalTermFreq == 0 || fieldInfo.GetIndexOptions() == IndexOptions.DOCS && sumTotalTermFreq == -1))
+                if (Asserts.Enabled && !(sumTotalTermFreq == 0 || fieldInfo.GetIndexOptions() == IndexOptions.Docs && sumTotalTermFreq == -1))
                     throw new InvalidOperationException("sumTotalTermFreq==0||fieldInfo.GetIndexOptions()==IndexOptions.DOCS&&sumTotalTermFreq==-1");
                 if (Asserts.Enabled && !(sumDocFreq == 0))
                     throw new InvalidOperationException("sumDocFreq==0");
@@ -938,7 +938,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         private readonly ByteBuffersDataOutput statsWriter = ByteBuffersDataOutput.NewResettableInstance();
         private readonly ByteBuffersDataOutput metaWriter = ByteBuffersDataOutput.NewResettableInstance();
         private readonly ByteBuffersDataOutput spareWriter = ByteBuffersDataOutput.NewResettableInstance();
-        private byte[] spareBytes = BytesRef.EMPTY_BYTES;
+        private byte[] spareBytes = BytesRef.EmptyBytes;
         private LZ4.HighCompressionHashTable compressionHashTable;
         private Lucene103BlockTreeTermsWriter pclass;
     }

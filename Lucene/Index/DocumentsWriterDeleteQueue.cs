@@ -193,7 +193,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
                  */
                 if (UpdateSliceNoSeqNo(globalSlice))
                 {
-                    globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MAX_INT);
+                    globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MaxInt);
                 }
             }
             finally
@@ -271,7 +271,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
         if (globalSlice.sliceTail != currentTail)
         {
             globalSlice.sliceTail = currentTail;
-            globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MAX_INT);
+            globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MaxInt);
         }
 
         if (globalBufferedUpdates.Any())
@@ -572,20 +572,20 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
             {
                 switch (update.type)
                 {
-                    case DocValuesType.NUMERIC:
-                    case DocValuesType.SORTED_NUMERIC:
+                    case DocValuesType.Numeric:
+                    case DocValuesType.SortedNumeric:
                         // a sorted-numeric update carries a single value, so it shares the numeric update
                         // object and buffer
                         bufferedUpdates.AddNumericUpdate((DocValuesUpdate.NumericDocValuesUpdate)update, docIDUpto);
                         break;
-                    case DocValuesType.BINARY:
+                    case DocValuesType.Binary:
                         bufferedUpdates.AddBinaryUpdate((DocValuesUpdate.BinaryDocValuesUpdate)update, docIDUpto);
                         break;
-                    case DocValuesType.NONE:
-                    case DocValuesType.SORTED:
-                    case DocValuesType.SORTED_SET:
+                    case DocValuesType.None:
+                    case DocValuesType.Sorted:
+                    case DocValuesType.SortedSet:
                     default:
-                        throw new ArgumentException(update.type + " DocValues updates not supported yet!");
+                        throw new ArgumentException(update.type.Name() + " DocValues updates not supported yet!");
                 }
             }
         }
@@ -625,7 +625,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
             if (globalSlice.sliceTail != currentTail)
             {
                 globalSlice.sliceTail = currentTail;
-                globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MAX_INT);
+                globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MaxInt);
             }
 
             return globalBufferedUpdates.deleteTerms.Size();

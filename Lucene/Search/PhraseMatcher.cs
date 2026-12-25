@@ -33,7 +33,7 @@ public abstract class PhraseMatcher
     /// </para>
     /// <para>
     /// This may be called before <see cref="ResetPositions()"/> to enable early termination of
-    /// non-competitive documents in <see cref="ScoreMode.TOP_SCORES"/> mode, as long as the <see cref="Approximation()"/> has been advanced to the target document. Implementations must lazily load
+    /// non-competitive documents in <see cref="ScoreMode.TopScores"/> mode, as long as the <see cref="Approximation()"/> has been advanced to the target document. Implementations must lazily load
     /// any required state (e.g. term frequencies) on first access per document.
     /// </para>
     /// </summary>

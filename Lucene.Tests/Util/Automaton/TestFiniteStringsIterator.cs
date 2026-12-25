@@ -10,7 +10,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
     public virtual void TestRandomFiniteStrings1()
     {
         int numStrings = AtLeast(100);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numStrings=" + numStrings);
         }
@@ -25,7 +25,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
             if (strings.Add(scratch.ToIntsRef()))
             {
                 automata.Add(Automata.MakeString(s));
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  add string=" + s);
                 }
@@ -39,14 +39,14 @@ public class TestFiniteStringsIterator : LuceneTestCase
         if (Random().NextBoolean())
         {
             a = MinimizationOperations.Minimize(a, 1000000);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: a.minimize numStates=" + a.GetNumStates());
             }
         }
         else if (Random().NextBoolean())
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: a.determinize");
             }
@@ -55,7 +55,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         }
         else if (Random().NextBoolean())
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: a.removeDeadStates");
             }
@@ -89,7 +89,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
     public virtual void TestFiniteStringsBasic()
     {
         Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString("dog"), Automata.MakeString("duck")));
-        a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
+        a = MinimizationOperations.Minimize(a, DefaultDeterminizeWorkLimit);
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertFiniteStringsRecursive(a, actual);
@@ -124,7 +124,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            Automaton a = new RegExp("abc.*", RegExp.NONE).ToAutomaton();
+            Automaton a = new RegExp("abc.*", RegExp.None).ToAutomaton();
             FiniteStringsIterator iterator = new FiniteStringsIterator(a);
             GetFiniteStrings(iterator);
         });
@@ -144,7 +144,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
     public virtual void TestShortAccept()
     {
         Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString("x"), Automata.MakeString("xy")));
-        a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
+        a = MinimizationOperations.Minimize(a, DefaultDeterminizeWorkLimit);
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(2, actual.Count);

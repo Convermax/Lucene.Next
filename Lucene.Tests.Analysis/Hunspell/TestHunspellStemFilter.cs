@@ -65,7 +65,7 @@ public class TestHunspellStemFilter : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer analyzer = new AnonymousAnalyzer();
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
         analyzer.Dispose();
     }
 
@@ -73,7 +73,7 @@ public class TestHunspellStemFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new HunspellStemFilter(tokenizer, dictionary));
         }
     }

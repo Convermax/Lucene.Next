@@ -115,7 +115,7 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
 
         public override Status NeedsField(FieldInfo fieldInfo)
         {
-            return this.pclass.HasField(fieldInfo.name) ? visitor.NeedsField(fieldInfo) : Status.NO;
+            return this.pclass.HasField(fieldInfo.name) ? visitor.NeedsField(fieldInfo) : Status.No;
         }
     }
 

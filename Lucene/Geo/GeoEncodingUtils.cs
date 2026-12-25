@@ -14,13 +14,13 @@ public sealed class GeoEncodingUtils
     /// <summary>
     /// number of bits used for quantizing latitude and longitude values
     /// </summary>
-    public static readonly short BITS = 32;
-    private static readonly double LAT_SCALE = (0x1L << BITS) / 180d;
-    private static readonly double LAT_DECODE = 1D / LAT_SCALE;
-    private static readonly double LON_SCALE = (0x1L << BITS) / 360d;
-    private static readonly double LON_DECODE = 1d / LON_SCALE;
-    public static readonly int MIN_LON_ENCODED = EncodeLongitude(MIN_LON_INCL);
-    public static readonly int MAX_LON_ENCODED = EncodeLongitude(MAX_LON_INCL);
+    public static readonly short Bits = 32;
+    private static readonly double LatScale = (0x1L << Bits) / 180d;
+    private static readonly double LatDecode = 1D / LatScale;
+    private static readonly double LonScale = (0x1L << Bits) / 360d;
+    private static readonly double LonDecode = 1d / LonScale;
+    public static readonly int MinLonEncoded = EncodeLongitude(MinLonIncl);
+    public static readonly int MaxLonEncoded = EncodeLongitude(MaxLonIncl);
     // No instance:
     private GeoEncodingUtils()
     {
@@ -41,7 +41,7 @@ public sealed class GeoEncodingUtils
             latitude = MathUtils.NextDown(latitude);
         }
 
-        return (int)Math.Floor(latitude / LAT_DECODE);
+        return (int)Math.Floor(latitude / LatDecode);
     }
 
     /// <summary>
@@ -59,7 +59,7 @@ public sealed class GeoEncodingUtils
             latitude = MathUtils.NextDown(latitude);
         }
 
-        return (int)Math.Ceiling(latitude / LAT_DECODE);
+        return (int)Math.Ceiling(latitude / LatDecode);
     }
 
     /// <summary>
@@ -77,7 +77,7 @@ public sealed class GeoEncodingUtils
             longitude = MathUtils.NextDown(longitude);
         }
 
-        return (int)Math.Floor(longitude / LON_DECODE);
+        return (int)Math.Floor(longitude / LonDecode);
     }
 
     /// <summary>
@@ -95,7 +95,7 @@ public sealed class GeoEncodingUtils
             longitude = MathUtils.NextDown(longitude);
         }
 
-        return (int)Math.Ceiling(longitude / LON_DECODE);
+        return (int)Math.Ceiling(longitude / LonDecode);
     }
 
     /// <summary>
@@ -105,8 +105,8 @@ public sealed class GeoEncodingUtils
     /// <returns>decoded latitude value.</returns>
     public static double DecodeLatitude(int encoded)
     {
-        double result = encoded * LAT_DECODE;
-        if (Asserts.Enabled && !(result >= MIN_LAT_INCL && result < MAX_LAT_INCL))
+        double result = encoded * LatDecode;
+        if (Asserts.Enabled && !(result >= MinLatIncl && result < MaxLatIncl))
             throw new InvalidOperationException("result>=MIN_LAT_INCL&&result<MAX_LAT_INCL");
         return result;
     }
@@ -129,8 +129,8 @@ public sealed class GeoEncodingUtils
     /// <returns>decoded longitude value.</returns>
     public static double DecodeLongitude(int encoded)
     {
-        double result = encoded * LON_DECODE;
-        if (Asserts.Enabled && !(result >= MIN_LON_INCL && result < MAX_LON_INCL))
+        double result = encoded * LonDecode;
+        if (Asserts.Enabled && !(result >= MinLonIncl && result < MaxLonIncl))
             throw new InvalidOperationException("result>=MIN_LON_INCL&&result<MAX_LON_INCL");
         return result;
     }
@@ -244,13 +244,13 @@ public sealed class GeoEncodingUtils
         if (Asserts.Enabled && !(a <= b))
             throw new InvalidOperationException("a<=b");
         // We enforce a shift of at least 1 so that when we work with unsigned ints
-        // by doing (lat - MIN_VALUE), the result of the shift (lat - MIN_VALUE) >>> shift
+        // by doing (lat - MinValue), the result of the shift (lat - MinValue) >>> shift
         // can be used for comparisons without particular care: the sign bit has
         // been cleared so comparisons work the same for signed and unsigned ints
         for (int shift = 1; ; ++shift)
         {
             long delta = (b >>> shift) - (a >>> shift);
-            if (delta >= 0 && delta < Grid.ARITY)
+            if (delta >= 0 && delta < Grid.Arity)
             {
                 return shift;
             }
@@ -259,7 +259,7 @@ public sealed class GeoEncodingUtils
 
     public class Grid
     {
-        internal static readonly int ARITY = 64;
+        internal static readonly int Arity = 64;
         internal readonly int latShift, lonShift;
         internal readonly int latBase, lonBase;
         internal readonly int maxLatDelta, maxLonDelta;
@@ -329,13 +329,13 @@ public sealed class GeoEncodingUtils
             }
 
             int relation = relations[(lat2 - latBase) * maxLonDelta + (lon2 - lonBase)];
-            if (relation == Relation.CELL_CROSSES_QUERY.Ordinal())
+            if (relation == Relation.CellCrossesQuery.Ordinal())
             {
                 return SloppyMath.HaversinSortKey(DecodeLatitude(lat), DecodeLongitude(lon), this.lat, this.lon) <= distanceKey;
             }
             else
             {
-                return relation == Relation.CELL_INSIDE_QUERY.Ordinal();
+                return relation == Relation.CellInsideQuery.Ordinal();
             }
         }
     }
@@ -380,13 +380,13 @@ public sealed class GeoEncodingUtils
             }
 
             int relation = relations[(lat2 - latBase) * maxLonDelta + (lon2 - lonBase)];
-            if (relation == Relation.CELL_CROSSES_QUERY.Ordinal())
+            if (relation == Relation.CellCrossesQuery.Ordinal())
             {
                 return tree.Contains(DecodeLongitude(lon), DecodeLatitude(lat));
             }
             else
             {
-                return relation == Relation.CELL_INSIDE_QUERY.Ordinal();
+                return relation == Relation.CellInsideQuery.Ordinal();
             }
         }
     }

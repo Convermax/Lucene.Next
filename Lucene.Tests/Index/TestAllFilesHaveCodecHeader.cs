@@ -68,16 +68,16 @@ public class TestAllFilesHaveCodecHeader : LuceneTestCase
 
     private void CheckHeader(Directory dir, string file, Dictionary<string, string> namesToExtensions, byte[] id)
     {
-        using (IndexInput @in = dir.OpenInput(file, IOContext.READONCE))
+        using (IndexInput @in = dir.OpenInput(file, IOContext.Readonce))
         {
             int val = CodecUtil.ReadBEInt(@in);
-            AssertEquals(file + " has no codec header, instead found: " + val, CodecUtil.CODEC_MAGIC, val);
+            AssertEquals(file + " has no codec header, instead found: " + val, CodecUtil.CodecMagic, val);
             string codecName = @in.ReadString();
             AssertFalse(codecName.IsEmpty());
             string extension = IndexFileNames.GetExtension(file);
             if (extension == null)
             {
-                AssertTrue(file.StartsWith(IndexFileNames.SEGMENTS));
+                AssertTrue(file.StartsWith(IndexFileNames.Segments));
                 extension = "<segments> (not a real extension, designates segments file)";
             }
 

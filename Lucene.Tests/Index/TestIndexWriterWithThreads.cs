@@ -11,7 +11,7 @@ using Lucene.Util;
 namespace Lucene.Index;
 
 [LuceneTestCase.SuppressCodecs("SimpleText")]
-[HandleLimitFS.MaxOpenHandlesAttribute(limit: HandleLimitFS.MaxOpenHandlesAttribute.MAX_OPEN_FILES * 4)]
+[HandleLimitFS.MaxOpenHandlesAttribute(limit: HandleLimitFS.MaxOpenHandlesAttribute.MaxOpenFiles * 4)]
 public class TestIndexWriterWithThreads : LuceneTestCase
 {
     // Used by test cases below
@@ -47,7 +47,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             }
 
             Document doc = new Document();
-            FieldType customType = new FieldType(TextField.TYPE_STORED);
+            FieldType customType = new FieldType(TextField.TypeStored);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
             customType.SetStoreTermVectorOffsets(true);
@@ -64,7 +64,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 }
                 catch (IOException ioe)
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: expected exc:");
                         ioe.PrintStackTrace(JavaSystem.Out);
@@ -119,10 +119,10 @@ public class TestIndexWriterWithThreads : LuceneTestCase
     public virtual void TestImmediateDiskFullWithThreads()
     {
         int NUM_THREADS = 3;
-        int numIterations = TEST_NIGHTLY ? 10 : 1;
+        int numIterations = TestNightly ? 10 : 1;
         for (int iter = 0; iter < numIterations; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -176,10 +176,10 @@ public class TestIndexWriterWithThreads : LuceneTestCase
     public virtual void TestCloseWithThreads()
     {
         int NUM_THREADS = 3;
-        int numIterations = TEST_NIGHTLY ? 7 : 3;
+        int numIterations = TestNightly ? 7 : 3;
         for (int iter = 0; iter < numIterations; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -240,7 +240,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 {
                     PostingsEnum tdocs = TestUtil.Docs(Random(), reader, "field", new BytesRef("aaa"), null, 0);
                     int count = 0;
-                    while (tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                    while (tdocs.NextDoc() != DocIdSetIterator.NoMoreDocs)
                     {
                         count++;
                     }
@@ -258,7 +258,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         int NUM_THREADS = 3;
         for (int iter = 0; iter < 2; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: iter=" + iter);
             }
@@ -305,7 +305,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 writer.Dispose();
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: success=" + success);
             }
@@ -345,7 +345,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
         IndexWriter writer = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_STORED);
+        FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
         customType.SetStoreTermVectorOffsets(true);
@@ -536,7 +536,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             try
             {
                 Document doc = new Document();
-                Field field = NewTextField("field", "testData", Field.Store.YES);
+                Field field = NewTextField("field", "testData", Field.Store.Yes);
                 doc.Add(field);
                 syncStart.Await();
                 IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
@@ -558,7 +558,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         int threadCount = TestUtil.NextInt(Random(), 2, 6);
         AtomicReference<IndexWriter> writerRef = new AtomicReference<IndexWriter>();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         writerRef.Set(new IndexWriter(d, NewIndexWriterConfig(analyzer)));
         // Make initial commit so the test doesn't trip "corrupt first commit" when virus checker
         // refuses to delete partial segments_N file:
@@ -598,7 +598,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                     {
                         case 0:
                             rollbackLock.Lock();
-                            if (VERBOSE)
+                            if (Verbose)
                             {
                                 JavaSystem.Out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now rollback");
                             }
@@ -606,7 +606,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                             try
                             {
                                 writerRef.Get().Rollback();
-                                if (VERBOSE)
+                                if (Verbose)
                                 {
                                     JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": rollback done; now open new writer");
                                 }
@@ -621,7 +621,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                             break;
                         case 1:
                             commitLock.Lock();
-                            if (VERBOSE)
+                            if (Verbose)
                             {
                                 JavaSystem.Out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now commit");
                             }
@@ -648,7 +648,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
                             break;
                         case 2:
-                            if (VERBOSE)
+                            if (Verbose)
                             {
                                 JavaSystem.Out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now add");
                             }
@@ -712,12 +712,12 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         using (Directory dir = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(0.00001), useSoftDeletes))
         {
-            int numThreads = TEST_NIGHTLY ? 3 + Random().NextInt(3) : 3;
+            int numThreads = TestNightly ? 3 + Random().NextInt(3) : 3;
             ThreadWrapper[] threads = new ThreadWrapper[numThreads];
             AtomicInt32 done = new AtomicInt32(0);
             CyclicBarrier barrier = new CyclicBarrier(threads.Length + 1);
             Document doc = new Document();
-            doc.Add(new StringField("id", "1", Field.Store.NO));
+            doc.Add(new StringField("id", "1", Field.Store.No));
             writer.UpdateDocument(new Term("id", "1"), doc);
             int itersPerThread = 100 + Random().NextInt(2000);
             for (int i = 0; i < threads.Length; i++)
@@ -730,7 +730,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         for (int iters = 0; iters < itersPerThread; iters++)
                         {
                             Document d = new Document();
-                            d.Add(new StringField("id", "1", Field.Store.NO));
+                            d.Add(new StringField("id", "1", Field.Store.No));
                             writer.UpdateDocument(new Term("id", "1"), d);
                         }
                     }

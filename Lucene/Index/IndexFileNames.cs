@@ -26,11 +26,11 @@ public sealed class IndexFileNames
     /// <summary>
     /// Name of the index segment file
     /// </summary>
-    public static readonly string SEGMENTS = "segments";
+    public static readonly string Segments = "segments";
     /// <summary>
     /// Name of pending index segment file
     /// </summary>
-    public static readonly string PENDING_SEGMENTS = "pending_segments";
+    public static readonly string PendingSegments = "pending_segments";
     /// <summary>
     /// Computes the full file name from base, extension and generation. If the generation is -1, the
     /// file name is null. If it's 0, the file name is &lt;base&gt;.&lt;ext&gt;. If it's &gt; 0, the
@@ -228,5 +228,5 @@ public sealed class IndexFileNames
     /// <summary>
     /// All files created by codecs much match this pattern (checked in SegmentInfo).
     /// </summary>
-    public static readonly Regex CODEC_FILE_PATTERN = new Regex("_[a-z0-9]+(_.*)?\\..*", RegexOptions.Compiled);
+    public static readonly Regex CodecFilePattern = new Regex("_[a-z0-9]+(_.*)?\\..*", RegexOptions.Compiled);
 }

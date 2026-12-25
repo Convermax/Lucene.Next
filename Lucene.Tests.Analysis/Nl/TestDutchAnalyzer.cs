@@ -108,10 +108,10 @@ public class TestDutchAnalyzer : BaseTokenStreamTestCase
     {
         CharArraySet set = new CharArraySet(1, true);
         set.Add("lichamelijk");
-        DutchAnalyzer a = new DutchAnalyzer(CharArraySet.EMPTY_SET, set);
+        DutchAnalyzer a = new DutchAnalyzer(CharArraySet.EmptySet, set);
         AssertAnalyzesTo(a, "lichamelijk lichamelijke", new string[] { "lichamelijk", "lichamelijk" });
         a.Dispose();
-        a = new DutchAnalyzer(CharArraySet.EMPTY_SET, set);
+        a = new DutchAnalyzer(CharArraySet.EmptySet, set);
         AssertAnalyzesTo(a, "lichamelijk lichamelijke", new string[] { "lichamelijk", "lichamelijk" });
         a.Dispose();
     }
@@ -121,14 +121,14 @@ public class TestDutchAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestStemOverrides()
     {
-        DutchAnalyzer a = new DutchAnalyzer(CharArraySet.EMPTY_SET);
+        DutchAnalyzer a = new DutchAnalyzer(CharArraySet.EmptySet);
         CheckOneTerm(a, "fiets", "fiets");
         a.Dispose();
     }
 
     public virtual void TestEmptyStemDictionary()
     {
-        DutchAnalyzer a = new DutchAnalyzer(CharArraySet.EMPTY_SET, CharArraySet.EMPTY_SET, CharArrayMap<string>.EmptyMap<string>());
+        DutchAnalyzer a = new DutchAnalyzer(CharArraySet.EmptySet, CharArraySet.EmptySet, CharArrayMap<string>.EmptyMap<string>());
         CheckOneTerm(a, "fiets", "fiet");
         a.Dispose();
     }
@@ -156,7 +156,7 @@ public class TestDutchAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer analyzer = new DutchAnalyzer();
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
         analyzer.Dispose();
     }
 }

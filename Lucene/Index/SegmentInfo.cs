@@ -17,12 +17,12 @@ public sealed class SegmentInfo
     /// <summary>
     /// Used by some member fields to mean not present (e.g., norms, deletions).
     /// </summary>
-    public static readonly int NO = -1;
+    public static readonly int No = -1;
     // e.g. have norms; have deletes;
     /// <summary>
     /// Used by some member fields to mean present (e.g., norms, deletions).
     /// </summary>
-    public static readonly int YES = 1;
+    public static readonly int Yes = 1;
     /// <summary>
     /// Unique segment name in the directory.
     /// </summary>
@@ -107,7 +107,7 @@ public sealed class SegmentInfo
         this.codec = codec;
         this.diagnostics = Map.CopyOf(Objects.RequireNonNull(diagnostics));
         this.id = id;
-        if (id.Length != StringHelper.ID_LENGTH)
+        if (id.Length != StringHelper.IdLength)
         {
             throw new ArgumentException("invalid id: " + Arrays.ToString(id));
         }
@@ -358,16 +358,16 @@ public sealed class SegmentInfo
 
     private void CheckFileNames(ICollection<string> files)
     {
-        Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
+        Matcher m = IndexFileNames.CodecFilePattern.Matcher("");
         foreach (string file in files)
         {
             m.Reset(file);
             if (!m.Matches())
             {
-                throw new ArgumentException("invalid codec filename '" + file + "', must match: " + IndexFileNames.CODEC_FILE_PATTERN.Pattern());
+                throw new ArgumentException("invalid codec filename '" + file + "', must match: " + IndexFileNames.CodecFilePattern.Pattern());
             }
 
-            if (file.ToLowerCase(Locale.ROOT).EndsWith(".tmp", StringComparison.Ordinal))
+            if (file.ToLowerCase(Locale.Root).EndsWith(".tmp", StringComparison.Ordinal))
             {
                 throw new ArgumentException("invalid codec filename '" + file + "', cannot end with .tmp extension");
             }

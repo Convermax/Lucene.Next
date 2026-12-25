@@ -28,7 +28,7 @@ public class TestLithuanianAnalyzer : BaseTokenStreamTestCase
     {
         CharArraySet set = new CharArraySet(1, true);
         set.Add("vaikų");
-        Analyzer a = new LithuanianAnalyzer(CharArraySet.EMPTY_SET, set);
+        Analyzer a = new LithuanianAnalyzer(CharArraySet.EmptySet, set);
         AssertAnalyzesTo(a, "vaikų", new string[] { "vaikų" });
     }
 
@@ -37,6 +37,6 @@ public class TestLithuanianAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        CheckRandomData(Random(), new LithuanianAnalyzer(), 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), new LithuanianAnalyzer(), 200 * RandomMultiplier);
     }
 }

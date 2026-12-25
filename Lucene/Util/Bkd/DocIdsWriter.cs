@@ -6,14 +6,14 @@ namespace Lucene.Util.Bkd;
 
 internal sealed class DocIdsWriter
 {
-    private const byte CONTINUOUS_IDS = unchecked((byte)-2);
-    private const byte BITSET_IDS = unchecked((byte)-1);
-    private const byte DELTA_BPV_16 = unchecked((byte)16);
-    private const byte BPV_21 = unchecked((byte)21);
-    private const byte BPV_24 = unchecked((byte)24);
-    private const byte BPV_32 = unchecked((byte)32);
+    private const byte ContinuousIds = unchecked((byte)-2);
+    private const byte BitsetIds = unchecked((byte)-1);
+    private const byte DeltaBpv16 = unchecked((byte)16);
+    private const byte Bpv21 = unchecked((byte)21);
+    private const byte Bpv24 = unchecked((byte)24);
+    private const byte Bpv32 = unchecked((byte)32);
     // These signs are legacy, should no longer be used in the writing side.
-    private const byte LEGACY_DELTA_VINT = (byte)0;
+    private const byte LegacyDeltaVint = (byte)0;
     private readonly int[] scratch;
     private readonly LongsRef scratchLongs = new LongsRef();
     /// <summary>
@@ -67,7 +67,7 @@ internal sealed class DocIdsWriter
             if (min2max == count)
             {
                 // continuous ids, typically happens when segment is sorted
-                @out.WriteByte(CONTINUOUS_IDS);
+                @out.WriteByte(ContinuousIds);
                 @out.WriteVInt(docIds[start]);
                 return;
             }
@@ -78,7 +78,7 @@ internal sealed class DocIdsWriter
                 // Only trigger bitset optimization when max - min + 1 <= 16 * count in order to avoid
                 // expanding too much storage.
                 // A field with lower cardinality will have higher probability to trigger this optimization.
-                @out.WriteByte(BITSET_IDS);
+                @out.WriteByte(BitsetIds);
                 WriteIdsAsBitSet(docIds, start, count, @out);
                 return;
             }
@@ -86,7 +86,7 @@ internal sealed class DocIdsWriter
 
         if (min2max <= 0xFFFF)
         {
-            @out.WriteByte(DELTA_BPV_16);
+            @out.WriteByte(DeltaBpv16);
             for (int i = 0; i < count; i++)
             {
                 scratch[i] = docIds[start + i] - min;
@@ -111,9 +111,9 @@ internal sealed class DocIdsWriter
         }
         else
         {
-            if (max <= 0x1FFFFF && version >= BKDWriter.VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21)
+            if (max <= 0x1FFFFF && version >= BKDWriter.VersionVectorizeBpv24AndIntroduceBpv21)
             {
-                @out.WriteByte(BPV_21);
+                @out.WriteByte(Bpv21);
                 int oneThird = FloorToMultipleOf16(count / 3);
                 int numInts = oneThird * 2;
                 for (int iNum = 0; iNum < numInts; iNum++)
@@ -147,8 +147,8 @@ internal sealed class DocIdsWriter
             }
             else if (max <= 0xFFFFFF)
             {
-                @out.WriteByte(BPV_24);
-                if (version < BKDWriter.VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21)
+                @out.WriteByte(Bpv24);
+                if (version < BKDWriter.VersionVectorizeBpv24AndIntroduceBpv21)
                 {
                     WriteScalarInts24(docIds, start, count, @out);
                 }
@@ -184,7 +184,7 @@ internal sealed class DocIdsWriter
             }
             else
             {
-                @out.WriteByte(BPV_32);
+                @out.WriteByte(Bpv32);
                 for (int i = 0; i < count; i++)
                 {
                     @out.WriteInt(docIds[start + i]);
@@ -267,20 +267,20 @@ internal sealed class DocIdsWriter
         int bpv = @in.ReadByte();
         switch (bpv)
         {
-            case CONTINUOUS_IDS:
+            case ContinuousIds:
                 ReadContinuousIds(@in, count, docIDs);
                 break;
-            case BITSET_IDS:
+            case BitsetIds:
                 ReadBitSet(@in, count, docIDs);
                 break;
-            case DELTA_BPV_16:
+            case DeltaBpv16:
                 ReadDelta16(@in, count, docIDs);
                 break;
-            case BPV_21:
+            case Bpv21:
                 ReadInts21(@in, count, docIDs);
                 break;
-            case BPV_24:
-                if (version < BKDWriter.VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21)
+            case Bpv24:
+                if (version < BKDWriter.VersionVectorizeBpv24AndIntroduceBpv21)
                 {
                     ReadScalarInts24(@in, count, docIDs);
                 }
@@ -290,10 +290,10 @@ internal sealed class DocIdsWriter
                 }
 
                 break;
-            case BPV_32:
+            case Bpv32:
                 ReadInts32(@in, count, docIDs);
                 break;
-            case LEGACY_DELTA_VINT:
+            case LegacyDeltaVint:
                 ReadLegacyDeltaVInts(@in, count, docIDs);
                 break;
             default:
@@ -341,7 +341,7 @@ internal sealed class DocIdsWriter
     {
         DocIdSetIterator iterator = ReadBitSetIterator(@in, count);
         int docId, pos = 0;
-        while ((docId = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+        while ((docId = iterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
             docIDs[pos++] = docId;
         }
@@ -355,11 +355,11 @@ internal sealed class DocIdsWriter
         int min = @in.ReadVInt();
         int half = count >> 1;
         @in.ReadInts(docIds, 0, half);
-        if (count == BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE)
+        if (count == BKDConfig.DefaultMaxPointsInLeafNode)
         {
             // Same format, but enabling the JVM to specialize the decoding logic for the default number
             // of points per node proved to help on benchmarks
-            Decode16(docIds, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 2, min);
+            Decode16(docIds, BKDConfig.DefaultMaxPointsInLeafNode / 2, min);
         }
         else
         {
@@ -395,11 +395,11 @@ internal sealed class DocIdsWriter
         int oneThird = FloorToMultipleOf16(count / 3);
         int numInts = oneThird << 1;
         @in.ReadInts(scratch, 0, numInts);
-        if (count == BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE)
+        if (count == BKDConfig.DefaultMaxPointsInLeafNode)
         {
             // Same format, but enabling the JVM to specialize the decoding logic for the default number
             // of points per node proved to help on benchmarks
-            Decode21(docIDs, scratch, FloorToMultipleOf16(BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 3), FloorToMultipleOf16(BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 3) * 2);
+            Decode21(docIDs, scratch, FloorToMultipleOf16(BKDConfig.DefaultMaxPointsInLeafNode / 3), FloorToMultipleOf16(BKDConfig.DefaultMaxPointsInLeafNode / 3) * 2);
         }
         else
         {
@@ -439,13 +439,13 @@ internal sealed class DocIdsWriter
         int quarter = count >> 2;
         int numInts = quarter * 3;
         @in.ReadInts(scratch, 0, numInts);
-        if (count == BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE)
+        if (count == BKDConfig.DefaultMaxPointsInLeafNode)
         {
             // Same format, but enabling the JVM to specialize the decoding logic for the default number
             // of points per node proved to help on benchmarks
             if (Asserts.Enabled && !(FloorToMultipleOf16(quarter) == quarter))
                 throw new InvalidOperationException("We are relying on the fact that quarter of BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE" + " is a multiple of 16 to vectorize the decoding loop," + " please check performance issue if you want to break this assumption.");
-            Decode24(docIDs, scratch, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 4, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 4 * 3);
+            Decode24(docIDs, scratch, BKDConfig.DefaultMaxPointsInLeafNode / 4, BKDConfig.DefaultMaxPointsInLeafNode / 4 * 3);
         }
         else
         {
@@ -509,20 +509,20 @@ internal sealed class DocIdsWriter
         int bpv = @in.ReadByte();
         switch (bpv)
         {
-            case CONTINUOUS_IDS:
+            case ContinuousIds:
                 ReadContinuousIds(@in, count, visitor);
                 break;
-            case BITSET_IDS:
+            case BitsetIds:
                 ReadBitSet(@in, count, visitor);
                 break;
-            case DELTA_BPV_16:
+            case DeltaBpv16:
                 ReadDelta16(@in, count, visitor);
                 break;
-            case BPV_21:
+            case Bpv21:
                 ReadInts21(@in, count, visitor, buffer);
                 break;
-            case BPV_24:
-                if (version < BKDWriter.VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21)
+            case Bpv24:
+                if (version < BKDWriter.VersionVectorizeBpv24AndIntroduceBpv21)
                 {
                     ReadScalarInts24(@in, count, visitor);
                 }
@@ -532,10 +532,10 @@ internal sealed class DocIdsWriter
                 }
 
                 break;
-            case BPV_32:
+            case Bpv32:
                 ReadInts32(@in, count, visitor);
                 break;
-            case LEGACY_DELTA_VINT:
+            case LegacyDeltaVint:
                 ReadLegacyDeltaVInts(@in, count, visitor);
                 break;
             default:

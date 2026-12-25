@@ -26,19 +26,19 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
     /// <summary>
     /// Name of this <see cref="Lucene.Codecs.PostingsFormat"/>.
     /// </summary>
-    public static readonly string PER_FIELD_NAME = "PerField40";
+    public static readonly string PerFieldName = "PerField40";
     /// <summary>
     /// <see cref="FieldInfo"/> attribute name used to store the format name for each field.
     /// </summary>
-    public static readonly string PER_FIELD_FORMAT_KEY = typeof(PerFieldPostingsFormat).GetSimpleName() + ".format";
+    public static readonly string PerFieldFormatKey = typeof(PerFieldPostingsFormat).GetSimpleName() + ".format";
     /// <summary>
     /// <see cref="FieldInfo"/> attribute name used to store the segment suffix name for each field.
     /// </summary>
-    public static readonly string PER_FIELD_SUFFIX_KEY = typeof(PerFieldPostingsFormat).GetSimpleName() + ".suffix";
+    public static readonly string PerFieldSuffixKey = typeof(PerFieldPostingsFormat).GetSimpleName() + ".suffix";
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    protected PerFieldPostingsFormat() : base(PER_FIELD_NAME)
+    protected PerFieldPostingsFormat() : base(PerFieldName)
     {
     }
 
@@ -215,7 +215,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 }
 
                 groupBuilder.AddField(field);
-                fieldInfo.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(groupBuilder.suffix, CultureInfo.InvariantCulture)));
+                fieldInfo.PutAttributes(Map.Of(PerFieldFormatKey, formatName, PerFieldSuffixKey, Convert.ToString(groupBuilder.suffix, CultureInfo.InvariantCulture)));
             }
 
             Dictionary<PostingsFormat, FieldsGroup> formatToGroups = CollectionUtil.NewHashMap<PostingsFormat, FieldsGroup>(formatToGroupBuilders.Count);
@@ -268,17 +268,17 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 // Read field name -> format name
                 foreach (FieldInfo fi in readState.fieldInfos)
                 {
-                    if (fi.GetIndexOptions() != IndexOptions.NONE)
+                    if (fi.GetIndexOptions() != IndexOptions.None)
                     {
                         string fieldName = fi.name;
-                        string formatName = fi.GetAttribute(PER_FIELD_FORMAT_KEY);
+                        string formatName = fi.GetAttribute(PerFieldFormatKey);
                         if (formatName != null)
                         {
                             // null formatName means the field is in fieldInfos, but has no postings!
-                            string suffix = fi.GetAttribute(PER_FIELD_SUFFIX_KEY);
+                            string suffix = fi.GetAttribute(PerFieldSuffixKey);
                             if (suffix == null)
                             {
-                                throw new InvalidOperationException("missing attribute: " + PER_FIELD_SUFFIX_KEY + " for field: " + fieldName);
+                                throw new InvalidOperationException("missing attribute: " + PerFieldSuffixKey + " for field: " + fieldName);
                             }
 
                             PostingsFormat format = PostingsFormat.ForName(formatName);

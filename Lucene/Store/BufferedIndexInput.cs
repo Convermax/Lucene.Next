@@ -5,15 +5,15 @@ namespace Lucene.Store;
 /// </summary>
 public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
 {
-    private static readonly ByteBuffer EMPTY_BYTEBUFFER = ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
+    private static readonly ByteBuffer EmptyBytebuffer = ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
     /// <summary>
-    /// Default buffer size set to <see cref="BUFFER_SIZE"/>.
+    /// Default buffer size set to <see cref="DefaultBufferSize"/>.
     /// </summary>
-    public static readonly int BUFFER_SIZE = 4096;//making it align with BufferedStream.DefaultBufferSize and FileStream.DefaultBufferSize
+    public static readonly int DefaultBufferSize = 4096;//making it align with BufferedStream.DefaultBufferSize and FileStream.DefaultBufferSize
     /// <summary>
     /// Minimum buffer size allowed
     /// </summary>
-    public static readonly int MIN_BUFFER_SIZE = 8;
+    public static readonly int MinBufferSize = 8;
     // The normal read buffer size defaults to 1024, but
     // increasing this during merging seems to yield
     // performance gains.  However we don't want to increase
@@ -21,11 +21,11 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
     // BufferedIndexInputs created during merging.  See
     // LUCENE-888 for details.
     /// <summary>
-    /// A buffer size for merges set to <see cref="MERGE_BUFFER_SIZE"/>.
+    /// A buffer size for merges set to <see cref="MergeBufferSize"/>.
     /// </summary>
-    public static readonly int MERGE_BUFFER_SIZE = 4096;
+    public static readonly int MergeBufferSize = 4096;
     private readonly int bufferSize;
-    private ByteBuffer buffer = EMPTY_BYTEBUFFER;
+    private ByteBuffer buffer = EmptyBytebuffer;
     // position in file of buffer
     private long bufferStart = 0;
     public override byte ReadByte()
@@ -38,7 +38,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
         return buffer.Get();
     }
 
-    public BufferedIndexInput(string resourceDesc) : this(resourceDesc, BUFFER_SIZE)
+    public BufferedIndexInput(string resourceDesc) : this(resourceDesc, DefaultBufferSize)
     {
     }
 
@@ -65,7 +65,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
 
     private void CheckBufferSize(int bufferSize)
     {
-        if (bufferSize < MIN_BUFFER_SIZE)
+        if (bufferSize < MinBufferSize)
             throw new ArgumentException("bufferSize must be at least MIN_BUFFER_SIZE (got " + bufferSize + ")");
     }
 
@@ -334,7 +334,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
         int newLength = (int)(end - start);
         if (newLength <= 0)
             throw new EndOfStreamException("read past EOF: " + this);
-        if (buffer == EMPTY_BYTEBUFFER)
+        if (buffer == EmptyBytebuffer)
         {
             buffer = ByteBuffer.Allocate(bufferSize).Order(ByteOrder.LittleEndian); // allocate buffer lazily
             SeekInternal(bufferStart);
@@ -386,7 +386,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
     public override BufferedIndexInput Clone()
     {
         BufferedIndexInput clone = (BufferedIndexInput)base.Clone();
-        clone.buffer = EMPTY_BYTEBUFFER;
+        clone.buffer = EmptyBytebuffer;
         clone.bufferStart = GetFilePointer();
         return clone;
     }
@@ -403,12 +403,12 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
     {
         switch (context.DoContext())
         {
-            case UsageContext.MERGE:
-                return MERGE_BUFFER_SIZE;
-            case UsageContext.DEFAULT:
-            case UsageContext.FLUSH:
+            case UsageContext.Merge:
+                return MergeBufferSize;
+            case UsageContext.Default:
+            case UsageContext.Flush:
             default:
-                return BUFFER_SIZE;
+                return DefaultBufferSize;
         }
     }
 
@@ -433,7 +433,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
         internal IndexInput @base;
         internal long fileOffset;
         internal long length;
-        internal SlicedIndexInput(string sliceDescription, IndexInput @base, long offset, long length) : base((sliceDescription == null) ? @base.ToString() : (@base.ToString() + " [slice=" + sliceDescription + "]"), BufferedIndexInput.BUFFER_SIZE)
+        internal SlicedIndexInput(string sliceDescription, IndexInput @base, long offset, long length) : base((sliceDescription == null) ? @base.ToString() : (@base.ToString() + " [slice=" + sliceDescription + "]"), BufferedIndexInput.DefaultBufferSize)
         {
             if ((length | offset) < 0 || length > @base.Length() - offset)
             {

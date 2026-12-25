@@ -22,7 +22,7 @@ public class TestSpans : LuceneTestCase
         for (int i = 0; i < docFields.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField(field, docFields[i], Field.Store.YES));
+            doc.Add(NewTextField(field, docFields[i], Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -156,7 +156,7 @@ public class TestSpans : LuceneTestCase
     public virtual void TestSpanNearOrderedOverlap()
     {
         SpanQuery query = SpanNearOrderedQuery(field, 1, "t1", "t2", "t3");
-        Spans spans = query.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        Spans spans = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertEquals("first doc", 11, spans.NextDoc());
         AssertEquals("first start", 0, spans.NextStartPosition());
         AssertEquals("first end", 4, spans.EndPosition());
@@ -170,7 +170,7 @@ public class TestSpans : LuceneTestCase
         // See http://www.gossamer-threads.com/lists/lucene/java-dev/52270 for discussion about this
         // test
         SpanQuery senq = SpanNearUnorderedQuery(field, 0, "u1", "u2");
-        Spans spans = senq.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        Spans spans = senq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertNext(spans, 4, 1, 3);
         AssertNext(spans, 5, 2, 4);
         AssertNext(spans, 8, 2, 4);
@@ -178,7 +178,7 @@ public class TestSpans : LuceneTestCase
         AssertNext(spans, 10, 0, 2);
         AssertFinished(spans);
         senq = SpanTestUtil.SpanNearUnorderedQuery(1, senq, SpanTermQuery(field, "u2"));
-        spans = senq.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        spans = senq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertNext(spans, 4, 0, 3);
         // unordered spans can be subsets
         AssertNext(spans, 4, 1, 3);
@@ -194,7 +194,7 @@ public class TestSpans : LuceneTestCase
 
     private Spans OrSpans(string[] terms)
     {
-        return SpanOrQuery(field, terms).CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        return SpanOrQuery(field, terms).CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
     }
 
     public virtual void TestSpanOrEmpty()
@@ -255,8 +255,8 @@ public class TestSpans : LuceneTestCase
     private void AddDoc(IndexWriter writer, string id, string text)
     {
         Document doc = new Document();
-        doc.Add(NewStringField("id", id, Field.Store.YES));
-        doc.Add(NewTextField("text", text, Field.Store.YES));
+        doc.Add(NewStringField("id", id, Field.Store.Yes));
+        doc.Add(NewTextField("text", text, Field.Store.Yes));
         writer.AddDocument(doc);
     }
 
@@ -368,13 +368,13 @@ public class TestSpans : LuceneTestCase
         SpanQuery iq = includeTerms.Length == 1 ? SpanTermQuery(field, include) : SpanNearOrderedQuery(field, slop, includeTerms);
         SpanQuery eq = SpanTermQuery(field, exclude);
         SpanQuery snq = SpanNotQuery(iq, eq, pre, post);
-        Spans spans = snq.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        Spans spans = snq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         int i = 0;
         if (spans != null)
         {
-            while (spans.NextDoc() != Spans.NO_MORE_DOCS)
+            while (spans.NextDoc() != Spans.NoMoreDocs)
             {
-                while (spans.NextStartPosition() != Spans.NO_MORE_POSITIONS)
+                while (spans.NextStartPosition() != Spans.NoMorePositions)
                 {
                     i++;
                 }

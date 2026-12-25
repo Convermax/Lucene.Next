@@ -4,7 +4,7 @@ namespace Lucene.Util;
 
 public class TestMergedIterator : LuceneTestCase
 {
-    private static readonly int VALS_TO_MERGE = 15000;
+    private static readonly int ValsToMerge = 15000;
     public virtual void TestMergeEmpty()
     {
         IPeekableEnumerator<int> merged = new MergedIterator<int>();
@@ -94,7 +94,7 @@ public class TestMergedIterator : LuceneTestCase
         }
 
         int start = random.NextInt(1000000);
-        int end = start + VALS_TO_MERGE / itrsWithVal / Math.Abs(specifiedValsOnItr);
+        int end = start + ValsToMerge / itrsWithVal / Math.Abs(specifiedValsOnItr);
         for (int i = start; i < end; i++)
         {
             int maxList = lists.Length;

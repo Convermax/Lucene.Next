@@ -97,7 +97,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
     /// </summary>
     private bool NoTieBreaker()
     {
-        return pruning == Pruning.GREATER_THAN_OR_EQUAL_TO && topValueSet == false;
+        return pruning == Pruning.GreaterThanOrEqualTo && topValueSet == false;
     }
 
     public override int Compare(int slot1, int slot2)
@@ -231,7 +231,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             bool enableSkipping;
             Terms terms = null;
             DocValuesSkipper skipper = null;
-            if (this.pclass.pruning == Pruning.NONE)
+            if (this.pclass.pruning == Pruning.None)
             {
                 dense = false;
                 enableSkipping = false;
@@ -249,13 +249,13 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                     dense = false;
                     enableSkipping = true;
                 }
-                else if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)
+                else if (fieldInfo.GetIndexOptions() != IndexOptions.None)
                 {
                     terms = context.Reader().Terms(this.pclass.field);
                     dense = terms != null && terms.GetDocCount() == context.Reader().MaxDoc();
                     enableSkipping = ShouldEnableSkipping(dense);
                 }
-                else if (fieldInfo.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
+                else if (fieldInfo.DocValuesSkipIndexType() != DocValuesSkipIndexType.None)
                 {
                     skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
                     dense = skipper != null && skipper.DocCount() == context.Reader().MaxDoc();
@@ -585,7 +585,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         internal virtual bool IsSkippingDisabled()
         {
             // index-based competitive iterators are never disabled
-            return competitiveState is SkipperBasedCompetitiveState skipperState && skipperState.state == SkipperBasedCompetitiveState.State.DISABLED;
+            return competitiveState is SkipperBasedCompetitiveState skipperState && skipperState.state == SkipperBasedCompetitiveState.State.Disabled;
         }
 
         private readonly TermOrdValComparator pclass;
@@ -621,7 +621,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
     private class PostingsBasedCompetitiveState : CompetitiveState
     {
-        private static readonly int MAX_TERMS = 1024;
+        private static readonly int MaxTerms = 1024;
         private readonly LeafReaderContext context;
         private readonly string field;
         private readonly bool dense;
@@ -653,7 +653,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 if (top == null)
                 {
                     // priority queue is empty, none of the remaining documents are competitive
-                    return doc = NO_MORE_DOCS;
+                    return doc = NoMoreDocs;
                 }
 
                 while (top.postings.DocID() < target)
@@ -689,7 +689,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         /// </summary>
         internal override void Update(int minOrd, int maxOrd)
         {
-            int maxTerms = Math.Min(MAX_TERMS, IndexSearcher.GetMaxClauseCount());
+            int maxTerms = Math.Min(MaxTerms, IndexSearcher.GetMaxClauseCount());
             int size = Math.Max(0, maxOrd - minOrd + 1);
             if (size > maxTerms)
             {
@@ -744,7 +744,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                     throw new InvalidOperationException("Term " + minTerm + " exists in doc values but not in the terms index");
                 }
 
-                postings.Add(new PostingsEnumAndOrd(terms.Postings(null, PostingsEnum.NONE), minOrd));
+                postings.Add(new PostingsEnumAndOrd(terms.Postings(null, PostingsEnum.None), minOrd));
                 for (int ord = minOrd + 1; ord <= maxOrd; ++ord)
                 {
                     BytesRef next = terms.Next();
@@ -755,7 +755,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
                     if (Asserts.Enabled && !(docValuesTerms.SeekExact(next) && docValuesTerms.Ord() == ord))
                         throw new InvalidOperationException("docValuesTerms.SeekExact(next)&&docValuesTerms.Ord()==ord");
-                    postings.Add(new PostingsEnumAndOrd(terms.Postings(null, PostingsEnum.NONE), ord));
+                    postings.Add(new PostingsEnumAndOrd(terms.Postings(null, PostingsEnum.None), ord));
                 }
             }
 
@@ -768,19 +768,19 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
     internal class SkipperBasedCompetitiveState : CompetitiveState
     {
-        private static readonly int WARMUP_BOUNDARY_CROSSINGS = 16;
+        private static readonly int WarmupBoundaryCrossings = 16;
         internal enum State
         {
-            WARMING,
-            ACTIVE,
-            DISABLED
+            Warming,
+            Active,
+            Disabled
         }
 
         private readonly DocValuesSkipper skipper;
         private readonly int maxDoc;
         private int prevMinOrd = int.MinValue;
         private int prevMaxOrd = int.MinValue;
-        internal State state = State.WARMING;
+        internal State state = State.Warming;
         internal SkipperBasedCompetitiveState(LeafReaderContext context, DocValuesSkipper skipper) : base(context)
         {
             this.skipper = skipper;
@@ -790,7 +790,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
         internal override void Update(int minOrd, int maxOrd)
         {
-            if (state == State.DISABLED)
+            if (state == State.Disabled)
             {
                 return;
             }
@@ -808,7 +808,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         /// <summary>
         /// Wraps a <see cref="Lucene.Search.SkipBlockRangeIterator"/> and monitors whether skipping is effective. Tracks
         /// block boundary crossings using the skipper's level-0 block end so that within-block advances
-        /// (which always return target) do not dilute the signal. After <see cref="WARMUP_BOUNDARY_CROSSINGS"/> boundary crossings with no effective skip observed, the wrapper
+        /// (which always return target) do not dilute the signal. After <see cref="WarmupBoundaryCrossings"/> boundary crossings with no effective skip observed, the wrapper
         /// disables itself and becomes a trivial pass-through iterator. If any boundary crossing
         /// produces an effective skip, the wrapper stops monitoring and continues using the skip
         /// iterator permanently.
@@ -833,9 +833,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             {
                 return doc = this.pclass.state switch
                 {
-                    State.DISABLED => target,
-                    State.ACTIVE => @in.Advance(target),
-                    State.WARMING => ((Func<int>)(() =>
+                    State.Disabled => target,
+                    State.Active => @in.Advance(target),
+                    State.Warming => ((Func<int>)(() =>
                     {
                         int result = @in.Advance(target);
                         if (target > blockEndDoc)
@@ -845,14 +845,14 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                             if (result > target)
                             {
                                 // skipping has happened, so switch to permanently active skipping
-                                this.pclass.state = State.ACTIVE;
+                                this.pclass.state = State.Active;
                             }
-                            else if (boundaryCrossings >= WARMUP_BOUNDARY_CROSSINGS)
+                            else if (boundaryCrossings >= WarmupBoundaryCrossings)
                             {
                                 // we've crossed a number of block boundaries without any skipping
                                 // happening, so it's not helping.  Switch to no skipping to avoid
                                 // overhead.
-                                this.pclass.state = State.DISABLED;
+                                this.pclass.state = State.Disabled;
                                 this.pclass.iterator.Update(DocIdSetIterator.All(this.pclass.maxDoc));
                             }
                         }
@@ -869,9 +869,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
             public override int DocIDRunEnd()
             {
-                if (this.pclass.state == State.DISABLED)
+                if (this.pclass.state == State.Disabled)
                 {
-                    return NO_MORE_DOCS;
+                    return NoMoreDocs;
                 }
 
                 return @in.DocIDRunEnd();
@@ -879,7 +879,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
             public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
             {
-                if (this.pclass.state == State.DISABLED)
+                if (this.pclass.state == State.Disabled)
                 {
                     bitSet.Set(doc - offset, upTo - offset);
                     doc = upTo;

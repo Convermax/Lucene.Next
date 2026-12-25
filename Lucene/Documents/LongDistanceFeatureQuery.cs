@@ -7,9 +7,9 @@ namespace Lucene.Documents;
 
 internal sealed class LongDistanceFeatureQuery : Query
 {
-    // MIN_SKIP_INTERVAL and MAX_SKIP_INTERVAL both should be powers of 2
-    private static readonly int MIN_SKIP_INTERVAL = 32;
-    private static readonly int MAX_SKIP_INTERVAL = 8192;
+    // MinSkipInterval and MaxSkipInterval both should be powers of 2
+    private static readonly int MinSkipInterval = 32;
+    private static readonly int MaxSkipInterval = 8192;
     private readonly string field;
     private readonly long origin;
     private readonly long pivotDistance;
@@ -160,7 +160,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             long distance = Math.Max(value, this.pclass.origin) - Math.Min(value, this.pclass.origin);
             if (distance < 0)
             {
-                // underflow, treat as MAX_VALUE
+                // underflow, treat as MaxValue
                 distance = long.MaxValue;
             }
 
@@ -246,7 +246,7 @@ internal sealed class LongDistanceFeatureQuery : Query
         private readonly PointValues pointValues;
         private readonly NumericDocValues docValues;
         private long maxDistance = long.MaxValue;
-        private int currentSkipInterval = MIN_SKIP_INTERVAL;
+        private int currentSkipInterval = MinSkipInterval;
         // helps to be conservative about increasing the sampling interval
         private int tryUpdateFailCount = 0;
         internal DistanceScorer(LongDistanceFeatureQuery pclass, int maxDoc, long leadCost, float boost, PointValues pointValues, NumericDocValues docValues)
@@ -324,7 +324,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             if (distance < 0)
             {
                 // underflow
-                // treat distances that are greater than MAX_VALUE as MAX_VALUE
+                // treat distances that are greater than MaxValue as MaxValue
                 distance = long.MaxValue;
             }
 
@@ -471,7 +471,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             public override void Visit(DocIdSetIterator iterator)
             {
                 int docID;
-                while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                while ((docID = iterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                 {
                     Visit(docID);
                 }
@@ -491,15 +491,15 @@ internal sealed class LongDistanceFeatureQuery : Query
                 long maxDocValue = NumericUtils.SortableBytesToLong(maxPackedValue, 0);
                 if (minDocValue > max || maxDocValue < min)
                 {
-                    return Relation.CELL_OUTSIDE_QUERY;
+                    return Relation.CellOutsideQuery;
                 }
 
                 if (minDocValue < min || maxDocValue > max)
                 {
-                    return Relation.CELL_CROSSES_QUERY;
+                    return Relation.CellCrossesQuery;
                 }
 
-                return Relation.CELL_INSIDE_QUERY;
+                return Relation.CellInsideQuery;
             }
 
             private readonly DistanceScorer pclass;
@@ -521,14 +521,14 @@ internal sealed class LongDistanceFeatureQuery : Query
             {
                 if (success)
                 {
-                    currentSkipInterval = Math.Max(currentSkipInterval / 2, MIN_SKIP_INTERVAL);
+                    currentSkipInterval = Math.Max(currentSkipInterval / 2, MinSkipInterval);
                     tryUpdateFailCount = 0;
                 }
                 else
                 {
                     if (tryUpdateFailCount >= 3)
                     {
-                        currentSkipInterval = Math.Min(currentSkipInterval * 2, MAX_SKIP_INTERVAL);
+                        currentSkipInterval = Math.Min(currentSkipInterval * 2, MaxSkipInterval);
                         tryUpdateFailCount = 0;
                     }
                     else

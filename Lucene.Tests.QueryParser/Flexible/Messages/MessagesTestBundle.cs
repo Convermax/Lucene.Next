@@ -16,7 +16,7 @@ namespace Lucene.QueryParsers.Flexible.Messages;
 
 public class MessagesTestBundle : NLS
 {
-    private static readonly string BUNDLE_NAME = typeof(MessagesTestBundle).GetName();
+    private static readonly string BundleName = typeof(MessagesTestBundle).GetName();
     private MessagesTestBundle()
     {
     }
@@ -25,12 +25,12 @@ public class MessagesTestBundle : NLS
     {
         // register all string ids with NLS class and initialize static string
         // values
-        NLS.InitializeMessages(BUNDLE_NAME, typeof(MessagesTestBundle));
+        NLS.InitializeMessages(BundleName, typeof(MessagesTestBundle));
     }
 
     // static string must match the strings in the property files.
-    public static string Q0001E_INVALID_SYNTAX;
-    public static string Q0004E_INVALID_SYNTAX_ESCAPE_UNICODE_TRUNCATION;
+    public static string Q0001eInvalidSyntax;
+    public static string Q0004eInvalidSyntaxEscapeUnicodeTruncation;
     // this message is missing from the properties file
-    public static string Q0005E_MESSAGE_NOT_IN_BUNDLE;
+    public static string Q0005eMessageNotInBundle;
 }

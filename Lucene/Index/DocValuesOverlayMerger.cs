@@ -63,7 +63,7 @@ internal sealed class DocValuesOverlayMerger
         }
 
         docID = layerDocs[top];
-        winner = docID == DocIdSetIterator.NO_MORE_DOCS ? -1 : top;
+        winner = docID == DocIdSetIterator.NoMoreDocs ? -1 : top;
         return docID;
     }
 

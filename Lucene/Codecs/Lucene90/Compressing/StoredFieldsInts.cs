@@ -4,8 +4,8 @@ namespace Lucene.Codecs.Lucene90.Compressing;
 
 internal class StoredFieldsInts
 {
-    private static readonly int BLOCK_SIZE = 128;
-    private static readonly int BLOCK_SIZE_MINUS_ONE = BLOCK_SIZE - 1;
+    private static readonly int BlockSize = 128;
+    private static readonly int BlockSizeMinusOne = BlockSize - 1;
     private StoredFieldsInts()
     {
     }
@@ -56,7 +56,7 @@ internal class StoredFieldsInts
     private static void WriteInts8(DataOutput @out, int count, int[] values, int offset)
     {
         int k = 0;
-        for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)
+        for (; k < count - BlockSizeMinusOne; k += BlockSize)
         {
             int step = offset + k;
             for (int i = 0; i < 16; ++i)
@@ -75,7 +75,7 @@ internal class StoredFieldsInts
     private static void WriteInts16(DataOutput @out, int count, int[] values, int offset)
     {
         int k = 0;
-        for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)
+        for (; k < count - BlockSizeMinusOne; k += BlockSize)
         {
             int step = offset + k;
             for (int i = 0; i < 32; ++i)
@@ -94,7 +94,7 @@ internal class StoredFieldsInts
     private static void WriteInts32(DataOutput @out, int count, int[] values, int offset)
     {
         int k = 0;
-        for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)
+        for (; k < count - BlockSizeMinusOne; k += BlockSize)
         {
             int step = offset + k;
             for (int i = 0; i < 64; ++i)
@@ -138,7 +138,7 @@ internal class StoredFieldsInts
     private static void ReadInts8(IndexInput @in, int count, long[] values, int offset)
     {
         int k = 0;
-        for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)
+        for (; k < count - BlockSizeMinusOne; k += BlockSize)
         {
             int step = offset + k;
             @in.ReadLongs(values, step, 16);
@@ -165,7 +165,7 @@ internal class StoredFieldsInts
     private static void ReadInts16(IndexInput @in, int count, long[] values, int offset)
     {
         int k = 0;
-        for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)
+        for (; k < count - BlockSizeMinusOne; k += BlockSize)
         {
             int step = offset + k;
             @in.ReadLongs(values, step, 32);
@@ -188,7 +188,7 @@ internal class StoredFieldsInts
     private static void ReadInts32(IndexInput @in, int count, long[] values, int offset)
     {
         int k = 0;
-        for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)
+        for (; k < count - BlockSizeMinusOne; k += BlockSize)
         {
             int step = offset + k;
             @in.ReadLongs(values, step, 64);

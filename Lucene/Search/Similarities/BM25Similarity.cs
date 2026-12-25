@@ -135,7 +135,7 @@ public class BM25Similarity : Similarity
     /// <summary>
     /// Cache of decoded bytes.
     /// </summary>
-    private static readonly float[] LENGTH_TABLE = new float[256];
+    private static readonly float[] LengthTable = new float[256];
     /// <summary>
     /// BM25 with these default values:
     ///
@@ -149,7 +149,7 @@ public class BM25Similarity : Similarity
     {
         for (int i = 0; i < 256; i++)
         {
-            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)i);
+            LengthTable[i] = SmallFloat.Byte4ToInt((byte)i);
         }
     }
 
@@ -214,7 +214,7 @@ public class BM25Similarity : Similarity
         float[] cache = new float[256];
         for (int i = 0; i < cache.Length; i++)
         {
-            cache[i] = 1F / (k1 * ((1 - b) + b * LENGTH_TABLE[i] / avgdl));
+            cache[i] = 1F / (k1 * ((1 - b) + b * LengthTable[i] / avgdl));
         }
 
         return new BM25Scorer(boost, k1, b, idf, avgdl, cache);
@@ -343,7 +343,7 @@ public class BM25Similarity : Similarity
             IList<Explanation> subs = new List<Explanation>();
             subs.Add(freq);
             subs.Add(Explanation.Match(k1, "k1, term saturation parameter"));
-            float doclen = LENGTH_TABLE[((byte)norm) & 0xff];
+            float doclen = LengthTable[((byte)norm) & 0xff];
             subs.Add(Explanation.Match(b, "b, length normalization parameter"));
             if ((norm & 0xFF) > 39)
             {

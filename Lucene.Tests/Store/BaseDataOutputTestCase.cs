@@ -30,7 +30,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
             IList<IOConsumer<DataInput>> reply = new List<IOConsumer<DataInput>>();
             for (int i = 0; i < maxAddCalls; i++)
             {
-                reply.Add(RandomPicks.RandomFrom(rnd, GENERATORS)(dst, rnd));
+                reply.Add(RandomPicks.RandomFrom(rnd, Generators)(dst, rnd));
             }
 
             return reply;
@@ -41,19 +41,19 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         }
     }
 
-    private static readonly IList<IOBiFunction<DataOutput, Random, IOConsumer<DataInput>>> GENERATORS;
+    private static readonly IList<IOBiFunction<DataOutput, Random, IOConsumer<DataInput>>> Generators;
     static BaseDataOutputTestCase()
     {
-        GENERATORS = new List<IOBiFunction<DataOutput, Random, IOConsumer<DataInput>>>();
+        Generators = new List<IOBiFunction<DataOutput, Random, IOConsumer<DataInput>>>();
         // writeByte/ readByte
-        GENERATORS.Add((dst, rnd) =>
+        Generators.Add((dst, rnd) =>
         {
             byte value = (byte)rnd.NextInt();
             dst.WriteByte(value);
             return (src) => AssertEquals("readByte()", value, src.ReadByte());
         });
         // writeBytes/ readBytes (array and buffer version).
-        GENERATORS.Add((dst, rnd) =>
+        Generators.Add((dst, rnd) =>
         {
             byte[] bytes = RandomBytes.RandomBytesOfLengthBetween(rnd, 0, 100);
             ByteBuffersDataOutput rdo = dst is ByteBuffersDataOutput ? (ByteBuffersDataOutput)dst : null;
@@ -83,7 +83,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
             });
         });
         // writeBytes/ readBytes (array + offset).
-        GENERATORS.Add((dst, rnd) =>
+        Generators.Add((dst, rnd) =>
         {
             byte[] bytes = RandomBytes.RandomBytesOfLengthBetween(rnd, 0, 100);
             int off = RandomNumbers.RandomIntBetween(rnd, 0, bytes.Length);
@@ -96,49 +96,49 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
                 AssertArrayEquals("readBytes(byte[], off)", ArrayUtil.CopyOfSubArray(bytes, off, len + off), ArrayUtil.CopyOfSubArray(read, off, len + off));
             });
         });
-        GENERATORS.Add((dst, rnd) =>
+        Generators.Add((dst, rnd) =>
         {
             int v = rnd.NextInt();
             dst.WriteInt(v);
             return (src) => AssertEquals("readInt()", v, src.ReadInt());
         });
-        GENERATORS.Add((dst, rnd) =>
+        Generators.Add((dst, rnd) =>
         {
             long v = rnd.NextLong();
             dst.WriteLong(v);
             return (src) => AssertEquals("readLong()", v, src.ReadLong());
         });
-        GENERATORS.Add((dst, rnd) =>
+        Generators.Add((dst, rnd) =>
         {
             short v = (short)rnd.NextInt();
             dst.WriteShort(v);
             return (src) => AssertEquals("readShort()", v, src.ReadShort());
         });
-        GENERATORS.Add((dst, rnd) =>
+        Generators.Add((dst, rnd) =>
         {
             int v = rnd.NextInt();
             dst.WriteVInt(v);
             return (src) => AssertEquals("readVInt()", v, src.ReadVInt());
         });
-        GENERATORS.Add((dst, rnd) =>
+        Generators.Add((dst, rnd) =>
         {
             int v = rnd.NextInt();
             dst.WriteZInt(v);
             return (src) => AssertEquals("readZInt()", v, src.ReadZInt());
         });
-        GENERATORS.Add((dst, rnd) =>
+        Generators.Add((dst, rnd) =>
         {
             long v = rnd.NextLong() & (-1L >>> 1);
             dst.WriteVLong(v);
             return (src) => AssertEquals("readVLong()", v, src.ReadVLong());
         });
-        GENERATORS.Add((dst, rnd) =>
+        Generators.Add((dst, rnd) =>
         {
             long v = rnd.NextLong();
             dst.WriteZLong(v);
             return (src) => AssertEquals("readZLong()", v, src.ReadZLong());
         });
-        GENERATORS.Add((dst, rnd) =>
+        Generators.Add((dst, rnd) =>
         {
             string v;
             if (rnd.NextInt(50) == 0)

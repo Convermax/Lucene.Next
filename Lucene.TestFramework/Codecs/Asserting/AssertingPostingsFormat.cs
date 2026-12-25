@@ -119,9 +119,9 @@ public class AssertingPostingsFormat : PostingsFormat
                 TermsEnum termsEnum = terms.GetEnumerator();
                 BytesRefBuilder lastTerm = null;
                 PostingsEnum postingsEnum = null;
-                bool hasFreqs = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
-                bool hasPositions = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-                bool hasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+                bool hasFreqs = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
+                bool hasPositions = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+                bool hasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
                 bool hasPayloads = terms.HasPayloads();
                 if (Asserts.Enabled && !(hasPositions == terms.HasPositions()))
                     throw new InvalidOperationException("hasPositions==terms.HasPositions()");
@@ -152,22 +152,22 @@ public class AssertingPostingsFormat : PostingsFormat
                     {
                         if (hasFreqs)
                         {
-                            flags = flags | PostingsEnum.FREQS;
+                            flags = flags | PostingsEnum.Freqs;
                         }
 
                         postingsEnum = termsEnum.Postings(postingsEnum, flags);
                     }
                     else
                     {
-                        flags = PostingsEnum.POSITIONS;
+                        flags = PostingsEnum.Positions;
                         if (hasPayloads)
                         {
-                            flags |= PostingsEnum.PAYLOADS;
+                            flags |= PostingsEnum.Payloads;
                         }
 
                         if (hasOffsets)
                         {
-                            flags = flags | PostingsEnum.OFFSETS;
+                            flags = flags | PostingsEnum.Offsets;
                         }
 
                         postingsEnum = termsEnum.Postings(postingsEnum, flags);
@@ -179,7 +179,7 @@ public class AssertingPostingsFormat : PostingsFormat
                     while (true)
                     {
                         int docID = postingsEnum.NextDoc();
-                        if (docID == PostingsEnum.NO_MORE_DOCS)
+                        if (docID == PostingsEnum.NoMoreDocs)
                         {
                             break;
                         }
@@ -201,8 +201,8 @@ public class AssertingPostingsFormat : PostingsFormat
                                     int pos = postingsEnum.NextPosition();
                                     if (Asserts.Enabled && !(pos >= lastPos))
                                         throw new InvalidOperationException("pos=" + pos + " vs lastPos=" + lastPos + " i=" + i + " freq=" + freq);
-                                    if (Asserts.Enabled && !(pos <= IndexWriter.MAX_POSITION))
-                                        throw new InvalidOperationException("pos=" + pos + " is > IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION);
+                                    if (Asserts.Enabled && !(pos <= IndexWriter.MaxPosition))
+                                        throw new InvalidOperationException("pos=" + pos + " is > IndexWriter.MAX_POSITION=" + IndexWriter.MaxPosition);
                                     lastPos = pos;
                                     if (hasOffsets)
                                     {

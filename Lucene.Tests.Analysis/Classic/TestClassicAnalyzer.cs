@@ -239,17 +239,17 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
         Directory dir = new ByteBuffersDirectory();
         Analyzer analyzer = new ClassicAnalyzer();
         IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(analyzer));
-        char[] chars = new char[IndexWriter.MAX_TERM_LENGTH];
+        char[] chars = new char[IndexWriter.MaxTermLength];
         Arrays.Fill(chars, 'x');
         Document doc = new Document();
         string bigTerm = new string(chars);
         // This produces a too-long term:
         string contents = "abc xyz x" + bigTerm + " another term";
-        doc.Add(new TextField("content", contents, Field.Store.NO));
+        doc.Add(new TextField("content", contents, Field.Store.No));
         writer.AddDocument(doc);
         // Make sure we can add another normal document
         doc = new Document();
-        doc.Add(new TextField("content", "abc bbb ccc", Field.Store.NO));
+        doc.Add(new TextField("content", "abc bbb ccc", Field.Store.No));
         writer.AddDocument(doc);
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
@@ -261,7 +261,7 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
         // Make sure position is still incremented when
         // massive term is skipped:
         PostingsEnum tps = MultiTerms.GetTermPostingsEnum(reader, "content", new BytesRef("another"));
-        AssertTrue(tps.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tps.NextDoc() != DocIdSetIterator.NoMoreDocs);
         AssertEquals(1, tps.Freq());
         AssertEquals(3, tps.NextPosition());
         // Make sure the doc that has the massive term is in
@@ -271,7 +271,7 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
         // Make sure we can add a document with exactly the
         // maximum length term, and search on that term:
         doc = new Document();
-        doc.Add(new TextField("content", bigTerm, Field.Store.NO));
+        doc.Add(new TextField("content", bigTerm, Field.Store.No));
         ClassicAnalyzer sa = new ClassicAnalyzer();
         sa.SetMaxTokenLength(100000);
         writer = new IndexWriter(dir, new IndexWriterConfig(sa));
@@ -291,7 +291,7 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer analyzer = new ClassicAnalyzer();
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
         analyzer.Dispose();
     }
 
@@ -301,7 +301,7 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomHugeStrings()
     {
         Analyzer analyzer = new ClassicAnalyzer();
-        CheckRandomData(Random(), analyzer, 10 * RANDOM_MULTIPLIER, 8192);
+        CheckRandomData(Random(), analyzer, 10 * RandomMultiplier, 8192);
         analyzer.Dispose();
     }
 }

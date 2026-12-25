@@ -8,7 +8,7 @@ namespace Lucene.Analysis.Hunspell;
 /// <seealso cref="NGramFragmentChecker"/>
 public interface IFragmentChecker
 {
-    public static FragmentChecker EVERYTHING_POSSIBLE = (word, start, end) => false;
+    public static FragmentChecker EverythingPossible = (word, start, end) => false;
     /// <summary>
     /// <para>
     /// Check if the given word range intersects any fragment which is impossible in the current

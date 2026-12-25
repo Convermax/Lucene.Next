@@ -17,29 +17,29 @@ public sealed class CatalanAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Catalan stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Ca.stopwords.txt";
-    private static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("d", "l", "m", "n", "s", "t"), true));
+    public static readonly string DefaultStopwordFile = "Lucene.Analysis.Ca.stopwords.txt";
+    private static readonly CharArraySet DefaultArticles = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("d", "l", "m", "n", "s", "t"), true));
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>
     /// <returns>default stop words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
     /// <summary>
-    /// Atomically loads the DEFAULT_STOP_SET in a lazy fashion once the outer class accesses the
+    /// Atomically loads the DefaultStopSet in a lazy fashion once the outer class accesses the
     /// static final set the first time.;
     /// </summary>
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(CatalanAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE), "#");
+                DefaultStopSet = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(CatalanAnalyzer).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile), "#");
             }
             catch (IOException ex)
             {
@@ -51,9 +51,9 @@ public sealed class CatalanAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
+    /// Builds an analyzer with the default stop words: <see cref="DefaultStopwordFile"/>.
     /// </summary>
-    public CatalanAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    public CatalanAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {
     }
 
@@ -61,7 +61,7 @@ public sealed class CatalanAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words.
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public CatalanAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public CatalanAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 
@@ -87,7 +87,7 @@ public sealed class CatalanAnalyzer : StopwordAnalyzerBase
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
-        TokenStream result = new ElisionFilter(source, DEFAULT_ARTICLES);
+        TokenStream result = new ElisionFilter(source, DefaultArticles);
         result = new LowerCaseFilter(result);
         result = new StopFilter(result, stopwords);
         if (!stemExclusionSet.IsEmpty())
@@ -101,7 +101,7 @@ public sealed class CatalanAnalyzer : StopwordAnalyzerBase
 
     public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
-        TokenStream result = new ElisionFilter(@in, DEFAULT_ARTICLES);
+        TokenStream result = new ElisionFilter(@in, DefaultArticles);
         result = new LowerCaseFilter(result);
         return result;
     }

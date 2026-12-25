@@ -111,7 +111,7 @@ public abstract class NormsConsumer : IDisposable
             current = docIDMerger.Next();
             if (current == null)
             {
-                docID = NO_MORE_DOCS;
+                docID = NoMoreDocs;
             }
             else
             {

@@ -22,7 +22,7 @@ public class TestDemo : LuceneTestCase
             using (IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig(analyzer)))
             {
                 Document doc = new Document();
-                doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+                doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
                 iw.AddDocument(doc);
             }
 

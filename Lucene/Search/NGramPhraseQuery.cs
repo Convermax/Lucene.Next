@@ -57,7 +57,7 @@ public class NGramPhraseQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        phraseQuery.Visit(visitor.GetSubVisitor(Occur.MUST, this));
+        phraseQuery.Visit(visitor.GetSubVisitor(Occur.Must, this));
     }
 
     public override bool Equals(Query other)

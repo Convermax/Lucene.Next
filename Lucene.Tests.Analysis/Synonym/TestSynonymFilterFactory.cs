@@ -47,7 +47,7 @@ public class TestSynonymFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("GB");
         TokenStream stream = WhitespaceMockTokenizer(reader);
-        stream = TokenFilterFactory("Synonym", Version.LATEST, new StringMockResourceLoader(""), "synonyms", "synonyms.txt").Create(stream);
+        stream = TokenFilterFactory("Synonym", Version.Latest, new StringMockResourceLoader(""), "synonyms", "synonyms.txt").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "GB" });
     }
 
@@ -88,8 +88,8 @@ public class TestSynonymFilterFactory : BaseTokenStreamFactoryTestCase
         AssertTrue(expected.GetMessage().Contains("Analyzer and TokenizerFactory can't be specified both"));
     }
 
-    internal static readonly string TOK_SYN_ARG_VAL = "argument";
-    internal static readonly string TOK_FOO_ARG_VAL = "foofoofoo";
+    internal static readonly string TokSynArgVal = "argument";
+    internal static readonly string TokFooArgVal = "foofoofoo";
     /// <summary>
     /// Test that we can parse TokenierFactory's arguments
     /// </summary>

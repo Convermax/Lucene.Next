@@ -109,7 +109,7 @@ public class TestMultiCollector : LuceneTestCase
                 collectors.Add(new TerminateAfterCollector(collector, terminateAfter));
             }
 
-            searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager(collectors));
+            searcher.Search(MatchAllDocsQuery.Instance, new AnonymousCollectorManager(collectors));
             foreach (KeyValuePair<DummyTotalHitCountCollector, int> expectedCount in expectedCounts.EntrySet())
             {
                 AssertEquals(expectedCount.GetValue(), expectedCount.GetKey().GetTotalHits());
@@ -213,7 +213,7 @@ public class TestMultiCollector : LuceneTestCase
         internal float minScore = 0;
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.TOP_SCORES;
+            return Lucene.Search.ScoreMode.TopScores;
         }
 
         public override void SetScorer(Scorable scorer)
@@ -277,7 +277,7 @@ public class TestMultiCollector : LuceneTestCase
         internal float minScore = 0;
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.TOP_SCORES;
+            return Lucene.Search.ScoreMode.TopScores;
         }
 
         public override void SetScorer(Scorable scorer)
@@ -314,7 +314,7 @@ public class TestMultiCollector : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
     }
 
@@ -426,25 +426,25 @@ public class TestMultiCollector : LuceneTestCase
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(XunitException), () =>
             {
-                Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(ScoreCachingWrappingScorer)).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
+                Collector(ScoreMode.CompleteNoScores, typeof(ScoreCachingWrappingScorer)).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
             });
         }
 
         // no collector needs scores => no caching
-        ICollector c1 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
-        ICollector c2 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        ICollector c1 = Collector(ScoreMode.CompleteNoScores, typeof(SimpleScorable));
+        ICollector c2 = Collector(ScoreMode.CompleteNoScores, typeof(SimpleScorable));
         MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // only one collector needs scores => no caching
-        c1 = Collector(ScoreMode.COMPLETE, typeof(SimpleScorable));
-        c2 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        c1 = Collector(ScoreMode.Complete, typeof(SimpleScorable));
+        c2 = Collector(ScoreMode.CompleteNoScores, typeof(SimpleScorable));
         MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // several collectors need scores => caching
-        c1 = Collector(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
-        c2 = Collector(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
+        c1 = Collector(ScoreMode.Complete, typeof(ScoreCachingWrappingScorer));
+        c2 = Collector(ScoreMode.Complete, typeof(ScoreCachingWrappingScorer));
         MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         reader.Dispose();
         dir.Dispose();
@@ -458,11 +458,11 @@ public class TestMultiCollector : LuceneTestCase
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
-        ICollector c1 = Collector(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
-        ICollector c2 = Collector(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
+        ICollector c1 = Collector(ScoreMode.TopScores, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
+        ICollector c2 = Collector(ScoreMode.TopScores, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
         MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
-        c1 = Collector(ScoreMode.TOP_SCORES, typeof(ScoreCachingWrappingScorer));
-        c2 = Collector(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
+        c1 = Collector(ScoreMode.TopScores, typeof(ScoreCachingWrappingScorer));
+        c2 = Collector(ScoreMode.Complete, typeof(ScoreCachingWrappingScorer));
         MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         reader.Dispose();
         dir.Dispose();
@@ -520,8 +520,8 @@ public class TestMultiCollector : LuceneTestCase
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
-        DummyCollector c1 = new TerminatingDummyCollector(1, ScoreMode.COMPLETE);
-        DummyCollector c2 = new TerminatingDummyCollector(2, ScoreMode.COMPLETE);
+        DummyCollector c1 = new TerminatingDummyCollector(1, ScoreMode.Complete);
+        DummyCollector c2 = new TerminatingDummyCollector(2, ScoreMode.Complete);
         ICollector mc = MultiCollector.Wrap(c1, c2);
         ILeafCollector lc = mc.GetLeafCollector(ctx);
         lc.SetScorer(new SimpleScorable());
@@ -564,8 +564,8 @@ public class TestMultiCollector : LuceneTestCase
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
-        DummyCollector c1 = new TerminatingDummyCollector(1, allowSkipNonCompetitive ? ScoreMode.TOP_SCORES : ScoreMode.COMPLETE);
-        DummyCollector c2 = new TerminatingDummyCollector(2, allowSkipNonCompetitive ? ScoreMode.TOP_SCORES : ScoreMode.COMPLETE);
+        DummyCollector c1 = new TerminatingDummyCollector(1, allowSkipNonCompetitive ? ScoreMode.TopScores : ScoreMode.Complete);
+        DummyCollector c2 = new TerminatingDummyCollector(2, allowSkipNonCompetitive ? ScoreMode.TopScores : ScoreMode.Complete);
         ICollector mc = MultiCollector.Wrap(c1, c2);
         ILeafCollector lc = mc.GetLeafCollector(ctx);
         AssertFalse(c1.setScorerCalled);
@@ -614,11 +614,11 @@ public class TestMultiCollector : LuceneTestCase
                 }
                 else if (sm1.NeedsScores() || sm2.NeedsScores())
                 {
-                    AssertEquals(ScoreMode.COMPLETE, c.ScoreMode());
+                    AssertEquals(ScoreMode.Complete, c.ScoreMode());
                 }
                 else
                 {
-                    AssertEquals(ScoreMode.COMPLETE_NO_SCORES, c.ScoreMode());
+                    AssertEquals(ScoreMode.CompleteNoScores, c.ScoreMode());
                 }
             }
         }
@@ -836,12 +836,12 @@ public class TestMultiCollector : LuceneTestCase
             Document doc = new Document();
             if (Random().NextBoolean())
             {
-                doc.Add(new StringField("f", "a", Field.Store.NO));
+                doc.Add(new StringField("f", "a", Field.Store.No));
             }
 
             if (Random().NextInt(3) == 0)
             {
-                doc.Add(new StringField("g", "b", Field.Store.NO));
+                doc.Add(new StringField("g", "b", Field.Store.No));
             }
 
             w.AddDocument(doc);
@@ -853,7 +853,7 @@ public class TestMultiCollector : LuceneTestCase
 
         Query a = new TermQuery(new Term("f", "a"));
         Query b = new TermQuery(new Term("g", "b"));
-        Query[] queries = new Query[] { a, new ConstantScoreQuery(b), new BooleanQuery.Builder().Add(a, Occur.SHOULD).Add(b, Occur.SHOULD).Build(), new BooleanQuery.Builder().Add(a, Occur.FILTER).Add(b, Occur.FILTER).Build(), MatchAllDocsQuery.INSTANCE };
+        Query[] queries = new Query[] { a, new ConstantScoreQuery(b), new BooleanQuery.Builder().Add(a, Occur.Should).Add(b, Occur.Should).Build(), new BooleanQuery.Builder().Add(a, Occur.Filter).Add(b, Occur.Filter).Build(), MatchAllDocsQuery.Instance };
         foreach (Query query in queries)
         {
             IList<int> expected = CollectDocs(searcher, query, 1)[0];
@@ -1017,7 +1017,7 @@ public class TestMultiCollector : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.CompleteNoScores;
         }
     }
 

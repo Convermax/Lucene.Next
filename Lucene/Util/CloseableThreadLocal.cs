@@ -36,12 +36,12 @@ public class CloseableThreadLocal<T> : IDisposable
     // GC'able, its entry may be removed:
     private IDictionary<Thread, T> hardRefs = new WeakHashMap<Thread, T>();
     // Increase this to decrease frequency of purging in get:
-    private static readonly int PURGE_MULTIPLIER = 20;
+    private static readonly int PurgeMultiplier = 20;
     // On each get or set we decrement this; when it hits 0 we
     // purge.  After purge, we set this to
-    // PURGE_MULTIPLIER * stillAliveCount.  This keeps
+    // PurgeMultiplier * stillAliveCount.  This keeps
     // amortized cost of purging linear.
-    private readonly AtomicInt32 countUntilPurge = new AtomicInt32(PURGE_MULTIPLIER);
+    private readonly AtomicInt32 countUntilPurge = new AtomicInt32(PurgeMultiplier);
     protected virtual T? InitialValue()
     {
         return null;
@@ -113,7 +113,7 @@ public class CloseableThreadLocal<T> : IDisposable
             {
                 hardRefs.Remove(item);
             }
-            int nextCount = (1 + stillAliveCount) * PURGE_MULTIPLIER;
+            int nextCount = (1 + stillAliveCount) * PurgeMultiplier;
             if (nextCount <= 0)
             {
                 // defensive: int overflow!

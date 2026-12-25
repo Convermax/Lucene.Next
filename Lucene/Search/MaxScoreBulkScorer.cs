@@ -4,7 +4,7 @@ namespace Lucene.Search;
 
 internal sealed class MaxScoreBulkScorer : BulkScorer
 {
-    internal static readonly int INNER_WINDOW_SIZE = 1 << 12;
+    internal static readonly int InnerWindowSize = 1 << 12;
     private readonly int maxDoc;
     // All scorers, sorted by increasing max score.
     internal readonly DisiWrapper[] allScorers;
@@ -24,8 +24,8 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     internal readonly SimpleScorable scorable = new SimpleScorable();
     internal readonly double[] maxScoreSums;
     private readonly DisiWrapper filter;
-    private readonly FixedBitSet windowMatches = new FixedBitSet(INNER_WINDOW_SIZE);
-    private readonly double[] windowScores = new double[INNER_WINDOW_SIZE];
+    private readonly FixedBitSet windowMatches = new FixedBitSet(InnerWindowSize);
+    private readonly double[] windowScores = new double[InnerWindowSize];
     private OffsetBits filterMatchesBits = null;
     private readonly DocAndFloatFeatureBuffer docAndScoreBuffer = new DocAndFloatFeatureBuffer();
     private readonly DocAndScoreAccBuffer docAndScoreAccBuffer = new DocAndScoreAccBuffer();
@@ -47,7 +47,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         this.cost = cost;
         essentialQueue = DisiPriorityQueue.OfMaxSize(allScorers.Length);
         maxScoreSums = new double[allScorers.Length];
-        if (this.filter != null && maxDoc >= INNER_WINDOW_SIZE)
+        if (this.filter != null && maxDoc >= InnerWindowSize)
         {
             long minScorerCost = allScorers[0].cost;
             for (int j = 1; j < allScorers.Length; j++)
@@ -62,7 +62,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
             //    filter advance()
             if (minScorerCost >= this.filter.cost || (allScorers.Length > 4 && this.cost >= this.filter.cost))
             {
-                this.filterMatchesBits = new OffsetBits(new FixedBitSet(INNER_WINDOW_SIZE), maxDoc);
+                this.filterMatchesBits = new OffsetBits(new FixedBitSet(InnerWindowSize), maxDoc);
             }
         }
     }
@@ -81,7 +81,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         // This scorer computes outer windows based on impacts that are stored in the index. These outer
         // windows should be small enough to provide good upper bounds of scores, and big enough to make
         // sure we spend more time collecting docs than recomputing windows.
-        // Then within these outer windows, it creates inner windows of size WINDOW_SIZE that help
+        // Then within these outer windows, it creates inner windows of size WindowSize that help
         // collect matches into a bitset and save the overhead of rebalancing the priority queue on
         // every match.
         int outerWindowMin = min;
@@ -172,7 +172,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
             {
                 ScoreInnerWindowSingleEssentialClause(collector, acceptDocs, max);
             }
-            else if (top2.doc - INNER_WINDOW_SIZE / 2 >= top.doc)
+            else if (top2.doc - InnerWindowSize / 2 >= top.doc)
             {
                 // The first half of the window would match a single clause. Let's collect this single
                 // clause until the next doc ID of the next clause.
@@ -205,7 +205,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         // Only score an inner window, after that we'll check if the min competitive score has increased
         // enough for a more favorable partitioning to be used.
         int innerWindowMin = top.doc;
-        int innerWindowMax = MathUtil.UnsignedMin(max, innerWindowMin + INNER_WINDOW_SIZE);
+        int innerWindowMax = MathUtil.UnsignedMin(max, innerWindowMin + InnerWindowSize);
         docAndScoreAccBuffer.size = 0;
         if (filterMatchesBits == null)
         {
@@ -370,7 +370,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     {
         DisiWrapper top = essentialQueue.Top();
         int innerWindowMin = top.doc;
-        int innerWindowMax = MathUtil.UnsignedMin(max, innerWindowMin + INNER_WINDOW_SIZE);
+        int innerWindowMax = MathUtil.UnsignedMin(max, innerWindowMin + InnerWindowSize);
         int innerWindowSize = innerWindowMax - innerWindowMin;
         // Collect matches of essential clauses into a bitset
         CollectEssentialScoresIntoWindow(top, innerWindowMax, innerWindowMin, acceptDocs);
@@ -418,7 +418,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         // Only use essential scorers to compute the window's max doc ID, in order to avoid constantly
         // recomputing max scores over small windows
         int firstWindowLead = Math.Min(firstEssentialScorer, allScorers.Length - 1);
-        int windowMax = DocIdSetIterator.NO_MORE_DOCS;
+        int windowMax = DocIdSetIterator.NoMoreDocs;
         for (int i = firstWindowLead; i < allScorers.Length; ++i)
         {
             DisiWrapper scorer = allScorers[i];
@@ -440,7 +440,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
             long threshold = numOuterWindows * 32L * allScorers.Length;
             if (numCandidates < threshold)
             {
-                minWindowSize = Math.Min(minWindowSize << 1, INNER_WINDOW_SIZE);
+                minWindowSize = Math.Min(minWindowSize << 1, InnerWindowSize);
             }
             else
             {
@@ -599,10 +599,10 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     {
         if (rangeEnd >= maxDoc)
         {
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
 
-        int next = DocIdSetIterator.NO_MORE_DOCS;
+        int next = DocIdSetIterator.NoMoreDocs;
         foreach (DisiWrapper scorer in allScorers)
         {
             if (scorer.doc < rangeEnd)

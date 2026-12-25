@@ -33,7 +33,7 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
     /// the graph will not be selected as the base.
     /// </para>
     /// </summary>
-    internal static readonly int DELETE_PCT_THRESHOLD = 40;
+    internal static readonly int DeletePctThreshold = 40;
     /// <summary>
     /// Represents a vector reader that contains graph info.
     /// </summary>
@@ -85,15 +85,15 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
 
         KnnVectorValues knnVectorValues = fieldInfo.GetVectorEncoding() switch
         {
-            VectorEncoding.BYTE => reader.GetByteVectorValues(fieldInfo.name),
-            VectorEncoding.FLOAT16 => reader.GetFloat16VectorValues(fieldInfo.name),
-            VectorEncoding.FLOAT32 => reader.GetFloatVectorValues(fieldInfo.name)
+            VectorEncoding.Byte => reader.GetByteVectorValues(fieldInfo.name),
+            VectorEncoding.Float16 => reader.GetFloat16VectorValues(fieldInfo.name),
+            VectorEncoding.Float32 => reader.GetFloatVectorValues(fieldInfo.name)
         };
         int candidateVectorCount = CountLiveVectors(liveDocs, knnVectorValues);
         int graphSize = graph.Size();
         GraphReader graphReader = new GraphReader(reader, docMap, graphSize, candidateVectorCount);
         int deletePct = ((graphSize - candidateVectorCount) * 100) / graphSize;
-        if (deletePct <= DELETE_PCT_THRESHOLD && (largestGraphReader == null || candidateVectorCount > largestGraphReader.liveVectorCount))
+        if (deletePct <= DeletePctThreshold && (largestGraphReader == null || candidateVectorCount > largestGraphReader.liveVectorCount))
         {
             largestGraphReader = graphReader;
         }
@@ -171,20 +171,20 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
             KnnVectorValues.DocIndexIterator vectorsIter = null;
             switch (fieldInfo.GetVectorEncoding())
             {
-                case VectorEncoding.BYTE:
+                case VectorEncoding.Byte:
                     vectorsIter = graphReaders[i].reader.GetByteVectorValues(fieldInfo.name).GetEnumerator();
                     break;
-                case VectorEncoding.FLOAT16:
+                case VectorEncoding.Float16:
                     vectorsIter = graphReaders[i].reader.GetFloat16VectorValues(fieldInfo.name).GetEnumerator();
                     break;
-                case VectorEncoding.FLOAT32:
+                case VectorEncoding.Float32:
                     vectorsIter = graphReaders[i].reader.GetFloatVectorValues(fieldInfo.name).GetEnumerator();
                     break;
             }
 
             newDocIdToOldOrdinals[i] = new IntIntHashMap(graphReaders[i].graphSize);
             MergeState.DocMap docMap = graphReaders[i].initDocMap;
-            for (int docId = vectorsIter.NextDoc(); docId != NO_MORE_DOCS; docId = vectorsIter.NextDoc())
+            for (int docId = vectorsIter.NextDoc(); docId != NoMoreDocs; docId = vectorsIter.NextDoc())
             {
                 int newDocId = docMap(docId);
                 newDocIdToOldOrdinals[i].Put(newDocId, vectorsIter.Index());
@@ -195,7 +195,7 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
         }
 
         KnnVectorValues.DocIndexIterator mergedVectorIterator = mergedVectorValues.GetEnumerator();
-        for (int docId = mergedVectorIterator.NextDoc(); docId < NO_MORE_DOCS; docId = mergedVectorIterator.NextDoc())
+        for (int docId = mergedVectorIterator.NextDoc(); docId < NoMoreDocs; docId = mergedVectorIterator.NextDoc())
         {
             int newOrd = mergedVectorIterator.Index();
             for (int i = 0; i < numGraphs; i++)
@@ -238,7 +238,7 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
 
         int count = 0;
         DocIdSetIterator docIdSetIterator = knnVectorValues.GetEnumerator();
-        for (int doc = docIdSetIterator.NextDoc(); doc != NO_MORE_DOCS; doc = docIdSetIterator.NextDoc())
+        for (int doc = docIdSetIterator.NextDoc(); doc != NoMoreDocs; doc = docIdSetIterator.NextDoc())
         {
             if (liveDocs[doc])
             {

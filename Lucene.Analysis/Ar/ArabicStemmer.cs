@@ -19,39 +19,39 @@ namespace Lucene.Analysis.Ar;
 /// </summary>
 internal class ArabicStemmer
 {
-    internal static readonly char ALEF = 'ا';
-    internal static readonly char BEH = 'ب';
-    internal static readonly char TEH_MARBUTA = 'ة';
-    internal static readonly char TEH = 'ت';
-    internal static readonly char FEH = 'ف';
-    internal static readonly char KAF = 'ك';
-    internal static readonly char LAM = 'ل';
-    internal static readonly char NOON = 'ن';
-    internal static readonly char HEH = 'ه';
-    internal static readonly char WAW = 'و';
-    internal static readonly char YEH = 'ي';
+    internal static readonly char Alef = 'ا';
+    internal static readonly char Beh = 'ب';
+    internal static readonly char TehMarbuta = 'ة';
+    internal static readonly char Teh = 'ت';
+    internal static readonly char Feh = 'ف';
+    internal static readonly char Kaf = 'ك';
+    internal static readonly char Lam = 'ل';
+    internal static readonly char Noon = 'ن';
+    internal static readonly char Heh = 'ه';
+    internal static readonly char Waw = 'و';
+    internal static readonly char Yeh = 'ي';
     internal static readonly char[][] prefixes = new[]
     {
-        ("" + ALEF + LAM).ToCharArray(),
-        ("" + WAW + ALEF + LAM).ToCharArray(),
-        ("" + BEH + ALEF + LAM).ToCharArray(),
-        ("" + KAF + ALEF + LAM).ToCharArray(),
-        ("" + FEH + ALEF + LAM).ToCharArray(),
-        ("" + LAM + LAM).ToCharArray(),
-        ("" + WAW).ToCharArray()
+        ("" + Alef + Lam).ToCharArray(),
+        ("" + Waw + Alef + Lam).ToCharArray(),
+        ("" + Beh + Alef + Lam).ToCharArray(),
+        ("" + Kaf + Alef + Lam).ToCharArray(),
+        ("" + Feh + Alef + Lam).ToCharArray(),
+        ("" + Lam + Lam).ToCharArray(),
+        ("" + Waw).ToCharArray()
     };
     internal static readonly char[][] suffixes = new[]
     {
-        ("" + HEH + ALEF).ToCharArray(),
-        ("" + ALEF + NOON).ToCharArray(),
-        ("" + ALEF + TEH).ToCharArray(),
-        ("" + WAW + NOON).ToCharArray(),
-        ("" + YEH + NOON).ToCharArray(),
-        ("" + YEH + HEH).ToCharArray(),
-        ("" + YEH + TEH_MARBUTA).ToCharArray(),
-        ("" + HEH).ToCharArray(),
-        ("" + TEH_MARBUTA).ToCharArray(),
-        ("" + YEH).ToCharArray()
+        ("" + Heh + Alef).ToCharArray(),
+        ("" + Alef + Noon).ToCharArray(),
+        ("" + Alef + Teh).ToCharArray(),
+        ("" + Waw + Noon).ToCharArray(),
+        ("" + Yeh + Noon).ToCharArray(),
+        ("" + Yeh + Heh).ToCharArray(),
+        ("" + Yeh + TehMarbuta).ToCharArray(),
+        ("" + Heh).ToCharArray(),
+        ("" + TehMarbuta).ToCharArray(),
+        ("" + Yeh).ToCharArray()
     };
     /// <summary>
     /// Stem an input buffer of Arabic text.

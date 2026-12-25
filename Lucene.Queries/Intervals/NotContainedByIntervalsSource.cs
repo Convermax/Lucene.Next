@@ -6,8 +6,8 @@ internal class NotContainedByIntervalsSource : DifferenceIntervalsSource
     {
         // The minuend alternatives are separate sources, but an interval of one survives only if every
         // alternative of the subtrahend leaves it alone, so those are applied one after the other
-        IList<IntervalsSource> exclusions = Disjunctions.PullUpThrough(subtrahend, Disjunctions.UNLIMITED_GAPS, (s) => s);
-        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUpThrough(minuend, Disjunctions.UNLIMITED_GAPS, (m) => Excluding(m, exclusions)));
+        IList<IntervalsSource> exclusions = Disjunctions.PullUpThrough(subtrahend, Disjunctions.UnlimitedGaps, (s) => s);
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUpThrough(minuend, Disjunctions.UnlimitedGaps, (m) => Excluding(m, exclusions)));
     }
 
     private static IntervalsSource Excluding(IntervalsSource minuend, IList<IntervalsSource> exclusions)
@@ -32,7 +32,7 @@ internal class NotContainedByIntervalsSource : DifferenceIntervalsSource
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
-        if (maxGaps != Disjunctions.UNLIMITED_GAPS)
+        if (maxGaps != Disjunctions.UnlimitedGaps)
         {
             // the disjunctions were pulled up when this was built, so this only applies the limit
             return Disjunctions.PullUpThenLimitGaps(minuend, maxGaps, (m) => new NotContainedByIntervalsSource(m, subtrahend));
@@ -74,11 +74,11 @@ internal class NotContainedByIntervalsSource : DifferenceIntervalsSource
                 return a.NextInterval();
             }
 
-            while (a.NextInterval() != NO_MORE_INTERVALS)
+            while (a.NextInterval() != NoMoreIntervals)
             {
                 while (b.End() < a.End())
                 {
-                    if (b.NextInterval() == NO_MORE_INTERVALS)
+                    if (b.NextInterval() == NoMoreIntervals)
                     {
                         return a.Start();
                     }
@@ -90,7 +90,7 @@ internal class NotContainedByIntervalsSource : DifferenceIntervalsSource
                 }
             }
 
-            return NO_MORE_INTERVALS;
+            return NoMoreIntervals;
         }
     }
 }

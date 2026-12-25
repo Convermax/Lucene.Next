@@ -19,7 +19,7 @@ namespace Lucene.Internal.Hppc;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccountable, ICloneable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongIntHashMap));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongIntHashMap));
     /// <summary>
     /// The array holding keys.
     /// </summary>
@@ -57,7 +57,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
     /// <summary>
     /// New instance with sane defaults.
     /// </summary>
-    public LongIntHashMap() : this(HashContainers.DEFAULT_EXPECTED_ELEMENTS)
+    public LongIntHashMap() : this(HashContainers.DefaultExpectedElements)
     {
     }
 
@@ -66,7 +66,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
     /// </summary>
     /// <param name = "expectedElements">The expected number of elements guaranteed not to cause buffer
     ///     expansion (inclusive).</param>
-    public LongIntHashMap(int expectedElements) : this(expectedElements, HashContainers.DEFAULT_LOAD_FACTOR)
+    public LongIntHashMap(int expectedElements) : this(expectedElements, HashContainers.DefaultLoadFactor)
     {
     }
 
@@ -80,7 +80,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
     public LongIntHashMap(int expectedElements, double loadFactor)
     {
         this.loadFactor = VerifyLoadFactor(loadFactor);
-        iterationSeed = HashContainers.ITERATION_SEED.IncrementAndGet();
+        iterationSeed = HashContainers.IterationSeed.IncrementAndGet();
         EnsureCapacity(expectedElements);
     }
 
@@ -443,7 +443,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
         hasEmptyKey = false;
         keys = null;
         values = null;
-        EnsureCapacity(HashContainers.DEFAULT_EXPECTED_ELEMENTS);
+        EnsureCapacity(HashContainers.DefaultExpectedElements);
     }
 
     public virtual int Size()
@@ -525,7 +525,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(keys) + RamUsageEstimator.SizeOf(values);
+        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys) + RamUsageEstimator.SizeOf(values);
     }
 
     /// <summary>
@@ -780,7 +780,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
             cloned.keys = (long[])keys.Clone();
             cloned.values = (int[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
-            cloned.iterationSeed = HashContainers.ITERATION_SEED.IncrementAndGet();
+            cloned.iterationSeed = HashContainers.IterationSeed.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
@@ -855,7 +855,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
     /// </summary>
     protected virtual double VerifyLoadFactor(double loadFactor)
     {
-        HashContainers.CheckLoadFactor(loadFactor, HashContainers.MIN_LOAD_FACTOR, HashContainers.MAX_LOAD_FACTOR);
+        HashContainers.CheckLoadFactor(loadFactor, HashContainers.MinLoadFactor, HashContainers.MaxLoadFactor);
         return loadFactor;
     }
 

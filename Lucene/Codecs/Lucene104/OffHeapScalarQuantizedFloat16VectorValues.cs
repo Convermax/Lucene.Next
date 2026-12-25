@@ -9,7 +9,6 @@ using Lucene.Util.Hnsw;
 using Lucene.Util.Packed;
 using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.OptimizedScalarQuantizer;
-using static Lucene.Util.Quantization.ScalarEncoding;
 
 namespace Lucene.Codecs.Lucene104;
 
@@ -99,18 +98,18 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
     {
         switch (encoding)
         {
-            case PACKED_NIBBLE:
+            case ScalarEncoding.PackedNibble:
                 OffHeapScalarQuantizedVectorValues.UnpackNibbles(byteValue, unpackedByteVectorValue);
                 break;
-            case SINGLE_BIT_QUERY_NIBBLE:
+            case ScalarEncoding.SingleBitQueryNibble:
                 OptimizedScalarQuantizer.UnpackBinary(byteValue, unpackedByteVectorValue);
                 break;
-            case DIBIT_QUERY_NIBBLE:
+            case ScalarEncoding.DibitQueryNibble:
                 OptimizedScalarQuantizer.UntransposeDibit(byteValue, unpackedByteVectorValue);
                 break;
             // one byte per dimension, so the stored bytes are already unpacked
-            case UNSIGNED_BYTE:
-            case SEVEN_BIT:
+            case ScalarEncoding.UnsignedByte:
+            case ScalarEncoding.SevenBit:
                 {
                     return byteValue;
                 }
@@ -137,7 +136,7 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
     public override int GetVectorByteLength()
     {
         // Length of the packed quantized vector payload, excluding the corrective terms stored after
-        // it. This differs from the logical dimension for packed encodings such as PACKED_NIBBLE.
+        // it. This differs from the logical dimension for packed encodings such as PackedNibble.
         return byteValue.Length;
     }
 
@@ -304,7 +303,7 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
     /// </summary>
     private class EmptyOffHeapVectorValues : OffHeapScalarQuantizedFloat16VectorValues
     {
-        internal EmptyOffHeapVectorValues(int dimension, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer) : base(dimension, 0, null, ScalarEncoding.UNSIGNED_BYTE, similarityFunction, vectorsScorer, null)
+        internal EmptyOffHeapVectorValues(int dimension, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer) : base(dimension, 0, null, ScalarEncoding.UnsignedByte, similarityFunction, vectorsScorer, null)
         {
         }
 

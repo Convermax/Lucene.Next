@@ -1,7 +1,7 @@
 namespace Lucene.Util.Packed;
 
 /// <summary>
-/// Non-specialized <see cref="BulkOperation"/> for <see cref="Lucene.Util.Packed.PackedInts.Format.PACKED"/>.
+/// Non-specialized <see cref="BulkOperation"/> for <see cref="Lucene.Util.Packed.PackedInts.Format.Packed"/>.
 /// </summary>
 internal class BulkOperationPacked : BulkOperation
 {

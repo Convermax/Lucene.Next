@@ -21,7 +21,7 @@ public class NGramFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "nGram";
+    public static readonly string Name = "nGram";
     private readonly int maxGramSize;
     private readonly int minGramSize;
     private readonly bool preserveOriginal;
@@ -32,7 +32,7 @@ public class NGramFilterFactory : TokenFilterFactory
     {
         minGramSize = RequireInt(args, "minGramSize");
         maxGramSize = RequireInt(args, "maxGramSize");
-        preserveOriginal = GetBoolean(args, "preserveOriginal", NGramTokenFilter.DEFAULT_PRESERVE_ORIGINAL);
+        preserveOriginal = GetBoolean(args, "preserveOriginal", NGramTokenFilter.DefaultPreserveOriginal);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

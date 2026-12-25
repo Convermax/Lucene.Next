@@ -25,22 +25,22 @@ public abstract class Codec : NamedSPILoader<Codec>.INamedSPI
     /// </summary>
     private sealed class Holder
     {
-        private static readonly NamedSPILoader<Codec> LOADER = new NamedSPILoader<Codec>(typeof(Codec));
+        private static readonly NamedSPILoader<Codec> loader = new NamedSPILoader<Codec>(typeof(Codec));
         private Holder()
         {
         }
 
         internal static NamedSPILoader<Codec> GetLoader()
         {
-            if (LOADER == null)
+            if (loader == null)
             {
                 throw new InvalidOperationException("You tried to lookup a Codec by name before all Codecs could be initialized. " + "This likely happens if you call Codec#forName from a Codec's ctor.");
             }
 
-            return LOADER;
+            return loader;
         }
 
-        internal static Codec defaultCodec = LOADER.Lookup("Lucene104");
+        internal static Codec defaultCodec = loader.Lookup("Lucene104");
     }
 
     private readonly string name;

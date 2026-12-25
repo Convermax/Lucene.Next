@@ -18,15 +18,15 @@ public class TestPagedBytes : LuceneTestCase
             BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("testOverflow"));
             if (dir is MockDirectoryWrapper)
             {
-                ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+                ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
             }
 
             int blockBits = TestUtil.NextInt(random, 1, 20);
             int blockSize = 1 << blockBits;
             PagedBytes p = new PagedBytes(blockBits);
-            IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
+            IndexOutput @out = dir.CreateOutput("foo", IOContext.Default);
             int numBytes;
-            if (TEST_NIGHTLY)
+            if (TestNightly)
             {
                 numBytes = TestUtil.NextInt(Random(), 2, 10000000);
             }
@@ -53,7 +53,7 @@ public class TestPagedBytes : LuceneTestCase
             }
 
             @out.Dispose();
-            IndexInput input = dir.OpenInput("foo", IOContext.DEFAULT);
+            IndexInput input = dir.OpenInput("foo", IOContext.Default);
             DataInput @in = input.Clone();
             p.Copy(input, input.Length());
             PagedBytes.Reader reader = p.Freeze(random.NextBoolean());
@@ -106,7 +106,7 @@ public class TestPagedBytes : LuceneTestCase
             PagedBytes p = new PagedBytes(blockBits);
             DataOutput @out = p.GetDataOutput();
             int numBytes;
-            if (TEST_NIGHTLY)
+            if (TestNightly)
             {
                 numBytes = TestUtil.NextInt(Random(), 1, 10000000);
             }
@@ -185,7 +185,7 @@ public class TestPagedBytes : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("testOverflow"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
         int blockBits = TestUtil.NextInt(Random(), 14, 28);
@@ -198,7 +198,7 @@ public class TestPagedBytes : LuceneTestCase
 
         long numBytes = (1L << 31) + TestUtil.NextInt(Random(), 1, blockSize * 3);
         PagedBytes p = new PagedBytes(blockBits);
-        IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput("foo", IOContext.Default);
         for (long i = 0; i < numBytes;)
         {
             AssertEquals(i, @out.GetFilePointer());
@@ -209,7 +209,7 @@ public class TestPagedBytes : LuceneTestCase
 
         AssertEquals(numBytes, @out.GetFilePointer());
         @out.Dispose();
-        IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT);
+        IndexInput @in = dir.OpenInput("foo", IOContext.Default);
         p.Copy(@in, numBytes);
         PagedBytes.Reader reader = p.Freeze(Random().NextBoolean());
         foreach (long offset in new long[]

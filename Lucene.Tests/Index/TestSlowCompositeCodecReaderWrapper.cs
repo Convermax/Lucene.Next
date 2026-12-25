@@ -13,14 +13,14 @@ public class TestSlowCompositeCodecReaderWrapper : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+            IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 w.AddDocument(VectorDoc(1));
                 w.Commit();
                 // a segment that has neither of the vector fields
                 Document doc = new Document();
-                doc.Add(new StringField("id", "no-vectors", Field.Store.NO));
+                doc.Add(new StringField("id", "no-vectors", Field.Store.No));
                 w.AddDocument(doc);
                 w.Commit();
                 w.AddDocument(VectorDoc(2));
@@ -45,7 +45,7 @@ public class TestSlowCompositeCodecReaderWrapper : LuceneTestCase
                 AssertArrayEquals(new float[] { 1, 0, 0, 0 }, floats.VectorValue(it.Index()), 0F);
                 AssertEquals(2, it.NextDoc());
                 AssertArrayEquals(new float[] { 2, 0, 0, 0 }, floats.VectorValue(it.Index()), 0F);
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+                AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
 
                 ByteVectorValues bytes = composite.GetByteVectorValues("byte").Copy();
                 AssertEquals(2, bytes.Size());
@@ -54,7 +54,7 @@ public class TestSlowCompositeCodecReaderWrapper : LuceneTestCase
                 AssertArrayEquals(new byte[] { 1, 0, 0, 0 }, bytes.VectorValue(it.Index()));
                 AssertEquals(2, it.NextDoc());
                 AssertArrayEquals(new byte[] { 2, 0, 0, 0 }, bytes.VectorValue(it.Index()));
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+                AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
             }
         }
     }
@@ -62,8 +62,8 @@ public class TestSlowCompositeCodecReaderWrapper : LuceneTestCase
     private static Document VectorDoc(int value)
     {
         Document doc = new Document();
-        doc.Add(new KnnFloatVectorField("float", new float[] { value, 0, 0, 0 }, VectorSimilarityFunction.EUCLIDEAN));
-        doc.Add(new KnnByteVectorField("byte", new byte[] { (byte)value, 0, 0, 0 }, VectorSimilarityFunction.EUCLIDEAN));
+        doc.Add(new KnnFloatVectorField("float", new float[] { value, 0, 0, 0 }, VectorSimilarityFunction.Euclidean));
+        doc.Add(new KnnByteVectorField("byte", new byte[] { (byte)value, 0, 0, 0 }, VectorSimilarityFunction.Euclidean));
         return doc;
     }
 }

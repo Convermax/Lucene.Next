@@ -61,7 +61,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
     public virtual void TestLetterAsciiHuge()
     {
         Random random = Random();
-        // CharTokenizer.IO_BUFFER_SIZE*2
+        // CharTokenizer.IoBufferSize*2
         int maxLength = 8192;
         MockAnalyzer left = new MockAnalyzer(random, jvmLetter, false);
         // match CharTokenizer's max token length
@@ -163,7 +163,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
     public virtual void TestLetterUnicodeHuge()
     {
         Random random = Random();
-        // CharTokenizer.IO_BUFFER_SIZE + fudge
+        // CharTokenizer.IoBufferSize + fudge
         int maxLength = 4300;
         MockAnalyzer left = new MockAnalyzer(random, jvmLetter, false);
         // match CharTokenizer's max token length

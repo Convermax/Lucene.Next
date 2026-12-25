@@ -37,26 +37,26 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
     /// <summary>
     /// Extension of terms file
     /// </summary>
-    internal static readonly string TERMS_EXTENSION = "tim";
-    internal static readonly string TERMS_CODEC_NAME = "BlockTreeTermsDict";
+    internal static readonly string TermsExtension = "tim";
+    internal static readonly string TermsCodecName = "BlockTreeTermsDict";
     /// <summary>
     /// Initial terms format.
     /// </summary>
-    public static readonly int VERSION_START = 0;
+    public static readonly int VersionStart = 0;
     /// <summary>
     /// Current terms format.
     /// </summary>
-    public static readonly int VERSION_CURRENT = VERSION_START;
+    public static readonly int VersionCurrent = VersionStart;
     /// <summary>
     /// Extension of terms index file
     /// </summary>
-    internal static readonly string TERMS_INDEX_EXTENSION = "tip";
-    internal static readonly string TERMS_INDEX_CODEC_NAME = "BlockTreeTermsIndex";
+    internal static readonly string TermsIndexExtension = "tip";
+    internal static readonly string TermsIndexCodecName = "BlockTreeTermsIndex";
     /// <summary>
     /// Extension of terms meta file
     /// </summary>
-    internal static readonly string TERMS_META_EXTENSION = "tmd";
-    internal static readonly string TERMS_META_CODEC_NAME = "BlockTreeTermsMeta";
+    internal static readonly string TermsMetaExtension = "tmd";
+    internal static readonly string TermsMetaCodecName = "BlockTreeTermsMeta";
     // Open input to the main terms dict file (_X.tib)
     internal readonly IndexInput termsIn;
     // Open input to the terms index file (_X.tip)
@@ -79,14 +79,14 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
         this.segment = state.segmentInfo.name;
         try
         {
-            string termsName = IndexFileNames.SegmentFileName(segment, state.segmentSuffix, TERMS_EXTENSION);
-            termsIn = state.directory.OpenInput(termsName, state.context.WithHints(FileTypeHint.DATA));
-            version = CodecUtil.CheckIndexHeader(termsIn, TERMS_CODEC_NAME, VERSION_START, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
-            string indexName = IndexFileNames.SegmentFileName(segment, state.segmentSuffix, TERMS_INDEX_EXTENSION);
-            indexIn = state.directory.OpenInput(indexName, state.context.WithHints(FileTypeHint.INDEX));
-            CodecUtil.CheckIndexHeader(indexIn, TERMS_INDEX_CODEC_NAME, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
+            string termsName = IndexFileNames.SegmentFileName(segment, state.segmentSuffix, TermsExtension);
+            termsIn = state.directory.OpenInput(termsName, state.context.WithHints(FileTypeHint.Data));
+            version = CodecUtil.CheckIndexHeader(termsIn, TermsCodecName, VersionStart, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            string indexName = IndexFileNames.SegmentFileName(segment, state.segmentSuffix, TermsIndexExtension);
+            indexIn = state.directory.OpenInput(indexName, state.context.WithHints(FileTypeHint.Index));
+            CodecUtil.CheckIndexHeader(indexIn, TermsIndexCodecName, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
             // Read per-field details
-            string metaName = IndexFileNames.SegmentFileName(segment, state.segmentSuffix, TERMS_META_EXTENSION);
+            string metaName = IndexFileNames.SegmentFileName(segment, state.segmentSuffix, TermsMetaExtension);
             IntObjectHashMap<FieldReader> fieldMap = null;
             Exception priorE = null;
             long indexLength = -1, termsLength = -1;
@@ -94,7 +94,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
             {
                 try
                 {
-                    CodecUtil.CheckIndexHeader(metaIn, TERMS_META_CODEC_NAME, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
+                    CodecUtil.CheckIndexHeader(metaIn, TermsMetaCodecName, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
                     postingsReader.Init(metaIn, state);
                     int numFields = metaIn.ReadVInt();
                     if (numFields < 0)
@@ -121,7 +121,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
                         long sumTotalTermFreq = metaIn.ReadVLong();
                         // when frequencies are omitted, sumDocFreq=sumTotalTermFreq and only one value is
                         // written.
-                        long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.DOCS ? sumTotalTermFreq : metaIn.ReadVLong();
+                        long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.Docs ? sumTotalTermFreq : metaIn.ReadVLong();
                         int docCount = metaIn.ReadVInt();
                         BytesRef minTerm = ReadBytesRef(metaIn);
                         BytesRef maxTerm = ReadBytesRef(metaIn);

@@ -28,15 +28,15 @@ public class SortedNumericDocValuesField : Field
     /// <summary>
     /// Type for sorted numeric DocValues.
     /// </summary>
-    public static readonly FieldType TYPE = new FieldType();
-    private static readonly FieldType INDEXED_TYPE;
+    public static readonly FieldType Type = new FieldType();
+    private static readonly FieldType IndexedType;
     static SortedNumericDocValuesField()
     {
-        TYPE.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
-        TYPE.Freeze();
-        INDEXED_TYPE = new FieldType(TYPE);
-        INDEXED_TYPE.SetDocValuesSkipIndexType(DocValuesSkipIndexType.RANGE);
-        INDEXED_TYPE.Freeze();
+        Type.SetDocValuesType(DocValuesType.SortedNumeric);
+        Type.Freeze();
+        IndexedType = new FieldType(Type);
+        IndexedType.SetDocValuesSkipIndexType(DocValuesSkipIndexType.Range);
+        IndexedType.Freeze();
     }
 
     /// <summary>
@@ -48,7 +48,7 @@ public class SortedNumericDocValuesField : Field
     /// <exception cref="ArgumentException">if the field name is null</exception>
     public static SortedNumericDocValuesField IndexedField(string name, long value)
     {
-        return new SortedNumericDocValuesField(name, value, INDEXED_TYPE);
+        return new SortedNumericDocValuesField(name, value, IndexedType);
     }
 
     /// <summary>
@@ -57,7 +57,7 @@ public class SortedNumericDocValuesField : Field
     /// <param name="name">field name</param>
     /// <param name="value">64-bit long value</param>
     /// <exception cref="ArgumentException">if the field name is null</exception>
-    public SortedNumericDocValuesField(string name, long value) : this(name, value, TYPE)
+    public SortedNumericDocValuesField(string name, long value) : this(name, value, Type)
     {
     }
 

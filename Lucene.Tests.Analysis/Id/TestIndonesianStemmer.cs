@@ -20,7 +20,7 @@ public class TestIndonesianStemmer : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.KEYWORD, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Keyword, false);
             return new TokenStreamComponents(tokenizer, new IndonesianStemFilter(tokenizer));
         }
     }
@@ -29,7 +29,7 @@ public class TestIndonesianStemmer : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.KEYWORD, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Keyword, false);
             return new TokenStreamComponents(tokenizer, new IndonesianStemFilter(tokenizer, false));
         }
     }

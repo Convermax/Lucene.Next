@@ -33,7 +33,7 @@ public class TestStopFilterFactory : BaseTokenStreamFactoryTestCase
         AssertTrue(words.Contains("herself"));
         // defaults
         factory = (StopFilterFactory)TokenFilterFactory("Stop");
-        AssertEquals(EnglishAnalyzer.ENGLISH_STOP_WORDS_SET, factory.GetStopWords());
+        AssertEquals(EnglishAnalyzer.EnglishStopWordsSet, factory.GetStopWords());
         AssertEquals(false, factory.IsIgnoreCase());
     }
 

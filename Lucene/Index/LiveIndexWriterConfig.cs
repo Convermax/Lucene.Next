@@ -34,7 +34,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Compatibility version to use for this index.
     /// </summary>
-    protected int createdVersionMajor = Version.LATEST.major;
+    protected int createdVersionMajor = Version.Latest.major;
     /// <summary>
     /// <see cref="Similarity"/> to use when encoding norms.
     /// </summary>
@@ -75,7 +75,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// True if calls to <see cref="IndexWriter.Dispose()"/> should first do a commit.
     /// </summary>
-    protected bool commitOnClose = IndexWriterConfig.DEFAULT_COMMIT_ON_CLOSE;
+    protected bool commitOnClose = IndexWriterConfig.DefaultCommitOnClose;
     /// <summary>
     /// Maximum number of sparse doc-values overlays a field keeps before they are folded into one;
     /// <c>0</c> disables the feature. See <see cref="IndexWriterConfig.SetMaxDocValuesOverlays"/>.
@@ -119,13 +119,13 @@ public class LiveIndexWriterConfig
     internal LiveIndexWriterConfig(Analyzer analyzer)
     {
         this.analyzer = analyzer;
-        Volatile.Write(ref ramBufferSizeMB, IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
-        maxBufferedDocs = IndexWriterConfig.DEFAULT_MAX_BUFFERED_DOCS;
+        Volatile.Write(ref ramBufferSizeMB, IndexWriterConfig.DefaultRamBufferSizeMb);
+        maxBufferedDocs = IndexWriterConfig.DefaultMaxBufferedDocs;
         mergedSegmentWarmer = null;
         delPolicy = new KeepOnlyLastCommitDeletionPolicy();
         commit = null;
-        useCompoundFile = IndexWriterConfig.DEFAULT_USE_COMPOUND_FILE_SYSTEM;
-        openMode = OpenMode.CREATE_OR_APPEND;
+        useCompoundFile = IndexWriterConfig.DefaultUseCompoundFileSystem;
+        openMode = OpenMode.CreateOrAppend;
         similarity = IndexSearcher.GetDefaultSimilarity();
         mergeScheduler = new ConcurrentMergeScheduler();
         codec = Codec.GetDefault();
@@ -137,11 +137,11 @@ public class LiveIndexWriterConfig
         infoStream = InfoStream.GetDefault();
         mergePolicy = new TieredMergePolicy();
         flushPolicy = new FlushByRamOrCountsPolicy();
-        readerPooling = IndexWriterConfig.DEFAULT_READER_POOLING;
-        maxDocValuesOverlays = IndexWriterConfig.DEFAULT_MAX_DOC_VALUES_OVERLAYS;
-        perThreadHardLimitMB = IndexWriterConfig.DEFAULT_RAM_PER_THREAD_HARD_LIMIT_MB;
-        Interlocked.Exchange(ref maxFullFlushMergeWaitMillis, IndexWriterConfig.DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS);
-        eventListener = IIndexWriterEventListener.NO_OP_LISTENER;
+        readerPooling = IndexWriterConfig.DefaultReaderPooling;
+        maxDocValuesOverlays = IndexWriterConfig.DefaultMaxDocValuesOverlays;
+        perThreadHardLimitMB = IndexWriterConfig.DefaultRamPerThreadHardLimitMb;
+        Interlocked.Exchange(ref maxFullFlushMergeWaitMillis, IndexWriterConfig.DefaultMaxFullFlushMergeWaitMillis);
+        eventListener = IIndexWriterEventListener.NoOpListener;
     }
 
     /// <summary>
@@ -160,7 +160,7 @@ public class LiveIndexWriterConfig
     /// </para>
     /// <para>
     /// When this is set, the writer will flush whenever buffered documents and deletions use this
-    /// much RAM. Pass in <see cref="IndexWriterConfig.DISABLE_AUTO_FLUSH"/> to prevent triggering a flush
+    /// much RAM. Pass in <see cref="IndexWriterConfig.DisableAutoFlush"/> to prevent triggering a flush
     /// due to RAM usage. Note that if flushing by document count is also enabled, then the flush will
     /// be triggered by whichever comes first.
     /// </para>
@@ -183,7 +183,7 @@ public class LiveIndexWriterConfig
     /// buffered documents are flushed and therefore only parts of the RAM buffer is released.
     /// </para>
     /// <para>
-    /// The default value is <see cref="IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB"/>.
+    /// The default value is <see cref="IndexWriterConfig.DefaultRamBufferSizeMb"/>.
     /// </para>
     /// <para>
     /// Takes effect immediately, but only the next time a document is added, updated or deleted.
@@ -196,12 +196,12 @@ public class LiveIndexWriterConfig
     {
         lock (this)
         {
-            if (ramBufferSizeMB != IndexWriterConfig.DISABLE_AUTO_FLUSH && ramBufferSizeMB <= 0.0)
+            if (ramBufferSizeMB != IndexWriterConfig.DisableAutoFlush && ramBufferSizeMB <= 0.0)
             {
                 throw new ArgumentException("ramBufferSize should be > 0.0 MB when enabled");
             }
 
-            if (ramBufferSizeMB == IndexWriterConfig.DISABLE_AUTO_FLUSH && maxBufferedDocs == IndexWriterConfig.DISABLE_AUTO_FLUSH)
+            if (ramBufferSizeMB == IndexWriterConfig.DisableAutoFlush && maxBufferedDocs == IndexWriterConfig.DisableAutoFlush)
             {
                 throw new ArgumentException("at least one of ramBufferSize and maxBufferedDocs must be enabled");
             }
@@ -226,7 +226,7 @@ public class LiveIndexWriterConfig
     /// </para>
     /// <para>
     /// When this is set, the writer will flush every maxBufferedDocs added documents. Pass in
-    /// <see cref="IndexWriterConfig.DISABLE_AUTO_FLUSH"/> to prevent triggering a flush due to number of
+    /// <see cref="IndexWriterConfig.DisableAutoFlush"/> to prevent triggering a flush due to number of
     /// buffered documents. Note that if flushing by RAM usage is also enabled, then the flush will be
     /// triggered by whichever comes first.
     /// </para>
@@ -244,12 +244,12 @@ public class LiveIndexWriterConfig
     {
         lock (this)
         {
-            if (maxBufferedDocs != IndexWriterConfig.DISABLE_AUTO_FLUSH && maxBufferedDocs < 2)
+            if (maxBufferedDocs != IndexWriterConfig.DisableAutoFlush && maxBufferedDocs < 2)
             {
                 throw new ArgumentException("maxBufferedDocs must at least be 2 when enabled");
             }
 
-            if (maxBufferedDocs == IndexWriterConfig.DISABLE_AUTO_FLUSH && Volatile.Read(ref ramBufferSizeMB) == IndexWriterConfig.DISABLE_AUTO_FLUSH)
+            if (maxBufferedDocs == IndexWriterConfig.DisableAutoFlush && Volatile.Read(ref ramBufferSizeMB) == IndexWriterConfig.DisableAutoFlush)
             {
                 throw new ArgumentException("at least one of ramBufferSize and maxBufferedDocs must be enabled");
             }
@@ -553,7 +553,7 @@ public class LiveIndexWriterConfig
         sb.Append("delPolicy=").Append(GetIndexDeletionPolicy().GetType().GetName()).Append("\n");
         IndexCommit commit = GetIndexCommit();
         sb.Append("commit=").Append(commit == null ? "null" : commit).Append("\n");
-        sb.Append("openMode=").Append(GetOpenMode()).Append("\n");
+        sb.Append("openMode=").Append(GetOpenMode().Name()).Append("\n");
         sb.Append("similarity=").Append(GetSimilarity().GetType().GetName()).Append("\n");
         sb.Append("mergeScheduler=").Append(GetMergeScheduler()).Append("\n");
         sb.Append("codec=").Append(GetCodec()).Append("\n");

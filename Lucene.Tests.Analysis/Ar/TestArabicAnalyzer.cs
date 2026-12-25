@@ -73,11 +73,11 @@ public class TestArabicAnalyzer : BaseTokenStreamTestCase
     public virtual void TestWithStemExclusionSet()
     {
         CharArraySet set = new CharArraySet(AsSet("ساهدهات"), false);
-        ArabicAnalyzer a = new ArabicAnalyzer(CharArraySet.EMPTY_SET, set);
+        ArabicAnalyzer a = new ArabicAnalyzer(CharArraySet.EmptySet, set);
         AssertAnalyzesTo(a, "كبيرة the quick ساهدهات", new string[] { "كبير", "the", "quick", "ساهدهات" });
         AssertAnalyzesTo(a, "كبيرة the quick ساهدهات", new string[] { "كبير", "the", "quick", "ساهدهات" });
         a.Dispose();
-        a = new ArabicAnalyzer(CharArraySet.EMPTY_SET, CharArraySet.EMPTY_SET);
+        a = new ArabicAnalyzer(CharArraySet.EmptySet, CharArraySet.EmptySet);
         AssertAnalyzesTo(a, "كبيرة the quick ساهدهات", new string[] { "كبير", "the", "quick", "ساهد" });
         AssertAnalyzesTo(a, "كبيرة the quick ساهدهات", new string[] { "كبير", "the", "quick", "ساهد" });
         a.Dispose();
@@ -99,7 +99,7 @@ public class TestArabicAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         ArabicAnalyzer a = new ArabicAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 }

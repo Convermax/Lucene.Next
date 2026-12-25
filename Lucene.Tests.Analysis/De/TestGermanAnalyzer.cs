@@ -27,7 +27,7 @@ public class TestGermanAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestStemExclusionTable()
     {
-        GermanAnalyzer a = new GermanAnalyzer(CharArraySet.EMPTY_SET, new CharArraySet(AsSet("tischen"), false));
+        GermanAnalyzer a = new GermanAnalyzer(CharArraySet.EmptySet, new CharArraySet(AsSet("tischen"), false));
         CheckOneTerm(a, "tischen", "tischen");
         a.Dispose();
     }
@@ -51,7 +51,7 @@ public class TestGermanAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         GermanAnalyzer a = new GermanAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 }

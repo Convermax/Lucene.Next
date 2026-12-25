@@ -77,8 +77,8 @@ public class TestBytesRefArray : LuceneTestCase
                 stringList.Add(randomRealisticUnicodeString);
             }
 
-            Collections.Sort(stringList, TestUtil.STRING_CODEPOINT_COMPARATOR);
-            IBytesRefIterator iter = list.GetEnumerator(Random().NextBoolean() ? Comparator.NaturalOrder<BytesRef>() : BytesRefComparator.NATURAL);
+            Collections.Sort(stringList, TestUtil.StringCodepointComparator);
+            IBytesRefIterator iter = list.GetEnumerator(Random().NextBoolean() ? Comparator.NaturalOrder<BytesRef>() : BytesRefComparator.Natural);
             int i = 0;
             BytesRef next;
             while ((next = iter.Next()) != null)
@@ -122,8 +122,8 @@ public class TestBytesRefArray : LuceneTestCase
                 stringList.Add(randomRealisticUnicodeString);
             }
 
-            Collections.Sort(stringList, TestUtil.STRING_CODEPOINT_COMPARATOR);
-            BytesRefArray.SortState state = list.Sort(Random().NextBoolean() ? Comparator.NaturalOrder<BytesRef>() : BytesRefComparator.NATURAL, true);
+            Collections.Sort(stringList, TestUtil.StringCodepointComparator);
+            BytesRefArray.SortState state = list.Sort(Random().NextBoolean() ? Comparator.NaturalOrder<BytesRef>() : BytesRefComparator.Natural, true);
             BytesRefArray.IIndexedBytesRefIterator iter = list.GetEnumerator(state);
             int i = 0;
             int lastOrd = -1;

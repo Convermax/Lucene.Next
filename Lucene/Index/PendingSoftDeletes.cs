@@ -64,7 +64,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
         {
             int newDelCount;
             var iterator = FieldExistsQuery.GetDocValuesDocIdSetIterator(field, reader);
-            if (iterator != null && iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            if (iterator != null && iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
                 iterator = FieldExistsQuery.GetDocValuesDocIdSetIterator(field, reader);
                 newDelCount = ApplySoftDeletes(iterator, GetMutableBits());
@@ -124,7 +124,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
         int newDeletes = 0;
         int docID;
         DocValuesFieldUpdates.Iterator hasValue = iterator is DocValuesFieldUpdates.Iterator ? (DocValuesFieldUpdates.Iterator)iterator : null;
-        while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+        while ((docID = iterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
             if (hasValue == null || hasValue.HasValue())
             {
@@ -204,7 +204,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
             // big segments that don't even have any docs in the soft deletes field. In such a case it's
             // simply
             // enough to look at the FieldInfo for the field and check if the field has DocValues
-            if (fieldInfo != null && fieldInfo.GetDocValuesType() != DocValuesType.NONE)
+            if (fieldInfo != null && fieldInfo.GetDocValuesType() != DocValuesType.None)
             {
                 // in order to get accurate numbers we need to have at least one reader see here.
                 OnNewReader(readerIOSupplier(), info);
@@ -245,7 +245,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
 
             try
             {
-                return segInfo.GetCodec().FieldInfosFormat().Read(dir, segInfo, "", IOContext.READONCE);
+                return segInfo.GetCodec().FieldInfosFormat().Read(dir, segInfo, "", IOContext.Readonce);
             }
             finally
             {
@@ -256,7 +256,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
         {
             FieldInfosFormat fisFormat = segInfo.GetCodec().FieldInfosFormat();
             string segmentSuffix = LongUtils.ToString(info.GetFieldInfosGen(), Character.MaxRadix);
-            return fisFormat.Read(dir, segInfo, segmentSuffix, IOContext.READONCE);
+            return fisFormat.Read(dir, segInfo, segmentSuffix, IOContext.Readonce);
         }
     }
 
@@ -276,7 +276,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
         if (softDeletedDocs != null)
         {
             int doc;
-            while ((doc = softDeletedDocs.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((doc = softDeletedDocs.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 if (hardDeletes == null || hardDeletes[doc])
                 {

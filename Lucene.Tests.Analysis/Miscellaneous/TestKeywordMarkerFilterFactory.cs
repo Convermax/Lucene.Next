@@ -9,7 +9,7 @@ public class TestKeywordMarkerFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("dogs cats");
         TokenStream stream = WhitespaceMockTokenizer(reader);
-        stream = TokenFilterFactory("KeywordMarker", Version.LATEST, new StringMockResourceLoader("cats"), "protected", "protwords.txt").Create(stream);
+        stream = TokenFilterFactory("KeywordMarker", Version.Latest, new StringMockResourceLoader("cats"), "protected", "protwords.txt").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "dog", "cats" });
     }
@@ -27,7 +27,7 @@ public class TestKeywordMarkerFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("dogs cats birds");
         TokenStream stream = WhitespaceMockTokenizer(reader);
-        stream = TokenFilterFactory("KeywordMarker", Version.LATEST, new StringMockResourceLoader("cats"), "protected", "protwords.txt", "pattern", "birds|Dogs").Create(stream);
+        stream = TokenFilterFactory("KeywordMarker", Version.Latest, new StringMockResourceLoader("cats"), "protected", "protwords.txt", "pattern", "birds|Dogs").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "dog", "cats", "birds" });
     }
@@ -36,7 +36,7 @@ public class TestKeywordMarkerFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("dogs cats Cats");
         TokenStream stream = WhitespaceMockTokenizer(reader);
-        stream = TokenFilterFactory("KeywordMarker", Version.LATEST, new StringMockResourceLoader("cats"), "protected", "protwords.txt", "ignoreCase", "true").Create(stream);
+        stream = TokenFilterFactory("KeywordMarker", Version.Latest, new StringMockResourceLoader("cats"), "protected", "protwords.txt", "ignoreCase", "true").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "dog", "cats", "Cats" });
     }
@@ -54,7 +54,7 @@ public class TestKeywordMarkerFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("dogs cats Cats Birds birds");
         TokenStream stream = WhitespaceMockTokenizer(reader);
-        stream = TokenFilterFactory("KeywordMarker", Version.LATEST, new StringMockResourceLoader("cats"), "protected", "protwords.txt", "pattern", "birds", "ignoreCase", "true").Create(stream);
+        stream = TokenFilterFactory("KeywordMarker", Version.Latest, new StringMockResourceLoader("cats"), "protected", "protwords.txt", "pattern", "birds", "ignoreCase", "true").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "dog", "cats", "Cats", "Birds", "birds" });
     }

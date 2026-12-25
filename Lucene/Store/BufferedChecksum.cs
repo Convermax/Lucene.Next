@@ -13,11 +13,11 @@ public class BufferedChecksum : Checksum
     /// <summary>
     /// Default buffer size: 1024
     /// </summary>
-    public static readonly int DEFAULT_BUFFERSIZE = 1024;
+    public static readonly int DefaultBuffersize = 1024;
     /// <summary>
-    /// Create a new BufferedChecksum with <see cref="DEFAULT_BUFFERSIZE"/>
+    /// Create a new BufferedChecksum with <see cref="DefaultBuffersize"/>
     /// </summary>
-    public BufferedChecksum(Checksum @in) : this(@in, DEFAULT_BUFFERSIZE)
+    public BufferedChecksum(Checksum @in) : this(@in, DefaultBuffersize)
     {
     }
 
@@ -63,7 +63,7 @@ public class BufferedChecksum : Checksum
     {
         if (upto + sizeof(short) > buffer.Length)
             Flush();
-        BitUtil.VH_LE_SHORT.Set(buffer, upto, val);
+        BitUtil.VhLeShort.Set(buffer, upto, val);
         upto += sizeof(short);
     }
 
@@ -71,7 +71,7 @@ public class BufferedChecksum : Checksum
     {
         if (upto + sizeof(int) > buffer.Length)
             Flush();
-        BitUtil.VH_LE_INT.Set(buffer, upto, val);
+        BitUtil.VhLeInt.Set(buffer, upto, val);
         upto += sizeof(int);
     }
 
@@ -79,7 +79,7 @@ public class BufferedChecksum : Checksum
     {
         if (upto + sizeof(long) > buffer.Length)
             Flush();
-        BitUtil.VH_LE_LONG.Set(buffer, upto, val);
+        BitUtil.VhLeLong.Set(buffer, upto, val);
         upto += sizeof(long);
     }
 

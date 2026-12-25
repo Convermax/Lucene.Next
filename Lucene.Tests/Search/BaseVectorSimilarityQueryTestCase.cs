@@ -94,7 +94,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         KnnSearchStrategy strategy = new KnnSearchStrategy.Hnsw(42);
         // Default strategy is exposed via getter.
         AbstractVectorSimilarityQuery defaultQuery = GetVectorQuery(field, vector, 0.4F, 0.5F, null);
-        AssertEquals(AbstractVectorSimilarityQuery.DEFAULT_STRATEGY, defaultQuery.GetSearchStrategy());
+        AssertEquals(AbstractVectorSimilarityQuery.DefaultStrategy, defaultQuery.GetSearchStrategy());
         // Custom strategy is propagated through to the getter.
         AbstractVectorSimilarityQuery customQuery = GetVectorQuery(field, vector, 0.4F, 0.5F, null, strategy);
         AssertSame(strategy, customQuery.GetSearchStrategy());
@@ -105,7 +105,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         string field = "f";
         V vector = GetRandomVector(dim);
         Q query = GetVectorQuery(field, vector, 0.4F, 0.5F, null, null);
-        AssertSame(AbstractVectorSimilarityQuery.DEFAULT_STRATEGY, query.GetSearchStrategy());
+        AssertSame(AbstractVectorSimilarityQuery.DefaultStrategy, query.GetSearchStrategy());
     }
 
     /// <summary>
@@ -127,10 +127,10 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
     public virtual void TestIllegalParams()
     {
-        ExpectThrows(typeof(ArgumentException), () => GetVectorQuery(vectorField, GetRandomVector(dim), Float.NaN, DEFAULT_DECAY, null));
+        ExpectThrows(typeof(ArgumentException), () => GetVectorQuery(vectorField, GetRandomVector(dim), Float.NaN, DefaultDecay, null));
         ExpectThrows(typeof(ArgumentException), () => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, Float.NaN, null));
-        ExpectThrows(typeof(ArgumentException), () => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, MathUtils.NextDown(DECAY_MAX_APPROXIMATION), null));
-        ExpectThrows(typeof(ArgumentException), () => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, MathUtils.NextUp(DECAY_MAX_QUALITY), null));
+        ExpectThrows(typeof(ArgumentException), () => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, MathUtils.NextDown(DecayMaxApproximation), null));
+        ExpectThrows(typeof(ArgumentException), () => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, MathUtils.NextUp(DecayMaxQuality), null));
     }
 
     public virtual void TestEmptyIndex()
@@ -141,7 +141,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
-            Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
+            Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, null);
             // Check that no vectors are found
             AssertEquals(0, searcher.Count(query));
         }
@@ -155,11 +155,11 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             IndexSearcher searcher = NewSearcher(reader);
             AssumeTrue("graph is disconnected", HnswUtil.GraphIsRooted(reader, vectorField));
             // All vectors are above -Infinity
-            Query query1 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
+            Query query1 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, null);
             // Check that all vectors are found
             AssertEquals(numDocs, searcher.Count(query1));
             // No vectors are above +Infinity
-            Query query2 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.POSITIVE_INFINITY, DECAY_MAX_QUALITY, null);
+            Query query2 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.PositiveInfinity, DecayMaxQuality, null);
             // Check that no vectors are found
             AssertEquals(0, searcher.Count(query2));
         }
@@ -176,7 +176,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         {
             AssumeTrue("graph is disconnected", HnswUtil.GraphIsRooted(reader, vectorField));
             IndexSearcher searcher = NewSearcher(reader);
-            Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, filter);
+            Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, filter);
             ScoreDoc[] scoreDocs = searcher.Search(query, numDocs).scoreDocs;
             foreach (ScoreDoc scoreDoc in scoreDocs)
             {
@@ -198,12 +198,12 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             IndexSearcher searcher = NewSearcher(reader);
             // Non-existent field
             Query filter1 = new TermQuery(new Term("random_field", "random_value"));
-            Query query1 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, filter1);
+            Query query1 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, filter1);
             // Check that no vectors are found
             AssertEquals(0, searcher.Count(query1));
             // Field exists, but value of -1 is not indexed
             Query filter2 = IntField.NewExactQuery(idField, -1);
-            Query query2 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, filter2);
+            Query query2 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, filter2);
             // Check that no vectors are found
             AssertEquals(0, searcher.Count(query2));
         }
@@ -217,10 +217,10 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
-            Query query = GetVectorQuery(vectorField, GetRandomVector(newDim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
+            Query query = GetVectorQuery(vectorField, GetRandomVector(newDim), Float.NegativeInfinity, DecayMaxQuality, null);
             // Check that an exception for differing dimensions is thrown
             ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => searcher.Count(query));
-            AssertEquals(String.Format(Locale.ROOT, "vector query dimension: {0} differs from field dimension: {1}", newDim, dim), e.GetMessage());
+            AssertEquals(String.Format(Locale.Root, "vector query dimension: {0} differs from field dimension: {1}", newDim, dim), e.GetMessage());
         }
     }
 
@@ -231,10 +231,10 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         {
             IndexSearcher searcher = NewSearcher(reader);
             // Non-existent field
-            Query query1 = GetVectorQuery("random_field", GetRandomVector(dim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
+            Query query1 = GetVectorQuery("random_field", GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, null);
             AssertEquals(0, searcher.Count(query1));
             // Indexed as int field
-            Query query2 = GetVectorQuery(idField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
+            Query query2 = GetVectorQuery(idField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, null);
             AssertEquals(0, searcher.Count(query2));
         }
     }
@@ -254,7 +254,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             {
                 AssumeTrue("graph is disconnected", HnswUtil.GraphIsRooted(reader, vectorField));
                 IndexSearcher searcher = NewSearcher(reader);
-                Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
+                Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, null);
                 ScoreDoc[] scoreDocs = searcher.Search(query, numDocs).scoreDocs;
                 foreach (ScoreDoc scoreDoc in scoreDocs)
                 {
@@ -275,12 +275,12 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             // Delete all documents
-            w.DeleteDocuments(MatchAllDocsQuery.INSTANCE);
+            w.DeleteDocuments(MatchAllDocsQuery.Instance);
             w.Commit();
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
+                Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, null);
                 // Check that no vectors are found
                 AssertEquals(0, searcher.Count(query));
             }
@@ -296,7 +296,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
-            Query query1 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
+            Query query1 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, null);
             ScoreDoc[] scoreDocs1 = searcher.Search(query1, numDocs).scoreDocs;
             Query query2 = new BoostQuery(query1, boost);
             ScoreDoc[] scoreDocs2 = searcher.Search(query2, numDocs).scoreDocs;
@@ -342,7 +342,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
-            Query query = GetVectorQuery(vectorField, queryVector, resultSimilarity, DECAY_MAX_QUALITY, null);
+            Query query = GetVectorQuery(vectorField, queryVector, resultSimilarity, DecayMaxQuality, null);
             ScoreDoc[] scoreDocs = searcher.Search(query, numDocs).scoreDocs;
             foreach (ScoreDoc scoreDoc in scoreDocs)
             {
@@ -371,11 +371,11 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
-            Query query = GetThrowingVectorQuery(vectorField, queryVector, resultSimilarity, DECAY_MAX_APPROXIMATION, filter);
-            // Falls back to exact search, even with DECAY_MAX_APPROXIMATION
+            Query query = GetThrowingVectorQuery(vectorField, queryVector, resultSimilarity, DecayMaxApproximation, filter);
+            // Falls back to exact search, even with DecayMaxApproximation
             ExpectThrows(typeof(NotSupportedException), () => searcher.Count(query));
-            Query exactQuery = GetThrowingVectorQuery(vectorField, queryVector, Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
-            // Exact search should be used directly with DECAY_MAX_QUALITY
+            Query exactQuery = GetThrowingVectorQuery(vectorField, queryVector, Float.NegativeInfinity, DecayMaxQuality, null);
+            // Exact search should be used directly with DecayMaxQuality
             ExpectThrows(typeof(NotSupportedException), () => searcher.Count(exactQuery));
         }
     }
@@ -392,7 +392,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         float resultSimilarity = GetSimilarity(vectors, queryVector, targetVisited);
         Query filter = IntField.NewSetQuery(idField, GetFiltered(numFiltered));
         using (Directory indexStore = GetIndexStore(vectors))
-        using (IndexWriter w = new IndexWriter(indexStore, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, 0)))))
+        using (IndexWriter w = new IndexWriter(indexStore, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DefaultMaxConn, DefaultBeamWidth, 0)))))
         {
             // Force merge because smaller segments have few filtered docs and often fall back to exact
             // search, making this test flaky
@@ -401,8 +401,8 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             using (IndexReader reader = DirectoryReader.Open(indexStore))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                // Use DECAY_MAX_APPROXIMATION to avoid fallback to exact search
-                Query query = GetThrowingVectorQuery(vectorField, queryVector, resultSimilarity, DECAY_MAX_APPROXIMATION, filter);
+                // Use DecayMaxApproximation to avoid fallback to exact search
+                Query query = GetThrowingVectorQuery(vectorField, queryVector, resultSimilarity, DecayMaxApproximation, filter);
                 // Does not fall back to exact search
                 AssertTrue(searcher.Count(query) <= numFiltered);
             }
@@ -423,10 +423,10 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             IndexSearcher searcher = NewSearcher(reader);
             // This query is cacheable, explicitly prevent it
             searcher.SetQueryCache(null);
-            // Use Math.nextDown(DECAY_MAX_QUALITY) to ensure approximate graph search is used,
-            // since DECAY_MAX_QUALITY now triggers exact search which bypasses graph traversal
-            float highQualityNoExact = MathUtils.NextDown(DECAY_MAX_QUALITY);
-            Query query = new CountingQuery(GetVectorQuery(vectorField, queryVector, Float.NEGATIVE_INFINITY, highQualityNoExact, null));
+            // Use Math.nextDown(DecayMaxQuality) to ensure approximate graph search is used,
+            // since DecayMaxQuality now triggers exact search which bypasses graph traversal
+            float highQualityNoExact = MathUtils.NextDown(DecayMaxQuality);
+            Query query = new CountingQuery(GetVectorQuery(vectorField, queryVector, Float.NegativeInfinity, highQualityNoExact, null));
             // Expect some results without timeout
             AssertEquals(numDocs, searcher.Count(query));
             // Immediately timeout
@@ -440,7 +440,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             // Test timeout with filter
             int numFiltered = Random().NextInt(numDocs / 2, numDocs);
             Query filter = IntField.NewSetQuery(idField, GetFiltered(numFiltered));
-            Query filteredQuery = new CountingQuery(GetVectorQuery(vectorField, queryVector, Float.NEGATIVE_INFINITY, highQualityNoExact, filter));
+            Query filteredQuery = new CountingQuery(GetVectorQuery(vectorField, queryVector, Float.NegativeInfinity, highQualityNoExact, filter));
             // Set a timeout which is never met
             searcher.SetTimeout(() => false);
             AssertEquals(numFiltered, searcher.Count(filteredQuery));
@@ -497,13 +497,13 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     internal Directory GetIndexStore(params V[] vectors)
     {
         Directory dir = NewDirectory();
-        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, 0)))))
+        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DefaultMaxConn, DefaultBeamWidth, 0)))))
         {
             for (int i = 0; i < vectors.Length; ++i)
             {
                 Document doc = new Document();
                 doc.Add(GetVectorField(vectorField, vectors[i], function));
-                doc.Add(new IntField(idField, i, Field.Store.YES));
+                doc.Add(new IntField(idField, i, Field.Store.Yes));
                 writer.AddDocument(doc);
             }
         }
@@ -522,7 +522,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             {
                 Document doc = new Document();
                 doc.Add(GetVectorField(vectorField, vectors[i], function));
-                doc.Add(new IntField(idField, i, Field.Store.YES));
+                doc.Add(new IntField(idField, i, Field.Store.Yes));
                 writer.AddDocument(doc);
             }
         }
@@ -592,7 +592,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
                 int count = 0;
                 DocIdSetIterator iterator = scorer.GetEnumerator();
-                while (iterator.NextDoc() != NO_MORE_DOCS)
+                while (iterator.NextDoc() != NoMoreDocs)
                 {
                     count++;
                 }
@@ -615,7 +615,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
         public override string ToString(string field)
         {
-            return String.Format(Locale.ROOT, "{0}[{1}]", GetType().GetSimpleName(), @delegate.ToString(field));
+            return String.Format(Locale.Root, "{0}[{1}]", GetType().GetSimpleName(), @delegate.ToString(field));
         }
 
         public override void Visit(QueryVisitor visitor)

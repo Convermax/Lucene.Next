@@ -34,17 +34,17 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
         {
             if (bpos == false)
             {
-                return IntervalIterator.NO_MORE_INTERVALS;
+                return IntervalIterator.NoMoreIntervals;
             }
 
-            while (a.NextInterval() != IntervalIterator.NO_MORE_INTERVALS)
+            while (a.NextInterval() != IntervalIterator.NoMoreIntervals)
             {
                 while (b.End() < a.Start())
                 {
-                    if (b.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
+                    if (b.NextInterval() == IntervalIterator.NoMoreIntervals)
                     {
                         bpos = false;
-                        return IntervalIterator.NO_MORE_INTERVALS;
+                        return IntervalIterator.NoMoreIntervals;
                     }
                 }
 
@@ -55,7 +55,7 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
             }
 
             bpos = false;
-            return IntervalIterator.NO_MORE_INTERVALS;
+            return IntervalIterator.NoMoreIntervals;
         }
     }
 
@@ -80,7 +80,7 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
         IList<IntervalsSource> pulledUp = Disjunctions.PullUp(Arrays.AsList(source, reference), true, (ss) => new OverlappingIntervalsSource(ss[0], ss[1]));
-        if (maxGaps != Disjunctions.UNLIMITED_GAPS)
+        if (maxGaps != Disjunctions.UnlimitedGaps)
         {
             // the expanded sources have nothing left to expand, so this only applies the limit
             IList<IntervalsSource> limited = new List<IntervalsSource>();

@@ -22,7 +22,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
         /// <summary>
         /// Eight bytes that sort like longs from a random distribution.
         /// </summary>
-        LONGS, SHORT_RANDOM, LONG_RANDOM, SHARED_PREFIX, FEW_DISTINCT, FIXED_LENGTH
+        Longs, ShortRandom, LongRandom, SharedPrefix, FewDistinct, FixedLength
     }
 
     private readonly IList<Func<BytesRef>> regions = new List<Func<BytesRef>>();
@@ -34,7 +34,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
     {
         Random random = LuceneTestCase.Random();
 
-        int maxLength = kind == Kind.BINARY ? 1024 : 300;
+        int maxLength = kind == Kind.Binary ? 1024 : 300;
         regions.Add(Generator(shape, maxLength));
         if (random.NextInt(4) == 0)
         {
@@ -46,7 +46,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
         }
 
         double missingProbability = new double[] { 0, 0, 0.3, 0.9 }[random.NextInt(4)];
-        int maxValuesPerDoc = kind == Kind.SORTED_SET && random.NextBoolean() ? random.NextInt(2, 6) : 1;
+        int maxValuesPerDoc = kind == Kind.SortedSet && random.NextBoolean() ? random.NextInt(2, 6) : 1;
         values = new BytesRef[numDocs][];
         for (int id = 0; id < numDocs; id++)
         {
@@ -67,7 +67,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
         Random random = LuceneTestCase.Random();
         switch (shape)
         {
-            case Shape.LONGS:
+            case Shape.Longs:
                 {
                     RandomLongValues longs = RandomLongValues.Random(random);
                     return () =>
@@ -77,11 +77,11 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
                         return new BytesRef(encoded);
                     };
                 }
-            case Shape.SHORT_RANDOM:
+            case Shape.ShortRandom:
                 return () => RandomBytes(random.NextInt(17));
-            case Shape.LONG_RANDOM:
+            case Shape.LongRandom:
                 return () => RandomBytes(random.NextInt(maxLength + 1));
-            case Shape.SHARED_PREFIX:
+            case Shape.SharedPrefix:
                 {
                     byte[] prefix = RandomBytes(random.NextInt(1, 41)).bytes;
                     return () =>
@@ -93,7 +93,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
                         return new BytesRef(value);
                     };
                 }
-            case Shape.FEW_DISTINCT:
+            case Shape.FewDistinct:
                 {
                     BytesRef[] pool = new BytesRef[random.NextInt(1, 301)];
                     for (int i = 0; i < pool.Length; i++)
@@ -103,7 +103,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
 
                     return () => pool[random.NextInt(pool.Length)];
                 }
-            case Shape.FIXED_LENGTH:
+            case Shape.FixedLength:
                 {
                     int length = random.NextInt(1, 31);
                     return () => RandomBytes(length);
@@ -144,13 +144,13 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
         {
             switch (kind)
             {
-                case Kind.BINARY:
-                    doc.Add(new BinaryDocValuesField(FIELD, value));
+                case Kind.Binary:
+                    doc.Add(new BinaryDocValuesField(FieldName, value));
                     break;
-                case Kind.SORTED:
+                case Kind.Sorted:
                     doc.Add(SortedField(value));
                     break;
-                case Kind.SORTED_SET:
+                case Kind.SortedSet:
                     {
                         doc.Add(SortedSetField(value));
                         if (LuceneTestCase.Random().NextBoolean())
@@ -163,25 +163,25 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
                     break;
                 // $CASES-OMITTED$
                 default:
-                    throw new InvalidOperationException(kind.ToString());
+                    throw new InvalidOperationException(kind.Name());
             }
         }
     }
 
     private SortedDocValuesField SortedField(BytesRef value)
     {
-        return skipIndex ? SortedDocValuesField.IndexedField(FIELD, value) : new SortedDocValuesField(FIELD, value);
+        return skipIndex ? SortedDocValuesField.IndexedField(FieldName, value) : new SortedDocValuesField(FieldName, value);
     }
 
     private SortedSetDocValuesField SortedSetField(BytesRef value)
     {
-        return skipIndex ? SortedSetDocValuesField.IndexedField(FIELD, value) : new SortedSetDocValuesField(FIELD, value);
+        return skipIndex ? SortedSetDocValuesField.IndexedField(FieldName, value) : new SortedSetDocValuesField(FieldName, value);
     }
 
     internal override void ApplyUpdates(RandomIndexWriter writer)
     {
         Random random = LuceneTestCase.Random();
-        if (kind != Kind.BINARY || random.NextBoolean())
+        if (kind != Kind.Binary || random.NextBoolean())
         {
             return;
         }
@@ -194,7 +194,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
             {
                 BytesRef value = regions[0]();
                 values[id] = new BytesRef[] { value };
-                writer.UpdateBinaryDocValue(IdTerm(id), FIELD, value);
+                writer.UpdateBinaryDocValue(IdTerm(id), FieldName, value);
             }
         }
     }
@@ -236,16 +236,16 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
         {
             switch (outer.kind)
             {
-                case Kind.SORTED:
-                    return reader.GetSortedDocValues(FIELD);
-                case Kind.SORTED_SET:
+                case Kind.Sorted:
+                    return reader.GetSortedDocValues(FieldName);
+                case Kind.SortedSet:
                     {
-                        SortedSetDocValues sortedSet = reader.GetSortedSetDocValues(FIELD);
+                        SortedSetDocValues sortedSet = reader.GetSortedSetDocValues(FieldName);
                         return sortedSet == null ? null : DocValues.UnwrapSingleton(sortedSet);
                     }
                 // $CASES-OMITTED$
                 default:
-                    throw new InvalidOperationException(outer.kind.ToString());
+                    throw new InvalidOperationException(outer.kind.Name());
             }
         }
 
@@ -253,18 +253,18 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
         {
             switch (outer.kind)
             {
-                case Kind.BINARY:
-                    return reader.GetBinaryDocValues(FIELD);
-                case Kind.SORTED:
-                    return reader.GetSortedDocValues(FIELD);
-                case Kind.SORTED_SET:
+                case Kind.Binary:
+                    return reader.GetBinaryDocValues(FieldName);
+                case Kind.Sorted:
+                    return reader.GetSortedDocValues(FieldName);
+                case Kind.SortedSet:
                     {
                         SortedDocValues singleton = LuceneTestCase.Random().NextBoolean() ? NewSorted() : null;
-                        return singleton != null ? singleton : reader.GetSortedSetDocValues(FIELD);
+                        return singleton != null ? singleton : reader.GetSortedSetDocValues(FieldName);
                     }
                 // $CASES-OMITTED$
                 default:
-                    throw new InvalidOperationException(outer.kind.ToString());
+                    throw new InvalidOperationException(outer.kind.Name());
             }
         }
 
@@ -272,20 +272,20 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
         {
             switch (outer.kind)
             {
-                case Kind.BINARY:
+                case Kind.Binary:
                     {
                     }
 
                     break; // no bulk methods to check
-                case Kind.SORTED:
+                case Kind.Sorted:
                     CheckOrdinalRangeIntoBitSet();
                     break;
-                case Kind.SORTED_SET:
+                case Kind.SortedSet:
                     CheckOrdinalRangeIntoBitSet();
                     break;
                 // $CASES-OMITTED$
                 default:
-                    throw new InvalidOperationException(outer.kind.ToString());
+                    throw new InvalidOperationException(outer.kind.Name());
             }
         }
 
@@ -306,7 +306,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
                 if (random.NextBoolean())
                 {
                     position = sorted.Advance(random.NextInt(maxDoc));
-                    if (position == NO_MORE_DOCS)
+                    if (position == NoMoreDocs)
                     {
                         continue;
                     }

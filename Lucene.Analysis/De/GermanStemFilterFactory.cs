@@ -22,7 +22,7 @@ public class GermanStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "germanStem";
+    public static readonly string Name = "germanStem";
     /// <summary>
     /// Creates a new GermanStemFilterFactory
     /// </summary>

@@ -91,12 +91,12 @@ public class TestIndexedDISI : LuceneTestCase
         // Not tested here so fixed to isolate factors
         byte denseRankPower = 9;
         int jumpTableentryCount;
-        using (IndexOutput @out = dir.CreateOutput("bar", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("bar", IOContext.Default))
         {
             jumpTableentryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, cardinality), @out, denseRankPower);
         }
 
-        using (IndexInput @in = dir.OpenInput("bar", IOContext.DEFAULT))
+        using (IndexInput @in = dir.OpenInput("bar", IOContext.Default))
         {
             BitSetIterator disi2 = new BitSetIterator(set, cardinality);
             int doc = disi2.DocID();
@@ -110,7 +110,7 @@ public class TestIndexedDISI : LuceneTestCase
             IndexedDISI disi = new IndexedDISI(@in, 0L, @in.Length(), jumpTableentryCount, denseRankPower, cardinality);
             // Advance 1 docID beyond end
             AssertFalse("There should be no set bit beyond the valid docID range", disi.AdvanceExact(set.Length()));
-            disi.Advance(doc); // Should be the special docID signifyin NO_MORE_DOCS from the BitSetIterator
+            disi.Advance(doc); // Should be the special docID signifyin NoMoreDocs from the BitSetIterator
             AssertEquals("The index when advancing beyond the last defined docID should be correct", index, disi.Index() + 1);
         }
     }
@@ -138,12 +138,12 @@ public class TestIndexedDISI : LuceneTestCase
         {
             int cardinality = set.Cardinality();
             int jumpTableEntryCount;
-            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.Default))
             {
                 jumpTableEntryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, cardinality), @out, denseRankPower);
             }
 
-            using (IndexInput fullInput = dir.OpenInput("foo", IOContext.DEFAULT))
+            using (IndexInput fullInput = dir.OpenInput("foo", IOContext.Default))
             {
                 IndexInput blockData = IndexedDISI.CreateBlockSlice(fullInput, "blocks", 0, fullInput.Length(), jumpTableEntryCount);
                 blockData.Seek(Random().NextInt((int)blockData.Length()));
@@ -217,13 +217,13 @@ public class TestIndexedDISI : LuceneTestCase
         byte denseRankPower = Rarely() ? unchecked((byte)-1) : (byte)(Random().NextInt(7) + 7); // sane + chance of disable
         long length;
         int jumpTableentryCount;
-        using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("foo", IOContext.Default))
         {
             jumpTableentryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, cardinality), @out, denseRankPower);
             length = @out.GetFilePointer();
         }
 
-        using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+        using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
         {
             for (int i = 0; i < set.Length(); i++)
             {
@@ -317,37 +317,37 @@ public class TestIndexedDISI : LuceneTestCase
             FixedBitSet set = new FixedBitSet(200000);
             int start = 65536 + Random().NextInt(100);
             byte denseRankPower = Rarely() ? unchecked((byte)-1) : (byte)(Random().NextInt(7) + 7); // sane + chance of disable
-            // we set MAX_ARRAY_LENGTH bits so the encoding will be sparse
-            set.Set(start, start + IndexedDISI.MAX_ARRAY_LENGTH);
+            // we set MaxArrayLength bits so the encoding will be sparse
+            set.Set(start, start + IndexedDISI.MaxArrayLength);
             long length;
             int jumpTableEntryCount;
-            using (IndexOutput @out = dir.CreateOutput("sparse", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("sparse", IOContext.Default))
             {
-                jumpTableEntryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, IndexedDISI.MAX_ARRAY_LENGTH), @out, denseRankPower);
+                jumpTableEntryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, IndexedDISI.MaxArrayLength), @out, denseRankPower);
                 length = @out.GetFilePointer();
             }
 
-            using (IndexInput @in = dir.OpenInput("sparse", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("sparse", IOContext.Default))
             {
-                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableEntryCount, denseRankPower, IndexedDISI.MAX_ARRAY_LENGTH);
+                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableEntryCount, denseRankPower, IndexedDISI.MaxArrayLength);
                 AssertEquals(start, disi.NextDoc());
-                AssertEquals(IndexedDISI.Method.SPARSE, disi.method);
+                AssertEquals(IndexedDISI.Method.Sparse, disi.method);
             }
 
             DoTest(set, dir);
             // now we set one more bit so the encoding will be dense
-            set.Set(start + IndexedDISI.MAX_ARRAY_LENGTH + Random().NextInt(100));
-            using (IndexOutput @out = dir.CreateOutput("bar", IOContext.DEFAULT))
+            set.Set(start + IndexedDISI.MaxArrayLength + Random().NextInt(100));
+            using (IndexOutput @out = dir.CreateOutput("bar", IOContext.Default))
             {
-                IndexedDISI.WriteBitSet(new BitSetIterator(set, IndexedDISI.MAX_ARRAY_LENGTH + 1), @out, denseRankPower);
+                IndexedDISI.WriteBitSet(new BitSetIterator(set, IndexedDISI.MaxArrayLength + 1), @out, denseRankPower);
                 length = @out.GetFilePointer();
             }
 
-            using (IndexInput @in = dir.OpenInput("bar", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("bar", IOContext.Default))
             {
-                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableEntryCount, denseRankPower, IndexedDISI.MAX_ARRAY_LENGTH + 1);
+                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableEntryCount, denseRankPower, IndexedDISI.MaxArrayLength + 1);
                 AssertEquals(start, disi.NextDoc());
-                AssertEquals(IndexedDISI.Method.DENSE, disi.method);
+                AssertEquals(IndexedDISI.Method.Dense, disi.method);
             }
 
             DoTest(set, dir);
@@ -409,7 +409,7 @@ public class TestIndexedDISI : LuceneTestCase
         byte denseRankPower = (byte)(Random().NextInt(7) + 7);
         using (Directory dir = NewDirectory())
         {
-            // initialize a maxDoc that is less than IndexedDISI.BLOCK_SIZE
+            // initialize a maxDoc that is less than IndexedDISI.BlockSize
             int maxDoc = Random().NextInt(4096 * 2, 65536);
             FixedBitSet set = new FixedBitSet(maxDoc);
             for (int i = 0; i < maxDoc; i += 2)
@@ -418,17 +418,17 @@ public class TestIndexedDISI : LuceneTestCase
                 set.Set(i);
             }
 
-            // this should always be 0 given that maxDoc < BLOCK_SIZE
+            // this should always be 0 given that maxDoc < BlockSize
             int jumpTableEntryCount;
             long length;
-            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.Default))
             {
                 jumpTableEntryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, set.Cardinality()), @out, denseRankPower);
                 length = @out.GetFilePointer();
                 AssertTrue("jumpTableEntryCount should be 0 for dense bitsets with size < BLOCK_SIZE", 0 == jumpTableEntryCount);
             }
 
-            using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
             {
                 IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableEntryCount, denseRankPower, set.Cardinality());
                 FixedBitSet disiSet = new FixedBitSet(maxDoc);
@@ -491,13 +491,13 @@ public class TestIndexedDISI : LuceneTestCase
         {
             long length;
             int jumpTableEntryCount = -1;
-            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.Default))
             {
                 jumpTableEntryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, set.Cardinality()), @out, denseRankPowerWrite);
                 length = @out.GetFilePointer();
             }
 
-            using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
             {
                 new IndexedDISI(@in, 0L, length, jumpTableEntryCount, denseRankPowerRead, set.Cardinality());
             } // This tests the legality of the denseRankPower only, so we don't do anything with the disi
@@ -516,14 +516,14 @@ public class TestIndexedDISI : LuceneTestCase
             int cardinality = set.Cardinality();
             long length;
             int jumpTableentryCount;
-            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.Default))
             {
                 jumpTableentryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, cardinality), @out, denseRankPower);
                 length = @out.GetFilePointer();
             }
 
             int step = 16000;
-            using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
             {
                 IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 BitSetIterator disi2 = new BitSetIterator(set, cardinality);
@@ -570,13 +570,13 @@ public class TestIndexedDISI : LuceneTestCase
         byte denseRankPower = Rarely() ? unchecked((byte)-1) : (byte)(Random().NextInt(7) + 7); // sane + chance of disable
         long length;
         int jumpTableentryCount;
-        using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("foo", IOContext.Default))
         {
             jumpTableentryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, cardinality), @out, denseRankPower);
             length = @out.GetFilePointer();
         }
 
-        using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+        using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
         {
             IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
             BitSetIterator disi2 = new BitSetIterator(set, cardinality);
@@ -595,7 +595,7 @@ public class TestIndexedDISI : LuceneTestCase
 
         )
         {
-            using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
             {
                 IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 BitSetIterator disi2 = new BitSetIterator(set, cardinality);
@@ -614,7 +614,7 @@ public class TestIndexedDISI : LuceneTestCase
 
         )
         {
-            using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
             {
                 IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 BitSetIterator disi2 = new BitSetIterator(set, cardinality);
@@ -633,7 +633,7 @@ public class TestIndexedDISI : LuceneTestCase
 
         )
         {
-            using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
             {
                 IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 BitSetIterator disi2 = new BitSetIterator(set, cardinality);
@@ -652,7 +652,7 @@ public class TestIndexedDISI : LuceneTestCase
 
         )
         {
-            using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
             {
                 IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 BitSetIterator disi2 = new BitSetIterator(set, cardinality);
@@ -687,7 +687,7 @@ public class TestIndexedDISI : LuceneTestCase
             else if (random.NextBoolean())
             {
                 AssertEquals(doc, disi.NextDoc());
-                // This is a bit strange when doc == NO_MORE_DOCS as the index overcounts in the disi2
+                // This is a bit strange when doc == NoMoreDocs as the index overcounts in the disi2
                 // while-loop
                 AssertEquals(index, disi.Index());
                 target = doc;
@@ -729,15 +729,15 @@ public class TestIndexedDISI : LuceneTestCase
             AssertEquals(disi2.DocID(), disi.DocID());
             BitSetIterator expected = new BitSetIterator(set2, set2.Cardinality());
             BitSetIterator actual = new BitSetIterator(set1, set1.Cardinality());
-            for (int expectedDoc = expected.NextDoc(); expectedDoc != DocIdSetIterator.NO_MORE_DOCS; expectedDoc = expected.NextDoc())
+            for (int expectedDoc = expected.NextDoc(); expectedDoc != DocIdSetIterator.NoMoreDocs; expectedDoc = expected.NextDoc())
             {
                 int actualDoc = actual.NextDoc();
                 // plus offset for better message.
                 AssertEquals(expectedDoc + offset, actualDoc + offset);
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, actual.NextDoc());
-            if (disi2.DocID() != DocIdSetIterator.NO_MORE_DOCS)
+            AssertEquals(DocIdSetIterator.NoMoreDocs, actual.NextDoc());
+            if (disi2.DocID() != DocIdSetIterator.NoMoreDocs)
             {
                 AssertEquals(disi2.NextDoc(), disi.NextDoc());
                 AssertEquals(++index, disi.Index());
@@ -760,7 +760,7 @@ public class TestIndexedDISI : LuceneTestCase
                 AssertEquals(disi2.DocID(), disi.DocID());
                 int end = disi.DocIDRunEnd();
                 AssertNotEquals(0, end);
-                for (int it = disi.DocID(); it != DocIdSetIterator.NO_MORE_DOCS && it + 1 < end; it++)
+                for (int it = disi.DocID(); it != DocIdSetIterator.NoMoreDocs && it + 1 < end; it++)
                 {
                     AssertEquals(it + 1, disi.NextDoc());
                     AssertEquals(it + 1, disi2.NextDoc());
@@ -772,13 +772,13 @@ public class TestIndexedDISI : LuceneTestCase
     private void AssertSingleStepEquality(IndexedDISI disi, BitSetIterator disi2)
     {
         int i = 0;
-        for (int doc = disi2.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = disi2.NextDoc())
+        for (int doc = disi2.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = disi2.NextDoc())
         {
             AssertEquals(doc, disi.NextDoc());
             AssertEquals(i++, disi.Index());
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, disi.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, disi.NextDoc());
     }
 
     private void AssertAdvanceEquality(IndexedDISI disi, BitSetIterator disi2, int step)
@@ -795,7 +795,7 @@ public class TestIndexedDISI : LuceneTestCase
             }
             while (doc < target);
             AssertEquals(doc, disi.Advance(target));
-            if (doc == DocIdSetIterator.NO_MORE_DOCS)
+            if (doc == DocIdSetIterator.NoMoreDocs)
             {
                 break;
             }

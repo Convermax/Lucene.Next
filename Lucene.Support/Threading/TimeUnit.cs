@@ -11,12 +11,12 @@ public class TimeUnit
         this.name = name;
     }
 
-    public static TimeUnit MILLISECONDS { get; } = new TimeUnit(1_000_000L, "MILLISECONDS");
-    public static TimeUnit SECONDS { get; } = new TimeUnit(1_000_000_000L, "SECONDS");
-    public static TimeUnit MINUTES { get; } = new TimeUnit(60 * 1_000_000_000L, "MINUTES");
-    public static TimeUnit NANOSECONDS { get; } = new TimeUnit(1L, "NANOSECONDS");
-    public static TimeUnit HOURS { get; } = new TimeUnit(60 * 60 * 1_000_000_000L, "HOURS");
-    public static TimeUnit DAYS { get; } = new TimeUnit(24 * 60 * 60 * 1_000_000_000L, "DAYS");
+    public static TimeUnit Milliseconds { get; } = new TimeUnit(1_000_000L, "MILLISECONDS");
+    public static TimeUnit Seconds { get; } = new TimeUnit(1_000_000_000L, "SECONDS");
+    public static TimeUnit Minutes { get; } = new TimeUnit(60 * 1_000_000_000L, "MINUTES");
+    public static TimeUnit Nanoseconds { get; } = new TimeUnit(1L, "NANOSECONDS");
+    public static TimeUnit Hours { get; } = new TimeUnit(60 * 60 * 1_000_000_000L, "HOURS");
+    public static TimeUnit Days { get; } = new TimeUnit(24 * 60 * 60 * 1_000_000_000L, "DAYS");
 
     public long Convert(long sourceDuration, TimeUnit sourceUnit)
     {
@@ -33,17 +33,17 @@ public class TimeUnit
 
     public long ToMillis(long v)
     {
-        return MILLISECONDS.Convert(v, this);
+        return Milliseconds.Convert(v, this);
     }
 
     public long ToNanos(long v)
     {
-        return NANOSECONDS.Convert(v, this);
+        return Nanoseconds.Convert(v, this);
     }
 
     public long ToSeconds(long v)
     {
-        return SECONDS.Convert(v, this);
+        return Seconds.Convert(v, this);
     }
 
     public override string ToString() => name;

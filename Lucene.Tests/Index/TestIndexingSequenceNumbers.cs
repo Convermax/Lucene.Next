@@ -103,7 +103,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             {
                 Document doc = new Document();
                 doc.Add(new StoredField("thread", threadID));
-                doc.Add(new StringField("id", "id", Field.Store.NO));
+                doc.Add(new StringField("id", "id", Field.Store.No));
                 startingGun.Await();
                 for (int j = 0; j < 100; j++)
                 {
@@ -154,7 +154,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         int idCount = TestUtil.NextInt(Random(), 10, 1000);
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
+        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.Instance);
         // Cannot use RIW since it randomly commits:
         IndexWriter w = new IndexWriter(dir, iwc);
         int numThreads = TestUtil.NextInt(Random(), 2, 4);
@@ -321,7 +321,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         {
                             Document doc = new Document();
                             doc.Add(new StoredField("thread", threadID));
-                            doc.Add(new StringField("id", "" + op.id, Field.Store.NO));
+                            doc.Add(new StringField("id", "" + op.id, Field.Store.No));
                             if (Random().NextBoolean())
                             {
                                 IList<Document> docs = new List<Document>();
@@ -380,11 +380,11 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         int idCount = TestUtil.NextInt(Random(), 10, 1000);
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
+        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.Instance);
         // Cannot use RIW since it randomly commits:
         IndexWriter w = new IndexWriter(dir, iwc);
         int numThreads = TestUtil.NextInt(Random(), 2, 4);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numThreads=" + numThreads);
         }
@@ -408,7 +408,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             Document doc = new Document();
             doc.Add(new StoredField("thread", threadID));
             doc.Add(new NumericDocValuesField("thread", threadID));
-            doc.Add(new StringField("id", "" + id, Field.Store.NO));
+            doc.Add(new StringField("id", "" + id, Field.Store.No));
             op.seqNo = w.AddDocument(doc);
             ops1.Add(op);
         }
@@ -590,7 +590,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         int idCount = TestUtil.NextInt(Random(), 10, 1000);
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
+        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.Instance);
         // Cannot use RIW since it randomly commits:
         IndexWriter w = new IndexWriter(dir, iwc);
         int numThreads = TestUtil.NextInt(Random(), 2, 4);
@@ -765,7 +765,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         {
                             Document doc = new Document();
                             doc.Add(new StoredField("threadop", threadID + "-" + ops.Count));
-                            doc.Add(new StringField("id", "" + op.id, Field.Store.NO));
+                            doc.Add(new StringField("id", "" + op.id, Field.Store.No));
                             if (Random().NextBoolean())
                             {
                                 IList<Document> docs = new List<Document>();

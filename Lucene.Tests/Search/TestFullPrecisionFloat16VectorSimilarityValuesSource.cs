@@ -13,9 +13,9 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
 {
     private Codec savedCodec;
 
-    private static readonly string KNN_FIELD = "knnField";
-    private static readonly int NUM_VECTORS = 100;
-    private static readonly int VECTOR_DIMENSION = 8;
+    private static readonly string KnnField = "knnField";
+    private static readonly int NumVectors = 100;
+    private static readonly int VectorDimension = 8;
 
     internal KnnVectorsFormat format;
     internal int bits;
@@ -43,7 +43,7 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
 
     private KnnVectorsFormat GetKnnFormat(int bits)
     {
-        return new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncodingUtils.FromNumBits(bits), Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, null);
+        return new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncodingUtils.FromNumBits(bits), Lucene99HnswVectorsFormat.DefaultMaxConn, Lucene99HnswVectorsFormat.DefaultBeamWidth, 1, null);
     }
 
     // TODO: incredibly slow
@@ -51,7 +51,7 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
     public virtual void TestFullPrecisionVectorSimilarityDVS()
     {
         IList<short[]> vectors = new List<short[]>();
-        int numVectors = AtLeast(NUM_VECTORS);
+        int numVectors = AtLeast(NumVectors);
         int numSegments = Random().NextInt(2, 10);
         VectorSimilarityFunction indexingSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
 
@@ -70,15 +70,15 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
                         if (Random().NextInt(100) < 30)
                         {
                             // skip vector for some docs to create sparse vector field
-                            doc.Add(new IntField("has_vector", 0, Field.Store.YES));
+                            doc.Add(new IntField("has_vector", 0, Field.Store.Yes));
                         }
                         else
                         {
-                            short[] vector = TestVectorUtil.RandomVectorFloat16(VECTOR_DIMENSION);
+                            short[] vector = TestVectorUtil.RandomVectorFloat16(VectorDimension);
                             vectors.Add(vector);
-                            doc.Add(new IntField("id", id++, Field.Store.YES));
-                            doc.Add(new KnnFloat16VectorField(KNN_FIELD, vector, indexingSimilarityFunction));
-                            doc.Add(new IntField("has_vector", 1, Field.Store.YES));
+                            doc.Add(new IntField("id", id++, Field.Store.Yes));
+                            doc.Add(new KnnFloat16VectorField(KnnField, vector, indexingSimilarityFunction));
+                            doc.Add(new IntField("has_vector", 1, Field.Store.Yes));
                         }
 
                         w.AddDocument(doc);
@@ -89,7 +89,7 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
                 for (int i = 0; i < 100; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new IntField("has_vector", 0, Field.Store.YES));
+                    doc.Add(new IntField("has_vector", 0, Field.Store.Yes));
                     w.AddDocument(doc);
                 }
 
@@ -107,15 +107,15 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
                         if (Random().NextInt(100) < 30)
                         {
                             // skip vector for some docs to create sparse vector field
-                            doc.Add(new IntField("has_vector", 0, Field.Store.YES));
+                            doc.Add(new IntField("has_vector", 0, Field.Store.Yes));
                         }
                         else
                         {
-                            short[] vector = TestVectorUtil.RandomVectorFloat16(VECTOR_DIMENSION);
+                            short[] vector = TestVectorUtil.RandomVectorFloat16(VectorDimension);
                             vectors.Add(vector);
-                            doc.Add(new IntField("id", id++, Field.Store.YES));
-                            doc.Add(new KnnFloat16VectorField(KNN_FIELD, vector, indexingSimilarityFunction));
-                            doc.Add(new IntField("has_vector", 1, Field.Store.YES));
+                            doc.Add(new IntField("id", id++, Field.Store.Yes));
+                            doc.Add(new KnnFloat16VectorField(KnnField, vector, indexingSimilarityFunction));
+                            doc.Add(new IntField("has_vector", 1, Field.Store.Yes));
                         }
 
                         w.AddDocument(doc);
@@ -126,14 +126,14 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
                 for (int i = 0; i < 100; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new IntField("has_vector", 0, Field.Store.YES));
+                    doc.Add(new IntField("has_vector", 0, Field.Store.Yes));
                     w.AddDocument(doc);
                 }
 
                 w.Flush();
             }
 
-            short[] queryVector = TestVectorUtil.RandomVectorFloat16(VECTOR_DIMENSION);
+            short[] queryVector = TestVectorUtil.RandomVectorFloat16(VectorDimension);
             VectorSimilarityFunction rerankSimilarityFunction;
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
@@ -143,27 +143,27 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
                     if (Random().NextBoolean())
                     {
                         rerankSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
-                        fpSimValues = new FullPrecisionFloat16VectorSimilarityValuesSource(queryVector, KNN_FIELD, rerankSimilarityFunction).GetSimilarityScores(ctx);
+                        fpSimValues = new FullPrecisionFloat16VectorSimilarityValuesSource(queryVector, KnnField, rerankSimilarityFunction).GetSimilarityScores(ctx);
                     }
                     else
                     {
-                        fpSimValues = new FullPrecisionFloat16VectorSimilarityValuesSource(queryVector, KNN_FIELD).GetSimilarityScores(ctx);
+                        fpSimValues = new FullPrecisionFloat16VectorSimilarityValuesSource(queryVector, KnnField).GetSimilarityScores(ctx);
                         rerankSimilarityFunction = indexingSimilarityFunction;
                     }
 
-                    DoubleValues quantizedSimValues = DoubleValuesSource.SimilarityToQueryVector(ctx, queryVector, KNN_FIELD);
+                    DoubleValues quantizedSimValues = DoubleValuesSource.SimilarityToQueryVector(ctx, queryVector, KnnField);
                     // validate when segment has no vectors
-                    if (fpSimValues == DoubleValues.EMPTY || quantizedSimValues == DoubleValues.EMPTY)
+                    if (fpSimValues == DoubleValues.Empty || quantizedSimValues == DoubleValues.Empty)
                     {
                         AssertEquals(fpSimValues, quantizedSimValues);
-                        AssertNull(ctx.Reader().GetFloat16VectorValues(KNN_FIELD));
+                        AssertNull(ctx.Reader().GetFloat16VectorValues(KnnField));
                         continue;
                     }
 
                     StoredFields storedFields = ctx.Reader().StoredFields();
-                    IVectorScorer quantizedScorer = ctx.Reader().GetFloat16VectorValues(KNN_FIELD).Scorer(queryVector);
+                    IVectorScorer quantizedScorer = ctx.Reader().GetFloat16VectorValues(KnnField).Scorer(queryVector);
                     DocIdSetIterator disi = quantizedScorer.GetEnumerator();
-                    while (disi.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                    while (disi.NextDoc() != DocIdSetIterator.NoMoreDocs)
                     {
                         int doc = disi.DocID();
                         fpSimValues.AdvanceExact(doc);

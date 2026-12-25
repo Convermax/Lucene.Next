@@ -8,10 +8,10 @@ namespace Lucene.Search;
 
 public class TestDoubleValuesSourceRescorer : LuceneTestCase
 {
-    private static readonly string ID_FIELD = "id";
-    private static readonly string DOC_VAL_FIELD = "docVal";
-    private static readonly string DOC_VAL_STORED_FIELD = "storedDocVal";
-    private readonly DoubleValuesSource doubleValuesSource = DoubleValuesSource.FromIntField(DOC_VAL_FIELD);
+    private static readonly string IdField = "id";
+    private static readonly string DocValField = "docVal";
+    private static readonly string DocValStoredField = "storedDocVal";
+    private readonly DoubleValuesSource doubleValuesSource = DoubleValuesSource.FromIntField(DocValField);
     private readonly DoubleValuesSourceRescorer rescorer;
 
     public TestDoubleValuesSourceRescorer()
@@ -50,13 +50,13 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document d = new Document();
-            d.Add(NewStringField(ID_FIELD, Convert.ToString(i), Field.Store.YES));
-            d.Add(NewTextField(fieldName, RandomSentence(), Field.Store.NO));
+            d.Add(NewStringField(IdField, Convert.ToString(i), Field.Store.Yes));
+            d.Add(NewTextField(fieldName, RandomSentence(), Field.Store.No));
             if (indexDocValues)
             {
                 int val = i + 100;
-                d.Add(new NumericDocValuesField(DOC_VAL_FIELD, val));
-                d.Add(NewStringField(DOC_VAL_STORED_FIELD, Convert.ToString(val), Field.Store.YES));
+                d.Add(new NumericDocValuesField(DocValField, val));
+                d.Add(NewStringField(DocValStoredField, Convert.ToString(val), Field.Store.Yes));
             }
 
             w.AddDocument(d);
@@ -85,7 +85,7 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
 
                 foreach (ScoreDoc hit in rescoredHits.scoreDocs)
                 {
-                    AssertEquals(s.StoredFields().Document(hit.doc)[DOC_VAL_STORED_FIELD], Convert.ToString((int)hit.score));
+                    AssertEquals(s.StoredFields().Document(hit.doc)[DocValStoredField], Convert.ToString((int)hit.score));
                 }
 
                 int doc = rescoredHits.scoreDocs[0].doc;

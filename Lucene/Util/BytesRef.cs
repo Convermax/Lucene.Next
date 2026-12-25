@@ -6,7 +6,7 @@ namespace Lucene.Util;
 /// <summary>
 /// <para>
 /// Represents byte[], as a slice (offset + length) into an existing byte[]. The <c>Bytes</c>
-/// member should never be null; use <c>EMPTY_BYTES</c> if necessary.
+/// member should never be null; use <c>EmptyBytes</c> if necessary.
 /// </para>
 /// <para>
 /// <b>Important note:</b> Unless otherwise noted, Lucene uses this class to represent terms that
@@ -26,7 +26,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// <summary>
     /// An empty byte array for convenience
     /// </summary>
-    public static readonly byte[] EMPTY_BYTES = new byte[0];
+    public static readonly byte[] EmptyBytes = new byte[0];
     /// <summary>
     /// The contents of the BytesRef. Should never be <c>null</c>.
     /// </summary>
@@ -40,9 +40,9 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public int length;
     /// <summary>
-    /// Create a BytesRef with <see cref="EMPTY_BYTES"/>
+    /// Create a BytesRef with <see cref="EmptyBytes"/>
     /// </summary>
-    public BytesRef() : this(EMPTY_BYTES)
+    public BytesRef() : this(EmptyBytes)
     {
     }
 
@@ -78,7 +78,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public BytesRef(int capacity)
     {
-        this.bytes = capacity == 0 ? EMPTY_BYTES : new byte[capacity];
+        this.bytes = capacity == 0 ? EmptyBytes : new byte[capacity];
     }
 
     /// <summary>
@@ -115,12 +115,12 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// Calculates the hash code as required by TermsHash during indexing.
     /// </para>
     /// <para>
-    /// This is currently implemented as MurmurHash3 (32 bit), using the seed from <see cref="StringHelper.GOOD_FAST_HASH_SEED"/>, but is subject to change from release to release.
+    /// This is currently implemented as MurmurHash3 (32 bit), using the seed from <see cref="StringHelper.GoodFastHashSeed"/>, but is subject to change from release to release.
     /// </para>
     /// </summary>
     public override int GetHashCode()
     {
-        return StringHelper.Murmurhash3_x86_32(this, StringHelper.GOOD_FAST_HASH_SEED);
+        return StringHelper.Murmurhash3_x86_32(this, StringHelper.GoodFastHashSeed);
     }
 
     public override bool Equals(object other)

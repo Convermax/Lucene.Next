@@ -14,7 +14,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
     /// <summary>
     /// Whether a segment has been reordered.
     /// </summary>
-    internal static readonly string REORDERED = "bp.reordered";
+    internal static readonly string Reordered = "bp.reordered";
     private readonly IIndexReorderer reorderer;
     private int minNaturalMergeNumDocs = 1;
     private float minNaturalMergeRatioFromBiggestSegment = 0F;
@@ -25,7 +25,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
     /// forced merges.
     /// </para>
     /// <para>
-    /// If you wish to only run reordering upon forced merges, pass <c>int.MAX_VALUE</c> as a
+    /// If you wish to only run reordering upon forced merges, pass <c>int.MaxValue</c> as a
     /// <c>minNaturalMergeNumDocs</c>. Otherwise a default value of <c>2^18 = 262,144</c> is
     /// suggested. This should help retain merging optimizations on small merges while reordering the
     /// larger segments that are important for good search performance.
@@ -144,7 +144,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
                 reordered = false;
             }
 
-            info.info.AddDiagnostics(Collections.SingletonMap(REORDERED, JavaText.Format(reordered.Value)));
+            info.info.AddDiagnostics(Collections.SingletonMap(Reordered, JavaText.Format(reordered.Value)));
             base.SetMergeInfo(info);
         }
 

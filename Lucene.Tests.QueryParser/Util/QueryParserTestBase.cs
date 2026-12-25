@@ -72,7 +72,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         /// </summary>
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Simple, true);
             return new TokenStreamComponents(tokenizer, new QPTestFilter(tokenizer));
         }
     }
@@ -176,7 +176,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
     public virtual Query GetQueryDOA(string query, Analyzer a)
     {
         if (a == null)
-            a = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true);
+            a = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         ICommonQueryParserConfiguration qp = GetParserConfig(a);
         SetDefaultOperatorAND(qp);
         return GetQuery(query, qp);
@@ -233,8 +233,8 @@ public abstract class QueryParserTestBase : LuceneTestCase
         // individual CJK chars as terms
         SimpleCJKAnalyzer analyzer = new SimpleCJKAnalyzer();
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "中")), Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "国")), Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "中")), Occur.Should);
+        expected.Add(new TermQuery(new Term("field", "国")), Occur.Should);
         AssertEquals(expected.Build(), GetQuery("中国", analyzer));
     }
 
@@ -243,8 +243,8 @@ public abstract class QueryParserTestBase : LuceneTestCase
         // individual CJK chars as terms
         SimpleCJKAnalyzer analyzer = new SimpleCJKAnalyzer();
         BooleanQuery.Builder expectedB = new BooleanQuery.Builder();
-        expectedB.Add(new TermQuery(new Term("field", "中")), Occur.SHOULD);
-        expectedB.Add(new TermQuery(new Term("field", "国")), Occur.SHOULD);
+        expectedB.Add(new TermQuery(new Term("field", "中")), Occur.Should);
+        expectedB.Add(new TermQuery(new Term("field", "国")), Occur.Should);
         Query expected = expectedB.Build();
         expected = new BoostQuery(expected, 0.5F);
         AssertEquals(expected, GetQuery("中国^0.5", analyzer));
@@ -345,13 +345,13 @@ public abstract class QueryParserTestBase : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.WHITESPACE, false));
+            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.Whitespace, false));
         }
     }
 
     public virtual void TestPunct()
     {
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         AssertQueryEquals("a&b", a, "a&b");
         AssertQueryEquals("a&&b", a, "a&&b");
         AssertQueryEquals(".NET", a, ".NET");
@@ -372,7 +372,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertMatchNoDocsQuery("3", null);
         AssertQueryEquals("term 1.0 1 2", null, "term");
         AssertQueryEquals("term term1 term2", null, "term term term");
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, true);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Whitespace, true);
         AssertQueryEquals("3", a, "3");
         AssertQueryEquals("term 1.0 1 2", a, "term 1.0 1 2");
         AssertQueryEquals("term term1 term2", a, "term term1 term2");
@@ -487,10 +487,10 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertQueryEquals("[ a TO z]", null, "[a TO z]");
         AssertQueryEquals("[ a TO z}", null, "[a TO z}");
         AssertQueryEquals("{ a TO z]", null, "{a TO z]");
-        AssertEquals(MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE, ((TermRangeQuery)GetQuery("[ a TO z]")).GetRewriteMethod());
-        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true));
-        qp.SetMultiTermRewriteMethod(MultiTermQuery.SCORING_BOOLEAN_REWRITE);
-        AssertEquals(MultiTermQuery.SCORING_BOOLEAN_REWRITE, ((TermRangeQuery)GetQuery("[ a TO z]", qp)).GetRewriteMethod());
+        AssertEquals(MultiTermQuery.ConstantScoreBlendedRewrite, ((TermRangeQuery)GetQuery("[ a TO z]")).GetRewriteMethod());
+        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.Simple, true));
+        qp.SetMultiTermRewriteMethod(MultiTermQuery.ScoringBooleanRewrite);
+        AssertEquals(MultiTermQuery.ScoringBooleanRewrite, ((TermRangeQuery)GetQuery("[ a TO z]", qp)).GetRewriteMethod());
         // test open ranges
         AssertQueryEquals("[ a TO * ]", null, "[a TO *]");
         AssertQueryEquals("[ * TO z ]", null, "[* TO z]");
@@ -614,10 +614,10 @@ public abstract class QueryParserTestBase : LuceneTestCase
         Calendar calendar = new GregorianCalendar(System.Globalization.CultureInfo.CurrentCulture, Locale.GetDefault());
         calendar.Clear();
         calendar.Set(year, month, day);
-        calendar[Calendar.HOUR_OF_DAY] = 23;
-        calendar[Calendar.MINUTE] = 59;
-        calendar[Calendar.SECOND] = 59;
-        calendar[Calendar.MILLISECOND] = 999;
+        calendar[Calendar.HourOfDay] = 23;
+        calendar[Calendar.Minute] = 59;
+        calendar[Calendar.Second] = 59;
+        calendar[Calendar.Millisecond] = 999;
         return calendar.GetTime().ToString(df);
     }
 
@@ -629,24 +629,24 @@ public abstract class QueryParserTestBase : LuceneTestCase
         Calendar endDateExpected = new GregorianCalendar(System.Globalization.CultureInfo.CurrentCulture, Locale.GetDefault());
         endDateExpected.Clear();
         endDateExpected.Set(2002, 1, 4, 23, 59, 59);
-        endDateExpected[Calendar.MILLISECOND] = 999;
+        endDateExpected[Calendar.Millisecond] = 999;
         string defaultField = "default";
         string monthField = "month";
         string hourField = "hour";
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         ICommonQueryParserConfiguration qp = GetParserConfig(a);
         // set a field specific date resolution
-        SetDateResolution(qp, CharBuffer.Wrap(monthField), DateTools.Resolution.MONTH);
+        SetDateResolution(qp, CharBuffer.Wrap(monthField), DateTools.Resolution.Month);
         // set default date resolution to MILLISECOND
-        qp.SetDateResolution(DateTools.Resolution.MILLISECOND);
+        qp.SetDateResolution(DateTools.Resolution.Millisecond);
         // set second field specific date resolution
-        SetDateResolution(qp, CharBuffer.Wrap(hourField), DateTools.Resolution.HOUR);
+        SetDateResolution(qp, CharBuffer.Wrap(hourField), DateTools.Resolution.Hour);
         // for this field no field specific date resolution has been set,
         // so verify if the default resolution is used
-        AssertDateRangeQueryEquals(qp, defaultField, startDate, endDate, endDateExpected.GetTime(), DateTools.Resolution.MILLISECOND);
+        AssertDateRangeQueryEquals(qp, defaultField, startDate, endDate, endDateExpected.GetTime(), DateTools.Resolution.Millisecond);
         // verify if field specific date resolutions are used for these two fields
-        AssertDateRangeQueryEquals(qp, monthField, startDate, endDate, endDateExpected.GetTime(), DateTools.Resolution.MONTH);
-        AssertDateRangeQueryEquals(qp, hourField, startDate, endDate, endDateExpected.GetTime(), DateTools.Resolution.HOUR);
+        AssertDateRangeQueryEquals(qp, monthField, startDate, endDate, endDateExpected.GetTime(), DateTools.Resolution.Month);
+        AssertDateRangeQueryEquals(qp, hourField, startDate, endDate, endDateExpected.GetTime(), DateTools.Resolution.Hour);
     }
 
     public virtual void AssertDateRangeQueryEquals(ICommonQueryParserConfiguration cqpC, string field, string startDate, string endDate, DateTime endDateInclusive, DateTools.Resolution resolution)
@@ -657,7 +657,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
 
     public virtual void TestEscaped()
     {
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         AssertQueryEquals("\\a", a, "a");
         AssertQueryEquals("a\\-b:c", a, "a-b:c");
         AssertQueryEquals("a\\+b:c", a, "a+b:c");
@@ -710,7 +710,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
 
     public virtual void TestEscapedVsQuestionMarkAsWildcard()
     {
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         AssertQueryEquals("a:b\\-?c", a, "a:b\\-?c");
         AssertQueryEquals("a:b\\+?c", a, "a:b\\+?c");
         AssertQueryEquals("a:b\\:?c", a, "a:b\\:?c");
@@ -719,7 +719,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
 
     public virtual void TestQueryStringEscaping()
     {
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         AssertEscapedQueryEquals("a-b:c", a, "a\\-b\\:c");
         AssertEscapedQueryEquals("a+b:c", a, "a\\+b\\:c");
         AssertEscapedQueryEquals("a:b:c", a, "a\\:b\\:c");
@@ -783,7 +783,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
     public virtual void TestBoost()
     {
         CharacterRunAutomaton stopWords = new CharacterRunAutomaton(Automata.MakeString("on"));
-        Analyzer oneStopAnalyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, stopWords);
+        Analyzer oneStopAnalyzer = new MockAnalyzer(Random(), MockTokenizer.Simple, true, stopWords);
         ICommonQueryParserConfiguration qp = GetParserConfig(oneStopAnalyzer);
         Query q = GetQuery("on^1.0", qp);
         AssertNotNull(q);
@@ -795,7 +795,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertEquals(((BoostQuery)q).GetBoost(), (float)2.0, (float)0.5);
         q = GetQuery("\"on\"^1.0", qp);
         AssertNotNull(q);
-        Analyzer a2 = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET);
+        Analyzer a2 = new MockAnalyzer(Random(), MockTokenizer.Simple, true, MockTokenFilter.EnglishStopset);
         ICommonQueryParserConfiguration qp2 = GetParserConfig(a2);
         q = GetQuery("the^3", qp2);
         // "the" is a stop word so the result is an empty query:
@@ -851,7 +851,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
     public virtual void TestBooleanQuery()
     {
         IndexSearcher.SetMaxClauseCount(2);
-        Analyzer purWhitespaceAnalyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer purWhitespaceAnalyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         AssertParseException("one two three", purWhitespaceAnalyzer);
     }
 
@@ -860,7 +860,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
     /// </summary>
     public virtual void TestPrecedence()
     {
-        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
+        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false));
         Query query1 = GetQuery("A AND B OR C AND D", qp);
         Query query2 = GetQuery("+A +B +C +D", qp);
         AssertEquals(query1, query2);
@@ -868,7 +868,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
 
     public virtual void TestParsesBracketsIfQuoted()
     {
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         AssertQueryEquals("[\"a[i]\" TO \"b[i]\"]", a, "[a[i] TO b[i]]");
         AssertQueryEquals("{\"a[i]\" TO \"b[i]\"}", a, "{a[i] TO b[i]}");
         AssertQueryEquals("[\"a[i]\" TO \"b[i]\"}", a, "[a[i] TO b[i]}");
@@ -885,14 +885,14 @@ public abstract class QueryParserTestBase : LuceneTestCase
     public abstract void TestStarParsing();
     public virtual void TestEscapedWildcard()
     {
-        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
+        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false));
         WildcardQuery q = new WildcardQuery(new Term("field", "foo\\?ba?r"));
         AssertEquals(q, GetQuery("foo\\?ba?r", qp));
     }
 
     public virtual void TestRegexps()
     {
-        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, true));
+        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, true));
         RegexpQuery q = new RegexpQuery(new Term("field", "[a-z][123]"));
         AssertEquals(q, GetQuery("/[a-z][123]/", qp));
         AssertEquals(q, GetQuery("/[A-Z][123]/", qp));
@@ -902,9 +902,9 @@ public abstract class QueryParserTestBase : LuceneTestCase
         Query escaped2 = new RegexpQuery(new Term("field", "[a-z]\\*[123]"));
         AssertEquals(escaped2, GetQuery("/[a-z]\\*[123]/", qp));
         BooleanQuery.Builder complex = new BooleanQuery.Builder();
-        complex.Add(new RegexpQuery(new Term("field", "[a-z]\\/[123]")), Occur.MUST);
-        complex.Add(new TermQuery(new Term("path", "/etc/init.d/")), Occur.MUST);
-        complex.Add(new TermQuery(new Term("field", "/etc/init[.]d/lucene/")), Occur.SHOULD);
+        complex.Add(new RegexpQuery(new Term("field", "[a-z]\\/[123]")), Occur.Must);
+        complex.Add(new TermQuery(new Term("path", "/etc/init.d/")), Occur.Must);
+        complex.Add(new TermQuery(new Term("field", "/etc/init[.]d/lucene/")), Occur.Should);
         AssertEquals(complex.Build(), GetQuery("/[a-z]\\/[123]/ AND path:\"/etc/init.d/\" OR \"/etc\\/init\\[.\\]d/lucene/\" ", qp));
         Query re = new RegexpQuery(new Term("field", "http.*"));
         AssertEquals(re, GetQuery("field:/http.*/", qp));
@@ -918,22 +918,22 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertEquals(new TermQuery(new Term("field", "/boo/")), GetQuery("\"/boo/\"", qp));
         AssertEquals(new TermQuery(new Term("field", "/boo/")), GetQuery("\\/boo\\/", qp));
         BooleanQuery.Builder two = new BooleanQuery.Builder();
-        two.Add(new RegexpQuery(new Term("field", "foo")), Occur.SHOULD);
-        two.Add(new RegexpQuery(new Term("field", "bar")), Occur.SHOULD);
+        two.Add(new RegexpQuery(new Term("field", "foo")), Occur.Should);
+        two.Add(new RegexpQuery(new Term("field", "bar")), Occur.Should);
         AssertEquals(two.Build(), GetQuery("field:/foo/ field:/bar/", qp));
         AssertEquals(two.Build(), GetQuery("/foo/ /bar/", qp));
-        qp.SetMultiTermRewriteMethod(MultiTermQuery.SCORING_BOOLEAN_REWRITE);
-        q = new RegexpQuery(new Term("field", "[a-z][123]"), RegExp.ALL, 0, (_) => null, MultiTermQuery.SCORING_BOOLEAN_REWRITE);
+        qp.SetMultiTermRewriteMethod(MultiTermQuery.ScoringBooleanRewrite);
+        q = new RegexpQuery(new Term("field", "[a-z][123]"), RegExp.All, 0, (_) => null, MultiTermQuery.ScoringBooleanRewrite);
         AssertTrue(GetQuery("/[A-Z][123]/^0.5", qp) is BoostQuery);
         AssertTrue(((BoostQuery)GetQuery("/[A-Z][123]/^0.5", qp)).GetQuery() is RegexpQuery);
-        AssertEquals(MultiTermQuery.SCORING_BOOLEAN_REWRITE, ((RegexpQuery)((BoostQuery)GetQuery("/[A-Z][123]/^0.5", qp)).GetQuery()).GetRewriteMethod());
+        AssertEquals(MultiTermQuery.ScoringBooleanRewrite, ((RegexpQuery)((BoostQuery)GetQuery("/[A-Z][123]/^0.5", qp)).GetQuery()).GetRewriteMethod());
         AssertEquals(new BoostQuery(q, 0.5F), GetQuery("/[A-Z][123]/^0.5", qp));
     }
 
     public virtual void TestStopwords()
     {
         CharacterRunAutomaton stopSet = new CharacterRunAutomaton(new RegExp("the|foo").ToAutomaton());
-        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, stopSet));
+        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.Simple, true, stopSet));
         Query result = GetQuery("field:the OR field:foo", qp);
         AssertNotNull("result is null and it shouldn't be", result);
         AssertTrue("result is not a BooleanQuery", result is BooleanQuery || result is MatchNoDocsQuery);
@@ -950,14 +950,14 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertTrue("result is not a BoostQuery", result is BoostQuery);
         result = ((BoostQuery)result).GetQuery();
         AssertTrue("result is not a BooleanQuery", result is BooleanQuery);
-        if (VERBOSE)
+        if (Verbose)
             JavaSystem.Out.Println("Result: " + result);
         AssertTrue(((BooleanQuery)result).Clauses().Count + " does not equal: " + 2, ((BooleanQuery)result).Clauses().Count == 2);
     }
 
     public virtual void TestPositionIncrement()
     {
-        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET));
+        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.Simple, true, MockTokenFilter.EnglishStopset));
         qp.SetEnablePositionIncrements(true);
         string qtxt = "\"the words in positions pos02578 are stopped in this phrasequery\"";
         //               0         2                      5           7  8
@@ -983,9 +983,9 @@ public abstract class QueryParserTestBase : LuceneTestCase
 
     public virtual void TestMatchAllDocs()
     {
-        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
-        AssertEquals(MatchAllDocsQuery.INSTANCE, GetQuery("*:*", qp));
-        AssertEquals(MatchAllDocsQuery.INSTANCE, GetQuery("(*:*)", qp));
+        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false));
+        AssertEquals(MatchAllDocsQuery.Instance, GetQuery("*:*", qp));
+        AssertEquals(MatchAllDocsQuery.Instance, GetQuery("(*:*)", qp));
         BooleanQuery bq = (BooleanQuery)GetQuery("+*:* -*:*", qp);
         AssertEquals(2, bq.Clauses().Count);
         foreach (BooleanClause clause in bq)
@@ -998,7 +998,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
     {
         string oldDefaultField = GetDefaultField();
         SetDefaultField("date");
-        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
+        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false));
         qp.SetLocale(System.Globalization.CultureInfo.GetCultureInfoByIetfLanguageTag("en"));
         Query q = GetQuery(query, qp);
         ScoreDoc[] hits = @is.Search(q, 1000).scoreDocs;
@@ -1019,10 +1019,10 @@ public abstract class QueryParserTestBase : LuceneTestCase
     public virtual void TestPositionIncrements()
     {
         Directory dir = NewDirectory();
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Simple, true, MockTokenFilter.EnglishStopset);
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(a));
         Document doc = new Document();
-        doc.Add(NewTextField("field", "the wizard of ozzy", Field.Store.NO));
+        doc.Add(NewTextField("field", "the wizard of ozzy", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
         w.Dispose();
@@ -1044,7 +1044,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
 
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(tokenizer, new MockSynonymFilter(tokenizer));
         }
     }
@@ -1060,7 +1060,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
 
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.WHITESPACE, true));
+            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.Whitespace, true));
         }
     }
 
@@ -1095,7 +1095,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(tokenizer, new MockCollationFilter(tokenizer));
         }
 
@@ -1121,7 +1121,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
 
     public virtual void TestPhraseQueryToString()
     {
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Simple, true, MockTokenFilter.EnglishStopset);
         ICommonQueryParserConfiguration qp = GetParserConfig(analyzer);
         qp.SetEnablePositionIncrements(true);
         PhraseQuery q = (PhraseQuery)GetQuery("\"this hi this is a test is\"", qp);
@@ -1219,7 +1219,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
     public virtual void TestPhraseQueryPositionIncrements()
     {
         CharacterRunAutomaton stopStopList = new CharacterRunAutomaton(new RegExp("[sS][tT][oO][pP]").ToAutomaton());
-        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false, stopStopList));
+        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false, stopStopList));
         qp.SetEnablePositionIncrements(true);
         PhraseQuery.Builder phraseQuery = new PhraseQuery.Builder();
         phraseQuery.Add(new Term("field", "1"));
@@ -1233,9 +1233,9 @@ public abstract class QueryParserTestBase : LuceneTestCase
         string oldDefaultField = GetDefaultField();
         SetDefaultField("key");
         ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random()));
-        AssertEquals(MatchAllDocsQuery.INSTANCE, GetQuery(MatchAllDocsQuery.INSTANCE.ToString(), qp));
+        AssertEquals(MatchAllDocsQuery.Instance, GetQuery(MatchAllDocsQuery.Instance.ToString(), qp));
         // test parsing with non-default boost
-        Query query = MatchAllDocsQuery.INSTANCE;
+        Query query = MatchAllDocsQuery.Instance;
         query = new BoostQuery(query, 2.3F);
         AssertEquals(query, GetQuery(query.ToString(), qp));
         SetDefaultField(oldDefaultField);
@@ -1246,10 +1246,10 @@ public abstract class QueryParserTestBase : LuceneTestCase
         string query = "(field1:[1 TO *] AND field1:[* TO 2]) AND field2:(z)";
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(TermRangeQuery.NewStringRange("field1", "1", null, true, true), Occur.MUST);
-        bq.Add(TermRangeQuery.NewStringRange("field1", null, "2", true, true), Occur.MUST);
-        q.Add(bq.Build(), Occur.MUST);
-        q.Add(new TermQuery(new Term("field2", "z")), Occur.MUST);
+        bq.Add(TermRangeQuery.NewStringRange("field1", "1", null, true, true), Occur.Must);
+        bq.Add(TermRangeQuery.NewStringRange("field1", null, "2", true, true), Occur.Must);
+        q.Add(bq.Build(), Occur.Must);
+        q.Add(new TermQuery(new Term("field2", "z")), Occur.Must);
         AssertEquals(q.Build(), GetQuery(query, new MockAnalyzer(Random())));
     }
 }

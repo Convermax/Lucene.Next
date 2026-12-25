@@ -88,7 +88,7 @@ public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
     {
         if (upto - 1 == target.length)
         {
-            return FST.END_LABEL;
+            return FST.EndLabel;
         }
         else
         {

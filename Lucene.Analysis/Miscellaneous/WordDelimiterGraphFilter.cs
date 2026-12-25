@@ -34,7 +34,7 @@ namespace Lucene.Analysis.Miscellaneous;
 ///
 /// <list type="bullet">
 /// <item><description>If no CATENATE option is set, then no subword combinations are generated: <c>"PowerShot"</c> &#8594; <c>0:"Power", 1:"Shot"</c> (0 and 1 are the token positions)</description></item>
-/// <item><description>CATENATE_WORDS means that in addition to the subwords, maximum runs of non-numeric subwords
+/// <item><description>CatenateWords means that in addition to the subwords, maximum runs of non-numeric subwords
 ///       are catenated and produced at the same position of the last subword in the run:
 ///       <list type="bullet">
 /// <item><description><c>"PowerShot"</c> &#8594; <c>0:"Power", 1:"Shot" 1:"PowerShot"</c></description></item>
@@ -43,8 +43,8 @@ namespace Lucene.Analysis.Miscellaneous;
 /// </list>
 /// <para>
 /// </para></description></item>
-/// <item><description>CATENATE_NUMBERS works like CATENATE_WORDS, but for adjacent digit sequences.</description></item>
-/// <item><description>CATENATE_ALL smushes together all the token parts without distinguishing numbers and words.</description></item>
+/// <item><description>CatenateNumbers works like CatenateWords, but for adjacent digit sequences.</description></item>
+/// <item><description>CatenateAll smushes together all the token parts without distinguishing numbers and words.</description></item>
 /// </list>
 ///
 /// One use for <see cref="WordDelimiterGraphFilter"/> is to help match words with different subword
@@ -65,7 +65,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// "PowerShot" =&gt; "Power" "Shot"
     /// </para>
     /// </summary>
-    public static readonly int GENERATE_WORD_PARTS = 1;
+    public static readonly int GenerateWordParts = 1;
     /// <summary>
     /// <para>
     /// Causes number subwords to be generated:
@@ -74,7 +74,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// "500-42" =&gt; "500" "42"
     /// </para>
     /// </summary>
-    public static readonly int GENERATE_NUMBER_PARTS = 2;
+    public static readonly int GenerateNumberParts = 2;
     /// <summary>
     /// <para>
     /// Causes maximum runs of word parts to be catenated:
@@ -83,7 +83,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// "wi-fi" =&gt; "wifi"
     /// </para>
     /// </summary>
-    public static readonly int CATENATE_WORDS = 4;
+    public static readonly int CatenateWords = 4;
     /// <summary>
     /// <para>
     /// Causes maximum runs of number parts to be catenated:
@@ -92,7 +92,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// "500-42" =&gt; "50042"
     /// </para>
     /// </summary>
-    public static readonly int CATENATE_NUMBERS = 8;
+    public static readonly int CatenateNumbers = 8;
     /// <summary>
     /// <para>
     /// Causes all subword parts to be catenated:
@@ -101,7 +101,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// "wi-fi-4000" =&gt; "wifi4000"
     /// </para>
     /// </summary>
-    public static readonly int CATENATE_ALL = 16;
+    public static readonly int CatenateAll = 16;
     /// <summary>
     /// <para>
     /// Causes original words are preserved and added to the subword list (Defaults to false)
@@ -110,16 +110,16 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// "500-42" =&gt; "500" "42" "500-42"
     /// </para>
     /// </summary>
-    public static readonly int PRESERVE_ORIGINAL = 32;
+    public static readonly int PreserveOriginal = 32;
     /// <summary>
     /// Causes lowercase -&gt; uppercase transition to start a new subword.
     /// </summary>
-    public static readonly int SPLIT_ON_CASE_CHANGE = 64;
+    public static readonly int SplitOnCaseChange = 64;
     /// <summary>
     /// If not set, causes numeric changes to be ignored (subwords will only be generated given
-    /// SUBWORD_DELIM tokens).
+    /// SubwordDelim tokens).
     /// </summary>
-    public static readonly int SPLIT_ON_NUMERICS = 128;
+    public static readonly int SplitOnNumerics = 128;
     /// <summary>
     /// <para>
     /// Causes trailing "'s" to be removed for each subword
@@ -128,11 +128,11 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// "O'Neil's" =&gt; "O", "Neil"
     /// </para>
     /// </summary>
-    public static readonly int STEM_ENGLISH_POSSESSIVE = 256;
+    public static readonly int StemEnglishPossessive = 256;
     /// <summary>
     /// Suppresses processing terms with <c>KeywordAttribute.IsKeyword()</c>=true.
     /// </summary>
-    public static readonly int IGNORE_KEYWORDS = 512;
+    public static readonly int IgnoreKeywords = 512;
     /// <summary>
     /// If not null is the set of tokens to protect from being delimited
     /// </summary>
@@ -186,25 +186,25 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         posLenAttribute = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        if ((configurationFlags & ~(GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_WORDS | CATENATE_NUMBERS | CATENATE_ALL | PRESERVE_ORIGINAL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE | IGNORE_KEYWORDS)) != 0)
+        if ((configurationFlags & ~(GenerateWordParts | GenerateNumberParts | CatenateWords | CatenateNumbers | CatenateAll | PreserveOriginal | SplitOnCaseChange | SplitOnNumerics | StemEnglishPossessive | IgnoreKeywords)) != 0)
         {
             throw new ArgumentException("flags contains unrecognized flag: " + configurationFlags);
         }
 
         this.flags = configurationFlags;
         this.protWords = protWords;
-        this.iterator = new WordDelimiterIterator(charTypeTable, Has(SPLIT_ON_CASE_CHANGE), Has(SPLIT_ON_NUMERICS), Has(STEM_ENGLISH_POSSESSIVE));
+        this.iterator = new WordDelimiterIterator(charTypeTable, Has(SplitOnCaseChange), Has(SplitOnNumerics), Has(StemEnglishPossessive));
         this.adjustInternalOffsets = adjustInternalOffsets;
         sorter = new PositionSorter(this);
     }
 
     /// <summary>
-    /// Creates a new WordDelimiterGraphFilter using <see cref="WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE"/> as its charTypeTable
+    /// Creates a new WordDelimiterGraphFilter using <see cref="WordDelimiterIterator.DefaultWordDelimTable"/> as its charTypeTable
     /// </summary>
     /// <param name="in">TokenStream to be filtered</param>
     /// <param name="configurationFlags">Flags configuring the filter</param>
     /// <param name="protWords">If not null is the set of tokens to protect from being delimited</param>
-    public WordDelimiterGraphFilter(TokenStream @in, int configurationFlags, CharArraySet protWords) : this(@in, false, WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE, configurationFlags, protWords)
+    public WordDelimiterGraphFilter(TokenStream @in, int configurationFlags, CharArraySet protWords) : this(@in, false, WordDelimiterIterator.DefaultWordDelimTable, configurationFlags, protWords)
     {
     }
 
@@ -222,7 +222,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         bufferedLen = 0;
         lastConcatCount = 0;
         wordPos = 0;
-        if (Has(PRESERVE_ORIGINAL))
+        if (Has(PreserveOriginal))
         {
             // add the original token now so that it is always emitted first
             // we will edit the term length after all other parts have been buffered
@@ -239,7 +239,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         {
             // iterate all words parts, possibly buffering them, building up concatenations and possibly
             // buffering them too:
-            while (iterator.end != WordDelimiterIterator.DONE)
+            while (iterator.end != WordDelimiterIterator.Done)
             {
                 int wordType = iterator.Type();
                 // do we already have queued up incompatible concatenations?
@@ -255,7 +255,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
                 }
 
                 // add all subwords (catenateAll)
-                if (Has(CATENATE_ALL))
+                if (Has(CatenateAll))
                 {
                     Concatenate(concatAll);
                 }
@@ -278,7 +278,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
 
             if (concatAll.IsNotEmpty())
             {
-                // only if we haven't output this same combo above, e.g. PowerShot with CATENATE_WORDS:
+                // only if we haven't output this same combo above, e.g. PowerShot with CatenateWords:
                 if (concatAll.subwordCount > lastConcatCount)
                 {
                     if (wordPos == concatAll.startPos)
@@ -294,7 +294,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             }
         }
 
-        if (Has(PRESERVE_ORIGINAL))
+        if (Has(PreserveOriginal))
         {
             // we now know how many tokens need to be injected, so we can set the original
             // token's position length
@@ -307,7 +307,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             bufferedParts[1] = wordPos;
         }
 
-        sorter.Sort(Has(PRESERVE_ORIGINAL) ? 1 : 0, bufferedLen);
+        sorter.Sort(Has(PreserveOriginal) ? 1 : 0, bufferedLen);
         wordPos = 0;
         // set back to 0 for iterating from the buffer
         bufferedPos = 0;
@@ -325,7 +325,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
                     return false;
                 }
 
-                if (Has(IGNORE_KEYWORDS) && keywordAttribute.IsKeyword())
+                if (Has(IgnoreKeywords) && keywordAttribute.IsKeyword())
                 {
                     return true;
                 }
@@ -345,9 +345,9 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
                 }
 
                 // word of simply delimiters: swallow this token, creating a hole, and move on to next token
-                if (iterator.end == WordDelimiterIterator.DONE)
+                if (iterator.end == WordDelimiterIterator.Done)
                 {
-                    if (Has(PRESERVE_ORIGINAL) == false)
+                    if (Has(PreserveOriginal) == false)
                     {
                         continue;
                     }
@@ -497,7 +497,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
 
         if (bufferedTermParts.Length == bufferedLen)
         {
-            int newSize = ArrayUtil.Oversize(bufferedLen + 1, RamUsageEstimator.NUM_BYTES_OBJECT_REF);
+            int newSize = ArrayUtil.Oversize(bufferedLen + 1, RamUsageEstimator.NumBytesObjectRef);
             char[][] newArray = new char[newSize][];
             Array.Copy(bufferedTermParts, 0, newArray, 0, bufferedTermParts.Length);
             bufferedTermParts = newArray;
@@ -557,7 +557,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// <returns><c>true</c> if concatenation should occur, <c>false</c> otherwise</returns>
     private bool ShouldConcatenate(int wordType)
     {
-        return (Has(CATENATE_WORDS) && WordDelimiterIterator.IsAlpha(wordType)) || (Has(CATENATE_NUMBERS) && WordDelimiterIterator.IsDigit(wordType));
+        return (Has(CatenateWords) && WordDelimiterIterator.IsAlpha(wordType)) || (Has(CatenateNumbers) && WordDelimiterIterator.IsDigit(wordType));
     }
 
     /// <summary>
@@ -567,7 +567,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// <returns><c>true</c> if a word/number part should be generated, <c>false</c> otherwise</returns>
     private bool ShouldGenerateParts(int wordType)
     {
-        return (Has(GENERATE_WORD_PARTS) && WordDelimiterIterator.IsAlpha(wordType)) || (Has(GENERATE_NUMBER_PARTS) && WordDelimiterIterator.IsDigit(wordType));
+        return (Has(GenerateWordParts) && WordDelimiterIterator.IsAlpha(wordType)) || (Has(GenerateNumberParts) && WordDelimiterIterator.IsDigit(wordType));
     }
 
     /// <summary>
@@ -666,12 +666,12 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     public static string FlagsToString(int flags)
     {
         StringBuilder b = new StringBuilder();
-        if ((flags & GENERATE_WORD_PARTS) != 0)
+        if ((flags & GenerateWordParts) != 0)
         {
             b.Append("GENERATE_WORD_PARTS");
         }
 
-        if ((flags & GENERATE_NUMBER_PARTS) != 0)
+        if ((flags & GenerateNumberParts) != 0)
         {
             if (b.Length > 0)
             {
@@ -681,7 +681,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             b.Append("GENERATE_NUMBER_PARTS");
         }
 
-        if ((flags & CATENATE_WORDS) != 0)
+        if ((flags & CatenateWords) != 0)
         {
             if (b.Length > 0)
             {
@@ -691,7 +691,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             b.Append("CATENATE_WORDS");
         }
 
-        if ((flags & CATENATE_NUMBERS) != 0)
+        if ((flags & CatenateNumbers) != 0)
         {
             if (b.Length > 0)
             {
@@ -701,7 +701,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             b.Append("CATENATE_NUMBERS");
         }
 
-        if ((flags & CATENATE_ALL) != 0)
+        if ((flags & CatenateAll) != 0)
         {
             if (b.Length > 0)
             {
@@ -711,7 +711,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             b.Append("CATENATE_ALL");
         }
 
-        if ((flags & PRESERVE_ORIGINAL) != 0)
+        if ((flags & PreserveOriginal) != 0)
         {
             if (b.Length > 0)
             {
@@ -721,7 +721,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             b.Append("PRESERVE_ORIGINAL");
         }
 
-        if ((flags & SPLIT_ON_CASE_CHANGE) != 0)
+        if ((flags & SplitOnCaseChange) != 0)
         {
             if (b.Length > 0)
             {
@@ -731,7 +731,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             b.Append("SPLIT_ON_CASE_CHANGE");
         }
 
-        if ((flags & SPLIT_ON_NUMERICS) != 0)
+        if ((flags & SplitOnNumerics) != 0)
         {
             if (b.Length > 0)
             {
@@ -741,7 +741,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             b.Append("SPLIT_ON_NUMERICS");
         }
 
-        if ((flags & STEM_ENGLISH_POSSESSIVE) != 0)
+        if ((flags & StemEnglishPossessive) != 0)
         {
             if (b.Length > 0)
             {

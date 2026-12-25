@@ -223,9 +223,9 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
         for (int i = 0; i < docsContent.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("name", docsContent[i].name, Field.Store.YES));
-            doc.Add(NewTextField("id", docsContent[i].id, Field.Store.YES));
-            doc.Add(NewTextField("role", docsContent[i].role, Field.Store.YES));
+            doc.Add(NewTextField("name", docsContent[i].name, Field.Store.Yes));
+            doc.Add(NewTextField("id", docsContent[i].id, Field.Store.Yes));
+            doc.Add(NewTextField("role", docsContent[i].role, Field.Store.Yes));
             w.AddDocument(doc);
         }
 

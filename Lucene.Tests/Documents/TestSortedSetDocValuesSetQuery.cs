@@ -18,7 +18,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
             Document doc = new Document();
             // terms are units of 10;
             int term = i * 10;
-            doc.Add(NewStringField(fieldName, "" + term, Field.Store.YES));
+            doc.Add(NewStringField(fieldName, "" + term, Field.Store.Yes));
             doc.Add(new SortedDocValuesField(fieldName, new BytesRef("" + term)));
             w.AddDocument(doc);
         }
@@ -87,7 +87,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
             {
                 Document doc = new Document();
                 Term term = allTerms[Random().NextInt(allTerms.Count)];
-                doc.Add(new StringField(term.Field(), term.Text(), Field.Store.NO));
+                doc.Add(new StringField(term.Field(), term.Text(), Field.Store.No));
                 doc.Add(new SortedDocValuesField(term.Field(), new BytesRef(term.Text())));
                 iw.AddDocument(doc);
             }
@@ -121,7 +121,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
                 BooleanQuery.Builder bq = new BooleanQuery.Builder();
                 foreach (Term term in queryTerms)
                 {
-                    bq.Add(new TermQuery(term), Occur.SHOULD);
+                    bq.Add(new TermQuery(term), Occur.Should);
                 }
 
                 Query q1 = new BoostQuery(new ConstantScoreQuery(bq.Build()), boost);
@@ -160,7 +160,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
             {
                 Document doc = new Document();
                 Term term = allTerms[Random().NextInt(allTerms.Count)];
-                doc.Add(new StringField(term.Field(), term.Text(), Field.Store.NO));
+                doc.Add(new StringField(term.Field(), term.Text(), Field.Store.No));
                 doc.Add(new SortedDocValuesField(term.Field(), new BytesRef(term.Text())));
                 iw.AddDocument(doc);
             }
@@ -194,7 +194,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
                 BooleanQuery.Builder bq = new BooleanQuery.Builder();
                 foreach (Term term in queryTerms)
                 {
-                    bq.Add(new TermQuery(term), Occur.SHOULD);
+                    bq.Add(new TermQuery(term), Occur.Should);
                 }
 
                 Query q1 = new BoostQuery(new ConstantScoreQuery(bq.Build()), boost);
@@ -206,11 +206,11 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
 
                 Query q2 = new BoostQuery(SortedDocValuesField.NewSlowSetQuery("f", bytesTerms), boost);
                 BooleanQuery.Builder bq1 = new BooleanQuery.Builder();
-                bq1.Add(q1, Occur.MUST);
-                bq1.Add(new TermQuery(allTerms[0]), Occur.FILTER);
+                bq1.Add(q1, Occur.Must);
+                bq1.Add(new TermQuery(allTerms[0]), Occur.Filter);
                 BooleanQuery.Builder bq2 = new BooleanQuery.Builder();
-                bq2.Add(q2, Occur.MUST);
-                bq2.Add(new TermQuery(allTerms[0]), Occur.FILTER);
+                bq2.Add(q2, Occur.Must);
+                bq2.Add(new TermQuery(allTerms[0]), Occur.Filter);
                 AssertSameMatches(searcher, bq1.Build(), bq2.Build(), true);
             }
 
@@ -222,8 +222,8 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
     private void AssertSameMatches(IndexSearcher searcher, Query q1, Query q2, bool scores)
     {
         int maxDoc = searcher.GetIndexReader().MaxDoc();
-        TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
-        TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
+        TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.Relevance : Sort.Indexorder);
+        TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.Relevance : Sort.Indexorder);
         AssertEquals(td1.totalHits.value, td2.totalHits.value);
         for (int i = 0; i < td1.scoreDocs.Length; ++i)
         {

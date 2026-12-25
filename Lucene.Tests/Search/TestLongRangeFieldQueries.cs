@@ -9,7 +9,7 @@ namespace Lucene.Search;
 
 public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
 {
-    private static readonly string FIELD_NAME = "longRangeField";
+    private static readonly string FieldName = "longRangeField";
     private long NextLongInternal()
     {
         switch (Random().NextInt(5))
@@ -55,27 +55,27 @@ public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
 
     protected override LongRange NewRangeField(Range r)
     {
-        return new LongRange(FIELD_NAME, ((LongTestRange)r).min, ((LongTestRange)r).max);
+        return new LongRange(FieldName, ((LongTestRange)r).min, ((LongTestRange)r).max);
     }
 
     protected override Query NewIntersectsQuery(Range r)
     {
-        return LongRange.NewIntersectsQuery(FIELD_NAME, ((LongTestRange)r).min, ((LongTestRange)r).max);
+        return LongRange.NewIntersectsQuery(FieldName, ((LongTestRange)r).min, ((LongTestRange)r).max);
     }
 
     protected override Query NewContainsQuery(Range r)
     {
-        return LongRange.NewContainsQuery(FIELD_NAME, ((LongTestRange)r).min, ((LongTestRange)r).max);
+        return LongRange.NewContainsQuery(FieldName, ((LongTestRange)r).min, ((LongTestRange)r).max);
     }
 
     protected override Query NewWithinQuery(Range r)
     {
-        return LongRange.NewWithinQuery(FIELD_NAME, ((LongTestRange)r).min, ((LongTestRange)r).max);
+        return LongRange.NewWithinQuery(FieldName, ((LongTestRange)r).min, ((LongTestRange)r).max);
     }
 
     protected override Query NewCrossesQuery(Range r)
     {
-        return LongRange.NewCrossesQuery(FIELD_NAME, ((LongTestRange)r).min, ((LongTestRange)r).max);
+        return LongRange.NewCrossesQuery(FieldName, ((LongTestRange)r).min, ((LongTestRange)r).max);
     }
 
     /// <summary>
@@ -87,43 +87,43 @@ public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // intersects (within)
         Document document = new Document();
-        document.Add(new LongRange(FIELD_NAME, new long[] { -10, -10 }, new long[] { 9, 10 }));
+        document.Add(new LongRange(FieldName, new long[] { -10, -10 }, new long[] { 9, 10 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new LongRange(FIELD_NAME, new long[] { 10, -10 }, new long[] { 20, 10 }));
+        document.Add(new LongRange(FieldName, new long[] { 10, -10 }, new long[] { 20, 10 }));
         writer.AddDocument(document);
         // intersects (contains, crosses)
         document = new Document();
-        document.Add(new LongRange(FIELD_NAME, new long[] { -20, -20 }, new long[] { 30, 30 }));
+        document.Add(new LongRange(FieldName, new long[] { -20, -20 }, new long[] { 30, 30 }));
         writer.AddDocument(document);
         // intersects (within)
         document = new Document();
-        document.Add(new LongRange(FIELD_NAME, new long[] { -11, -11 }, new long[] { 1, 11 }));
+        document.Add(new LongRange(FieldName, new long[] { -11, -11 }, new long[] { 1, 11 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new LongRange(FIELD_NAME, new long[] { 12, 1 }, new long[] { 15, 29 }));
+        document.Add(new LongRange(FieldName, new long[] { 12, 1 }, new long[] { 15, 29 }));
         writer.AddDocument(document);
         // disjoint
         document = new Document();
-        document.Add(new LongRange(FIELD_NAME, new long[] { -122, 1 }, new long[] { -115, 29 }));
+        document.Add(new LongRange(FieldName, new long[] { -122, 1 }, new long[] { -115, 29 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new LongRange(FIELD_NAME, new long[] { long.MinValue, 1 }, new long[] { -11, 29 }));
+        document.Add(new LongRange(FieldName, new long[] { long.MinValue, 1 }, new long[] { -11, 29 }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
         document = new Document();
-        document.Add(new LongRange(FIELD_NAME, new long[] { -11, -15 }, new long[] { 15, 20 }));
+        document.Add(new LongRange(FieldName, new long[] { -11, -15 }, new long[] { 15, 20 }));
         writer.AddDocument(document);
         // search
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        AssertEquals(7, searcher.Count(LongRange.NewIntersectsQuery(FIELD_NAME, new long[] { -11, -15 }, new long[] { 15, 20 })));
-        AssertEquals(3, searcher.Count(LongRange.NewWithinQuery(FIELD_NAME, new long[] { -11, -15 }, new long[] { 15, 20 })));
-        AssertEquals(2, searcher.Count(LongRange.NewContainsQuery(FIELD_NAME, new long[] { -11, -15 }, new long[] { 15, 20 })));
-        AssertEquals(4, searcher.Count(LongRange.NewCrossesQuery(FIELD_NAME, new long[] { -11, -15 }, new long[] { 15, 20 })));
+        AssertEquals(7, searcher.Count(LongRange.NewIntersectsQuery(FieldName, new long[] { -11, -15 }, new long[] { 15, 20 })));
+        AssertEquals(3, searcher.Count(LongRange.NewWithinQuery(FieldName, new long[] { -11, -15 }, new long[] { 15, 20 })));
+        AssertEquals(2, searcher.Count(LongRange.NewContainsQuery(FieldName, new long[] { -11, -15 }, new long[] { 15, 20 })));
+        AssertEquals(4, searcher.Count(LongRange.NewCrossesQuery(FieldName, new long[] { -11, -15 }, new long[] { 15, 20 })));
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();

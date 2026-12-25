@@ -56,14 +56,14 @@ public class EarthDebugger
         }
     }
 
-    private static readonly double MAX_KM_PER_STEP = 100.0;
+    private static readonly double MaxKmPerStep = 100.0;
     // Web GL earth connects dots by tunneling under the earth, so we approximate a great circle by
     // sampling it, to minimize how deep in the
     // earth each segment tunnels:
     private int GetStepCount(double minLat, double maxLat, double minLon, double maxLon)
     {
         double distanceMeters = SloppyMath.HaversinMeters(minLat, minLon, maxLat, maxLon);
-        return Math.Max(1, (int)MathUtils.Round((distanceMeters / 1000.0) / MAX_KM_PER_STEP));
+        return Math.Max(1, (int)MathUtils.Round((distanceMeters / 1000.0) / MaxKmPerStep));
     }
 
     // first point is inclusive, last point is exclusive!

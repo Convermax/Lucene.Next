@@ -21,8 +21,8 @@ namespace Lucene.Util.Hnsw;
 /// </list>
 /// <para>
 /// <b>Disconnected Node Detection:</b> A node that lost neighbors this merge is flagged for
-/// repair if it either kept less than <c>DISCONNECTED_NODE_FACTOR</c> of its neighbors from the
-/// source graph, or fell below <c>CUMULATIVE_DEGREE_FLOOR_FACTOR</c> of the level's connection
+/// repair if it either kept less than <c>DisconnectedNodeFactor</c> of its neighbors from the
+/// source graph, or fell below <c>CumulativeDegreeFloorFactor</c> of the level's connection
 /// budget. The first catches a large loss in a single merge; the second catches slow decay across
 /// many merges.
 /// </para>
@@ -43,7 +43,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// <summary>
     /// <para>
     /// The threshold factor for determining if a node is disconnected. A node is considered
-    /// disconnected if its new neighbor count is less than <c>(old neighbor count * DISCONNECTED_NODE_FACTOR)</c>.
+    /// disconnected if its new neighbor count is less than <c>(old neighbor count * DisconnectedNodeFactor)</c>.
     /// </para>
     /// <para>
     /// This helps identify nodes that have lost a significant portion of their neighbors (typically
@@ -51,7 +51,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// search performance.
     /// </para>
     /// </summary>
-    private readonly double DISCONNECTED_NODE_FACTOR = 0.85;
+    private readonly double DisconnectedNodeFactor = 0.85;
 
     /// <summary>
     /// The cumulative disconnection threshold. A node is disconnected when its out-degree falls below
@@ -60,7 +60,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// it catches out-degree that drifts down gradually across many merges rather than in a single
     /// one.
     /// </summary>
-    private readonly double CUMULATIVE_DEGREE_FLOOR_FACTOR = 0.5;
+    private readonly double CumulativeDegreeFloorFactor = 0.5;
 
     // Tracks if the graph has deletes
     private bool hasDeletes = false;
@@ -230,13 +230,13 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// </para>
     /// <para>
     /// Deleted neighbors show up as -1 in newOrdMap and are dropped. A node that loses any this way
-    /// is flagged for repair when it crosses one of the two thresholds (<see cref="DISCONNECTED_NODE_FACTOR"/> and <see cref="CUMULATIVE_DEGREE_FLOOR_FACTOR"/>); flagged nodes are
+    /// is flagged for repair when it crosses one of the two thresholds (<see cref="DisconnectedNodeFactor"/> and <see cref="CumulativeDegreeFloorFactor"/>); flagged nodes are
     /// repaired afterwards.
     /// </para>
     /// <para>
     /// <b>Example:</b> at level 0 with <c>M=16</c> (budget <c>2*M = 32</c>), a node that kept 16
-    /// of 20 neighbors is flagged by the per-merge check (<c>16/20 = 0.8 &lt; DISCONNECTED_NODE_FACTOR = 0.85</c>); a node that has drifted to 15 neighbors is flagged by the
-    /// cumulative check (<c>15 &lt; 32 * CUMULATIVE_DEGREE_FLOOR_FACTOR = 16</c>) even if it lost only
+    /// of 20 neighbors is flagged by the per-merge check (<c>16/20 = 0.8 &lt; DisconnectedNodeFactor = 0.85</c>); a node that has drifted to 15 neighbors is flagged by the
+    /// cumulative check (<c>15 &lt; 32 * CumulativeDegreeFloorFactor = 16</c>) even if it lost only
     /// one this merge.
     /// </para>
     /// </summary>
@@ -275,7 +275,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
                 NeighborArray newNeighbors = hnsw.GetNeighbors(level, newOrd);
                 initializerGraph.Seek(level, oldOrd);
                 int oldNeighbourCount = 0;
-                for (int oldNeighbor = initializerGraph.NextNeighbor(); oldNeighbor != NO_MORE_DOCS; oldNeighbor = initializerGraph.NextNeighbor())
+                for (int oldNeighbor = initializerGraph.NextNeighbor(); oldNeighbor != NoMoreDocs; oldNeighbor = initializerGraph.NextNeighbor())
                 {
                     oldNeighbourCount++;
                     int newNeighbor = newOrdMap[oldNeighbor];
@@ -288,7 +288,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
 
                 // Flag a node that lost neighbors and crossed either disconnection threshold.
                 int maxConnOnLevel = newNeighbors.MaxSize() - 1; // M on upper levels, 2*M on level 0
-                if (newNeighbors.Size() < oldNeighbourCount * DISCONNECTED_NODE_FACTOR || (newNeighbors.Size() < oldNeighbourCount && newNeighbors.Size() < maxConnOnLevel * CUMULATIVE_DEGREE_FLOOR_FACTOR))
+                if (newNeighbors.Size() < oldNeighbourCount * DisconnectedNodeFactor || (newNeighbors.Size() < oldNeighbourCount && newNeighbors.Size() < maxConnOnLevel * CumulativeDegreeFloorFactor))
                 {
                     if (disconnectedNodes == null)
                     {

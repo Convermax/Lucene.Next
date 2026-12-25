@@ -8,9 +8,9 @@ namespace Lucene.Analysis.Morph;
 public class GraphvizFormatter<T>
     where T : IMorphData
 {
-    private static readonly string BOS_LABEL = "BOS";
-    private static readonly string EOS_LABEL = "EOS";
-    private static readonly string FONT_NAME = "Helvetica";
+    private static readonly string BosLabel = "BOS";
+    private static readonly string EosLabel = "EOS";
+    private static readonly string FontName = "Helvetica";
     private readonly ConnectionCosts costs;
     private readonly Dictionary<string, string> bestPathMap;
     private readonly StringBuilder sb = new StringBuilder();
@@ -20,7 +20,7 @@ public class GraphvizFormatter<T>
         this.bestPathMap = new Dictionary<string, string>();
         sb.Append(FormatHeader());
         sb.Append("  init [style=invis]\n");
-        sb.Append("  init -> 0.0 [label=\"" + BOS_LABEL + "\"]\n");
+        sb.Append("  init -> 0.0 [label=\"" + BosLabel + "\"]\n");
     }
 
     public virtual string Finish()
@@ -39,7 +39,7 @@ public class GraphvizFormatter<T>
             sb.Append("  fini [style=invis]\n");
             sb.Append("  ");
             sb.Append(GetNodeID(endPosData.GetPos(), fromIDX));
-            sb.Append(" -> fini [label=\"" + EOS_LABEL + "\"]");
+            sb.Append(" -> fini [label=\"" + EosLabel + "\"]");
         }
     }
 
@@ -134,7 +134,7 @@ public class GraphvizFormatter<T>
 
     private string FormatHeader()
     {
-        return "digraph viterbi {\n" + "  graph [ fontsize=30 labelloc=\"t\" label=\"\" splines=true overlap=false rankdir = \"LR\"];\n" + "  edge [ fontname=\"" + FONT_NAME + "\" fontcolor=\"red\" color=\"#606060\" ]\n" + "  node [ style=\"filled\" fillcolor=\"#e8e8f0\" shape=\"Mrecord\" fontname=\"" + FONT_NAME + "\" ]\n";
+        return "digraph viterbi {\n" + "  graph [ fontsize=30 labelloc=\"t\" label=\"\" splines=true overlap=false rankdir = \"LR\"];\n" + "  edge [ fontname=\"" + FontName + "\" fontcolor=\"red\" color=\"#606060\" ]\n" + "  node [ style=\"filled\" fillcolor=\"#e8e8f0\" shape=\"Mrecord\" fontname=\"" + FontName + "\" ]\n";
     }
 
     private string FormatTrailer()

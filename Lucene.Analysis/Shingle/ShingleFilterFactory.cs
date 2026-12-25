@@ -22,7 +22,7 @@ public class ShingleFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "shingle";
+    public static readonly string Name = "shingle";
     private readonly int minShingleSize;
     private readonly int maxShingleSize;
     private readonly bool outputUnigrams;
@@ -34,13 +34,13 @@ public class ShingleFilterFactory : TokenFilterFactory
     /// </summary>
     public ShingleFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        maxShingleSize = GetInt(args, "maxShingleSize", ShingleFilter.DEFAULT_MAX_SHINGLE_SIZE);
+        maxShingleSize = GetInt(args, "maxShingleSize", ShingleFilter.DefaultMaxShingleSize);
         if (maxShingleSize < 2)
         {
             throw new ArgumentException("Invalid maxShingleSize (" + maxShingleSize + ") - must be at least 2");
         }
 
-        minShingleSize = GetInt(args, "minShingleSize", ShingleFilter.DEFAULT_MIN_SHINGLE_SIZE);
+        minShingleSize = GetInt(args, "minShingleSize", ShingleFilter.DefaultMinShingleSize);
         if (minShingleSize < 2)
         {
             throw new ArgumentException("Invalid minShingleSize (" + minShingleSize + ") - must be at least 2");
@@ -53,8 +53,8 @@ public class ShingleFilterFactory : TokenFilterFactory
 
         outputUnigrams = GetBoolean(args, "outputUnigrams", true);
         outputUnigramsIfNoShingles = GetBoolean(args, "outputUnigramsIfNoShingles", false);
-        tokenSeparator = Get(args, "tokenSeparator", ShingleFilter.DEFAULT_TOKEN_SEPARATOR);
-        fillerToken = Get(args, "fillerToken", ShingleFilter.DEFAULT_FILLER_TOKEN);
+        tokenSeparator = Get(args, "tokenSeparator", ShingleFilter.DefaultTokenSeparator);
+        fillerToken = Get(args, "fillerToken", ShingleFilter.DefaultFillerToken);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

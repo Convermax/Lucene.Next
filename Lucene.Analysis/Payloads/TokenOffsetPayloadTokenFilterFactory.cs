@@ -21,7 +21,7 @@ public class TokenOffsetPayloadTokenFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "tokenOffsetPayload";
+    public static readonly string Name = "tokenOffsetPayload";
     /// <summary>
     /// Creates a new TokenOffsetPayloadTokenFilterFactory
     /// </summary>

@@ -1,7 +1,7 @@
 namespace Lucene.Analysis.Hunspell;
 
 /// <summary>
-/// An exception thrown when <see cref="Hunspell.Suggest(string)"/> call takes too long, if <see cref="TimeoutPolicy.THROW_EXCEPTION"/> is used.
+/// An exception thrown when <see cref="Hunspell.Suggest(string)"/> call takes too long, if <see cref="TimeoutPolicy.ThrowException"/> is used.
 /// </summary>
 public class SuggestionTimeoutException : Exception
 {

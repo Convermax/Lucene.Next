@@ -15,16 +15,16 @@ public class FieldType : IIndexableFieldType
     private bool storeTermVectorPositions;
     private bool storeTermVectorPayloads;
     private bool omitNorms;
-    private IndexOptions indexOptions = IndexOptions.NONE;
+    private IndexOptions indexOptions = IndexOptions.None;
     private bool frozen;
-    private DocValuesType docValuesType = Index.DocValuesType.NONE;
-    private DocValuesSkipIndexType docValuesSkipIndex = Index.DocValuesSkipIndexType.NONE;
+    private DocValuesType docValuesType = Index.DocValuesType.None;
+    private DocValuesSkipIndexType docValuesSkipIndex = Index.DocValuesSkipIndexType.None;
     private int dimensionCount;
     private int indexDimensionCount;
     private int dimensionNumBytes;
     private int vectorDimension;
-    private VectorEncoding vectorEncoding = Index.VectorEncoding.FLOAT32;
-    private VectorSimilarityFunction vectorSimilarityFunction = Index.VectorSimilarityFunction.EUCLIDEAN;
+    private VectorEncoding vectorEncoding = Index.VectorEncoding.Float32;
+    private VectorSimilarityFunction vectorSimilarityFunction = Index.VectorSimilarityFunction.Euclidean;
     private Dictionary<string, string> attributes;
     /// <summary>
     /// Create a new mutable FieldType with all of the properties from <c>ref</c>
@@ -313,7 +313,7 @@ public class FieldType : IIndexableFieldType
     /// <inheritdoc/>
     /// </para>
     /// <para>
-    /// The default is <c>IndexOptions.DOCS_AND_FREQS_AND_POSITIONS</c>.
+    /// The default is <c>IndexOptions.DocsAndFreqsAndPositions</c>.
     /// </para>
     /// </summary>
     /// <seealso cref="SetIndexOptions(IndexOptions)"/>
@@ -360,9 +360,9 @@ public class FieldType : IIndexableFieldType
             throw new ArgumentException("dimensionCount must be >= 0; got " + dimensionCount);
         }
 
-        if (dimensionCount > PointValues.MAX_DIMENSIONS)
+        if (dimensionCount > PointValues.MaxDimensions)
         {
-            throw new ArgumentException("dimensionCount must be <= " + PointValues.MAX_DIMENSIONS + "; got " + dimensionCount);
+            throw new ArgumentException("dimensionCount must be <= " + PointValues.MaxDimensions + "; got " + dimensionCount);
         }
 
         if (indexDimensionCount < 0)
@@ -375,9 +375,9 @@ public class FieldType : IIndexableFieldType
             throw new ArgumentException("indexDimensionCount must be <= dimensionCount: " + dimensionCount + "; got " + indexDimensionCount);
         }
 
-        if (indexDimensionCount > PointValues.MAX_INDEX_DIMENSIONS)
+        if (indexDimensionCount > PointValues.MaxIndexDimensions)
         {
-            throw new ArgumentException("indexDimensionCount must be <= " + PointValues.MAX_INDEX_DIMENSIONS + "; got " + indexDimensionCount);
+            throw new ArgumentException("indexDimensionCount must be <= " + PointValues.MaxIndexDimensions + "; got " + indexDimensionCount);
         }
 
         if (dimensionNumBytes < 0)
@@ -385,9 +385,9 @@ public class FieldType : IIndexableFieldType
             throw new ArgumentException("dimensionNumBytes must be >= 0; got " + dimensionNumBytes);
         }
 
-        if (dimensionNumBytes > PointValues.MAX_NUM_BYTES)
+        if (dimensionNumBytes > PointValues.MaxNumBytes)
         {
-            throw new ArgumentException("dimensionNumBytes must be <= " + PointValues.MAX_NUM_BYTES + "; got " + dimensionNumBytes);
+            throw new ArgumentException("dimensionNumBytes must be <= " + PointValues.MaxNumBytes + "; got " + dimensionNumBytes);
         }
 
         if (dimensionCount == 0)
@@ -504,7 +504,7 @@ public class FieldType : IIndexableFieldType
             result.Append("stored");
         }
 
-        if (indexOptions != IndexOptions.NONE)
+        if (indexOptions != IndexOptions.None)
         {
             if (result.Length > 0)
                 result.Append(",");
@@ -539,10 +539,10 @@ public class FieldType : IIndexableFieldType
                 result.Append(",omitNorms");
             }
 
-            if (indexOptions != IndexOptions.DOCS_AND_FREQS_AND_POSITIONS)
+            if (indexOptions != IndexOptions.DocsAndFreqsAndPositions)
             {
                 result.Append(",indexOptions=");
-                result.Append(indexOptions);
+                result.Append(indexOptions.Name());
             }
         }
 
@@ -561,7 +561,7 @@ public class FieldType : IIndexableFieldType
             result.Append(dimensionNumBytes);
         }
 
-        if (docValuesType != Index.DocValuesType.NONE)
+        if (docValuesType != Index.DocValuesType.None)
         {
             if (result.Length > 0)
             {
@@ -569,7 +569,7 @@ public class FieldType : IIndexableFieldType
             }
 
             result.Append("docValuesType=");
-            result.Append(docValuesType);
+            result.Append(docValuesType.Name());
         }
 
         return result.ToString();

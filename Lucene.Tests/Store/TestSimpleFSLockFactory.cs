@@ -7,7 +7,7 @@ public class TestSimpleFSLockFactory : BaseLockFactoryTestCase
 {
     protected override Directory GetDirectory(FileSystemInfo path)
     {
-        return NewFSDirectory(path, SimpleFSLockFactory.INSTANCE);
+        return NewFSDirectory(path, SimpleFSLockFactory.Instance);
     }
 
     /// <summary>

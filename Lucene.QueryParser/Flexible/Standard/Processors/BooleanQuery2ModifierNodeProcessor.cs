@@ -34,19 +34,19 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// <para>
 /// This processor walks through the query node tree looking for <see cref="BooleanQueryNode"/>s. If an
 /// <see cref="AndQueryNode"/> is found, every child, which is not a <see cref="ModifierQueryNode"/> or the
-/// <see cref="ModifierQueryNode"/> is <c>Modifier.MOD_NONE</c>, becomes a <c>Modifier.MOD_REQ</c>. For
+/// <see cref="ModifierQueryNode"/> is <c>Modifier.ModNone</c>, becomes a <c>Modifier.ModReq</c>. For
 /// default <see cref="BooleanQueryNode"/>, it checks the default operator is <c>Operator.AND</c>, if it
 /// is, the same operation when an <see cref="AndQueryNode"/> is found is applied to it. Each <see cref="BooleanQueryNode"/> which direct parent is also a <see cref="BooleanQueryNode"/> is removed (to ignore
 /// the rules of precedence).
 /// </para>
 /// </summary>
-/// <remarks>See <c>ConfigurationKeys.DEFAULT_OPERATOR</c></remarks>
+/// <remarks>See <c>ConfigurationKeys.DefaultOperator</c></remarks>
 /// <seealso cref="BooleanModifiersQueryNodeProcessor"/>
 public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
 {
-    internal static readonly string TAG_REMOVE = "remove";
-    internal static readonly string TAG_MODIFIER = "wrapWithModifier";
-    internal static readonly string TAG_BOOLEAN_ROOT = "booleanRoot";
+    internal static readonly string TagRemove = "remove";
+    internal static readonly string TagModifier = "wrapWithModifier";
+    internal static readonly string TagBooleanRoot = "booleanRoot";
     internal QueryConfigHandler queryConfigHandler;
     private readonly List<IQueryNode> childrenBuffer = new List();
     private bool usingAnd = false;
@@ -56,13 +56,13 @@ public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
 
     public virtual IQueryNode Process(IQueryNode queryTree)
     {
-        Operator op = GetQueryConfigHandler()[ConfigurationKeys.DEFAULT_OPERATOR];
+        Operator op = GetQueryConfigHandler()[ConfigurationKeys.DefaultOperator];
         if (op == null)
         {
             throw new ArgumentException("StandardQueryConfigHandler.ConfigurationKeys.DEFAULT_OPERATOR should be set on the QueryConfigHandler");
         }
 
-        this.usingAnd = StandardQueryConfigHandler.Operator.AND == op;
+        this.usingAnd = StandardQueryConfigHandler.Operator.And == op;
         return ProcessIteration(queryTree);
     }
 
@@ -90,13 +90,13 @@ public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
     {
         foreach (IQueryNode node in parent.GetChildren())
         {
-            if (node.ContainsTag(TAG_REMOVE))
+            if (node.ContainsTag(TagRemove))
             {
                 FillChildrenBufferAndApplyModifiery(node);
             }
-            else if (node.ContainsTag(TAG_MODIFIER))
+            else if (node.ContainsTag(TagModifier))
             {
-                childrenBuffer.Add(ApplyModifier(node, (ModifierQueryNode.Modifier)(node.GetTag(TAG_MODIFIER))));
+                childrenBuffer.Add(ApplyModifier(node, (ModifierQueryNode.Modifier)(node.GetTag(TagModifier))));
             }
             else
             {
@@ -107,7 +107,7 @@ public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
 
     protected virtual IQueryNode PostProcessNode(IQueryNode node)
     {
-        if (node.ContainsTag(TAG_BOOLEAN_ROOT))
+        if (node.ContainsTag(TagBooleanRoot))
         {
             this.childrenBuffer.Clear();
             FillChildrenBufferAndApplyModifiery(node);
@@ -125,18 +125,18 @@ public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
             if (parent is BooleanQueryNode)
             {
                 // no precedence
-                node.SetTag(TAG_REMOVE, true);
+                node.SetTag(TagRemove, true);
             }
             else
             {
-                node.SetTag(TAG_BOOLEAN_ROOT, true);
+                node.SetTag(TagBooleanRoot, true);
             }
         }
         else if (parent is BooleanQueryNode)
         {
             if ((parent is AndQueryNode) || (usingAnd && IsDefaultBooleanQueryNode(parent)))
             {
-                TagModifierButDoNotOverride(node, ModifierQueryNode.Modifier.MOD_REQ);
+                TagModifierButDoNotOverride(node, ModifierQueryNode.Modifier.ModReq);
             }
         }
 
@@ -172,12 +172,12 @@ public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
         {
             if (modNode.GetModifier() == Modifier.MOD_NONE)
             {
-                node.SetTag(TAG_MODIFIER, mod);
+                node.SetTag(TagModifier, mod);
             }
         }
         else
         {
-            node.SetTag(TAG_MODIFIER, ModifierQueryNode.Modifier.MOD_REQ);
+            node.SetTag(TagModifier, ModifierQueryNode.Modifier.ModReq);
         }
     }
 

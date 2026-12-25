@@ -19,11 +19,11 @@ public class TestPhrasePrefixQuery : LuceneTestCase
         Document doc3 = new Document();
         Document doc4 = new Document();
         Document doc5 = new Document();
-        doc1.Add(NewTextField("body", "blueberry pie", Field.Store.YES));
-        doc2.Add(NewTextField("body", "blueberry strudel", Field.Store.YES));
-        doc3.Add(NewTextField("body", "blueberry pizza", Field.Store.YES));
-        doc4.Add(NewTextField("body", "blueberry chewing gum", Field.Store.YES));
-        doc5.Add(NewTextField("body", "piccadilly circus", Field.Store.YES));
+        doc1.Add(NewTextField("body", "blueberry pie", Field.Store.Yes));
+        doc2.Add(NewTextField("body", "blueberry strudel", Field.Store.Yes));
+        doc3.Add(NewTextField("body", "blueberry pizza", Field.Store.Yes));
+        doc4.Add(NewTextField("body", "blueberry chewing gum", Field.Store.Yes));
+        doc5.Add(NewTextField("body", "piccadilly circus", Field.Store.Yes));
         writer.AddDocument(doc1);
         writer.AddDocument(doc2);
         writer.AddDocument(doc3);

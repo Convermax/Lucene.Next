@@ -121,7 +121,7 @@ public abstract class FSDirectory : BaseDirectory
     /// </summary>
     public static FSDirectory Open(FileSystemInfo path, LockFactory lockFactory)
     {
-        if (Constants.JRE_IS_64BIT)
+        if (Constants.JreIs64bit)
         {
             return new MMapDirectory(path, lockFactory);
         }
@@ -209,7 +209,7 @@ public abstract class FSDirectory : BaseDirectory
                     continue;
                 }
 
-                return new FSIndexOutput(this, name, OpenOption.WRITE, OpenOption.CREATE_NEW);
+                return new FSIndexOutput(this, name, OpenOption.Write, OpenOption.CreateNew);
             }
             catch (FileAlreadyExistsException)
             {
@@ -253,7 +253,7 @@ public abstract class FSDirectory : BaseDirectory
             pendingDeletes.TryRemove(dest);
         }
 
-        Files.Move(directory.Resolve(source), directory.Resolve(dest), StandardCopyOption.ATOMIC_MOVE);
+        Files.Move(directory.Resolve(source), directory.Resolve(dest), StandardCopyOption.AtomicMove);
     }
 
     public override void SyncMetaData()
@@ -350,7 +350,7 @@ public abstract class FSDirectory : BaseDirectory
         {
             // We were asked to delete a non-existent file:
             pendingDeletes.TryRemove(name);
-            if (isPendingDelete && Constants.WINDOWS)
+            if (isPendingDelete && Constants.Windows)
             {
             }
             else
@@ -380,12 +380,12 @@ public abstract class FSDirectory : BaseDirectory
         /// the chunk size prevents bloating that native buffer, which is cached per-thread and reused
         /// across writes.
         /// </summary>
-        internal static readonly int CHUNK_SIZE = 8192;
-        public FSIndexOutput(FSDirectory pclass, string name) : this(pclass, name, OpenOption.WRITE, OpenOption.CREATE_NEW)
+        internal static readonly int ChunkSize = 8192;
+        public FSIndexOutput(FSDirectory pclass, string name) : this(pclass, name, OpenOption.Write, OpenOption.CreateNew)
         {
         }
 
-        internal FSIndexOutput(FSDirectory pclass, string name, params OpenOption[] options) : base("FSIndexOutput(path=\"" + pclass.directory.Resolve(name) + "\")", name, new AnonymousFilterOutputStream(Files.NewOutputStream(pclass.directory.Resolve(name), options)), CHUNK_SIZE)
+        internal FSIndexOutput(FSDirectory pclass, string name, params OpenOption[] options) : base("FSIndexOutput(path=\"" + pclass.directory.Resolve(name) + "\")", name, new AnonymousFilterOutputStream(Files.NewOutputStream(pclass.directory.Resolve(name), options)), ChunkSize)
         {
         }
 
@@ -395,12 +395,12 @@ public abstract class FSDirectory : BaseDirectory
             {
             }
 
-            // This implementation ensures, that we never write more than CHUNK_SIZE bytes:
+            // This implementation ensures, that we never write more than ChunkSize bytes:
             public override void Write(byte[] b, int offset, int length)
             {
                 while (length > 0)
                 {
-                    int chunk = Math.Min(length, CHUNK_SIZE);
+                    int chunk = Math.Min(length, ChunkSize);
                     @out.Write(b, offset, chunk);
                     length -= chunk;
                     offset += chunk;

@@ -7,7 +7,7 @@ public class TestNorwegianMinimalStemFilterFactory : BaseTokenStreamFactoryTestC
     public virtual void TestStemming()
     {
         TextReader reader = new StringReader("eple eplet epler eplene eplets eplenes");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("NorwegianMinimalStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "epl", "epl", "epl", "epl", "epl", "epl" });
@@ -19,7 +19,7 @@ public class TestNorwegianMinimalStemFilterFactory : BaseTokenStreamFactoryTestC
     public virtual void TestBokmaalStemming()
     {
         TextReader reader = new StringReader("eple eplet epler eplene eplets eplenes");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("NorwegianMinimalStem", "variant", "nb").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "epl", "epl", "epl", "epl", "epl", "epl" });
@@ -31,7 +31,7 @@ public class TestNorwegianMinimalStemFilterFactory : BaseTokenStreamFactoryTestC
     public virtual void TestNynorskStemming()
     {
         TextReader reader = new StringReader("gut guten gutar gutane gutens gutanes");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("NorwegianMinimalStem", "variant", "nn").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "gut", "gut", "gut", "gut", "gut", "gut" });

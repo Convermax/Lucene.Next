@@ -45,10 +45,10 @@ public class TermRangeQueryNodeBuilder : IStandardQueryBuilder
             upperText = null;
         }
 
-        RewriteMethod method = (RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TAG_ID));
+        RewriteMethod method = (RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TagId));
         if (method == null)
         {
-            method = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
+            method = MultiTermQuery.ConstantScoreBlendedRewrite;
         }
 
         return TermRangeQuery.NewStringRange(field, lowerText, upperText, rangeNode.IsLowerInclusive(), rangeNode.IsUpperInclusive(), method);

@@ -22,11 +22,11 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
         conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
-        FieldType textWithTermVectorsType = new FieldType(TextField.TYPE_STORED);
+        FieldType textWithTermVectorsType = new FieldType(TextField.TypeStored);
         textWithTermVectorsType.SetStoreTermVectors(true);
         Field text = new Field("text", "", textWithTermVectorsType);
         doc.Add(text);
-        Field termString = new StringField("string", "", Field.Store.YES);
+        Field termString = new StringField("string", "", Field.Store.Yes);
         doc.Add(termString);
         Field dvString = new SortedDocValuesField("string", new BytesRef());
         doc.Add(dvString);
@@ -59,7 +59,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
     {
         foreach (string name in dir.ListAll())
         {
-            if (name.Equals(IndexWriter.WRITE_LOCK_NAME) == false)
+            if (name.Equals(IndexWriter.WriteLockName) == false)
             {
                 CorruptFile(dir, name);
             }
@@ -73,7 +73,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
             dirCopy.SetCheckIndexOnClose(false);
             long victimLength = dir.FileLength(victim);
             long flipOffset = TestUtil.NextLong(Random(), Math.Max(0, victimLength - CodecUtil.FooterLength()), victimLength - 1);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: now corrupt file " + victim + " by changing byte at offset " + flipOffset + " (length= " + victimLength + ")");
             }
@@ -82,12 +82,12 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
             {
                 if (name.Equals(victim) == false)
                 {
-                    dirCopy.CopyFrom(dir, name, name, IOContext.DEFAULT);
+                    dirCopy.CopyFrom(dir, name, name, IOContext.Default);
                 }
                 else
                 {
-                    using (IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
-                    using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
+                    using (IndexOutput @out = dirCopy.CreateOutput(name, IOContext.Default))
+                    using (IndexInput @in = dir.OpenInput(name, IOContext.Readonce))
                     {
                         @out.CopyBytes(@in, flipOffset);
                         @out.WriteByte((byte)(@in.ReadByte() + TestUtil.NextInt(Random(), 0x01, 0xFF)));

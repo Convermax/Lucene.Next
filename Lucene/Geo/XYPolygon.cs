@@ -104,7 +104,7 @@ public sealed class XYPolygon : XYGeometry
         this.maxX = maxX;
         this.minY = minY;
         this.maxY = maxY;
-        this.windingOrder = (windingSum < 0) ? GeoUtils.WindingOrder.CCW : GeoUtils.WindingOrder.CW;
+        this.windingOrder = (windingSum < 0) ? GeoUtils.WindingOrder.Ccw : GeoUtils.WindingOrder.Cw;
     }
 
     /// <summary>

@@ -19,24 +19,24 @@ public sealed class CzechAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Czech stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Cz.stopwords.txt";
+    public static readonly string DefaultStopwordFile = "Lucene.Analysis.Cz.stopwords.txt";
     /// <summary>
     /// Returns a set of default Czech-stopwords
     /// </summary>
     /// <returns>a set of default Czech-stopwords</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_SET;
+        return DefaultSetHolder.DefaultSet;
     }
 
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_SET;
+        internal static readonly CharArraySet DefaultSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(CzechAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE), "#");
+                DefaultSet = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(CzechAnalyzer).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile), "#");
             }
             catch (IOException ex)
             {
@@ -51,7 +51,7 @@ public sealed class CzechAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the default stop words (<see cref="GetDefaultStopSet()"/>).
     /// </summary>
-    public CzechAnalyzer() : this(DefaultSetHolder.DEFAULT_SET)
+    public CzechAnalyzer() : this(DefaultSetHolder.DefaultSet)
     {
     }
 
@@ -59,7 +59,7 @@ public sealed class CzechAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words.
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public CzechAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public CzechAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 

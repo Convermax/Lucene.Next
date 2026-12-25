@@ -46,7 +46,7 @@ public sealed class PatternTokenizer : Tokenizer
     /// <summary>
     /// creates a new PatternTokenizer returning tokens from group (-1 for split functionality)
     /// </summary>
-    public PatternTokenizer(Regex pattern, int group) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, pattern, group)
+    public PatternTokenizer(Regex pattern, int group) : this(DefaultTokenAttributeFactory, pattern, group)
     {
     }
 

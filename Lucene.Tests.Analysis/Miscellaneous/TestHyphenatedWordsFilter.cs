@@ -9,7 +9,7 @@ public class TestHyphenatedWordsFilter : BaseTokenStreamTestCase
     {
         string input = "ecologi-\r\ncal devel-\r\n\r\nop compre-\thensive-hands-on and ecologi-\ncal";
         // first test
-        TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream ts = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)ts).SetReader(new StringReader(input));
         ts = new HyphenatedWordsFilter(ts);
         AssertTokenStreamContents(ts, new string[] { "ecological", "develop", "comprehensive-hands-on", "and", "ecological" });
@@ -22,7 +22,7 @@ public class TestHyphenatedWordsFilter : BaseTokenStreamTestCase
     {
         string input = "ecologi-\r\ncal devel-\r\n\r\nop compre-\thensive-hands-on and ecology-";
         // first test
-        TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream ts = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)ts).SetReader(new StringReader(input));
         ts = new HyphenatedWordsFilter(ts);
         AssertTokenStreamContents(ts, new string[] { "ecological", "develop", "comprehensive-hands-on", "and", "ecology-" });
@@ -31,7 +31,7 @@ public class TestHyphenatedWordsFilter : BaseTokenStreamTestCase
     public virtual void TestOffsets()
     {
         string input = "abc- def geh 1234- 5678-";
-        TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream ts = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)ts).SetReader(new StringReader(input));
         ts = new HyphenatedWordsFilter(ts);
         AssertTokenStreamContents(ts, new string[] { "abcdef", "geh", "12345678-" }, new int[] { 0, 9, 13 }, new int[] { 8, 12, 24 });
@@ -43,7 +43,7 @@ public class TestHyphenatedWordsFilter : BaseTokenStreamTestCase
     public virtual void TestRandomString()
     {
         Analyzer a = new AnonymousAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 
@@ -51,7 +51,7 @@ public class TestHyphenatedWordsFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new HyphenatedWordsFilter(tokenizer));
         }
     }

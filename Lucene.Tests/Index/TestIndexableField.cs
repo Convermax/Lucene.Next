@@ -20,7 +20,7 @@ public class TestIndexableField : LuceneTestCase
 
             public bool IsTokenized => true;
 
-            public bool StoreTermVectors => IndexOptions != IndexOptions.NONE && this.pclass.counter % 2 == 1 && this.pclass.counter % 10 != 9;
+            public bool StoreTermVectors => IndexOptions != IndexOptions.None && this.pclass.counter % 2 == 1 && this.pclass.counter % 10 != 9;
 
             public bool StoreTermVectorOffsets()
             {
@@ -36,16 +36,16 @@ public class TestIndexableField : LuceneTestCase
 
             public bool OmitNorms => false;
 
-            public IndexOptions IndexOptions => this.pclass.counter % 10 == 3 ? IndexOptions.NONE : IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
+            public IndexOptions IndexOptions => this.pclass.counter % 10 == 3 ? IndexOptions.None : IndexOptions.DocsAndFreqsAndPositions;
 
             public DocValuesType DocValuesType()
             {
-                return Index.DocValuesType.NONE;
+                return Index.DocValuesType.None;
             }
 
             public DocValuesSkipIndexType DocValuesSkipIndexType()
             {
-                return Index.DocValuesSkipIndexType.NONE;
+                return Index.DocValuesSkipIndexType.None;
             }
 
             public int PointDimensionCount()
@@ -70,12 +70,12 @@ public class TestIndexableField : LuceneTestCase
 
             public VectorEncoding VectorEncoding()
             {
-                return Index.VectorEncoding.FLOAT32;
+                return Index.VectorEncoding.Float32;
             }
 
             public VectorSimilarityFunction VectorSimilarityFunction()
             {
-                return Index.VectorSimilarityFunction.EUCLIDEAN;
+                return Index.VectorSimilarityFunction.Euclidean;
             }
 
             public Dictionary<string, string> GetAttributes()
@@ -177,7 +177,7 @@ public class TestIndexableField : LuceneTestCase
 
         public virtual InvertableType? InvertableType()
         {
-            return Documents.InvertableType.TOKEN_STREAM;
+            return Documents.InvertableType.TokenStream;
         }
     }
 
@@ -188,7 +188,7 @@ public class TestIndexableField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int NUM_DOCS = AtLeast(27);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: " + NUM_DOCS + " docs");
         }
@@ -200,7 +200,7 @@ public class TestIndexableField : LuceneTestCase
             int fieldCount = TestUtil.NextInt(Random(), 1, 17);
             fieldsPerDoc[docCount] = fieldCount - 1;
             int finalDocCount = docCount;
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: " + fieldCount + " fields in doc " + docCount);
             }
@@ -219,7 +219,7 @@ public class TestIndexableField : LuceneTestCase
         int counter = 0;
         for (int id = 0; id < NUM_DOCS; id++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: verify doc id=" + id + " (" + fieldsPerDoc[id] + " fields) counter=" + counter);
             }
@@ -280,14 +280,14 @@ public class TestIndexableField : LuceneTestCase
                         TermsEnum termsEnum = tfv.GetEnumerator();
                         AssertEquals(NewBytesRef("" + counter), termsEnum.Next());
                         AssertEquals(1, termsEnum.TotalTermFreq());
-                        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
-                        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+                        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.All);
+                        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
                         AssertEquals(1, dpEnum.Freq());
                         AssertEquals(1, dpEnum.NextPosition());
                         AssertEquals(NewBytesRef("text"), termsEnum.Next());
                         AssertEquals(1, termsEnum.TotalTermFreq());
-                        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.ALL);
-                        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+                        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
+                        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
                         AssertEquals(1, dpEnum.Freq());
                         AssertEquals(0, dpEnum.NextPosition());
                         AssertNull(termsEnum.Next()); // TODO: offsets
@@ -299,14 +299,14 @@ public class TestIndexableField : LuceneTestCase
                     }
 
                     BooleanQuery.Builder bq = new BooleanQuery.Builder();
-                    bq.Add(new TermQuery(new Term("id", "" + id)), Occur.MUST);
-                    bq.Add(new TermQuery(new Term(name, "text")), Occur.MUST);
+                    bq.Add(new TermQuery(new Term("id", "" + id)), Occur.Must);
+                    bq.Add(new TermQuery(new Term(name, "text")), Occur.Must);
                     TopDocs hits2 = s.Search(bq.Build(), 1);
                     AssertEquals(1, hits2.totalHits.value);
                     AssertEquals(docID, hits2.scoreDocs[0].doc);
                     bq = new BooleanQuery.Builder();
-                    bq.Add(new TermQuery(new Term("id", "" + id)), Occur.MUST);
-                    bq.Add(new TermQuery(new Term(name, "" + counter)), Occur.MUST);
+                    bq.Add(new TermQuery(new Term("id", "" + id)), Occur.Must);
+                    bq.Add(new TermQuery(new Term(name, "" + counter)), Occur.Must);
                     TopDocs hits3 = s.Search(bq.Build(), 1);
                     AssertEquals(1, hits3.totalHits.value);
                     AssertEquals(docID, hits3.scoreDocs[0].doc);
@@ -345,7 +345,7 @@ public class TestIndexableField : LuceneTestCase
             if (fieldUpto == 0)
             {
                 fieldUpto = 1;
-                current = NewStringField("id", "" + finalDocCount, Field.Store.YES);
+                current = NewStringField("id", "" + finalDocCount, Field.Store.Yes);
             }
             else
             {
@@ -413,7 +413,7 @@ public class TestIndexableField : LuceneTestCase
 
         public virtual IIndexableFieldType FieldType()
         {
-            FieldType ft = new FieldType(StoredField.TYPE);
+            FieldType ft = new FieldType(StoredField.Type);
             ft.SetStoreTermVectors(true);
             ft.Freeze();
             return ft;
@@ -426,7 +426,7 @@ public class TestIndexableField : LuceneTestCase
 
         public virtual InvertableType? InvertableType()
         {
-            return Documents.InvertableType.TOKEN_STREAM;
+            return Documents.InvertableType.TokenStream;
         }
     }
 

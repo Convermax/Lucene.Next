@@ -9,17 +9,17 @@ public class TestFieldReuse : BaseTokenStreamTestCase
 {
     public virtual void TestStringField()
     {
-        Field stringField = new Field("foo", "bar", StringField.TYPE_NOT_STORED);
+        Field stringField = new Field("foo", "bar", StringField.TypeNotStored);
         // passing null
         TokenStream ts = stringField.TokenStream(null, null);
         AssertTokenStreamContents(ts, new string[] { "bar" }, new int[] { 0 }, new int[] { 3 });
         // now reuse previous stream
-        stringField = new Field("foo", "baz", StringField.TYPE_NOT_STORED);
+        stringField = new Field("foo", "baz", StringField.TypeNotStored);
         TokenStream ts2 = stringField.TokenStream(null, ts);
         AssertSame(ts, ts2);
         AssertTokenStreamContents(ts, new string[] { "baz" }, new int[] { 0 }, new int[] { 3 });
         // pass a bogus stream and ensure it's still ok
-        stringField = new Field("foo", "beer", StringField.TYPE_NOT_STORED);
+        stringField = new Field("foo", "beer", StringField.TypeNotStored);
         TokenStream bogus = new CannedTokenStream();
         ts = stringField.TokenStream(null, bogus);
         AssertNotSame(ts, bogus);
@@ -37,7 +37,7 @@ public class TestFieldReuse : BaseTokenStreamTestCase
 
         public virtual IIndexableFieldType FieldType()
         {
-            return StringField.TYPE_NOT_STORED;
+            return StringField.TypeNotStored;
         }
 
         public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
@@ -73,7 +73,7 @@ public class TestFieldReuse : BaseTokenStreamTestCase
 
         public virtual InvertableType? InvertableType()
         {
-            return Documents.InvertableType.TOKEN_STREAM;
+            return Documents.InvertableType.TokenStream;
         }
     }
 

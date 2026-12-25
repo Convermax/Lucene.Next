@@ -3,11 +3,11 @@ namespace Lucene.Support;
 /// <summary>Which kind of value to read from a MemorySegment, always little-endian: the ported code asks for no other order</summary>
 public class ValueLayout
 {
-    public static readonly OfByte JAVA_BYTE = new();
-    public static readonly OfShort JAVA_SHORT_UNALIGNED = new();
-    public static readonly OfInt JAVA_INT_UNALIGNED = new();
-    public static readonly OfLong JAVA_LONG_UNALIGNED = new();
-    public static readonly OfFloat JAVA_FLOAT_UNALIGNED = new();
+    public static readonly OfByte JavaByte = new();
+    public static readonly OfShort JavaShortUnaligned = new();
+    public static readonly OfInt JavaIntUnaligned = new();
+    public static readonly OfLong JavaLongUnaligned = new();
+    public static readonly OfFloat JavaFloatUnaligned = new();
 
     private static T Check<T>(T layout, ByteOrder order) => order == ByteOrder.LittleEndian ? layout : throw new NotSupportedException("only little-endian");
 

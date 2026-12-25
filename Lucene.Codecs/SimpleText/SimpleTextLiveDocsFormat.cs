@@ -16,30 +16,30 @@ namespace Lucene.Codecs.SimpleText;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextLiveDocsFormat : LiveDocsFormat
 {
-    internal static readonly string LIVEDOCS_EXTENSION = "liv";
-    internal static readonly BytesRef SIZE = new BytesRef("size ");
-    internal static readonly BytesRef DOC = new BytesRef("  doc ");
-    internal static readonly BytesRef END = new BytesRef("END");
+    internal static readonly string LivedocsExtension = "liv";
+    internal static readonly BytesRef Size = new BytesRef("size ");
+    internal static readonly BytesRef Doc = new BytesRef("  doc ");
+    internal static readonly BytesRef End = new BytesRef("END");
     public override IBits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
         if (Asserts.Enabled && !info.HasDeletions())
             throw new InvalidOperationException("info.HasDeletions()");
         BytesRefBuilder scratch = new BytesRefBuilder();
         CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
-        string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LIVEDOCS_EXTENSION, info.GetDelGen());
+        string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LivedocsExtension, info.GetDelGen());
         using (ChecksumIndexInput @in = dir.OpenChecksumInput(fileName))
         {
             SimpleTextUtil.ReadLine(@in, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SIZE))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Size))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SIZE)");
-            int size = ParseIntAt(scratch.Get(), SIZE.length, scratchUTF16);
+            int size = ParseIntAt(scratch.Get(), Size.length, scratchUTF16);
             JavaBitSet bits = new JavaBitSet(size);
             SimpleTextUtil.ReadLine(@in, scratch);
-            while (!scratch.Get().Equals(END))
+            while (!scratch.Get().Equals(End))
             {
-                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), DOC))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Doc))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),DOC)");
-                int docid = ParseIntAt(scratch.Get(), DOC.length, scratchUTF16);
+                int docid = ParseIntAt(scratch.Get(), Doc.length, scratchUTF16);
                 bits.Set(docid);
                 SimpleTextUtil.ReadLine(@in, scratch);
             }
@@ -59,23 +59,23 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     {
         int size = bits.Length();
         BytesRefBuilder scratch = new BytesRefBuilder();
-        string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LIVEDOCS_EXTENSION, info.GetNextDelGen());
+        string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LivedocsExtension, info.GetNextDelGen());
         using (IndexOutput @out = dir.CreateOutput(fileName, context))
         {
-            SimpleTextUtil.Write(@out, SIZE);
+            SimpleTextUtil.Write(@out, Size);
             SimpleTextUtil.Write(@out, Convert.ToString(size, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(@out);
             for (int i = 0; i < size; ++i)
             {
                 if (bits[i])
                 {
-                    SimpleTextUtil.Write(@out, DOC);
+                    SimpleTextUtil.Write(@out, Doc);
                     SimpleTextUtil.Write(@out, Convert.ToString(i, CultureInfo.InvariantCulture), scratch);
                     SimpleTextUtil.WriteNewline(@out);
                 }
             }
 
-            SimpleTextUtil.Write(@out, END);
+            SimpleTextUtil.Write(@out, End);
             SimpleTextUtil.WriteNewline(@out);
             SimpleTextUtil.WriteChecksum(@out, scratch);
         }
@@ -85,7 +85,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     {
         if (info.HasDeletions())
         {
-            files.Add(IndexFileNames.FileNameFromGeneration(info.info.name, LIVEDOCS_EXTENSION, info.GetDelGen()));
+            files.Add(IndexFileNames.FileNameFromGeneration(info.info.name, LivedocsExtension, info.GetDelGen()));
         }
     }
 

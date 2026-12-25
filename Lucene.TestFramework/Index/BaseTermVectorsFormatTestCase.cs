@@ -19,17 +19,17 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     public enum Options
     {
         // NONE(false, false, false)
-        NONE,
+        None,
         // POSITIONS(true, false, false)
-        POSITIONS,
+        Positions,
         // OFFSETS(false, true, false)
-        OFFSETS,
-        // POSITIONS_AND_OFFSETS(true, true, false)
-        POSITIONS_AND_OFFSETS,
-        // POSITIONS_AND_PAYLOADS(true, false, true)
-        POSITIONS_AND_PAYLOADS,
-        // POSITIONS_AND_OFFSETS_AND_PAYLOADS(true, true, true)
-        POSITIONS_AND_OFFSETS_AND_PAYLOADS
+        Offsets,
+        // PositionsAndOffsets(true, true, false)
+        PositionsAndOffsets,
+        // PositionsAndPayloads(true, false, true)
+        PositionsAndPayloads,
+        // PositionsAndOffsetsAndPayloads(true, true, true)
+        PositionsAndOffsetsAndPayloads
         // --------------------
         // TODO enum body members
         // final boolean positions, offsets, payloads;
@@ -53,7 +53,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     protected virtual FieldType FieldType(Options options)
     {
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(options.Positions());
         ft.SetStoreTermVectorOffsets(options.Offsets());
@@ -70,7 +70,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             int numFields = Random().NextInt(5);
             for (int j = 0; j < numFields; ++j)
             {
-                doc.Add(new Field("f_" + opts, TestUtil.RandomSimpleString(Random(), 2), ft));
+                doc.Add(new Field("f_" + opts.Name(), TestUtil.RandomSimpleString(Random(), 2), ft));
             }
         }
     }
@@ -457,10 +457,10 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             AssertEquals(0, postingsEnum.NextDoc());
             AssertEquals(0, postingsEnum.DocID());
             AssertEquals(tk.freqs[termsEnum.Term().Utf8ToString()], (int)postingsEnum.Freq());
-            AssertEquals(PostingsEnum.NO_MORE_DOCS, postingsEnum.NextDoc());
+            AssertEquals(PostingsEnum.NoMoreDocs, postingsEnum.NextDoc());
             this.docsEnum.Value = postingsEnum;
             PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null);
-            docsAndPositionsEnum = termsEnum.Postings(Random().NextBoolean() ? null : docsAndPositionsEnum, PostingsEnum.POSITIONS);
+            docsAndPositionsEnum = termsEnum.Postings(Random().NextBoolean() ? null : docsAndPositionsEnum, PostingsEnum.Positions);
             if (terms.HasPositions() || terms.HasOffsets())
             {
                 AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -528,12 +528,12 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 }
 
                 Type exClass = GetReadPastLastPositionExceptionClass();
-                if (typeof(InvalidOperationException).IsAssignableFrom(exClass) && TEST_ASSERTS_ENABLED)
+                if (typeof(InvalidOperationException).IsAssignableFrom(exClass) && TestAssertsEnabled)
                 {
                     ExpectThrows(exClass, () => docsAndPositionsEnum.NextPosition());
                 }
 
-                AssertEquals(PostingsEnum.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+                AssertEquals(PostingsEnum.NoMoreDocs, docsAndPositionsEnum.NextDoc());
             }
 
             this.docsEnum.Value = docsAndPositionsEnum;
@@ -548,7 +548,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             }
             else
             {
-                AssertEquals(SeekStatus.FOUND, termsEnum.SeekCeil(RandomPicks.RandomFrom(Random(), tk.termBytes)));
+                AssertEquals(SeekStatus.Found, termsEnum.SeekCeil(RandomPicks.RandomFrom(Random(), tk.termBytes)));
             }
         }
     }
@@ -560,7 +560,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     protected virtual Document AddId(Document doc, string id)
     {
-        doc.Add(new StringField("id", id, Field.Store.NO));
+        doc.Add(new StringField("id", id, Field.Store.No));
         return doc;
     }
 
@@ -623,7 +623,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         RandomDocumentFactory docFactory = new RandomDocumentFactory(this, 3, 5);
         foreach (Options options in ValidOptions())
         {
-            if (options == Options.NONE)
+            if (options == Options.None)
             {
                 continue;
             }
@@ -642,7 +642,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     public virtual void TestLotsOfFields()
     {
-        int fieldCount = TEST_NIGHTLY ? AtLeast(100) : AtLeast(10);
+        int fieldCount = TestNightly ? AtLeast(100) : AtLeast(10);
         RandomDocumentFactory docFactory = new RandomDocumentFactory(this, fieldCount, 10);
         foreach (Options options in ValidOptions())
         {
@@ -723,7 +723,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     private void DoTestMerge(Sort indexSort, bool allowDeletes)
     {
         RandomDocumentFactory docFactory = new RandomDocumentFactory(this, 5, 20);
-        int numDocs = TEST_NIGHTLY ? AtLeast(100) : AtLeast(10);
+        int numDocs = TestNightly ? AtLeast(100) : AtLeast(10);
         foreach (Options options in ValidOptions())
         {
             Dictionary<string, RandomDocument> docs = new Dictionary<string, RandomDocument>();
@@ -839,7 +839,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         SortField[] sortFields = new SortField[TestUtil.NextInt(Random(), 1, 2)];
         for (int i = 0; i < sortFields.Length; i++)
         {
-            sortFields[i] = new SortField("sort_field_" + i, SortFieldType.LONG);
+            sortFields[i] = new SortField("sort_field_" + i, SortFieldType.Long);
         }
 
         DoTestMerge(new Sort(sortFields), false);
@@ -850,7 +850,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         SortField[] sortFields = new SortField[TestUtil.NextInt(Random(), 1, 2)];
         for (int i = 0; i < sortFields.Length; i++)
         {
-            sortFields[i] = new SortField("sort_field_" + i, SortFieldType.LONG);
+            sortFields[i] = new SortField("sort_field_" + i, SortFieldType.Long);
         }
 
         DoTestMerge(new Sort(sortFields), true);
@@ -950,7 +950,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         IndexWriterConfig iwc = new IndexWriterConfig(new AnonymousAnalyzer());
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
         doc.Add(new Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
@@ -964,7 +964,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings.DocID());
         AssertEquals(0, postings.NextDoc());
         AssertEquals(2, postings.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         // termsenum reuse (FREQS)
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -972,32 +972,32 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings2.DocID());
         AssertEquals(0, postings2.NextDoc());
         AssertEquals(2, postings2.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings2.NextDoc());
         // asking for docs only: ok
-        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.NONE);
+        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.None);
         AssertEquals(-1, docsOnly.DocID());
         AssertEquals(0, docsOnly.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly.Freq() == 1 || docsOnly.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly.NextDoc());
         // reuse that too
-        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.NONE);
+        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.None);
         AssertNotNull(docsOnly2);
         // and it had better work
         AssertEquals(-1, docsOnly2.DocID());
         AssertEquals(0, docsOnly2.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly.Freq() == 1 || docsOnly.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly2.NextDoc());
         // asking for any flags: ok
         foreach (int flag in new int[]
         {
-            NONE,
-            FREQS,
-            POSITIONS,
-            PAYLOADS,
-            OFFSETS,
-            ALL
+            None,
+            Freqs,
+            Positions,
+            Payloads,
+            Offsets,
+            All
         }
 
         )
@@ -1005,24 +1005,24 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             postings = termsEnum.Postings(null, flag);
             AssertEquals(-1, postings.DocID());
             AssertEquals(0, postings.NextDoc());
-            if (flag != NONE)
+            if (flag != None)
             {
                 AssertEquals(2, postings.Freq());
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
             // reuse that too
             postings2 = termsEnum.Postings(postings, flag);
             AssertNotNull(postings2);
             // and it had better work
             AssertEquals(-1, postings2.DocID());
             AssertEquals(0, postings2.NextDoc());
-            if (flag != NONE)
+            if (flag != None)
             {
                 AssertEquals(2, postings2.Freq());
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings2.NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, postings2.NextDoc());
         }
 
         iw.Dispose();
@@ -1044,7 +1044,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         IndexWriterConfig iwc = new IndexWriterConfig(new AnonymousAnalyzer1());
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
         doc.Add(new Field("foo", "bar bar", ft));
@@ -1059,7 +1059,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings.DocID());
         AssertEquals(0, postings.NextDoc());
         AssertEquals(2, postings.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         // termsenum reuse (FREQS)
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -1067,25 +1067,25 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings2.DocID());
         AssertEquals(0, postings2.NextDoc());
         AssertEquals(2, postings2.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings2.NextDoc());
         // asking for docs only: ok
-        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.NONE);
+        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.None);
         AssertEquals(-1, docsOnly.DocID());
         AssertEquals(0, docsOnly.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly.Freq() == 1 || docsOnly.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly.NextDoc());
         // reuse that too
-        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.NONE);
+        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.None);
         AssertNotNull(docsOnly2);
         // and it had better work
         AssertEquals(-1, docsOnly2.DocID());
         AssertEquals(0, docsOnly2.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly2.Freq() == 1 || docsOnly2.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly2.NextDoc());
         // asking for positions, ok
-        PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.POSITIONS);
+        PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Positions);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
         AssertEquals(2, docsAndPositionsEnum.Freq());
@@ -1097,9 +1097,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum.EndOffset());
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // now reuse the positions
-        PostingsEnum docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.POSITIONS);
+        PostingsEnum docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Positions);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1111,9 +1111,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum2.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum2.EndOffset());
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
         // payloads, offsets, etc don't cause an error if they aren't there
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.PAYLOADS);
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Payloads);
         AssertNotNull(docsAndPositionsEnum);
         // but make sure they work
         AssertEquals(-1, docsAndPositionsEnum.DocID());
@@ -1127,9 +1127,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum.EndOffset());
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // reuse
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.PAYLOADS);
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Payloads);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1141,8 +1141,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum2.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum2.EndOffset());
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.OFFSETS);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Offsets);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1155,9 +1155,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum.EndOffset());
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // reuse
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.OFFSETS);
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Offsets);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1169,8 +1169,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum2.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum2.EndOffset());
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.ALL);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.All);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1183,8 +1183,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum.EndOffset());
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.ALL);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.All);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1196,7 +1196,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum2.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum2.EndOffset());
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
         iw.Dispose();
         reader.Dispose();
         dir.Dispose();
@@ -1216,7 +1216,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         IndexWriterConfig iwc = new IndexWriterConfig(new AnonymousAnalyzer2());
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
         ft.SetStoreTermVectorOffsets(true);
@@ -1232,7 +1232,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings.DocID());
         AssertEquals(0, postings.NextDoc());
         AssertEquals(2, postings.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         // termsenum reuse (FREQS)
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -1240,25 +1240,25 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings2.DocID());
         AssertEquals(0, postings2.NextDoc());
         AssertEquals(2, postings2.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings2.NextDoc());
         // asking for docs only: ok
-        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.NONE);
+        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.None);
         AssertEquals(-1, docsOnly.DocID());
         AssertEquals(0, docsOnly.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly.Freq() == 1 || docsOnly.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly.NextDoc());
         // reuse that too
-        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.NONE);
+        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.None);
         AssertNotNull(docsOnly2);
         // and it had better work
         AssertEquals(-1, docsOnly2.DocID());
         AssertEquals(0, docsOnly2.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly2.Freq() == 1 || docsOnly2.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly2.NextDoc());
         // asking for positions, ok
-        PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.POSITIONS);
+        PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Positions);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
         AssertEquals(2, docsAndPositionsEnum.Freq());
@@ -1272,9 +1272,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum.StartOffset() == -1 || docsAndPositionsEnum.StartOffset() == 4);
         AssertTrue(docsAndPositionsEnum.EndOffset() == -1 || docsAndPositionsEnum.EndOffset() == 7);
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // now reuse the positions
-        PostingsEnum docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.POSITIONS);
+        PostingsEnum docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Positions);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1288,9 +1288,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum2.StartOffset() == -1 || docsAndPositionsEnum2.StartOffset() == 4);
         AssertTrue(docsAndPositionsEnum2.EndOffset() == -1 || docsAndPositionsEnum2.EndOffset() == 7);
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
         // payloads don't cause an error if they aren't there
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.PAYLOADS);
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Payloads);
         AssertNotNull(docsAndPositionsEnum);
         // but make sure they work
         AssertEquals(-1, docsAndPositionsEnum.DocID());
@@ -1306,9 +1306,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum.StartOffset() == -1 || docsAndPositionsEnum.StartOffset() == 4);
         AssertTrue(docsAndPositionsEnum.EndOffset() == -1 || docsAndPositionsEnum.EndOffset() == 7);
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // reuse
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.PAYLOADS);
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Payloads);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1322,8 +1322,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum2.StartOffset() == -1 || docsAndPositionsEnum2.StartOffset() == 4);
         AssertTrue(docsAndPositionsEnum2.EndOffset() == -1 || docsAndPositionsEnum2.EndOffset() == 7);
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.OFFSETS);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Offsets);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1336,9 +1336,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(4, docsAndPositionsEnum.StartOffset());
         AssertEquals(7, docsAndPositionsEnum.EndOffset());
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // reuse
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.OFFSETS);
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Offsets);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1350,8 +1350,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(4, docsAndPositionsEnum2.StartOffset());
         AssertEquals(7, docsAndPositionsEnum2.EndOffset());
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.ALL);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.All);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1364,8 +1364,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(4, docsAndPositionsEnum.StartOffset());
         AssertEquals(7, docsAndPositionsEnum.EndOffset());
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.ALL);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.All);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1377,7 +1377,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(4, docsAndPositionsEnum2.StartOffset());
         AssertEquals(7, docsAndPositionsEnum2.EndOffset());
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
         iw.Dispose();
         reader.Dispose();
         dir.Dispose();
@@ -1397,7 +1397,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         IndexWriterConfig iwc = new IndexWriterConfig(new AnonymousAnalyzer3());
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
         doc.Add(new Field("foo", "bar bar", ft));
@@ -1412,7 +1412,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings.DocID());
         AssertEquals(0, postings.NextDoc());
         AssertEquals(2, postings.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         // termsenum reuse (FREQS)
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -1420,25 +1420,25 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings2.DocID());
         AssertEquals(0, postings2.NextDoc());
         AssertEquals(2, postings2.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings2.NextDoc());
         // asking for docs only: ok
-        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.NONE);
+        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.None);
         AssertEquals(-1, docsOnly.DocID());
         AssertEquals(0, docsOnly.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly.Freq() == 1 || docsOnly.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly.NextDoc());
         // reuse that too
-        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.NONE);
+        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.None);
         AssertNotNull(docsOnly2);
         // and it had better work
         AssertEquals(-1, docsOnly2.DocID());
         AssertEquals(0, docsOnly2.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly2.Freq() == 1 || docsOnly2.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly2.NextDoc());
         // asking for positions, ok
-        PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.POSITIONS);
+        PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Positions);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
         AssertEquals(2, docsAndPositionsEnum.Freq());
@@ -1452,9 +1452,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum.StartOffset() == -1 || docsAndPositionsEnum.StartOffset() == 4);
         AssertTrue(docsAndPositionsEnum.EndOffset() == -1 || docsAndPositionsEnum.EndOffset() == 7);
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // now reuse the positions
-        PostingsEnum docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.POSITIONS);
+        PostingsEnum docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Positions);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1468,9 +1468,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum2.StartOffset() == -1 || docsAndPositionsEnum2.StartOffset() == 4);
         AssertTrue(docsAndPositionsEnum2.EndOffset() == -1 || docsAndPositionsEnum2.EndOffset() == 7);
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
         // payloads don't cause an error if they aren't there
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.PAYLOADS);
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Payloads);
         AssertNotNull(docsAndPositionsEnum);
         // but make sure they work
         AssertEquals(-1, docsAndPositionsEnum.DocID());
@@ -1486,9 +1486,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum.StartOffset() == -1 || docsAndPositionsEnum.StartOffset() == 4);
         AssertTrue(docsAndPositionsEnum.EndOffset() == -1 || docsAndPositionsEnum.EndOffset() == 7);
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // reuse
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.PAYLOADS);
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Payloads);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1502,8 +1502,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum2.StartOffset() == -1 || docsAndPositionsEnum2.StartOffset() == 4);
         AssertTrue(docsAndPositionsEnum2.EndOffset() == -1 || docsAndPositionsEnum2.EndOffset() == 7);
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.OFFSETS);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Offsets);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1516,9 +1516,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(4, docsAndPositionsEnum.StartOffset());
         AssertEquals(7, docsAndPositionsEnum.EndOffset());
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // reuse
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.OFFSETS);
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Offsets);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1530,8 +1530,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(4, docsAndPositionsEnum2.StartOffset());
         AssertEquals(7, docsAndPositionsEnum2.EndOffset());
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.ALL);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.All);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1544,8 +1544,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(4, docsAndPositionsEnum.StartOffset());
         AssertEquals(7, docsAndPositionsEnum.EndOffset());
         AssertNull(docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.ALL);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.All);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1557,7 +1557,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(4, docsAndPositionsEnum2.StartOffset());
         AssertEquals(7, docsAndPositionsEnum2.EndOffset());
         AssertNull(docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
         iw.Dispose();
         reader.Dispose();
         dir.Dispose();
@@ -1581,7 +1581,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         token1.SetPayload(NewBytesRef("pay1"));
         Token token2 = new Token("bar", 4, 7);
         token2.SetPayload(NewBytesRef("pay2"));
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
         ft.SetStoreTermVectorPayloads(true);
@@ -1597,7 +1597,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings.DocID());
         AssertEquals(0, postings.NextDoc());
         AssertEquals(2, postings.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         // termsenum reuse (FREQS)
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -1605,25 +1605,25 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings2.DocID());
         AssertEquals(0, postings2.NextDoc());
         AssertEquals(2, postings2.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings2.NextDoc());
         // asking for docs only: ok
-        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.NONE);
+        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.None);
         AssertEquals(-1, docsOnly.DocID());
         AssertEquals(0, docsOnly.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly.Freq() == 1 || docsOnly.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly.NextDoc());
         // reuse that too
-        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.NONE);
+        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.None);
         AssertNotNull(docsOnly2);
         // and it had better work
         AssertEquals(-1, docsOnly2.DocID());
         AssertEquals(0, docsOnly2.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly2.Freq() == 1 || docsOnly2.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly2.NextDoc());
         // asking for positions, ok
-        PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.POSITIONS);
+        PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Positions);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
         AssertEquals(2, docsAndPositionsEnum.Freq());
@@ -1637,9 +1637,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum.EndOffset());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsAndPositionsEnum.GetPayload() == null || NewBytesRef("pay2").Equals(docsAndPositionsEnum.GetPayload()));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // now reuse the positions
-        PostingsEnum docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.POSITIONS);
+        PostingsEnum docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Positions);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1653,9 +1653,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum2.EndOffset());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsAndPositionsEnum2.GetPayload() == null || NewBytesRef("pay2").Equals(docsAndPositionsEnum2.GetPayload()));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
         // payloads
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.PAYLOADS);
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Payloads);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1668,9 +1668,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum.EndOffset());
         AssertEquals(NewBytesRef("pay2"), docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // reuse
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.PAYLOADS);
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Payloads);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1682,8 +1682,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum2.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum2.EndOffset());
         AssertEquals(NewBytesRef("pay2"), docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.OFFSETS);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Offsets);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1698,9 +1698,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum.EndOffset());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsAndPositionsEnum.GetPayload() == null || NewBytesRef("pay2").Equals(docsAndPositionsEnum.GetPayload()));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // reuse
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.OFFSETS);
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Offsets);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1714,8 +1714,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum2.EndOffset());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsAndPositionsEnum2.GetPayload() == null || NewBytesRef("pay2").Equals(docsAndPositionsEnum2.GetPayload()));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.ALL);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.All);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1728,8 +1728,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum.EndOffset());
         AssertEquals(NewBytesRef("pay2"), docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.ALL);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.All);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1741,7 +1741,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, docsAndPositionsEnum2.StartOffset());
         AssertEquals(-1, docsAndPositionsEnum2.EndOffset());
         AssertEquals(NewBytesRef("pay2"), docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
         iw.Dispose();
         reader.Dispose();
         dir.Dispose();
@@ -1757,7 +1757,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         token1.SetPayload(NewBytesRef("pay1"));
         Token token2 = new Token("bar", 4, 7);
         token2.SetPayload(NewBytesRef("pay2"));
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
         ft.SetStoreTermVectorPayloads(true);
@@ -1774,7 +1774,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings.DocID());
         AssertEquals(0, postings.NextDoc());
         AssertEquals(2, postings.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         // termsenum reuse (FREQS)
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -1782,25 +1782,25 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(-1, postings2.DocID());
         AssertEquals(0, postings2.NextDoc());
         AssertEquals(2, postings2.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, postings2.NextDoc());
         // asking for docs only: ok
-        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.NONE);
+        PostingsEnum docsOnly = termsEnum.Postings(null, PostingsEnum.None);
         AssertEquals(-1, docsOnly.DocID());
         AssertEquals(0, docsOnly.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly.Freq() == 1 || docsOnly.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly.NextDoc());
         // reuse that too
-        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.NONE);
+        PostingsEnum docsOnly2 = termsEnum.Postings(docsOnly, PostingsEnum.None);
         AssertNotNull(docsOnly2);
         // and it had better work
         AssertEquals(-1, docsOnly2.DocID());
         AssertEquals(0, docsOnly2.NextDoc());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsOnly2.Freq() == 1 || docsOnly2.Freq() == 2);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsOnly2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsOnly2.NextDoc());
         // asking for positions, ok
-        PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.POSITIONS);
+        PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Positions);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
         AssertEquals(2, docsAndPositionsEnum.Freq());
@@ -1816,9 +1816,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum.EndOffset() == -1 || docsAndPositionsEnum.EndOffset() == 7);
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsAndPositionsEnum.GetPayload() == null || NewBytesRef("pay2").Equals(docsAndPositionsEnum.GetPayload()));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // now reuse the positions
-        PostingsEnum docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.POSITIONS);
+        PostingsEnum docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Positions);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1834,9 +1834,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum2.EndOffset() == -1 || docsAndPositionsEnum2.EndOffset() == 7);
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsAndPositionsEnum2.GetPayload() == null || NewBytesRef("pay2").Equals(docsAndPositionsEnum2.GetPayload()));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
         // payloads
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.PAYLOADS);
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Payloads);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1851,9 +1851,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum.StartOffset() == -1 || docsAndPositionsEnum.StartOffset() == 4);
         AssertTrue(docsAndPositionsEnum.EndOffset() == -1 || docsAndPositionsEnum.EndOffset() == 7);
         AssertEquals(NewBytesRef("pay2"), docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // reuse
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.PAYLOADS);
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Payloads);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1867,8 +1867,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertTrue(docsAndPositionsEnum2.StartOffset() == -1 || docsAndPositionsEnum2.StartOffset() == 4);
         AssertTrue(docsAndPositionsEnum2.EndOffset() == -1 || docsAndPositionsEnum2.EndOffset() == 7);
         AssertEquals(NewBytesRef("pay2"), docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.OFFSETS);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.Offsets);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1883,9 +1883,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(7, docsAndPositionsEnum.EndOffset());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsAndPositionsEnum.GetPayload() == null || NewBytesRef("pay2").Equals(docsAndPositionsEnum.GetPayload()));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
         // reuse
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.OFFSETS);
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Offsets);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1899,8 +1899,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(7, docsAndPositionsEnum2.EndOffset());
         // we don't define what it is, but if its something else, we should look into it?
         AssertTrue(docsAndPositionsEnum2.GetPayload() == null || NewBytesRef("pay2").Equals(docsAndPositionsEnum2.GetPayload()));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
-        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.ALL);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
+        docsAndPositionsEnum = termsEnum.Postings(null, PostingsEnum.All);
         AssertNotNull(docsAndPositionsEnum);
         AssertEquals(-1, docsAndPositionsEnum.DocID());
         AssertEquals(0, docsAndPositionsEnum.NextDoc());
@@ -1913,8 +1913,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(4, docsAndPositionsEnum.StartOffset());
         AssertEquals(7, docsAndPositionsEnum.EndOffset());
         AssertEquals(NewBytesRef("pay2"), docsAndPositionsEnum.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
-        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.ALL);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum.NextDoc());
+        docsAndPositionsEnum2 = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.All);
         AssertEquals(-1, docsAndPositionsEnum2.DocID());
         AssertEquals(0, docsAndPositionsEnum2.NextDoc());
         AssertEquals(2, docsAndPositionsEnum2.Freq());
@@ -1926,7 +1926,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(4, docsAndPositionsEnum2.StartOffset());
         AssertEquals(7, docsAndPositionsEnum2.EndOffset());
         AssertEquals(NewBytesRef("pay2"), docsAndPositionsEnum2.GetPayload());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docsAndPositionsEnum2.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, docsAndPositionsEnum2.NextDoc());
         iw.Dispose();
         reader.Dispose();
         dir.Dispose();
@@ -1937,12 +1937,12 @@ public static class OptionsUtils
 {
     static Dictionary<BaseTermVectorsFormatTestCase.Options, (bool positions, bool offsets, bool payloads)> Map = new Dictionary<BaseTermVectorsFormatTestCase.Options, (bool, bool, bool)>()
         {
-            { BaseTermVectorsFormatTestCase.Options.NONE, (false, false, false) },
-            { BaseTermVectorsFormatTestCase.Options.POSITIONS, (true, false, false) },
-            { BaseTermVectorsFormatTestCase.Options.OFFSETS, (false, true, false) },
-            { BaseTermVectorsFormatTestCase.Options.POSITIONS_AND_OFFSETS, (true, true, false) },
-            { BaseTermVectorsFormatTestCase.Options.POSITIONS_AND_PAYLOADS, (true, false, true) },
-            { BaseTermVectorsFormatTestCase.Options.POSITIONS_AND_OFFSETS_AND_PAYLOADS, (true, true, true) }
+            { BaseTermVectorsFormatTestCase.Options.None, (false, false, false) },
+            { BaseTermVectorsFormatTestCase.Options.Positions, (true, false, false) },
+            { BaseTermVectorsFormatTestCase.Options.Offsets, (false, true, false) },
+            { BaseTermVectorsFormatTestCase.Options.PositionsAndOffsets, (true, true, false) },
+            { BaseTermVectorsFormatTestCase.Options.PositionsAndPayloads, (true, false, true) },
+            { BaseTermVectorsFormatTestCase.Options.PositionsAndOffsetsAndPayloads, (true, true, true) }
         };
     public static bool Positions(this BaseTermVectorsFormatTestCase.Options op)
     {

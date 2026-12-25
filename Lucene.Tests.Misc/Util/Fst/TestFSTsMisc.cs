@@ -35,7 +35,7 @@ public class TestFSTsMisc : LuceneTestCase
         Random random = new Random(Random().NextInt());
         for (int iter = 0; iter < numIter; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter " + iter);
             }
@@ -61,7 +61,7 @@ public class TestFSTsMisc : LuceneTestCase
         // Up to two positive ints, shared, generally but not
         // monotonically increasing
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: now test UpToTwoPositiveIntOutputs");
             }
@@ -106,7 +106,7 @@ public class TestFSTsMisc : LuceneTestCase
         // ListOfOutputs(PositiveIntOutputs), generally but not
         // monotonically increasing
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: now test OneOrMoreOutputs");
             }
@@ -174,7 +174,7 @@ public class TestFSTsMisc : LuceneTestCase
     {
         PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();
         ListOfOutputs<Long> outputs = new ListOfOutputs<Long>(_outputs);
-        FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.InputType.BYTE1, outputs).Build();
+        FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.InputType.Byte1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         // Add the same input more than once and the outputs
         // are merged:
@@ -201,7 +201,7 @@ public class TestFSTsMisc : LuceneTestCase
     {
         PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();
         ListOfOutputs<Long> outputs = new ListOfOutputs<Long>(_outputs);
-        FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.InputType.BYTE1, outputs).Build();
+        FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.InputType.Byte1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         fstCompiler.Add(scratch.Get(), 0L);
         fstCompiler.Add(scratch.Get(), 1L);

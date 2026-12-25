@@ -8,7 +8,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     public override FixedBitSet CopyOf(BitSet bs, int length)
     {
         FixedBitSet set = new FixedBitSet(length);
-        for (int doc = bs.NextSetBit(0); doc != DocIdSetIterator.NO_MORE_DOCS; doc = doc + 1 >= length ? DocIdSetIterator.NO_MORE_DOCS : bs.NextSetBit(doc + 1))
+        for (int doc = bs.NextSetBit(0); doc != DocIdSetIterator.NoMoreDocs; doc = doc + 1 >= length ? DocIdSetIterator.NoMoreDocs : bs.NextSetBit(doc + 1))
         {
             set.Set(doc);
         }
@@ -56,13 +56,13 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             aa = a.NextSetBit(aa + 1);
             if (aa == -1)
             {
-                aa = DocIdSetIterator.NO_MORE_DOCS;
+                aa = DocIdSetIterator.NoMoreDocs;
             }
 
-            bb = bb < b.Length() - 1 ? b.NextSetBit(bb + 1) : DocIdSetIterator.NO_MORE_DOCS;
+            bb = bb < b.Length() - 1 ? b.NextSetBit(bb + 1) : DocIdSetIterator.NoMoreDocs;
             AssertEquals(aa, bb);
         }
-        while (aa != DocIdSetIterator.NO_MORE_DOCS);
+        while (aa != DocIdSetIterator.NoMoreDocs);
     }
 
     internal virtual void DoNextClearBit(JavaBitSet a, FixedBitSet b)
@@ -76,18 +76,18 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             int from = aa + 1;
             if (from >= len)
             {
-                aa = DocIdSetIterator.NO_MORE_DOCS;
+                aa = DocIdSetIterator.NoMoreDocs;
             }
             else
             {
                 int nc = a.NextClearBit(from);
-                aa = nc < len ? nc : DocIdSetIterator.NO_MORE_DOCS;
+                aa = nc < len ? nc : DocIdSetIterator.NoMoreDocs;
             }
 
-            bb = bb < len - 1 ? b.NextClearBit(bb + 1) : DocIdSetIterator.NO_MORE_DOCS;
+            bb = bb < len - 1 ? b.NextClearBit(bb + 1) : DocIdSetIterator.NoMoreDocs;
             AssertEquals(aa, bb);
         }
-        while (aa != DocIdSetIterator.NO_MORE_DOCS);
+        while (aa != DocIdSetIterator.NoMoreDocs);
     }
 
     internal virtual void DoPrevSetBit(JavaBitSet a, FixedBitSet b)
@@ -136,7 +136,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         {
             aa = a.NextSetBit(aa + 1);
             bb = Random().NextBoolean() ? iterator.NextDoc() : iterator.Advance(bb + 1);
-            AssertEquals(aa == -1 ? DocIdSetIterator.NO_MORE_DOCS : aa, bb);
+            AssertEquals(aa == -1 ? DocIdSetIterator.NoMoreDocs : aa, bb);
         }
         while (aa >= 0);
     }
@@ -252,7 +252,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     // larger testsuite.
     public virtual void TestSmall()
     {
-        int iters = TEST_NIGHTLY ? AtLeast(1000) : 100;
+        int iters = TestNightly ? AtLeast(1000) : 100;
         DoRandomSets(AtLeast(1200), iters);
     }
 
@@ -264,7 +264,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         FixedBitSet b2 = new FixedBitSet(numBits);
         AssertTrue(b1.Equals(b2));
         AssertTrue(b2.Equals(b1));
-        for (int iter = 0; iter < 10 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 10 * RandomMultiplier; iter++)
         {
             int idx = Random().NextInt(numBits);
             if (!b1[idx])
@@ -290,7 +290,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         FixedBitSet b2 = new FixedBitSet(numBits);
         AssertTrue(b1.Equals(b2));
         AssertTrue(b2.Equals(b1));
-        for (int iter = 0; iter < 10 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 10 * RandomMultiplier; iter++)
         {
             int idx = Random().NextInt(numBits);
             if (!b1[idx])
@@ -503,7 +503,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             FixedBitSet fixedBitSet2 = MakeFixedBitSet(bits2, numBits2);
             int[] sorted = new int[bits1.Length + 1];
             Array.Copy(bits1, 0, sorted, 0, bits1.Length);
-            sorted[bits1.Length] = DocIdSetIterator.NO_MORE_DOCS;
+            sorted[bits1.Length] = DocIdSetIterator.NoMoreDocs;
             DocIdSetIterator disi = new IntArrayDocIdSet.IntArrayDocIdSetIterator(sorted, count1);
             fixedBitSet2.AndNot(disi);
             DoGet(bitSet2, fixedBitSet2);

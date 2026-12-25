@@ -42,7 +42,7 @@ public sealed class PerFieldAnalyzerWrapper : DelegatingAnalyzerWrapper
     /// <param name = "defaultAnalyzer">Any fields not specifically defined to use a different analyzer will use
     ///     the one provided here.</param>
     /// <param name = "fieldAnalyzers">a Map (String field name to the Analyzer) to be used for those fields</param>
-    public PerFieldAnalyzerWrapper(Analyzer defaultAnalyzer, Dictionary<string, Analyzer> fieldAnalyzers) : base(PER_FIELD_REUSE_STRATEGY)
+    public PerFieldAnalyzerWrapper(Analyzer defaultAnalyzer, Dictionary<string, Analyzer> fieldAnalyzers) : base(PerFieldReuseStrategy)
     {
         this.defaultAnalyzer = defaultAnalyzer;
         this.fieldAnalyzers = (fieldAnalyzers != null) ? fieldAnalyzers : Collections.EmptyMap<string, Analyzer>();

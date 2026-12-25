@@ -33,7 +33,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         int docCount = AtLeast(200);
         int fieldCount = TestUtil.NextInt(rand, 1, 5);
         IList<int> fieldIDs = new List<int>();
-        FieldType customType = new FieldType(TextField.TYPE_STORED);
+        FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetTokenized(false);
         Field idField = NewField("id", "", customType);
         for (int i = 0; i < fieldCount; i++)
@@ -42,7 +42,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         }
 
         Dictionary<string, Document> docs = new Dictionary<string, Document>();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: build index docCount=" + docCount);
         }
@@ -56,7 +56,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             string id = "" + i;
             idField.SetStringValue(id);
             docs.Put(id, doc);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: add doc id=" + id);
             }
@@ -80,7 +80,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             if (rand.NextInt(5) == 3 && i > 0)
             {
                 string delID = "" + rand.NextInt(i);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: delete doc id=" + delID);
                 }
@@ -90,7 +90,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             }
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: " + docs.Count + " docs in index; now load fields");
         }
@@ -103,7 +103,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 DirectoryReader r = MaybeWrapWithMergingReader(w.GetReader());
                 IndexSearcher s = NewSearcher(r);
                 StoredFields storedFields = r.StoredFields();
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: cycle x=" + x + " r=" + r);
                 }
@@ -112,7 +112,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 for (int iter = 0; iter < num; iter++)
                 {
                     string testID = idsList[rand.NextInt(idsList.Length)];
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: test id=" + testID);
                     }
@@ -290,12 +290,12 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         FieldType onlyStored = new FieldType();
         onlyStored.SetStored(true);
         doc.Add(new Field("field", "value", onlyStored));
-        doc.Add(new StringField("field2", "value", Field.Store.YES));
+        doc.Add(new StringField("field2", "value", Field.Store.Yes));
         w.AddDocument(doc);
         IndexReader r = MaybeWrapWithMergingReader(w.GetReader());
         StoredFields storedFields = r.StoredFields();
         w.Dispose();
-        AssertEquals(IndexOptions.NONE, storedFields.Document(0).GetField("field").FieldType().IndexOptions);
+        AssertEquals(IndexOptions.None, storedFields.Document(0).GetField("field").FieldType().IndexOptions);
         AssertNotNull(storedFields.Document(0).GetField("field2").FieldType().IndexOptions);
         r.Dispose();
         dir.Dispose();
@@ -390,7 +390,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         // make sure the readers are properly cloned
         Document doc = new Document();
-        Field field = new StringField("fld", "", Field.Store.YES);
+        Field field = new StringField("fld", "", Field.Store.Yes);
         doc.Add(field);
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
@@ -525,8 +525,8 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             }
         }
 
-        FieldType type = new FieldType(StringField.TYPE_STORED);
-        type.SetIndexOptions(IndexOptions.NONE);
+        FieldType type = new FieldType(StringField.TypeStored);
+        type.SetIndexOptions(IndexOptions.None);
         type.Freeze();
         IntPoint id = new IntPoint("id", 0);
         StoredField idStored = new StoredField("id", 0);
@@ -688,7 +688,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         for (int i = 0; i < numDocs; ++i)
         {
             Document doc = new Document();
-            doc.Add(new StringField("to_delete", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
+            doc.Add(new StringField("to_delete", Random().NextBoolean() ? "yes" : "no", Field.Store.No));
             doc.Add(new StoredField("id", i));
             doc.Add(new StoredField("i", Random().NextInt(50)));
             doc.Add(new StoredField("l", Random().NextLong()));
@@ -752,7 +752,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir).SetThrottling(Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(Throttling.Never);
         }
 
         // emptyDoc
@@ -761,12 +761,12 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         Document bigDoc1 = new Document();
         // 1 very big field
         Document bigDoc2 = new Document();
-        Field idField = new StringField("id", "", Field.Store.NO);
+        Field idField = new StringField("id", "", Field.Store.No);
         emptyDoc.Add(idField);
         bigDoc1.Add(idField);
         bigDoc2.Add(idField);
-        FieldType onlyStored = new FieldType(StringField.TYPE_STORED);
-        onlyStored.SetIndexOptions(IndexOptions.NONE);
+        FieldType onlyStored = new FieldType(StringField.TypeStored);
+        onlyStored.SetIndexOptions(IndexOptions.None);
         Field smallField = new Field("fld", RandomByteArray(Random().NextInt(10), 256), onlyStored);
         int numFields = RandomNumbers.RandomIntBetween(Random(), 500000, 1000000);
         for (int i = 0; i < numFields; ++i)
@@ -823,11 +823,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     {
         int numDocs = AtLeast(200);
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
         for (int i = 0; i < numDocs; ++i)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.Yes));
             doc.Add(new StoredField("f", TestUtil.RandomSimpleString(Random())));
             w.AddDocument(doc);
         }
@@ -864,7 +864,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             for (int j = 0; j < 10; j++)
             {
                 // add fields where name=value (e.g. 3=3) so we can detect if stuff gets screwed up.
-                doc.Add(new StringField(Convert.ToString(j), Convert.ToString(j), Field.Store.YES));
+                doc.Add(new StringField(Convert.ToString(j), Convert.ToString(j), Field.Store.Yes));
             }
 
             for (int j = 0; j < 10; j++)
@@ -914,15 +914,15 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         {
             sortFields = new SortField[]
             {
-                new SortField("sort-1", SortFieldType.LONG),
-                new SortField("sort-2", SortFieldType.INT)
+                new SortField("sort-1", SortFieldType.Long),
+                new SortField("sort-2", SortFieldType.Int)
             };
         }
         else
         {
             sortFields = new SortField[]
             {
-                new SortField("sort-1", SortFieldType.LONG)
+                new SortField("sort-1", SortFieldType.Long)
             };
         }
 
@@ -933,12 +933,12 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             storedFields.Add("f-" + i);
         }
 
-        FieldType storeType = new FieldType(TextField.TYPE_STORED);
+        FieldType storeType = new FieldType(TextField.TypeStored);
         storeType.SetStored(true);
         Func<string, Document> documentFactory = (id) =>
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", id, Random().NextBoolean() ? Field.Store.YES : Field.Store.NO));
+            doc.Add(new StringField("id", id, Random().NextBoolean() ? Field.Store.Yes : Field.Store.No));
             if (Random().NextInt(100) <= 5)
             {
                 Collections.Shuffle(storedFields, Random());
@@ -991,7 +991,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                     for (int i = 0; i < iters; i++)
                     {
                         string testID = addedIds[Random().NextInt(addedIds.Count)];
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("TEST: test id=" + testID);
                         }

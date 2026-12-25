@@ -75,12 +75,12 @@ public abstract class OffHeapFloat16VectorValues : Float16VectorValues, IHasInde
 
     public override VectorEncoding GetEncoding()
     {
-        return VectorEncoding.FLOAT16;
+        return VectorEncoding.Float16;
     }
 
     public static OffHeapFloat16VectorValues Load(VectorSimilarityFunction vectorSimilarityFunction, IFlatVectorsScorer flatVectorsScorer, OrdToDocDISIReaderConfiguration configuration, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, IndexInput vectorData)
     {
-        if (configuration.docsWithFieldOffset == -2 || vectorEncoding != VectorEncoding.FLOAT16)
+        if (configuration.docsWithFieldOffset == -2 || vectorEncoding != VectorEncoding.Float16)
         {
             return new EmptyOffHeapVectorValues(dimension, flatVectorsScorer, vectorSimilarityFunction);
         }

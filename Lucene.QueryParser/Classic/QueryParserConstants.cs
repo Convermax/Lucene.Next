@@ -8,7 +8,7 @@ public interface IQueryParserConstants
     /// <summary>
     /// End of File.
     /// </summary>
-    internal const int EOF = 0;
+    internal const int Eof = 0;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
@@ -36,103 +36,103 @@ public interface IQueryParserConstants
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int AND = 8;
+    internal const int And = 8;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int OR = 9;
+    internal const int or = 9;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int NOT = 10;
+    internal const int Not = 10;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int PLUS = 11;
+    internal const int Plus = 11;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int MINUS = 12;
+    internal const int Minus = 12;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int BAREOPER = 13;
+    internal const int Bareoper = 13;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int LPAREN = 14;
+    internal const int Lparen = 14;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RPAREN = 15;
+    internal const int Rparen = 15;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int COLON = 16;
+    internal const int Colon = 16;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int STAR = 17;
+    internal const int Star = 17;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int CARAT = 18;
+    internal const int Carat = 18;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int QUOTED = 19;
+    internal const int Quoted = 19;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int TERM = 20;
+    internal const int term = 20;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int FUZZY_SLOP = 21;
+    internal const int FuzzySlop = 21;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int PREFIXTERM = 22;
+    internal const int Prefixterm = 22;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int WILDTERM = 23;
+    internal const int Wildterm = 23;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int REGEXPTERM = 24;
+    internal const int Regexpterm = 24;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGEIN_START = 25;
+    internal const int RangeinStart = 25;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGEEX_START = 26;
+    internal const int RangeexStart = 26;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int NUMBER = 27;
+    internal const int number = 27;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGE_TO = 28;
+    internal const int RangeTo = 28;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGEIN_END = 29;
+    internal const int RangeinEnd = 29;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGEEX_END = 30;
+    internal const int RangeexEnd = 30;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGE_QUOTED = 31;
+    internal const int RangeQuoted = 31;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal const int RANGE_GOOP = 32;
+    internal const int RangeGoop = 32;
     /// <summary>
     /// Lexical state.
     /// </summary>
@@ -144,7 +144,7 @@ public interface IQueryParserConstants
     /// <summary>
     /// Lexical state.
     /// </summary>
-    internal const int DEFAULT = 2;
+    internal const int Default = 2;
     /// <summary>
     /// Literal token values.
     /// </summary>

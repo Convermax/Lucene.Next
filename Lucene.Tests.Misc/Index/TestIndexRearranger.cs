@@ -128,7 +128,7 @@ public class TestIndexRearranger : LuceneTestCase
 
     private static IndexWriterConfig GetIndexWriterConfig()
     {
-        return new IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE).SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexSort(new Sort(new SortField("ord", SortFieldType.INT)));
+        return new IndexWriterConfig(null).SetOpenMode(OpenMode.Create).SetMergePolicy(NoMergePolicy.Instance).SetIndexSort(new Sort(new SortField("ord", SortFieldType.Int)));
     }
 
     private static void CreateIndex(Directory dir)
@@ -140,7 +140,7 @@ public class TestIndexRearranger : LuceneTestCase
             doc.Add(new NumericDocValuesField("ord", i));
             if (i % 2 == 1)
             {
-                doc.Add(new StringField("delete", new BytesRef("yes"), Field.Store.YES));
+                doc.Add(new StringField("delete", new BytesRef("yes"), Field.Store.Yes));
             }
 
             w.AddDocument(doc);

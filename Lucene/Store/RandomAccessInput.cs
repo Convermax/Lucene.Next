@@ -46,19 +46,19 @@ public interface IRandomAccessInput
     /// Reads a short (LE byte order) at the given position in the file
     /// </summary>
     /// <seealso cref="DataInput.ReadShort"/>
-    /// <seealso cref="Lucene.Util.BitUtil.VH_LE_SHORT"/>
+    /// <seealso cref="Lucene.Util.BitUtil.VhLeShort"/>
     short ReadShort(long pos);
     /// <summary>
     /// Reads an integer (LE byte order) at the given position in the file
     /// </summary>
     /// <seealso cref="DataInput.ReadInt"/>
-    /// <seealso cref="Lucene.Util.BitUtil.VH_LE_INT"/>
+    /// <seealso cref="Lucene.Util.BitUtil.VhLeInt"/>
     int ReadInt(long pos);
     /// <summary>
     /// Reads a long (LE byte order) at the given position in the file
     /// </summary>
     /// <seealso cref="DataInput.ReadLong"/>
-    /// <seealso cref="Lucene.Util.BitUtil.VH_LE_LONG"/>
+    /// <seealso cref="Lucene.Util.BitUtil.VhLeLong"/>
     long ReadLong(long pos);
     /// <summary>
     /// Prefetch data in the background.

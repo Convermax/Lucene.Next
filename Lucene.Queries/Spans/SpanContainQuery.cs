@@ -111,7 +111,7 @@ public abstract class SpanContainQuery : SpanQuery, ICloneable
     {
         if (visitor.AcceptField(GetField()))
         {
-            QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, this);
+            QueryVisitor v = visitor.GetSubVisitor(Occur.Must, this);
             big.Visit(v);
             little.Visit(v);
         }

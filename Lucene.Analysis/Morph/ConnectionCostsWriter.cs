@@ -38,7 +38,7 @@ public sealed class ConnectionCostsWriter<T>
     public void Write(DirectoryInfo baseDir, string connectionCostsCodecHeader, int dictCodecVersion)
     {
         Files.CreateDirectories(baseDir);
-        string fileName = GetBaseFileName() + ConnectionCosts.FILENAME_SUFFIX;
+        string fileName = GetBaseFileName() + ConnectionCosts.FilenameSuffix;
         using (Stream os = Files.NewOutputStream(baseDir.Resolve(fileName)))
         using (Stream bos = new BufferedStream(os))
         {

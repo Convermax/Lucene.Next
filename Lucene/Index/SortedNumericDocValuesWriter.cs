@@ -31,7 +31,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
     {
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = iwBytesUsed;
-        pending = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
+        pending = PackedLongValues.DeltaPackedBuilder(PackedInts.Compact);
         docsWithField = new DocsWithFieldSet();
         bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed() + RamUsageEstimator.SizeOf(currentValues);
         iwBytesUsed.AddAndGet(bytesUsed);
@@ -115,7 +115,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
         }
         else if (currentUpto != 1)
         {
-            pendingCounts = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
+            pendingCounts = PackedLongValues.DeltaPackedBuilder(PackedInts.Compact);
             for (int i = 0; i < docsWithField.Cardinality(); ++i)
             {
                 pendingCounts.Add(1);
@@ -171,7 +171,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
             int docID;
             // 0 means the doc has no values
             long offsetIndex = 1;
-            while ((docID = oldValues.NextDoc()) != NO_MORE_DOCS)
+            while ((docID = oldValues.NextDoc()) != NoMoreDocs)
             {
                 int newDocID = sortMap.OldToNew(docID);
                 int numValues = oldValues.DocValueCount();
@@ -226,7 +226,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
         LongValues sorted;
         if (sortMap != null)
         {
-            sorted = new LongValues(state.segmentInfo.MaxDoc(), sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.FASTEST);
+            sorted = new LongValues(state.segmentInfo.MaxDoc(), sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.Fastest);
         }
         else
         {
@@ -312,7 +312,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
             }
 
             int docID = docsWithField.NextDoc();
-            if (docID != NO_MORE_DOCS)
+            if (docID != NoMoreDocs)
             {
                 valueCount = checked((int)valueCountsIter.Next());
                 valueUpto = 0;
@@ -383,7 +383,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
                 docID++;
                 if (docID >= values.offsets.Length)
                 {
-                    return docID = NO_MORE_DOCS;
+                    return docID = NoMoreDocs;
                 }
             }
             while (values.offsets[docID] <= 0);

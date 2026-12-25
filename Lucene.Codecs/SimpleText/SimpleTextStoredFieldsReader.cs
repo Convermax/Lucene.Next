@@ -29,7 +29,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         this.fieldInfos = fn;
         try
         {
-            @in = directory.OpenInput(IndexFileNames.SegmentFileName(si.name, "", SimpleTextStoredFieldsWriter.FIELDS_EXTENSION), context);
+            @in = directory.OpenInput(IndexFileNames.SegmentFileName(si.name, "", SimpleTextStoredFieldsWriter.FieldsExtension), context);
         }
         catch (Exception t)
         {
@@ -56,10 +56,10 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
         offsets = new long[size];
         int upto = 0;
-        while (!scratch.Get().Equals(END))
+        while (!scratch.Get().Equals(End))
         {
             SimpleTextUtil.ReadLine(input, scratch);
-            if (StringHelper.StartsWith(scratch.Get(), DOC))
+            if (StringHelper.StartsWith(scratch.Get(), Doc))
             {
                 offsets[upto] = input.GetFilePointer();
                 upto++;
@@ -77,43 +77,43 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         while (true)
         {
             ReadLine();
-            if (StringHelper.StartsWith(scratch.Get(), FIELD) == false)
+            if (StringHelper.StartsWith(scratch.Get(), field) == false)
             {
                 break;
             }
 
-            int fieldNumber = ParseIntAt(FIELD.length);
+            int fieldNumber = ParseIntAt(field.length);
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
             ReadLine();
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), NAME))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Name))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NAME)");
             ReadLine();
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TYPE))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SimpleTextStoredFieldsWriter.type))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TYPE)");
             BytesRef type;
-            if (EqualsAt(TYPE_STRING, scratch.Get(), TYPE.length))
+            if (EqualsAt(TypeString, scratch.Get(), SimpleTextStoredFieldsWriter.type.length))
             {
-                type = TYPE_STRING;
+                type = TypeString;
             }
-            else if (EqualsAt(TYPE_BINARY, scratch.Get(), TYPE.length))
+            else if (EqualsAt(TypeBinary, scratch.Get(), SimpleTextStoredFieldsWriter.type.length))
             {
-                type = TYPE_BINARY;
+                type = TypeBinary;
             }
-            else if (EqualsAt(TYPE_INT, scratch.Get(), TYPE.length))
+            else if (EqualsAt(TypeInt, scratch.Get(), SimpleTextStoredFieldsWriter.type.length))
             {
-                type = TYPE_INT;
+                type = TypeInt;
             }
-            else if (EqualsAt(TYPE_LONG, scratch.Get(), TYPE.length))
+            else if (EqualsAt(TypeLong, scratch.Get(), SimpleTextStoredFieldsWriter.type.length))
             {
-                type = TYPE_LONG;
+                type = TypeLong;
             }
-            else if (EqualsAt(TYPE_FLOAT, scratch.Get(), TYPE.length))
+            else if (EqualsAt(TypeFloat, scratch.Get(), SimpleTextStoredFieldsWriter.type.length))
             {
-                type = TYPE_FLOAT;
+                type = TypeFloat;
             }
-            else if (EqualsAt(TYPE_DOUBLE, scratch.Get(), TYPE.length))
+            else if (EqualsAt(TypeDouble, scratch.Get(), SimpleTextStoredFieldsWriter.type.length))
             {
-                type = TYPE_DOUBLE;
+                type = TypeDouble;
             }
             else
             {
@@ -122,15 +122,15 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
 
             switch (visitor.NeedsField(fieldInfo))
             {
-                case StoredFieldVisitor.Status.YES:
+                case StoredFieldVisitor.Status.Yes:
                     ReadField(type, fieldInfo, visitor);
                     break;
-                case StoredFieldVisitor.Status.NO:
+                case StoredFieldVisitor.Status.No:
                     ReadLine();
-                    if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), VALUE))
+                    if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), value))
                         throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),VALUE)");
                     break;
-                case StoredFieldVisitor.Status.STOP:
+                case StoredFieldVisitor.Status.Stop:
                     return;
             }
         }
@@ -139,38 +139,38 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
     private void ReadField(BytesRef type, FieldInfo fieldInfo, StoredFieldVisitor visitor)
     {
         ReadLine();
-        if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), VALUE))
+        if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), value))
             throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),VALUE)");
-        if (type == TYPE_STRING)
+        if (type == TypeString)
         {
-            byte[] bytes = new byte[scratch.Length() - VALUE.length];
-            Array.Copy(scratch.Bytes(), VALUE.length, bytes, 0, bytes.Length);
+            byte[] bytes = new byte[scratch.Length() - value.length];
+            Array.Copy(scratch.Bytes(), value.length, bytes, 0, bytes.Length);
             visitor.StringField(fieldInfo, Encoding.UTF8.GetString(bytes));
         }
-        else if (type == TYPE_BINARY)
+        else if (type == TypeBinary)
         {
-            byte[] copy = new byte[scratch.Length() - VALUE.length];
-            Array.Copy(scratch.Bytes(), VALUE.length, copy, 0, copy.Length);
+            byte[] copy = new byte[scratch.Length() - value.length];
+            Array.Copy(scratch.Bytes(), value.length, copy, 0, copy.Length);
             visitor.BinaryField(fieldInfo, copy);
         }
-        else if (type == TYPE_INT)
+        else if (type == TypeInt)
         {
-            scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), VALUE.length, scratch.Length() - VALUE.length);
+            scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), value.length, scratch.Length() - value.length);
             visitor.IntField(fieldInfo, int.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture));
         }
-        else if (type == TYPE_LONG)
+        else if (type == TypeLong)
         {
-            scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), VALUE.length, scratch.Length() - VALUE.length);
+            scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), value.length, scratch.Length() - value.length);
             visitor.LongField(fieldInfo, long.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture));
         }
-        else if (type == TYPE_FLOAT)
+        else if (type == TypeFloat)
         {
-            scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), VALUE.length, scratch.Length() - VALUE.length);
+            scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), value.length, scratch.Length() - value.length);
             visitor.FloatField(fieldInfo, float.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture));
         }
-        else if (type == TYPE_DOUBLE)
+        else if (type == TypeDouble)
         {
-            scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), VALUE.length, scratch.Length() - VALUE.length);
+            scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), value.length, scratch.Length() - value.length);
             visitor.DoubleField(fieldInfo, double.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture));
         }
     }

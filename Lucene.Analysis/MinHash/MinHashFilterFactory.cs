@@ -12,7 +12,7 @@ public class MinHashFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "minHash";
+    public static readonly string Name = "minHash";
     private readonly int hashCount;
     private readonly int bucketCount;
     private readonly int hashSetSize;
@@ -22,9 +22,9 @@ public class MinHashFilterFactory : TokenFilterFactory
     /// </summary>
     public MinHashFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        hashCount = GetInt(args, "hashCount", MinHashFilter.DEFAULT_HASH_COUNT);
-        bucketCount = GetInt(args, "bucketCount", MinHashFilter.DEFAULT_BUCKET_COUNT);
-        hashSetSize = GetInt(args, "hashSetSize", MinHashFilter.DEFAULT_HASH_SET_SIZE);
+        hashCount = GetInt(args, "hashCount", MinHashFilter.DefaultHashCount);
+        bucketCount = GetInt(args, "bucketCount", MinHashFilter.DefaultBucketCount);
+        hashSetSize = GetInt(args, "hashSetSize", MinHashFilter.DefaultHashSetSize);
         withRotation = GetBoolean(args, "withRotation", bucketCount > 1);
     }
 

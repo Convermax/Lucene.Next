@@ -53,7 +53,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
         }
         else
         {
-            return SCORING_SPAN_QUERY_REWRITE;
+            return ScoringSpanQueryRewrite;
         }
     }
 
@@ -113,7 +113,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     {
         if (visitor.AcceptField(query.GetField()))
         {
-            query.Visit(visitor.GetSubVisitor(Occur.MUST, this));
+            query.Visit(visitor.GetSubVisitor(Occur.Must, this));
         }
     }
 
@@ -140,7 +140,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     /// clause in a BooleanQuery, and keeps the scores as computed by the query.
     /// </summary>
     /// <seealso cref="SetRewriteMethod"/>
-    public static readonly SpanRewriteMethod SCORING_SPAN_QUERY_REWRITE = new AnonymousSpanRewriteMethod();
+    public static readonly SpanRewriteMethod ScoringSpanQueryRewrite = new AnonymousSpanRewriteMethod();
     private sealed class AnonymousScoringRewrite : ScoringRewrite<IList<SpanQuery>>
     {
         protected override IList<SpanQuery> GetTopLevelBuilder()
@@ -286,21 +286,21 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
         /// <summary>
         /// Ranks terms by document frequency; the least frequent term is dropped first.
         /// </summary>
-        public static readonly IComparer<ScoreTerm> DF_ORDER = Comparator.ComparingInt<ScoreTerm>(st => st.termState.DocFreq());
+        public static readonly IComparer<ScoreTerm> DfOrder = Comparator.ComparingInt<ScoreTerm>(st => st.termState.DocFreq());
 
         /// <summary>
         /// Ranks terms by document frequency, breaking ties by total term frequency.
         /// </summary>
-        public static readonly IComparer<ScoreTerm> DF_THEN_TTF_ORDER = Comparator.ComparingInt<ScoreTerm>(st => st.termState.DocFreq()).ThenComparingLong(st => st.termState.TotalTermFreq());
+        public static readonly IComparer<ScoreTerm> DfThenTtfOrder = Comparator.ComparingInt<ScoreTerm>(st => st.termState.DocFreq()).ThenComparingLong(st => st.termState.TotalTermFreq());
 
         private readonly int maxSize;
         private readonly IComparer<ScoreTerm> order;
         private readonly ScoringRewrite<PriorityQueue<ScoreTerm>> @delegate;
 
         /// <summary>
-        /// Create a rewrite that keeps at most <c>maxSize</c> terms, ranked by <see cref="DF_ORDER"/>.
+        /// Create a rewrite that keeps at most <c>maxSize</c> terms, ranked by <see cref="DfOrder"/>.
         /// </summary>
-        public FrequentTermsSpanBooleanQueryRewrite(int maxSize) : this(maxSize, DF_ORDER)
+        public FrequentTermsSpanBooleanQueryRewrite(int maxSize) : this(maxSize, DfOrder)
         {
         }
 

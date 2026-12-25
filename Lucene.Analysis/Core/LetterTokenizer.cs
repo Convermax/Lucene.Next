@@ -36,7 +36,7 @@ public class LetterTokenizer : CharTokenizer
     /// </summary>
     /// <param name="factory">the attribute factory to use for this <see cref="Lucene.Analysis.Tokenizer"/></param>
     /// <param name="maxTokenLen">maximum token length the tokenizer will emit. Must be greater than 0 and
-    ///     less than MAX_TOKEN_LENGTH_LIMIT (1024*1024)</param>
+    ///     less than MaxTokenLengthLimit (1024*1024)</param>
     /// <exception cref="ArgumentException">if maxTokenLen is invalid.</exception>
     public LetterTokenizer(AttributeFactory factory, int maxTokenLen) : base(factory, maxTokenLen)
     {

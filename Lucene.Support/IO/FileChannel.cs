@@ -241,7 +241,7 @@ internal class FileChannelImpl : FileChannel
 
     public override unsafe MemorySegment Map(MapMode mode, long startOffset, long segSize, Arena arena)
     {
-        var accMode = mode == MapMode.READ_ONLY ? MemoryMappedFileAccess.Read : throw new NotImplementedException();
+        var accMode = mode == MapMode.ReadOnly ? MemoryMappedFileAccess.Read : throw new NotImplementedException();
 
         if (segSize == 0)
             return new MemorySegment(null, 0, arena);

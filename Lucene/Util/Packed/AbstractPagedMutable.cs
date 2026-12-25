@@ -9,8 +9,8 @@ namespace Lucene.Util.Packed;
 public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithSubMutables, IAbstractPagedMutable
     where T : class, IWithSubMutables
 {
-    internal static readonly int MIN_BLOCK_SIZE = 1 << 6;
-    internal static readonly int MAX_BLOCK_SIZE = 1 << 30;
+    internal static readonly int MinBlockSize = 1 << 6;
+    internal static readonly int MaxBlockSize = 1 << 30;
     internal readonly long size;
     internal readonly int pageShift;
     internal readonly int pageMask;
@@ -21,7 +21,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
     {
         this.bitsPerValue = bitsPerValue;
         this.size = size;
-        pageShift = CheckBlockSize(pageSize, MIN_BLOCK_SIZE, MAX_BLOCK_SIZE);
+        pageShift = CheckBlockSize(pageSize, MinBlockSize, MaxBlockSize);
         pageMask = pageSize - 1;
         int numPages = NumBlocks(size, pageSize);
         subMutables = new PackedInts.Mutable[numPages];
@@ -91,7 +91,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
 
     public virtual long BaseRamBytesUsed()
     {
-        return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + sizeof(long) + 3 * sizeof(int);
+        return RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + sizeof(long) + 3 * sizeof(int);
     }
 
     public virtual long RamBytesUsed()

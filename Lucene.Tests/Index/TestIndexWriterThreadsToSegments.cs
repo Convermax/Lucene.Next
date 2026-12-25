@@ -60,7 +60,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             {
                 startingGun.Await();
                 Document doc = new Document();
-                doc.Add(NewTextField("field", "here is some text", Field.Store.NO));
+                doc.Add(NewTextField("field", "here is some text", Field.Store.No));
                 w.AddDocument(doc);
                 startDone.CountDown();
                 middleGun.Await();
@@ -100,7 +100,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
     /// <summary>
     /// Maximum number of simultaneous threads to use for each iteration.
     /// </summary>
-    private static readonly int MAX_THREADS_AT_ONCE = 10;
+    private static readonly int MaxThreadsAtOnce = 10;
     internal class CheckSegmentCount : /*Runnable,*/ IDisposable
     {
         private readonly AtomicInt32 maxThreadCountPerIter;
@@ -125,7 +125,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                 r.Dispose();
                 r = r2;
                 int maxExpectedSegments = oldSegmentCount + maxThreadCountPerIter.Get();
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: iter done; now verify oldSegCount=" + oldSegmentCount + " newSegCount=" + r2.Leaves().Count + " maxExpected=" + maxExpectedSegments);
                 }
@@ -144,8 +144,8 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         private void SetNextIterThreadCount()
         {
             indexingCount.Set(0);
-            maxThreadCountPerIter.Set(TestUtil.NextInt(Random(), 1, MAX_THREADS_AT_ONCE));
-            if (VERBOSE)
+            maxThreadCountPerIter.Set(TestUtil.NextInt(Random(), 1, MaxThreadsAtOnce));
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: iter set maxThreadCount=" + maxThreadCountPerIter.Get());
             }
@@ -169,7 +169,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         iwc.SetMaxBufferedDocs(100000000);
         iwc.SetRAMBufferSizeMB(-1);
         // Never trigger merges (so we can simplistically count flushed segments):
-        iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
+        iwc.SetMergePolicy(NoMergePolicy.Instance);
         IndexWriter w = new IndexWriter(dir, iwc);
         // How many threads are indexing in the current cycle:
         AtomicInt32 indexingCount = new AtomicInt32();
@@ -178,12 +178,12 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         CheckSegmentCount checker = new CheckSegmentCount(w, maxThreadCount, indexingCount);
         // We spin up 10 threads up front, but then in between flushes we limit how many can run on each
         // iteration
-        int ITERS = TEST_NIGHTLY ? 300 : 10;
-        ThreadWrapper[] threads = new ThreadWrapper[MAX_THREADS_AT_ONCE];
+        int ITERS = TestNightly ? 300 : 10;
+        ThreadWrapper[] threads = new ThreadWrapper[MaxThreadsAtOnce];
         // We use this to stop all threads once they've indexed their docs in the current iter, and pull
         // a new NRT reader, and verify the
         // segment count:
-        CyclicBarrier barrier = new CyclicBarrier(MAX_THREADS_AT_ONCE, checker.Run);
+        CyclicBarrier barrier = new CyclicBarrier(MaxThreadsAtOnce, checker.Run);
         for (int i = 0; i < threads.Length; i++)
         {
             threads[i] = new AnonymousThreadWrapper1(ITERS, indexingCount, maxThreadCount, w, barrier);
@@ -204,18 +204,18 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         {
             try
             {
-                for (int iter = 0; iter < ITERS; iter++)
+                for (int iter = 0; iter < Iters; iter++)
                 {
                     if (indexingCount.IncrementAndGet() <= maxThreadCount.Get())
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": do index");
                         }
 
                         // We get to index on this cycle:
                         Document doc = new Document();
-                        doc.Add(new TextField("field", "here is some text that is a bit longer than normal trivial text", Field.Store.NO));
+                        doc.Add(new TextField("field", "here is some text that is a bit longer than normal trivial text", Field.Store.No));
                         for (int j = 0; j < 200; j++)
                         {
                             w.AddDocument(doc);
@@ -224,7 +224,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                     else
                     {
                         // We lose: no indexing for us on this cycle
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": don't index");
                         }
@@ -241,7 +241,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
 
         private readonly // We spin up 10 threads up front, but then in between flushes we limit how many can run on each
         // iteration
-        int ITERS;
+        int Iters;
         private readonly // How many threads are indexing in the current cycle:
         AtomicInt32 indexingCount;
         private readonly // How many threads we will use on each cycle:
@@ -260,7 +260,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         // segment count:
         CyclicBarrier barrier)
         {
-            this.ITERS = ITERS;
+            this.Iters = ITERS;
             this.indexingCount = indexingCount;
             this.maxThreadCount = maxThreadCount;
             this.w = w;
@@ -313,7 +313,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             {
                 startingGun.Await();
                 Document doc = new Document();
-                doc.Add(new TextField("field", "here is some text that is a bit longer than normal trivial text", Field.Store.NO));
+                doc.Add(new TextField("field", "here is some text that is a bit longer than normal trivial text", Field.Store.No));
                 for (int j = 0; j < 1000; j++)
                 {
                     w.AddDocument(doc);
@@ -346,7 +346,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         iwc.SetRAMBufferSizeMB(.2);
         Codec codec = TestUtil.GetDefaultCodec();
         iwc.SetCodec(codec);
-        iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
+        iwc.SetMergePolicy(NoMergePolicy.Instance);
         IndexWriter w = new IndexWriter(dir, iwc);
         CountDownLatch startingGun = new CountDownLatch(1);
         ThreadWrapper[] threads = new ThreadWrapper[2];
@@ -375,7 +375,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         while (thread0Count < 1000 || thread1Count < 1000)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("field", "threadIDmain", Field.Store.NO));
+            doc.Add(NewStringField("field", "threadIDmain", Field.Store.No));
             w.AddDocument(doc);
             if (counter++ == checkAt)
             {
@@ -388,10 +388,10 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                         {
                             segSeen.Add(segName);
                             byte[] id = ReadSegmentInfoID(dir, fileName);
-                            SegmentInfo si = TestUtil.GetDefaultCodec().SegmentInfoFormat().Read(dir, segName, id, IOContext.DEFAULT);
+                            SegmentInfo si = TestUtil.GetDefaultCodec().SegmentInfoFormat().Read(dir, segName, id, IOContext.Default);
                             si.SetCodec(codec);
                             SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
-                            SegmentReader sr = new SegmentReader(sci, Version.LATEST.major, IOContext.DEFAULT);
+                            SegmentReader sr = new SegmentReader(sci, Version.Latest.major, IOContext.Default);
                             try
                             {
                                 thread0Count += sr.DocFreq(new Term("field", "threadID0"));
@@ -424,7 +424,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                 for (int j = 0; j < 1000; j++)
                 {
                     Document doc = new Document();
-                    doc.Add(NewStringField("field", "threadID" + threadID, Field.Store.NO));
+                    doc.Add(NewStringField("field", "threadID" + threadID, Field.Store.No));
                     w.AddDocument(doc);
                 }
             }
@@ -449,7 +449,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
     // the whole thing relies on default codec too...
     internal virtual byte[] ReadSegmentInfoID(Directory dir, string file)
     {
-        using (IndexInput @in = dir.OpenInput(file, IOContext.DEFAULT))
+        using (IndexInput @in = dir.OpenInput(file, IOContext.Default))
         {
             // magic
             @in.ReadInt();
@@ -457,7 +457,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             @in.ReadString();
             // version
             @in.ReadInt();
-            byte[] id = new byte[StringHelper.ID_LENGTH];
+            byte[] id = new byte[StringHelper.IdLength];
             @in.ReadBytes(id, 0, id.Length);
             return id;
         }

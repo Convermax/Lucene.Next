@@ -34,7 +34,7 @@ public class TestOverlayBinaryDocValues : LuceneTestCase
                 i++;
             }
 
-            doc = i < docs.Length ? docs[i] : DocIdSetIterator.NO_MORE_DOCS;
+            doc = i < docs.Length ? docs[i] : DocIdSetIterator.NoMoreDocs;
             return doc;
         }
 
@@ -85,7 +85,7 @@ public class TestOverlayBinaryDocValues : LuceneTestCase
 
         IList<int> seen = new List<int>();
         IList<string> vals = new List<string>();
-        for (int doc = overlay.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = overlay.NextDoc())
+        for (int doc = overlay.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = overlay.NextDoc())
         {
             seen.Add(doc);
             vals.Add(overlay.BinaryValue().Utf8ToString());

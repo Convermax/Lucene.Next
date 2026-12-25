@@ -59,7 +59,7 @@ public sealed class SegmentReader : CodecReader
             if (si.HasDeletions())
             {
                 // NOTE: the bitvector is stored using the regular directory, not cfs
-                hardLiveDocs = liveDocs = codec.LiveDocsFormat().ReadLiveDocs(Directory(), si, IOContext.READONCE);
+                hardLiveDocs = liveDocs = codec.LiveDocsFormat().ReadLiveDocs(Directory(), si, IOContext.Readonce);
             }
             else
             {
@@ -197,7 +197,7 @@ public sealed class SegmentReader : CodecReader
             // updates always outside of CFS
             FieldInfosFormat fisFormat = si.info.GetCodec().FieldInfosFormat();
             string segmentSuffix = LongUtils.ToString(si.GetFieldInfosGen(), Character.MaxRadix);
-            return fisFormat.Read(si.info.dir, si.info, segmentSuffix, IOContext.READONCE);
+            return fisFormat.Read(si.info.dir, si.info, segmentSuffix, IOContext.Readonce);
         }
     }
 

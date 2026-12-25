@@ -40,7 +40,7 @@ public abstract class RateLimiter
     /// </summary>
     public class SimpleRateLimiter : RateLimiter
     {
-        private static readonly int MIN_PAUSE_CHECK_MSEC = 5;
+        private static readonly int MinPauseCheckMsec = 5;
         private /*volatile*/ double mbPerSec;
         private /*volatile*/ long minPauseCheckBytes;
         private long lastNS;
@@ -59,7 +59,7 @@ public abstract class RateLimiter
         public override void SetMBPerSec(double mbPerSec)
         {
             Volatile.Write(ref this.mbPerSec, mbPerSec);
-            Volatile.Write(ref minPauseCheckBytes, (long)((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024));
+            Volatile.Write(ref minPauseCheckBytes, (long)((MinPauseCheckMsec / 1000.0) * mbPerSec * 1024 * 1024));
         }
 
         public override long GetMinPauseCheckBytes()

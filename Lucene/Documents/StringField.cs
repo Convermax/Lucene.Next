@@ -13,22 +13,22 @@ public sealed class StringField : Field
     /// <summary>
     /// Indexed, not tokenized, omits norms, indexes DOCS_ONLY, not stored.
     /// </summary>
-    public static readonly FieldType TYPE_NOT_STORED = new FieldType();
+    public static readonly FieldType TypeNotStored = new FieldType();
     /// <summary>
     /// Indexed, not tokenized, omits norms, indexes DOCS_ONLY, stored
     /// </summary>
-    public static readonly FieldType TYPE_STORED = new FieldType();
+    public static readonly FieldType TypeStored = new FieldType();
     static StringField()
     {
-        TYPE_NOT_STORED.SetOmitNorms(true);
-        TYPE_NOT_STORED.SetIndexOptions(IndexOptions.DOCS);
-        TYPE_NOT_STORED.SetTokenized(false);
-        TYPE_NOT_STORED.Freeze();
-        TYPE_STORED.SetOmitNorms(true);
-        TYPE_STORED.SetIndexOptions(IndexOptions.DOCS);
-        TYPE_STORED.SetStored(true);
-        TYPE_STORED.SetTokenized(false);
-        TYPE_STORED.Freeze();
+        TypeNotStored.SetOmitNorms(true);
+        TypeNotStored.SetIndexOptions(IndexOptions.Docs);
+        TypeNotStored.SetTokenized(false);
+        TypeNotStored.Freeze();
+        TypeStored.SetOmitNorms(true);
+        TypeStored.SetIndexOptions(IndexOptions.Docs);
+        TypeStored.SetStored(true);
+        TypeStored.SetTokenized(false);
+        TypeStored.Freeze();
     }
 
     private BytesRef binaryValue;
@@ -40,10 +40,10 @@ public sealed class StringField : Field
     /// <param name="value">String value</param>
     /// <param name="stored">Store.YES if the content should also be stored</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public StringField(string name, string value, Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
+    public StringField(string name, string value, Field.Store stored) : base(name, value, stored == Store.Yes ? TypeStored : TypeNotStored)
     {
         binaryValue = new BytesRef(value);
-        if (stored == Store.YES)
+        if (stored == Store.Yes)
         {
             storedValue = new StoredValue(value);
         }
@@ -62,10 +62,10 @@ public sealed class StringField : Field
     ///     the document(s) holding it have been indexed.</param>
     /// <param name="stored">Store.YES if the content should also be stored</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public StringField(string name, BytesRef value, Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
+    public StringField(string name, BytesRef value, Field.Store stored) : base(name, value, stored == Store.Yes ? TypeStored : TypeNotStored)
     {
         binaryValue = value;
-        if (stored == Store.YES)
+        if (stored == Store.Yes)
         {
             storedValue = new StoredValue(value);
         }
@@ -77,7 +77,7 @@ public sealed class StringField : Field
 
     public override InvertableType? InvertableType()
     {
-        return Lucene.Documents.InvertableType.BINARY;
+        return Lucene.Documents.InvertableType.Binary;
     }
 
     public override BytesRef BinaryValue()

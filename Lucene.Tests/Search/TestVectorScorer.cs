@@ -3,7 +3,6 @@ using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.VectorSimilarityFunction;
 
 namespace Lucene.Search;
 
@@ -21,23 +20,23 @@ public class TestVectorScorer : LuceneTestCase
             IVectorScorer vectorScorer;
             switch (encoding)
             {
-                case VectorEncoding.BYTE:
+                case VectorEncoding.Byte:
                     vectorScorer = context.Reader().GetByteVectorValues("field").Scorer(new byte[] { 1, 2 });
                     break;
-                case VectorEncoding.FLOAT16:
+                case VectorEncoding.Float16:
                     Float16VectorValues val = context.Reader().GetFloat16VectorValues("field");
                     vectorScorer = val.Scorer(new short[] { FloatUtils.FloatToFloat16(1F), FloatUtils.FloatToFloat16(2F) });
                     break;
-                case VectorEncoding.FLOAT32:
+                case VectorEncoding.Float32:
                     vectorScorer = context.Reader().GetFloatVectorValues("field").Scorer(new float[] { 1, 2 });
                     break;
                 default:
-                    throw new ArgumentException("unexpected vector encoding: " + encoding);
+                    throw new ArgumentException("unexpected vector encoding: " + encoding.Name());
             }
 
             DocIdSetIterator iterator = vectorScorer.GetEnumerator();
             int numDocs = 0;
-            while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
                 numDocs++;
             }
@@ -89,7 +88,7 @@ public class TestVectorScorer : LuceneTestCase
         for (int i = 0; i < contents.Length; ++i)
         {
             Document doc = new Document();
-            if (encoding == VectorEncoding.BYTE)
+            if (encoding == VectorEncoding.Byte)
             {
                 byte[] v = new byte[contents[i].Length];
                 for (int j = 0; j < v.Length; j++)
@@ -97,9 +96,9 @@ public class TestVectorScorer : LuceneTestCase
                     v[j] = (byte)(int)contents[i][j];
                 }
 
-                doc.Add(new KnnByteVectorField(field, v, EUCLIDEAN));
+                doc.Add(new KnnByteVectorField(field, v, VectorSimilarityFunction.Euclidean));
             }
-            else if (encoding == VectorEncoding.FLOAT16)
+            else if (encoding == VectorEncoding.Float16)
             {
                 short[] v = new short[contents[i].Length];
                 for (int j = 0; j < v.Length; j++)
@@ -107,14 +106,14 @@ public class TestVectorScorer : LuceneTestCase
                     v[j] = FloatUtils.FloatToFloat16(contents[i][j]);
                 }
 
-                doc.Add(new KnnFloat16VectorField(field, v, EUCLIDEAN));
+                doc.Add(new KnnFloat16VectorField(field, v, VectorSimilarityFunction.Euclidean));
             }
             else
             {
-                doc.Add(new KnnFloatVectorField(field, contents[i], EUCLIDEAN));
+                doc.Add(new KnnFloatVectorField(field, contents[i], VectorSimilarityFunction.Euclidean));
             }
 
-            doc.Add(new StringField("id", "id" + i, Field.Store.YES));
+            doc.Add(new StringField("id", "id" + i, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -122,7 +121,7 @@ public class TestVectorScorer : LuceneTestCase
         for (int i = 0; i < 5; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("other", "value", Field.Store.NO));
+            doc.Add(new StringField("other", "value", Field.Store.No));
             writer.AddDocument(doc);
         }
 

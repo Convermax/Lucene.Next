@@ -15,7 +15,7 @@ public class Test2BPoints : LuceneTestCase
     public virtual void Test1D()
     {
         Directory dir = FSDirectory.Open(CreateTempDir("2BPoints1D"));
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         ((ConcurrentMergeScheduler)iwc.GetMergeScheduler()).SetMaxMergesAndThreads(6, 3);
         IndexWriter w = new IndexWriter(dir, iwc);
@@ -39,7 +39,7 @@ public class Test2BPoints : LuceneTestCase
             }
 
             w.AddDocument(doc);
-            if (VERBOSE && i % 100000 == 0)
+            if (Verbose && i % 100000 == 0)
             {
                 JavaSystem.Out.Println(i + " of " + numDocs + "...");
             }
@@ -60,7 +60,7 @@ public class Test2BPoints : LuceneTestCase
     public virtual void Test2D()
     {
         Directory dir = FSDirectory.Open(CreateTempDir("2BPoints2D"));
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         ((ConcurrentMergeScheduler)iwc.GetMergeScheduler()).SetMaxMergesAndThreads(6, 3);
         IndexWriter w = new IndexWriter(dir, iwc);
@@ -85,7 +85,7 @@ public class Test2BPoints : LuceneTestCase
             }
 
             w.AddDocument(doc);
-            if (VERBOSE && i % 100000 == 0)
+            if (Verbose && i % 100000 == 0)
             {
                 JavaSystem.Out.Println(i + " of " + numDocs + "...");
             }

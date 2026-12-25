@@ -43,7 +43,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
 
     private IntervalIterator Intervals(TermsEnum te)
     {
-        PostingsEnum pe = te.Postings(null, PostingsEnum.PAYLOADS);
+        PostingsEnum pe = te.Postings(null, PostingsEnum.Payloads);
         float cost = TermIntervalsSource.TermPositionsCost(te);
         return new AnonymousIntervalIterator(this, pe, cost);
     }
@@ -96,7 +96,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
             {
                 if (upto <= 0)
                 {
-                    return pos = NO_MORE_INTERVALS;
+                    return pos = NoMoreIntervals;
                 }
 
                 upto--;
@@ -113,10 +113,10 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
 
         private void Reset()
         {
-            if (pe.DocID() == NO_MORE_DOCS)
+            if (pe.DocID() == NoMoreDocs)
             {
                 upto = -1;
-                pos = NO_MORE_INTERVALS;
+                pos = NoMoreIntervals;
             }
             else
             {
@@ -175,7 +175,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
 
     private IIntervalMatchesIterator Matches(TermsEnum te, int doc)
     {
-        PostingsEnum pe = te.Postings(null, PostingsEnum.ALL);
+        PostingsEnum pe = te.Postings(null, PostingsEnum.All);
         if (pe.Advance(doc) != doc)
         {
             return null;
@@ -204,7 +204,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
             {
                 if (upto <= 0)
                 {
-                    pos = IntervalIterator.NO_MORE_INTERVALS;
+                    pos = IntervalIterator.NoMoreIntervals;
                     return false;
                 }
 

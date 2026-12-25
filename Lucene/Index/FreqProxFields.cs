@@ -71,7 +71,7 @@ internal class FreqProxFields : Fields
 
         public override bool HasFreqs()
         {
-            return terms.indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
+            return terms.indexOptions.Subsumes(IndexOptions.DocsAndFreqs);
         }
 
         public override bool HasOffsets()
@@ -79,7 +79,7 @@ internal class FreqProxFields : Fields
             // NOTE: the in-memory buffer may have indexed offsets
             // because that's what FieldInfo said when we started,
             // but during indexing this may have been downgraded:
-            return terms.indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            return terms.indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         }
 
         public override bool HasPositions()
@@ -87,7 +87,7 @@ internal class FreqProxFields : Fields
             // NOTE: the in-memory buffer may have indexed positions
             // because that's what FieldInfo said when we started,
             // but during indexing this may have been downgraded:
-            return terms.indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+            return terms.indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         }
 
         public override bool HasPayloads()
@@ -148,7 +148,7 @@ internal class FreqProxFields : Fields
                     ord = mid;
                     if (Asserts.Enabled && !(Term().CompareTo(text) == 0))
                         throw new InvalidOperationException("Term().CompareTo(text)==0");
-                    return SeekStatus.FOUND;
+                    return SeekStatus.Found;
                 }
             }
 
@@ -156,7 +156,7 @@ internal class FreqProxFields : Fields
             ord = lo;
             if (ord >= numTerms)
             {
-                return SeekStatus.END;
+                return SeekStatus.End;
             }
             else
             {
@@ -164,7 +164,7 @@ internal class FreqProxFields : Fields
                 termsPool.FillBytesRef(scratch, textStart);
                 if (Asserts.Enabled && !(Term().CompareTo(text) > 0))
                     throw new InvalidOperationException("Term().CompareTo(text)>0");
-                return SeekStatus.NOT_FOUND;
+                return SeekStatus.NotFound;
             }
         }
 
@@ -218,7 +218,7 @@ internal class FreqProxFields : Fields
 
         public override PostingsEnum Postings(PostingsEnum reuse, int flags)
         {
-            if (PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
+            if (PostingsEnum.FeatureRequested(flags, PostingsEnum.Positions))
             {
                 FreqProxPostingsEnum posEnum;
                 if (!terms.hasProx)
@@ -228,7 +228,7 @@ internal class FreqProxFields : Fields
                     throw new ArgumentException("did not index positions");
                 }
 
-                if (!terms.hasOffsets && PostingsEnum.FeatureRequested(flags, PostingsEnum.OFFSETS))
+                if (!terms.hasOffsets && PostingsEnum.FeatureRequested(flags, PostingsEnum.Offsets))
                 {
                     // Caller wants offsets but we didn't index them;
                     // don't lie:
@@ -253,7 +253,7 @@ internal class FreqProxFields : Fields
             }
 
             FreqProxDocsEnum docsEnum;
-            if (!terms.hasFreq && PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS))
+            if (!terms.hasFreq && PostingsEnum.FeatureRequested(flags, PostingsEnum.Freqs))
             {
                 // Caller wants freqs but we didn't index them;
                 // don't lie:
@@ -383,7 +383,7 @@ internal class FreqProxFields : Fields
             {
                 if (ended)
                 {
-                    return NO_MORE_DOCS;
+                    return NoMoreDocs;
                 }
                 else
                 {
@@ -497,7 +497,7 @@ internal class FreqProxFields : Fields
             {
                 if (ended)
                 {
-                    return NO_MORE_DOCS;
+                    return NoMoreDocs;
                 }
                 else
                 {

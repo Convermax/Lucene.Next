@@ -13,7 +13,7 @@ public class TestHighFreqTerms : LuceneTestCase
     public TestHighFreqTerms()
     {
         dir = NewDirectory();
-        writer = new IndexWriter(dir, NewIndexWriterConfig(Random(), new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetMaxBufferedDocs(2));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(Random(), new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)).SetMaxBufferedDocs(2));
         IndexDocs(writer);
         reader = DirectoryReader.Open(dir);
         TestUtil.CheckIndex(dir);
@@ -170,9 +170,9 @@ public class TestHighFreqTerms : LuceneTestCase
         {
             Document subdoc = new Document();
             string subcontent = GetContent(i);
-            subdoc.Add(NewTextField(rnd, "FIELD_1", subcontent, Field.Store.YES));
+            subdoc.Add(NewTextField(rnd, "FIELD_1", subcontent, Field.Store.Yes));
             // add a different field
-            subdoc.Add(NewTextField(rnd, "different_field", "diff", Field.Store.YES));
+            subdoc.Add(NewTextField(rnd, "different_field", "diff", Field.Store.Yes));
             writer.AddDocument(subdoc);
         }
 
@@ -182,7 +182,7 @@ public class TestHighFreqTerms : LuceneTestCase
         for (int i = 1; i <= 10; i++)
         {
             Document subdoc = new Document();
-            subdoc.Add(NewTextField(rnd, "different_field", "diff", Field.Store.YES));
+            subdoc.Add(NewTextField(rnd, "different_field", "diff", Field.Store.Yes));
             writer.AddDocument(subdoc);
         }
 
@@ -196,7 +196,7 @@ public class TestHighFreqTerms : LuceneTestCase
             content += "highTF ";
         }
 
-        doc.Add(NewTextField(rnd, "FIELD_1", content, Field.Store.YES));
+        doc.Add(NewTextField(rnd, "FIELD_1", content, Field.Store.Yes));
         writer.AddDocument(doc);
         // highTF medium df =5
         int medium_df = 5;
@@ -210,7 +210,7 @@ public class TestHighFreqTerms : LuceneTestCase
                 newcontent += "highTFmedDF ";
             }
 
-            newdoc.Add(NewTextField(rnd, "FIELD_1", newcontent, Field.Store.YES));
+            newdoc.Add(NewTextField(rnd, "FIELD_1", newcontent, Field.Store.Yes));
             writer.AddDocument(newdoc);
         }
 
@@ -223,7 +223,7 @@ public class TestHighFreqTerms : LuceneTestCase
             content += "TF150 ";
         }
 
-        doc.Add(NewTextField(rnd, "different_field", content, Field.Store.YES));
+        doc.Add(NewTextField(rnd, "different_field", content, Field.Store.Yes));
         writer.AddDocument(doc);
         writer.Dispose();
     }

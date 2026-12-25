@@ -84,7 +84,7 @@ public class PerThreadPKLookup
             {
                 postingsEnums[seg] = termsEnums[seg].Postings(postingsEnums[seg], 0);
                 int docID = -1;
-                while ((docID = postingsEnums[seg].NextDoc()) != PostingsEnum.NO_MORE_DOCS)
+                while ((docID = postingsEnums[seg].NextDoc()) != PostingsEnum.NoMoreDocs)
                 {
                     if (liveDocs[seg] == null || liveDocs[seg][docID])
                     {

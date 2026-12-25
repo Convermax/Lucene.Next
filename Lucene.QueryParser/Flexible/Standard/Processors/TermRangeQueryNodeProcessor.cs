@@ -28,11 +28,11 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// If a <c>ConfigurationKeys.LOCALE</c> is defined in the <see cref="QueryConfigHandler"/> it will be
 /// used to parse the date, otherwise <c>Locale.GetDefault()</c> will be used. <br/>
 /// <br/>
-/// If a <c>ConfigurationKeys.DATE_RESOLUTION</c> is defined and the <see cref="Resolution"/> is not
+/// If a <c>ConfigurationKeys.DateResolution</c> is defined and the <see cref="Resolution"/> is not
 /// <c>null</c> it will also be used to parse the date value.
 /// </summary>
 /// <remarks>
-/// <para>See <c>ConfigurationKeys.DATE_RESOLUTION</c></para>
+/// <para>See <c>ConfigurationKeys.DateResolution</c></para>
 /// <para>See <c>ConfigurationKeys.LOCALE</c></para>
 /// </remarks>
 /// <seealso cref="TermRangeQueryNode"/>
@@ -50,13 +50,13 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
             FieldQueryNode lower = termRangeNode.GetLowerBound();
             DateTools.Resolution dateRes = null;
             bool inclusive = false;
-            Locale locale = GetQueryConfigHandler()[ConfigurationKeys.LOCALE];
+            Locale locale = GetQueryConfigHandler()[ConfigurationKeys.Locale];
             if (locale == null)
             {
                 locale = Locale.GetDefault();
             }
 
-            TimeZone timeZone = GetQueryConfigHandler()[ConfigurationKeys.TIMEZONE];
+            TimeZone timeZone = GetQueryConfigHandler()[ConfigurationKeys.Timezone];
             if (timeZone == null)
             {
                 timeZone = TimeZone.GetDefault();
@@ -72,7 +72,7 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
             FieldConfig fieldConfig = GetQueryConfigHandler().GetFieldConfig(fieldStr);
             if (fieldConfig != null)
             {
-                dateRes = fieldConfig[ConfigurationKeys.DATE_RESOLUTION];
+                dateRes = fieldConfig[ConfigurationKeys.DateResolution];
             }
 
             if (termRangeNode.IsUpperInclusive())
@@ -104,10 +104,10 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
                         // include all documents:
                         Calendar cal = Calendar.GetInstance(timeZone, locale);
                         cal.SetTime(d2);
-                        cal[Calendar.HOUR_OF_DAY] = 23;
-                        cal[Calendar.MINUTE] = 59;
-                        cal[Calendar.SECOND] = 59;
-                        cal[Calendar.MILLISECOND] = 999;
+                        cal[Calendar.HourOfDay] = 23;
+                        cal[Calendar.Minute] = 59;
+                        cal[Calendar.Second] = 59;
+                        cal[Calendar.Millisecond] = 999;
                         d2 = cal.GetTime();
                     }
 
@@ -118,7 +118,7 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
             catch (Exception e)
             {
                 // not a date
-                Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.ANALYZER];
+                Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
                 if (analyzer != null)
                 {
                     // because we call utf8ToString, this will only work with the default

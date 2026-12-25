@@ -46,10 +46,10 @@ namespace Lucene.Util.Quantization;
 /// </summary>
 public class ScalarQuantizer
 {
-    public static readonly int SCALAR_QUANTIZATION_SAMPLE_SIZE = 25000;
+    public static readonly int ScalarQuantizationSampleSize = 25000;
     // 20*dimension provides protection from extreme confidence intervals
     // and also prevents humongous allocations
-    internal static readonly int SCRATCH_SIZE = 20;
+    internal static readonly int ScratchSize = 20;
     private readonly float alpha;
     private readonly float scale;
     private readonly byte bits;
@@ -99,10 +99,10 @@ public class ScalarQuantizer
     {
         if (Asserts.Enabled && !(src.Length == dest.Length))
             throw new InvalidOperationException("src.length==dest.length");
-        if (Asserts.Enabled && !(similarityFunction != VectorSimilarityFunction.COSINE || VectorUtil.IsUnitVector(src)))
+        if (Asserts.Enabled && !(similarityFunction != VectorSimilarityFunction.Cosine || VectorUtil.IsUnitVector(src)))
             throw new InvalidOperationException("similarityFunction!=VectorSimilarityFunction.COSINE||VectorUtil.IsUnitVector(src)");
         float correction = VectorUtil.MinMaxScalarQuantize(src, dest, scale, alpha, minQuantile, maxQuantile);
-        if (similarityFunction.Equals(VectorSimilarityFunction.EUCLIDEAN))
+        if (similarityFunction.Equals(VectorSimilarityFunction.Euclidean))
         {
             return 0;
         }
@@ -119,7 +119,7 @@ public class ScalarQuantizer
     /// <returns>the new offset</returns>
     public virtual float RecalculateCorrectiveOffset(byte[] quantizedVector, ScalarQuantizer oldQuantizer, VectorSimilarityFunction similarityFunction)
     {
-        if (similarityFunction.Equals(VectorSimilarityFunction.EUCLIDEAN))
+        if (similarityFunction.Equals(VectorSimilarityFunction.Euclidean))
         {
             return 0F;
         }
@@ -186,8 +186,8 @@ public class ScalarQuantizer
 
     /// <summary>
     /// This will read the float vector values and calculate the quantiles. If the number of float
-    /// vectors is less than <see cref="SCALAR_QUANTIZATION_SAMPLE_SIZE"/> then all the values will be read
-    /// and the quantiles calculated. If the number of float vectors is greater than <see cref="SCALAR_QUANTIZATION_SAMPLE_SIZE"/> then a random sample of <see cref="SCALAR_QUANTIZATION_SAMPLE_SIZE"/> will be read and the quantiles calculated.
+    /// vectors is less than <see cref="ScalarQuantizationSampleSize"/> then all the values will be read
+    /// and the quantiles calculated. If the number of float vectors is greater than <see cref="ScalarQuantizationSampleSize"/> then a random sample of <see cref="ScalarQuantizationSampleSize"/> will be read and the quantiles calculated.
     /// </summary>
     /// <param name="floatVectorValues">the float vector values from which to calculate the quantiles</param>
     /// <param name="confidenceInterval">the confidence interval used to calculate the quantiles</param>
@@ -198,14 +198,14 @@ public class ScalarQuantizer
     /// <exception cref="IOException">if there is an error reading the float vector values</exception>
     public static ScalarQuantizer FromVectors(FloatVectorValues floatVectorValues, float confidenceInterval, int totalVectorCount, byte bits)
     {
-        return FromVectors(floatVectorValues, confidenceInterval, totalVectorCount, bits, SCALAR_QUANTIZATION_SAMPLE_SIZE);
+        return FromVectors(floatVectorValues, confidenceInterval, totalVectorCount, bits, ScalarQuantizationSampleSize);
     }
 
     internal static ScalarQuantizer FromVectors(FloatVectorValues floatVectorValues, float confidenceInterval, int totalVectorCount, byte bits, int quantizationSampleSize)
     {
         if (Asserts.Enabled && !(0.9F <= confidenceInterval && confidenceInterval <= 1F))
             throw new InvalidOperationException("0.9F<=confidenceInterval&&confidenceInterval<=1F");
-        if (Asserts.Enabled && !(quantizationSampleSize > SCRATCH_SIZE))
+        if (Asserts.Enabled && !(quantizationSampleSize > ScratchSize))
             throw new InvalidOperationException("quantizationSampleSize>SCRATCH_SIZE");
         if (totalVectorCount == 0)
         {
@@ -217,7 +217,7 @@ public class ScalarQuantizer
         {
             float min = float.PositiveInfinity;
             float max = float.NegativeInfinity;
-            while (iterator.NextDoc() != NO_MORE_DOCS)
+            while (iterator.NextDoc() != NoMoreDocs)
             {
                 foreach (float v in floatVectorValues.VectorValue(iterator.Index()))
                 {
@@ -229,7 +229,7 @@ public class ScalarQuantizer
             return new ScalarQuantizer(min, max, bits);
         }
 
-        float[] quantileGatheringScratch = new float[floatVectorValues.Dimension() * Math.Min(SCRATCH_SIZE, totalVectorCount)];
+        float[] quantileGatheringScratch = new float[floatVectorValues.Dimension() * Math.Min(ScratchSize, totalVectorCount)];
         int count = 0;
         double[] upperSum = new double[1];
         double[] lowerSum = new double[1];
@@ -239,9 +239,9 @@ public class ScalarQuantizer
         };
         if (totalVectorCount <= quantizationSampleSize)
         {
-            int scratchSize = Math.Min(SCRATCH_SIZE, totalVectorCount);
+            int scratchSize = Math.Min(ScratchSize, totalVectorCount);
             int i = 0;
-            while (iterator.NextDoc() != NO_MORE_DOCS)
+            while (iterator.NextDoc() != NoMoreDocs)
             {
                 float[] vectorValue = floatVectorValues.VectorValue(iterator.Index());
                 Array.Copy(vectorValue, 0, quantileGatheringScratch, i * vectorValue.Length, vectorValue.Length);
@@ -255,7 +255,7 @@ public class ScalarQuantizer
             }
 
             // Note, we purposefully don't use the rest of the scratch state if we have fewer than
-            // `SCRATCH_SIZE` vectors, mainly because if we are sampling so few vectors then we don't
+            // `ScratchSize` vectors, mainly because if we are sampling so few vectors then we don't
             // want to be adversely affected by the extreme confidence intervals over small sample sizes
             return new ScalarQuantizer((float)lowerSum[0] / count, (float)upperSum[0] / count, bits);
         }
@@ -272,12 +272,12 @@ public class ScalarQuantizer
                 index++;
             }
 
-            if (Asserts.Enabled && !(iterator.DocID() != NO_MORE_DOCS))
+            if (Asserts.Enabled && !(iterator.DocID() != NoMoreDocs))
                 throw new InvalidOperationException("iterator.DocID()!=NO_MORE_DOCS");
             float[] vectorValue = floatVectorValues.VectorValue(iterator.Index());
             Array.Copy(vectorValue, 0, quantileGatheringScratch, idx * vectorValue.Length, vectorValue.Length);
             idx++;
-            if (idx == SCRATCH_SIZE)
+            if (idx == ScratchSize)
             {
                 ExtractQuantiles(confidenceIntervals, quantileGatheringScratch, upperSum, lowerSum);
                 count++;
@@ -290,7 +290,7 @@ public class ScalarQuantizer
 
     public static ScalarQuantizer FromVectorsAutoInterval(FloatVectorValues floatVectorValues, VectorSimilarityFunction function, int totalVectorCount, byte bits)
     {
-        if (Asserts.Enabled && !(function != VectorSimilarityFunction.COSINE))
+        if (Asserts.Enabled && !(function != VectorSimilarityFunction.Cosine))
             throw new InvalidOperationException("function!=VectorSimilarityFunction.COSINE");
         if (totalVectorCount == 0)
         {
@@ -298,7 +298,7 @@ public class ScalarQuantizer
         }
 
         int sampleSize = Math.Min(totalVectorCount, 1000);
-        float[] quantileGatheringScratch = new float[floatVectorValues.Dimension() * Math.Min(SCRATCH_SIZE, totalVectorCount)];
+        float[] quantileGatheringScratch = new float[floatVectorValues.Dimension() * Math.Min(ScratchSize, totalVectorCount)];
         int count = 0;
         double[] upperSum = new double[2];
         double[] lowerSum = new double[2];
@@ -311,9 +311,9 @@ public class ScalarQuantizer
         KnnVectorValues.DocIndexIterator iterator = floatVectorValues.GetEnumerator();
         if (totalVectorCount <= sampleSize)
         {
-            int scratchSize = Math.Min(SCRATCH_SIZE, totalVectorCount);
+            int scratchSize = Math.Min(ScratchSize, totalVectorCount);
             int i = 0;
-            while (iterator.NextDoc() != NO_MORE_DOCS)
+            while (iterator.NextDoc() != NoMoreDocs)
             {
                 GatherSample(floatVectorValues.VectorValue(iterator.Index()), quantileGatheringScratch, sampledDocs, i);
                 i++;
@@ -341,11 +341,11 @@ public class ScalarQuantizer
                     index++;
                 }
 
-                if (Asserts.Enabled && !(iterator.DocID() != NO_MORE_DOCS))
+                if (Asserts.Enabled && !(iterator.DocID() != NoMoreDocs))
                     throw new InvalidOperationException("iterator.DocID()!=NO_MORE_DOCS");
                 GatherSample(floatVectorValues.VectorValue(iterator.Index()), quantileGatheringScratch, sampledDocs, docidx);
                 docidx++;
-                if (docidx == SCRATCH_SIZE)
+                if (docidx == ScratchSize)
                 {
                     ExtractQuantiles(confidenceIntervals, quantileGatheringScratch, upperSum, lowerSum);
                     count++;

@@ -13,7 +13,7 @@ public class FlattenGraphFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "flattenGraph";
+    public static readonly string Name = "flattenGraph";
     /// <summary>
     /// Creates a new FlattenGraphFilterFactory
     /// </summary>

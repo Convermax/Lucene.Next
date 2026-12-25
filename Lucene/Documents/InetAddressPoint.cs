@@ -37,9 +37,9 @@ public class InetAddressPoint : Field
     /// <summary>
     /// The number of bytes per dimension: 128 bits
     /// </summary>
-    public static readonly int BYTES = 16;
+    public static readonly int Bytes = 16;
     // rfc4291 prefix
-    internal static readonly byte[] IPV4_PREFIX = new byte[]
+    internal static readonly byte[] Ipv4Prefix = new byte[]
     {
         0,
         0,
@@ -54,64 +54,64 @@ public class InetAddressPoint : Field
         unchecked((byte)-1),
         unchecked((byte)-1)
     };
-    private static FieldType TYPE;
+    private static FieldType Type;
     static void InetAddressPointBase()
     {
-        TYPE = new FieldType();
-        TYPE.SetDimensions(1, BYTES);
-        TYPE.Freeze();
+        Type = new FieldType();
+        Type.SetDimensions(1, Bytes);
+        Type.Freeze();
     }
 
     /// <summary>
     /// The minimum value that an ip address can hold.
     /// </summary>
-    public static readonly IPAddress MIN_VALUE;
+    public static readonly IPAddress MinValue;
     /// <summary>
     /// The maximum value that an ip address can hold.
     /// </summary>
-    public static readonly IPAddress MAX_VALUE;
+    public static readonly IPAddress MaxValue;
     static InetAddressPoint()
     {
         InetAddressPointBase();
-        MIN_VALUE = Decode(new byte[BYTES]);
-        byte[] maxValueBytes = new byte[BYTES];
+        MinValue = Decode(new byte[Bytes]);
+        byte[] maxValueBytes = new byte[Bytes];
         Arrays.Fill(maxValueBytes, (byte)0xFF);
-        MAX_VALUE = Decode(maxValueBytes);
+        MaxValue = Decode(maxValueBytes);
     }
 
     /// <summary>
     /// Return the <c>InetAddress</c> that compares immediately greater than <c>address</c>.
     /// </summary>
-    /// <exception cref="OverflowException">if the provided address is the <see cref="MAX_VALUE">maximum ip address</see></exception>
+    /// <exception cref="OverflowException">if the provided address is the <see cref="MaxValue">maximum ip address</see></exception>
     public static IPAddress NextUp(IPAddress address)
     {
-        if (address.Equals(MAX_VALUE))
+        if (address.Equals(MaxValue))
         {
             throw new OverflowException("Overflow: there is no greater InetAddress than " + address.GetHostAddress());
         }
 
-        byte[] delta = new byte[BYTES];
-        delta[BYTES - 1] = 1;
-        byte[] nextUpBytes = new byte[InetAddressPoint.BYTES];
-        NumericUtils.Add(InetAddressPoint.BYTES, 0, Encode(address), delta, nextUpBytes);
+        byte[] delta = new byte[Bytes];
+        delta[Bytes - 1] = 1;
+        byte[] nextUpBytes = new byte[InetAddressPoint.Bytes];
+        NumericUtils.Add(InetAddressPoint.Bytes, 0, Encode(address), delta, nextUpBytes);
         return Decode(nextUpBytes);
     }
 
     /// <summary>
     /// Return the <c>InetAddress</c> that compares immediately less than <c>address</c>.
     /// </summary>
-    /// <exception cref="OverflowException">if the provided address is the <see cref="MIN_VALUE">minimum ip address</see></exception>
+    /// <exception cref="OverflowException">if the provided address is the <see cref="MinValue">minimum ip address</see></exception>
     public static IPAddress NextDown(IPAddress address)
     {
-        if (address.Equals(MIN_VALUE))
+        if (address.Equals(MinValue))
         {
             throw new OverflowException("Underflow: there is no smaller InetAddress than " + address.GetHostAddress());
         }
 
-        byte[] delta = new byte[BYTES];
-        delta[BYTES - 1] = 1;
-        byte[] nextDownBytes = new byte[InetAddressPoint.BYTES];
-        NumericUtils.Subtract(InetAddressPoint.BYTES, 0, Encode(address), delta, nextDownBytes);
+        byte[] delta = new byte[Bytes];
+        delta[Bytes - 1] = 1;
+        byte[] nextDownBytes = new byte[InetAddressPoint.Bytes];
+        NumericUtils.Subtract(InetAddressPoint.Bytes, 0, Encode(address), delta, nextDownBytes);
         return Decode(nextDownBytes);
     }
 
@@ -139,7 +139,7 @@ public class InetAddressPoint : Field
     /// <param name="name">field name</param>
     /// <param name="point">InetAddress value</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public InetAddressPoint(string name, IPAddress point) : base(name, TYPE)
+    public InetAddressPoint(string name, IPAddress point) : base(name, Type)
     {
         SetInetAddressValue(point);
     }
@@ -179,8 +179,8 @@ public class InetAddressPoint : Field
         if (address.Length == 4)
         {
             byte[] mapped = new byte[16];
-            Array.Copy(IPV4_PREFIX, 0, mapped, 0, IPV4_PREFIX.Length);
-            Array.Copy(address, 0, mapped, IPV4_PREFIX.Length, address.Length);
+            Array.Copy(Ipv4Prefix, 0, mapped, 0, Ipv4Prefix.Length);
+            Array.Copy(address, 0, mapped, Ipv4Prefix.Length, address.Length);
             address = mapped;
         }
         else if (address.Length != 16)
@@ -270,7 +270,7 @@ public class InetAddressPoint : Field
     /// </para>
     /// <para>
     /// You can have half-open ranges (which are in fact &lt;/≤ or &gt;/≥ queries) by setting
-    /// <c>lowerValue = InetAddressPoint.MIN_VALUE</c> or <c>upperValue = InetAddressPoint.MAX_VALUE</c>.
+    /// <c>lowerValue = InetAddressPoint.MinValue</c> or <c>upperValue = InetAddressPoint.MaxValue</c>.
     /// </para>
     /// <para>
     /// Ranges are inclusive. For exclusive ranges, pass <c>InetAddressPoint#nextUp(lowerValue)</c>
@@ -319,9 +319,9 @@ public class InetAddressPoint : Field
             sortedValues[i] = Encode(values[i]);
         }
 
-        Arrays.Sort(sortedValues, WrapperUtils.Create<byte[]>((a, b) => Arrays.CompareUnsigned(a, 0, BYTES, b, 0, BYTES)));
-        BytesRef encoded = new BytesRef(new byte[BYTES]);
-        return new AnonymousPointInSetQuery(field, 1, BYTES, new AnonymousStream(sortedValues, encoded));
+        Arrays.Sort(sortedValues, WrapperUtils.Create<byte[]>((a, b) => Arrays.CompareUnsigned(a, 0, Bytes, b, 0, Bytes)));
+        BytesRef encoded = new BytesRef(new byte[Bytes]);
+        return new AnonymousPointInSetQuery(field, 1, Bytes, new AnonymousStream(sortedValues, encoded));
     }
 
     private sealed class AnonymousPointInSetQuery : PointInSetQuery
@@ -332,7 +332,7 @@ public class InetAddressPoint : Field
 
         protected override string ToString(byte[] value)
         {
-            if (Asserts.Enabled && !(value.Length == BYTES))
+            if (Asserts.Enabled && !(value.Length == Bytes))
                 throw new InvalidOperationException("value.length==BYTES");
             return Decode(value).GetHostAddress();
         }

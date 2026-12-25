@@ -23,7 +23,7 @@ namespace Lucene.Search;
 /// </summary>
 public class KnnFloatVectorQuery : AbstractKnnVectorQuery
 {
-    private static readonly TopDocs NO_RESULTS = TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+    private static readonly TopDocs NoResults = TopDocsCollector<ScoreDoc>.EmptyTopdocs;
     protected readonly float[] target;
     /// <summary>
     /// Find the <c>k</c> nearest documents to the target vector according to the vectors in the
@@ -46,7 +46,7 @@ public class KnnFloatVectorQuery : AbstractKnnVectorQuery
     /// <param name="k">the number of documents to find</param>
     /// <param name="filter">a filter applied before the vector search</param>
     /// <exception cref="ArgumentException">if <c>k</c> is less than 1</exception>
-    public KnnFloatVectorQuery(string field, float[] target, int k, Query filter) : this(field, target, k, filter, DEFAULT)
+    public KnnFloatVectorQuery(string field, float[] target, int k, Query filter) : this(field, target, k, filter, Default)
     {
     }
 
@@ -75,17 +75,17 @@ public class KnnFloatVectorQuery : AbstractKnnVectorQuery
         if (floatVectorValues == null)
         {
             FloatVectorValues.CheckField(reader, field);
-            return NO_RESULTS;
+            return NoResults;
         }
 
         if (Math.Min(knnCollector.K(), floatVectorValues.Size()) == 0)
         {
-            return NO_RESULTS;
+            return NoResults;
         }
 
         reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
         TopDocs results = knnCollector.TopDocs();
-        return results != null ? results : NO_RESULTS;
+        return results != null ? results : NoResults;
     }
 
     internal override IVectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi)

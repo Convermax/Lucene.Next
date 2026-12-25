@@ -24,29 +24,29 @@ public sealed class NepaliAnalyzer : StopwordAnalyzerBase
     /// https://github.com/nltk/nltk_data
     /// </para>
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Ne.stopwords.txt";
-    private static readonly string STOPWORDS_COMMENT = "#";
+    public static readonly string DefaultStopwordFile = "Lucene.Analysis.Ne.stopwords.txt";
+    private static readonly string StopwordsComment = "#";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop-words set.
     /// </summary>
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
     /// <summary>
-    /// Atomically loads the DEFAULT_STOP_SET in a lazy fashion once the outer class accesses the
+    /// Atomically loads the DefaultStopSet in a lazy fashion once the outer class accesses the
     /// static final set the first time.;
     /// </summary>
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(NepaliAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE), STOPWORDS_COMMENT);
+                DefaultStopSet = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(NepaliAnalyzer).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile), StopwordsComment);
             }
             catch (IOException ex)
             {
@@ -71,14 +71,14 @@ public sealed class NepaliAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public NepaliAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public NepaliAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
+    /// Builds an analyzer with the default stop words: <see cref="DefaultStopwordFile"/>.
     /// </summary>
-    public NepaliAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    public NepaliAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {
     }
 

@@ -46,14 +46,14 @@ public abstract class BaseSortTestCase : LuceneTestCase
 
     public enum Strategy
     {
-        RANDOM,
-        RANDOM_LOW_CARDINALITY,
-        RANDOM_MEDIUM_CARDINALITY,
-        ASCENDING,
-        DESCENDING,
-        STRICTLY_DESCENDING,
-        ASCENDING_SEQUENCES,
-        MOSTLY_ASCENDING
+        Random,
+        RandomLowCardinality,
+        RandomMediumCardinality,
+        Ascending,
+        Descending,
+        StrictlyDescending,
+        AscendingSequences,
+        MostlyAscending
     }
 
     public virtual void Test(BaseSortTestCase.Strategy strategy, int length)
@@ -80,42 +80,42 @@ public abstract class BaseSortTestCase : LuceneTestCase
 
     public virtual void TestOne()
     {
-        Test(Strategy.RANDOM, 1);
+        Test(Strategy.Random, 1);
     }
 
     public virtual void TestTwo()
     {
-        Test(Strategy.RANDOM_LOW_CARDINALITY, 2);
+        Test(Strategy.RandomLowCardinality, 2);
     }
 
     public virtual void TestRandom()
     {
-        Test(Strategy.RANDOM);
+        Test(Strategy.Random);
     }
 
     public virtual void TestRandomLowCardinality()
     {
-        Test(Strategy.RANDOM_LOW_CARDINALITY);
+        Test(Strategy.RandomLowCardinality);
     }
 
     public virtual void TestAscending()
     {
-        Test(Strategy.ASCENDING);
+        Test(Strategy.Ascending);
     }
 
     public virtual void TestAscendingSequences()
     {
-        Test(Strategy.ASCENDING_SEQUENCES);
+        Test(Strategy.AscendingSequences);
     }
 
     public virtual void TestDescending()
     {
-        Test(Strategy.DESCENDING);
+        Test(Strategy.Descending);
     }
 
     public virtual void TestStrictlyDescending()
     {
-        Test(Strategy.STRICTLY_DESCENDING);
+        Test(Strategy.StrictlyDescending);
     }
 }
 
@@ -125,28 +125,28 @@ public static class StrategyUtils
     {
         switch (strategy)
         {
-            case BaseSortTestCase.Strategy.RANDOM:
+            case BaseSortTestCase.Strategy.Random:
                 arr[i] = new BaseSortTestCase.Entry(random.NextInt(), i);
                 break;
-            case BaseSortTestCase.Strategy.RANDOM_LOW_CARDINALITY:
+            case BaseSortTestCase.Strategy.RandomLowCardinality:
                 arr[i] = new BaseSortTestCase.Entry(random.NextInt(6), i);
                 break;
-            case BaseSortTestCase.Strategy.RANDOM_MEDIUM_CARDINALITY:
+            case BaseSortTestCase.Strategy.RandomMediumCardinality:
                 arr[i] = new BaseSortTestCase.Entry(random.NextInt(arr.Length / 2), i);
                 break;
-            case BaseSortTestCase.Strategy.ASCENDING:
+            case BaseSortTestCase.Strategy.Ascending:
                 arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].value + random.NextInt(6), i);
                 break;
-            case BaseSortTestCase.Strategy.DESCENDING:
+            case BaseSortTestCase.Strategy.Descending:
                 arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].value - random.NextInt(6), i);
                 break;
-            case BaseSortTestCase.Strategy.STRICTLY_DESCENDING:
+            case BaseSortTestCase.Strategy.StrictlyDescending:
                 arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].value - TestUtil.NextInt(random, 1, 5), i);
                 break;
-            case BaseSortTestCase.Strategy.ASCENDING_SEQUENCES:
+            case BaseSortTestCase.Strategy.AscendingSequences:
                 arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(LuceneTestCase.Rarely(random) ? random.NextInt(1000) : arr[i - 1].value + random.NextInt(6), i);
                 break;
-            case BaseSortTestCase.Strategy.MOSTLY_ASCENDING:
+            case BaseSortTestCase.Strategy.MostlyAscending:
                 arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].value + TestUtil.NextInt(random, -8, 10), i);
                 break;
             default:

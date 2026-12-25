@@ -55,11 +55,11 @@ public abstract class DoubleValuesSourceRescorer : Rescorer
 
         if (topN < hits.Length)
         {
-            ArrayUtil.Select(hits, 0, hits.Length, topN, ScoreDoc.COMPARATOR);
+            ArrayUtil.Select(hits, 0, hits.Length, topN, ScoreDoc.Comparator);
             hits = ArrayUtil.CopyOfSubArray(hits, 0, topN);
         }
 
-        Arrays.Sort(hits, ScoreDoc.COMPARATOR);
+        Arrays.Sort(hits, ScoreDoc.Comparator);
         return new TopDocs(firstPassTopDocs.totalHits, hits);
     }
 

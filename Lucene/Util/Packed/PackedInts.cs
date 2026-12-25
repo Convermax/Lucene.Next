@@ -12,40 +12,40 @@ public class PackedInts
     /// <summary>
     /// At most 700% memory overhead, always select a direct implementation.
     /// </summary>
-    public static readonly float FASTEST = 7F;
+    public static readonly float Fastest = 7F;
     /// <summary>
     /// At most 50% memory overhead, always select a reasonably fast implementation.
     /// </summary>
-    public static readonly float FAST = 0.5F;
+    public static readonly float Fast = 0.5F;
     /// <summary>
     /// At most 25% memory overhead.
     /// </summary>
-    public static readonly float DEFAULT = 0.25F;
+    public static readonly float Default = 0.25F;
     /// <summary>
     /// No memory overhead at all, but the returned implementation may be slow.
     /// </summary>
-    public static readonly float COMPACT = 0F;
+    public static readonly float Compact = 0F;
     // 1K
     /// <summary>
     /// Default amount of memory to use for bulk operations.
     /// </summary>
-    public static readonly int DEFAULT_BUFFER_SIZE = 1024;
-    public static readonly string CODEC_NAME = "PackedInts";
-    public static readonly int VERSION_MONOTONIC_WITHOUT_ZIGZAG = 2;
-    public static readonly int VERSION_START = VERSION_MONOTONIC_WITHOUT_ZIGZAG;
-    public static readonly int VERSION_CURRENT = VERSION_MONOTONIC_WITHOUT_ZIGZAG;
+    public static readonly int DefaultBufferSize = 1024;
+    public static readonly string CodecName = "PackedInts";
+    public static readonly int VersionMonotonicWithoutZigzag = 2;
+    public static readonly int VersionStart = VersionMonotonicWithoutZigzag;
+    public static readonly int VersionCurrent = VersionMonotonicWithoutZigzag;
     /// <summary>
     /// Check the validity of a version number.
     /// </summary>
     public static void CheckVersion(int version)
     {
-        if (version < VERSION_START)
+        if (version < VersionStart)
         {
-            throw new ArgumentException("Version is too old, should be at least " + VERSION_START + " (got " + version + ")");
+            throw new ArgumentException("Version is too old, should be at least " + VersionStart + " (got " + version + ")");
         }
-        else if (version > VERSION_CURRENT)
+        else if (version > VersionCurrent)
         {
-            throw new ArgumentException("Version is too new, should be at most " + VERSION_CURRENT + " (got " + version + ")");
+            throw new ArgumentException("Version is too new, should be at most " + VersionCurrent + " (got " + version + ")");
         }
     }
 
@@ -58,15 +58,15 @@ public class PackedInts
         /// <summary>
         /// Compact format, all bits are written contiguously.
         /// </summary>
-        PACKED = 0,
+        Packed = 0,
         /// <summary>
         /// A format that may insert padding bits to improve encoding and decoding speed. Since this
         /// format doesn't support all possible bits per value, you should never use it directly, but
         /// rather use <see cref="PackedInts.FastestFormatAndBits(int, int, float)"/> to find the format that
         /// best suits your needs.
         /// </summary>
-        /// <remarks>Deprecated: Use <see cref="PACKED"/> instead.</remarks>
-        PACKED_SINGLE_BLOCK = 1
+        /// <remarks>Deprecated: Use <see cref="Packed"/> instead.</remarks>
+        PackedSingleBlock = 1
     }
 
     /// <summary>
@@ -83,7 +83,7 @@ public class PackedInts
     /// </para>
     /// <para>
     /// The <c>acceptableOverheadRatio</c> parameter makes sense for random-access <see cref="TextReader"/>s. In case you only plan to perform sequential access on this stream later on, you
-    /// should probably use <see cref="PackedInts.COMPACT"/>.
+    /// should probably use <see cref="PackedInts.Compact"/>.
     /// </para>
     /// <para>
     /// If you don't know how many values you are going to write, use <c>valueCount = -1</c>.
@@ -96,8 +96,8 @@ public class PackedInts
             valueCount = int.MaxValue;
         }
 
-        acceptableOverheadRatio = Math.Max(COMPACT, acceptableOverheadRatio);
-        acceptableOverheadRatio = Math.Min(FASTEST, acceptableOverheadRatio);
+        acceptableOverheadRatio = Math.Max(Compact, acceptableOverheadRatio);
+        acceptableOverheadRatio = Math.Min(Fastest, acceptableOverheadRatio);
         // in bits
         float acceptableOverheadPerValue = acceptableOverheadRatio * bitsPerValue;
         int maxBitsPerValue = bitsPerValue + (int)acceptableOverheadPerValue;
@@ -124,7 +124,7 @@ public class PackedInts
             actualBitsPerValue = bitsPerValue;
         }
 
-        return new FormatAndBits(Format.PACKED, actualBitsPerValue);
+        return new FormatAndBits(Format.Packed, actualBitsPerValue);
     }
 
     /// <summary>
@@ -484,13 +484,13 @@ public class PackedInts
     /// </summary>
     public sealed class NullReader : Reader
     {
-        private static readonly NullReader DEFAULT_PACKED_LONG_VALUES_PAGE_SIZE = new NullReader(PackedLongValues.DEFAULT_PAGE_SIZE);
+        private static readonly NullReader DefaultPackedLongValuesPageSize = new NullReader(PackedLongValues.DefaultPageSize);
         private readonly int valueCount;
         public static NullReader ForCount(int valueCount)
         {
-            if (valueCount == PackedLongValues.DEFAULT_PAGE_SIZE)
+            if (valueCount == PackedLongValues.DefaultPageSize)
             {
-                return DEFAULT_PACKED_LONG_VALUES_PAGE_SIZE;
+                return DefaultPackedLongValuesPageSize;
             }
 
             return new NullReader(valueCount);
@@ -527,7 +527,7 @@ public class PackedInts
 
         public override long RamBytesUsed()
         {
-            return valueCount == PackedLongValues.DEFAULT_PAGE_SIZE ? 0 : RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + sizeof(int));
+            return valueCount == PackedLongValues.DefaultPageSize ? 0 : RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NumBytesObjectHeader + sizeof(int));
         }
     }
 
@@ -633,8 +633,8 @@ public class PackedInts
     /// </para>
     /// <para>
     /// Positive values of <c>acceptableOverheadRatio</c> will trade space for speed by
-    /// selecting a faster but potentially less memory-efficient implementation. An <c>acceptableOverheadRatio</c> of <see cref="PackedInts.COMPACT"/> will make sure that the most
-    /// memory-efficient implementation is selected whereas <see cref="PackedInts.FASTEST"/> will make sure
+    /// selecting a faster but potentially less memory-efficient implementation. An <c>acceptableOverheadRatio</c> of <see cref="PackedInts.Compact"/> will make sure that the most
+    /// memory-efficient implementation is selected whereas <see cref="PackedInts.Fastest"/> will make sure
     /// that the fastest implementation is selected.
     /// </para>
     /// </summary>
@@ -660,9 +660,9 @@ public class PackedInts
             throw new InvalidOperationException("valueCount>=0");
         switch (format)
         {
-            case PackedInts.Format.PACKED_SINGLE_BLOCK:
+            case PackedInts.Format.PackedSingleBlock:
                 return Packed64SingleBlock.Create(valueCount, bitsPerValue);
-            case PackedInts.Format.PACKED:
+            case PackedInts.Format.Packed:
                 return new Packed64(valueCount, bitsPerValue);
             default:
                 throw new InvalidOperationException();
@@ -688,7 +688,7 @@ public class PackedInts
     /// <item><description><c>format</c> (using <c>Format.GetId()</c>),</description></item>
     /// <item><description><c>valueCount</c>,</description></item>
     /// <item><description><c>bitsPerValue</c>,</description></item>
-    /// <item><description><see cref="VERSION_CURRENT"/>.</description></item>
+    /// <item><description><see cref="VersionCurrent"/>.</description></item>
     /// </list>
     /// <para>
     /// It is possible to start writing values without knowing how many of them you are actually
@@ -906,7 +906,7 @@ public static class PackedIntsFormatUtils
     {
         switch (format)
         {
-            case PackedInts.Format.PACKED:
+            case PackedInts.Format.Packed:
                 return (long)Math.Ceiling((double)valueCount * bitsPerValue / 8);
         }
         //assert bitsPerValue >= 0 && bitsPerValue <= 64 : bitsPerValue;
@@ -922,7 +922,7 @@ public static class PackedIntsFormatUtils
     {
         switch (format)
         {
-            case PackedInts.Format.PACKED_SINGLE_BLOCK:
+            case PackedInts.Format.PackedSingleBlock:
                 {
                     int valuesPerBlock = 64 / bitsPerValue;
                     return (int)Math.Ceiling((double)valueCount / valuesPerBlock);
@@ -942,7 +942,7 @@ public static class PackedIntsFormatUtils
     {
         switch (format)
         {
-            case PackedInts.Format.PACKED_SINGLE_BLOCK:
+            case PackedInts.Format.PackedSingleBlock:
                 return Packed64SingleBlock.IsSupported(bitsPerValue);
         }
         return bitsPerValue >= 1 && bitsPerValue <= 64;
@@ -956,7 +956,7 @@ public static class PackedIntsFormatUtils
     {
         switch (format)
         {
-            case PackedInts.Format.PACKED_SINGLE_BLOCK:
+            case PackedInts.Format.PackedSingleBlock:
 
                 //assert isSupported(bitsPerValue);
                 int valuesPerBlock = 64 / bitsPerValue;

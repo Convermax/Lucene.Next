@@ -8,7 +8,7 @@ namespace Lucene.Search;
 /// static <c>Wrap</c> method which accepts a list of collectors and wraps them with <see cref="MultiCollector"/>, while filtering out the <c>null</c> ones.
 /// </para>
 /// <para>
-/// <b>NOTE:</b>When mixing collectors that want to skip low-scoring hits (<see cref="ScoreMode.TOP_SCORES"/>) with ones that require to see all hits, such as mixing <see cref="TopScoreDocCollector"/> and <see cref="TotalHitCountCollector"/>, it should be faster to run the query
+/// <b>NOTE:</b>When mixing collectors that want to skip low-scoring hits (<see cref="ScoreMode.TopScores"/>) with ones that require to see all hits, such as mixing <see cref="TopScoreDocCollector"/> and <see cref="TotalHitCountCollector"/>, it should be faster to run the query
 /// twice, once for each collector, rather than using this wrapper on a single search.
 /// </para>
 /// </summary>
@@ -114,11 +114,11 @@ public class MultiCollector : ICollector
                 // modes depending on whether scores are needed or not.
                 if (scoreMode.Value.NeedsScores() || collector.ScoreMode().NeedsScores())
                 {
-                    scoreMode = Search.ScoreMode.COMPLETE;
+                    scoreMode = Search.ScoreMode.Complete;
                 }
                 else
                 {
-                    scoreMode = Search.ScoreMode.COMPLETE_NO_SCORES;
+                    scoreMode = Search.ScoreMode.CompleteNoScores;
                 }
             }
         }
@@ -149,7 +149,7 @@ public class MultiCollector : ICollector
             }
             else if (leafScoreMode != collector.ScoreMode())
             {
-                leafScoreMode = Search.ScoreMode.COMPLETE;
+                leafScoreMode = Search.ScoreMode.Complete;
             }
 
             leafCollectors.Add(leafCollector);
@@ -161,14 +161,14 @@ public class MultiCollector : ICollector
         }
         else
         {
-            // Wraps single leaf collector that wants to skip low-scoring hits (ScoreMode.TOP_SCORES)
+            // Wraps single leaf collector that wants to skip low-scoring hits (ScoreMode.TopScores)
             // but the global score mode doesn't allow it.
-            if (leafCollectors.Count == 1 && (ScoreMode() == Search.ScoreMode.TOP_SCORES || leafScoreMode != Search.ScoreMode.TOP_SCORES))
+            if (leafCollectors.Count == 1 && (ScoreMode() == Search.ScoreMode.TopScores || leafScoreMode != Search.ScoreMode.TopScores))
             {
                 return leafCollectors[0];
             }
 
-            ILeafCollector collector = new MultiLeafCollector(leafCollectors, ScoreMode() == Search.ScoreMode.TOP_SCORES);
+            ILeafCollector collector = new MultiLeafCollector(leafCollectors, ScoreMode() == Search.ScoreMode.TopScores);
             if (cacheScores)
             {
                 collector = ScoreCachingWrappingScorer.Wrap(collector);

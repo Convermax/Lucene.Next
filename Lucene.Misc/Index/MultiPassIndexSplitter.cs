@@ -90,7 +90,7 @@ public class MultiPassIndexSplitter
                 }
             }
 
-            IndexWriter w = new IndexWriter(outputs[i], new IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE));
+            IndexWriter w = new IndexWriter(outputs[i], new IndexWriterConfig(null).SetOpenMode(OpenMode.Create));
             JavaSystem.Err.Println("Writing part " + (i + 1) + " ...");
             // pass the subreaders directly, as our wrapper's numDocs/hasDeletetions are not up-to-date
             IReadOnlyList<FakeDeleteLeafIndexReader> sr = input.GetSequentialSubReadersWrapper();

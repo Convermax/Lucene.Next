@@ -139,12 +139,12 @@ public class RandomizedContext
         return testType;
     }
 
-    public void TriggerClose(LifecycleScope scope = LifecycleScope.TEST)
+    public void TriggerClose(LifecycleScope scope = LifecycleScope.Test)
     {
         IDisposable[] items;
         lock (CloseLock)
         {
-            var list = scope == LifecycleScope.TEST ? testToClose : suiteToClose;
+            var list = scope == LifecycleScope.Test ? testToClose : suiteToClose;
             if (list.Count == 0)
                 return;
             items = list.ToArray();

@@ -8,7 +8,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
     {
         using (Directory directory = NewDirectory())
         {
-            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool(() => new DocumentsWriterPerThread(Version.LATEST.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false));
+            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool(() => new DocumentsWriterPerThread(Version.Latest.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false));
             DocumentsWriterPerThread first = pool.GetAndLock();
             AssertEquals(1, pool.Count());
             DocumentsWriterPerThread second = pool.GetAndLock();
@@ -38,7 +38,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
     {
         using (Directory directory = NewDirectory())
         {
-            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool(() => new DocumentsWriterPerThread(Version.LATEST.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false));
+            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool(() => new DocumentsWriterPerThread(Version.Latest.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false));
             DocumentsWriterPerThread first = pool.GetAndLock();
             pool.LockNewWriters();
             CountDownLatch latch = new CountDownLatch(1);

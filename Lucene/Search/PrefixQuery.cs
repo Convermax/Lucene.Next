@@ -11,7 +11,7 @@ namespace Lucene.Search;
 /// by QueryParser for input like <c>app*</c>.
 /// </para>
 /// <para>
-/// This query uses the <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/> rewrite method.
+/// This query uses the <see cref="MultiTermQuery.ConstantScoreBlendedRewrite"/> rewrite method.
 /// </para>
 /// </summary>
 public class PrefixQuery : AutomatonQuery
@@ -19,7 +19,7 @@ public class PrefixQuery : AutomatonQuery
     /// <summary>
     /// Constructs a query for terms starting with <c>prefix</c>.
     /// </summary>
-    public PrefixQuery(Term prefix) : this(prefix, CONSTANT_SCORE_BLENDED_REWRITE)
+    public PrefixQuery(Term prefix) : this(prefix, ConstantScoreBlendedRewrite)
     {
     }
 

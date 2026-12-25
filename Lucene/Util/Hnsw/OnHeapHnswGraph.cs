@@ -10,8 +10,8 @@ namespace Lucene.Util.Hnsw;
 public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
 {
     // shallow estimate of the statically used on-heap memory.
-    private static readonly long RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OnHeapHnswGraph));
-    private static readonly int INIT_SIZE = 128;
+    private static readonly long ramBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(OnHeapHnswGraph));
+    private static readonly int InitSize = 128;
     private readonly AtomicReference<EntryNodeRecord> entryNode;
     // the internal graph representation where the first dimension is node id and second dimension is
     // level
@@ -50,11 +50,11 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
         noGrowth = numNodes != -1;
         if (noGrowth == false)
         {
-            numNodes = INIT_SIZE;
+            numNodes = InitSize;
         }
 
         this.graph = new NeighborArray[numNodes][];
-        this.graphRamBytesUsed.Add(RAM_BYTES_USED + RamUsageEstimator.ShallowSizeOf(graph));
+        this.graphRamBytesUsed.Add(ramBytesUsed + RamUsageEstimator.ShallowSizeOf(graph));
     }
 
     /// <summary>
@@ -162,7 +162,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
             return cur.Nodes()[upto];
         }
 
-        return NO_MORE_DOCS;
+        return NoMoreDocs;
     }
 
     /// <summary>

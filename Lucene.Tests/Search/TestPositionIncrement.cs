@@ -10,14 +10,14 @@ namespace Lucene.Search;
 
 public class TestPositionIncrement : LuceneTestCase
 {
-    internal new static readonly bool VERBOSE = false;
+    internal new static readonly bool Verbose = false;
     public virtual void TestSetPosition()
     {
         Analyzer analyzer = new AnonymousAnalyzer();
         Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store, analyzer);
         Document d = new Document();
-        d.Add(NewTextField("field", "bogus", Field.Store.YES));
+        d.Add(NewTextField("field", "bogus", Field.Store.Yes));
         writer.AddDocument(d);
         IndexReader reader = writer.GetReader();
         writer.Dispose();
@@ -102,7 +102,7 @@ public class TestPositionIncrement : LuceneTestCase
     private sealed class AnonymousTokenizer : Tokenizer
     {
         // TODO: use CannedTokenStream
-        private readonly string[] TOKENS = new[]
+        private readonly string[] Tokens = new[]
         {
             "1",
             "2",
@@ -110,7 +110,7 @@ public class TestPositionIncrement : LuceneTestCase
             "4",
             "5"
         };
-        private readonly int[] INCREMENTS = new[]
+        private readonly int[] Increments = new[]
         {
             1,
             2,
@@ -132,12 +132,12 @@ public class TestPositionIncrement : LuceneTestCase
 
         public override bool IncrementToken()
         {
-            if (i == TOKENS.Length)
+            if (i == Tokens.Length)
                 return false;
             ClearAttributes();
-            termAtt.Append(TOKENS[i]);
+            termAtt.Append(Tokens[i]);
             offsetAtt.SetOffset(i, i);
-            posIncrAtt.SetPositionIncrement(INCREMENTS[i]);
+            posIncrAtt.SetPositionIncrement(Increments[i]);
             i++;
             return true;
         }

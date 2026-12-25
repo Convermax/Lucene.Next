@@ -105,7 +105,7 @@ public class PointRangeQueryNodeBuilder : IStandardQueryBuilder
             float lower = (float)(lowerNumber);
             if (lower == null)
             {
-                lower = Float.NEGATIVE_INFINITY;
+                lower = Float.NegativeInfinity;
             }
 
             if (minInclusive == false)
@@ -116,7 +116,7 @@ public class PointRangeQueryNodeBuilder : IStandardQueryBuilder
             float upper = (float)(upperNumber);
             if (upper == null)
             {
-                upper = Float.POSITIVE_INFINITY;
+                upper = Float.PositiveInfinity;
             }
 
             if (maxInclusive == false)
@@ -154,7 +154,7 @@ public class PointRangeQueryNodeBuilder : IStandardQueryBuilder
         }
         else
         {
-            throw new QueryNodeException(new MessageImpl(QueryParserMessages.UNSUPPORTED_NUMERIC_DATA_TYPE, numberType));
+            throw new QueryNodeException(new MessageImpl(QueryParserMessages.UnsupportedNumericDataType, numberType));
         }
     }
 

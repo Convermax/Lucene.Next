@@ -40,9 +40,9 @@ internal class ExtendedIntervalIterator : IntervalIterator
         }
 
         int start = @in.Start();
-        if (start == NO_MORE_INTERVALS)
+        if (start == NoMoreIntervals)
         {
-            return NO_MORE_INTERVALS;
+            return NoMoreIntervals;
         }
 
         return Math.Max(0, start - before);
@@ -56,16 +56,16 @@ internal class ExtendedIntervalIterator : IntervalIterator
         }
 
         int end = @in.End();
-        if (end == NO_MORE_INTERVALS)
+        if (end == NoMoreIntervals)
         {
-            return NO_MORE_INTERVALS;
+            return NoMoreIntervals;
         }
 
         end += after;
-        if (end < 0 || end == NO_MORE_INTERVALS)
+        if (end < 0 || end == NoMoreIntervals)
         {
             // overflow
-            end = NO_MORE_INTERVALS - 1;
+            end = NoMoreIntervals - 1;
         }
 
         return end;

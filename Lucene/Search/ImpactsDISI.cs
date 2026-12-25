@@ -10,7 +10,7 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
 {
     private readonly MaxScoreCache maxScoreCache;
     private float minCompetitiveScore = 0;
-    private int upTo = DocIdSetIterator.NO_MORE_DOCS;
+    private int upTo = DocIdSetIterator.NoMoreDocs;
     private float maxScore = float.MaxValue;
     /// <summary>
     /// Sole constructor.
@@ -68,9 +68,9 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
                 return target;
             }
 
-            if (upTo == NO_MORE_DOCS)
+            if (upTo == NoMoreDocs)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
 
             int skipUpTo = maxScoreCache.GetSkipUpTo(minCompetitiveScore);
@@ -79,9 +79,9 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
                 // no further skipping
                 target = upTo + 1;
             }
-            else if (skipUpTo == NO_MORE_DOCS)
+            else if (skipUpTo == NoMoreDocs)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
             else
             {

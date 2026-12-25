@@ -22,28 +22,28 @@ public class TestFunctionQuerySort : LuceneTestCase
         ValueSource vs;
         SortField sf, vssf;
         vs = new IntFieldSource("int_field");
-        sf = new SortField("int_field", SortFieldType.INT, reverse);
+        sf = new SortField("int_field", SortFieldType.Int, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
         vssf = vssf.Rewrite(searcher);
         AssertEquals(sf, vssf);
         vs = new FloatFieldSource("float_field");
-        sf = new SortField("float_field", SortFieldType.FLOAT, reverse);
+        sf = new SortField("float_field", SortFieldType.Float, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
         vssf = vssf.Rewrite(searcher);
         AssertEquals(sf, vssf);
         vs = new DoubleFieldSource("double_field");
-        sf = new SortField("double_field", SortFieldType.DOUBLE, reverse);
+        sf = new SortField("double_field", SortFieldType.Double, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
         vssf = vssf.Rewrite(searcher);
         AssertEquals(sf, vssf);
         vs = new LongFieldSource("long_field");
-        sf = new SortField("long_field", SortFieldType.LONG, reverse);
+        sf = new SortField("long_field", SortFieldType.Long, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
@@ -84,7 +84,7 @@ public class TestFunctionQuerySort : LuceneTestCase
         SortField sf = src.GetSortField(false).Rewrite(searcher);
         Sort orderBy = new Sort(sf);
         // Get hits sorted by our FunctionValues (ascending values)
-        Query q = MatchAllDocsQuery.INSTANCE;
+        Query q = MatchAllDocsQuery.Instance;
         TopDocs hits = searcher.Search(q, reader.MaxDoc(), orderBy);
         AssertEquals(NUM_VALS, hits.scoreDocs.Length);
         // Verify that sorting works in general

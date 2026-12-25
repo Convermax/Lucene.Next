@@ -15,7 +15,7 @@ namespace Lucene.Search;
 /// extremely slow WildcardQueries, a Wildcard term should not start with the wildcard <c>*</c>
 /// </para>
 /// <para>
-/// This query uses the <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/> rewrite method.
+/// This query uses the <see cref="MultiTermQuery.ConstantScoreBlendedRewrite"/> rewrite method.
 /// </para>
 /// </summary>
 /// <seealso cref="AutomatonQuery"/>
@@ -24,19 +24,19 @@ public class WildcardQuery : AutomatonQuery
     /// <summary>
     /// String equality with support for wildcards
     /// </summary>
-    public const char WILDCARD_STRING = '*';
+    public const char WildcardString = '*';
     /// <summary>
     /// Char equality with support for wildcards
     /// </summary>
-    public const char WILDCARD_CHAR = '?';
+    public const char WildcardChar = '?';
     /// <summary>
     /// Escape character
     /// </summary>
-    public const char WILDCARD_ESCAPE = '\\';
+    public const char WildcardEscape = '\\';
     /// <summary>
     /// Constructs a query for terms matching <c>term</c>.
     /// </summary>
-    public WildcardQuery(Term term) : this(term, CONSTANT_SCORE_BLENDED_REWRITE)
+    public WildcardQuery(Term term) : this(term, ConstantScoreBlendedRewrite)
     {
     }
 
@@ -62,7 +62,7 @@ public class WildcardQuery : AutomatonQuery
             int length = Character.CharCount(c);
             switch (c)
             {
-                case WILDCARD_STRING:
+                case WildcardString:
                     // Collapse consecutive '*' ("**" is equivalent to "*"): only append an
                     // any-string automaton when the previous segment isn't already one.
                     if (automata.IsEmpty() || Operations.IsTotal(automata[^1]) == false)
@@ -71,10 +71,10 @@ public class WildcardQuery : AutomatonQuery
                     }
 
                     break;
-                case WILDCARD_CHAR:
+                case WildcardChar:
                     automata.Add(Automata.MakeAnyChar());
                     break;
-                case WILDCARD_ESCAPE:
+                case WildcardEscape:
                     // add the escaped codepoint as a literal if it exists; a trailing
                     // '\' is parsed leniently as a literal '\'
                     if (i + length < wildcardText.Length)

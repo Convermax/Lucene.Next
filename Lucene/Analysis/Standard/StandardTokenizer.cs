@@ -26,39 +26,39 @@ public sealed class StandardTokenizer : Tokenizer
     /// <summary>
     /// Alpha/numeric token type
     /// </summary>
-    public static readonly int ALPHANUM = 0;
+    public static readonly int Alphanum = 0;
     /// <summary>
     /// Numeric token type
     /// </summary>
-    public static readonly int NUM = 1;
+    public static readonly int Num = 1;
     /// <summary>
     /// Southeast Asian token type
     /// </summary>
-    public static readonly int SOUTHEAST_ASIAN = 2;
+    public static readonly int SoutheastAsian = 2;
     /// <summary>
     /// Ideographic token type
     /// </summary>
-    public static readonly int IDEOGRAPHIC = 3;
+    public static readonly int Ideographic = 3;
     /// <summary>
     /// Hiragana token type
     /// </summary>
-    public static readonly int HIRAGANA = 4;
+    public static readonly int Hiragana = 4;
     /// <summary>
     /// Katakana token type
     /// </summary>
-    public static readonly int KATAKANA = 5;
+    public static readonly int Katakana = 5;
     /// <summary>
     /// Hangul token type
     /// </summary>
-    public static readonly int HANGUL = 6;
+    public static readonly int Hangul = 6;
     /// <summary>
     /// Emoji token type.
     /// </summary>
-    public static readonly int EMOJI = 7;
+    public static readonly int Emoji = 7;
     /// <summary>
     /// String token types that correspond to token type int constants
     /// </summary>
-    public static readonly string[] TOKEN_TYPES = new string[]
+    public static readonly string[] TokenTypes = new string[]
     {
         "<ALPHANUM>",
         "<NUM>",
@@ -72,25 +72,25 @@ public sealed class StandardTokenizer : Tokenizer
     /// <summary>
     /// Absolute maximum sized token
     /// </summary>
-    public static readonly int MAX_TOKEN_LENGTH_LIMIT = 1024 * 1024;
+    public static readonly int MaxTokenLengthLimit = 1024 * 1024;
     private int skippedPositions;
-    private int maxTokenLength = StandardAnalyzer.DEFAULT_MAX_TOKEN_LENGTH;
+    private int maxTokenLength = StandardAnalyzer.DefaultMaxTokenLength;
     /// <summary>
     /// Set the max allowed token length. Tokens larger than this will be chopped up at this token
     /// length and emitted as multiple tokens. If you need to skip such large tokens, you could
     /// increase this max length, and then use <c>LengthFilter</c> to remove long tokens. The default
-    /// is <see cref="StandardAnalyzer.DEFAULT_MAX_TOKEN_LENGTH"/>.
+    /// is <see cref="StandardAnalyzer.DefaultMaxTokenLength"/>.
     /// </summary>
-    /// <exception cref="ArgumentException">if the given length is outside of the range [1, <see cref="MAX_TOKEN_LENGTH_LIMIT"/>].</exception>
+    /// <exception cref="ArgumentException">if the given length is outside of the range [1, <see cref="MaxTokenLengthLimit"/>].</exception>
     public void SetMaxTokenLength(int length)
     {
         if (length < 1)
         {
             throw new ArgumentException("maxTokenLength must be greater than zero");
         }
-        else if (length > MAX_TOKEN_LENGTH_LIMIT)
+        else if (length > MaxTokenLengthLimit)
         {
-            throw new ArgumentException("maxTokenLength may not exceed " + MAX_TOKEN_LENGTH_LIMIT);
+            throw new ArgumentException("maxTokenLength may not exceed " + MaxTokenLengthLimit);
         }
 
         if (length != maxTokenLength)
@@ -158,7 +158,7 @@ public sealed class StandardTokenizer : Tokenizer
         while (true)
         {
             int tokenType = scanner.GetNextToken();
-            if (tokenType == StandardTokenizerImpl.YYEOF)
+            if (tokenType == StandardTokenizerImpl.Yyeof)
             {
                 return false;
             }
@@ -169,7 +169,7 @@ public sealed class StandardTokenizer : Tokenizer
                 scanner.GetText(termAtt);
                 int start = scanner.Yychar();
                 offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.Length));
-                typeAtt.SetType(StandardTokenizer.TOKEN_TYPES[tokenType]);
+                typeAtt.SetType(StandardTokenizer.TokenTypes[tokenType]);
                 return true;
             }
             else

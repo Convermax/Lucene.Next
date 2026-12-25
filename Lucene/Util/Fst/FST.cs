@@ -31,75 +31,75 @@ public partial class FST
     /// </summary>
     public enum InputType
     {
-        BYTE1,
-        BYTE2,
-        BYTE4
+        Byte1,
+        Byte2,
+        Byte4
     }
 }
 
 public sealed partial class FST<T> : FST, IAccountable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FST<T>));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(FST<T>));
 }
 
 public partial class FST
 {
-    internal const int BIT_FINAL_ARC = 1 << 0;
-    internal const int BIT_LAST_ARC = 1 << 1;
-    internal const int BIT_TARGET_NEXT = 1 << 2;
+    internal const int BitFinalArc = 1 << 0;
+    internal const int BitLastArc = 1 << 1;
+    internal const int BitTargetNext = 1 << 2;
     // TODO: we can free up a bit if we can nuke this:
-    internal const int BIT_STOP_NODE = 1 << 3;
+    internal const int BitStopNode = 1 << 3;
     /// <summary>
     /// This flag is set if the arc has an output.
     /// </summary>
-    public const int BIT_ARC_HAS_OUTPUT = 1 << 4;
-    internal const int BIT_ARC_HAS_FINAL_OUTPUT = 1 << 5;
+    public const int BitArcHasOutput = 1 << 4;
+    internal const int BitArcHasFinalOutput = 1 << 5;
     // We use this as a marker because this one flag is illegal by itself.
     /// <summary>
     /// Value of the arc flags to declare a node with fixed length (sparse) arcs designed for binary
     /// search.
     /// </summary>
-    public const byte ARCS_FOR_BINARY_SEARCH = BIT_ARC_HAS_FINAL_OUTPUT;
+    public const byte ArcsForBinarySearch = BitArcHasFinalOutput;
     /// <summary>
     /// Value of the arc flags to declare a node with fixed length dense arcs and bit table designed
     /// for direct addressing.
     /// </summary>
-    internal const byte ARCS_FOR_DIRECT_ADDRESSING = 1 << 6;
+    internal const byte ArcsForDirectAddressing = 1 << 6;
     /// <summary>
     /// Value of the arc flags to declare a node with continuous arcs designed for pos the arc directly
-    /// with labelToPos - firstLabel. like <see cref="ARCS_FOR_BINARY_SEARCH"/> we use flag combinations
+    /// with labelToPos - firstLabel. like <see cref="ArcsForBinarySearch"/> we use flag combinations
     /// that will not occur at the same time.
     /// </summary>
-    internal const byte ARCS_FOR_CONTINUOUS = ARCS_FOR_DIRECT_ADDRESSING + ARCS_FOR_BINARY_SEARCH;
+    internal const byte ArcsForContinuous = ArcsForDirectAddressing + ArcsForBinarySearch;
     // Increment version to change it
-    internal const string FILE_FORMAT_NAME = "FST";
+    internal const string FileFormatName = "FST";
     /// <summary>
     /// First supported version, this is the version that was used when releasing Lucene 7.0.
     /// </summary>
-    public const int VERSION_START = 6;
-    internal const int VERSION_LITTLE_ENDIAN = 8;
+    public const int VersionStart = 6;
+    internal const int VersionLittleEndian = 8;
     /// <summary>
     /// Version that started storing continuous arcs.
     /// </summary>
-    public const int VERSION_CONTINUOUS_ARCS = 9;
+    public const int VersionContinuousArcs = 9;
     /// <summary>
     /// Current version.
     /// </summary>
-    public const int VERSION_CURRENT = VERSION_CONTINUOUS_ARCS;
+    public const int VersionCurrent = VersionContinuousArcs;
     /// <summary>
     /// Version that was used when releasing Lucene 9.0.
     /// </summary>
-    public const int VERSION_90 = VERSION_LITTLE_ENDIAN;
+    public const int Version90 = VersionLittleEndian;
     // Never serialized; just used to represent the virtual
     // final node w/ no arcs:
-    internal const long FINAL_END_NODE = -1;
+    internal const long FinalEndNode = -1;
     // Never serialized; just used to represent the virtual
     // non-final node w/ no arcs:
-    internal const long NON_FINAL_END_NODE = 0;
+    internal const long NonFinalEndNode = 0;
     /// <summary>
     /// If arc has this label then that arc is final/accepted
     /// </summary>
-    public const int END_LABEL = -1;
+    public const int EndLabel = -1;
 }
 
 public sealed partial class FST<T> : FST, IAccountable
@@ -130,7 +130,7 @@ public partial class FST
         internal long posArcsStart;
         internal int arcIdx;
         internal int numArcs;
-        // *** Fields for a direct addressing node. nodeFlags == ARCS_FOR_DIRECT_ADDRESSING.
+        // *** Fields for a direct addressing node. nodeFlags == ArcsForDirectAddressing.
         /// <summary>
         /// Start position in the <see cref="Lucene.Util.Fst.FST.BytesReader"/> of the presence bits for a direct addressing
         /// node, aka the bit-table
@@ -182,12 +182,12 @@ public partial class FST
 
         public bool IsLast()
         {
-            return Flag(BIT_LAST_ARC);
+            return Flag(BitLastArc);
         }
 
         public bool IsFinal()
         {
-            return Flag(BIT_FINAL_ARC);
+            return Flag(BitFinalArc);
         }
 
         public override string ToString()
@@ -195,39 +195,39 @@ public partial class FST
             StringBuilder b = new StringBuilder();
             b.Append(" target=").Append(Target());
             b.Append(" label=0x").Append(Integer.ToHexString(Label()));
-            if (Flag(BIT_FINAL_ARC))
+            if (Flag(BitFinalArc))
             {
                 b.Append(" final");
             }
 
-            if (Flag(BIT_LAST_ARC))
+            if (Flag(BitLastArc))
             {
                 b.Append(" last");
             }
 
-            if (Flag(BIT_TARGET_NEXT))
+            if (Flag(BitTargetNext))
             {
                 b.Append(" targetNext");
             }
 
-            if (Flag(BIT_STOP_NODE))
+            if (Flag(BitStopNode))
             {
                 b.Append(" stop");
             }
 
-            if (Flag(BIT_ARC_HAS_OUTPUT))
+            if (Flag(BitArcHasOutput))
             {
                 b.Append(" output=").Append(Output());
             }
 
-            if (Flag(BIT_ARC_HAS_FINAL_OUTPUT))
+            if (Flag(BitArcHasFinalOutput))
             {
                 b.Append(" nextFinalOutput=").Append(NextFinalOutput());
             }
 
             if (BytesPerArc() != 0)
             {
-                b.Append(" arcArray(idx=").Append(ArcIdx()).Append(" of ").Append(NumArcs()).Append(")").Append("(").Append(NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING ? "da" : NodeFlags() == ARCS_FOR_CONTINUOUS ? "cs" : "bs").Append(")");
+                b.Append(" arcArray(idx=").Append(ArcIdx()).Append(" of ").Append(NumArcs()).Append(")").Append("(").Append(NodeFlags() == ArcsForDirectAddressing ? "da" : NodeFlags() == ArcsForContinuous ? "cs" : "bs").Append(")");
             }
 
             return b.ToString();
@@ -263,7 +263,7 @@ public partial class FST
 
         /// <summary>
         /// Address (into the byte[]) of the next arc - only for list of variable length arc. Or
-        /// ord/address to the next node if label == <c>END_LABEL</c>.
+        /// ord/address to the next node if label == <c>EndLabel</c>.
         /// </summary>
         internal long NextArc()
         {
@@ -279,7 +279,7 @@ public partial class FST
         }
 
         /// <summary>
-        /// Node header flags. Only meaningful to check if the value is either <c>ARCS_FOR_BINARY_SEARCH</c> or <c>ARCS_FOR_DIRECT_ADDRESSING</c> or <c>ARCS_FOR_CONTINUOUS</c> (other value when bytesPerArc == 0).
+        /// Node header flags. Only meaningful to check if the value is either <c>ArcsForBinarySearch</c> or <c>ArcsForDirectAddressing</c> or <c>ArcsForContinuous</c> (other value when bytesPerArc == 0).
         /// </summary>
         public byte NodeFlags()
         {
@@ -316,7 +316,7 @@ public partial class FST
         }
 
         /// <summary>
-        /// First label of a direct addressing node. Only valid if nodeFlags == <c>ARCS_FOR_DIRECT_ADDRESSING</c> or <c>ARCS_FOR_CONTINUOUS</c>.
+        /// First label of a direct addressing node. Only valid if nodeFlags == <c>ArcsForDirectAddressing</c> or <c>ArcsForContinuous</c>.
         /// </summary>
         internal int FirstLabel()
         {
@@ -325,7 +325,7 @@ public partial class FST
 
         /// <summary>
         /// Helper methods to read the bit-table of a direct addressing node. Only valid for <c>Arc</c>
-        /// with <c>Arc.NodeFlags()</c> == <c>ARCS_FOR_DIRECT_ADDRESSING</c>.
+        /// with <c>Arc.NodeFlags()</c> == <c>ArcsForDirectAddressing</c>.
         /// </summary>
         internal class BitTable
         {
@@ -335,7 +335,7 @@ public partial class FST
             internal static bool IsBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
                 where T : class
             {
-                if (Asserts.Enabled && !(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
+                if (Asserts.Enabled && !(arc.NodeFlags() == ArcsForDirectAddressing))
                     throw new InvalidOperationException("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
                 @in.SetPosition(arc.bitTableStart);
                 return BitTableUtil.IsBitSet(bitIndex, @in);
@@ -348,7 +348,7 @@ public partial class FST
             internal static int CountBits<T>(Arc<T> arc, FST.BytesReader @in)
                 where T : class
             {
-                if (Asserts.Enabled && !(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
+                if (Asserts.Enabled && !(arc.NodeFlags() == ArcsForDirectAddressing))
                     throw new InvalidOperationException("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
                 @in.SetPosition(arc.bitTableStart);
                 return BitTableUtil.CountBits(GetNumPresenceBytes(arc.NumArcs()), @in);
@@ -360,7 +360,7 @@ public partial class FST
             internal static int CountBitsUpTo<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
                 where T : class
             {
-                if (Asserts.Enabled && !(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
+                if (Asserts.Enabled && !(arc.NodeFlags() == ArcsForDirectAddressing))
                     throw new InvalidOperationException("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
                 @in.SetPosition(arc.bitTableStart);
                 return BitTableUtil.CountBitsUpTo(bitIndex, @in);
@@ -372,7 +372,7 @@ public partial class FST
             internal static int NextBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
                 where T : class
             {
-                if (Asserts.Enabled && !(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
+                if (Asserts.Enabled && !(arc.NodeFlags() == ArcsForDirectAddressing))
                     throw new InvalidOperationException("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
                 @in.SetPosition(arc.bitTableStart);
                 return BitTableUtil.NextBitSet(bitIndex, GetNumPresenceBytes(arc.NumArcs()), @in);
@@ -384,7 +384,7 @@ public partial class FST
             internal static int PreviousBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
                 where T : class
             {
-                if (Asserts.Enabled && !(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
+                if (Asserts.Enabled && !(arc.NodeFlags() == ArcsForDirectAddressing))
                     throw new InvalidOperationException("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
                 @in.SetPosition(arc.bitTableStart);
                 return BitTableUtil.PreviousBitSet(bitIndex, @in);
@@ -398,7 +398,7 @@ public partial class FST
             {
                 if (Asserts.Enabled && !(arc.BytesPerArc() > 0))
                     throw new InvalidOperationException("arc.BytesPerArc()>0");
-                if (Asserts.Enabled && !(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
+                if (Asserts.Enabled && !(arc.NodeFlags() == ArcsForDirectAddressing))
                     throw new InvalidOperationException("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
                 // First bit must be set.
                 if (Asserts.Enabled && !IsBitSet(0, arc, @in))
@@ -419,7 +419,7 @@ public partial class FST
         return (flags & bit) != 0;
     }
 
-    internal static readonly int DEFAULT_MAX_BLOCK_BITS = Constants.JRE_IS_64BIT ? 30 : 28;
+    internal static readonly int DefaultMaxBlockBits = Constants.JreIs64bit ? 30 : 28;
 }
 
 public sealed partial class FST<T> : FST, IAccountable
@@ -427,9 +427,9 @@ public sealed partial class FST<T> : FST, IAccountable
 {
     /// <summary>
     /// Load a previously saved FST with a DataInput for metadata using an <see cref="OnHeapFSTStore"/> with
-    /// maxBlockBits set to <c>DEFAULT_MAX_BLOCK_BITS</c>
+    /// maxBlockBits set to <c>DefaultMaxBlockBits</c>
     /// </summary>
-    public FST(FSTMetadata<T> metadata, DataInput @in) : this(metadata, new OnHeapFSTStore(FST.DEFAULT_MAX_BLOCK_BITS, @in, metadata.numBytes))
+    public FST(FSTMetadata<T> metadata, DataInput @in) : this(metadata, new OnHeapFSTStore(FST.DefaultMaxBlockBits, @in, metadata.numBytes))
     {
     }
 
@@ -477,9 +477,9 @@ public partial class FST
     public static FSTMetadata<T> ReadMetadata<T>(DataInput metaIn, Outputs<T> outputs)
          where T : class
     {
-        // NOTE: only reads formats VERSION_START up to VERSION_CURRENT; we don't have
+        // NOTE: only reads formats VersionStart up to VersionCurrent; we don't have
         // back-compat promise for FSTs (they are experimental), but we are sometimes able to offer it
-        int version = CodecUtil.CheckHeader(metaIn, FILE_FORMAT_NAME, VERSION_START, VERSION_CURRENT);
+        int version = CodecUtil.CheckHeader(metaIn, FileFormatName, VersionStart, VersionCurrent);
         T emptyOutput;
         if (metaIn.ReadByte() == 1)
         {
@@ -510,9 +510,9 @@ public partial class FST
         byte t = metaIn.ReadByte();
         inputType = t switch
         {
-            0 => InputType.BYTE1,
-            1 => InputType.BYTE2,
-            2 => InputType.BYTE4,
+            0 => InputType.Byte1,
+            1 => InputType.Byte2,
+            2 => InputType.Byte4,
             _ => throw new CorruptIndexException("invalid input type " + t, metaIn)
         };
         long startNode = metaIn.ReadVLong();
@@ -525,12 +525,12 @@ public sealed partial class FST<T> : FST, IAccountable
 {
     public long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + fstReader.RamBytesUsed();
+        return BaseRamBytesUsed + fstReader.RamBytesUsed();
     }
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + "(input=" + metadata.inputType + ",output=" + outputs;
+        return GetType().GetSimpleName() + "(input=" + metadata.inputType.Name() + ",output=" + outputs;
     }
 
     public long NumBytes()
@@ -590,15 +590,15 @@ public sealed partial class FST<T> : FST, IAccountable
     public int ReadLabel(DataInput @in)
     {
         int v;
-        if (metadata.inputType == InputType.BYTE1)
+        if (metadata.inputType == InputType.Byte1)
         {
             // Unsigned byte:
             v = @in.ReadByte() & 0xFF;
         }
-        else if (metadata.inputType == InputType.BYTE2)
+        else if (metadata.inputType == InputType.Byte2)
         {
             // Unsigned short:
-            if (metadata.version < VERSION_LITTLE_ENDIAN)
+            if (metadata.version < VersionLittleEndian)
             {
                 v = ShortUtils.ReverseBytes(@in.ReadShort()) & 0xFFFF;
             }
@@ -649,7 +649,7 @@ public sealed partial class FST<T> : FST, IAccountable
     {
         if (Asserts.Enabled && !(arc.BytesPerArc() > 0))
             throw new InvalidOperationException("arc.BytesPerArc()>0");
-        if (Asserts.Enabled && !(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
+        if (Asserts.Enabled && !(arc.NodeFlags() == ArcsForDirectAddressing))
             throw new InvalidOperationException("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
         arc.bitTableStart = @in.GetPosition();
         @in.SkipBytes(GetNumPresenceBytes(arc.NumArcs()));
@@ -663,16 +663,16 @@ public sealed partial class FST<T> : FST, IAccountable
         T NO_OUTPUT = outputs.GetNoOutput();
         if (metadata.emptyOutput != null)
         {
-            arc.flags = BIT_FINAL_ARC | BIT_LAST_ARC;
+            arc.flags = BitFinalArc | BitLastArc;
             arc.nextFinalOutput = metadata.emptyOutput;
             if (metadata.emptyOutput != NO_OUTPUT)
             {
-                arc.flags = (byte)(arc.Flags() | BIT_ARC_HAS_FINAL_OUTPUT);
+                arc.flags = (byte)(arc.Flags() | BitArcHasFinalOutput);
             }
         }
         else
         {
-            arc.flags = BIT_LAST_ARC;
+            arc.flags = BitLastArc;
             arc.nextFinalOutput = NO_OUTPUT;
         }
 
@@ -696,31 +696,31 @@ public sealed partial class FST<T> : FST, IAccountable
             // System.out.println("  end node");
             if (Asserts.Enabled && !follow.IsFinal())
                 throw new InvalidOperationException("follow.IsFinal()");
-            arc.label = END_LABEL;
-            arc.target = FINAL_END_NODE;
+            arc.label = EndLabel;
+            arc.target = FinalEndNode;
             arc.output = follow.NextFinalOutput();
-            arc.flags = BIT_LAST_ARC;
+            arc.flags = BitLastArc;
             arc.nodeFlags = arc.flags;
         }
         else
         {
             @in.SetPosition(follow.Target());
             byte flags = arc.nodeFlags = @in.ReadByte();
-            if (flags == ARCS_FOR_BINARY_SEARCH || flags == ARCS_FOR_DIRECT_ADDRESSING || flags == ARCS_FOR_CONTINUOUS)
+            if (flags == ArcsForBinarySearch || flags == ArcsForDirectAddressing || flags == ArcsForContinuous)
             {
                 // Special arc which is actually a node header for fixed length arcs.
                 // Jump straight to end to find the last arc.
                 arc.numArcs = @in.ReadVInt();
                 arc.bytesPerArc = @in.ReadVInt();
                 // System.out.println("  array numArcs=" + arc.numArcs + " bpa=" + arc.bytesPerArc);
-                if (flags == ARCS_FOR_DIRECT_ADDRESSING)
+                if (flags == ArcsForDirectAddressing)
                 {
                     ReadPresenceBytes(arc, @in);
                     arc.firstLabel = ReadLabel(@in);
                     arc.posArcsStart = @in.GetPosition();
                     ReadLastArcByDirectAddressing(arc, @in);
                 }
-                else if (flags == ARCS_FOR_BINARY_SEARCH)
+                else if (flags == ArcsForBinarySearch)
                 {
                     arc.arcIdx = arc.NumArcs() - 2;
                     arc.posArcsStart = @in.GetPosition();
@@ -743,20 +743,20 @@ public sealed partial class FST<T> : FST, IAccountable
                 {
                     // skip this arc:
                     ReadLabel(@in);
-                    if (arc.Flag(BIT_ARC_HAS_OUTPUT))
+                    if (arc.Flag(BitArcHasOutput))
                     {
                         outputs.SkipOutput(@in);
                     }
 
-                    if (arc.Flag(BIT_ARC_HAS_FINAL_OUTPUT))
+                    if (arc.Flag(BitArcHasFinalOutput))
                     {
                         outputs.SkipFinalOutput(@in);
                     }
 
-                    if (arc.Flag(BIT_STOP_NODE))
+                    if (arc.Flag(BitStopNode))
                     {
                     }
-                    else if (arc.Flag(BIT_TARGET_NEXT))
+                    else if (arc.Flag(BitTargetNext))
                     {
                     }
                     else
@@ -798,12 +798,12 @@ public sealed partial class FST<T> : FST, IAccountable
         if (follow.IsFinal())
         {
             // Insert "fake" final first arc:
-            arc.label = END_LABEL;
+            arc.label = EndLabel;
             arc.output = follow.NextFinalOutput();
-            arc.flags = BIT_FINAL_ARC;
+            arc.flags = BitFinalArc;
             if (follow.Target() <= 0)
             {
-                arc.flags |= BIT_LAST_ARC;
+                arc.flags |= BitLastArc;
             }
             else
             {
@@ -811,7 +811,7 @@ public sealed partial class FST<T> : FST, IAccountable
                 arc.nextArc = follow.Target();
             }
 
-            arc.target = FINAL_END_NODE;
+            arc.target = FinalEndNode;
             arc.nodeFlags = arc.flags;
             // System.out.println("    insert isFinal; nextArc=" + follow.target + " isLast=" +
             // arc.isLast() + " output=" + outputs.outputToString(arc.output));
@@ -827,19 +827,19 @@ public sealed partial class FST<T> : FST, IAccountable
     {
         @in.SetPosition(nodeAddress);
         byte flags = arc.nodeFlags = @in.ReadByte();
-        if (flags == ARCS_FOR_BINARY_SEARCH || flags == ARCS_FOR_DIRECT_ADDRESSING || flags == ARCS_FOR_CONTINUOUS)
+        if (flags == ArcsForBinarySearch || flags == ArcsForDirectAddressing || flags == ArcsForContinuous)
         {
             // Special arc which is actually a node header for fixed length arcs.
             arc.numArcs = @in.ReadVInt();
             arc.bytesPerArc = @in.ReadVInt();
             arc.arcIdx = -1;
-            if (flags == ARCS_FOR_DIRECT_ADDRESSING)
+            if (flags == ArcsForDirectAddressing)
             {
                 ReadPresenceBytes(arc, @in);
                 arc.firstLabel = ReadLabel(@in);
                 arc.presenceIndex = -1;
             }
-            else if (flags == ARCS_FOR_CONTINUOUS)
+            else if (flags == ArcsForContinuous)
             {
                 arc.firstLabel = ReadLabel(@in);
             }
@@ -873,7 +873,7 @@ public sealed partial class FST<T> : FST, IAccountable
         {
             @in.SetPosition(follow.Target());
             byte flags = @in.ReadByte();
-            return flags == ARCS_FOR_BINARY_SEARCH || flags == ARCS_FOR_DIRECT_ADDRESSING || flags == ARCS_FOR_CONTINUOUS;
+            return flags == ArcsForBinarySearch || flags == ArcsForDirectAddressing || flags == ArcsForContinuous;
         }
     }
 
@@ -882,7 +882,7 @@ public sealed partial class FST<T> : FST, IAccountable
     /// </summary>
     public Arc<T> ReadNextArc(Arc<T> arc, FST.BytesReader @in)
     {
-        if (arc.Label() == END_LABEL)
+        if (arc.Label() == EndLabel)
         {
             // This was a fake inserted "final" arc
             if (arc.NextArc() <= 0)
@@ -905,37 +905,37 @@ public sealed partial class FST<T> : FST, IAccountable
     {
         if (Asserts.Enabled && !(!arc.IsLast()))
             throw new InvalidOperationException("!arc.IsLast()");
-        if (arc.Label() == END_LABEL)
+        if (arc.Label() == EndLabel)
         {
             @in.SetPosition(arc.NextArc());
             byte flags = @in.ReadByte();
-            if (flags == ARCS_FOR_BINARY_SEARCH || flags == ARCS_FOR_DIRECT_ADDRESSING || flags == ARCS_FOR_CONTINUOUS)
+            if (flags == ArcsForBinarySearch || flags == ArcsForDirectAddressing || flags == ArcsForContinuous)
             {
                 // System.out.println("    nextArc fixed length arc");
                 // Special arc which is actually a node header for fixed length arcs.
                 int numArcs = @in.ReadVInt();
                 // Skip bytesPerArc.
                 @in.ReadVInt();
-                if (flags == ARCS_FOR_BINARY_SEARCH)
+                if (flags == ArcsForBinarySearch)
                 {
                     // Skip arc flags.
                     @in.ReadByte();
                 }
-                else if (flags == ARCS_FOR_DIRECT_ADDRESSING)
+                else if (flags == ArcsForDirectAddressing)
                 {
                     @in.SkipBytes(GetNumPresenceBytes(numArcs));
-                } // Nothing to do for ARCS_FOR_CONTINUOUS
+                } // Nothing to do for ArcsForContinuous
             }
         }
         else
         {
             switch (arc.NodeFlags())
             {
-                case ARCS_FOR_BINARY_SEARCH:
+                case ArcsForBinarySearch:
                     // Point to next arc, -1 to skip arc flags.
                     @in.SetPosition(arc.PosArcsStart() - (1 + arc.ArcIdx()) * (long)arc.BytesPerArc() - 1);
                     break;
-                case ARCS_FOR_DIRECT_ADDRESSING:
+                case ArcsForDirectAddressing:
                     // Direct addressing node. The label is not stored but rather inferred
                     // based on first label and arc index in the range.
                     if (Asserts.Enabled && !Arc<T>.BitTable.AssertIsValid(arc, @in))
@@ -946,7 +946,7 @@ public sealed partial class FST<T> : FST, IAccountable
                     if (Asserts.Enabled && !(nextIndex != -1))
                         throw new InvalidOperationException("nextIndex!=-1");
                     return arc.FirstLabel() + nextIndex;
-                case ARCS_FOR_CONTINUOUS:
+                case ArcsForContinuous:
                     return arc.FirstLabel() + arc.ArcIdx() + 1;
                 default:
                     // Variable length arcs - linear search.
@@ -967,7 +967,7 @@ public sealed partial class FST<T> : FST, IAccountable
     {
         if (Asserts.Enabled && !(arc.BytesPerArc() > 0))
             throw new InvalidOperationException("arc.BytesPerArc()>0");
-        if (Asserts.Enabled && !(arc.NodeFlags() == ARCS_FOR_BINARY_SEARCH))
+        if (Asserts.Enabled && !(arc.NodeFlags() == ArcsForBinarySearch))
             throw new InvalidOperationException("arc.NodeFlags()==ARCS_FOR_BINARY_SEARCH");
         if (Asserts.Enabled && !(idx >= 0 && idx < arc.NumArcs()))
             throw new InvalidOperationException("idx>=0&&idx<arc.NumArcs()");
@@ -1047,8 +1047,8 @@ public sealed partial class FST<T> : FST, IAccountable
     {
         switch (arc.NodeFlags())
         {
-            case ARCS_FOR_BINARY_SEARCH:
-            case ARCS_FOR_CONTINUOUS:
+            case ArcsForBinarySearch:
+            case ArcsForContinuous:
                 if (Asserts.Enabled && !(arc.BytesPerArc() > 0))
                     throw new InvalidOperationException("arc.BytesPerArc()>0");
                 arc.arcIdx++;
@@ -1057,7 +1057,7 @@ public sealed partial class FST<T> : FST, IAccountable
                 @in.SetPosition(arc.PosArcsStart() - arc.ArcIdx() * (long)arc.BytesPerArc());
                 arc.flags = @in.ReadByte();
                 break;
-            case ARCS_FOR_DIRECT_ADDRESSING:
+            case ArcsForDirectAddressing:
                 if (Asserts.Enabled && !Arc<T>.BitTable.AssertIsValid(arc, @in))
                     throw new InvalidOperationException("BitTable.AssertIsValid(arc,@in)");
                 if (Asserts.Enabled && !(arc.ArcIdx() == -1 || Arc<T>.BitTable.IsBitSet(arc.ArcIdx(), arc, @in)))
@@ -1083,7 +1083,7 @@ public sealed partial class FST<T> : FST, IAccountable
     /// </summary>
     private Arc<T> ReadArc(Arc<T> arc, FST.BytesReader @in)
     {
-        if (arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING || arc.NodeFlags() == ARCS_FOR_CONTINUOUS)
+        if (arc.NodeFlags() == ArcsForDirectAddressing || arc.NodeFlags() == ArcsForContinuous)
         {
             arc.label = arc.FirstLabel() + arc.ArcIdx();
         }
@@ -1092,7 +1092,7 @@ public sealed partial class FST<T> : FST, IAccountable
             arc.label = ReadLabel(@in);
         }
 
-        if (arc.Flag(BIT_ARC_HAS_OUTPUT))
+        if (arc.Flag(BitArcHasOutput))
         {
             arc.output = outputs.Read(@in);
         }
@@ -1101,7 +1101,7 @@ public sealed partial class FST<T> : FST, IAccountable
             arc.output = outputs.GetNoOutput();
         }
 
-        if (arc.Flag(BIT_ARC_HAS_FINAL_OUTPUT))
+        if (arc.Flag(BitArcHasFinalOutput))
         {
             arc.nextFinalOutput = outputs.ReadFinalOutput(@in);
         }
@@ -1110,27 +1110,27 @@ public sealed partial class FST<T> : FST, IAccountable
             arc.nextFinalOutput = outputs.GetNoOutput();
         }
 
-        if (arc.Flag(BIT_STOP_NODE))
+        if (arc.Flag(BitStopNode))
         {
-            if (arc.Flag(BIT_FINAL_ARC))
+            if (arc.Flag(BitFinalArc))
             {
-                arc.target = FINAL_END_NODE;
+                arc.target = FinalEndNode;
             }
             else
             {
-                arc.target = NON_FINAL_END_NODE;
+                arc.target = NonFinalEndNode;
             }
 
             // Only useful for list.
             arc.nextArc = @in.GetPosition();
         }
-        else if (arc.Flag(BIT_TARGET_NEXT))
+        else if (arc.Flag(BitTargetNext))
         {
             // Only useful for list.
             arc.nextArc = @in.GetPosition();
             // TODO: would be nice to make this lazy -- maybe
             // caller doesn't need the target and is scanning arcs...
-            if (!arc.Flag(BIT_LAST_ARC))
+            if (!arc.Flag(BitLastArc))
             {
                 if (arc.BytesPerArc() == 0)
                 {
@@ -1139,7 +1139,7 @@ public sealed partial class FST<T> : FST, IAccountable
                 }
                 else
                 {
-                    int numArcs = arc.nodeFlags == ARCS_FOR_DIRECT_ADDRESSING ? Arc<T>.BitTable.CountBits(arc, @in) : arc.NumArcs();
+                    int numArcs = arc.nodeFlags == ArcsForDirectAddressing ? Arc<T>.BitTable.CountBits(arc, @in) : arc.NumArcs();
                     @in.SetPosition(arc.PosArcsStart() - arc.BytesPerArc() * (long)numArcs);
                 }
             }
@@ -1163,7 +1163,7 @@ public sealed partial class FST<T> : FST, IAccountable
         {
             if (follow.Target() <= 0)
             {
-                arc.flags = FST.BIT_LAST_ARC;
+                arc.flags = FST.BitLastArc;
             }
             else
             {
@@ -1173,7 +1173,7 @@ public sealed partial class FST<T> : FST, IAccountable
             }
 
             arc.output = follow.NextFinalOutput();
-            arc.label = FST.END_LABEL;
+            arc.label = FST.EndLabel;
             return arc;
         }
         else
@@ -1190,13 +1190,13 @@ public sealed partial class FST<T> : FST, IAccountable
     /// </summary>
     public Arc<T> FindTargetArc(int labelToMatch, Arc<T> follow, Arc<T> arc, FST.BytesReader @in)
     {
-        if (labelToMatch == END_LABEL)
+        if (labelToMatch == EndLabel)
         {
             if (follow.IsFinal())
             {
                 if (follow.Target() <= 0)
                 {
-                    arc.flags = BIT_LAST_ARC;
+                    arc.flags = BitLastArc;
                 }
                 else
                 {
@@ -1206,7 +1206,7 @@ public sealed partial class FST<T> : FST, IAccountable
                 }
 
                 arc.output = follow.NextFinalOutput();
-                arc.label = END_LABEL;
+                arc.label = EndLabel;
                 arc.nodeFlags = arc.flags;
                 return arc;
             }
@@ -1223,7 +1223,7 @@ public sealed partial class FST<T> : FST, IAccountable
 
         @in.SetPosition(follow.Target());
         byte flags = arc.nodeFlags = @in.ReadByte();
-        if (flags == ARCS_FOR_DIRECT_ADDRESSING)
+        if (flags == ArcsForDirectAddressing)
         {
             // This is in fact the label range.
             arc.numArcs = @in.ReadVInt();
@@ -1245,7 +1245,7 @@ public sealed partial class FST<T> : FST, IAccountable
 
             return ReadArcByDirectAddressing(arc, @in, arcIndex);
         }
-        else if (flags == ARCS_FOR_BINARY_SEARCH)
+        else if (flags == ArcsForBinarySearch)
         {
             arc.numArcs = @in.ReadVInt();
             arc.bytesPerArc = @in.ReadVInt();
@@ -1279,7 +1279,7 @@ public sealed partial class FST<T> : FST, IAccountable
 
             return null;
         }
-        else if (flags == ARCS_FOR_CONTINUOUS)
+        else if (flags == ArcsForContinuous)
         {
             arc.numArcs = @in.ReadVInt();
             arc.bytesPerArc = @in.ReadVInt();
@@ -1321,17 +1321,17 @@ public sealed partial class FST<T> : FST, IAccountable
             }
             else
             {
-                if (Flag(flags, BIT_ARC_HAS_OUTPUT))
+                if (Flag(flags, BitArcHasOutput))
                 {
                     outputs.SkipOutput(@in);
                 }
 
-                if (Flag(flags, BIT_ARC_HAS_FINAL_OUTPUT))
+                if (Flag(flags, BitArcHasFinalOutput))
                 {
                     outputs.SkipFinalOutput(@in);
                 }
 
-                if (Flag(flags, BIT_STOP_NODE) == false && Flag(flags, BIT_TARGET_NEXT) == false)
+                if (Flag(flags, BitStopNode) == false && Flag(flags, BitTargetNext) == false)
                 {
                     ReadUnpackedNodeTarget(@in);
                 }
@@ -1345,22 +1345,22 @@ public sealed partial class FST<T> : FST, IAccountable
         {
             int flags = @in.ReadByte();
             ReadLabel(@in);
-            if (Flag(flags, BIT_ARC_HAS_OUTPUT))
+            if (Flag(flags, BitArcHasOutput))
             {
                 outputs.SkipOutput(@in);
             }
 
-            if (Flag(flags, BIT_ARC_HAS_FINAL_OUTPUT))
+            if (Flag(flags, BitArcHasFinalOutput))
             {
                 outputs.SkipFinalOutput(@in);
             }
 
-            if (Flag(flags, BIT_STOP_NODE) == false && Flag(flags, BIT_TARGET_NEXT) == false)
+            if (Flag(flags, BitStopNode) == false && Flag(flags, BitTargetNext) == false)
             {
                 ReadUnpackedNodeTarget(@in);
             }
 
-            if (Flag(flags, BIT_LAST_ARC))
+            if (Flag(flags, BitLastArc))
             {
                 return;
             }
@@ -1418,7 +1418,7 @@ public partial class FST
         }
 
         /// <summary>
-        /// Returns the version constant of the binary format this FST was written in. See the <c>static final int VERSION</c> constants in FST's javadoc, e.g. <c>FST.VERSION_CONTINUOUS_ARCS</c>.
+        /// Returns the version constant of the binary format this FST was written in. See the <c>static final int VERSION</c> constants in FST's javadoc, e.g. <c>FST.VersionContinuousArcs</c>.
         /// </summary>
         public int GetVersion()
         {
@@ -1441,7 +1441,7 @@ public partial class FST
         /// <param name = "metaOut">the DataOutput to write the metadata to</param>
         public void Save(DataOutput metaOut)
         {
-            CodecUtil.WriteHeader(metaOut, FILE_FORMAT_NAME, VERSION_CURRENT);
+            CodecUtil.WriteHeader(metaOut, FileFormatName, VersionCurrent);
             // TODO: really we should encode this as an arc, arriving
             // to the root node, instead of special casing here:
             if (emptyOutput != null)
@@ -1473,11 +1473,11 @@ public partial class FST
             }
 
             byte t;
-            if (inputType == InputType.BYTE1)
+            if (inputType == InputType.Byte1)
             {
                 t = 0;
             }
-            else if (inputType == InputType.BYTE2)
+            else if (inputType == InputType.Byte2)
             {
                 t = 1;
             }

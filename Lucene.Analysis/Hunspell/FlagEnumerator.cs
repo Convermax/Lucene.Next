@@ -50,7 +50,7 @@ internal class FlagEnumerator
 
     internal static bool HasFlagInSortedArray(char flag, char[] array, int start, int length)
     {
-        if (flag == Dictionary.FLAG_UNSET)
+        if (flag == Dictionary.FlagUnset)
             return false;
         for (int i = start; i < start + length; i++)
         {

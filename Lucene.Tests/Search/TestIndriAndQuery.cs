@@ -12,7 +12,7 @@ public class TestIndriAndQuery : LuceneTestCase
     /// <summary>
     /// threshold for comparing floats
     /// </summary>
-    public static readonly float SCORE_COMP_THRESH = 0.0000F;
+    public static readonly float ScoreCompThresh = 0.0000F;
     public Similarity sim = new IndriDirichletSimilarity();
     public Directory index;
     public IndexReader r;
@@ -21,33 +21,33 @@ public class TestIndriAndQuery : LuceneTestCase
     {
         base.SetUp();
         index = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), index, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, true, MockTokenFilter.ENGLISH_STOPSET)).SetSimilarity(sim).SetMergePolicy(NewLogMergePolicy()));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), index, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, true, MockTokenFilter.EnglishStopset)).SetSimilarity(sim).SetMergePolicy(NewLogMergePolicy()));
         // Query is "President Washington"
         {
             Document d1 = new Document();
-            d1.Add(NewField("id", "d1", TextField.TYPE_STORED));
-            d1.Add(NewTextField("body", "President Washington was the first leader of the US", Field.Store.YES));
+            d1.Add(NewField("id", "d1", TextField.TypeStored));
+            d1.Add(NewTextField("body", "President Washington was the first leader of the US", Field.Store.Yes));
             writer.AddDocument(d1);
         }
 
         {
             Document d2 = new Document();
-            d2.Add(NewField("id", "d2", TextField.TYPE_STORED));
-            d2.Add(NewTextField("body", "The president is head of the executive branch of government", Field.Store.YES));
+            d2.Add(NewField("id", "d2", TextField.TypeStored));
+            d2.Add(NewTextField("body", "The president is head of the executive branch of government", Field.Store.Yes));
             writer.AddDocument(d2);
         }
 
         {
             Document d3 = new Document();
-            d3.Add(NewField("id", "d3", TextField.TYPE_STORED));
-            d3.Add(NewTextField("body", "George Washington was a general in the Revolutionary War", Field.Store.YES));
+            d3.Add(NewField("id", "d3", TextField.TypeStored));
+            d3.Add(NewTextField("body", "George Washington was a general in the Revolutionary War", Field.Store.Yes));
             writer.AddDocument(d3);
         }
 
         {
             Document d4 = new Document();
-            d4.Add(NewField("id", "d4", TextField.TYPE_STORED));
-            d4.Add(NewTextField("body", "A company or college can have a president", Field.Store.YES));
+            d4.Add(NewField("id", "d4", TextField.TypeStored));
+            d4.Add(NewTextField("body", "A company or college can have a president", Field.Store.Yes));
             writer.AddDocument(d4);
         }
 
@@ -67,8 +67,8 @@ public class TestIndriAndQuery : LuceneTestCase
 
     public virtual void TestSimpleQuery1()
     {
-        BooleanClause clause1 = new BooleanClause(Tq("body", "george"), Occur.SHOULD);
-        BooleanClause clause2 = new BooleanClause(Tq("body", "washington"), Occur.SHOULD);
+        BooleanClause clause1 = new BooleanClause(Tq("body", "george"), Occur.Should);
+        BooleanClause clause2 = new BooleanClause(Tq("body", "washington"), Occur.Should);
         IndriAndQuery q = new IndriAndQuery(Arrays.AsList(clause1, clause2));
         ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
         try
@@ -84,8 +84,8 @@ public class TestIndriAndQuery : LuceneTestCase
 
     public virtual void TestSimpleQuery2()
     {
-        BooleanClause clause1 = new BooleanClause(Tq("body", "president"), Occur.SHOULD);
-        BooleanClause clause2 = new BooleanClause(Tq("body", "washington"), Occur.SHOULD);
+        BooleanClause clause1 = new BooleanClause(Tq("body", "president"), Occur.Should);
+        BooleanClause clause2 = new BooleanClause(Tq("body", "washington"), Occur.Should);
         IndriAndQuery q = new IndriAndQuery(Arrays.AsList(clause1, clause2));
         ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
         try

@@ -6,10 +6,10 @@ namespace Lucene.Analysis.Miscellaneous;
 /// Factory for <see cref="ConcatenateGraphFilter"/>.
 ///
 /// <list type="bullet">
-/// <item><description><c>tokenSeparator</c>: Separator to use for concatenation. If not present, <see cref="ConcatenateGraphFilter.DEFAULT_TOKEN_SEPARATOR"/> will be used. If empty, tokens will be
+/// <item><description><c>tokenSeparator</c>: Separator to use for concatenation. If not present, <see cref="ConcatenateGraphFilter.DefaultTokenSeparator"/> will be used. If empty, tokens will be
 ///       concatenated without any separators.</description></item>
 /// <item><description><c>preservePositionIncrements</c>: Whether to add an empty token for missing
-///       positions. The effect is a consecutive <see cref="ConcatenateGraphFilter.SEP_LABEL"/>. When
+///       positions. The effect is a consecutive <see cref="ConcatenateGraphFilter.SepLabel"/>. When
 ///       false, it's as if there were no missing positions (we pretend the surrounding tokens were
 ///       adjacent).</description></item>
 /// <item><description><c>maxGraphExpansions</c>: If the tokenStream graph has more than this many possible
@@ -27,15 +27,15 @@ public class ConcatenateGraphFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "concatenateGraph";
+    public static readonly string Name = "concatenateGraph";
     private Rune? tokenSeparator;
     private bool preservePositionIncrements;
     private int maxGraphExpansions;
     public ConcatenateGraphFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        tokenSeparator = GetCharacter(args, "tokenSeparator", ConcatenateGraphFilter.DEFAULT_TOKEN_SEPARATOR);
-        preservePositionIncrements = GetBoolean(args, "preservePositionIncrements", ConcatenateGraphFilter.DEFAULT_PRESERVE_POSITION_INCREMENTS);
-        maxGraphExpansions = GetInt(args, "maxGraphExpansions", ConcatenateGraphFilter.DEFAULT_MAX_GRAPH_EXPANSIONS);
+        tokenSeparator = GetCharacter(args, "tokenSeparator", ConcatenateGraphFilter.DefaultTokenSeparator);
+        preservePositionIncrements = GetBoolean(args, "preservePositionIncrements", ConcatenateGraphFilter.DefaultPreservePositionIncrements);
+        maxGraphExpansions = GetInt(args, "maxGraphExpansions", ConcatenateGraphFilter.DefaultMaxGraphExpansions);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

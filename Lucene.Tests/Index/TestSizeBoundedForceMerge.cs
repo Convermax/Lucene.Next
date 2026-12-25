@@ -18,7 +18,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
             Document doc = new Document();
             if (withID)
             {
-                doc.Add(new StringField("id", "" + i, Field.Store.NO));
+                doc.Add(new StringField("id", "" + i, Field.Store.No));
             }
 
             writer.AddDocument(doc);
@@ -29,12 +29,12 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
 
     private static IndexWriterConfig NewWriterConfig()
     {
-        IndexWriterConfig conf = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(NoMergePolicy.Instance);
         // Force using the default codec and not e.g. SimpleText which has a non-deterministic byte size
         // of its segment info due to escape characters.
         conf.SetCodec(TestUtil.GetDefaultCodec());
-        conf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
+        conf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        conf.SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb);
         // don't use compound files, because the overhead make size checks unreliable.
         conf.SetUseCompoundFile(false);
         // prevent any merges by default.

@@ -9,7 +9,7 @@ public sealed class LuceneVarGapDocFreqInterval : PostingsFormat
 {
     internal readonly int termIndexInterval;
     internal readonly int docFreqThreshold;
-    public LuceneVarGapDocFreqInterval() : this(1000000, FixedGapTermsIndexWriter.DEFAULT_TERM_INDEX_INTERVAL)
+    public LuceneVarGapDocFreqInterval() : this(1000000, FixedGapTermsIndexWriter.DefaultTermIndexInterval)
     {
     }
 
@@ -110,9 +110,9 @@ public sealed class LuceneVarGapDocFreqInterval : PostingsFormat
     /// <summary>
     /// Extension of freq postings file
     /// </summary>
-    internal static readonly string FREQ_EXTENSION = "frq";
+    internal static readonly string FreqExtension = "frq";
     /// <summary>
     /// Extension of prox postings file
     /// </summary>
-    internal static readonly string PROX_EXTENSION = "prx";
+    internal static readonly string ProxExtension = "prx";
 }

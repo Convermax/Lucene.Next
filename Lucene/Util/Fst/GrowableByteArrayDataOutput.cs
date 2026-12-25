@@ -4,10 +4,10 @@ namespace Lucene.Util.Fst;
 
 internal sealed class GrowableByteArrayDataOutput : DataOutput, IAccountable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(GrowableByteArrayDataOutput));
-    private static readonly int INITIAL_SIZE = 1 << 8;
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(GrowableByteArrayDataOutput));
+    private static readonly int InitialSize = 1 << 8;
     // holds an initial size of 256 bytes. this byte array will only grow, but not shrink
-    private byte[] bytes = new byte[INITIAL_SIZE];
+    private byte[] bytes = new byte[InitialSize];
     private int nextWrite;
     public override void WriteByte(byte b)
     {
@@ -83,6 +83,6 @@ internal sealed class GrowableByteArrayDataOutput : DataOutput, IAccountable
 
     public long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(bytes);
+        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(bytes);
     }
 }

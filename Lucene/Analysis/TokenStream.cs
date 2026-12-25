@@ -57,11 +57,11 @@ public abstract class TokenStream : AttributeSource, IDisposable
     /// <summary>
     /// Default <see cref="AttributeFactory"/> instance that should be used for TokenStreams.
     /// </summary>
-    public static readonly AttributeFactory DEFAULT_TOKEN_ATTRIBUTE_FACTORY = AttributeFactory.GetStaticImplementation<PackedTokenAttributeImpl>(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY, typeof(PackedTokenAttributeImpl));
+    public static readonly AttributeFactory DefaultTokenAttributeFactory = AttributeFactory.GetStaticImplementation<PackedTokenAttributeImpl>(AttributeFactory.DefaultAttributeFactory, typeof(PackedTokenAttributeImpl));
     /// <summary>
     /// A TokenStream using the default attribute factory.
     /// </summary>
-    protected TokenStream() : base(DEFAULT_TOKEN_ATTRIBUTE_FACTORY)
+    protected TokenStream() : base(DefaultTokenAttributeFactory)
     {
         if (Asserts.Enabled && !AssertFinal())
             throw new InvalidOperationException("AssertFinal()");

@@ -12,7 +12,7 @@ public class Word2VecSynonymProviderFactory
 {
     internal enum Word2VecSupportedFormats
     {
-        DL4J
+        Dl4j
     }
 
     private static readonly IDictionary<string, Word2VecSynonymProvider> word2vecSynonymProviders = new ConcurrentDictionary<string, Word2VecSynonymProvider>();
@@ -39,7 +39,7 @@ public class Word2VecSynonymProviderFactory
     {
         switch (format)
         {
-            case Word2VecSupportedFormats.DL4J:
+            case Word2VecSupportedFormats.Dl4j:
                 return new Dl4jModelReader(stream);
         }
 

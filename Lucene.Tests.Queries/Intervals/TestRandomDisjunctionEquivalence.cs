@@ -15,9 +15,9 @@ namespace Lucene.Queries.Intervals;
 /// </summary>
 public class TestRandomDisjunctionEquivalence : LuceneTestCase
 {
-    private const string FIELD = "f";
-    private static readonly string[] VOCAB = { "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l" };
-    private const int TERMS_PER_CLAUSE = 3;
+    private const string FieldName = "f";
+    private static readonly string[] Vocab = { "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l" };
+    private const int TermsPerClause = 3;
 
     // Each clause draws from its own terms: if clauses can match the same term, the expanded form
     // deduplicates identical sources and so is not comparable
@@ -125,10 +125,10 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
+            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false))))
             {
                 Document doc = new Document();
-                doc.Add(NewTextField(FIELD, text, Field.Store.NO));
+                doc.Add(NewTextField(FieldName, text, Field.Store.No));
                 writer.AddDocument(doc);
             }
 
@@ -148,10 +148,10 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
+            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false))))
             {
                 Document doc = new Document();
-                doc.Add(NewTextField(FIELD, text, Field.Store.NO));
+                doc.Add(NewTextField(FieldName, text, Field.Store.No));
                 writer.AddDocument(doc);
             }
 
@@ -172,10 +172,10 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
         string text = "c i i c c e b x x x f e f i x c e i";
         using (Directory dir = NewDirectory())
         {
-            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
+            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false))))
             {
                 Document doc = new Document();
-                doc.Add(NewTextField(FIELD, text, Field.Store.NO));
+                doc.Add(NewTextField(FieldName, text, Field.Store.No));
                 writer.AddDocument(doc);
             }
 
@@ -206,10 +206,10 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
         string text = "b x c e x f i f";
         using (Directory dir = NewDirectory())
         {
-            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
+            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false))))
             {
                 Document doc = new Document();
-                doc.Add(NewTextField(FIELD, text, Field.Store.NO));
+                doc.Add(NewTextField(FieldName, text, Field.Store.No));
                 writer.AddDocument(doc);
             }
 
@@ -244,10 +244,10 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
         string text = "i f i x b c x b e c i x f e f i f f i";
         using (Directory dir = NewDirectory())
         {
-            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
+            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false))))
             {
                 Document doc = new Document();
-                doc.Add(NewTextField(FIELD, text, Field.Store.NO));
+                doc.Add(NewTextField(FieldName, text, Field.Store.No));
                 writer.AddDocument(doc);
             }
 
@@ -255,7 +255,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
             IntervalsSource second = Intervals.Maxgaps(0, Intervals.Term("b"));
             IntervalsSource variable = Intervals.Ordered(Intervals.Term("e"), Intervals.Term("f"));
             IntervalsSource last = Intervals.Term("i");
-            IList<Func<IntervalsSource, IntervalsSource>> wrappers = new List<Func<IntervalsSource, IntervalsSource>> { (s) => Intervals.FixField(FIELD, s), (s) => Intervals.Extend(s, 0, 1), (s) => Intervals.Maxwidth(20, s), (s) => Intervals.Maxgaps(5, s) };
+            IList<Func<IntervalsSource, IntervalsSource>> wrappers = new List<Func<IntervalsSource, IntervalsSource>> { (s) => Intervals.FixField(FieldName, s), (s) => Intervals.Extend(s, 0, 1), (s) => Intervals.Maxwidth(20, s), (s) => Intervals.Maxgaps(5, s) };
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 foreach (Func<IntervalsSource, IntervalsSource> wrapper in wrappers)
@@ -322,7 +322,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
     // Wraps the source in something that can be sensitive to the width of the source
     private static Func<IntervalsSource, IntervalsSource> RandomWrapper()
     {
-        IntervalsSource other = Random().NextBoolean() ? Intervals.Term(VOCAB[Random().NextInt(VOCAB.Length)]) : Intervals.Ordered(Intervals.Term(VOCAB[Random().NextInt(VOCAB.Length)]), Intervals.Term(VOCAB[Random().NextInt(VOCAB.Length)]));
+        IntervalsSource other = Random().NextBoolean() ? Intervals.Term(Vocab[Random().NextInt(Vocab.Length)]) : Intervals.Ordered(Intervals.Term(Vocab[Random().NextInt(Vocab.Length)]), Intervals.Term(Vocab[Random().NextInt(Vocab.Length)]));
         // chosen here so that every source the wrapper is applied to gets the same one
         int amount = Random().NextInt(4);
         switch (Random().NextInt(13))
@@ -342,7 +342,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
             case 6:
                 return (s) => Intervals.Extend(s, 0, amount);
             case 7:
-                return (s) => Intervals.FixField(FIELD, s);
+                return (s) => Intervals.FixField(FieldName, s);
             case 8:
                 return (s) => Intervals.Phrase(other, s);
             case 9:
@@ -371,10 +371,10 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
     // Two distinct terms of the clause, with gaps allowed between them
     private static IntervalsSource RandomVariableWidthAlternative(int clause)
     {
-        int first = Random().NextInt(TERMS_PER_CLAUSE);
-        int second = (first + 1 + Random().NextInt(TERMS_PER_CLAUSE - 1)) % TERMS_PER_CLAUSE;
-        IntervalsSource a = Intervals.Term(VOCAB[clause * TERMS_PER_CLAUSE + first]);
-        IntervalsSource b = Intervals.Term(VOCAB[clause * TERMS_PER_CLAUSE + second]);
+        int first = Random().NextInt(TermsPerClause);
+        int second = (first + 1 + Random().NextInt(TermsPerClause - 1)) % TermsPerClause;
+        IntervalsSource a = Intervals.Term(Vocab[clause * TermsPerClause + first]);
+        IntervalsSource b = Intervals.Term(Vocab[clause * TermsPerClause + second]);
         return Random().NextBoolean() ? Intervals.Ordered(a, b) : Intervals.Unordered(a, b);
     }
 
@@ -384,7 +384,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
         string[] terms = new string[length];
         for (int i = 0; i < length; i++)
         {
-            terms[i] = VOCAB[clause * TERMS_PER_CLAUSE + Random().NextInt(TERMS_PER_CLAUSE)];
+            terms[i] = Vocab[clause * TermsPerClause + Random().NextInt(TermsPerClause)];
         }
 
         IntervalsSource source = length == 1 ? Intervals.Term(terms[0]) : Intervals.Phrase(terms);
@@ -409,16 +409,16 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
     private static ISet<string> MinimalMatches(IntervalsSource source, LeafReaderContext ctx)
     {
         ISet<string> result = new SortedSet<string>(StringComparer.Ordinal);
-        IntervalIterator it = source.Intervals(FIELD, ctx);
+        IntervalIterator it = source.Intervals(FieldName, ctx);
         if (it == null)
         {
             return result;
         }
 
-        while (it.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+        while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
             IList<int[]> intervals = new List<int[]>();
-            while (it.NextInterval() != IntervalIterator.NO_MORE_INTERVALS)
+            while (it.NextInterval() != IntervalIterator.NoMoreIntervals)
             {
                 intervals.Add(new int[] { it.Start(), it.End() });
             }
@@ -449,7 +449,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
 
     private static void IndexRandomDocs(Directory dir)
     {
-        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
+        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false))))
         {
             int docs = AtLeast(50);
             for (int d = 0; d < docs; d++)
@@ -458,11 +458,11 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
                 int length = TestUtil.NextInt(Random(), 4, 20);
                 for (int i = 0; i < length; i++)
                 {
-                    text.Append(VOCAB[Random().NextInt(VOCAB.Length)]).Append(' ');
+                    text.Append(Vocab[Random().NextInt(Vocab.Length)]).Append(' ');
                 }
 
                 Document doc = new Document();
-                doc.Add(NewTextField(FIELD, text.ToString(), Field.Store.NO));
+                doc.Add(NewTextField(FieldName, text.ToString(), Field.Store.No));
                 writer.AddDocument(doc);
             }
         }

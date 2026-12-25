@@ -86,7 +86,7 @@ public class MultiDocValues
                 {
                     if (nextLeaf == leaves.Count)
                     {
-                        docID = NO_MORE_DOCS;
+                        docID = NoMoreDocs;
                         return docID;
                     }
 
@@ -97,7 +97,7 @@ public class MultiDocValues
                 }
 
                 int newDocID = currentValues.NextDoc();
-                if (newDocID == NO_MORE_DOCS)
+                if (newDocID == NoMoreDocs)
                 {
                     currentValues = null;
                 }
@@ -127,7 +127,7 @@ public class MultiDocValues
                 if (readerIndex == leaves.Count)
                 {
                     currentValues = null;
-                    docID = NO_MORE_DOCS;
+                    docID = NoMoreDocs;
                     return docID;
                 }
 
@@ -142,7 +142,7 @@ public class MultiDocValues
             }
 
             int newDocID = currentValues.Advance(targetDocID - currentLeaf.docBase);
-            if (newDocID == NO_MORE_DOCS)
+            if (newDocID == NoMoreDocs)
             {
                 currentValues = null;
                 return NextDoc();
@@ -226,7 +226,7 @@ public class MultiDocValues
             if (fieldInfo != null)
             {
                 DocValuesType dvType = fieldInfo.GetDocValuesType();
-                if (dvType == DocValuesType.NUMERIC)
+                if (dvType == DocValuesType.Numeric)
                 {
                     anyReal = true;
                     break;
@@ -261,7 +261,7 @@ public class MultiDocValues
                 {
                     if (nextLeaf == leaves.Count)
                     {
-                        docID = NO_MORE_DOCS;
+                        docID = NoMoreDocs;
                         return docID;
                     }
 
@@ -271,7 +271,7 @@ public class MultiDocValues
                 }
 
                 int newDocID = currentValues.NextDoc();
-                if (newDocID == NO_MORE_DOCS)
+                if (newDocID == NoMoreDocs)
                 {
                     currentValues = null;
                 }
@@ -296,7 +296,7 @@ public class MultiDocValues
                 if (readerIndex == leaves.Count)
                 {
                     currentValues = null;
-                    docID = NO_MORE_DOCS;
+                    docID = NoMoreDocs;
                     return docID;
                 }
 
@@ -310,7 +310,7 @@ public class MultiDocValues
             }
 
             int newDocID = currentValues.Advance(targetDocID - currentLeaf.docBase);
-            if (newDocID == NO_MORE_DOCS)
+            if (newDocID == NoMoreDocs)
             {
                 currentValues = null;
                 return NextDoc();
@@ -394,7 +394,7 @@ public class MultiDocValues
             if (fieldInfo != null)
             {
                 DocValuesType dvType = fieldInfo.GetDocValuesType();
-                if (dvType == DocValuesType.BINARY)
+                if (dvType == DocValuesType.Binary)
                 {
                     anyReal = true;
                     break;
@@ -424,7 +424,7 @@ public class MultiDocValues
                 {
                     if (nextLeaf == leaves.Count)
                     {
-                        docID = NO_MORE_DOCS;
+                        docID = NoMoreDocs;
                         return docID;
                     }
 
@@ -434,7 +434,7 @@ public class MultiDocValues
                 }
 
                 int newDocID = currentValues.NextDoc();
-                if (newDocID == NO_MORE_DOCS)
+                if (newDocID == NoMoreDocs)
                 {
                     currentValues = null;
                 }
@@ -464,7 +464,7 @@ public class MultiDocValues
                 if (readerIndex == leaves.Count)
                 {
                     currentValues = null;
-                    docID = NO_MORE_DOCS;
+                    docID = NoMoreDocs;
                     return docID;
                 }
 
@@ -478,7 +478,7 @@ public class MultiDocValues
             }
 
             int newDocID = currentValues.Advance(targetDocID - currentLeaf.docBase);
-            if (newDocID == NO_MORE_DOCS)
+            if (newDocID == NoMoreDocs)
             {
                 currentValues = null;
                 return NextDoc();
@@ -604,7 +604,7 @@ public class MultiDocValues
                 {
                     if (nextLeaf == leaves.Count)
                     {
-                        docID = NO_MORE_DOCS;
+                        docID = NoMoreDocs;
                         return docID;
                     }
 
@@ -614,7 +614,7 @@ public class MultiDocValues
                 }
 
                 int newDocID = currentValues.NextDoc();
-                if (newDocID == NO_MORE_DOCS)
+                if (newDocID == NoMoreDocs)
                 {
                     currentValues = null;
                 }
@@ -644,7 +644,7 @@ public class MultiDocValues
                 if (readerIndex == leaves.Count)
                 {
                     currentValues = null;
-                    docID = NO_MORE_DOCS;
+                    docID = NoMoreDocs;
                     return docID;
                 }
 
@@ -654,7 +654,7 @@ public class MultiDocValues
             }
 
             int newDocID = currentValues.Advance(targetDocID - currentLeaf.docBase);
-            if (newDocID == NO_MORE_DOCS)
+            if (newDocID == NoMoreDocs)
             {
                 currentValues = null;
                 return NextDoc();
@@ -774,7 +774,7 @@ public class MultiDocValues
         {
             IndexReader.ICacheHelper cacheHelper = r.GetReaderCacheHelper();
             IndexReader.CacheKey owner = cacheHelper == null ? null : cacheHelper.GetKey();
-            OrdinalMap mapping = OrdinalMap.Build(owner, values, PackedInts.DEFAULT);
+            OrdinalMap mapping = OrdinalMap.Build(owner, values, PackedInts.Default);
             return new MultiSortedDocValues(values, starts, mapping, totalCost);
         }
     }
@@ -833,7 +833,7 @@ public class MultiDocValues
         {
             IndexReader.ICacheHelper cacheHelper = r.GetReaderCacheHelper();
             IndexReader.CacheKey owner = cacheHelper == null ? null : cacheHelper.GetKey();
-            OrdinalMap mapping = OrdinalMap.Build(owner, values, PackedInts.DEFAULT);
+            OrdinalMap mapping = OrdinalMap.Build(owner, values, PackedInts.Default);
             return new MultiSortedSetDocValues(values, starts, mapping, totalCost);
         }
     }
@@ -887,7 +887,7 @@ public class MultiDocValues
                 {
                     if (nextLeaf == values.Length)
                     {
-                        docID = NO_MORE_DOCS;
+                        docID = NoMoreDocs;
                         return docID;
                     }
 
@@ -897,7 +897,7 @@ public class MultiDocValues
                 }
 
                 int newDocID = currentValues.NextDoc();
-                if (newDocID == NO_MORE_DOCS)
+                if (newDocID == NoMoreDocs)
                 {
                     currentValues = null;
                 }
@@ -922,7 +922,7 @@ public class MultiDocValues
                 if (readerIndex == values.Length)
                 {
                     currentValues = null;
-                    docID = NO_MORE_DOCS;
+                    docID = NoMoreDocs;
                     return docID;
                 }
 
@@ -932,7 +932,7 @@ public class MultiDocValues
             }
 
             int newDocID = currentValues.Advance(targetDocID - currentDocStart);
-            if (newDocID == NO_MORE_DOCS)
+            if (newDocID == NoMoreDocs)
             {
                 currentValues = null;
                 return NextDoc();
@@ -1045,7 +1045,7 @@ public class MultiDocValues
                 {
                     if (nextLeaf == values.Length)
                     {
-                        docID = NO_MORE_DOCS;
+                        docID = NoMoreDocs;
                         return docID;
                     }
 
@@ -1055,7 +1055,7 @@ public class MultiDocValues
                 }
 
                 int newDocID = currentValues.NextDoc();
-                if (newDocID == NO_MORE_DOCS)
+                if (newDocID == NoMoreDocs)
                 {
                     currentValues = null;
                 }
@@ -1080,7 +1080,7 @@ public class MultiDocValues
                 if (readerIndex == values.Length)
                 {
                     currentValues = null;
-                    docID = NO_MORE_DOCS;
+                    docID = NoMoreDocs;
                     return docID;
                 }
 
@@ -1090,7 +1090,7 @@ public class MultiDocValues
             }
 
             int newDocID = currentValues.Advance(targetDocID - currentDocStart);
-            if (newDocID == NO_MORE_DOCS)
+            if (newDocID == NoMoreDocs)
             {
                 currentValues = null;
                 return NextDoc();

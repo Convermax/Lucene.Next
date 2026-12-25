@@ -14,7 +14,7 @@ public class TestNRTReaderCleanup : LuceneTestCase
     {
         // Windows disallows deleting & overwriting files still
         // open for reading:
-        AssumeFalse("this test can't run on Windows", Constants.WINDOWS);
+        AssumeFalse("this test can't run on Windows", Constants.Windows);
         MockDirectoryWrapper dir = NewMockDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         LogMergePolicy lmp = new LogDocMergePolicy();
@@ -22,7 +22,7 @@ public class TestNRTReaderCleanup : LuceneTestCase
         iwc.SetMergePolicy(lmp);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
-        doc.Add(new TextField("a", "foo", Field.Store.NO));
+        doc.Add(new TextField("a", "foo", Field.Store.No));
         w.AddDocument(doc);
         w.Commit();
         w.AddDocument(doc);

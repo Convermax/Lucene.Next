@@ -14,13 +14,13 @@ public class PayloadMatcherFactory
     static PayloadMatcherFactory()
     {
         // ints
-        IDictionary<MatchOperation, IPayloadMatcher> intCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, IPayloadMatcher>(Map.Of<MatchOperation, IPayloadMatcher>(MatchOperation.LT, new LTIntPayloadMatcher(), MatchOperation.LTE, new LTEIntPayloadMatcher(), MatchOperation.GT, new GTIntPayloadMatcher(), MatchOperation.GTE, new GTEIntPayloadMatcher())));
+        IDictionary<MatchOperation, IPayloadMatcher> intCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, IPayloadMatcher>(Map.Of<MatchOperation, IPayloadMatcher>(MatchOperation.Lt, new LTIntPayloadMatcher(), MatchOperation.Lte, new LTEIntPayloadMatcher(), MatchOperation.Gt, new GTIntPayloadMatcher(), MatchOperation.Gte, new GTEIntPayloadMatcher())));
         // floats
-        IDictionary<MatchOperation, IPayloadMatcher> floatCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, IPayloadMatcher>(Map.Of<MatchOperation, IPayloadMatcher>(MatchOperation.LT, new LTFloatPayloadMatcher(), MatchOperation.LTE, new LTEFloatPayloadMatcher(), MatchOperation.GT, new GTFloatPayloadMatcher(), MatchOperation.GTE, new GTEFloatPayloadMatcher())));
+        IDictionary<MatchOperation, IPayloadMatcher> floatCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, IPayloadMatcher>(Map.Of<MatchOperation, IPayloadMatcher>(MatchOperation.Lt, new LTFloatPayloadMatcher(), MatchOperation.Lte, new LTEFloatPayloadMatcher(), MatchOperation.Gt, new GTFloatPayloadMatcher(), MatchOperation.Gte, new GTEFloatPayloadMatcher())));
         // strings
-        IDictionary<MatchOperation, IPayloadMatcher> stringCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, IPayloadMatcher>(Map.Of<MatchOperation, IPayloadMatcher>(MatchOperation.LT, new LTStringPayloadMatcher(), MatchOperation.LTE, new LTEStringPayloadMatcher(), MatchOperation.GT, new GTStringPayloadMatcher(), MatchOperation.GTE, new GTEStringPayloadMatcher())));
+        IDictionary<MatchOperation, IPayloadMatcher> stringCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, IPayloadMatcher>(Map.Of<MatchOperation, IPayloadMatcher>(MatchOperation.Lt, new LTStringPayloadMatcher(), MatchOperation.Lte, new LTEStringPayloadMatcher(), MatchOperation.Gt, new GTStringPayloadMatcher(), MatchOperation.Gte, new GTEStringPayloadMatcher())));
         // load the matcher maps per payload type
-        payloadCheckerOpTypeMap = Collections.UnmodifiableMap(new EnumMap<PayloadType, IDictionary<MatchOperation, IPayloadMatcher>>(Map.Of<PayloadType, IDictionary<MatchOperation, IPayloadMatcher>>(PayloadType.INT, intCheckers, PayloadType.FLOAT, floatCheckers, PayloadType.STRING, stringCheckers)));
+        payloadCheckerOpTypeMap = Collections.UnmodifiableMap(new EnumMap<PayloadType, IDictionary<MatchOperation, IPayloadMatcher>>(Map.Of<PayloadType, IDictionary<MatchOperation, IPayloadMatcher>>(PayloadType.Int, intCheckers, PayloadType.Float, floatCheckers, PayloadType.String, stringCheckers)));
     }
 
     /// <summary>
@@ -34,7 +34,7 @@ public class PayloadMatcherFactory
     public static IPayloadMatcher CreateMatcherForOpAndType(PayloadType payloadType, MatchOperation op)
     {
         // special optimization, binary/byte comparison
-        if (MatchOperation.EQ.Equals(op))
+        if (MatchOperation.Eq.Equals(op))
         {
             return new EQPayloadMatcher();
         }
@@ -121,7 +121,7 @@ public class PayloadMatcherFactory
 
         private int DecodeInt(byte[] bytes, int offset)
         {
-            return (int)BitUtil.VH_BE_INT.Get(bytes, offset);
+            return (int)BitUtil.VhBeInt.Get(bytes, offset);
         }
 
         protected abstract bool IntCompare(int val, int threshold);
@@ -168,7 +168,7 @@ public class PayloadMatcherFactory
 
         private float DecodeFloat(byte[] bytes, int offset)
         {
-            return (float)BitUtil.VH_BE_FLOAT.Get(bytes, offset);
+            return (float)BitUtil.VhBeFloat.Get(bytes, offset);
         }
 
         protected abstract bool FloatCompare(float val, float threshold);

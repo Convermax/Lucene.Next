@@ -39,9 +39,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         mp.SetMinNaturalMergeNumDocs(2);
         IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergePolicy(mp));
         Document doc = new Document();
-        StringField idField = new StringField("id", "", Field.Store.YES);
+        StringField idField = new StringField("id", "", Field.Store.Yes);
         doc.Add(idField);
-        StringField bodyField = new StringField("body", "", Field.Store.YES);
+        StringField bodyField = new StringField("body", "", Field.Store.Yes);
         doc.Add(bodyField);
         KnnFloatVectorField vectorField = new KnnFloatVectorField("vector", new float[] { 0 });
         doc.Add(vectorField);
@@ -81,8 +81,8 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
             PostingsEnum pe = reader2.Leaves()[0].Reader().Postings(new Term("id", id));
             AssertNotNull(pe);
             int docID2 = pe.NextDoc();
-            AssertNotEquals(DocIdSetIterator.NO_MORE_DOCS, docID2);
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, pe.NextDoc());
+            AssertNotEquals(DocIdSetIterator.NoMoreDocs, docID2);
+            AssertEquals(DocIdSetIterator.NoMoreDocs, pe.NextDoc());
             Document doc2 = storedFields2.Document(docID2);
             AssertEquals(id, doc2["id"]);
             AssertEquals(body, doc2["body"]);
@@ -108,7 +108,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
 
         AssertTrue(reordered);
         SegmentReader sr = (SegmentReader)reader2.Leaves()[0].Reader();
-        string reorderedString = sr.GetSegmentInfo().info.GetDiagnostics()[BPReorderingMergePolicy.REORDERED];
+        string reorderedString = sr.GetSegmentInfo().info.GetDiagnostics()[BPReorderingMergePolicy.Reordered];
         AssertEquals("true", reorderedString);
         IOUtils.Dispose(reader1, reader2, w1, w2, dir1, dir2);
     }
@@ -120,9 +120,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         Directory dir1 = NewDirectory();
         IndexWriter w1 = new IndexWriter(dir1, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         Document doc = new Document();
-        StringField idField = new StringField("id", "", Field.Store.YES);
+        StringField idField = new StringField("id", "", Field.Store.Yes);
         doc.Add(idField);
-        StringField bodyField = new StringField("body", "", Field.Store.YES);
+        StringField bodyField = new StringField("body", "", Field.Store.Yes);
         doc.Add(bodyField);
         KnnFloatVectorField vectorField = new KnnFloatVectorField("vector", new float[] { 0 });
         doc.Add(vectorField);
@@ -178,8 +178,8 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
             PostingsEnum pe = reader2.Leaves()[0].Reader().Postings(new Term("id", id));
             AssertNotNull(pe);
             int docID2 = pe.NextDoc();
-            AssertNotEquals(DocIdSetIterator.NO_MORE_DOCS, docID2);
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, pe.NextDoc());
+            AssertNotEquals(DocIdSetIterator.NoMoreDocs, docID2);
+            AssertEquals(DocIdSetIterator.NoMoreDocs, pe.NextDoc());
             Document doc2 = storedFields2.Document(docID2);
             AssertEquals(id, doc2["id"]);
             AssertEquals(body, doc2["body"]);
@@ -205,7 +205,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
 
         AssertTrue(reordered);
         SegmentReader sr = (SegmentReader)reader2.Leaves()[0].Reader();
-        string reorderedString = sr.GetSegmentInfo().info.GetDiagnostics()[BPReorderingMergePolicy.REORDERED];
+        string reorderedString = sr.GetSegmentInfo().info.GetDiagnostics()[BPReorderingMergePolicy.Reordered];
         AssertEquals("true", reorderedString);
         IOUtils.Dispose(reader1, reader2, w1, w2, dir1, dir2);
     }
@@ -219,9 +219,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         mp.SetMinNaturalMergeNumDocs(2);
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(mp));
         Document doc = new Document();
-        StringField idField = new StringField("id", "", Field.Store.YES);
+        StringField idField = new StringField("id", "", Field.Store.Yes);
         doc.Add(idField);
-        StringField bodyField = new StringField("body", "", Field.Store.YES);
+        StringField bodyField = new StringField("body", "", Field.Store.Yes);
         doc.Add(bodyField);
         KnnFloatVectorField vectorField = new KnnFloatVectorField("vector", new float[] { 0 });
         doc.Add(vectorField);

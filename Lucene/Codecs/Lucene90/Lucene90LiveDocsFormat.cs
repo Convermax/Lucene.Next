@@ -28,22 +28,22 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     /// <summary>
     /// extension of live docs
     /// </summary>
-    private static readonly string EXTENSION = "liv";
+    private static readonly string Extension = "liv";
     /// <summary>
     /// codec of live docs
     /// </summary>
-    private static readonly string CODEC_NAME = "Lucene90LiveDocs";
+    private static readonly string CodecName = "Lucene90LiveDocs";
     /// <summary>
     /// supported version range
     /// </summary>
-    private static readonly int VERSION_START = 0;
-    private static readonly int VERSION_CURRENT = VERSION_START;
+    private static readonly int VersionStart = 0;
+    private static readonly int VersionCurrent = VersionStart;
     // 1%
     /// <summary>
     /// Deletion rate threshold for choosing sparse vs dense representation. If deletion rate is at or
     /// below this threshold, use SparseFixedBitSet; otherwise use dense FixedBitSet.
     /// </summary>
-    private static readonly double SPARSE_DENSE_THRESHOLD = 0.01;
+    private static readonly double SparseDenseThreshold = 0.01;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -55,7 +55,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     public override IBits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
         long gen = info.GetDelGen();
-        string name = IndexFileNames.FileNameFromGeneration(info.info.name, EXTENSION, gen);
+        string name = IndexFileNames.FileNameFromGeneration(info.info.name, Extension, gen);
         int maxDoc = info.info.MaxDoc();
         int delCount = info.GetDelCount();
         double deletionRate = (double)delCount / maxDoc;
@@ -64,7 +64,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
             Exception priorE = null;
             try
             {
-                CodecUtil.CheckIndexHeader(input, CODEC_NAME, VERSION_START, VERSION_CURRENT, info.info.GetId(), LongUtils.ToString(gen, Character.MaxRadix));
+                CodecUtil.CheckIndexHeader(input, CodecName, VersionStart, VersionCurrent, info.info.GetId(), LongUtils.ToString(gen, Character.MaxRadix));
                 return ReadLiveDocs(input, maxDoc, deletionRate, delCount);
             }
             catch (Exception exception)
@@ -89,7 +89,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     {
         IBits liveDocs;
         int actualDelCount;
-        if (deletionRate <= SPARSE_DENSE_THRESHOLD)
+        if (deletionRate <= SparseDenseThreshold)
         {
             SparseFixedBitSet sparse = ReadSparseFixedBitSet(input, maxDoc);
             actualDelCount = sparse.Cardinality();
@@ -154,11 +154,11 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     public override void WriteLiveDocs(IBits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
         long gen = info.GetNextDelGen();
-        string name = IndexFileNames.FileNameFromGeneration(info.info.name, EXTENSION, gen);
+        string name = IndexFileNames.FileNameFromGeneration(info.info.name, Extension, gen);
         int delCount;
         using (IndexOutput output = dir.CreateOutput(name, context))
         {
-            CodecUtil.WriteIndexHeader(output, CODEC_NAME, VERSION_CURRENT, info.info.GetId(), LongUtils.ToString(gen, Character.MaxRadix));
+            CodecUtil.WriteIndexHeader(output, CodecName, VersionCurrent, info.info.GetId(), LongUtils.ToString(gen, Character.MaxRadix));
             delCount = WriteBits(output, bits);
             CodecUtil.WriteFooter(output);
         }
@@ -201,7 +201,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     {
         if (info.HasDeletions())
         {
-            files.Add(IndexFileNames.FileNameFromGeneration(info.info.name, EXTENSION, info.GetDelGen()));
+            files.Add(IndexFileNames.FileNameFromGeneration(info.info.name, Extension, info.GetDelGen()));
         }
     }
 }

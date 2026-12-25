@@ -22,7 +22,7 @@ namespace Lucene.Analysis.NGram;
 /// </summary>
 public sealed class NGramTokenFilter : TokenFilter
 {
-    public static readonly bool DEFAULT_PRESERVE_ORIGINAL = false;
+    public static readonly bool DefaultPreserveOriginal = false;
     private readonly int minGram;
     private readonly int maxGram;
     private readonly bool preserveOriginal;
@@ -75,7 +75,7 @@ public sealed class NGramTokenFilter : TokenFilter
     /// </summary>
     /// <param name="input"><see cref="Lucene.Analysis.TokenStream"/> holding the input to be tokenized</param>
     /// <param name="gramSize">the size of n-grams to generate.</param>
-    public NGramTokenFilter(TokenStream input, int gramSize) : this(input, gramSize, gramSize, DEFAULT_PRESERVE_ORIGINAL)
+    public NGramTokenFilter(TokenStream input, int gramSize) : this(input, gramSize, gramSize, DefaultPreserveOriginal)
     {
     }
 

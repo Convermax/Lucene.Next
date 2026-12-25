@@ -19,7 +19,7 @@ public class TestLimitTokenPositionFilterFactory : BaseTokenStreamFactoryTestCas
             // if we are consuming all tokens, we can use the checks, otherwise we can't
             tokenizer.SetEnableChecks(consumeAll);
             TokenStream stream = tokenizer;
-            stream = TokenFilterFactory("LimitTokenPosition", LimitTokenPositionFilterFactory.MAX_TOKEN_POSITION_KEY, "1", LimitTokenPositionFilterFactory.CONSUME_ALL_TOKENS_KEY, Convert.ToString(consumeAll)).Create(stream);
+            stream = TokenFilterFactory("LimitTokenPosition", LimitTokenPositionFilterFactory.MaxTokenPositionKey, "1", LimitTokenPositionFilterFactory.ConsumeAllTokensKey, Convert.ToString(consumeAll)).Create(stream);
             AssertTokenStreamContents(stream, new string[] { "A1" });
         }
     }
@@ -30,7 +30,7 @@ public class TestLimitTokenPositionFilterFactory : BaseTokenStreamFactoryTestCas
         {
             TokenFilterFactory("LimitTokenPosition");
         });
-        AssertTrue("exception doesn't mention param: " + expected.GetMessage(), 0 < expected.GetMessage().IndexOf(LimitTokenPositionFilterFactory.MAX_TOKEN_POSITION_KEY));
+        AssertTrue("exception doesn't mention param: " + expected.GetMessage(), 0 < expected.GetMessage().IndexOf(LimitTokenPositionFilterFactory.MaxTokenPositionKey));
     }
 
     public virtual void TestMaxPosition1WithShingles()
@@ -49,7 +49,7 @@ public class TestLimitTokenPositionFilterFactory : BaseTokenStreamFactoryTestCas
             tokenizer.SetEnableChecks(consumeAll);
             TokenStream stream = tokenizer;
             stream = TokenFilterFactory("Shingle", "minShingleSize", "2", "maxShingleSize", "3", "outputUnigrams", "true").Create(stream);
-            stream = TokenFilterFactory("LimitTokenPosition", LimitTokenPositionFilterFactory.MAX_TOKEN_POSITION_KEY, "1", LimitTokenPositionFilterFactory.CONSUME_ALL_TOKENS_KEY, Convert.ToString(consumeAll)).Create(stream);
+            stream = TokenFilterFactory("LimitTokenPosition", LimitTokenPositionFilterFactory.MaxTokenPositionKey, "1", LimitTokenPositionFilterFactory.ConsumeAllTokensKey, Convert.ToString(consumeAll)).Create(stream);
             AssertTokenStreamContents(stream, new string[] { "one", "one two", "one two three" });
         }
     }

@@ -40,7 +40,7 @@ public abstract class BaseTermsEnum : TermsEnum
 
     public override bool SeekExact(BytesRef text)
     {
-        return SeekCeil(text) == SeekStatus.FOUND;
+        return SeekCeil(text) == SeekStatus.Found;
     }
 
     public override IOBooleanSupplier PrepareSeekExact(BytesRef text)

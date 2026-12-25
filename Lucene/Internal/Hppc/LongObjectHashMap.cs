@@ -21,7 +21,7 @@ namespace Lucene.Internal.Hppc;
 public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.LongObjectCursor<VType>>, IAccountable, ICloneable
     where VType : class
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongObjectHashMap<VType>));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongObjectHashMap<VType>));
     /// <summary>
     /// The array holding keys.
     /// </summary>
@@ -59,7 +59,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     /// <summary>
     /// New instance with sane defaults.
     /// </summary>
-    public LongObjectHashMap() : this(DEFAULT_EXPECTED_ELEMENTS)
+    public LongObjectHashMap() : this(DefaultExpectedElements)
     {
     }
 
@@ -68,7 +68,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     /// </summary>
     /// <param name = "expectedElements">The expected number of elements guaranteed not to cause buffer
     ///     expansion (inclusive).</param>
-    public LongObjectHashMap(int expectedElements) : this(expectedElements, DEFAULT_LOAD_FACTOR)
+    public LongObjectHashMap(int expectedElements) : this(expectedElements, DefaultLoadFactor)
     {
     }
 
@@ -82,7 +82,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     public LongObjectHashMap(int expectedElements, double loadFactor)
     {
         this.loadFactor = VerifyLoadFactor(loadFactor);
-        iterationSeed = ITERATION_SEED.IncrementAndGet();
+        iterationSeed = IterationSeed.IncrementAndGet();
         EnsureCapacity(expectedElements);
     }
 
@@ -407,7 +407,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
         hasEmptyKey = false;
         keys = null;
         values = null;
-        EnsureCapacity(DEFAULT_EXPECTED_ELEMENTS);
+        EnsureCapacity(DefaultExpectedElements);
     }
 
     public virtual int Size()
@@ -494,7 +494,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(keys) + SizeOfValues();
+        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys) + SizeOfValues();
     }
 
     private long SizeOfValues()
@@ -742,7 +742,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
             cloned.keys = (long[])keys.Clone();
             cloned.values = (VType[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
-            cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
+            cloned.iterationSeed = IterationSeed.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
@@ -818,7 +818,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     /// </summary>
     protected virtual double VerifyLoadFactor(double loadFactor)
     {
-        CheckLoadFactor(loadFactor, MIN_LOAD_FACTOR, MAX_LOAD_FACTOR);
+        CheckLoadFactor(loadFactor, MinLoadFactor, MaxLoadFactor);
         return loadFactor;
     }
 

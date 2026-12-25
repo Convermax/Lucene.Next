@@ -165,7 +165,7 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
             int max = TestUtil.NextInt(Random(), min, 20);
             bool preserveOriginal = TestUtil.NextInt(Random(), 0, 1) % 2 == 0;
             Analyzer a = new AnonymousAnalyzer(min, max, preserveOriginal);
-            CheckRandomData(Random(), a, 10 * RANDOM_MULTIPLIER);
+            CheckRandomData(Random(), a, 10 * RandomMultiplier);
             a.Dispose();
         }
     }
@@ -174,7 +174,7 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new EdgeNGramTokenFilter(tokenizer, min, max, preserveOriginal));
         }
 

@@ -30,7 +30,7 @@ public class SpanOrQueryNodeBuilder : IStandardQueryBuilder
         int i = 0;
         foreach (IQueryNode child in children)
         {
-            spanQueries[i++] = (SpanQuery)(child.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID));
+            spanQueries[i++] = (SpanQuery)(child.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
         }
 
         return new SpanOrQuery(spanQueries);

@@ -11,18 +11,18 @@ public class TestTrackingTmpOutputDirectoryWrapper : LuceneTestCase
         using (Directory source = NewDirectory())
         using (Directory backing = NewDirectory())
         {
-            using (IndexOutput @out = source.CreateOutput("src", IOContext.DEFAULT))
+            using (IndexOutput @out = source.CreateOutput("src", IOContext.Default))
             {
                 @out.WriteBytes(new byte[] { 1, 2, 3 }, 3);
             }
 
             TrackingTmpOutputDirectoryWrapper wrapper = new TrackingTmpOutputDirectoryWrapper(backing);
-            wrapper.CopyFrom(source, "src", "dest", IOContext.DEFAULT);
+            wrapper.CopyFrom(source, "src", "dest", IOContext.Default);
 
             AssertTrue("copyFrom must register dest in getTemporaryFiles() via createOutput()", wrapper.GetTemporaryFiles().ContainsKey("dest"));
             string tmpName = wrapper.GetTemporaryFiles().GetValueOrDefault("dest");
             AssertNotEquals("temp file name must differ from logical name", "dest", tmpName);
-            using (IndexInput @in = wrapper.OpenInput("dest", IOContext.DEFAULT))
+            using (IndexInput @in = wrapper.OpenInput("dest", IOContext.Default))
             {
                 AssertEquals(3L, @in.Length());
             }
@@ -34,7 +34,7 @@ public class TestTrackingTmpOutputDirectoryWrapper : LuceneTestCase
         using (Directory source = NewDirectory())
         using (Directory backing = NewDirectory())
         {
-            using (IndexOutput @out = source.CreateOutput("src", IOContext.DEFAULT))
+            using (IndexOutput @out = source.CreateOutput("src", IOContext.Default))
             {
                 @out.WriteBytes(new byte[] { 1, 2, 3 }, 3);
             }
@@ -42,7 +42,7 @@ public class TestTrackingTmpOutputDirectoryWrapper : LuceneTestCase
             Directory failingSource = new AnonymousFilterDirectory(source);
 
             TrackingTmpOutputDirectoryWrapper wrapper = new TrackingTmpOutputDirectoryWrapper(backing);
-            ExpectThrows<IOException>(typeof(IOException), () => wrapper.CopyFrom(failingSource, "src", "dest", IOContext.DEFAULT));
+            ExpectThrows<IOException>(typeof(IOException), () => wrapper.CopyFrom(failingSource, "src", "dest", IOContext.Default));
 
             AssertFalse("dest must not remain in getTemporaryFiles() after failed copyFrom", wrapper.GetTemporaryFiles().ContainsKey("dest"));
             AssertEquals("temp file must be deleted from backing dir after failed copyFrom", ListUtils.Of<string>(), Arrays.Stream(backing.ListAll()).Filter(f => ExtrasFS.IsExtra(f) == false).ToList());

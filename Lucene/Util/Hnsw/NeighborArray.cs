@@ -9,7 +9,7 @@ namespace Lucene.Util.Hnsw;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class NeighborArray
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(NeighborArray));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(NeighborArray));
     private readonly bool scoresDescOrder;
     private int size;
     private readonly int maxSize;
@@ -30,7 +30,7 @@ public class NeighborArray
         this.onHeapMemoryUsageListener = onHeapMemoryUsageListener;
         if (onHeapMemoryUsageListener != null)
         {
-            onHeapMemoryUsageListener(BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(nodes) + RamUsageEstimator.SizeOf(scores));
+            onHeapMemoryUsageListener(BaseRamBytesUsed + RamUsageEstimator.SizeOf(nodes) + RamUsageEstimator.SizeOf(scores));
         }
     }
 

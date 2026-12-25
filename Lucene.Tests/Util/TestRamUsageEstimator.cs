@@ -117,7 +117,7 @@ public class TestRamUsageEstimator : LuceneTestCase
             map.Put("complex " + i, new Term("foo " + i, "bar " + i));
         }
 
-        double errorFactor = COMPRESSED_REFS_ENABLED ? 0.2 : 0.3;
+        double errorFactor = CompressedRefsEnabled ? 0.2 : 0.3;
         long actual = RamUsed(map);
         long estimated = RamUsageEstimator.SizeOfObject(map);
         AssertEquals((double)actual, (double)estimated, (double)actual * errorFactor);
@@ -157,7 +157,7 @@ public class TestRamUsageEstimator : LuceneTestCase
     public virtual void TestQuery()
     {
         DisjunctionMaxQuery dismax = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("foo1", "bar1")), new TermQuery(new Term("baz1", "bam1"))), 1.0F);
-        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo2", "bar2")), Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("foo3", "baz3")).Build(), Occur.MUST_NOT).Add(dismax, Occur.MUST).Build();
+        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo2", "bar2")), Occur.Should).Add(new PhraseQuery.Builder().Add(new Term("foo3", "baz3")).Build(), Occur.MustNot).Add(dismax, Occur.Must).Build();
         long actual = RamUsed(bq);
         long estimated = RamUsageEstimator.SizeOfObject(bq);
         // sizeOfObject uses much lower default size estimate than we normally use
@@ -167,23 +167,23 @@ public class TestRamUsageEstimator : LuceneTestCase
 
     public virtual void TestReferenceSize()
     {
-        AssertTrue(NUM_BYTES_OBJECT_REF == 4 || NUM_BYTES_OBJECT_REF == 8);
-        if (Constants.JRE_IS_64BIT)
+        AssertTrue(NumBytesObjectRef == 4 || NumBytesObjectRef == 8);
+        if (Constants.JreIs64bit)
         {
-            AssertEquals("For 64 bit JVMs, reference size must be 8, unless compressed references are enabled", COMPRESSED_REFS_ENABLED ? 4 : 8, NUM_BYTES_OBJECT_REF);
+            AssertEquals("For 64 bit JVMs, reference size must be 8, unless compressed references are enabled", CompressedRefsEnabled ? 4 : 8, NumBytesObjectRef);
         }
         else
         {
-            AssertEquals("For 32bit JVMs, reference size must always be 4", 4, NUM_BYTES_OBJECT_REF);
-            AssertFalse("For 32bit JVMs, compressed references can never be enabled", COMPRESSED_REFS_ENABLED);
+            AssertEquals("For 32bit JVMs, reference size must always be 4", 4, NumBytesObjectRef);
+            AssertFalse("For 32bit JVMs, compressed references can never be enabled", CompressedRefsEnabled);
         }
     }
 
     public virtual void TestHotspotBean()
     {
-        AssumeTrue("testHotspotBean only works on 64bit JVMs.", Constants.JRE_IS_64BIT);
+        AssumeTrue("testHotspotBean only works on 64bit JVMs.", Constants.JreIs64bit);
         //AssumeTrue("testHotspotBean only works on Hotspot (OpenJDK, Oracle) virtual machines.", Optional.OfNullable(ManagementFactory.GetCompilationMXBean()).Map(CompilationMXBean.GetName()).OrElse("Unknown").StartsWith("HotSpot"));
-        AssertTrue("We should have been able to detect Hotspot's internal settings from the management bean.", JVM_IS_HOTSPOT_64BIT);
+        AssertTrue("We should have been able to detect Hotspot's internal settings from the management bean.", JvmIsHotspot64bit);
     }
 
     /// <summary>
@@ -191,14 +191,14 @@ public class TestRamUsageEstimator : LuceneTestCase
     /// </summary>
     public virtual void TestPrintValues()
     {
-        AssumeTrue("Specify -Dtests.verbose=true to print constants of RamUsageEstimator.", VERBOSE);
-        JavaSystem.Out.Println("JVM_IS_HOTSPOT_64BIT = " + JVM_IS_HOTSPOT_64BIT);
-        JavaSystem.Out.Println("COMPRESSED_REFS_ENABLED = " + COMPRESSED_REFS_ENABLED);
-        JavaSystem.Out.Println("NUM_BYTES_OBJECT_ALIGNMENT = " + NUM_BYTES_OBJECT_ALIGNMENT);
-        JavaSystem.Out.Println("NUM_BYTES_OBJECT_REF = " + NUM_BYTES_OBJECT_REF);
-        JavaSystem.Out.Println("NUM_BYTES_OBJECT_HEADER = " + NUM_BYTES_OBJECT_HEADER);
-        JavaSystem.Out.Println("NUM_BYTES_ARRAY_HEADER = " + NUM_BYTES_ARRAY_HEADER);
-        JavaSystem.Out.Println("LONG_SIZE = " + LONG_SIZE);
+        AssumeTrue("Specify -Dtests.verbose=true to print constants of RamUsageEstimator.", Verbose);
+        JavaSystem.Out.Println("JVM_IS_HOTSPOT_64BIT = " + JvmIsHotspot64bit);
+        JavaSystem.Out.Println("COMPRESSED_REFS_ENABLED = " + CompressedRefsEnabled);
+        JavaSystem.Out.Println("NUM_BYTES_OBJECT_ALIGNMENT = " + NumBytesObjectAlignment);
+        JavaSystem.Out.Println("NUM_BYTES_OBJECT_REF = " + NumBytesObjectRef);
+        JavaSystem.Out.Println("NUM_BYTES_OBJECT_HEADER = " + NumBytesObjectHeader);
+        JavaSystem.Out.Println("NUM_BYTES_ARRAY_HEADER = " + NumBytesArrayHeader);
+        JavaSystem.Out.Println("LONG_SIZE = " + LongSize);
     }
 
     private class Holder

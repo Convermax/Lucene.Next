@@ -14,8 +14,8 @@ public class TestPForUtil : LuceneTestCase
         int[] values = CreateTestData(iterations, 31);
         Directory d = new ByteBuffersDirectory();
         long endPointer = EncodeTestData(iterations, values, d);
-        IndexInput @in = d.OpenInput("test.bin", IOContext.READONCE);
-        PostingDecodingUtil pdu = Lucene104PostingsReader.VECTORIZATION_PROVIDER.NewPostingDecodingUtil(@in);
+        IndexInput @in = d.OpenInput("test.bin", IOContext.Readonce);
+        PostingDecodingUtil pdu = Lucene104PostingsReader.vectorizationProvider.NewPostingDecodingUtil(@in);
         PForUtil pforUtil = new PForUtil(new ForUtil());
         for (int i = 0; i < iterations; ++i)
         {
@@ -25,15 +25,15 @@ public class TestPForUtil : LuceneTestCase
                 continue;
             }
 
-            int[] restored = new int[ForUtil.BLOCK_SIZE];
+            int[] restored = new int[ForUtil.BlockSize];
             pforUtil.Decode(pdu, restored);
-            int[] ints = new int[ForUtil.BLOCK_SIZE];
-            for (int j = 0; j < ForUtil.BLOCK_SIZE; ++j)
+            int[] ints = new int[ForUtil.BlockSize];
+            for (int j = 0; j < ForUtil.BlockSize; ++j)
             {
                 ints[j] = checked((int)restored[j]);
             }
 
-            AssertArrayEquals(Arrays.ToString(ints), ArrayUtil.CopyOfSubArray(values, i * ForUtil.BLOCK_SIZE, (i + 1) * ForUtil.BLOCK_SIZE), ints);
+            AssertArrayEquals(Arrays.ToString(ints), ArrayUtil.CopyOfSubArray(values, i * ForUtil.BlockSize, (i + 1) * ForUtil.BlockSize), ints);
         }
 
         AssertEquals(endPointer, @in.GetFilePointer());
@@ -43,13 +43,13 @@ public class TestPForUtil : LuceneTestCase
 
     private int[] CreateTestData(int iterations, int maxBpv)
     {
-        int[] values = new int[iterations * ForUtil.BLOCK_SIZE];
+        int[] values = new int[iterations * ForUtil.BlockSize];
         for (int i = 0; i < iterations; ++i)
         {
             int bpv = TestUtil.NextInt(Random(), 0, maxBpv);
-            for (int j = 0; j < ForUtil.BLOCK_SIZE; ++j)
+            for (int j = 0; j < ForUtil.BlockSize; ++j)
             {
-                values[i * ForUtil.BLOCK_SIZE + j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)PackedInts.MaxValue(bpv));
+                values[i * ForUtil.BlockSize + j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)PackedInts.MaxValue(bpv));
                 if (Random().NextInt(100) == 0)
                 {
                     int exceptionBpv;
@@ -62,7 +62,7 @@ public class TestPForUtil : LuceneTestCase
                         exceptionBpv = Math.Min(bpv + TestUtil.NextInt(Random(), 1, 8), maxBpv);
                     }
 
-                    values[i * ForUtil.BLOCK_SIZE + j] |= Random().NextInt(1 << (exceptionBpv - bpv)) << bpv;
+                    values[i * ForUtil.BlockSize + j] |= Random().NextInt(1 << (exceptionBpv - bpv)) << bpv;
                 }
             }
         }
@@ -72,14 +72,14 @@ public class TestPForUtil : LuceneTestCase
 
     private long EncodeTestData(int iterations, int[] values, Directory d)
     {
-        IndexOutput @out = d.CreateOutput("test.bin", IOContext.DEFAULT);
+        IndexOutput @out = d.CreateOutput("test.bin", IOContext.Default);
         PForUtil pforUtil = new PForUtil(new ForUtil());
         for (int i = 0; i < iterations; ++i)
         {
-            int[] source = new int[ForUtil.BLOCK_SIZE];
-            for (int j = 0; j < ForUtil.BLOCK_SIZE; ++j)
+            int[] source = new int[ForUtil.BlockSize];
+            for (int j = 0; j < ForUtil.BlockSize; ++j)
             {
-                source[j] = values[i * ForUtil.BLOCK_SIZE + j];
+                source[j] = values[i * ForUtil.BlockSize + j];
             }
 
             pforUtil.Encode(source, @out);

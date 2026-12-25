@@ -72,18 +72,18 @@ public class Lucene90NormsFormat : NormsFormat
 
     public override NormsConsumer NormsConsumer(SegmentWriteState state)
     {
-        return new Lucene90NormsConsumer(state, DATA_CODEC, DATA_EXTENSION, METADATA_CODEC, METADATA_EXTENSION);
+        return new Lucene90NormsConsumer(state, DataCodec, DataExtension, MetadataCodec, MetadataExtension);
     }
 
     public override NormsProducer NormsProducer(SegmentReadState state)
     {
-        return new Lucene90NormsProducer(state, DATA_CODEC, DATA_EXTENSION, METADATA_CODEC, METADATA_EXTENSION);
+        return new Lucene90NormsProducer(state, DataCodec, DataExtension, MetadataCodec, MetadataExtension);
     }
 
-    private static readonly string DATA_CODEC = "Lucene90NormsData";
-    private static readonly string DATA_EXTENSION = "nvd";
-    private static readonly string METADATA_CODEC = "Lucene90NormsMetadata";
-    private static readonly string METADATA_EXTENSION = "nvm";
-    internal static readonly int VERSION_START = 0;
-    internal static readonly int VERSION_CURRENT = VERSION_START;
+    private static readonly string DataCodec = "Lucene90NormsData";
+    private static readonly string DataExtension = "nvd";
+    private static readonly string MetadataCodec = "Lucene90NormsMetadata";
+    private static readonly string MetadataExtension = "nvm";
+    internal static readonly int VersionStart = 0;
+    internal static readonly int VersionCurrent = VersionStart;
 }

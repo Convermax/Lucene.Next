@@ -30,7 +30,7 @@ public class MinShouldMatchNodeBuilder : IQueryBuilder
             throw new Exception("Unexpected number of node children: " + children.Count);
         }
 
-        Query q = (Query)(mmNode.groupQueryNode.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID));
+        Query q = (Query)(mmNode.groupQueryNode.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
         BooleanQuery booleanQuery = (BooleanQuery)(q);
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         builder.SetMinimumNumberShouldMatch(mmNode.minShouldMatch);

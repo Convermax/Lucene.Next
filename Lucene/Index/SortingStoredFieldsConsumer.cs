@@ -9,7 +9,7 @@ namespace Lucene.Index;
 
 internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
 {
-    internal static readonly CompressionMode NO_COMPRESSION = new AnonymousCompressionMode();
+    internal static readonly CompressionMode NoCompression = new AnonymousCompressionMode();
     private sealed class AnonymousCompressor : Compressor
     {
         public override void Dispose()
@@ -52,7 +52,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
         }
     }
 
-    private static readonly StoredFieldsFormat TEMP_STORED_FIELDS_FORMAT = new Lucene90CompressingStoredFieldsFormat("TempStoredFields", NO_COMPRESSION, 128 * 1024, 1, 10);
+    private static readonly StoredFieldsFormat TempStoredFieldsFormat = new Lucene90CompressingStoredFieldsFormat("TempStoredFields", NoCompression, 128 * 1024, 1, 10);
     internal TrackingTmpOutputDirectoryWrapper tmpDirectory;
     /// <summary>
     /// Tracks whether any stored field value was written; used to skip stored field reads at flush
@@ -68,7 +68,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
         if (writer == null)
         {
             this.tmpDirectory = new TrackingTmpOutputDirectoryWrapper(directory);
-            this.writer = TEMP_STORED_FIELDS_FORMAT.FieldsWriter(tmpDirectory, info, IOContext.DEFAULT);
+            this.writer = TempStoredFieldsFormat.FieldsWriter(tmpDirectory, info, IOContext.Default);
         }
     }
 
@@ -81,7 +81,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
     internal override void Flush(SegmentWriteState state, Sorter.DocMap sortMap)
     {
         base.Flush(state, sortMap);
-        StoredFieldsReader reader = TEMP_STORED_FIELDS_FORMAT.FieldsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.READONCE_SINGLETHREAD.OverrideHints(DataAccessHint.RANDOM));
+        StoredFieldsReader reader = TempStoredFieldsFormat.FieldsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.ReadonceSinglethread.OverrideHints(DataAccessHint.Random));
         // Don't pull a merge instance, since merge instances optimize for
         // sequential access while we consume stored fields in random order here.
         StoredFieldsWriter sortWriter = codec.StoredFieldsFormat().FieldsWriter(state.directory, state.segmentInfo, state.context);
@@ -179,7 +179,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
 
         public override Status NeedsField(FieldInfo fieldInfo)
         {
-            return Status.YES;
+            return Status.Yes;
         }
     }
 }

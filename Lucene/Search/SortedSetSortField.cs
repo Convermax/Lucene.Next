@@ -19,7 +19,7 @@ namespace Lucene.Search;
 /// selections happen in constant-time for performance.
 /// </para>
 /// <para>
-/// Like sorting by string, this also supports sorting missing values as first or last, via <see cref="SortField.STRING_FIRST"/> or <see cref="SortField.STRING_LAST"/>.
+/// Like sorting by string, this also supports sorting missing values as first or last, via <see cref="SortField.StringFirst"/> or <see cref="SortField.StringLast"/>.
 /// </para>
 /// </summary>
 /// <seealso cref="SortedSetSelector"/>
@@ -31,7 +31,7 @@ public class SortedSetSortField : SortField
     /// </summary>
     /// <param name = "field">Name of field to sort by. Must not be null.</param>
     /// <param name = "reverse">True if natural order should be reversed.</param>
-    public SortedSetSortField(string field, bool reverse) : this(field, reverse, SortedSetSelector.Type.MIN, null)
+    public SortedSetSortField(string field, bool reverse) : this(field, reverse, SortedSetSelector.Type.Min, null)
     {
     }
 
@@ -49,10 +49,10 @@ public class SortedSetSortField : SortField
     /// custom selector type for choosing the sort value from the set.
     /// </para>
     /// <para>
-    /// NOTE: selectors other than <see cref="Lucene.Search.SortedSetSelector.Type.MIN"/> require optional codec
+    /// NOTE: selectors other than <see cref="Lucene.Search.SortedSetSelector.Type.Min"/> require optional codec
     ///     support.
     /// </para></param>
-    public SortedSetSortField(string field, bool reverse, SortedSetSelector.Type selector, object missingValue) : base(field, SortFieldType.CUSTOM, reverse, missingValue)
+    public SortedSetSortField(string field, bool reverse, SortedSetSelector.Type selector, object missingValue) : base(field, SortFieldType.Custom, reverse, missingValue)
     {
         this.selector = selector;
     }
@@ -65,11 +65,11 @@ public class SortedSetSortField : SortField
         /// <summary>
         /// The name this provider is registered under
         /// </summary>
-        public static readonly string NAME = "SortedSetSortField";
+        public static readonly string ProviderName = "SortedSetSortField";
         /// <summary>
         /// Creates a new Provider
         /// </summary>
-        public Provider() : base(NAME)
+        public Provider() : base(ProviderName)
         {
         }
 
@@ -81,11 +81,11 @@ public class SortedSetSortField : SortField
             int missingValue = @in.ReadInt();
             if (missingValue == 1)
             {
-                return new SortedSetSortField(field, reverse, type, SortField.STRING_FIRST);
+                return new SortedSetSortField(field, reverse, type, SortField.StringFirst);
             }
             else if (missingValue == 2)
             {
-                return new SortedSetSortField(field, reverse, type, SortField.STRING_LAST);
+                return new SortedSetSortField(field, reverse, type, SortField.StringLast);
             }
 
             return new SortedSetSortField(field, reverse, type, null);
@@ -115,11 +115,11 @@ public class SortedSetSortField : SortField
         @out.WriteString(GetField());
         @out.WriteInt(reverse ? 1 : 0);
         @out.WriteInt(selector.Ordinal());
-        if (missingValue == SortField.STRING_FIRST)
+        if (missingValue == SortField.StringFirst)
         {
             @out.WriteInt(1);
         }
-        else if (missingValue == SortField.STRING_LAST)
+        else if (missingValue == SortField.StringLast)
         {
             @out.WriteInt(2);
         }
@@ -169,13 +169,13 @@ public class SortedSetSortField : SortField
         }
 
         buffer.Append(" selector=");
-        buffer.Append(selector);
+        buffer.Append(selector.Name());
         return buffer.ToString();
     }
 
     public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
-        return new AnonymousTermOrdValComparator(numHits, GetField(), missingValue == STRING_LAST, reverse, pruning, this);
+        return new AnonymousTermOrdValComparator(numHits, GetField(), missingValue == StringLast, reverse, pruning, this);
     }
 
     private sealed class AnonymousTermOrdValComparator : TermOrdValComparator
@@ -199,6 +199,6 @@ public class SortedSetSortField : SortField
 
     public override IIndexSorter GetIndexSorter()
     {
-        return new IIndexSorter.StringSorter(Provider.NAME, missingValue, reverse, this.GetValues);
+        return new IIndexSorter.StringSorter(Provider.ProviderName, missingValue, reverse, this.GetValues);
     }
 }

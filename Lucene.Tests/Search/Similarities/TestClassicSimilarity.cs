@@ -18,7 +18,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
         using (IndexWriter indexWriter = new IndexWriter(directory, NewIndexWriterConfig()))
         {
             Document document = new Document();
-            document.Add(new StringField("test", "hit", Field.Store.NO));
+            document.Add(new StringField("test", "hit", Field.Store.No));
             indexWriter.AddDocument(document);
             indexWriter.Commit();
         }
@@ -59,7 +59,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
 
     public virtual void TestBQHit()
     {
-        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("test", "hit")), Occur.SHOULD).Build();
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("test", "hit")), Occur.Should).Build();
         TopDocs topDocs = indexSearcher.Search(query, 1);
         AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
@@ -68,7 +68,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
 
     public virtual void TestBQHitOrMiss()
     {
-        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("test", "hit")), Occur.SHOULD).Add(new TermQuery(new Term("test", "miss")), Occur.SHOULD).Build();
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("test", "hit")), Occur.Should).Add(new TermQuery(new Term("test", "miss")), Occur.Should).Build();
         TopDocs topDocs = indexSearcher.Search(query, 1);
         AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
@@ -77,7 +77,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
 
     public virtual void TestBQHitOrEmpty()
     {
-        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("test", "hit")), Occur.SHOULD).Add(new TermQuery(new Term("empty", "miss")), Occur.SHOULD).Build();
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("test", "hit")), Occur.Should).Add(new TermQuery(new Term("empty", "miss")), Occur.Should).Build();
         TopDocs topDocs = indexSearcher.Search(query, 1);
         AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
@@ -139,7 +139,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
             int numOverlaps = Random().NextInt(length);
             int maxTermFrequency = 1;
             int uniqueTermCount = 1;
-            FieldInvertState state = new FieldInvertState(Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
+            FieldInvertState state = new FieldInvertState(Version.Latest.major, "foo", IndexOptions.DocsAndFreqs, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
             AssertEquals(sim2.ComputeNorm(state), sim1.ComputeNorm(state));
         }
     }

@@ -19,7 +19,7 @@ public class TestPatienceByteVectorQuery : BaseKnnVectorQueryTestCase
     internal override PatienceKnnVectorQuery GetKnnVectorQuery(string field, float[] query, int k, Query queryFilter)
     {
         KnnByteVectorQuery knnQuery = new KnnByteVectorQuery(field, FloatToBytes(query), k, queryFilter);
-        return wrapSeeded ? PatienceKnnVectorQuery.FromSeededQuery(SeededKnnVectorQuery.FromByteQuery(knnQuery, MatchNoDocsQuery.INSTANCE)) : PatienceKnnVectorQuery.FromByteQuery(knnQuery);
+        return wrapSeeded ? PatienceKnnVectorQuery.FromSeededQuery(SeededKnnVectorQuery.FromByteQuery(knnQuery, MatchNoDocsQuery.Instance)) : PatienceKnnVectorQuery.FromByteQuery(knnQuery);
     }
 
     internal override AbstractKnnVectorQuery GetThrowingKnnVectorQuery(string field, float[] vec, int k, Query query)
@@ -52,7 +52,7 @@ public class TestPatienceByteVectorQuery : BaseKnnVectorQueryTestCase
 
     internal override Field GetKnnVectorField(string name, float[] vector)
     {
-        return new KnnByteVectorField(name, FloatToBytes(vector), VectorSimilarityFunction.EUCLIDEAN);
+        return new KnnByteVectorField(name, FloatToBytes(vector), VectorSimilarityFunction.Euclidean);
     }
 
     public virtual void TestToString()

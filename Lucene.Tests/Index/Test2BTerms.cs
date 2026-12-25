@@ -11,12 +11,12 @@ namespace Lucene.Index;
 
 [SuppressCodecs("SimpleText", "Direct")]
 [Monster("very slow, use 5g minimum heap")]
-[TimeoutSuite(millis: 80 * TimeUnits.HOUR)]
+[TimeoutSuite(millis: 80 * TimeUnits.Hour)]
 [SuppressSysoutChecks(bugUrl: "Stuff gets printed")]
 public class Test2BTerms : LuceneTestCase
 {
-    private static readonly int TOKEN_LEN = 5;
-    private static readonly BytesRef bytes = new BytesRef(TOKEN_LEN);
+    private static readonly int TokenLen = 5;
+    private static readonly BytesRef bytes = new BytesRef(TokenLen);
     private sealed class MyTokenStream : TokenStream
     {
         private readonly int tokensPerDoc;
@@ -25,11 +25,11 @@ public class Test2BTerms : LuceneTestCase
         private int nextSave;
         private long termCounter;
         private readonly Random random;
-        public MyTokenStream(Random random, int tokensPerDoc) : base(new MyAttributeFactory(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY))
+        public MyTokenStream(Random random, int tokensPerDoc) : base(new MyAttributeFactory(AttributeFactory.DefaultAttributeFactory))
         {
             this.tokensPerDoc = tokensPerDoc;
             AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-            bytes.length = TOKEN_LEN;
+            bytes.length = TokenLen;
             this.random = random;
             nextSave = TestUtil.NextInt(random, 500000, 1000000);
         }
@@ -122,14 +122,14 @@ public class Test2BTerms : LuceneTestCase
         // MockDirectoryWrapper dir = newFSDirectory(new File("/p/lucene/indices/2bindex"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
         // don't double-checkindex
         dir.SetCheckIndexOnClose(false);
         if (true)
         {
-            IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+            IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
             w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
             MergePolicy mp = w.GetConfig().GetMergePolicy();
             if (mp is LogByteSizeMergePolicy)
@@ -140,8 +140,8 @@ public class Test2BTerms : LuceneTestCase
 
             Document doc = new Document();
             MyTokenStream ts = new MyTokenStream(Random(), TERMS_PER_DOC);
-            FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
-            customType.SetIndexOptions(IndexOptions.DOCS);
+            FieldType customType = new FieldType(TextField.TypeNotStored);
+            customType.SetIndexOptions(IndexOptions.Docs);
             customType.SetOmitNorms(true);
             Field field = new Field("field", ts, customType);
             doc.Add(field);
@@ -153,7 +153,7 @@ public class Test2BTerms : LuceneTestCase
             {
                 long t0 = JavaSystem.NanoTime();
                 w.AddDocument(doc);
-                JavaSystem.Out.Println(i + " of " + numDocs + " " + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms");
+                JavaSystem.Out.Println(i + " of " + numDocs + " " + TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - t0) + " ms");
             }
 
             savedTerms = ts.savedTerms;
@@ -224,11 +224,11 @@ public class Test2BTerms : LuceneTestCase
                 failed = true;
             }
 
-            JavaSystem.Out.Println("  took " + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms");
+            JavaSystem.Out.Println("  took " + TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - t0) + " ms");
             TermsEnum.SeekStatus result = termsEnum.SeekCeil(term);
-            if (result != TermsEnum.SeekStatus.FOUND)
+            if (result != TermsEnum.SeekStatus.Found)
             {
-                if (result == TermsEnum.SeekStatus.END)
+                if (result == TermsEnum.SeekStatus.End)
                 {
                     JavaSystem.Out.Println("  FAILED: got END");
                 }

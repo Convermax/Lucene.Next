@@ -30,8 +30,8 @@ public class SnowballPorterFilterFactory : TokenFilterFactory, IResourceLoaderAw
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "snowballPorter";
-    public static readonly string PROTECTED_TOKENS = "protected";
+    public static readonly string Name = "snowballPorter";
+    public static readonly string ProtectedTokens = "protected";
     private readonly string language;
     private readonly string wordFiles;
     private Type stemClass;
@@ -50,7 +50,7 @@ public class SnowballPorterFilterFactory : TokenFilterFactory, IResourceLoaderAw
         }
 
         language = lang;
-        wordFiles = Get(args, PROTECTED_TOKENS);
+        wordFiles = Get(args, ProtectedTokens);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

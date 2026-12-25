@@ -22,11 +22,11 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class TimSorter : Sorter
 {
-    internal static readonly int MINRUN = 32;
-    internal static readonly int THRESHOLD = 64;
+    internal static readonly int Minrun = 32;
+    internal static readonly int Threshold = 64;
     // depends on MINRUN
-    internal static readonly int STACKSIZE = 49;
-    internal static readonly int MIN_GALLOP = 7;
+    internal static readonly int Stacksize = 49;
+    internal static readonly int MinGallop = 7;
     internal readonly int maxTempSlots;
     internal int minRun;
     internal int to;
@@ -39,7 +39,7 @@ public abstract class TimSorter : Sorter
     ///     merges</param>
     protected TimSorter(int maxTempSlots) : base()
     {
-        runEnds = new int[1 + STACKSIZE];
+        runEnds = new int[1 + Stacksize];
         this.maxTempSlots = maxTempSlots;
     }
 
@@ -48,7 +48,7 @@ public abstract class TimSorter : Sorter
     /// </summary>
     internal static int MinRun(int length)
     {
-        if (Asserts.Enabled && !(length >= MINRUN))
+        if (Asserts.Enabled && !(length >= Minrun))
             throw new InvalidOperationException("length>=MINRUN");
         int n = length;
         int r = 0;
@@ -59,7 +59,7 @@ public abstract class TimSorter : Sorter
         }
 
         int minRun = n + r;
-        if (Asserts.Enabled && !(minRun >= MINRUN && minRun <= THRESHOLD))
+        if (Asserts.Enabled && !(minRun >= Minrun && minRun <= Threshold))
             throw new InvalidOperationException("minRun>=MINRUN&&minRun<=THRESHOLD");
         return minRun;
     }
@@ -179,7 +179,7 @@ public abstract class TimSorter : Sorter
         runEnds[0] = from;
         this.to = to;
         int length = to - from;
-        this.minRun = length <= THRESHOLD ? length : MinRun(length);
+        this.minRun = length <= Threshold ? length : MinRun(length);
     }
 
     internal virtual void MergeAt(int n)
@@ -293,7 +293,7 @@ public abstract class TimSorter : Sorter
         int i = 0, j = mid + 1, dest = lo + 1;
         for (; ; )
         {
-            for (int count = 0; count < MIN_GALLOP;)
+            for (int count = 0; count < MinGallop;)
             {
                 if (i >= len1 || j >= hi)
                 {
@@ -342,7 +342,7 @@ public abstract class TimSorter : Sorter
 
         for (; ; )
         {
-            for (int count = 0; count < MIN_GALLOP;)
+            for (int count = 0; count < MinGallop;)
             {
                 if (i < lo || j < 0)
                 {

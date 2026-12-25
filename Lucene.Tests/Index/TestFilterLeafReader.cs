@@ -67,13 +67,13 @@ public class TestFilterLeafReader : LuceneTestCase
             public override int NextDoc()
             {
                 int doc;
-                while ((doc = @in.NextDoc()) != NO_MORE_DOCS)
+                while ((doc = @in.NextDoc()) != NoMoreDocs)
                 {
                     if ((doc % 2) == 1)
                         return doc;
                 }
 
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
         }
 
@@ -100,7 +100,7 @@ public class TestFilterLeafReader : LuceneTestCase
             PostingsEnum postings = null;
             while (termsEnum.Next() != null)
             {
-                postings = termsEnum.Postings(postings, PostingsEnum.NONE);
+                postings = termsEnum.Postings(postings, PostingsEnum.None);
                 docsWithTerms.Or(postings);
             }
 
@@ -141,13 +141,13 @@ public class TestFilterLeafReader : LuceneTestCase
         Directory directory = NewDirectory();
         IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document d1 = new Document();
-        d1.Add(NewTextField("default", "one two", Field.Store.YES));
+        d1.Add(NewTextField("default", "one two", Field.Store.Yes));
         writer.AddDocument(d1);
         Document d2 = new Document();
-        d2.Add(NewTextField("default", "one three", Field.Store.YES));
+        d2.Add(NewTextField("default", "one three", Field.Store.Yes));
         writer.AddDocument(d2);
         Document d3 = new Document();
-        d3.Add(NewTextField("default", "two four", Field.Store.YES));
+        d3.Add(NewTextField("default", "two four", Field.Store.Yes));
         writer.AddDocument(d3);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -168,9 +168,9 @@ public class TestFilterLeafReader : LuceneTestCase
             AssertTrue(terms.Term().Utf8ToString().IndexOf('e') != -1);
         }
 
-        AssertEquals(TermsEnum.SeekStatus.FOUND, terms.SeekCeil(new BytesRef("one")));
-        PostingsEnum positions = terms.Postings(null, PostingsEnum.ALL);
-        while (positions.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+        AssertEquals(TermsEnum.SeekStatus.Found, terms.SeekCeil(new BytesRef("one")));
+        PostingsEnum positions = terms.Postings(null, PostingsEnum.All);
+        while (positions.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
             AssertTrue((positions.DocID() % 2) == 1);
         }

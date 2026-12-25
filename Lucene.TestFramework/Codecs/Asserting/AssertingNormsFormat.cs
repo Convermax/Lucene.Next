@@ -56,7 +56,7 @@ public class AssertingNormsFormat : NormsFormat
             NumericDocValues values = valuesProducer.GetNorms(field);
             int docID;
             int lastDocID = -1;
-            while ((docID = values.NextDoc()) != NO_MORE_DOCS)
+            while ((docID = values.NextDoc()) != NoMoreDocs)
             {
                 if (Asserts.Enabled && !(docID >= 0 && docID < maxDoc))
                     throw new InvalidOperationException("docID>=0&&docID<maxDoc");

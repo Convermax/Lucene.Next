@@ -19,7 +19,7 @@ internal abstract class DisjunctionScorer : Scorer
         }
 
         this.numClauses = subScorers.Count;
-        this.needsScores = scoreMode != ScoreMode.COMPLETE_NO_SCORES;
+        this.needsScores = scoreMode != ScoreMode.CompleteNoScores;
         bool hasApproximation = false;
         float sumMatchCost = 0;
         long sumApproxCost = 0;

@@ -9,22 +9,22 @@ namespace Lucene.Codecs.Hnsw;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class DefaultFlatVectorScorer : IFlatVectorsScorer
 {
-    public static readonly DefaultFlatVectorScorer INSTANCE = new DefaultFlatVectorScorer();
+    public static readonly DefaultFlatVectorScorer Instance = new DefaultFlatVectorScorer();
     public virtual IRandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
         switch (vectorValues.GetEncoding())
         {
-            case VectorEncoding.FLOAT32:
+            case VectorEncoding.Float32:
                 {
                     return new FloatScoringSupplier((FloatVectorValues)vectorValues, similarityFunction);
                 }
 
-            case VectorEncoding.FLOAT16:
+            case VectorEncoding.Float16:
                 {
                     return new Float16ScoringSupplier((Float16VectorValues)vectorValues, similarityFunction);
                 }
 
-            case VectorEncoding.BYTE:
+            case VectorEncoding.Byte:
                 {
                     return new ByteScoringSupplier((ByteVectorValues)vectorValues, similarityFunction);
                 }
@@ -123,7 +123,7 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
 
         public override string ToString()
         {
-            return "ByteScoringSupplier(similarityFunction=" + similarityFunction + ")";
+            return "ByteScoringSupplier(similarityFunction=" + similarityFunction.Name() + ")";
         }
     }
 
@@ -176,7 +176,7 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
 
         public override string ToString()
         {
-            return "FloatScoringSupplier(similarityFunction=" + similarityFunction + ")";
+            return "FloatScoringSupplier(similarityFunction=" + similarityFunction.Name() + ")";
         }
     }
 
@@ -219,7 +219,7 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
 
         public override string ToString()
         {
-            return "Float16ScoringSupplier(similarityFunction=" + similarityFunction + ")";
+            return "Float16ScoringSupplier(similarityFunction=" + similarityFunction.Name() + ")";
         }
     }
 

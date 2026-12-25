@@ -20,7 +20,7 @@ public class TestQueryUtils : LuceneTestCase
         for (int i = 0; i < 5; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("f", "v", Field.Store.NO));
+            doc.Add(NewTextField("f", "v", Field.Store.No));
             iw.AddDocument(doc);
         }
 
@@ -91,7 +91,7 @@ public class TestQueryUtils : LuceneTestCase
         for (int i = 0; i < 5; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("f", "v", Field.Store.NO));
+            doc.Add(NewTextField("f", "v", Field.Store.No));
             iw.AddDocument(doc);
         }
 
@@ -118,7 +118,7 @@ public class TestQueryUtils : LuceneTestCase
         for (int i = 0; i < 5; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("f", "v", Field.Store.NO));
+            doc.Add(NewTextField("f", "v", Field.Store.No));
             iw.AddDocument(doc);
         }
 
@@ -201,7 +201,7 @@ public class TestQueryUtils : LuceneTestCase
     // Broken query variants
     // ---------------------------------------------------------------------------
     /// <summary>
-    /// advance() always returns NO_MORE_DOCS regardless of whether matches exist.
+    /// advance() always returns NoMoreDocs regardless of whether matches exist.
     /// </summary>
     private sealed class BrokenAdvanceQuery : BrokenQuery
     {
@@ -234,7 +234,7 @@ public class TestQueryUtils : LuceneTestCase
 
             public override int Advance(int target)
             {
-                return docId[0] = NO_MORE_DOCS;
+                return docId[0] = NoMoreDocs;
             }
 
             public override long Cost()
@@ -288,7 +288,7 @@ public class TestQueryUtils : LuceneTestCase
             public override int Advance(int target)
             {
                 int doc = innerIter.Advance(target);
-                if (doc != NO_MORE_DOCS)
+                if (doc != NoMoreDocs)
                 {
                     // skip one too far
                     doc = innerIter.NextDoc();
@@ -503,7 +503,7 @@ public class TestQueryUtils : LuceneTestCase
     }
 
     /// <summary>
-    /// nextDoc() returns NO_MORE_DOCS after the very first call, even when further matches remain.
+    /// nextDoc() returns NoMoreDocs after the very first call, even when further matches remain.
     /// advance() is unaffected so a freshly created scorer (as used by assertNoPastSegmentEnd) can
     /// still find documents past the prematurely stopped position.
     /// </summary>
@@ -538,7 +538,7 @@ public class TestQueryUtils : LuceneTestCase
             public override int NextDoc()
             {
                 if (exhausted[0])
-                    return docId[0] = NO_MORE_DOCS;
+                    return docId[0] = NoMoreDocs;
                 exhausted[0] = true;
                 return docId[0] = innerIter.NextDoc();
             }

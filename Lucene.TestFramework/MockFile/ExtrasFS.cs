@@ -2,7 +2,7 @@ namespace Lucene.Tests.MockFile;
 
 public class ExtrasFS : FilterFileSystemProvider
 {
-    private static readonly string EXTRA_FILE_NAME = "extra0";
+    private static readonly string ExtraFileName = "extra0";
     internal readonly bool active;
     internal readonly bool createDirectory;
     /// <summary>
@@ -25,7 +25,7 @@ public class ExtrasFS : FilterFileSystemProvider
             // lets add a bogus file... if this fails, we don't care, its best effort.
             try
             {
-                FileSystemInfo target = dir.Resolve(EXTRA_FILE_NAME);
+                FileSystemInfo target = dir.Resolve(ExtraFileName);
                 if (createDirectory)
                 {
                     base.CreateDirectory(target, new FileAttribute<object>[0]);
@@ -49,6 +49,6 @@ public class ExtrasFS : FilterFileSystemProvider
     /// <returns>Return true if {@code fileName} is one of the extra files added by this class.</returns>
     public static bool IsExtra(string fileName)
     {
-        return fileName.Equals(EXTRA_FILE_NAME);
+        return fileName.Equals(ExtraFileName);
     }
 }

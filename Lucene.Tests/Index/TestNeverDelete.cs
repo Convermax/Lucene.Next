@@ -14,7 +14,7 @@ public class TestNeverDelete : LuceneTestCase
     {
         FileSystemInfo tmpDir = CreateTempDir("TestNeverDelete");
         BaseDirectoryWrapper d = NewFSDirectory(tmpDir);
-        RandomIndexWriter w = new RandomIndexWriter(Random(), d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance));
         w.w.GetConfig().SetMaxBufferedDocs(TestUtil.NextInt(Random(), 5, 30));
         w.Commit();
         ThreadWrapper[] indexThreads = new ThreadWrapper[Random().NextInt(4)];
@@ -32,7 +32,7 @@ public class TestNeverDelete : LuceneTestCase
         while (++iterations < stopIterations)
         {
             IndexCommit ic = r.GetIndexCommit();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: check files: " + JavaText.Format(ic.GetFileNames()));
             }
@@ -74,8 +74,8 @@ public class TestNeverDelete : LuceneTestCase
                 while (docCount < stopIterations)
                 {
                     Document doc = new Document();
-                    doc.Add(NewStringField("dc", "" + docCount, Field.Store.YES));
-                    doc.Add(NewTextField("field", "here is some text", Field.Store.YES));
+                    doc.Add(NewStringField("dc", "" + docCount, Field.Store.Yes));
+                    doc.Add(NewTextField("field", "here is some text", Field.Store.Yes));
                     w.AddDocument(doc);
                     if (docCount % 13 == 0)
                     {

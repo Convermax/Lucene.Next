@@ -32,6 +32,6 @@ public class Or : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:or({0})", sources.Stream().Map(IntervalFunction.ToString()).Collect(Collectors.Joining(" ")));
+        return String.Format(Locale.Root, "fn:or({0})", sources.Stream().Map(IntervalFunction.ToString()).Collect(Collectors.Joining(" ")));
     }
 }

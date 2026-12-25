@@ -25,7 +25,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Simple, true);
             TokenStream ts = new FlattenGraphFilter(tokenizer);
             return new TokenStreamComponents(tokenizer, ts);
         }
@@ -426,10 +426,10 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
     }
 
     /// <summary>
-    /// adds POS_SEP bytes between bytes to match TokenStreamToAutomaton format.
+    /// adds PosSep bytes between bytes to match TokenStreamToAutomaton format.
     /// </summary>
     /// <param name = "acceptStrings">Byte refs of accepted strings. Each byte is a transition</param>
-    /// <returns>List of ByteRefs where each byte is separated by a POS_SEP byte.</returns>
+    /// <returns>List of ByteRefs where each byte is separated by a PosSep byte.</returns>
     private IList<BytesRef> CreateAcceptStringsWithPosSep(IList<BytesRef> acceptStrings)
     {
         IList<BytesRef> acceptStringsWithPosSep = new List<BytesRef>();
@@ -443,7 +443,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
                 withPosSep.bytes[i * 2] = acceptString.bytes[i];
                 if (i * 2 + 1 < withPosSep.length)
                 {
-                    withPosSep.bytes[i * 2 + 1] = TokenStreamToAutomaton.POS_SEP;
+                    withPosSep.bytes[i * 2 + 1] = TokenStreamToAutomaton.PosSep;
                 }
             }
 

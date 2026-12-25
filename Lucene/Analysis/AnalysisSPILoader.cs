@@ -13,7 +13,7 @@ public sealed class AnalysisSPILoader<S>
     private volatile IDictionary<string, Type> services = Collections.EmptyMap<string, Type>();
     private volatile ISet<string> originalNames = Collections.EmptySet<string>();
     private readonly Type clazz;
-    private static readonly Regex SERVICE_NAME_PATTERN = new Regex("^[a-zA-Z][a-zA-Z0-9_]+$", RegexOptions.Compiled);
+    private static readonly Regex ServiceNamePattern = new Regex("^[a-zA-Z][a-zA-Z0-9_]+$", RegexOptions.Compiled);
     public AnalysisSPILoader(Type clazz) : this(clazz, null)
     {
     }
@@ -66,7 +66,7 @@ public sealed class AnalysisSPILoader<S>
                 try
                 {
                     originalName = AnalysisSPILoader<S>.LookupSPIName(service);
-                    name = originalName.ToLowerCase(Locale.ROOT);
+                    name = originalName.ToLowerCase(Locale.Root);
                     if (!IsValidName(originalName))
                     {
                         throw new ServiceConfigurationError("The name " + originalName + " for " + service.GetName() + " is invalid: Allowed characters are (English) alphabet, digits, and underscore. It should be started with an alphabet.");
@@ -83,7 +83,7 @@ public sealed class AnalysisSPILoader<S>
 
                 if (name == null)
                 {
-                    throw new ServiceConfigurationError("The class name " + service.GetName() + " has no service name field: [public static final String NAME]", cause);
+                    throw new ServiceConfigurationError("The class name " + service.GetName() + " has no service name field: [public static readonly string Name]", cause);
                 }
 
                 // only add the first one for each name, later services will be ignored
@@ -116,7 +116,7 @@ public sealed class AnalysisSPILoader<S>
 
     private bool IsValidName(string name)
     {
-        return SERVICE_NAME_PATTERN.Matcher(name).Matches();
+        return ServiceNamePattern.Matcher(name).Matches();
     }
 
     public S NewInstance(string name, Dictionary<string, string> args)
@@ -127,7 +127,7 @@ public sealed class AnalysisSPILoader<S>
 
     public Type LookupClass(string name)
     {
-        Type? service = services.GetValueOrDefaultNullable(name.ToLowerCase(Locale.ROOT));
+        Type? service = services.GetValueOrDefaultNullable(name.ToLowerCase(Locale.Root));
         if (service != null)
         {
             return service;
@@ -144,18 +144,18 @@ public sealed class AnalysisSPILoader<S>
     }
 
     /// <summary>
-    /// Looks up SPI name (static "NAME" field) with appropriate modifiers. Also it must be a String
+    /// Looks up SPI name (static "Name" field) with appropriate modifiers. Also it must be a String
     /// class and declared in the concrete class.
     /// </summary>
     /// <returns>the SPI name</returns>
-    /// <exception cref="NoSuchFieldException">- if the "NAME" field is not defined.</exception>
-    /// <exception cref="InvalidOperationException">- if the "NAME" field does not have appropriate modifiers or
+    /// <exception cref="NoSuchFieldException">- if the "Name" field is not defined.</exception>
+    /// <exception cref="InvalidOperationException">- if the "Name" field does not have appropriate modifiers or
     ///     isn't a String field.</exception>
     public static string LookupSPIName(Type service)
     {
-        FieldInfo field = service.GetField("NAME");
+        FieldInfo field = service.GetField("Name");
         if (field is null)
-            throw new NoSuchFieldException("NAME");
+            throw new NoSuchFieldException("Name");
         if (field.IsStatic && (field.IsInitOnly || field.IsLiteral) && Objects.Equals(field.DeclaringType, service) && Objects.Equals(field.FieldType, typeof(string)))
         {
             return (string)field.GetValue(null);

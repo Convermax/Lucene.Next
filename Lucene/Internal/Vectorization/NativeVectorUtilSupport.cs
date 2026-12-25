@@ -43,12 +43,12 @@ namespace Lucene.Internal.Vectorization;
 internal sealed class NativeVectorUtilSupport : IVectorUtilSupport
 {
     private readonly IVectorUtilSupport delegateVectorUtilSupport;
-    public static readonly AddressLayout POINTER = ValueLayout.ADDRESS;
-    private static readonly Linker LINKER = Linker.NativeLinker();
-    private static readonly SymbolLookup SYMBOL_LOOKUP;
+    public static readonly AddressLayout Pointer = ValueLayout.ADDRESS;
+    private static readonly Linker Linker = Linker.NativeLinker();
+    private static readonly SymbolLookup SymbolLookup;
     private static bool isLibraryLoaded;
     // TODO: Make this dynamic?
-    public static readonly string NATIVE_VECTOR_LIBRARY_NAME = "dotProduct";
+    public static readonly string NativeVectorLibraryName = "dotProduct";
     public NativeVectorUtilSupport(IVectorUtilSupport vectorUtilSupport)
     {
         this.delegateVectorUtilSupport = vectorUtilSupport;
@@ -59,7 +59,7 @@ internal sealed class NativeVectorUtilSupport : IVectorUtilSupport
         try
         {
             // Attempt to load the library
-            System.LoadLibrary(NATIVE_VECTOR_LIBRARY_NAME);
+            System.LoadLibrary(NativeVectorLibraryName);
             // If successful, set the flag to true
             isLibraryLoaded = true;
         }
@@ -67,29 +67,29 @@ internal sealed class NativeVectorUtilSupport : IVectorUtilSupport
         {
             // If the library loading fails, set the flag to false
             isLibraryLoaded = false;
-            Logger.GetLogger(typeof(NativeVectorUtilSupport).GetName()).Warning("No native library" + NATIVE_VECTOR_LIBRARY_NAME + " found : " + e.GetMessage());
+            Logger.GetLogger(typeof(NativeVectorUtilSupport).GetName()).Warning("No native library" + NativeVectorLibraryName + " found : " + e.GetMessage());
         }
     }
 
     // Function descriptors
     // (POINTER, POINTER, INT) -> INT
-    private static readonly FunctionDescriptor twoPointerIntToInt = FunctionDescriptor.Of(JAVA_INT, POINTER, POINTER, JAVA_INT);
+    private static readonly FunctionDescriptor twoPointerIntToInt = FunctionDescriptor.Of(JAVA_INT, Pointer, Pointer, JAVA_INT);
     // (POINTER, POINTER, INT) -> LONG
-    private static readonly FunctionDescriptor twoPointerIntToLong = FunctionDescriptor.Of(JAVA_LONG, POINTER, POINTER, JAVA_INT);
+    private static readonly FunctionDescriptor twoPointerIntToLong = FunctionDescriptor.Of(JAVA_LONG, Pointer, Pointer, JAVA_INT);
     // (POINTER, POINTER, INT) -> FLOAT
-    private static readonly FunctionDescriptor twoPointerIntToFloat = FunctionDescriptor.Of(JAVA_FLOAT, POINTER, POINTER, JAVA_INT);
+    private static readonly FunctionDescriptor twoPointerIntToFloat = FunctionDescriptor.Of(JAVA_FLOAT, Pointer, Pointer, JAVA_INT);
     // (POINTER, POINTER, FLOAT, FLOAT, FLOAT, FLOAT, INT) -> FLOAT
-    private static readonly FunctionDescriptor minMaxScalarQuantizeDesc = FunctionDescriptor.Of(JAVA_FLOAT, POINTER, POINTER, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_INT);
+    private static readonly FunctionDescriptor minMaxScalarQuantizeDesc = FunctionDescriptor.Of(JAVA_FLOAT, Pointer, Pointer, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_INT);
     // (POINTER, FLOAT, FLOAT, FLOAT, FLOAT, FLOAT, FLOAT, INT) -> FLOAT
-    private static readonly FunctionDescriptor recalculateOffsetDesc = FunctionDescriptor.Of(JAVA_FLOAT, POINTER, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_INT);
+    private static readonly FunctionDescriptor recalculateOffsetDesc = FunctionDescriptor.Of(JAVA_FLOAT, Pointer, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_INT);
     // (POINTER, POINTER, DOUBLE, INT) -> INT
-    private static readonly FunctionDescriptor filterByScoreDesc = FunctionDescriptor.Of(JAVA_INT, POINTER, POINTER, JAVA_DOUBLE, JAVA_INT);
+    private static readonly FunctionDescriptor filterByScoreDesc = FunctionDescriptor.Of(JAVA_INT, Pointer, Pointer, JAVA_DOUBLE, JAVA_INT);
     // (POINTER, BYTE, INT) -> POINTER
-    private static readonly FunctionDescriptor l2normalizeDesc = FunctionDescriptor.Of(POINTER, POINTER, JAVA_BYTE, JAVA_INT);
+    private static readonly FunctionDescriptor l2normalizeDesc = FunctionDescriptor.Of(Pointer, Pointer, JAVA_BYTE, JAVA_INT);
     // (POINTER, INT) -> void
-    private static readonly FunctionDescriptor expand8Desc = FunctionDescriptor.OfVoid(POINTER, JAVA_INT);
+    private static readonly FunctionDescriptor expand8Desc = FunctionDescriptor.OfVoid(Pointer, JAVA_INT);
     // (POINTER, INT, INT, INT) -> INT
-    private static readonly FunctionDescriptor findNextGEQDesc = FunctionDescriptor.Of(JAVA_INT, POINTER, JAVA_INT, JAVA_INT, JAVA_INT);
+    private static readonly FunctionDescriptor findNextGEQDesc = FunctionDescriptor.Of(JAVA_INT, Pointer, JAVA_INT, JAVA_INT, JAVA_INT);
     // Method handles
     private static readonly MethodHandle dotProduct $MH ; private static readonly MethodHandle squareDistance $MH ; private static readonly MethodHandle cosine $MH ; private static readonly MethodHandle dotProductFloat $MH ; private static readonly MethodHandle squareDistanceFloat $MH ; private static readonly MethodHandle cosineFloat $MH ; private static readonly MethodHandle int4SquareDistance $MH ; private static readonly MethodHandle int4SquareDistanceSinglePacked $MH ; private static readonly MethodHandle int4SquareDistanceBothPacked $MH ; private static readonly MethodHandle uint8SquareDistance $MH ; private static readonly MethodHandle uint8DotProduct $MH ; private static readonly MethodHandle int4DotProduct $MH ; private static readonly MethodHandle int4DotProductSinglePacked $MH ; private static readonly MethodHandle int4DotProductBothPacked $MH ; private static readonly MethodHandle int4BitDotProduct $MH ; private static readonly MethodHandle int4DibitDotProduct $MH ; private static readonly MethodHandle minMaxScalarQuantize $MH ; private static readonly MethodHandle recalculateScalarQuantizationOffset $MH ; private static readonly MethodHandle filterByScore $MH ; private static readonly MethodHandle l2normalize $MH ; private static readonly MethodHandle expand8 $MH ; private static readonly MethodHandle findNextGEQ $MH ; public static bool IsLibraryLoaded()
     {
@@ -101,7 +101,7 @@ internal sealed class NativeVectorUtilSupport : IVectorUtilSupport
         if (isLibraryLoaded)
         {
             SymbolLookup loaderLookup = SymbolLookup.LoaderLookup();
-            SYMBOL_LOOKUP = ((name) => loaderLookup.Find(name).Or((() => LINKER.DefaultLookup().Find(name))));
+            SymbolLookup = ((name) => loaderLookup.Find(name).Or((() => Linker.DefaultLookup().Find(name))));
             // Each method handle with a unique native method name
             dotProduct $
             MH = GetMethodHandle("dotProduct", twoPointerIntToInt);
@@ -148,13 +148,13 @@ internal sealed class NativeVectorUtilSupport : IVectorUtilSupport
             findNextGEQ $
             MH = GetMethodHandle("findNextGEQ", findNextGEQDesc);
         }
-        else if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+        else if (Constants.NativeDotProductEnabled)
         {
             throw new Exception("Native library dotProduct missing!");
         }
         else
         {
-            SYMBOL_LOOKUP = null;
+            SymbolLookup = null;
             dotProduct $
             MH = null;
             squareDistance $
@@ -204,8 +204,8 @@ internal sealed class NativeVectorUtilSupport : IVectorUtilSupport
 
     private static MethodHandle GetMethodHandle(string methodName, FunctionDescriptor descriptor)
     {
-        MethodHandle mh = SYMBOL_LOOKUP.Find(methodName).Map(((addr) => LINKER.DowncallHandle(addr, descriptor, Linker.Option.Critical(true)))).OrElse(null);
-        if (mh == null && Constants.NATIVE_STRICT_MODE)
+        MethodHandle mh = SymbolLookup.Find(methodName).Map(((addr) => Linker.DowncallHandle(addr, descriptor, Linker.Option.Critical(true)))).OrElse(null);
+        if (mh == null && Constants.NativeStrictMode)
         {
             throw new Exception("C code for " + methodName + " was not linked!");
         }

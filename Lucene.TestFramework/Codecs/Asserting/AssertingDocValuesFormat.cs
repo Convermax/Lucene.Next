@@ -57,7 +57,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
             NumericDocValues values = valuesProducer.GetNumeric(field);
             int docID;
             int lastDocID = -1;
-            while ((docID = values.NextDoc()) != NO_MORE_DOCS)
+            while ((docID = values.NextDoc()) != NoMoreDocs)
             {
                 if (Asserts.Enabled && !(docID >= 0 && docID < maxDoc))
                     throw new InvalidOperationException("docID>=0&&docID<maxDoc");
@@ -75,7 +75,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
             BinaryDocValues values = valuesProducer.GetBinary(field);
             int docID;
             int lastDocID = -1;
-            while ((docID = values.NextDoc()) != NO_MORE_DOCS)
+            while ((docID = values.NextDoc()) != NoMoreDocs)
             {
                 if (Asserts.Enabled && !(docID >= 0 && docID < maxDoc))
                     throw new InvalidOperationException("docID>=0&&docID<maxDoc");
@@ -116,7 +116,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
             FixedBitSet seenOrds = new FixedBitSet(valueCount);
             int docID;
             int lastDocID = -1;
-            while ((docID = values.NextDoc()) != NO_MORE_DOCS)
+            while ((docID = values.NextDoc()) != NoMoreDocs)
             {
                 if (Asserts.Enabled && !(docID >= 0 && docID < maxDoc))
                     throw new InvalidOperationException("docID>=0&&docID<maxDoc");
@@ -141,7 +141,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
             while (true)
             {
                 int docID = values.NextDoc();
-                if (docID == NO_MORE_DOCS)
+                if (docID == NoMoreDocs)
                 {
                     break;
                 }
@@ -190,7 +190,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
             while (true)
             {
                 int docID = values.NextDoc();
-                if (docID == NO_MORE_DOCS)
+                if (docID == NoMoreDocs)
                 {
                     break;
                 }
@@ -264,7 +264,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.NUMERIC))
+            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.Numeric))
                 throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.NUMERIC");
             NumericDocValues values = @in.GetNumeric(field);
             if (Asserts.Enabled && !(values != null))
@@ -281,7 +281,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.BINARY))
+            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.Binary))
                 throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.BINARY");
             BinaryDocValues values = @in.GetBinary(field);
             if (Asserts.Enabled && !(values != null))
@@ -298,7 +298,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SORTED))
+            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.Sorted))
                 throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED");
             SortedDocValues values = @in.GetSorted(field);
             if (Asserts.Enabled && !(values != null))
@@ -315,7 +315,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SORTED_NUMERIC))
+            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SortedNumeric))
                 throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED_NUMERIC");
             SortedNumericDocValues values = @in.GetSortedNumeric(field);
             if (Asserts.Enabled && !(values != null))
@@ -332,7 +332,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SORTED_SET))
+            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SortedSet))
                 throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED_SET");
             SortedSetDocValues values = @in.GetSortedSet(field);
             if (Asserts.Enabled && !(values != null))
@@ -344,7 +344,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
         {
             if (Asserts.Enabled && !(fieldInfos.FieldInfo(field.name).number == field.number))
                 throw new InvalidOperationException("fieldInfos.FieldInfo(field.name).number==field.number");
-            if (Asserts.Enabled && !(field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE))
+            if (Asserts.Enabled && !(field.DocValuesSkipIndexType() != DocValuesSkipIndexType.None))
                 throw new InvalidOperationException("field.DocValuesSkipIndexType()!=DocValuesSkipIndexType.NONE");
             DocValuesSkipper skipper = @in.GetSkipper(field);
             if (Asserts.Enabled && !(skipper != null))

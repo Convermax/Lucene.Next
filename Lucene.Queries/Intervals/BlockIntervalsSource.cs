@@ -112,15 +112,15 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
 
         public override int NextInterval()
         {
-            if (subIterators[0].NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
-                return start = end = IntervalIterator.NO_MORE_INTERVALS;
+            if (subIterators[0].NextInterval() == IntervalIterator.NoMoreIntervals)
+                return start = end = IntervalIterator.NoMoreIntervals;
             int i = 1;
             while (i < subIterators.Count)
             {
                 while (subIterators[i].Start() <= subIterators[i - 1].End())
                 {
-                    if (subIterators[i].NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
-                        return start = end = IntervalIterator.NO_MORE_INTERVALS;
+                    if (subIterators[i].NextInterval() == IntervalIterator.NoMoreIntervals)
+                        return start = end = IntervalIterator.NoMoreIntervals;
                 }
 
                 if (subIterators[i].Start() == subIterators[i - 1].End() + 1)
@@ -129,8 +129,8 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
                 }
                 else
                 {
-                    if (subIterators[0].NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
-                        return start = end = IntervalIterator.NO_MORE_INTERVALS;
+                    if (subIterators[0].NextInterval() == IntervalIterator.NoMoreIntervals)
+                        return start = end = IntervalIterator.NoMoreIntervals;
                     i = 1;
                 }
             }

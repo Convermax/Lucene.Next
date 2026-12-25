@@ -9,7 +9,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
 {
     protected override Directory GetDirectory(FileSystemInfo path)
     {
-        return NewFSDirectory(path, NativeFSLockFactory.INSTANCE);
+        return NewFSDirectory(path, NativeFSLockFactory.Instance);
     }
 
     /// <summary>

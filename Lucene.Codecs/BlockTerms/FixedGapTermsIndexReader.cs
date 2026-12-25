@@ -20,19 +20,19 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
     private readonly long indexInterval;
     private readonly int packedIntsVersion;
     private readonly int blocksize;
-    private static readonly int PAGED_BYTES_BITS = 15;
+    private static readonly int PagedBytesBits = 15;
     // all fields share this single logical byte[]
     private readonly PagedBytes.Reader termBytesReader;
     internal readonly Dictionary<string, FieldIndexData> fields = new Dictionary<string, FieldIndexData>();
     public FixedGapTermsIndexReader(SegmentReadState state)
     {
-        PagedBytes termBytes = new PagedBytes(PAGED_BYTES_BITS);
-        string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, FixedGapTermsIndexWriter.TERMS_INDEX_EXTENSION);
+        PagedBytes termBytes = new PagedBytes(PagedBytesBits);
+        string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, FixedGapTermsIndexWriter.TermsIndexExtension);
         try
         {
             using (IndexInput @in = state.directory.OpenInput(fileName, state.context))
             {
-                CodecUtil.CheckIndexHeader(@in, FixedGapTermsIndexWriter.CODEC_NAME, FixedGapTermsIndexWriter.VERSION_CURRENT, FixedGapTermsIndexWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+                CodecUtil.CheckIndexHeader(@in, FixedGapTermsIndexWriter.CodecName, FixedGapTermsIndexWriter.VersionCurrent, FixedGapTermsIndexWriter.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
                 CodecUtil.ChecksumEntireFile(@in);
                 indexInterval = @in.ReadVInt();
                 if (indexInterval < 1)

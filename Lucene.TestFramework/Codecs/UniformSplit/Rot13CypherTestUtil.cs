@@ -6,14 +6,14 @@ namespace Lucene.Tests.Codecs.UniformSplit;
 
 public class Rot13CypherTestUtil
 {
-    private static readonly int ENCODING_OFFSET = 7;
-    private static readonly int ENCODING_ROTATION = 13;
+    private static readonly int EncodingOffset = 7;
+    private static readonly int EncodingRotation = 13;
     public static byte[] Encode(DataInput bytesInput, int length)
     {
-        byte[] encodedBytes = new byte[length + ENCODING_OFFSET];
+        byte[] encodedBytes = new byte[length + EncodingOffset];
         for (int i = 0; i < length; i++)
         {
-            encodedBytes[i + ENCODING_OFFSET] = (byte)(bytesInput.ReadByte() + ENCODING_ROTATION);
+            encodedBytes[i + EncodingOffset] = (byte)(bytesInput.ReadByte() + EncodingRotation);
         }
 
         return encodedBytes;
@@ -21,12 +21,12 @@ public class Rot13CypherTestUtil
 
     public static byte[] Decode(DataInput bytesInput, long length)
     {
-        length -= ENCODING_OFFSET;
-        bytesInput.SkipBytes(ENCODING_OFFSET);
+        length -= EncodingOffset;
+        bytesInput.SkipBytes(EncodingOffset);
         byte[] decodedBytes = new byte[checked((int)length)];
         for (int i = 0; i < length; i++)
         {
-            decodedBytes[i] = (byte)(bytesInput.ReadByte() - ENCODING_ROTATION);
+            decodedBytes[i] = (byte)(bytesInput.ReadByte() - EncodingRotation);
         }
 
         return decodedBytes;

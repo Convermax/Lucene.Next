@@ -42,11 +42,11 @@ public sealed class ScandinavianFoldingFilter : TokenFilter
 
     private readonly ICharTermAttribute charTermAttribute;
     // Å
-    private static readonly char AA = 'Å';
+    private static readonly char Aa = 'Å';
     // å
     private static readonly char aa = 'å';
     // Æ
-    private static readonly char AE = 'Æ';
+    private static readonly char Ae = 'Æ';
     // æ
     private static readonly char ae = 'æ';
     // Ä
@@ -54,7 +54,7 @@ public sealed class ScandinavianFoldingFilter : TokenFilter
     // ä
     private static readonly char ae_se = 'ä';
     // Ø
-    private static readonly char OE = 'Ø';
+    private static readonly char Oe = 'Ø';
     // ø
     private static readonly char oe = 'ø';
     // Ö
@@ -77,7 +77,7 @@ public sealed class ScandinavianFoldingFilter : TokenFilter
             {
                 buffer[i] = 'a';
             }
-            else if (buffer[i] == AA || buffer[i] == AE_se || buffer[i] == AE)
+            else if (buffer[i] == Aa || buffer[i] == AE_se || buffer[i] == Ae)
             {
                 buffer[i] = 'A';
             }
@@ -85,7 +85,7 @@ public sealed class ScandinavianFoldingFilter : TokenFilter
             {
                 buffer[i] = 'o';
             }
-            else if (buffer[i] == OE || buffer[i] == OE_se)
+            else if (buffer[i] == Oe || buffer[i] == OE_se)
             {
                 buffer[i] = 'O';
             }

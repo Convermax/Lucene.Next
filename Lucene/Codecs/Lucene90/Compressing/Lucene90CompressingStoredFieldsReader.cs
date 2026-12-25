@@ -12,8 +12,8 @@ namespace Lucene.Codecs.Lucene90.Compressing;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 {
-    private static readonly int PREFETCH_CACHE_SIZE = 1 << 4;
-    private static readonly int PREFETCH_CACHE_MASK = PREFETCH_CACHE_SIZE - 1;
+    private static readonly int PrefetchCacheSize = 1 << 4;
+    private static readonly int PrefetchCacheMask = PrefetchCacheSize - 1;
     private readonly int version;
     private readonly FieldInfos fieldInfos;
     private readonly FieldsIndex indexReader;
@@ -65,7 +65,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         this.numChunks = reader.numChunks;
         this.numDirtyChunks = reader.numDirtyChunks;
         this.numDirtyDocs = reader.numDirtyDocs;
-        this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
+        this.prefetchedBlockIDCache = new long[PrefetchCacheSize];
         Arrays.Fill(prefetchedBlockIDCache, -1);
         this.merging = merging;
         this.state = new BlockState(this);
@@ -82,35 +82,35 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         fieldInfos = fn;
         numDocs = si.MaxDoc();
         this.directory = d;
-        this.dataContext = context.OverrideHints(FileTypeHint.DATA, DataAccessHint.RANDOM, NoReuseHint.INSTANCE);
+        this.dataContext = context.OverrideHints(FileTypeHint.Data, DataAccessHint.Random, NoReuseHint.Instance);
         this.original = this;
 
-        this.fieldsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, FIELDS_EXTENSION);
+        this.fieldsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, FieldsExtension);
         ChecksumIndexInput metaIn = null;
         try
         {
             // Open the data file
             fieldsStream = d.OpenInput(fieldsStreamFN, dataContext);
-            version = CodecUtil.CheckIndexHeader(fieldsStream, formatName, VERSION_START, VERSION_CURRENT, si.GetId(), segmentSuffix);
+            version = CodecUtil.CheckIndexHeader(fieldsStream, formatName, VersionStart, VersionCurrent, si.GetId(), segmentSuffix);
             if (Asserts.Enabled && !(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == fieldsStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==fieldsStream.GetFilePointer()");
-            string metaStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, META_EXTENSION);
+            string metaStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, MetaExtension);
             metaIn = d.OpenChecksumInput(metaStreamFN);
-            CodecUtil.CheckIndexHeader(metaIn, INDEX_CODEC_NAME + "Meta", META_VERSION_START, version, si.GetId(), segmentSuffix);
+            CodecUtil.CheckIndexHeader(metaIn, IndexCodecName + "Meta", MetaVersionStart, version, si.GetId(), segmentSuffix);
             chunkSize = metaIn.ReadVInt();
             decompressor = compressionMode.NewDecompressor();
-            this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
+            this.prefetchedBlockIDCache = new long[PrefetchCacheSize];
             Arrays.Fill(prefetchedBlockIDCache, -1);
             this.merging = false;
             this.state = new BlockState(this);
             // NOTE: data file is too costly to verify checksum against all the bytes on open,
             // but for now we at least verify proper structure of the checksum footer: which looks
-            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
+            // for FooterMagic + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(fieldsStream);
             long maxPointer = -1;
             FieldsIndex indexReader = null;
-            FieldsIndexReader fieldsIndexReader = new FieldsIndexReader(d, si.name, segmentSuffix, INDEX_EXTENSION, INDEX_CODEC_NAME, si.GetId(), metaIn, context);
+            FieldsIndexReader fieldsIndexReader = new FieldsIndexReader(d, si.name, segmentSuffix, IndexExtension, IndexCodecName, si.GetId(), metaIn, context);
             indexReader = fieldsIndexReader;
             maxPointer = fieldsIndexReader.GetMaxPointer();
             this.maxPointer = maxPointer;
@@ -189,25 +189,25 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
     internal static void ReadField(DataInput @in, StoredFieldVisitor visitor, FieldInfo info, int bits, DataInput source)
     {
-        switch (bits & TYPE_MASK)
+        switch (bits & TypeMask)
         {
-            case BYTE_ARR:
+            case ByteArr:
                 int length = @in.ReadVInt();
                 visitor.BinaryField(info, new StoredFieldDataInput(@in, length));
                 break;
-            case STRING:
+            case Lucene90CompressingStoredFieldsWriter.String:
                 visitor.StringField(info, @in.ReadString());
                 break;
-            case NUMERIC_INT:
+            case NumericInt:
                 visitor.IntField(info, @in.ReadZInt());
                 break;
-            case NUMERIC_FLOAT:
+            case NumericFloat:
                 visitor.FloatField(info, ReadZFloat(@in));
                 break;
-            case NUMERIC_LONG:
+            case NumericLong:
                 visitor.LongField(info, ReadTLong(@in));
                 break;
-            case NUMERIC_DOUBLE:
+            case NumericDouble:
                 visitor.DoubleField(info, ReadZDouble(@in));
                 break;
             default:
@@ -217,23 +217,23 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
     internal static void SkipField(DataInput @in, int bits, DataInput source)
     {
-        switch (bits & TYPE_MASK)
+        switch (bits & TypeMask)
         {
-            case BYTE_ARR:
-            case STRING:
+            case ByteArr:
+            case Lucene90CompressingStoredFieldsWriter.String:
                 int length = @in.ReadVInt();
                 @in.SkipBytes(length);
                 break;
-            case NUMERIC_INT:
+            case NumericInt:
                 @in.ReadZInt();
                 break;
-            case NUMERIC_FLOAT:
+            case NumericFloat:
                 ReadZFloat(@in);
                 break;
-            case NUMERIC_LONG:
+            case NumericLong:
                 ReadTLong(@in);
                 break;
-            case NUMERIC_DOUBLE:
+            case NumericDouble:
                 ReadZDouble(@in);
                 break;
             default:
@@ -311,16 +311,16 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         }
 
         long l = BitUtil.ZigZagDecode(bits);
-        switch (header & DAY_ENCODING)
+        switch (header & DayEncoding)
         {
-            case SECOND_ENCODING:
-                l *= SECOND;
+            case SecondEncoding:
+                l *= Second;
                 break;
-            case HOUR_ENCODING:
-                l *= HOUR;
+            case HourEncoding:
+                l *= Hour;
                 break;
-            case DAY_ENCODING:
-                l *= DAY;
+            case DayEncoding:
+                l *= Day;
                 break;
             case 0:
                 // uncompressed
@@ -359,8 +359,8 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         private int docBase, chunkDocs;
         // whether the block has been sliced, this happens for large documents
         private bool sliced;
-        private long[] offsets = LongsRef.EMPTY_LONGS;
-        private long[] numStoredFields = LongsRef.EMPTY_LONGS;
+        private long[] offsets = LongsRef.EmptyLongs;
+        private long[] numStoredFields = LongsRef.EmptyLongs;
         // the start pointer at which you can read the compressed documents
         private long startPointer;
         // whether the preset dictionary has been decompressed and can be reused
@@ -631,7 +631,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         long blockStartPointer = indexReader.GetBlockStartPointer(blockID);
         long blockLength = indexReader.GetBlockLength(blockID);
         fieldsStream.Prefetch(blockStartPointer, blockLength);
-        prefetchedBlockIDCache[prefetchedBlockIDCacheIndex++ & PREFETCH_CACHE_MASK] = blockID;
+        prefetchedBlockIDCache[prefetchedBlockIDCacheIndex++ & PrefetchCacheMask] = blockID;
     }
 
     internal SerializedDocument DoSerializedDocument(int docID)
@@ -657,7 +657,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             throw new InvalidOperationException("isLoaded should only ever get called on a merge instance");
         }
 
-        if (version != VERSION_CURRENT)
+        if (version != VersionCurrent)
         {
             throw new InvalidOperationException("isLoaded should only ever get called when the reader is on the current version");
         }
@@ -671,23 +671,23 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         for (int fieldIDX = 0; fieldIDX < doc.numStoredFields; fieldIDX++)
         {
             long infoAndBits = doc.@in.ReadVLong();
-            int fieldNumber = (int)(infoAndBits >>> TYPE_BITS);
+            int fieldNumber = (int)(infoAndBits >>> TypeBits);
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
             if (fieldInfo == null)
             {
                 throw new CorruptIndexException("Unknown field number: " + fieldNumber + ", docID=" + docID, fieldsStream);
             }
 
-            int bits = (int)(infoAndBits & TYPE_MASK);
-            if (Asserts.Enabled && !(bits <= NUMERIC_DOUBLE))
+            int bits = (int)(infoAndBits & TypeMask);
+            if (Asserts.Enabled && !(bits <= NumericDouble))
                 throw new InvalidOperationException("bits=" + Integer.ToHexString(bits));
 
             switch (visitor.NeedsField(fieldInfo))
             {
-                case StoredFieldVisitor.Status.YES:
+                case StoredFieldVisitor.Status.Yes:
                     ReadField(doc.@in, visitor, fieldInfo, bits, fieldsStream);
                     break;
-                case StoredFieldVisitor.Status.NO:
+                case StoredFieldVisitor.Status.No:
                     if (fieldIDX == doc.numStoredFields - 1)
                     {
                         // don't skipField on last field value; treat like STOP
@@ -696,7 +696,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
                     SkipField(doc.@in, bits, fieldsStream);
                     break;
-                case StoredFieldVisitor.Status.STOP:
+                case StoredFieldVisitor.Status.Stop:
                     return;
             }
         }
@@ -754,7 +754,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     /// </summary>
     private IOContext MergeInstanceContext()
     {
-        return IOContext.Merge().WithHints([.. dataContext.RemoveHints(typeof(DataAccessHint)).ToArray(), DataAccessHint.SEQUENTIAL]);
+        return IOContext.Merge().WithHints([.. dataContext.RemoveHints(typeof(DataAccessHint)).ToArray(), DataAccessHint.Sequential]);
     }
 
     internal int GetVersion()
@@ -789,7 +789,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
     internal long GetNumDirtyDocs()
     {
-        if (version != VERSION_CURRENT)
+        if (version != VersionCurrent)
         {
             throw new InvalidOperationException("getNumDirtyDocs should only ever get called when the reader is on the current version");
         }
@@ -801,7 +801,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
     internal long GetNumDirtyChunks()
     {
-        if (version != VERSION_CURRENT)
+        if (version != VersionCurrent)
         {
             throw new InvalidOperationException("getNumDirtyChunks should only ever get called when the reader is on the current version");
         }
@@ -813,7 +813,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
     internal long GetNumChunks()
     {
-        if (version != VERSION_CURRENT)
+        if (version != VersionCurrent)
         {
             throw new InvalidOperationException("getNumChunks should only ever get called when the reader is on the current version");
         }

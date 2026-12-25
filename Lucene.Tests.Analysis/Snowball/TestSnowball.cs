@@ -77,14 +77,14 @@ public class TestSnowball : BaseTokenStreamTestCase
     /// <summary>
     /// for testing purposes ONLY
     /// </summary>
-    public static readonly IList<string> SNOWBALL_LANGS;
+    public static readonly IList<string> SnowballLangs;
     static TestSnowball()
     {
         try
         {
             using (Stream @in = typeof(TestSnowball).GetResourceAsStream("languages.txt"))
             {
-                SNOWBALL_LANGS = WordlistLoader.GetLines(@in, Encoding.UTF8);
+                SnowballLangs = WordlistLoader.GetLines(@in, Encoding.UTF8);
             }
         }
         catch (IOException e)
@@ -95,7 +95,7 @@ public class TestSnowball : BaseTokenStreamTestCase
 
     public virtual void TestEmptyTerm()
     {
-        foreach (string lang in SNOWBALL_LANGS)
+        foreach (string lang in SnowballLangs)
         {
             Analyzer a = new AnonymousAnalyzer1(lang);
             CheckOneTerm(a, "", "");
@@ -121,7 +121,7 @@ public class TestSnowball : BaseTokenStreamTestCase
 
     public virtual void TestRandomStrings()
     {
-        foreach (string lang in SNOWBALL_LANGS)
+        foreach (string lang in SnowballLangs)
         {
             CheckRandomStrings(lang);
         }
@@ -130,7 +130,7 @@ public class TestSnowball : BaseTokenStreamTestCase
     public virtual void CheckRandomStrings(string snowballLanguage)
     {
         Analyzer a = new AnonymousAnalyzer2(snowballLanguage);
-        CheckRandomData(Random(), a, 20 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 20 * RandomMultiplier);
         a.Dispose();
     }
 

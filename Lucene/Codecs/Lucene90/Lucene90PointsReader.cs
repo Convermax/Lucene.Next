@@ -20,18 +20,18 @@ public class Lucene90PointsReader : PointsReader
     public Lucene90PointsReader(SegmentReadState readState)
     {
         this.readState = readState;
-        string metaFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.META_EXTENSION);
-        string indexFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.INDEX_EXTENSION);
-        string dataFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.DATA_EXTENSION);
+        string metaFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.MetaExtension);
+        string indexFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.IndexExtension);
+        string dataFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.DataExtension);
         try
         {
-            indexIn = readState.directory.OpenInput(indexFileName, readState.context.WithHints(FileTypeHint.INDEX));
-            CodecUtil.CheckIndexHeader(indexIn, Lucene90PointsFormat.INDEX_CODEC_NAME, Lucene90PointsFormat.VERSION_START, Lucene90PointsFormat.VERSION_CURRENT, readState.segmentInfo.GetId(), readState.segmentSuffix);
+            indexIn = readState.directory.OpenInput(indexFileName, readState.context.WithHints(FileTypeHint.Index));
+            CodecUtil.CheckIndexHeader(indexIn, Lucene90PointsFormat.IndexCodecName, Lucene90PointsFormat.VersionStart, Lucene90PointsFormat.VersionCurrent, readState.segmentInfo.GetId(), readState.segmentSuffix);
             CodecUtil.RetrieveChecksum(indexIn);
             // Points read whole ranges of bytes at once, so pass ReadAdvice.NORMAL to perform readahead.
             // DATA
-            dataIn = readState.directory.OpenInput(dataFileName, readState.context.WithHints(FileTypeHint.DATA));
-            CodecUtil.CheckIndexHeader(dataIn, Lucene90PointsFormat.DATA_CODEC_NAME, Lucene90PointsFormat.VERSION_START, Lucene90PointsFormat.VERSION_CURRENT, readState.segmentInfo.GetId(), readState.segmentSuffix);
+            dataIn = readState.directory.OpenInput(dataFileName, readState.context.WithHints(FileTypeHint.Data));
+            CodecUtil.CheckIndexHeader(dataIn, Lucene90PointsFormat.DataCodecName, Lucene90PointsFormat.VersionStart, Lucene90PointsFormat.VersionCurrent, readState.segmentInfo.GetId(), readState.segmentSuffix);
             CodecUtil.RetrieveChecksum(dataIn);
             long indexLength = -1, dataLength = -1;
             using (ChecksumIndexInput metaIn = readState.directory.OpenChecksumInput(metaFileName))
@@ -39,7 +39,7 @@ public class Lucene90PointsReader : PointsReader
                 Exception priorE = null;
                 try
                 {
-                    CodecUtil.CheckIndexHeader(metaIn, Lucene90PointsFormat.META_CODEC_NAME, Lucene90PointsFormat.VERSION_START, Lucene90PointsFormat.VERSION_CURRENT, readState.segmentInfo.GetId(), readState.segmentSuffix);
+                    CodecUtil.CheckIndexHeader(metaIn, Lucene90PointsFormat.MetaCodecName, Lucene90PointsFormat.VersionStart, Lucene90PointsFormat.VersionCurrent, readState.segmentInfo.GetId(), readState.segmentSuffix);
                     while (true)
                     {
                         int fieldNumber = metaIn.ReadInt();

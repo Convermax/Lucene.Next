@@ -10,7 +10,7 @@ public class TestGermanStemFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestStemming()
     {
         TextReader reader = new StringReader("Tischen");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("GermanStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "tisch" });

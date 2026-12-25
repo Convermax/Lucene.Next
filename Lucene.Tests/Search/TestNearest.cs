@@ -16,11 +16,11 @@ public class TestNearest : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, GetIndexWriterConfig());
         Document doc = new Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
-        doc.Add(new StringField("id", "0", Field.Store.YES));
+        doc.Add(new StringField("id", "0", Field.Store.Yes));
         w.AddDocument(doc);
         doc = new Document();
         doc.Add(new LatLonPoint("point", 45.0, 55.0));
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         w.AddDocument(doc);
         DirectoryReader r = w.GetReader();
         // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
@@ -47,11 +47,11 @@ public class TestNearest : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, GetIndexWriterConfig());
         Document doc = new Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
-        doc.Add(new StringField("id", "0", Field.Store.YES));
+        doc.Add(new StringField("id", "0", Field.Store.Yes));
         w.AddDocument(doc);
         doc = new Document();
         doc.Add(new LatLonPoint("point", 45.0, 55.0));
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         w.AddDocument(doc);
         DirectoryReader r = w.GetReader();
         // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
@@ -78,11 +78,11 @@ public class TestNearest : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, GetIndexWriterConfig());
         Document doc = new Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
-        doc.Add(new StringField("id", "0", Field.Store.YES));
+        doc.Add(new StringField("id", "0", Field.Store.Yes));
         w.AddDocument(doc);
         doc = new Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         w.AddDocument(doc);
         DirectoryReader r = DirectoryReader.Open(w);
         // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
@@ -154,7 +154,7 @@ public class TestNearest : LuceneTestCase
         }
 
         DirectoryReader r = w.GetReader();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: reader=" + r);
         }
@@ -165,7 +165,7 @@ public class TestNearest : LuceneTestCase
         int iters = AtLeast(100);
         for (int iter = 0; iter < iters; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -183,13 +183,13 @@ public class TestNearest : LuceneTestCase
 
             Arrays.Sort(expectedHits, new AnonymousIComparer());
             int topN = TestUtil.NextInt(Random(), 1, lats.Length);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nhits for pointLat=" + pointLat + " pointLon=" + pointLon);
             }
 
             // Also test with MatchAllDocsQuery, sorting by distance:
-            TopFieldDocs fieldDocs = s.Search(MatchAllDocsQuery.INSTANCE, topN, new Sort(LatLonDocValuesField.NewDistanceSort("point", pointLat, pointLon)));
+            TopFieldDocs fieldDocs = s.Search(MatchAllDocsQuery.Instance, topN, new Sort(LatLonDocValuesField.NewDistanceSort("point", pointLat, pointLon)));
             ScoreDoc[] hits = LatLonPoint.Nearest(s, "point", pointLat, pointLon, topN).scoreDocs;
             StoredFields storedFields = r.StoredFields();
             for (int i = 0; i < topN; i++)
@@ -198,7 +198,7 @@ public class TestNearest : LuceneTestCase
                 FieldDoc expected2 = (FieldDoc)fieldDocs.scoreDocs[i];
                 FieldDoc actual = (FieldDoc)hits[i];
                 Document actualDoc = storedFields.Document(actual.doc);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("hit " + i);
                     JavaSystem.Out.Println("  expected id=" + expected.doc + " lat=" + lats[expected.doc] + " lon=" + lons[expected.doc] + " distance=" + ((double)expected.fields.GetValue(0)) + " meters");

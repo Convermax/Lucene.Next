@@ -30,7 +30,7 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
         }
 
         double missingProbability = new double[] { 0, 0, 0.3, 0.9 }[random.NextInt(4)];
-        int maxValuesPerDoc = kind == Kind.SORTED_NUMERIC && random.NextBoolean() ? random.NextInt(2, 8) : 1;
+        int maxValuesPerDoc = kind == Kind.SortedNumeric && random.NextBoolean() ? random.NextInt(2, 8) : 1;
         values = new long[numDocs][];
         for (int id = 0; id < numDocs; id++)
         {
@@ -57,10 +57,10 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
         {
             doc.Add(kind switch
             {
-                Kind.NUMERIC => skipIndex ? NumericDocValuesField.IndexedField(FIELD, value) : new NumericDocValuesField(FIELD, value),
-                Kind.SORTED_NUMERIC => skipIndex ? SortedNumericDocValuesField.IndexedField(FIELD, value) : new SortedNumericDocValuesField(FIELD, value),
+                Kind.Numeric => skipIndex ? NumericDocValuesField.IndexedField(FieldName, value) : new NumericDocValuesField(FieldName, value),
+                Kind.SortedNumeric => skipIndex ? SortedNumericDocValuesField.IndexedField(FieldName, value) : new SortedNumericDocValuesField(FieldName, value),
                 // $CASES-OMITTED$
-                _ => throw new InvalidOperationException(kind.ToString())
+                _ => throw new InvalidOperationException(kind.Name())
             });
         }
     }
@@ -69,7 +69,7 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
     internal override void ApplyUpdates(RandomIndexWriter writer)
     {
         Random random = LuceneTestCase.Random();
-        if (kind != Kind.NUMERIC || skipIndex || random.NextBoolean())
+        if (kind != Kind.Numeric || skipIndex || random.NextBoolean())
         {
             return;
         }
@@ -81,7 +81,7 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
             if (values[id].Length == 1)
             {
                 values[id][0] = regions[0].NextValue();
-                writer.UpdateNumericDocValue(IdTerm(id), FIELD, values[id][0]);
+                writer.UpdateNumericDocValue(IdTerm(id), FieldName, values[id][0]);
             }
         }
     }
@@ -119,28 +119,28 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
         {
             switch (outer.kind)
             {
-                case Kind.NUMERIC:
-                    return reader.GetNumericDocValues(FIELD);
-                case Kind.SORTED_NUMERIC:
+                case Kind.Numeric:
+                    return reader.GetNumericDocValues(FieldName);
+                case Kind.SortedNumeric:
                     {
-                        SortedNumericDocValues sortedNumeric = reader.GetSortedNumericDocValues(FIELD);
+                        SortedNumericDocValues sortedNumeric = reader.GetSortedNumericDocValues(FieldName);
                         return sortedNumeric == null ? null : DocValues.UnwrapSingleton(sortedNumeric);
                     }
                 // $CASES-OMITTED$
                 default:
-                    throw new InvalidOperationException(outer.kind.ToString());
+                    throw new InvalidOperationException(outer.kind.Name());
             }
         }
 
         internal override DocIdSetIterator NewIterator()
         {
-            if (outer.kind == Kind.SORTED_NUMERIC && LuceneTestCase.Random().NextBoolean())
+            if (outer.kind == Kind.SortedNumeric && LuceneTestCase.Random().NextBoolean())
             {
-                return reader.GetSortedNumericDocValues(FIELD);
+                return reader.GetSortedNumericDocValues(FieldName);
             }
 
             NumericDocValues numeric = NewNumeric();
-            return numeric != null ? numeric : outer.kind == Kind.NUMERIC ? null : reader.GetSortedNumericDocValues(FIELD);
+            return numeric != null ? numeric : outer.kind == Kind.Numeric ? null : reader.GetSortedNumericDocValues(FieldName);
         }
 
         internal override void CheckExtras()
@@ -184,8 +184,8 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
             Random random = LuceneTestCase.Random();
             for (int round = 0; round < 5; round++)
             {
-                bool sortedNumeric = outer.kind == Kind.SORTED_NUMERIC && random.NextBoolean();
-                SortedNumericDocValues sortedNumericValues = sortedNumeric ? reader.GetSortedNumericDocValues(FIELD) : null;
+                bool sortedNumeric = outer.kind == Kind.SortedNumeric && random.NextBoolean();
+                SortedNumericDocValues sortedNumericValues = sortedNumeric ? reader.GetSortedNumericDocValues(FieldName) : null;
                 NumericDocValues numericValues = sortedNumeric ? null : NewNumeric();
                 DocIdSetIterator iterator = sortedNumeric ? sortedNumericValues : numericValues;
                 if (iterator == null)
@@ -197,7 +197,7 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
                 if (random.NextBoolean())
                 {
                     position = iterator.Advance(random.NextInt(maxDoc));
-                    if (position == NO_MORE_DOCS)
+                    if (position == NoMoreDocs)
                     {
                         continue;
                     }

@@ -30,15 +30,15 @@ public sealed class SimpleTextKnnVectorsFormat : KnnVectorsFormat
 
     public override int GetMaxDimensions(string fieldName)
     {
-        return KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS;
+        return KnnVectorsFormat.DefaultMaxDimensions;
     }
 
     /// <summary>
     /// Extension of vectors data file
     /// </summary>
-    internal static readonly string VECTOR_EXTENSION = "vec";
+    internal static readonly string VectorExtension = "vec";
     /// <summary>
     /// Extension of vectors index file
     /// </summary>
-    internal static readonly string META_EXTENSION = "gri";
+    internal static readonly string MetaExtension = "gri";
 }

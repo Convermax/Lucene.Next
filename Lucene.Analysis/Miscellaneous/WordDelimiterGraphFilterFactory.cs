@@ -30,10 +30,10 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, IResourceLoad
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "wordDelimiterGraph";
-    public static readonly string PROTECTED_TOKENS = "protected";
-    public static readonly string TYPES = "types";
-    public static readonly string OFFSETS = "adjustOffsets";
+    public static readonly string Name = "wordDelimiterGraph";
+    public static readonly string ProtectedTokens = "protected";
+    public static readonly string Types = "types";
+    public static readonly string Offsets = "adjustOffsets";
     private readonly string wordFiles;
     private readonly string types;
     private readonly int flags;
@@ -48,58 +48,58 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, IResourceLoad
         int flags = 0;
         if (GetInt(args, "generateWordParts", 1) != 0)
         {
-            flags |= GENERATE_WORD_PARTS;
+            flags |= GenerateWordParts;
         }
 
         if (GetInt(args, "generateNumberParts", 1) != 0)
         {
-            flags |= GENERATE_NUMBER_PARTS;
+            flags |= GenerateNumberParts;
         }
 
         if (GetInt(args, "catenateWords", 0) != 0)
         {
-            flags |= CATENATE_WORDS;
+            flags |= CatenateWords;
         }
 
         if (GetInt(args, "catenateNumbers", 0) != 0)
         {
-            flags |= CATENATE_NUMBERS;
+            flags |= CatenateNumbers;
         }
 
         if (GetInt(args, "catenateAll", 0) != 0)
         {
-            flags |= CATENATE_ALL;
+            flags |= CatenateAll;
         }
 
         if (GetInt(args, "splitOnCaseChange", 1) != 0)
         {
-            flags |= SPLIT_ON_CASE_CHANGE;
+            flags |= SplitOnCaseChange;
         }
 
         if (GetInt(args, "splitOnNumerics", 1) != 0)
         {
-            flags |= SPLIT_ON_NUMERICS;
+            flags |= SplitOnNumerics;
         }
 
         if (GetInt(args, "preserveOriginal", 0) != 0)
         {
-            flags |= PRESERVE_ORIGINAL;
+            flags |= PreserveOriginal;
         }
 
         if (GetInt(args, "stemEnglishPossessive", 1) != 0)
         {
-            flags |= STEM_ENGLISH_POSSESSIVE;
+            flags |= StemEnglishPossessive;
         }
 
         if (GetInt(args, "ignoreKeywords", 0) != 0)
         {
-            flags |= IGNORE_KEYWORDS;
+            flags |= IgnoreKeywords;
         }
 
-        wordFiles = Get(args, PROTECTED_TOKENS);
-        types = Get(args, TYPES);
+        wordFiles = Get(args, ProtectedTokens);
+        types = Get(args, Types);
         this.flags = flags;
-        this.adjustOffsets = GetBoolean(args, OFFSETS, true);
+        this.adjustOffsets = GetBoolean(args, Offsets, true);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
@@ -137,18 +137,18 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, IResourceLoad
 
     public override TokenFilter Create(TokenStream input)
     {
-        return new WordDelimiterGraphFilter(input, adjustOffsets, typeTable == null ? WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE : typeTable, flags, protectedWords);
+        return new WordDelimiterGraphFilter(input, adjustOffsets, typeTable == null ? WordDelimiterIterator.DefaultWordDelimTable : typeTable, flags, protectedWords);
     }
 
     // source => type
-    private static readonly Regex TYPE_PATTERN = new Regex("(.*)\\s*=>\\s*(.*)\\s*$", RegexOptions.Compiled);
+    private static readonly Regex TypePattern = new Regex("(.*)\\s*=>\\s*(.*)\\s*$", RegexOptions.Compiled);
     // parses a list of MappingCharFilter style rules into a custom byte[] type table
     private byte[] ParseTypes(IList<string> rules)
     {
         SortedDictionary<char, byte> typeMap = new TreeMap<char, byte>();
         foreach (string rule in rules)
         {
-            Matcher m = TYPE_PATTERN.Matcher(rule);
+            Matcher m = TypePattern.Matcher(rule);
             if (!m.Find())
                 throw new ArgumentException("Invalid Mapping Rule : [" + rule + "]");
             string lhs = ParseString(m.Group(1).Trim());
@@ -160,8 +160,8 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, IResourceLoad
             typeMap.Put(lhs.CharAt(0), rhs.Value);
         }
 
-        // ensure the table is always at least as big as DEFAULT_WORD_DELIM_TABLE for performance
-        byte[] types = new byte[Math.Max(typeMap.LastKey() + 1, WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE.Length)];
+        // ensure the table is always at least as big as DefaultWordDelimTable for performance
+        byte[] types = new byte[Math.Max(typeMap.LastKey() + 1, WordDelimiterIterator.DefaultWordDelimTable.Length)];
         for (int i = 0; i < types.Length; i++)
             types[i] = WordDelimiterIterator.GetType(i);
         foreach (KeyValuePair<char, byte> mapping in typeMap.EntrySet())
@@ -172,17 +172,17 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, IResourceLoad
     private byte? ParseType(string s)
     {
         if (s.Equals("LOWER"))
-            return LOWER;
+            return Lower;
         else if (s.Equals("UPPER"))
-            return UPPER;
+            return Upper;
         else if (s.Equals("ALPHA"))
-            return ALPHA;
+            return Alpha;
         else if (s.Equals("DIGIT"))
-            return DIGIT;
+            return Digit;
         else if (s.Equals("ALPHANUM"))
-            return ALPHANUM;
+            return Alphanum;
         else if (s.Equals("SUBWORD_DELIM"))
-            return SUBWORD_DELIM;
+            return SubwordDelim;
         else
             return null;
     }

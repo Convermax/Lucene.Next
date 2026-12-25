@@ -114,13 +114,13 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         }
 
         Start(threads);
-        int iters = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(1000);
-        float checkPointProbability = TEST_NIGHTLY ? 0.5F : 0.1F;
+        int iters = TestNightly ? AtLeast(10000) : AtLeast(1000);
+        float checkPointProbability = TestNightly ? 0.5F : 0.1F;
         for (int i = 0; i < iters; i++)
         {
             if (checkPoint.Get())
             {
-                AssertTrue("timed out waiting for update threads - deadlock?", sync.updateJoin.Await(10, TimeUnit.SECONDS));
+                AssertTrue("timed out waiting for update threads - deadlock?", sync.updateJoin.Await(10, TimeUnit.Seconds));
                 if (!exceptions.IsEmpty())
                 {
                     foreach (Exception throwable in exceptions)
@@ -156,7 +156,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
             checkPoint.Set(true);
         }
 
-        AssertTrue(sync.updateJoin.Await(10, TimeUnit.SECONDS));
+        AssertTrue(sync.updateJoin.Await(10, TimeUnit.Seconds));
         AssertState(numReleasers, numStallers, numWaiters, threads, ctrl);
         checkPoint.Set(false);
         stop.Set(true);
@@ -418,7 +418,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
 
         public bool Await()
         {
-            return waiter.Await(10, TimeUnit.SECONDS);
+            return waiter.Await(10, TimeUnit.Seconds);
         }
     }
 }

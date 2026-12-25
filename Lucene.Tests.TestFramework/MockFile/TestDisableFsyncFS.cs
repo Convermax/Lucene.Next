@@ -16,7 +16,7 @@ public class TestDisableFsyncFS : MockFileSystemTestCase
     public virtual void TestFsyncWorks()
     {
         FileSystemInfo dir = Wrap(CreateTempDir());
-        FileChannel file = FileChannel.Open(dir.Resolve("file"), StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE);
+        FileChannel file = FileChannel.Open(dir.Resolve("file"), StandardOpenOption.CreateNew, StandardOpenOption.Read, StandardOpenOption.Write);
         byte[] bytes = new byte[128];
         Random().NextBytes(bytes);
         file.Write(ByteBuffer.Wrap(bytes));

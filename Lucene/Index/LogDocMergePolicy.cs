@@ -9,13 +9,13 @@ public class LogDocMergePolicy : LogMergePolicy
     /// <summary>
     /// Default minimum segment size. See <c>SetMinMergeDocs</c>.
     /// </summary>
-    public static readonly int DEFAULT_MIN_MERGE_DOCS = 1000;
+    public static readonly int DefaultMinMergeDocs = 1000;
     /// <summary>
     /// Sole constructor, setting all settings to their defaults.
     /// </summary>
     public LogDocMergePolicy()
     {
-        minMergeSize = DEFAULT_MIN_MERGE_DOCS;
+        minMergeSize = DefaultMinMergeDocs;
         // maxMergeSize(ForForcedMerge) are never used by LogDocMergePolicy; set
         // it to long.MaxValue to disable it
         maxMergeSize = long.MaxValue;
@@ -29,7 +29,7 @@ public class LogDocMergePolicy : LogMergePolicy
 
     public override SizeUnit GetSizeUnit()
     {
-        return SizeUnit.DOCS;
+        return SizeUnit.Docs;
     }
 
     /// <summary>

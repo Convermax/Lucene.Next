@@ -11,7 +11,7 @@ public class TestFloatVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<
     {
         vectorField = GetType().GetSimpleName() + ":VectorField";
         idField = GetType().GetSimpleName() + ":IdField";
-        function = VectorSimilarityFunction.EUCLIDEAN;
+        function = VectorSimilarityFunction.Euclidean;
         numDocs = AtLeast(100);
         dim = AtLeast(5);
     }

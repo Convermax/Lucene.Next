@@ -23,7 +23,7 @@ internal sealed class SeededHnswGraphSearcher : AbstractHnswGraphSearcher
         while (idx < entryPoints.Length)
         {
             int entryPointOrdInt = eps.NextDoc();
-            if (entryPointOrdInt == NO_MORE_DOCS)
+            if (entryPointOrdInt == NoMoreDocs)
             {
                 throw new ArgumentException("The number of entry points provided is less than the number of entry points requested");
             }

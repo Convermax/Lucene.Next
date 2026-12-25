@@ -23,7 +23,7 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class CachingCollector : FilterCollector
 {
-    private static readonly int INITIAL_ARRAY_SIZE = 128;
+    private static readonly int InitialArraySize = 128;
     private sealed class CachedScorable : Scorable
     {
         // NOTE: these members are package-private b/c that way accessing them from
@@ -127,7 +127,7 @@ public abstract class CachingCollector : FilterCollector
         /// </summary>
         public override ScoreMode ScoreMode()
         {
-            return Search.ScoreMode.COMPLETE;
+            return Search.ScoreMode.Complete;
         }
 
         protected override void Collect(ILeafCollector collector, int i)
@@ -157,7 +157,7 @@ public abstract class CachingCollector : FilterCollector
             this.pclass = collector;
             this.maxDocsToCache = maxDocsToCache;
             this.collector = collector;
-            docs = new int[Math.Min(maxDocsToCache, INITIAL_ARRAY_SIZE)];
+            docs = new int[Math.Min(maxDocsToCache, InitialArraySize)];
             docCount = 0;
         }
 
@@ -300,7 +300,7 @@ public abstract class CachingCollector : FilterCollector
 
         public override ScoreMode ScoreMode()
         {
-            return Search.ScoreMode.COMPLETE;
+            return Search.ScoreMode.Complete;
         }
     }
 

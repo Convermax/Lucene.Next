@@ -78,8 +78,8 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
         for (int i = 0; i < 25; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("field", Convert.ToString((char)(97 + i)), Field.Store.NO));
-            doc.Add(NewStringField("field", "z" + Convert.ToString((char)(97 + i)), Field.Store.NO));
+            doc.Add(NewStringField("field", Convert.ToString((char)(97 + i)), Field.Store.No));
+            doc.Add(NewStringField("field", "z" + Convert.ToString((char)(97 + i)), Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -125,12 +125,12 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
 
         using (Directory dir = NewDirectory())
         {
-            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.Default))
             {
                 Lucene104PostingsWriter.WriteImpacts(acc.GetCompetitiveFreqNormPairs(), @out);
             }
 
-            using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
             {
                 byte[] b = new byte[checked((int)@in.Length())];
                 @in.ReadBytes(b, 0, b.Length);

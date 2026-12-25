@@ -17,21 +17,21 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
         /// <summary>
         /// All documents in the block match
         /// </summary>
-        YES,
+        Yes,
         /// <summary>
         /// All documents in the block with a value match
         /// </summary>
-        YES_IF_PRESENT,
+        YesIfPresent,
         /// <summary>
         /// Some of the documents in the block match
         /// </summary>
-        MAYBE
+        Maybe
     }
 
     private readonly DocValuesSkipper skipper;
     private readonly long minValue;
     private readonly long maxValue;
-    private Match match = Match.MAYBE;
+    private Match match = Match.Maybe;
     /// <summary>
     /// Creates a new SkipBlockRangeIterator
     /// </summary>
@@ -72,9 +72,9 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
         // Find the next matching block (could be the current block)
         skipper.Advance(minValue, maxValue);
         int nextDoc = Math.Max(target, skipper.MinDocID(0));
-        if (nextDoc == DocIdSetIterator.NO_MORE_DOCS)
+        if (nextDoc == DocIdSetIterator.NoMoreDocs)
         {
-            this.match = Match.MAYBE;
+            this.match = Match.Maybe;
         }
         else
         {
@@ -90,13 +90,13 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
         {
             if (skipper.MaxDocID(0) - skipper.MinDocID(0) == skipper.DocCount(0) - 1)
             {
-                return Match.YES;
+                return Match.Yes;
             }
 
-            return Match.YES_IF_PRESENT;
+            return Match.YesIfPresent;
         }
 
-        return Match.MAYBE;
+        return Match.Maybe;
     }
 
     /// <summary>
@@ -120,7 +120,7 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
     /// <summary>
     /// Returns the exclusive end of the current skip block (the actual block boundary from the
     /// skipper), regardless of match state. <see cref="DocIDRunEnd()"/> returns the same boundary for MAYBE
-    /// and YES_IF_PRESENT blocks, but may extend beyond it for YES blocks.
+    /// and YesIfPresent blocks, but may extend beyond it for YES blocks.
     /// </summary>
     public virtual int BlockEnd()
     {
@@ -130,7 +130,7 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
     public override int DocIDRunEnd()
     {
         int maxDoc = skipper.MaxDocID(0);
-        if (match == Match.YES)
+        if (match == Match.Yes)
         {
             int nextLevel = 1;
             while (nextLevel < skipper.NumLevels() && skipper.MinValue(nextLevel) >= minValue && skipper.MaxValue(nextLevel) <= maxValue && skipper.MaxDocID(nextLevel) - skipper.MinDocID(nextLevel) == skipper.DocCount(nextLevel) - 1)

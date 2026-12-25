@@ -21,7 +21,7 @@ public sealed class OfflinePointWriter : IPointWriter
     /// </summary>
     public OfflinePointWriter(BKDConfig config, Directory tempDir, string tempFileNamePrefix, string desc, long expectedCount)
     {
-        this.@out = tempDir.CreateTempOutput(tempFileNamePrefix, "bkd_" + desc, IOContext.DEFAULT);
+        this.@out = tempDir.CreateTempOutput(tempFileNamePrefix, "bkd_" + desc, IOContext.Default);
         this.name = @out.GetName();
         this.tempDir = tempDir;
         this.config = config;

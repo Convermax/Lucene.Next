@@ -16,22 +16,22 @@ namespace Lucene.Codecs.SimpleText;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextTermVectorsWriter : TermVectorsWriter
 {
-    internal static readonly BytesRef END = new BytesRef("END");
-    internal static readonly BytesRef DOC = new BytesRef("doc ");
-    internal static readonly BytesRef NUMFIELDS = new BytesRef("  numfields ");
-    internal static readonly BytesRef FIELD = new BytesRef("  field ");
-    internal static readonly BytesRef FIELDNAME = new BytesRef("    name ");
-    internal static readonly BytesRef FIELDPOSITIONS = new BytesRef("    positions ");
-    internal static readonly BytesRef FIELDOFFSETS = new BytesRef("    offsets   ");
-    internal static readonly BytesRef FIELDPAYLOADS = new BytesRef("    payloads  ");
-    internal static readonly BytesRef FIELDTERMCOUNT = new BytesRef("    numterms ");
-    internal static readonly BytesRef TERMTEXT = new BytesRef("    term ");
-    internal static readonly BytesRef TERMFREQ = new BytesRef("      freq ");
-    internal static readonly BytesRef POSITION = new BytesRef("      position ");
-    internal static readonly BytesRef PAYLOAD = new BytesRef("        payload ");
-    internal static readonly BytesRef STARTOFFSET = new BytesRef("        startoffset ");
-    internal static readonly BytesRef ENDOFFSET = new BytesRef("        endoffset ");
-    internal static readonly string VECTORS_EXTENSION = "tvc";
+    internal static readonly BytesRef End = new BytesRef("END");
+    internal static readonly BytesRef Doc = new BytesRef("doc ");
+    internal static readonly BytesRef Numfields = new BytesRef("  numfields ");
+    internal static readonly BytesRef field = new BytesRef("  field ");
+    internal static readonly BytesRef Fieldname = new BytesRef("    name ");
+    internal static readonly BytesRef Fieldpositions = new BytesRef("    positions ");
+    internal static readonly BytesRef Fieldoffsets = new BytesRef("    offsets   ");
+    internal static readonly BytesRef Fieldpayloads = new BytesRef("    payloads  ");
+    internal static readonly BytesRef Fieldtermcount = new BytesRef("    numterms ");
+    internal static readonly BytesRef Termtext = new BytesRef("    term ");
+    internal static readonly BytesRef Termfreq = new BytesRef("      freq ");
+    internal static readonly BytesRef position = new BytesRef("      position ");
+    internal static readonly BytesRef Payload = new BytesRef("        payload ");
+    internal static readonly BytesRef Startoffset = new BytesRef("        startoffset ");
+    internal static readonly BytesRef Endoffset = new BytesRef("        endoffset ");
+    internal static readonly string VectorsExtension = "tvc";
     private IndexOutput @out;
     private int numDocsWritten = 0;
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
@@ -42,7 +42,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
     {
         try
         {
-            @out = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, "", VECTORS_EXTENSION), context);
+            @out = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, "", VectorsExtension), context);
         }
         catch (Exception t)
         {
@@ -53,10 +53,10 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
 
     public override void StartDocument(int numVectorFields)
     {
-        Write(DOC);
+        Write(Doc);
         Write(Convert.ToString(numDocsWritten, CultureInfo.InvariantCulture));
         NewLine();
-        Write(NUMFIELDS);
+        Write(Numfields);
         Write(Convert.ToString(numVectorFields, CultureInfo.InvariantCulture));
         NewLine();
         numDocsWritten++;
@@ -64,22 +64,22 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
 
     public override void StartField(FieldInfo info, int numTerms, bool positions, bool offsets, bool payloads)
     {
-        Write(FIELD);
+        Write(field);
         Write(Convert.ToString(info.number, CultureInfo.InvariantCulture));
         NewLine();
-        Write(FIELDNAME);
+        Write(Fieldname);
         Write(info.name);
         NewLine();
-        Write(FIELDPOSITIONS);
+        Write(Fieldpositions);
         Write(JavaText.Format(positions));
         NewLine();
-        Write(FIELDOFFSETS);
+        Write(Fieldoffsets);
         Write(JavaText.Format(offsets));
         NewLine();
-        Write(FIELDPAYLOADS);
+        Write(Fieldpayloads);
         Write(JavaText.Format(payloads));
         NewLine();
-        Write(FIELDTERMCOUNT);
+        Write(Fieldtermcount);
         Write(Convert.ToString(numTerms, CultureInfo.InvariantCulture));
         NewLine();
         this.positions = positions;
@@ -89,10 +89,10 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
 
     public override void StartTerm(BytesRef term, int freq)
     {
-        Write(TERMTEXT);
+        Write(Termtext);
         Write(term);
         NewLine();
-        Write(TERMFREQ);
+        Write(Termfreq);
         Write(Convert.ToString(freq, CultureInfo.InvariantCulture));
         NewLine();
     }
@@ -103,12 +103,12 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
             throw new InvalidOperationException("positions||offsets");
         if (positions)
         {
-            Write(POSITION);
+            Write(SimpleTextTermVectorsWriter.position);
             Write(Convert.ToString(position, CultureInfo.InvariantCulture));
             NewLine();
             if (payloads)
             {
-                Write(PAYLOAD);
+                Write(Payload);
                 if (payload != null)
                 {
                     if (Asserts.Enabled && !(payload.length > 0))
@@ -122,10 +122,10 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
 
         if (offsets)
         {
-            Write(STARTOFFSET);
+            Write(Startoffset);
             Write(Convert.ToString(startOffset, CultureInfo.InvariantCulture));
             NewLine();
-            Write(ENDOFFSET);
+            Write(Endoffset);
             Write(Convert.ToString(endOffset, CultureInfo.InvariantCulture));
             NewLine();
         }
@@ -138,7 +138,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
             throw new Exception("mergeVectors produced an invalid result: mergedDocs is " + numDocs + " but vec numDocs is " + numDocsWritten + " file=" + @out.ToString() + "; now aborting this merge to prevent index corruption");
         }
 
-        Write(END);
+        Write(End);
         NewLine();
         SimpleTextUtil.WriteChecksum(@out, scratch);
     }

@@ -31,19 +31,19 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Name of this <see cref="Lucene.Codecs.KnnVectorsFormat"/>.
     /// </summary>
-    public static readonly string PER_FIELD_NAME = "PerFieldVectors90";
+    public static readonly string PerFieldName = "PerFieldVectors90";
     /// <summary>
     /// <see cref="FieldInfo"/> attribute name used to store the format name for each field.
     /// </summary>
-    public static readonly string PER_FIELD_FORMAT_KEY = typeof(PerFieldKnnVectorsFormat).GetSimpleName() + ".format";
+    public static readonly string PerFieldFormatKey = typeof(PerFieldKnnVectorsFormat).GetSimpleName() + ".format";
     /// <summary>
     /// <see cref="FieldInfo"/> attribute name used to store the segment suffix name for each field.
     /// </summary>
-    public static readonly string PER_FIELD_SUFFIX_KEY = typeof(PerFieldKnnVectorsFormat).GetSimpleName() + ".suffix";
+    public static readonly string PerFieldSuffixKey = typeof(PerFieldKnnVectorsFormat).GetSimpleName() + ".suffix";
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    protected PerFieldKnnVectorsFormat() : base(PER_FIELD_NAME)
+    protected PerFieldKnnVectorsFormat() : base(PerFieldName)
     {
     }
 
@@ -153,7 +153,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
                 suffix = writerAndSuffix.suffix;
             }
 
-            field.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
+            field.PutAttributes(Map.Of(PerFieldFormatKey, formatName, PerFieldSuffixKey, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
             return writerAndSuffix.writer;
         }
 
@@ -195,14 +195,14 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
                     if (fi.HasVectorValues())
                     {
                         string fieldName = fi.name;
-                        string formatName = fi.GetAttribute(PER_FIELD_FORMAT_KEY);
+                        string formatName = fi.GetAttribute(PerFieldFormatKey);
                         if (formatName != null)
                         {
                             // null formatName means the field is in fieldInfos, but has no vectors!
-                            string suffix = fi.GetAttribute(PER_FIELD_SUFFIX_KEY);
+                            string suffix = fi.GetAttribute(PerFieldSuffixKey);
                             if (suffix == null)
                             {
-                                throw new InvalidOperationException("missing attribute: " + PER_FIELD_SUFFIX_KEY + " for field: " + fieldName);
+                                throw new InvalidOperationException("missing attribute: " + PerFieldSuffixKey + " for field: " + fieldName);
                             }
 
                             KnnVectorsFormat format = KnnVectorsFormat.ForName(formatName);

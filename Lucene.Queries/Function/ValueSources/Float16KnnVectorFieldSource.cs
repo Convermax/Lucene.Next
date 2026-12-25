@@ -22,7 +22,7 @@ public class Float16KnnVectorFieldSource : ValueSource
 
         if (vectorValues == null)
         {
-            VectorFieldFunction.CheckField(reader, fieldName, VectorEncoding.FLOAT16);
+            VectorFieldFunction.CheckField(reader, fieldName, VectorEncoding.Float16);
             return new AnonymousVectorFieldFunction(this);
         }
 

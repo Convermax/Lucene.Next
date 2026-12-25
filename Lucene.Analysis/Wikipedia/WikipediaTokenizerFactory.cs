@@ -22,9 +22,9 @@ public class WikipediaTokenizerFactory : TokenizerFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "wikipedia";
-    public static readonly string TOKEN_OUTPUT = "tokenOutput";
-    public static readonly string UNTOKENIZED_TYPES = "untokenizedTypes";
+    public static readonly string Name = "wikipedia";
+    public static readonly string TokenOutput = "tokenOutput";
+    public static readonly string UntokenizedTypes = "untokenizedTypes";
     protected readonly int tokenOutput;
     protected ISet<string> untokenizedTypes;
     /// <summary>
@@ -32,8 +32,8 @@ public class WikipediaTokenizerFactory : TokenizerFactory
     /// </summary>
     public WikipediaTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
-        tokenOutput = GetInt(args, TOKEN_OUTPUT, WikipediaTokenizer.TOKENS_ONLY);
-        untokenizedTypes = GetSet(args, UNTOKENIZED_TYPES);
+        tokenOutput = GetInt(args, TokenOutput, WikipediaTokenizer.TokensOnly);
+        untokenizedTypes = GetSet(args, UntokenizedTypes);
         if (untokenizedTypes == null)
         {
             untokenizedTypes = Collections.EmptySet<string>();

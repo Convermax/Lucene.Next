@@ -48,12 +48,12 @@ public abstract class IntervalsSource : IEquatable<object>
     public abstract int MinExtent();
     /// <summary>
     /// <para>
-    /// Return the maximum possible width of an interval returned by this source, or <c>int.MAX_VALUE</c> if the width is unbounded
+    /// Return the maximum possible width of an interval returned by this source, or <c>int.MaxValue</c> if the width is unbounded
     /// </para>
     /// <para>
     /// Sources whose minimum and maximum extents are equal always return intervals of the same
     /// width, which allows disjunctions of them to be combined without risking minimization problems.
-    /// Sources that cannot guarantee a bound should return <c>Integer.MAX_VALUE</c>
+    /// Sources that cannot guarantee a bound should return <c>Integer.MaxValue</c>
     /// </para>
     /// </summary>
     public abstract int MaxExtent();
@@ -72,7 +72,7 @@ public abstract class IntervalsSource : IEquatable<object>
     /// </para>
     /// </summary>
     /// <param name="maxGaps">the maximum gaps that the parent will accept in an interval of this source, or
-    ///     <c>int.MAX_VALUE</c> if it does not limit them</param>
+    ///     <c>int.MaxValue</c> if it does not limit them</param>
     public abstract ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps);
     public abstract override int GetHashCode();
     public abstract override bool Equals(object other);

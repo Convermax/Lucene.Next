@@ -15,9 +15,9 @@ public class Word2VecSynonymFilterFactory : TokenFilterFactory, IResourceLoaderA
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "Word2VecSynonym";
-    public static readonly int DEFAULT_MAX_SYNONYMS_PER_TERM = 5;
-    public static readonly float DEFAULT_MIN_ACCEPTED_SIMILARITY = 0.8F;
+    public static readonly string Name = "Word2VecSynonym";
+    public static readonly int DefaultMaxSynonymsPerTerm = 5;
+    public static readonly float DefaultMinAcceptedSimilarity = 0.8F;
     private readonly int maxSynonymsPerTerm;
     private readonly float minAcceptedSimilarity;
     private readonly Word2VecSupportedFormats format;
@@ -25,13 +25,13 @@ public class Word2VecSynonymFilterFactory : TokenFilterFactory, IResourceLoaderA
     private Word2VecSynonymProvider synonymProvider;
     public Word2VecSynonymFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        this.maxSynonymsPerTerm = GetInt(args, "maxSynonymsPerTerm", DEFAULT_MAX_SYNONYMS_PER_TERM);
-        this.minAcceptedSimilarity = GetFloat(args, "minAcceptedSimilarity", DEFAULT_MIN_ACCEPTED_SIMILARITY);
+        this.maxSynonymsPerTerm = GetInt(args, "maxSynonymsPerTerm", DefaultMaxSynonymsPerTerm);
+        this.minAcceptedSimilarity = GetFloat(args, "minAcceptedSimilarity", DefaultMinAcceptedSimilarity);
         this.word2vecModelFileName = Require(args, "model");
-        string modelFormat = Get(args, "format", "dl4j").ToUpperCase(Locale.ROOT);
+        string modelFormat = Get(args, "format", "dl4j").ToUpperCase(Locale.Root);
         try
         {
-            this.format = Enum.Parse<Word2VecSupportedFormats>(modelFormat);
+            this.format = EnumUtils.ValueOf<Word2VecSupportedFormats>(modelFormat);
         }
         catch (ArgumentException exc)
         {

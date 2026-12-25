@@ -84,7 +84,7 @@ void Locks()
     InThreads(16, t =>
     {
         using FSDirectory directory = FSDirectory.Open(new DirectoryInfo(Path.Combine(root, $"lock-{t}")));
-        for (int i = 0; i < 2000; i++) errors.Catch(() => directory.ObtainLock(IndexWriter.WRITE_LOCK_NAME).Dispose());
+        for (int i = 0; i < 2000; i++) errors.Catch(() => directory.ObtainLock(IndexWriter.WriteLockName).Dispose());
         for (int i = 0; i < 20; i++) errors.Catch(() =>
         {
             using IndexWriter writer = new(directory, Config());
@@ -93,7 +93,7 @@ void Locks()
     });
     Report("locks", errors.Total == 0, $"{errors.Total} errors in 32000 locks and 320 writers", errors);
 
-    foreach (LockFactory factory in new LockFactory[] { NativeFSLockFactory.INSTANCE, SimpleFSLockFactory.INSTANCE })
+    foreach (LockFactory factory in new LockFactory[] { NativeFSLockFactory.Instance, SimpleFSLockFactory.Instance })
     {
         using FSDirectory directory = FSDirectory.Open(new DirectoryInfo(Path.Combine(root, factory.GetType().Name)), factory);
         IndexWriter first = new(directory, Config());
@@ -141,7 +141,7 @@ void Mapped()
 {
     const int count = 100_000;
     using MMapDirectory directory = new(new DirectoryInfo(Path.Combine(root, "mapped")));
-    using (IndexOutput output = directory.CreateOutput("numbers", IOContext.DEFAULT)) for (int i = 0; i < count; i++) output.WriteInt(i);
+    using (IndexOutput output = directory.CreateOutput("numbers", IOContext.Default)) for (int i = 0; i < count; i++) output.WriteInt(i);
     IndexInput? open = null;
     bool done = false;
     int closed = 0;
@@ -152,7 +152,7 @@ void Mapped()
         Random random = new(t);
         for (Stopwatch clock = Stopwatch.StartNew(); t == 0 && clock.Elapsed.TotalSeconds < 4; closed++)
         {
-            IndexInput input = directory.OpenInput("numbers", IOContext.DEFAULT);
+            IndexInput input = directory.OpenInput("numbers", IOContext.Default);
             Volatile.Write(ref open, input);
             Thread.SpinWait(random.Next(20_000));
             input.Dispose();
@@ -257,7 +257,7 @@ void Cache()
     using ByteBuffersDirectory directory = new();
     using (IndexWriter writer = new(directory, Config()))
     {
-        for (int i = 0; i < 30_000; i++) { Document document = []; document.Add(new IntPoint("n", i)); document.Add(new StringField("s", (i % 100).ToString(), Field.Store.NO)); writer.AddDocument(document); }
+        for (int i = 0; i < 30_000; i++) { Document document = []; document.Add(new IntPoint("n", i)); document.Add(new StringField("s", (i % 100).ToString(), Field.Store.No)); writer.AddDocument(document); }
         writer.ForceMerge(1);
     }
     using DirectoryReader reader = DirectoryReader.Open(directory);
@@ -271,13 +271,13 @@ void Cache()
         int low = i * 7 % 10_000, high = low + 10_000 + i % 97;
         Query range = IntPoint.NewRangeQuery("n", low, high);
         if (searcher.Count(new ConstantScoreQuery(range)) != high - low + 1) wrong++;
-        searcher.Search(new BooleanQuery.Builder().Add(range, Occur.FILTER).Build(), 1);
+        searcher.Search(new BooleanQuery.Builder().Add(range, Occur.Filter).Build(), 1);
         if (i > 60) smallest = Math.Min(smallest, cache.GetCacheSize());
     }
     Report("cache", smallest > 25 && wrong == 0, $"never below {smallest} of 50 entries once full, {wrong} wrong counts");
 
     long before = cache.GetHitCount();
-    for (int i = 0; i < 10; i++) searcher.Search(new BooleanQuery.Builder().Add(new TermInSetQuery("s", [.. Enumerable.Range(0, 40).Select(term => new BytesRef(term.ToString()))]), Occur.FILTER).Build(), 1);
+    for (int i = 0; i < 10; i++) searcher.Search(new BooleanQuery.Builder().Add(new TermInSetQuery("s", [.. Enumerable.Range(0, 40).Select(term => new BytesRef(term.ToString()))]), Occur.Filter).Build(), 1);
     long hits = cache.GetHitCount() - before;
     Report("cache", hits == 9, $"{hits} of 9 repeated sets of terms came from the cache");
 }
@@ -404,7 +404,7 @@ static IndexWriterConfig Config() => new(new StandardAnalyzer());
 static void Add(IndexWriter writer, string id)
 {
     Document document = [];
-    document.Add(new StringField("id", id, Field.Store.NO));
+    document.Add(new StringField("id", id, Field.Store.No));
     writer.AddDocument(document);
 }
 

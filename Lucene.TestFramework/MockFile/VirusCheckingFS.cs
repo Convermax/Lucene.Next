@@ -34,9 +34,9 @@ public class VirusCheckingFS : FilterFileSystemProvider
     {
         // Fake but deterministic and hopefully portable like-randomness:
         long hash = state.IncrementAndGet() * path.GetFileName().ToString().HashCode();
-        if (enabled && Files.Exists(path) && path.GetFileName().ToString().Equals(IndexWriter.WRITE_LOCK_NAME) == false && (hash % 5) == 1)
+        if (enabled && Files.Exists(path) && path.GetFileName().ToString().Equals(IndexWriter.WriteLockName) == false && (hash % 5) == 1)
         {
-            if (LuceneTestCase.VERBOSE)
+            if (LuceneTestCase.Verbose)
             {
                 JavaSystem.Out.Println("NOTE: VirusCheckingFS now refusing to delete " + path);
             }

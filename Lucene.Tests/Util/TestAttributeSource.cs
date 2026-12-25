@@ -106,7 +106,7 @@ public class TestAttributeSource : LuceneTestCase
         });
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            AttributeSource src = new AttributeSource(Token.TOKEN_ATTRIBUTE_FACTORY);
+            AttributeSource src = new AttributeSource(Token.TokenAttributeFactory);
             src.AddAttribute<Token>(typeof(Token));
         });
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
@@ -172,7 +172,7 @@ public class TestAttributeSource : LuceneTestCase
 
         AssertFalse(defaultFactoryAttributeSource.HasAttributes());
         // Add attributes with the packed implementations factory, then try to remove all of them
-        AttributeSource packedImplsAttributeSource = new AttributeSource(TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY);
+        AttributeSource packedImplsAttributeSource = new AttributeSource(TokenStream.DefaultTokenAttributeFactory);
         AssertFalse(packedImplsAttributeSource.HasAttributes());
         foreach (Type attrClass in attrClasses)
         {

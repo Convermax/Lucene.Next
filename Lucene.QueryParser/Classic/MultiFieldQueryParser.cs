@@ -24,7 +24,7 @@ public class MultiFieldQueryParser : QueryParser
     /// (title:term1 body:term1) (title:term2 body:term2)
     /// </code>
     /// <para>
-    /// When setDefaultOperator(AND_OPERATOR) is set, the result will be: <c>+(title:term1 body:term1) +(title:term2 body:term2)</c>
+    /// When setDefaultOperator(AndOperator) is set, the result will be: <c>+(title:term1 body:term1) +(title:term2 body:term2)</c>
     /// </para>
     /// <para>
     /// When you pass a boost (title=&gt;5 body=&gt;10) you can get <c>+(title:term1^5.0 body:term1^10.0) +(title:term2^5.0 body:term2^10.0)</c>
@@ -51,7 +51,7 @@ public class MultiFieldQueryParser : QueryParser
     /// (title:term1 body:term1) (title:term2 body:term2)
     /// </code>
     /// <para>
-    /// When setDefaultOperator(AND_OPERATOR) is set, the result will be: <c>+(title:term1 body:term1) +(title:term2 body:term2)</c>
+    /// When setDefaultOperator(AndOperator) is set, the result will be: <c>+(title:term1 body:term1) +(title:term2 body:term2)</c>
     /// </para>
     /// <para>
     /// In other words, all the query's terms must appear, but it doesn't matter in what fields they
@@ -218,7 +218,7 @@ public class MultiFieldQueryParser : QueryParser
                         BooleanQuery.Builder builder = NewBooleanQuery();
                         foreach (Query termClause in termClauses)
                         {
-                            builder.Add(termClause, Occur.SHOULD);
+                            builder.Add(termClause, Occur.Should);
                         }
 
                         clauses.Add(builder.Build());
@@ -236,7 +236,7 @@ public class MultiFieldQueryParser : QueryParser
             // (each group itself a SHOULD-combined field disjunction for that
             // position) rather than one entry per field for a single term. These
             // positions must be combined according to the default operator (e.g. all
-            // of them required under AND_OPERATOR), unlike field alternatives, which
+            // of them required under AndOperator), unlike field alternatives, which
             // always stay SHOULD via GetMultiFieldQuery.
             return maxTerms > 1 ? GetMultiTermPositionQuery(clauses) : GetMultiFieldQuery(clauses);
         }
@@ -251,7 +251,7 @@ public class MultiFieldQueryParser : QueryParser
     /// grammar-level token — an escaped separator with no real whitespace, decompounding, CJK
     /// segmentation, synonym expansion, ...). Unlike GetMultiFieldQuery (which combines field
     /// alternatives for a single term and always uses SHOULD), this honors the default operator, since
-    /// every term position must be satisfied under AND_OPERATOR — matching this class's documented
+    /// every term position must be satisfied under AndOperator — matching this class's documented
     /// "all the query's terms must appear" contract regardless of how the terms reached this method.
     /// </summary>
     protected virtual Query GetMultiTermPositionQuery(IList<Query> positionGroups)
@@ -266,7 +266,7 @@ public class MultiFieldQueryParser : QueryParser
             return positionGroups[0];
         }
 
-        Occur occur = GetDefaultOperator() == QueryParser.Operator.OR ? Occur.SHOULD : Occur.MUST;
+        Occur occur = GetDefaultOperator() == QueryParser.Operator.Or ? Occur.Should : Occur.Must;
         BooleanQuery.Builder builder = NewBooleanQuery();
         foreach (Query group in positionGroups)
         {
@@ -376,7 +376,7 @@ public class MultiFieldQueryParser : QueryParser
         BooleanQuery.Builder query = NewBooleanQuery();
         foreach (Query sub in queries)
         {
-            query.Add(sub, Occur.SHOULD);
+            query.Add(sub, Occur.Should);
         }
 
         return query.Build();
@@ -410,7 +410,7 @@ public class MultiFieldQueryParser : QueryParser
             Query q = qp.Parse(queries[i]);
             if (q != null && (!(q is BooleanQuery) || ((BooleanQuery)q).Clauses().Count > 0))
             {
-                bQuery.Add(q, Occur.SHOULD);
+                bQuery.Add(q, Occur.Should);
             }
         }
 
@@ -429,7 +429,7 @@ public class MultiFieldQueryParser : QueryParser
     /// String[] fields = {"filename", "contents", "description"};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
     ///                BooleanClause.Occur.MUST,
-    ///                BooleanClause.Occur.MUST_NOT};
+    ///                BooleanClause.Occur.MustNot};
     /// MultiFieldQueryParser.parse("query", fields, flags, analyzer);
     /// </code>
     /// <para>
@@ -477,7 +477,7 @@ public class MultiFieldQueryParser : QueryParser
     /// String[] fields = {"filename", "contents", "description"};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
     ///                BooleanClause.Occur.MUST,
-    ///                BooleanClause.Occur.MUST_NOT};
+    ///                BooleanClause.Occur.MustNot};
     /// MultiFieldQueryParser.parse(query, fields, flags, analyzer);
     /// </code>
     /// <para>

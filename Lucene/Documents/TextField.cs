@@ -12,20 +12,20 @@ public sealed class TextField : Field
     /// <summary>
     /// Indexed, tokenized, not stored.
     /// </summary>
-    public static readonly FieldType TYPE_NOT_STORED = new FieldType();
+    public static readonly FieldType TypeNotStored = new FieldType();
     /// <summary>
     /// Indexed, tokenized, stored.
     /// </summary>
-    public static readonly FieldType TYPE_STORED = new FieldType();
+    public static readonly FieldType TypeStored = new FieldType();
     static TextField()
     {
-        TYPE_NOT_STORED.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        TYPE_NOT_STORED.SetTokenized(true);
-        TYPE_NOT_STORED.Freeze();
-        TYPE_STORED.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        TYPE_STORED.SetTokenized(true);
-        TYPE_STORED.SetStored(true);
-        TYPE_STORED.Freeze();
+        TypeNotStored.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
+        TypeNotStored.SetTokenized(true);
+        TypeNotStored.Freeze();
+        TypeStored.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
+        TypeStored.SetTokenized(true);
+        TypeStored.SetStored(true);
+        TypeStored.Freeze();
     }
 
     private readonly StoredValue storedValue;
@@ -36,7 +36,7 @@ public sealed class TextField : Field
     /// <param name="reader">reader value</param>
     /// <exception cref="ArgumentException">if the field name is null</exception>
     /// <exception cref="NullReferenceException">if the reader is null</exception>
-    public TextField(string name, TextReader reader) : base(name, reader, TYPE_NOT_STORED)
+    public TextField(string name, TextReader reader) : base(name, reader, TypeNotStored)
     {
         storedValue = null;
     }
@@ -48,9 +48,9 @@ public sealed class TextField : Field
     /// <param name="value">string value</param>
     /// <param name="store">Store.YES if the content should also be stored</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public TextField(string name, string value, Field.Store store) : base(name, value, store == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
+    public TextField(string name, string value, Field.Store store) : base(name, value, store == Store.Yes ? TypeStored : TypeNotStored)
     {
-        if (store == Store.YES)
+        if (store == Store.Yes)
         {
             storedValue = new StoredValue(value);
         }
@@ -67,7 +67,7 @@ public sealed class TextField : Field
     /// <param name="stream">TokenStream value</param>
     /// <exception cref="ArgumentException">if the field name is null.</exception>
     /// <exception cref="NullReferenceException">if the tokenStream is null</exception>
-    public TextField(string name, TokenStream stream) : base(name, stream, TYPE_NOT_STORED)
+    public TextField(string name, TokenStream stream) : base(name, stream, TypeNotStored)
     {
         storedValue = null;
     }

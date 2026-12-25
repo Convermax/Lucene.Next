@@ -19,7 +19,7 @@ public class TestSegmentReader : LuceneTestCase
         dir = NewDirectory();
         DocHelper.SetupDoc(testDoc);
         SegmentCommitInfo info = DocHelper.WriteDoc(Random(), dir, testDoc);
-        reader = new SegmentReader(info, Version.LATEST.major, IOContext.DEFAULT);
+        reader = new SegmentReader(info, Version.Latest.major, IOContext.Default);
     }
 
     public override void Dispose()
@@ -64,7 +64,7 @@ public class TestSegmentReader : LuceneTestCase
         {
             string name = fieldInfo.name;
             allFieldNames.Add(name);
-            if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)
+            if (fieldInfo.GetIndexOptions() != IndexOptions.None)
             {
                 indexedFieldNames.Add(name);
             }
@@ -77,7 +77,7 @@ public class TestSegmentReader : LuceneTestCase
             {
                 tvFieldNames.Add(name);
             }
-            else if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)
+            else if (fieldInfo.GetIndexOptions() != IndexOptions.None)
             {
                 noTVFieldNames.Add(name);
             }
@@ -118,14 +118,14 @@ public class TestSegmentReader : LuceneTestCase
             }
         }
 
-        PostingsEnum termDocs = TestUtil.Docs(Random(), reader, DocHelper.TEXT_FIELD_1_KEY, new BytesRef("field"), null, 0);
-        AssertTrue(termDocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
-        termDocs = TestUtil.Docs(Random(), reader, DocHelper.NO_NORMS_KEY, new BytesRef(DocHelper.NO_NORMS_TEXT), null, 0);
-        AssertTrue(termDocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
-        PostingsEnum positions = MultiTerms.GetTermPostingsEnum(reader, DocHelper.TEXT_FIELD_1_KEY, new BytesRef("field"));
+        PostingsEnum termDocs = TestUtil.Docs(Random(), reader, DocHelper.TextField1Key, new BytesRef("field"), null, 0);
+        AssertTrue(termDocs.NextDoc() != DocIdSetIterator.NoMoreDocs);
+        termDocs = TestUtil.Docs(Random(), reader, DocHelper.NoNormsKey, new BytesRef(DocHelper.NoNormsText), null, 0);
+        AssertTrue(termDocs.NextDoc() != DocIdSetIterator.NoMoreDocs);
+        PostingsEnum positions = MultiTerms.GetTermPostingsEnum(reader, DocHelper.TextField1Key, new BytesRef("field"));
         // NOTE: prior rev of this test was failing to first
         // call next here:
-        AssertTrue(positions.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(positions.NextDoc() != DocIdSetIterator.NoMoreDocs);
         AssertTrue(positions.DocID() == 0);
         AssertTrue(positions.NextPosition() >= 0);
     }
@@ -141,7 +141,7 @@ public class TestSegmentReader : LuceneTestCase
         for (int i = 0; i < DocHelper.fields.Length; i++)
         {
             IIndexableField f = DocHelper.fields[i];
-            if (f.FieldType().IndexOptions != IndexOptions.NONE)
+            if (f.FieldType().IndexOptions != IndexOptions.None)
             {
                 AssertEquals(reader.GetNormValues(f.Name()) != null, !f.FieldType().OmitNorms);
                 AssertEquals(reader.GetNormValues(f.Name()) != null, !DocHelper.noNorms.ContainsKey(f.Name()));
@@ -157,7 +157,7 @@ public class TestSegmentReader : LuceneTestCase
 
     public virtual void TestTermVectors()
     {
-        Terms result = reader.TermVectors()[0].Terms(DocHelper.TEXT_FIELD_2_KEY);
+        Terms result = reader.TermVectors()[0].Terms(DocHelper.TextField2Key);
         AssertNotNull(result);
         AssertEquals(3, result.Size());
         TermsEnum termsEnum = result.GetEnumerator();
@@ -165,7 +165,7 @@ public class TestSegmentReader : LuceneTestCase
         {
             string term = termsEnum.Term().Utf8ToString();
             int freq = (int)termsEnum.TotalTermFreq();
-            AssertTrue(DocHelper.FIELD_2_TEXT.IndexOf(term) != -1);
+            AssertTrue(DocHelper.Field2Text.IndexOf(term) != -1);
             AssertTrue(freq > 0);
         }
 

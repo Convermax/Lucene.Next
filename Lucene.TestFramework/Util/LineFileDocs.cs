@@ -11,11 +11,11 @@ public class LineFileDocs : IDisposable
     /// Converts date formats for europarl ("2023-02-23") and enwiki ("12-JAN-2010 12:32:45.000") into
     /// {@link LocalDateTime}.
     /// </summary>
-    public static readonly Func<string, LocalDateTime> DATE_FIELD_VALUE_TO_LOCALDATETIME = new AnonymousFunc().Apply;
+    public static readonly Func<string, LocalDateTime> DateFieldValueToLocaldatetime = new AnonymousFunc().Apply;
     private sealed class AnonymousFunc/* : Func*/
     {
-        internal readonly DateTimeFormatter euroParl = new DateTimeFormatterBuilder().ParseStrict().ParseCaseInsensitive().AppendPattern("uuuu-MM-dd").ToFormatter(Locale.ROOT);
-        internal readonly DateTimeFormatter enwiki = new DateTimeFormatterBuilder().ParseStrict().ParseCaseInsensitive().AppendPattern("dd-MMM-uuuu HH:mm:ss['.'SSS]").ToFormatter(Locale.ROOT);
+        internal readonly DateTimeFormatter euroParl = new DateTimeFormatterBuilder().ParseStrict().ParseCaseInsensitive().AppendPattern("uuuu-MM-dd").ToFormatter(Locale.Root);
+        internal readonly DateTimeFormatter enwiki = new DateTimeFormatterBuilder().ParseStrict().ParseCaseInsensitive().AppendPattern("dd-MMM-uuuu HH:mm:ss['.'SSS]").ToFormatter(Locale.Root);
         public LocalDateTime Apply(string s)
         {
             if (s.Matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))
@@ -31,7 +31,7 @@ public class LineFileDocs : IDisposable
 
     private StreamReader reader;
     // 64K
-    private static readonly int BUFFER_SIZE = 1 << 16;
+    private static readonly int bufferSize = 1 << 16;
     private readonly AtomicInt32 id = new AtomicInt32();
     private readonly string path;
     private readonly Random random;
@@ -45,7 +45,7 @@ public class LineFileDocs : IDisposable
         Open();
     }
 
-    public LineFileDocs(Random random) : this(random, LuceneTestCase.TEST_LINE_DOCS_FILE)
+    public LineFileDocs(Random random) : this(random, LuceneTestCase.TestLineDocsFile)
     {
     }
 
@@ -95,7 +95,7 @@ public class LineFileDocs : IDisposable
                     // file is not compressed: optimized seek using SeekableByteChannel
                     seekTo = RandomSeekPos(random, size);
                     SeekableByteChannel channel = Files.NewByteChannel(file);
-                    if (LuceneTestCase.VERBOSE)
+                    if (LuceneTestCase.Verbose)
                     {
                         JavaSystem.Out.Println("TEST: LineFileDocs: file seek to fp=" + seekTo + " on open");
                     }
@@ -165,15 +165,15 @@ public class LineFileDocs : IDisposable
                     // can begin gunziping from here:
                     @is.Skip(seekTo);
                     @is = new GZIPInputStream(@is);
-                    if (LuceneTestCase.VERBOSE)
+                    if (LuceneTestCase.Verbose)
                     {
                         JavaSystem.Out.Println("TEST: LineFileDocs: stream skip to fp=" + seekTo + " on open");
                     }
                 }
             }
             var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
-            //CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
-            reader = new StreamReader(@is, decoder, bufferSize: BUFFER_SIZE);
+            //CharsetDecoder decoder = StandardCharsets.Utf8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
+            reader = new StreamReader(@is, decoder, bufferSize: bufferSize);
         }
     }
 
@@ -188,7 +188,7 @@ public class LineFileDocs : IDisposable
         }
     }
 
-    private static readonly char SEP = '\t';
+    private static readonly char Sep = '\t';
     private sealed class DocState
     {
         internal readonly Document doc;
@@ -202,10 +202,10 @@ public class LineFileDocs : IDisposable
         public DocState()
         {
             doc = new Document();
-            title = new KeywordField("title", "", Field.Store.NO);
+            title = new KeywordField("title", "", Field.Store.No);
             doc.Add(title);
-            FieldType ft = new FieldType(TextField.TYPE_STORED);
-            ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+            FieldType ft = new FieldType(TextField.TypeStored);
+            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorOffsets(true);
             ft.SetStoreTermVectorPositions(true);
@@ -213,11 +213,11 @@ public class LineFileDocs : IDisposable
             doc.Add(titleTokenized);
             body = new Field("body", "", ft);
             doc.Add(body);
-            id = new StringField("docid", "", Field.Store.YES);
+            id = new StringField("docid", "", Field.Store.Yes);
             doc.Add(id);
-            idNum = new IntField("docid_int", 0, Field.Store.NO);
+            idNum = new IntField("docid_int", 0, Field.Store.No);
             doc.Add(idNum);
-            date = new StringField("date", "", Field.Store.YES);
+            date = new StringField("date", "", Field.Store.Yes);
             doc.Add(date);
             // A numeric DV field that can be used for DV updates
             pageViews = new NumericDocValuesField("page_views", 0L);
@@ -238,7 +238,7 @@ public class LineFileDocs : IDisposable
             if (line == null)
             {
                 // Always rewind at end:
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("TEST: LineFileDocs: now rewind file...");
                 }
@@ -257,13 +257,13 @@ public class LineFileDocs : IDisposable
             threadDocs.Set(docState);
         }
 
-        int spot = line.IndexOf(SEP);
+        int spot = line.IndexOf(Sep);
         if (spot == -1)
         {
             throw new Exception("line: [" + line + "] is in an invalid format !");
         }
 
-        int spot2 = line.IndexOf(SEP, 1 + spot);
+        int spot2 = line.IndexOf(Sep, 1 + spot);
         if (spot2 == -1)
         {
             throw new Exception("line: [" + line + "] is in an invalid format !");

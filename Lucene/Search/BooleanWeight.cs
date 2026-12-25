@@ -34,7 +34,7 @@ internal sealed class BooleanWeight : Weight
         weightedClauses = new List<WeightedBooleanClause>();
         foreach (BooleanClause c in query)
         {
-            Weight w = searcher.CreateWeight(c.query, c.IsScoring() ? scoreMode : ScoreMode.COMPLETE_NO_SCORES, boost);
+            Weight w = searcher.CreateWeight(c.query, c.IsScoring() ? scoreMode : ScoreMode.CompleteNoScores, boost);
             weightedClauses.Add(new WeightedBooleanClause(c, w));
         }
     }
@@ -60,7 +60,7 @@ internal sealed class BooleanWeight : Weight
                 }
                 else if (c.IsRequired())
                 {
-                    subs.Add(Explanation.Match(0F, "match on required clause, product of:", Explanation.Match(0F, Occur.FILTER + " clause"), e));
+                    subs.Add(Explanation.Match(0F, "match on required clause, product of:", Explanation.Match(0F, Occur.Filter.Name() + " clause"), e));
                 }
                 else if (c.IsProhibited())
                 {
@@ -73,7 +73,7 @@ internal sealed class BooleanWeight : Weight
                     matchCount++;
                 }
 
-                if (c.occur == Occur.SHOULD)
+                if (c.occur == Occur.Should)
                 {
                     shouldMatchCount++;
                 }
@@ -83,7 +83,7 @@ internal sealed class BooleanWeight : Weight
                 subs.Add(Explanation.NoMatch("no match on required clause (" + c.query.ToString() + ")", e));
                 fail = true;
             }
-            else if (c.occur == Occur.SHOULD)
+            else if (c.occur == Occur.Should)
             {
                 failingOptionals.Add(Explanation.NoMatch("no match on optional clause (" + c.query.ToString() + ")", e));
             }
@@ -146,7 +146,7 @@ internal sealed class BooleanWeight : Weight
                 matches.Add(m);
             }
 
-            if (bc.occur == Occur.SHOULD)
+            if (bc.occur == Occur.Should)
             {
                 if (m != null)
                 {
@@ -170,10 +170,10 @@ internal sealed class BooleanWeight : Weight
         int positiveCount;
         if (query.IsPureDisjunction())
         {
-            return OptCount(context, Occur.SHOULD);
+            return OptCount(context, Occur.Should);
         }
 
-        if ((query.GetClauses(Occur.FILTER).IsEmpty() == false || query.GetClauses(Occur.MUST).IsEmpty() == false) && query.GetMinimumNumberShouldMatch() == 0)
+        if ((query.GetClauses(Occur.Filter).IsEmpty() == false || query.GetClauses(Occur.Must).IsEmpty() == false) && query.GetMinimumNumberShouldMatch() == 0)
         {
             positiveCount = ReqCount(context);
         }
@@ -190,7 +190,7 @@ internal sealed class BooleanWeight : Weight
             return 0;
         }
 
-        int prohibitedCount = OptCount(context, Occur.MUST_NOT);
+        int prohibitedCount = OptCount(context, Occur.MustNot);
         if (prohibitedCount == -1)
         {
             return -1;
@@ -309,7 +309,7 @@ internal sealed class BooleanWeight : Weight
 
     public override bool IsCacheable(LeafReaderContext ctx)
     {
-        if (query.Clauses().Count > AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
+        if (query.Clauses().Count > AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BooleanRewriteTermCountThreshold)
         {
             // Disallow caching large boolean queries to not encourage users
             // to build large boolean queries as a workaround to the fact that
@@ -354,20 +354,20 @@ internal sealed class BooleanWeight : Weight
             }
         }
 
-        if (scorers[Occur.SHOULD].Count == minShouldMatch)
+        if (scorers[Occur.Should].Count == minShouldMatch)
         {
             // any optional clauses are in fact required
-            scorers[Occur.MUST].AddAll(scorers[Occur.SHOULD]);
-            scorers[Occur.SHOULD].Clear();
+            scorers[Occur.Must].AddAll(scorers[Occur.Should]);
+            scorers[Occur.Should].Clear();
             minShouldMatch = 0;
         }
 
-        if (scorers[Occur.FILTER].IsEmpty() && scorers[Occur.MUST].IsEmpty() && scorers[Occur.SHOULD].IsEmpty())
+        if (scorers[Occur.Filter].IsEmpty() && scorers[Occur.Must].IsEmpty() && scorers[Occur.Should].IsEmpty())
         {
             // no required and optional clauses.
             return null;
         }
-        else if (scorers[Occur.SHOULD].Count < minShouldMatch)
+        else if (scorers[Occur.Should].Count < minShouldMatch)
         {
             // either >1 req scorer, or there are 0 req scorers and at least 1
             // optional scorer. Therefore if there are not enough optional scorers
@@ -375,10 +375,10 @@ internal sealed class BooleanWeight : Weight
             return null;
         }
 
-        if (scoreMode.NeedsScores() == false && minShouldMatch == 0 && scorers[Occur.MUST].Count + scorers[Occur.FILTER].Count > 0)
+        if (scoreMode.NeedsScores() == false && minShouldMatch == 0 && scorers[Occur.Must].Count + scorers[Occur.Filter].Count > 0)
         {
             // Purely optional clauses are useless without scoring.
-            scorers[Occur.SHOULD].Clear();
+            scorers[Occur.Should].Clear();
         }
 
         return new BooleanScorerSupplier(this, scorers, scoreMode, minShouldMatch, context.Reader().MaxDoc());

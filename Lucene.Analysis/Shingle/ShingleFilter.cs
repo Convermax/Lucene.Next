@@ -23,23 +23,23 @@ public sealed class ShingleFilter : TokenFilter
     /// <summary>
     /// filler token for when positionIncrement is more than 1
     /// </summary>
-    public static readonly string DEFAULT_FILLER_TOKEN = "_";
+    public static readonly string DefaultFillerToken = "_";
     /// <summary>
     /// default maximum shingle size is 2.
     /// </summary>
-    public static readonly int DEFAULT_MAX_SHINGLE_SIZE = 2;
+    public static readonly int DefaultMaxShingleSize = 2;
     /// <summary>
     /// default minimum shingle size is 2.
     /// </summary>
-    public static readonly int DEFAULT_MIN_SHINGLE_SIZE = 2;
+    public static readonly int DefaultMinShingleSize = 2;
     /// <summary>
     /// default token type attribute value is "shingle"
     /// </summary>
-    public static readonly string DEFAULT_TOKEN_TYPE = "shingle";
+    public static readonly string DefaultTokenType = "shingle";
     /// <summary>
     /// The default string to use when joining adjacent tokens to form a shingle
     /// </summary>
-    public static readonly string DEFAULT_TOKEN_SEPARATOR = " ";
+    public static readonly string DefaultTokenSeparator = " ";
     /// <summary>
     /// The sequence of input stream tokens (or filler tokens, if necessary) that will be composed to
     /// form output shingles.
@@ -56,16 +56,16 @@ public sealed class ShingleFilter : TokenFilter
     /// <summary>
     /// The token type attribute value to use - default is "shingle"
     /// </summary>
-    private string tokenType = DEFAULT_TOKEN_TYPE;
+    private string tokenType = DefaultTokenType;
     /// <summary>
     /// The string to use when joining adjacent tokens to form a shingle
     /// </summary>
-    private string tokenSeparator = DEFAULT_TOKEN_SEPARATOR;
+    private string tokenSeparator = DefaultTokenSeparator;
     /// <summary>
     /// The string to insert for each position at which there is no token (i.e., when position
     /// increment is greater than one).
     /// </summary>
-    private char[] fillerToken = DEFAULT_FILLER_TOKEN.ToCharArray();
+    private char[] fillerToken = DefaultFillerToken.ToCharArray();
     /// <summary>
     /// By default, we output unigrams (individual tokens) as well as shingles (token n-grams).
     /// </summary>
@@ -136,7 +136,7 @@ public sealed class ShingleFilter : TokenFilter
     /// </summary>
     /// <param name="input">input stream</param>
     /// <param name="maxShingleSize">maximum shingle size produced by the filter.</param>
-    public ShingleFilter(TokenStream input, int maxShingleSize) : this(input, DEFAULT_MIN_SHINGLE_SIZE, maxShingleSize)
+    public ShingleFilter(TokenStream input, int maxShingleSize) : this(input, DefaultMinShingleSize, maxShingleSize)
     {
     }
 
@@ -144,7 +144,7 @@ public sealed class ShingleFilter : TokenFilter
     /// Construct a ShingleFilter with default shingle size: 2.
     /// </summary>
     /// <param name = "input">input stream</param>
-    public ShingleFilter(TokenStream input) : this(input, DEFAULT_MIN_SHINGLE_SIZE, DEFAULT_MAX_SHINGLE_SIZE)
+    public ShingleFilter(TokenStream input) : this(input, DefaultMinShingleSize, DefaultMaxShingleSize)
     {
     }
 
@@ -154,7 +154,7 @@ public sealed class ShingleFilter : TokenFilter
     /// </summary>
     /// <param name = "input">input stream</param>
     /// <param name = "tokenType">token type for shingle tokens</param>
-    public ShingleFilter(TokenStream input, string tokenType) : this(input, DEFAULT_MIN_SHINGLE_SIZE, DEFAULT_MAX_SHINGLE_SIZE)
+    public ShingleFilter(TokenStream input, string tokenType) : this(input, DefaultMinShingleSize, DefaultMaxShingleSize)
     {
         SetTokenType(tokenType);
     }

@@ -35,8 +35,8 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         };
         Occur[] occur = new[]
         {
-            Occur.SHOULD,
-            Occur.SHOULD
+            Occur.Should,
+            Occur.Should
         };
         TestQueryParser.QPTestAnalyzer a = new TestQueryParser.QPTestAnalyzer();
         MultiFieldQueryParser mfqp = new MultiFieldQueryParser(fields, a);
@@ -87,7 +87,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         q = mfqp.Parse("one f:two");
         AssertEquals("(b:one t:one) f:two", q.ToString());
         // AND mode:
-        mfqp.SetDefaultOperator(QueryParserBase.AND_OPERATOR);
+        mfqp.SetDefaultOperator(QueryParserBase.AndOperator);
         q = mfqp.Parse("one two");
         AssertEquals("+(b:one t:one) +(b:two t:two)", q.ToString());
         q = mfqp.Parse("\"aa bb cc\" \"dd ee\"");
@@ -211,8 +211,8 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         };
         Occur[] flags = new[]
         {
-            Occur.MUST,
-            Occur.MUST_NOT
+            Occur.Must,
+            Occur.MustNot
         };
         Query q = MultiFieldQueryParser.Parse("one", fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+b:one -t:one", q.ToString());
@@ -223,7 +223,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         {
             Occur[] flags2 = new[]
             {
-                Occur.MUST
+                Occur.Must
             };
             MultiFieldQueryParser.Parse("blah", fields, flags2, new MockAnalyzer(Random()));
         });
@@ -239,8 +239,8 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         // int[] flags = {MultiFieldQueryParser.REQUIRED_FIELD, MultiFieldQueryParser.PROHIBITED_FIELD};
         Occur[] flags = new[]
         {
-            Occur.MUST,
-            Occur.MUST_NOT
+            Occur.Must,
+            Occur.MustNot
         };
         Query q = MultiFieldQueryParser.Parse("one", fields, flags, new MockAnalyzer(Random())); // , fields, flags, new MockAnalyzer(random));
         AssertEquals("+b:one -t:one", q.ToString());
@@ -251,7 +251,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         {
             Occur[] flags2 = new[]
             {
-                Occur.MUST
+                Occur.Must
             };
             MultiFieldQueryParser.Parse("blah", fields, flags2, new MockAnalyzer(Random()));
         });
@@ -273,9 +273,9 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         };
         Occur[] flags = new[]
         {
-            Occur.MUST,
-            Occur.MUST_NOT,
-            Occur.SHOULD
+            Occur.Must,
+            Occur.MustNot,
+            Occur.Should
         };
         Query q = MultiFieldQueryParser.Parse(queries, fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+f1:one -f2:two f3:three", q.ToString());
@@ -284,7 +284,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         {
             Occur[] flags2 = new[]
             {
-                Occur.MUST
+                Occur.Must
             };
             MultiFieldQueryParser.Parse(queries, fields, flags2, new MockAnalyzer(Random()));
         });
@@ -304,8 +304,8 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         };
         Occur[] flags = new[]
         {
-            Occur.MUST,
-            Occur.MUST_NOT
+            Occur.Must,
+            Occur.MustNot
         };
         Query q = MultiFieldQueryParser.Parse(queries, fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+b:one -t:two", q.ToString());
@@ -314,7 +314,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         {
             Occur[] flags2 = new[]
             {
-                Occur.MUST
+                Occur.Must
             };
             MultiFieldQueryParser.Parse(queries, fields, flags2, new MockAnalyzer(Random()));
         });
@@ -346,11 +346,11 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         Directory ramDir = NewDirectory();
         IndexWriter iw = new IndexWriter(ramDir, NewIndexWriterConfig(analyzer));
         Document doc = new Document();
-        doc.Add(NewTextField("body", "blah the footest blah", Field.Store.NO));
+        doc.Add(NewTextField("body", "blah the footest blah", Field.Store.No));
         iw.AddDocument(doc);
         iw.Dispose();
         MultiFieldQueryParser mfqp = new MultiFieldQueryParser(new string[] { "body" }, analyzer);
-        mfqp.SetDefaultOperator(QueryParser.Operator.AND);
+        mfqp.SetDefaultOperator(QueryParser.Operator.And);
         Query q = mfqp.Parse("the footest");
         IndexReader ir = DirectoryReader.Open(ramDir);
         IndexSearcher @is = NewSearcher(ir);
@@ -366,7 +366,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
     private class AnalyzerReturningNull : Analyzer
     {
         internal MockAnalyzer stdAnalyzer = new MockAnalyzer(Random());
-        public AnalyzerReturningNull() : base(PER_FIELD_REUSE_STRATEGY)
+        public AnalyzerReturningNull() : base(PerFieldReuseStrategy)
         {
         }
 
@@ -400,8 +400,8 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         };
         MultiFieldQueryParser mfqp = new MultiFieldQueryParser(fields, new MockAnalyzer(Random()));
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new RegexpQuery(new Term("a", "[a-z][123]")), Occur.SHOULD);
-        bq.Add(new RegexpQuery(new Term("b", "[a-z][123]")), Occur.SHOULD);
+        bq.Add(new RegexpQuery(new Term("a", "[a-z][123]")), Occur.Should);
+        bq.Add(new RegexpQuery(new Term("b", "[a-z][123]")), Occur.Should);
         AssertEquals(bq.Build(), mfqp.Parse("/[a-z][123]/"));
     }
 
@@ -412,7 +412,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(tokenizer, new MockSynonymFilter(tokenizer));
         }
     }
@@ -439,18 +439,18 @@ public class TestMultiFieldQueryParser : LuceneTestCase
     /// When several terms reach a single GetFieldQuery(null, text, quoted) call because the analyzer
     /// alone splits the text into more than one token (no real whitespace at the grammar level), the
     /// default operator must still be honored between those term positions, per this class's own
-    /// javadoc ("all the query's terms must appear" under AND_OPERATOR). Uses MockAnalyzer with
+    /// javadoc ("all the query's terms must appear" under AndOperator). Uses MockAnalyzer with
     /// MockTokenizer.SIMPLE (splits on any non-letter character, including '-').
     /// </summary>
     public virtual void TestDefaultOperatorAppliesAcrossAnalyzerSplitTermPositions()
     {
-        MultiFieldQueryParser parser = new MultiFieldQueryParser(new string[] { "field1", "field2" }, new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true));
+        MultiFieldQueryParser parser = new MultiFieldQueryParser(new string[] { "field1", "field2" }, new MockAnalyzer(Random(), MockTokenizer.Simple, true));
         // No real whitespace at the grammar level: the escaped colon keeps this as one grammar
         // TERM token; ClassicAnalyzer splits it into two analyzed terms.
         string queryText = QueryParser.Escape("foo-bar");
-        parser.SetDefaultOperator(QueryParserBase.OR_OPERATOR);
+        parser.SetDefaultOperator(QueryParserBase.OrOperator);
         AssertEquals("(field1:foo field2:foo) (field1:bar field2:bar)", parser.Parse(queryText).ToString());
-        parser.SetDefaultOperator(QueryParserBase.AND_OPERATOR);
+        parser.SetDefaultOperator(QueryParserBase.AndOperator);
         AssertEquals("+(field1:foo field2:foo) +(field1:bar field2:bar)", parser.Parse(queryText).ToString());
     }
 
@@ -459,16 +459,16 @@ public class TestMultiFieldQueryParser : LuceneTestCase
     /// </summary>
     public virtual void TestDefaultOperatorAppliesAcrossAnalyzerSplitTermPositionsWithBoost()
     {
-        MultiFieldQueryParser parser = new MultiFieldQueryParser(new string[] { "field1", "field2" }, new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true), new Dictionary<string, float> { { "field1", 2.0F } });
+        MultiFieldQueryParser parser = new MultiFieldQueryParser(new string[] { "field1", "field2" }, new MockAnalyzer(Random(), MockTokenizer.Simple, true), new Dictionary<string, float> { { "field1", 2.0F } });
         string queryText = QueryParser.Escape("foo-bar");
-        parser.SetDefaultOperator(QueryParserBase.AND_OPERATOR);
+        parser.SetDefaultOperator(QueryParserBase.AndOperator);
         AssertEquals("+((field1:foo)^2.0 field2:foo) +((field1:bar)^2.0 field2:bar)", parser.Parse(queryText).ToString());
     }
 
     public virtual void TestDefaultOperatorAppliesStopwordNextToTerm()
     {
-        MultiFieldQueryParser parser = new MultiFieldQueryParser(new string[] { "field1", "field2" }, new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, true, MockTokenFilter.ENGLISH_STOPSET));
-        parser.SetDefaultOperator(QueryParserBase.AND_OPERATOR);
+        MultiFieldQueryParser parser = new MultiFieldQueryParser(new string[] { "field1", "field2" }, new MockAnalyzer(Random(), MockTokenizer.Whitespace, true, MockTokenFilter.EnglishStopset));
+        parser.SetDefaultOperator(QueryParserBase.AndOperator);
         string expected = "+(field1:foo field2:foo) +(field1:bar field2:bar)";
         // Baseline
         AssertEquals(expected, parser.Parse("+foo bar").ToString());

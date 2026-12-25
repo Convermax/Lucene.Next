@@ -260,7 +260,7 @@ public interface IIndexSorter
             while (true)
             {
                 int docID = dvs.NextDoc();
-                if (docID == NO_MORE_DOCS)
+                if (docID == NoMoreDocs)
                 {
                     break;
                 }
@@ -341,7 +341,7 @@ public interface IIndexSorter
             while (true)
             {
                 int docID = dvs.NextDoc();
-                if (docID == NO_MORE_DOCS)
+                if (docID == NoMoreDocs)
                 {
                     break;
                 }
@@ -407,7 +407,7 @@ public interface IIndexSorter
             while (true)
             {
                 int docID = dvs.NextDoc();
-                if (docID == NO_MORE_DOCS)
+                if (docID == NoMoreDocs)
                 {
                     break;
                 }
@@ -473,7 +473,7 @@ public interface IIndexSorter
             while (true)
             {
                 int docID = dvs.NextDoc();
-                if (docID == NO_MORE_DOCS)
+                if (docID == NoMoreDocs)
                 {
                     break;
                 }
@@ -520,9 +520,9 @@ public interface IIndexSorter
                 values[i] = sorted;
             }
 
-            OrdinalMap ordinalMap = OrdinalMap.Build(null, values, PackedInts.DEFAULT);
+            OrdinalMap ordinalMap = OrdinalMap.Build(null, values, PackedInts.Default);
             int missingOrd;
-            if (missingValue == SortField.STRING_LAST)
+            if (missingValue == SortField.StringLast)
             {
                 missingOrd = int.MaxValue;
             }
@@ -556,7 +556,7 @@ public interface IIndexSorter
         {
             SortedDocValues sorted = valuesProvider(reader);
             int missingOrd;
-            if (missingValue == SortField.STRING_LAST)
+            if (missingValue == SortField.StringLast)
             {
                 missingOrd = int.MaxValue;
             }
@@ -568,7 +568,7 @@ public interface IIndexSorter
             int[] ords = new int[maxDoc];
             Arrays.Fill(ords, missingOrd);
             int docID;
-            while ((docID = sorted.NextDoc()) != NO_MORE_DOCS)
+            while ((docID = sorted.NextDoc()) != NoMoreDocs)
             {
                 ords[docID] = sorted.OrdValue();
             }

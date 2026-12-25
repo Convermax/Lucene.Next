@@ -22,7 +22,7 @@ public class QueryTimeoutImpl /*: QueryTimeout*/
             timeAllowed = long.MaxValue;
         }
 
-        timeoutAt = JavaSystem.NanoTime() + TimeUnit.NANOSECONDS.Convert(timeAllowed, TimeUnit.MILLISECONDS);
+        timeoutAt = JavaSystem.NanoTime() + TimeUnit.Nanoseconds.Convert(timeAllowed, TimeUnit.Milliseconds);
     }
 
     /// <summary>

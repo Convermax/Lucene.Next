@@ -28,7 +28,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestSimple()
     {
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         AssertAnalyzesTo(a, "a-bc123 defg+hijklmn567opqrstuv78wxy_z ", new string[] { "a", "bc", "defg", "hijklmn", "opqrstuv", "wxy", "z" });
         AssertAnalyzesTo(a, "aba4cadaba-Shazam", new string[] { "aba", "cadaba", "shazam" });
         AssertAnalyzesTo(a, "break+on/Letters", new string[] { "break", "on", "letters" });
@@ -39,7 +39,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestKeyword()
     {
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Keyword, false);
         AssertAnalyzesTo(a, "a-bc123 defg+hijklmn567opqrstuv78wxy_z ", new string[] { "a-bc123 defg+hijklmn567opqrstuv78wxy_z " });
         AssertAnalyzesTo(a, "aba4cadaba-Shazam", new string[] { "aba4cadaba-Shazam" });
         AssertAnalyzesTo(a, "break+on/Nothing", new string[] { "break+on/Nothing" });
@@ -103,7 +103,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestStop()
     {
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Simple, true, MockTokenFilter.EnglishStopset);
         AssertAnalyzesTo(a, "the quick brown a fox", new string[] { "quick", "brown", "fox" }, new int[] { 2, 1, 2 });
     }
 
@@ -112,8 +112,8 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestKeep()
     {
-        CharacterRunAutomaton keepWords = new CharacterRunAutomaton(Operations.Complement(Operations.Union(Arrays.AsList(Automata.MakeString("foo"), Automata.MakeString("bar"))), DEFAULT_DETERMINIZE_WORK_LIMIT));
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, keepWords);
+        CharacterRunAutomaton keepWords = new CharacterRunAutomaton(Operations.Complement(Operations.Union(Arrays.AsList(Automata.MakeString("foo"), Automata.MakeString("bar"))), DefaultDeterminizeWorkLimit));
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Simple, true, keepWords);
         AssertAnalyzesTo(a, "quick foo brown bar bar fox foo", new string[] { "foo", "bar", "bar", "foo" }, new int[] { 2, 2, 1, 2 });
     }
 
@@ -123,7 +123,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
     public virtual void TestLength()
     {
         CharacterRunAutomaton length5 = new CharacterRunAutomaton(new RegExp(".{5,}").ToAutomaton());
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, true, length5);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Whitespace, true, length5);
         AssertAnalyzesTo(a, "ok toolong fine notfine", new string[] { "ok", "fine" }, new int[] { 1, 2 });
     }
 
@@ -141,7 +141,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false, 5);
+            Tokenizer t = new MockTokenizer(MockTokenizer.Whitespace, false, 5);
             return new TokenStreamComponents(t, t);
         }
     }
@@ -176,10 +176,10 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomRegexps()
     {
-        int iters = TEST_NIGHTLY ? AtLeast(30) : AtLeast(1);
+        int iters = TestNightly ? AtLeast(30) : AtLeast(1);
         for (int i = 0; i < iters; i++)
         {
-            Automaton automaton = Operations.Determinize(AutomatonTestUtil.RandomAutomaton(Random()), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+            Automaton automaton = Operations.Determinize(AutomatonTestUtil.RandomAutomaton(Random()), Operations.DefaultDeterminizeWorkLimit);
             CharacterRunAutomaton dfa = new CharacterRunAutomaton(automaton);
             bool lowercase = Random().NextBoolean();
             int limit = TestUtil.NextInt(Random(), 0, 500);
@@ -267,7 +267,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), NewDirectory(), a);
         Document doc = new Document();
         FieldType ft = new FieldType();
-        ft.SetIndexOptions(IndexOptions.DOCS);
+        ft.SetIndexOptions(IndexOptions.Docs);
         ft.SetTokenized(true);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
@@ -280,7 +280,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         Terms terms = fields.Terms("f");
         TermsEnum te = terms.GetEnumerator();
         AssertEquals(new BytesRef("a"), te.Next());
-        PostingsEnum dpe = te.Postings(null, PostingsEnum.ALL);
+        PostingsEnum dpe = te.Postings(null, PostingsEnum.All);
         AssertEquals(0, dpe.NextDoc());
         AssertEquals(2, dpe.Freq());
         AssertEquals(0, dpe.NextPosition());

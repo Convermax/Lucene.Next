@@ -134,7 +134,7 @@ public class ParallelLeafReader : LeafReader
 
                     // TODO consider populating 1st leaf with terms even if the field name has been seen on a
                     // previous leaf
-                    if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)
+                    if (fieldInfo.GetIndexOptions() != IndexOptions.None)
                     {
                         termsFieldToReader.Put(fieldInfo.name, reader);
                     }
@@ -145,10 +145,10 @@ public class ParallelLeafReader : LeafReader
         if (createdVersionMajor == -1)
         {
             // empty reader
-            createdVersionMajor = Version.LATEST.major;
+            createdVersionMajor = Version.Latest.major;
         }
 
-        Version minVersion = Version.LATEST;
+        Version minVersion = Version.Latest;
         bool hasBlocks = false;
         foreach (LeafReader reader in this.parallelReaders)
         {

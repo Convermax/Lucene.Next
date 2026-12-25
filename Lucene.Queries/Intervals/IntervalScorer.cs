@@ -47,7 +47,7 @@ internal class IntervalScorer : Scorer
                 int length = (intervals.End() - intervals.Start() + 1);
                 freq += 1.0f / Math.Max(length - minExtent + 1, 1);
             }
-            while (intervals.NextInterval() != IntervalIterator.NO_MORE_INTERVALS);
+            while (intervals.NextInterval() != IntervalIterator.NoMoreIntervals);
         }
     }
 
@@ -65,7 +65,7 @@ internal class IntervalScorer : Scorer
     {
         public override bool Matches()
         {
-            return this.pclass.intervals.NextInterval() != IntervalIterator.NO_MORE_INTERVALS;
+            return this.pclass.intervals.NextInterval() != IntervalIterator.NoMoreIntervals;
         }
 
         public override float MatchCost()

@@ -7,7 +7,7 @@ internal sealed class Disjunctions
     /// <summary>
     /// The limit on gaps to pass for a parent that does not limit them
     /// </summary>
-    internal const int UNLIMITED_GAPS = int.MaxValue;
+    internal const int UnlimitedGaps = int.MaxValue;
 
     // Given a list of sources that contain disjunctions, and a combiner function,
     // pulls the disjunctions to the top of the source tree
@@ -26,7 +26,7 @@ internal sealed class Disjunctions
         foreach (IntervalsSource source in sources)
         {
             // maxGaps is applied only at the top level
-            clauses.Add(GroupByWidth(source.PullUpDisjunctions(UNLIMITED_GAPS)));
+            clauses.Add(GroupByWidth(source.PullUpDisjunctions(UnlimitedGaps)));
         }
 
         IList<IList<GroupedSources>> combinations = new List<IList<GroupedSources>>();
@@ -199,9 +199,9 @@ internal sealed class Disjunctions
     /// </summary>
     internal static IList<IntervalsSource> PullUpThenLimitGaps(IntervalsSource source, int maxGaps, Func<IntervalsSource, IntervalsSource> function)
     {
-        if (maxGaps != UNLIMITED_GAPS)
+        if (maxGaps != UnlimitedGaps)
         {
-            return PullUpThrough(LimitGaps(source.PullUpDisjunctions(UNLIMITED_GAPS), maxGaps), function);
+            return PullUpThrough(LimitGaps(source.PullUpDisjunctions(UnlimitedGaps), maxGaps), function);
         }
 
         return PullUpThrough(source, maxGaps, function);

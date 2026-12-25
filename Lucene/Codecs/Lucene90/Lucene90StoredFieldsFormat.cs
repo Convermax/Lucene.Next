@@ -16,17 +16,17 @@ namespace Lucene.Codecs.Lucene90;
 /// This <see cref="Lucene.Codecs.StoredFieldsFormat"/> compresses blocks of documents in order to improve the
 /// compression ratio compared to document-level compression. It uses the <see href="http://code.google.com/p/lz4/">LZ4</see> compression algorithm by default in 8KB blocks and
 /// shared dictionaries, which is fast to compress and very fast to decompress data. Although the
-/// default compression method that is used (BEST_SPEED) focuses more on
+/// default compression method that is used (BestSpeed) focuses more on
 /// speed than on compression ratio, it should provide interesting compression ratios for redundant
-/// inputs (such as log files, HTML or plain text). For higher compression, you can choose (BEST_COMPRESSION), which uses the <see href="http://en.wikipedia.org/wiki/DEFLATE">DEFLATE</see> algorithm with 48KB blocks and shared
+/// inputs (such as log files, HTML or plain text). For higher compression, you can choose (BestCompression), which uses the <see href="http://en.wikipedia.org/wiki/DEFLATE">DEFLATE</see> algorithm with 48KB blocks and shared
 /// dictionaries for a better ratio at the expense of slower performance. These two options can be
 /// configured like this:
 /// </para>
 /// <code>
 ///   // the default: for high performance
-///   indexWriterConfig.setCodec(new Lucene100Codec(Mode.BEST_SPEED));
+///   indexWriterConfig.setCodec(new Lucene100Codec(Mode.BestSpeed));
 ///   // instead for higher performance (but slower):
-///   // indexWriterConfig.setCodec(new Lucene100Codec(Mode.BEST_COMPRESSION));
+///   // indexWriterConfig.setCodec(new Lucene100Codec(Mode.BestCompression));
 /// </code>
 /// <para>
 /// <b>File formats</b>
@@ -83,22 +83,22 @@ public class Lucene90StoredFieldsFormat : StoredFieldsFormat
         /// <summary>
         /// Trade compression ratio for retrieval speed.
         /// </summary>
-        BEST_SPEED,
+        BestSpeed,
         /// <summary>
         /// Trade retrieval speed for compression ratio.
         /// </summary>
-        BEST_COMPRESSION
+        BestCompression
     }
 
     /// <summary>
     /// Attribute key for compression mode.
     /// </summary>
-    public static readonly string MODE_KEY = typeof(Lucene90StoredFieldsFormat).GetSimpleName() + ".mode";
+    public static readonly string ModeKey = typeof(Lucene90StoredFieldsFormat).GetSimpleName() + ".mode";
     internal readonly Mode mode;
     /// <summary>
     /// Stored fields format with default options
     /// </summary>
-    public Lucene90StoredFieldsFormat() : this(Mode.BEST_SPEED)
+    public Lucene90StoredFieldsFormat() : this(Mode.BestSpeed)
     {
     }
 
@@ -112,22 +112,22 @@ public class Lucene90StoredFieldsFormat : StoredFieldsFormat
 
     public override StoredFieldsReader FieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
     {
-        string value = si.GetAttribute(MODE_KEY);
+        string value = si.GetAttribute(ModeKey);
         if (value == null)
         {
-            throw new InvalidOperationException("missing value for " + MODE_KEY + " for segment: " + si.name);
+            throw new InvalidOperationException("missing value for " + ModeKey + " for segment: " + si.name);
         }
 
-        Mode mode = Enum.Parse<Mode>(value);
+        Mode mode = EnumUtils.ValueOf<Mode>(value);
         return Impl(mode).FieldsReader(directory, si, fn, context);
     }
 
     public override StoredFieldsWriter FieldsWriter(Directory directory, SegmentInfo si, IOContext context)
     {
-        string previous = si.PutAttribute(MODE_KEY, mode.Name());
+        string previous = si.PutAttribute(ModeKey, mode.Name());
         if (previous != null && previous.Equals(mode.Name()) == false)
         {
-            throw new InvalidOperationException("found existing value for " + MODE_KEY + " for segment: " + si.name + "old=" + previous + ", new=" + mode.Name());
+            throw new InvalidOperationException("found existing value for " + ModeKey + " for segment: " + si.name + "old=" + previous + ", new=" + mode.Name());
         }
 
         return Impl(mode).FieldsWriter(directory, si, context);
@@ -137,25 +137,25 @@ public class Lucene90StoredFieldsFormat : StoredFieldsFormat
     {
         switch (mode)
         {
-            case Mode.BEST_SPEED:
-                return new Lucene90CompressingStoredFieldsFormat("Lucene90StoredFieldsFastData", BEST_SPEED_MODE, BEST_SPEED_BLOCK_LENGTH, 1024, 10);
-            case Mode.BEST_COMPRESSION:
-                return new Lucene90CompressingStoredFieldsFormat("Lucene90StoredFieldsHighData", BEST_COMPRESSION_MODE, BEST_COMPRESSION_BLOCK_LENGTH, 4096, 10);
+            case Mode.BestSpeed:
+                return new Lucene90CompressingStoredFieldsFormat("Lucene90StoredFieldsFastData", BestSpeedMode, BestSpeedBlockLength, 1024, 10);
+            case Mode.BestCompression:
+                return new Lucene90CompressingStoredFieldsFormat("Lucene90StoredFieldsHighData", BestCompressionMode, BestCompressionBlockLength, 4096, 10);
             default:
                 throw new InvalidOperationException();
         }
     }
 
     // Shoot for 10 sub blocks of 48kB each.
-    private static readonly int BEST_COMPRESSION_BLOCK_LENGTH = 10 * 48 * 1024;
+    private static readonly int BestCompressionBlockLength = 10 * 48 * 1024;
     /// <summary>
-    /// Compression mode for <see cref="Mode.BEST_COMPRESSION"/>
+    /// Compression mode for <see cref="Mode.BestCompression"/>
     /// </summary>
-    public static readonly CompressionMode BEST_COMPRESSION_MODE = new DeflateWithPresetDictCompressionMode();
+    public static readonly CompressionMode BestCompressionMode = new DeflateWithPresetDictCompressionMode();
     // Shoot for 10 sub blocks of 8kB each.
-    private static readonly int BEST_SPEED_BLOCK_LENGTH = 10 * 8 * 1024;
+    private static readonly int BestSpeedBlockLength = 10 * 8 * 1024;
     /// <summary>
-    /// Compression mode for <see cref="Mode.BEST_SPEED"/>
+    /// Compression mode for <see cref="Mode.BestSpeed"/>
     /// </summary>
-    public static readonly CompressionMode BEST_SPEED_MODE = new LZ4WithPresetDictCompressionMode();
+    public static readonly CompressionMode BestSpeedMode = new LZ4WithPresetDictCompressionMode();
 }

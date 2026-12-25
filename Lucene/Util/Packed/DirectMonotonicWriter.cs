@@ -12,8 +12,8 @@ namespace Lucene.Util.Packed;
 /// <seealso cref="DirectMonotonicReader"/>
 public sealed class DirectMonotonicWriter
 {
-    public static readonly int MIN_BLOCK_SHIFT = 2;
-    public static readonly int MAX_BLOCK_SHIFT = 22;
+    public static readonly int MinBlockShift = 2;
+    public static readonly int MaxBlockShift = 22;
     internal readonly IndexOutput meta;
     internal readonly IndexOutput data;
     internal readonly long numValues;
@@ -24,9 +24,9 @@ public sealed class DirectMonotonicWriter
     internal bool finished;
     internal DirectMonotonicWriter(IndexOutput metaOut, IndexOutput dataOut, long numValues, int blockShift)
     {
-        if (blockShift < MIN_BLOCK_SHIFT || blockShift > MAX_BLOCK_SHIFT)
+        if (blockShift < MinBlockShift || blockShift > MaxBlockShift)
         {
-            throw new ArgumentException("blockShift must be in [" + MIN_BLOCK_SHIFT + "-" + MAX_BLOCK_SHIFT + "], got " + blockShift);
+            throw new ArgumentException("blockShift must be in [" + MinBlockShift + "-" + MaxBlockShift + "], got " + blockShift);
         }
 
         if (numValues < 0)
@@ -35,9 +35,9 @@ public sealed class DirectMonotonicWriter
         }
 
         long numBlocks = numValues == 0 ? 0 : ((numValues - 1) >>> blockShift) + 1;
-        if (numBlocks > ArrayUtil.MAX_ARRAY_LENGTH)
+        if (numBlocks > ArrayUtil.MaxArrayLength)
         {
-            throw new ArgumentException("blockShift is too low for the provided number of values: blockShift=" + blockShift + ", numValues=" + numValues + ", MAX_ARRAY_LENGTH=" + ArrayUtil.MAX_ARRAY_LENGTH);
+            throw new ArgumentException("blockShift is too low for the provided number of values: blockShift=" + blockShift + ", numValues=" + numValues + ", MAX_ARRAY_LENGTH=" + ArrayUtil.MaxArrayLength);
         }
 
         this.meta = metaOut;

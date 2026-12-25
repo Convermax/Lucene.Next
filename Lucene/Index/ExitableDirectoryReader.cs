@@ -53,7 +53,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     public class ExitableFilterAtomicReader : FilterLeafReader
     {
         private readonly QueryTimeout queryTimeout;
-        internal static readonly int DOCS_BETWEEN_TIMEOUT_CHECK = 1000;
+        internal static readonly int DocsBetweenTimeoutCheck = 1000;
         /// <summary>
         /// Constructor *
         /// </summary>
@@ -120,7 +120,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (advance >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = advance + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = advance + DocsBetweenTimeoutCheck;
                 }
 
                 return advance;
@@ -132,7 +132,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (target >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = target + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = target + DocsBetweenTimeoutCheck;
                 }
 
                 return advanceExact;
@@ -144,7 +144,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (nextDoc >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = nextDoc + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = nextDoc + DocsBetweenTimeoutCheck;
                 }
 
                 return nextDoc;
@@ -177,7 +177,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (target >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = target + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = target + DocsBetweenTimeoutCheck;
                 }
 
                 return advance;
@@ -189,7 +189,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (target >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = target + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = target + DocsBetweenTimeoutCheck;
                 }
 
                 return advanceExact;
@@ -201,7 +201,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (nextDoc >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = nextDoc + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = nextDoc + DocsBetweenTimeoutCheck;
                 }
 
                 return nextDoc;
@@ -238,7 +238,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (advance >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = advance + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = advance + DocsBetweenTimeoutCheck;
                 }
 
                 return advance;
@@ -250,7 +250,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (target >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = target + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = target + DocsBetweenTimeoutCheck;
                 }
 
                 return advanceExact;
@@ -262,7 +262,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (nextDoc >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = nextDoc + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = nextDoc + DocsBetweenTimeoutCheck;
                 }
 
                 return nextDoc;
@@ -301,7 +301,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (advance >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = advance + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = advance + DocsBetweenTimeoutCheck;
                 }
 
                 return advance;
@@ -313,7 +313,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (target >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = target + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = target + DocsBetweenTimeoutCheck;
                 }
 
                 return advanceExact;
@@ -325,7 +325,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (nextDoc >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = nextDoc + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = nextDoc + DocsBetweenTimeoutCheck;
                 }
 
                 return nextDoc;
@@ -364,7 +364,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (advance >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = advance + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = advance + DocsBetweenTimeoutCheck;
                 }
 
                 return advance;
@@ -376,7 +376,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (target >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = target + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = target + DocsBetweenTimeoutCheck;
                 }
 
                 return advanceExact;
@@ -388,7 +388,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 if (nextDoc >= docToCheck)
                 {
                     this.pclass.CheckAndThrow(@in);
-                    docToCheck = nextDoc + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    docToCheck = nextDoc + DocsBetweenTimeoutCheck;
                 }
 
                 return nextDoc;
@@ -470,11 +470,11 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
             private sealed class AnonymousBits : IBits
             {
-                private static readonly int MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK = 16;
+                private static readonly int MaxCallsBeforeQueryTimeoutCheck = 16;
                 private int calls;
                 public bool Get(int index)
                 {
-                    if (calls++ % MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK == 0)
+                    if (calls++ % MaxCallsBeforeQueryTimeoutCheck == 0)
                     {
                         this.pclass.pclass.CheckAndThrowForSearchVectors();
                     }
@@ -514,7 +514,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                     if (advance >= docToCheck)
                     {
                         this.pclass.pclass.CheckAndThrow(@in);
-                        docToCheck = advance + DOCS_BETWEEN_TIMEOUT_CHECK;
+                        docToCheck = advance + DocsBetweenTimeoutCheck;
                     }
 
                     return advance;
@@ -526,7 +526,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                     if (nextDoc >= docToCheck)
                     {
                         this.pclass.pclass.CheckAndThrow(@in);
-                        docToCheck = nextDoc + DOCS_BETWEEN_TIMEOUT_CHECK;
+                        docToCheck = nextDoc + DocsBetweenTimeoutCheck;
                     }
 
                     return nextDoc;
@@ -784,7 +784,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             if (doc >= nextCheck)
             {
                 CheckAndThrow();
-                nextCheck = doc + ExitableFilterAtomicReader.DOCS_BETWEEN_TIMEOUT_CHECK;
+                nextCheck = doc + ExitableFilterAtomicReader.DocsBetweenTimeoutCheck;
             }
 
             return doc;
@@ -801,7 +801,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             if (doc >= nextCheck)
             {
                 CheckAndThrow();
-                nextCheck = doc + ExitableFilterAtomicReader.DOCS_BETWEEN_TIMEOUT_CHECK;
+                nextCheck = doc + ExitableFilterAtomicReader.DocsBetweenTimeoutCheck;
             }
 
             return doc;
@@ -909,7 +909,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
     private class ExitablePointTree : PointValues.IPointTree
     {
-        private static readonly int MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK = 16;
+        private static readonly int MaxCallsBeforeQueryTimeoutCheck = 16;
         private readonly PointValues pointValues;
         private readonly PointValues.IPointTree @in;
         private readonly ExitableIntersectVisitor exitableIntersectVisitor;
@@ -929,7 +929,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         /// </summary>
         private void CheckAndThrowWithSampling()
         {
-            if (calls++ % MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK == 0)
+            if (calls++ % MaxCallsBeforeQueryTimeoutCheck == 0)
             {
                 CheckAndThrow();
             }
@@ -1010,7 +1010,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
     private class ExitableIntersectVisitor : PointValues.IntersectVisitor
     {
-        private static readonly int MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK = 16;
+        private static readonly int MaxCallsBeforeQueryTimeoutCheck = 16;
         private PointValues.IntersectVisitor @in;
         private readonly QueryTimeout queryTimeout;
         private int calls;
@@ -1030,7 +1030,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         /// </summary>
         private void CheckAndThrowWithSampling()
         {
-            if (calls++ % MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK == 0)
+            if (calls++ % MaxCallsBeforeQueryTimeoutCheck == 0)
             {
                 CheckAndThrow();
             }
@@ -1117,7 +1117,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     {
         // Create bit mask in the form of 0000 1111 for efficient checking
         // 15
-        private static readonly int NUM_CALLS_PER_TIMEOUT_CHECK = (1 << 4) - 1;
+        private static readonly int NumCallsPerTimeoutCheck = (1 << 4) - 1;
         private int calls;
         private readonly QueryTimeout queryTimeout;
         /// <summary>
@@ -1135,7 +1135,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         /// </summary>
         private void CheckTimeoutWithSampling()
         {
-            if ((calls++ & NUM_CALLS_PER_TIMEOUT_CHECK) == 0)
+            if ((calls++ & NumCallsPerTimeoutCheck) == 0)
             {
                 if (queryTimeout())
                 {

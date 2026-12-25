@@ -8,13 +8,13 @@ public enum TokenType
     /// <summary>
     /// Known words from the system dictionary.
     /// </summary>
-    KNOWN,
+    Known,
     /// <summary>
     /// Unknown words (heuristically segmented).
     /// </summary>
-    UNKNOWN,
+    Unknown,
     /// <summary>
     /// Known words from the user dictionary.
     /// </summary>
-    USER
+    User
 }

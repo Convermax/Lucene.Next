@@ -16,7 +16,7 @@ public class TestScandinavianFoldingFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string field)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream stream = new ScandinavianFoldingFilter(tokenizer);
             return new TokenStreamComponents(tokenizer, stream);
         }
@@ -103,6 +103,6 @@ public class TestScandinavianFoldingFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomData()
     {
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
     }
 }

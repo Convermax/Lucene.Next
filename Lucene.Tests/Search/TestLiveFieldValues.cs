@@ -16,7 +16,7 @@ public class TestLiveFieldValues : LuceneTestCase
         int missing = -1;
         LiveFieldValues<IndexSearcher, int?> rt = new AnonymousLiveFieldValues(mgr, missing);
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println(numThreads + " threads");
         }
@@ -99,9 +99,9 @@ public class TestLiveFieldValues : LuceneTestCase
                     // same time:
                     if (threadRandom.NextDouble() <= addChance)
                     {
-                        string id = String.Format(Locale.ROOT, "{0}_{1:x4}", threadID, threadRandom.NextInt(idCount));
+                        string id = String.Format(Locale.Root, "{0}_{1:x4}", threadID, threadRandom.NextInt(idCount));
                         int field = threadRandom.NextInt(int.MaxValue);
-                        doc.Add(NewStringField("id", NewBytesRef(id), Field.Store.YES));
+                        doc.Add(NewStringField("id", NewBytesRef(id), Field.Store.Yes));
                         doc.Add(new StoredField("field", field));
                         w.UpdateDocument(new Term("id", id), doc);
                         rt.Add(id, field);
@@ -123,7 +123,7 @@ public class TestLiveFieldValues : LuceneTestCase
                     {
                         // System.out.println("refresh @ " + rt.size());
                         mgr.MaybeRefresh();
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             IndexSearcher s = mgr.Acquire();
                             try

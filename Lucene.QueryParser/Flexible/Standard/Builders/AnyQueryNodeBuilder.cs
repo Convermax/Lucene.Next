@@ -37,17 +37,17 @@ public class AnyQueryNodeBuilder : IStandardQueryBuilder
         {
             foreach (IQueryNode child in children)
             {
-                object obj = child.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID);
+                object obj = child.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid);
                 if (obj != null)
                 {
                     Query query = (Query)(obj);
                     try
                     {
-                        bQuery.Add(query, Occur.SHOULD);
+                        bQuery.Add(query, Occur.Should);
                     }
                     catch (TooManyClauses ex)
                     {
-                        throw new QueryNodeException(new MessageImpl(QueryParserMessages.EMPTY_MESSAGE), ex);
+                        throw new QueryNodeException(new MessageImpl(QueryParserMessages.EmptyMessage), ex);
                     }
                 }
             }

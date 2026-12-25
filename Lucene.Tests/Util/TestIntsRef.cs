@@ -7,7 +7,7 @@ public class TestIntsRef : LuceneTestCase
     public virtual void TestEmpty()
     {
         IntsRef i = new IntsRef();
-        AssertEquals(IntsRef.EMPTY_INTS, i.ints);
+        AssertEquals(IntsRef.EmptyInts, i.ints);
         AssertEquals(0, i.offset);
         AssertEquals(0, i.length);
     }

@@ -30,14 +30,14 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
     /// <summary>
     /// See <see cref="RegExp"/> for the accepted syntax.
     /// </summary>
-    public SimplePatternSplitTokenizer(string regexp) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, new RegExp(regexp).ToAutomaton())
+    public SimplePatternSplitTokenizer(string regexp) : this(DefaultTokenAttributeFactory, new RegExp(regexp).ToAutomaton())
     {
     }
 
     /// <summary>
     /// Runs a pre-built automaton.
     /// </summary>
-    public SimplePatternSplitTokenizer(Automaton automaton) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, automaton)
+    public SimplePatternSplitTokenizer(Automaton automaton) : this(DefaultTokenAttributeFactory, automaton)
     {
     }
 

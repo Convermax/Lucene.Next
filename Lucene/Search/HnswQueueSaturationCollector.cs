@@ -52,7 +52,7 @@ public class HnswQueueSaturationCollector : IKnnCollector.Decorator
         {
             // this avoids re-running exact search in the filtered scenario when patience is exhausted
             TopDocs delegateDocs = @delegate.TopDocs();
-            TotalHits totalHits = new TotalHits(delegateDocs.totalHits.value, TotalHitsRelation.EQUAL_TO);
+            TotalHits totalHits = new TotalHits(delegateDocs.totalHits.value, TotalHitsRelation.EqualTo);
             topDocs = new TopDocs(totalHits, delegateDocs.scoreDocs);
         }
         else

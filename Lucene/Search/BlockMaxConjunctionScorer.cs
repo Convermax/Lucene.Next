@@ -132,9 +132,9 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                     return target;
                 }
 
-                if (upTo == NO_MORE_DOCS)
+                if (upTo == NoMoreDocs)
                 {
-                    return NO_MORE_DOCS;
+                    return NoMoreDocs;
                 }
 
                 target = upTo + 1;
@@ -158,9 +158,9 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             {
                 if (Asserts.Enabled && !(doc == lead.DocID()))
                     throw new InvalidOperationException("doc==lead.DocID()");
-                if (doc == NO_MORE_DOCS)
+                if (doc == NoMoreDocs)
                 {
-                    return NO_MORE_DOCS;
+                    return NoMoreDocs;
                 }
 
                 if (doc > upTo)

@@ -23,7 +23,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("data", Convert.ToString(i), Field.Store.NO));
+            doc.Add(NewStringField("data", Convert.ToString(i), Field.Store.No));
             writer.AddDocument(doc);
             ((i % 2 == 0) ? swriter1 : swriter2).AddDocument(doc);
         }
@@ -96,7 +96,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         Query q1 = searcher.Rewrite(mtq);
         Query q2 = multiSearcher.Rewrite(mtq);
         Query q3 = multiSearcherDupls.Rewrite(mtq);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println();
             JavaSystem.Out.Println("single segment: " + q1);
@@ -113,8 +113,8 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
     public virtual void TestRewritesWithDuplicateTerms()
     {
-        CheckDuplicateTerms(MultiTermQuery.SCORING_BOOLEAN_REWRITE);
-        CheckDuplicateTerms(MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE);
+        CheckDuplicateTerms(MultiTermQuery.ScoringBooleanRewrite);
+        CheckDuplicateTerms(MultiTermQuery.ConstantScoreBooleanRewrite);
         // use a large PQ here to only test duplicate terms and dont mix up when all scores are equal
         CheckDuplicateTerms(new MultiTermQuery.TopTermsScoringBooleanQueryRewrite(1024));
         CheckDuplicateTerms(new MultiTermQuery.TopTermsBoostOnlyBooleanQueryRewrite(1024));
@@ -136,7 +136,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         Query q1 = searcher.Rewrite(mtq);
         Query q2 = multiSearcher.Rewrite(mtq);
         Query q3 = multiSearcherDupls.Rewrite(mtq);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println();
             JavaSystem.Out.Println("single segment: " + q1);
@@ -175,7 +175,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
             boostAtt.SetBoost(float.Parse(term.Utf8ToString()));
             if (term.length == 0)
             {
-                return AcceptStatus.NO;
+                return AcceptStatus.No;
             }
 
             char c = (char)(term.bytes[term.offset] & 0xff);
@@ -183,16 +183,16 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
             {
                 if (c <= '7')
                 {
-                    return AcceptStatus.YES;
+                    return AcceptStatus.Yes;
                 }
                 else
                 {
-                    return AcceptStatus.END;
+                    return AcceptStatus.End;
                 }
             }
             else
             {
-                return AcceptStatus.NO;
+                return AcceptStatus.No;
             }
         }
     }
@@ -220,7 +220,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
     public virtual void TestBoosts()
     {
-        CheckBoosts(MultiTermQuery.SCORING_BOOLEAN_REWRITE);
+        CheckBoosts(MultiTermQuery.ScoringBooleanRewrite);
         // use a large PQ here to only test boosts and dont mix up when all scores are equal
         CheckBoosts(new MultiTermQuery.TopTermsScoringBooleanQueryRewrite(1024));
     }
@@ -262,10 +262,10 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
     public virtual void TestMaxClauseLimitations()
     {
-        CheckMaxClauseLimitation(MultiTermQuery.SCORING_BOOLEAN_REWRITE);
-        CheckMaxClauseLimitation(MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE);
-        CheckNoMaxClauseLimitation(MultiTermQuery.CONSTANT_SCORE_REWRITE);
-        CheckNoMaxClauseLimitation(MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
+        CheckMaxClauseLimitation(MultiTermQuery.ScoringBooleanRewrite);
+        CheckMaxClauseLimitation(MultiTermQuery.ConstantScoreBooleanRewrite);
+        CheckNoMaxClauseLimitation(MultiTermQuery.ConstantScoreRewrite);
+        CheckNoMaxClauseLimitation(MultiTermQuery.ConstantScoreBlendedRewrite);
         CheckNoMaxClauseLimitation(new MultiTermQuery.TopTermsScoringBooleanQueryRewrite(1024));
         CheckNoMaxClauseLimitation(new MultiTermQuery.TopTermsBoostOnlyBooleanQueryRewrite(1024));
     }
@@ -284,13 +284,13 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         )
         {
             Document doc = new Document();
-            doc.Add(new StringField("text", s, Field.Store.NO));
+            doc.Add(new StringField("text", s, Field.Store.No));
             w.AddDocument(doc);
         }
 
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        BooleanQuery bq = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("text", "aaaa")), 2.0F), Occur.SHOULD).Add(new FuzzyQuery(new Term("text", "aaaa"), 1), Occur.SHOULD).Build();
+        BooleanQuery bq = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("text", "aaaa")), 2.0F), Occur.Should).Add(new FuzzyQuery(new Term("text", "aaaa"), 1), Occur.Should).Build();
         BooleanQuery rewritten = (BooleanQuery)searcher.Rewrite(bq);
         IList<TermQuery> termQueries = ExtractTermQueries(rewritten, new List<TermQuery>());
         // check if "aaaa" term query was kept and not merged with blended term query

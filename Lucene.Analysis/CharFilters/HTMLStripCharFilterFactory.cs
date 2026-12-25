@@ -23,9 +23,9 @@ public class HTMLStripCharFilterFactory : CharFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "htmlStrip";
+    public static readonly string Name = "htmlStrip";
     internal readonly HashSet<string> escapedTags;
-    internal static readonly Regex TAG_NAME_PATTERN = new Regex("[^\\s,]+", RegexOptions.Compiled);
+    internal static readonly Regex TagNamePattern = new Regex("[^\\s,]+", RegexOptions.Compiled);
     /// <summary>
     /// Creates a new HTMLStripCharFilterFactory
     /// </summary>

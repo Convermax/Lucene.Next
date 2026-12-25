@@ -25,7 +25,7 @@ public interface IRandomVectorScorer
     /// <param name="nodes">array of nodes to score.</param>
     /// <param name="scores">output array of scores corresponding to each node.</param>
     /// <param name="numNodes">number of nodes to score. Must not exceed length of nodes or scores arrays.</param>
-    /// <returns>the maximum scored value of any node, or Float.NEGATIVE_INFINITY if numNodes == 0.</returns>
+    /// <returns>the maximum scored value of any node, or Float.NegativeInfinity if numNodes == 0.</returns>
     float BulkScore(int[] nodes, float[] scores, int numNodes)
     {
         float max = float.NegativeInfinity;

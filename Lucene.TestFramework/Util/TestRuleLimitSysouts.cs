@@ -6,22 +6,22 @@ namespace Lucene.Tests.Util;
 
 public class TestRuleLimitSysouts : TestRuleAdapter
 {
-    private const long KB = 1024;
-    private const long MB = KB * 1024;
-    private const long GB = MB * 1024;
+    private const long Kb = 1024;
+    private const long Mb = Kb * 1024;
+    private const long Gb = Mb * 1024;
     /// <summary>
     /// Max limit of bytes printed to either {@link System#out} or {@link System#err}. This limit is
     /// enforced per-class (suite).
     /// </summary>
-    public const long DEFAULT_LIMIT = 8 * KB;
+    public const long DefaultLimit = 8 * Kb;
     /// <summary>
     /// Max hard limit of sysout bytes.
     /// </summary>
-    public const long DEFAULT_HARD_LIMIT = 2 * GB;
+    public const long DefaultHardLimit = 2 * Gb;
     /// <summary>
     /// Maximum limit allowed for {@link Limit#bytes()} before sysout check suppression is suggested.
     /// </summary>
-    public static readonly int MAX_LIMIT = 1 * 1024 * 1024;
+    public static readonly int MaxLimit = 1 * 1024 * 1024;
     /// <summary>
     /// An annotation specifying the limit of bytes per class.
     /// </summary>
@@ -31,7 +31,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         public long bytes { get; private init; }
         public long hardLimit { get; private init; }
 
-        public LimitAttribute(long bytes, long hardLimit = DEFAULT_HARD_LIMIT)
+        public LimitAttribute(long bytes, long hardLimit = DefaultHardLimit)
         {
             this.bytes = bytes;
             this.hardLimit = hardLimit;
@@ -267,7 +267,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         {
             LimitAttribute limitAnn = target.GetAnnotation<LimitAttribute>(typeof(LimitAttribute));
             long bytes = limitAnn.bytes;
-            if (bytes < 0 || bytes > MAX_LIMIT)
+            if (bytes < 0 || bytes > MaxLimit)
             {
                 throw new InvalidOperationException("This sysout limit is very high: " + bytes + ". Did you want to use " + "@" + typeof(LuceneTestCase.SuppressSysoutChecksAttribute).GetName() + " annotation to " + "avoid sysout checks entirely (this is discouraged)?");
             }
@@ -296,7 +296,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     protected virtual bool IsEnforced()
     {
         Type target = RandomizedTest.GetContext().GetTargetClass();
-        if (LuceneTestCase.VERBOSE || LuceneTestCase.INFOSTREAM || IsRepeatingTestCases() || target.IsAnnotationPresent(typeof(MonsterAttribute)) || target.IsAnnotationPresent(typeof(SuppressSysoutChecks)))
+        if (LuceneTestCase.Verbose || LuceneTestCase.Infostream || IsRepeatingTestCases() || target.IsAnnotationPresent(typeof(MonsterAttribute)) || target.IsAnnotationPresent(typeof(SuppressSysoutChecks)))
         {
             return false;
         }
@@ -314,7 +314,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// </summary>
     private static bool IsRepeatingTestCases()
     {
-        return JavaSystem.SystemPropertyAsInt(SysGlobals.SYSPROP_ITERATIONS, 1) > 1;
+        return JavaSystem.SystemPropertyAsInt(SysGlobals.SyspropIterations, 1) > 1;
     }
 
     /// <summary>
@@ -336,7 +336,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             long written = bytesWritten.Get();
             if (written >= limit && failureMarker.WasSuccessful())
             {
-                throw new InvalidOperationException(String.Format(Locale.ENGLISH, "The test or suite printed {0} bytes to stdout and stderr," + " even though the limit was set to {1} bytes.{2} Increase the limit with @{3}, ignore it completely" + " with @{4} or run with -Dtests.verbose=true", written, limit, written <= hardLimit ? "" : "Hard limit was enforced so output is truncated.", typeof(LimitAttribute).GetSimpleName(), typeof(SuppressSysoutChecks).GetSimpleName()));
+                throw new InvalidOperationException(String.Format(Locale.English, "The test or suite printed {0} bytes to stdout and stderr," + " even though the limit was set to {1} bytes.{2} Increase the limit with @{3}, ignore it completely" + " with @{4} or run with -Dtests.verbose=true", written, limit, written <= hardLimit ? "" : "Hard limit was enforced so output is truncated.", typeof(LimitAttribute).GetSimpleName(), typeof(SuppressSysoutChecks).GetSimpleName()));
             }
         }
     }

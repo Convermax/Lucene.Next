@@ -19,8 +19,8 @@ public class TestNorwegianLightStemFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            return new TokenStreamComponents(source, new NorwegianLightStemFilter(source, BOKMAAL));
+            Tokenizer source = new MockTokenizer(MockTokenizer.Whitespace, false);
+            return new TokenStreamComponents(source, new NorwegianLightStemFilter(source, Bokmaal));
         }
     }
 
@@ -52,8 +52,8 @@ public class TestNorwegianLightStemFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            return new TokenStreamComponents(source, new NorwegianLightStemFilter(source, NYNORSK));
+            Tokenizer source = new MockTokenizer(MockTokenizer.Whitespace, false);
+            return new TokenStreamComponents(source, new NorwegianLightStemFilter(source, Nynorsk));
         }
     }
 
@@ -69,7 +69,7 @@ public class TestNorwegianLightStemFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer source = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream sink = new SetKeywordMarkerFilter(source, exclusionSet);
             return new TokenStreamComponents(source, new NorwegianLightStemFilter(sink));
         }
@@ -87,7 +87,7 @@ public class TestNorwegianLightStemFilter : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Random random = Random();
-        CheckRandomData(random, analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(random, analyzer, 200 * RandomMultiplier);
     }
 
     public virtual void TestEmptyTerm()

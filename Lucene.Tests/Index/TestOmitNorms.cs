@@ -15,13 +15,13 @@ public class TestOmitNorms : LuceneTestCase
         IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy(2)));
         Document d = new Document();
         // this field will have norms
-        FieldType fieldType1 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType fieldType1 = new FieldType(TextField.TypeNotStored);
         fieldType1.SetOmitNorms(false);
         fieldType1.SetStoreTermVectors(false);
         Field f1 = new Field("f1", "This field has norms", fieldType1);
         d.Add(f1);
         // this field will NOT have norms
-        FieldType fieldType2 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType fieldType2 = new FieldType(TextField.TypeNotStored);
         fieldType2.SetOmitNorms(true);
         fieldType2.SetStoreTermVectors(false);
         Field f2 = new Field("f2", "This field has NO norms in all docs", fieldType2);
@@ -58,9 +58,9 @@ public class TestOmitNorms : LuceneTestCase
         IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2)));
         Document d = new Document();
         // this field will have norms
-        Field f1 = NewTextField("f1", "This field has norms", Field.Store.NO);
+        Field f1 = NewTextField("f1", "This field has norms", Field.Store.No);
         d.Add(f1);
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetOmitNorms(true);
         Field f2 = NewField("f2", "This field has NO norms in all docs", customType);
         d.Add(f2);
@@ -106,7 +106,7 @@ public class TestOmitNorms : LuceneTestCase
         lmp.SetMergeFactor(2);
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         Document d = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetOmitNorms(true);
         Field f1 = NewField("f1", "This field has no norms", customType);
         d.Add(f1);

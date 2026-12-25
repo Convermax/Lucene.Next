@@ -127,22 +127,22 @@ public class Rectangle : LatLonGeometry
         double radLat = MathUtils.ToRadians(centerLat);
         double radLon = MathUtils.ToRadians(centerLon);
         // LUCENE-7143
-        double radDistance = (radiusMeters + 7E-2) / EARTH_MEAN_RADIUS_METERS;
+        double radDistance = (radiusMeters + 7E-2) / EarthMeanRadiusMeters;
         double minLat = radLat - radDistance;
         double maxLat = radLat + radDistance;
         double minLon;
         double maxLon;
-        if (minLat > MIN_LAT_RADIANS && maxLat < MAX_LAT_RADIANS)
+        if (minLat > MinLatRadians && maxLat < MaxLatRadians)
         {
             double deltaLon = Asin(Sin(radDistance) / Cos(radLat));
             minLon = radLon - deltaLon;
-            if (minLon < MIN_LON_RADIANS)
+            if (minLon < MinLonRadians)
             {
                 minLon += 2D * Math.PI;
             }
 
             maxLon = radLon + deltaLon;
-            if (maxLon > MAX_LON_RADIANS)
+            if (maxLon > MaxLonRadians)
             {
                 maxLon -= 2D * Math.PI;
             }
@@ -150,10 +150,10 @@ public class Rectangle : LatLonGeometry
         else
         {
             // a pole is within the distance
-            minLat = Math.Max(minLat, MIN_LAT_RADIANS);
-            maxLat = Math.Min(maxLat, MAX_LAT_RADIANS);
-            minLon = MIN_LON_RADIANS;
-            maxLon = MAX_LON_RADIANS;
+            minLat = Math.Max(minLat, MinLatRadians);
+            maxLat = Math.Min(maxLat, MaxLatRadians);
+            minLon = MinLonRadians;
+            maxLon = MaxLonRadians;
         }
 
         return new Rectangle(MathUtils.ToDegrees(minLat), MathUtils.ToDegrees(maxLat), MathUtils.ToDegrees(minLon), MathUtils.ToDegrees(maxLon));
@@ -162,13 +162,13 @@ public class Rectangle : LatLonGeometry
     /// <summary>
     /// maximum error from <see cref="AxisLat(double, double)"/>. logic must be prepared to handle this
     /// </summary>
-    public static readonly double AXISLAT_ERROR = MathUtils.ToDegrees(0.1D / EARTH_MEAN_RADIUS_METERS);
+    public static readonly double AxislatError = MathUtils.ToDegrees(0.1D / EarthMeanRadiusMeters);
     /// <summary>
     /// <para>
     /// Calculate the latitude of a circle's intersections with its bbox meridians.
     /// </para>
     /// <para>
-    /// <b>NOTE:</b> the returned value will be +/- <see cref="AXISLAT_ERROR"/> of the actual value.
+    /// <b>NOTE:</b> the returned value will be +/- <see cref="AxislatError"/> of the actual value.
     /// </para>
     /// </summary>
     /// <param name="centerLat">The latitude of the circle center</param>
@@ -192,11 +192,11 @@ public class Rectangle : LatLonGeometry
         // the argument to arc cosine, resulting in a range (0, PI/2].
         double PIO2 = Math.PI / 2D;
         double l1 = MathUtils.ToRadians(centerLat);
-        double r = (radiusMeters + 7E-2) / EARTH_MEAN_RADIUS_METERS;
+        double r = (radiusMeters + 7E-2) / EarthMeanRadiusMeters;
         // if we are within radius range of a pole, the lat is the pole itself
-        if (Math.Abs(l1) + r >= MAX_LAT_RADIANS)
+        if (Math.Abs(l1) + r >= MaxLatRadians)
         {
-            return centerLat >= 0 ? MAX_LAT_INCL : MIN_LAT_INCL;
+            return centerLat >= 0 ? MaxLatIncl : MinLatIncl;
         }
 
         // adjust l1 as distance from closest pole, to form a right triangle with bbox meridians

@@ -585,7 +585,7 @@ internal static class Kernels
     {
         int distance = 0, i = 0;
         for (int upperBound = a.Length & -sizeof(int); i < upperBound; i += sizeof(int))
-            distance += BitOperations.PopCount((uint)((int)BitUtil.VH_NATIVE_INT.Get(a, i) ^ (int)BitUtil.VH_NATIVE_INT.Get(b, i)));
+            distance += BitOperations.PopCount((uint)((int)BitUtil.VhNativeInt.Get(a, i) ^ (int)BitUtil.VhNativeInt.Get(b, i)));
         for (; i < a.Length; i++)
             distance += BitOperations.PopCount((uint)((a[i] ^ b[i]) & 0xFF));
         return distance;
@@ -595,7 +595,7 @@ internal static class Kernels
     {
         int distance = 0, i = 0;
         for (int upperBound = a.Length & -sizeof(long); i < upperBound; i += sizeof(long))
-            distance += BitOperations.PopCount((ulong)((long)BitUtil.VH_NATIVE_LONG.Get(a, i) ^ (long)BitUtil.VH_NATIVE_LONG.Get(b, i)));
+            distance += BitOperations.PopCount((ulong)((long)BitUtil.VhNativeLong.Get(a, i) ^ (long)BitUtil.VhNativeLong.Get(b, i)));
         for (; i < a.Length; i++)
             distance += BitOperations.PopCount((uint)((a[i] ^ b[i]) & 0xFF));
         return distance;

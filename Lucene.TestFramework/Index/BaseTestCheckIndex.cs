@@ -15,7 +15,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         for (int i = 0; i < 19; i++)
         {
             Document doc = new Document();
-            FieldType customType = new FieldType(TextField.TYPE_STORED);
+            FieldType customType = new FieldType(TextField.TypeStored);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
             customType.SetStoreTermVectorOffsets(true);
@@ -32,8 +32,8 @@ public class BaseTestCheckIndex : LuceneTestCase
         var stream = new StreamWriter(bos, Encoding.UTF8);
         stream.AutoFlush = false;
         checker.SetInfoStream(stream);
-        checker.SetLevel(CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS);
-        if (VERBOSE)
+        checker.SetLevel(CheckIndexLevel.MinLevelForIntegrityChecks);
+        if (Verbose)
             checker.SetInfoStream(JavaSystem.Out);
         CheckIndex.Status indexStatus = checker.DoCheckIndex();
         if (indexStatus.clean == false)
@@ -74,7 +74,7 @@ public class BaseTestCheckIndex : LuceneTestCase
     {
         LineFileDocs lf = new LineFileDocs(Random());
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(analyzer));
         for (int i = 0; i < 100; i++)
         {
@@ -90,7 +90,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         var stream = new StreamWriter(bos, Encoding.UTF8);
         stream.AutoFlush = false;
         checker.SetInfoStream(stream);
-        if (VERBOSE)
+        if (Verbose)
             checker.SetInfoStream(JavaSystem.Out);
         CheckIndex.Status indexStatus = checker.DoCheckIndex();
         AssertTrue(indexStatus.clean);
@@ -102,7 +102,7 @@ public class BaseTestCheckIndex : LuceneTestCase
     {
         LineFileDocs lf = new LineFileDocs(Random());
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(analyzer));
         for (int i = 0; i < 100; i++)
         {
@@ -118,7 +118,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         var stream = new StreamWriter(bos, Encoding.UTF8);
         stream.AutoFlush = true;
         checker.SetInfoStream(stream);
-        if (VERBOSE)
+        if (Verbose)
             checker.SetInfoStream(JavaSystem.Out);
         CheckIndex.Status indexStatus = checker.DoCheckIndex();
         AssertTrue(indexStatus.clean);

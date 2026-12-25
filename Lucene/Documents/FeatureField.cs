@@ -77,17 +77,17 @@ namespace Lucene.Documents;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class FeatureField : Field
 {
-    private static readonly FieldType FIELD_TYPE = new FieldType();
-    private static readonly FieldType FIELD_TYPE_STORE_TERM_VECTORS = new FieldType();
+    private static readonly FieldType fieldType = new FieldType();
+    private static readonly FieldType FieldTypeStoreTermVectors = new FieldType();
     static FeatureField()
     {
-        FIELD_TYPE.SetTokenized(false);
-        FIELD_TYPE.SetOmitNorms(true);
-        FIELD_TYPE.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        FIELD_TYPE_STORE_TERM_VECTORS.SetTokenized(false);
-        FIELD_TYPE_STORE_TERM_VECTORS.SetOmitNorms(true);
-        FIELD_TYPE_STORE_TERM_VECTORS.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        FIELD_TYPE_STORE_TERM_VECTORS.SetStoreTermVectors(true);
+        fieldType.SetTokenized(false);
+        fieldType.SetOmitNorms(true);
+        fieldType.SetIndexOptions(IndexOptions.DocsAndFreqs);
+        FieldTypeStoreTermVectors.SetTokenized(false);
+        FieldTypeStoreTermVectors.SetOmitNorms(true);
+        FieldTypeStoreTermVectors.SetIndexOptions(IndexOptions.DocsAndFreqs);
+        FieldTypeStoreTermVectors.SetStoreTermVectors(true);
     }
 
     private float featureValue;
@@ -110,7 +110,7 @@ public sealed class FeatureField : Field
     /// <param name = "featureName">The name of the feature, eg. 'pagerank`. It will be indexed as a term.</param>
     /// <param name = "featureValue">The value of the feature, must be a positive, finite, normal float.</param>
     /// <param name = "storeTermVectors">Whether term vectors should be stored.</param>
-    public FeatureField(string fieldName, string featureName, float featureValue, bool storeTermVectors) : base(fieldName, featureName, storeTermVectors ? FIELD_TYPE_STORE_TERM_VECTORS : FIELD_TYPE)
+    public FeatureField(string fieldName, string featureName, float featureValue, bool storeTermVectors) : base(fieldName, featureName, storeTermVectors ? FieldTypeStoreTermVectors : fieldType)
     {
         SetFeatureValue(featureValue);
     }
@@ -125,9 +125,9 @@ public sealed class FeatureField : Field
             throw new ArgumentException("featureValue must be finite, got: " + featureValue + " for feature " + fieldsData + " on field " + name);
         }
 
-        if (featureValue < FloatUtils.MIN_NORMAL)
+        if (featureValue < FloatUtils.MinNormal)
         {
-            throw new ArgumentException("featureValue must be a positive normal float, got: " + featureValue + " for feature " + fieldsData + " on field " + name + " which is less than the minimum positive normal float: " + FloatUtils.MIN_NORMAL);
+            throw new ArgumentException("featureValue must be a positive normal float, got: " + featureValue + " for feature " + fieldsData + " on field " + name + " which is less than the minimum positive normal float: " + FloatUtils.MinNormal);
         }
 
         this.featureValue = featureValue;
@@ -207,10 +207,10 @@ public sealed class FeatureField : Field
         }
     }
 
-    internal static readonly int MAX_FREQ = FloatUtils.FloatToIntBits(float.MaxValue) >>> 15;
+    internal static readonly int MaxFreq = FloatUtils.FloatToIntBits(float.MaxValue) >>> 15;
     internal static float DecodeFeatureValue(float freq)
     {
-        if (freq > MAX_FREQ)
+        if (freq > MaxFreq)
         {
             // This is never used in practice but callers of the SimScorer API might
             // occasionally call it on eg. float.MaxValue to compute the max score
@@ -615,7 +615,7 @@ public sealed class FeatureField : Field
     /// too high as it would mean that this clause would completely dominate ranking, removing the need
     /// for query-dependent scores.
     /// </summary>
-    private static readonly float MAX_WEIGHT = (sizeof(long) * 8);
+    private static readonly float MaxWeight = (sizeof(long) * 8);
     /// <summary>
     /// Return a new <see cref="Query"/> that will score documents as <c>weight * S</c> where S is the value
     /// of the static feature.
@@ -626,9 +626,9 @@ public sealed class FeatureField : Field
     /// <exception cref="ArgumentException">if weight is not in (0,64]</exception>
     public static Query NewLinearQuery(string fieldName, string featureName, float weight)
     {
-        if (weight <= 0 || weight > MAX_WEIGHT)
+        if (weight <= 0 || weight > MaxWeight)
         {
-            throw new ArgumentException("weight must be in (0, " + MAX_WEIGHT + "], got: " + weight);
+            throw new ArgumentException("weight must be in (0, " + MaxWeight + "], got: " + weight);
         }
 
         Query q = new FeatureQuery(fieldName, featureName, new LinearFunction());
@@ -652,9 +652,9 @@ public sealed class FeatureField : Field
     ///     +Infinity)</exception>
     public static Query NewLogQuery(string fieldName, string featureName, float weight, float scalingFactor)
     {
-        if (weight <= 0 || weight > MAX_WEIGHT)
+        if (weight <= 0 || weight > MaxWeight)
         {
-            throw new ArgumentException("weight must be in (0, " + MAX_WEIGHT + "], got: " + weight);
+            throw new ArgumentException("weight must be in (0, " + MaxWeight + "], got: " + weight);
         }
 
         if (scalingFactor < 1 || float.IsFinite(scalingFactor) == false)
@@ -701,9 +701,9 @@ public sealed class FeatureField : Field
 
     private static Query NewSaturationQuery(string fieldName, string featureName, float weight, float? pivot)
     {
-        if (weight <= 0 || weight > MAX_WEIGHT)
+        if (weight <= 0 || weight > MaxWeight)
         {
-            throw new ArgumentException("weight must be in (0, " + MAX_WEIGHT + "], got: " + weight);
+            throw new ArgumentException("weight must be in (0, " + MaxWeight + "], got: " + weight);
         }
 
         if (pivot != null && (pivot <= 0 || pivot is float fl && float.IsNaN(fl)))
@@ -735,9 +735,9 @@ public sealed class FeatureField : Field
     ///     +Infinity)</exception>
     public static Query NewSigmoidQuery(string fieldName, string featureName, float weight, float pivot, float exp)
     {
-        if (weight <= 0 || weight > MAX_WEIGHT)
+        if (weight <= 0 || weight > MaxWeight)
         {
-            throw new ArgumentException("weight must be in (0, " + MAX_WEIGHT + "], got: " + weight);
+            throw new ArgumentException("weight must be in (0, " + MaxWeight + "], got: " + weight);
         }
 
         if (pivot <= 0 || float.IsFinite(pivot) == false)

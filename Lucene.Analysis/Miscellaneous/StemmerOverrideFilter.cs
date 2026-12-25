@@ -209,7 +209,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
         public virtual StemmerOverrideMap Build()
         {
             ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
-            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.BYTE4, outputs).Build();
+            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.Byte4, outputs).Build();
             int[] sort = hash.Sort();
             IntsRefBuilder intsSpare = new IntsRefBuilder();
             int size = hash.Size();

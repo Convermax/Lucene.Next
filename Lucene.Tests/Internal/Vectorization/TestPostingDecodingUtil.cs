@@ -11,22 +11,22 @@ public class TestPostingDecodingUtil : LuceneTestCase
         int iterations = AtLeast(100);
         using (Directory dir = new MMapDirectory(CreateTempDir()))
         {
-            using (IndexOutput @out = dir.CreateOutput("tests.bin", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("tests.bin", IOContext.Default))
             {
                 @out.WriteInt(Random().NextInt());
-                for (int i = 0; i < ForUtil.BLOCK_SIZE; ++i)
+                for (int i = 0; i < ForUtil.BlockSize; ++i)
                 {
                     @out.WriteLong(Random().NextInt());
                 }
             }
 
             VectorizationProvider vectorizationProvider = VectorizationProvider.Lookup(true);
-            using (IndexInput @in = dir.OpenInput("tests.bin", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("tests.bin", IOContext.Default))
             {
-                int[] expectedB = new int[ForUtil.BLOCK_SIZE];
-                int[] expectedC = new int[ForUtil.BLOCK_SIZE];
-                int[] actualB = new int[ForUtil.BLOCK_SIZE];
-                int[] actualC = new int[ForUtil.BLOCK_SIZE];
+                int[] expectedB = new int[ForUtil.BlockSize];
+                int[] expectedC = new int[ForUtil.BlockSize];
+                int[] actualB = new int[ForUtil.BlockSize];
+                int[] actualC = new int[ForUtil.BlockSize];
                 for (int iter = 0; iter < iterations; ++iter)
                 {
                     // Initialize arrays with random content.

@@ -17,7 +17,7 @@ public class TestGalicianMinimalStemFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new GalicianMinimalStemFilter(tokenizer));
         }
     }
@@ -54,7 +54,7 @@ public class TestGalicianMinimalStemFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer source = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream sink = new SetKeywordMarkerFilter(source, exclusionSet);
             return new TokenStreamComponents(source, new GalicianMinimalStemFilter(sink));
         }
@@ -71,7 +71,7 @@ public class TestGalicianMinimalStemFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
     }
 
     public virtual void TestEmptyTerm()

@@ -18,7 +18,7 @@ public class TestPortugueseStemFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer source = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer source = new MockTokenizer(MockTokenizer.Simple, true);
             return new TokenStreamComponents(source, new PortugueseStemFilter(source));
         }
     }
@@ -58,7 +58,7 @@ public class TestPortugueseStemFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer source = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream sink = new SetKeywordMarkerFilter(source, exclusionSet);
             return new TokenStreamComponents(source, new PortugueseStemFilter(sink));
         }
@@ -75,7 +75,7 @@ public class TestPortugueseStemFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
     }
 
     public virtual void TestEmptyTerm()

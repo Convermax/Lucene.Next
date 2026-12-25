@@ -158,7 +158,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 
             public override BulkScorer BulkScorer()
             {
-                if (this.pclass.pclass.tieBreakerMultiplier == 0F && this.pclass.scoreMode == ScoreMode.TOP_SCORES)
+                if (this.pclass.pclass.tieBreakerMultiplier == 0F && this.pclass.scoreMode == ScoreMode.TopScores)
                 {
                     IList<BulkScorer> scorers = new List<BulkScorer>();
                     foreach (ScorerSupplier ss in scorerSuppliers)
@@ -212,7 +212,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 
         public override bool IsCacheable(LeafReaderContext ctx)
         {
-            if (weights.Count > AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
+            if (weights.Count > AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BooleanRewriteTermCountThreshold)
             {
                 // Disallow caching large dismax queries to not encourage users
                 // to build large dismax queries as a workaround to the fact that
@@ -308,7 +308,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
             foreach (Query sub in disjuncts)
             {
-                builder.Add(sub, Occur.SHOULD);
+                builder.Add(sub, Occur.Should);
             }
 
             return builder.Build();
@@ -350,7 +350,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 
     public override void Visit(QueryVisitor visitor)
     {
-        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Should, this);
         foreach (Query q in disjuncts)
         {
             q.Visit(v);

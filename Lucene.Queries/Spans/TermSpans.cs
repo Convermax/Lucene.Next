@@ -5,7 +5,7 @@ namespace Lucene.Queries.Spans;
 
 /// <summary>
 /// Expert: Public for extension only. This does not work correctly for terms that indexed at
-/// position Integer.MAX_VALUE.
+/// position Integer.MaxValue.
 /// </summary>
 public class TermSpans : Spans
 {
@@ -32,7 +32,7 @@ public class TermSpans : Spans
     public override int NextDoc()
     {
         doc = postings.NextDoc();
-        if (doc != DocIdSetIterator.NO_MORE_DOCS)
+        if (doc != DocIdSetIterator.NoMoreDocs)
         {
             freq = postings.Freq();
             if (Asserts.Enabled && !(freq >= 1))
@@ -49,7 +49,7 @@ public class TermSpans : Spans
         if (Asserts.Enabled && !(target > doc))
             throw new InvalidOperationException("target>doc");
         doc = postings.Advance(target);
-        if (doc != DocIdSetIterator.NO_MORE_DOCS)
+        if (doc != DocIdSetIterator.NoMoreDocs)
         {
             freq = postings.Freq();
             if (Asserts.Enabled && !(freq >= 1))
@@ -70,9 +70,9 @@ public class TermSpans : Spans
     {
         if (count == freq)
         {
-            if (Asserts.Enabled && !(position != NO_MORE_POSITIONS))
+            if (Asserts.Enabled && !(position != NoMorePositions))
                 throw new InvalidOperationException("position!=NO_MORE_POSITIONS");
-            return position = NO_MORE_POSITIONS;
+            return position = NoMorePositions;
         }
 
         int prevPosition = position;
@@ -80,7 +80,7 @@ public class TermSpans : Spans
         if (Asserts.Enabled && !(position >= prevPosition))
             throw new InvalidOperationException("prevPosition=" + prevPosition + " > position=" + position);
         // int endPosition not possible
-        if (Asserts.Enabled && !(position != NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(position != NoMorePositions))
             throw new InvalidOperationException("position!=NO_MORE_POSITIONS");
         count++;
         readPayload = false;
@@ -94,7 +94,7 @@ public class TermSpans : Spans
 
     public override int EndPosition()
     {
-        return (position == -1) ? -1 : (position != NO_MORE_POSITIONS) ? position + 1 : NO_MORE_POSITIONS;
+        return (position == -1) ? -1 : (position != NoMorePositions) ? position + 1 : NoMorePositions;
     }
 
     public override int Width()
@@ -119,7 +119,7 @@ public class TermSpans : Spans
 
     public override string ToString()
     {
-        return "spans(" + term.ToString() + ")@" + (doc == -1 ? "START" : (doc == NO_MORE_DOCS) ? "ENDDOC" : doc + " - " + (position == NO_MORE_POSITIONS ? "ENDPOS" : position));
+        return "spans(" + term.ToString() + ")@" + (doc == -1 ? "START" : (doc == NoMoreDocs) ? "ENDDOC" : doc + " - " + (position == NoMorePositions ? "ENDPOS" : position));
     }
 
     public virtual PostingsEnum GetPostings()

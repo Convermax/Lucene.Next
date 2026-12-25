@@ -8,7 +8,7 @@ namespace Lucene.Util.Fst;
 /// traversing the FST.
 /// </para>
 /// <para>
-/// Note that any operation that returns NO_OUTPUT must return the same singleton object from
+/// Note that any operation that returns noOutput must return the same singleton object from
 /// <c>GetNoOutput</c>.
 /// </para>
 /// </summary>

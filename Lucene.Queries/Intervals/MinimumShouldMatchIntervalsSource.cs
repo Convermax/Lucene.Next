@@ -60,7 +60,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             return null;
         }
 
-        if (it.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
+        if (it.NextInterval() == IntervalIterator.NoMoreIntervals)
         {
             return null;
         }
@@ -71,7 +71,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
     public override void Visit(string field, QueryVisitor visitor)
     {
         Query parent = new IntervalQuery(field, this);
-        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, parent);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Should, parent);
         foreach (IntervalsSource source in sources)
         {
             source.Visit(field, v);
@@ -191,7 +191,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             while (this.proximityQueue.Count() == minShouldMatch && proximityQueue.Top().Start() == start)
             {
                 IntervalIterator it = proximityQueue.Pop();
-                if (it != null && it.NextInterval() != IntervalIterator.NO_MORE_INTERVALS)
+                if (it != null && it.NextInterval() != IntervalIterator.NoMoreIntervals)
                 {
                     backgroundQueue.Add(it);
                     IntervalIterator next = backgroundQueue.Pop();
@@ -204,7 +204,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             }
 
             if (this.proximityQueue.Count() < minShouldMatch)
-                return start = end = IntervalIterator.NO_MORE_INTERVALS;
+                return start = end = IntervalIterator.NoMoreIntervals;
             // then, minimize it
             do
             {
@@ -227,7 +227,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
                 lead = proximityQueue.Pop();
                 if (lead != null)
                 {
-                    if (lead.NextInterval() != NO_MORE_INTERVALS)
+                    if (lead.NextInterval() != NoMoreIntervals)
                     {
                         backgroundQueue.Add(lead);
                     }
@@ -270,7 +270,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             // First we populate the background queue
             for (DisiWrapper dw = disiQueue.TopList(); dw != null; dw = dw.next)
             {
-                if (dw.intervals.NextInterval() != NO_MORE_INTERVALS)
+                if (dw.intervals.NextInterval() != NoMoreIntervals)
                 {
                     this.backgroundQueue.Add(dw.intervals);
                 }
@@ -351,7 +351,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
                 return true;
             }
 
-            return iterator.NextInterval() != IntervalIterator.NO_MORE_INTERVALS;
+            return iterator.NextInterval() != IntervalIterator.NoMoreIntervals;
         }
 
         public virtual int StartPosition()

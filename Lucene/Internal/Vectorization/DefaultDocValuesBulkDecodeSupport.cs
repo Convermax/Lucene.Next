@@ -7,11 +7,11 @@ namespace Lucene.Internal.Vectorization;
 /// </summary>
 internal sealed class DefaultDocValuesBulkDecodeSupport : IDocValuesBulkDecodeSupport
 {
-    internal static readonly DefaultDocValuesBulkDecodeSupport INSTANCE = new DefaultDocValuesBulkDecodeSupport();
-    private static readonly int BYTES_PER_24_BIT_VALUE = 24 / (sizeof(byte) * 8);
-    private static readonly int BYTES_PER_40_BIT_VALUE = 40 / (sizeof(byte) * 8);
-    private static readonly int BYTES_PER_48_BIT_VALUE = 48 / (sizeof(byte) * 8);
-    private static readonly int BYTES_PER_56_BIT_VALUE = 56 / (sizeof(byte) * 8);
+    internal static readonly DefaultDocValuesBulkDecodeSupport Instance = new DefaultDocValuesBulkDecodeSupport();
+    private static readonly int BytesPer24BitValue = 24 / (sizeof(byte) * 8);
+    private static readonly int BytesPer40BitValue = 40 / (sizeof(byte) * 8);
+    private static readonly int BytesPer48BitValue = 48 / (sizeof(byte) * 8);
+    private static readonly int BytesPer56BitValue = 56 / (sizeof(byte) * 8);
     private DefaultDocValuesBulkDecodeSupport()
     {
     }
@@ -61,15 +61,15 @@ internal sealed class DefaultDocValuesBulkDecodeSupport : IDocValuesBulkDecodeSu
     {
         for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += sizeof(short))
         {
-            values[vi] = unchecked((long)ShortUtils.ToUnsignedLong((short)BitUtil.VH_LE_SHORT.Get(bytes, bi)));
+            values[vi] = unchecked((long)ShortUtils.ToUnsignedLong((short)BitUtil.VhLeShort.Get(bytes, bi)));
         }
     }
 
     private static void Decode24(byte[] bytes, int bytesOffset, long[] values, int valuesOffset, int count)
     {
-        for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += BYTES_PER_24_BIT_VALUE)
+        for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += BytesPer24BitValue)
         {
-            values[vi] = ((int)BitUtil.VH_LE_INT.Get(bytes, bi)) & 0xFFFFFFL;
+            values[vi] = ((int)BitUtil.VhLeInt.Get(bytes, bi)) & 0xFFFFFFL;
         }
     }
 
@@ -77,31 +77,31 @@ internal sealed class DefaultDocValuesBulkDecodeSupport : IDocValuesBulkDecodeSu
     {
         for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += sizeof(int))
         {
-            values[vi] = (uint)(int)BitUtil.VH_LE_INT.Get(bytes, bi);
+            values[vi] = (uint)(int)BitUtil.VhLeInt.Get(bytes, bi);
         }
     }
 
     private static void Decode40(byte[] bytes, int bytesOffset, long[] values, int valuesOffset, int count)
     {
-        for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += BYTES_PER_40_BIT_VALUE)
+        for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += BytesPer40BitValue)
         {
-            values[vi] = ((long)BitUtil.VH_LE_LONG.Get(bytes, bi)) & 0xFFFFFFFFFFL;
+            values[vi] = ((long)BitUtil.VhLeLong.Get(bytes, bi)) & 0xFFFFFFFFFFL;
         }
     }
 
     private static void Decode48(byte[] bytes, int bytesOffset, long[] values, int valuesOffset, int count)
     {
-        for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += BYTES_PER_48_BIT_VALUE)
+        for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += BytesPer48BitValue)
         {
-            values[vi] = ((long)BitUtil.VH_LE_LONG.Get(bytes, bi)) & 0xFFFFFFFFFFFFL;
+            values[vi] = ((long)BitUtil.VhLeLong.Get(bytes, bi)) & 0xFFFFFFFFFFFFL;
         }
     }
 
     private static void Decode56(byte[] bytes, int bytesOffset, long[] values, int valuesOffset, int count)
     {
-        for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += BYTES_PER_56_BIT_VALUE)
+        for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += BytesPer56BitValue)
         {
-            values[vi] = ((long)BitUtil.VH_LE_LONG.Get(bytes, bi)) & 0xFFFFFFFFFFFFFFL;
+            values[vi] = ((long)BitUtil.VhLeLong.Get(bytes, bi)) & 0xFFFFFFFFFFFFFFL;
         }
     }
 
@@ -109,7 +109,7 @@ internal sealed class DefaultDocValuesBulkDecodeSupport : IDocValuesBulkDecodeSu
     {
         for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += sizeof(long))
         {
-            values[vi] = (long)BitUtil.VH_LE_LONG.Get(bytes, bi);
+            values[vi] = (long)BitUtil.VhLeLong.Get(bytes, bi);
         }
     }
 }

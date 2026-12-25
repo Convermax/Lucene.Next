@@ -13,8 +13,8 @@ namespace Lucene.Analysis;
 public class CharArrayMap<V> : AbstractMap<object, V>
 {
     // private only because missing generics
-    private static readonly CharArrayMap<V> EMPTY_MAP = new EmptyCharArrayMap<V>();
-    private static readonly int INIT_SIZE = 8;
+    private static readonly CharArrayMap<V> emptyMap = new EmptyCharArrayMap<V>();
+    private static readonly int InitSize = 8;
     private readonly bool ignoreCase;
     private int count;
     // package private because used in CharArraySet's non Set-conform CharArraySetIterator
@@ -30,7 +30,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     public CharArrayMap(int startSize, bool ignoreCase)
     {
         this.ignoreCase = ignoreCase;
-        int size = INIT_SIZE;
+        int size = InitSize;
         while (startSize + (startSize >> 2) > size)
         {
             size <<= 1;
@@ -790,7 +790,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     public static CharArrayMap<V> Copy<V>(CharArrayMap<V> map)
         where V : class
     {
-        if (Object.Equals(map, EMPTY_MAP))
+        if (Object.Equals(map, emptyMap))
             return EmptyMap<V>();
         if (map is CharArrayMap<V>)
         {
@@ -816,7 +816,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// </summary>
     public static CharArrayMap<V> EmptyMap<V>()
     {
-        return (CharArrayMap<V>)CharArrayMap<V>.EMPTY_MAP;
+        return (CharArrayMap<V>)CharArrayMap<V>.emptyMap;
     }
 
     // package private CharArraySet instanceof check in CharArraySet

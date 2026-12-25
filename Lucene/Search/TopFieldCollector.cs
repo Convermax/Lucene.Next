@@ -26,7 +26,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             // may combine segments with different index sorts (GITHUB#14399).
 
             this.comparator = queue.GetLeafComparator(context, paging);
-            if (this.pclass.totalHitsRelation == TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO)
+            if (this.pclass.totalHitsRelation == TotalHitsRelation.GreaterThanOrEqualTo)
             {
                 // we only get told when the threshold is crossed, which may have been in a previous segment
                 comparator.SetHitsThresholdReached();
@@ -44,11 +44,11 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 this.pclass.UpdateGlobalMinCompetitiveScore(scorer);
             }
 
-            if (this.pclass.scoreMode.IsExhaustive() == false && this.pclass.totalHitsRelation == TotalHitsRelation.EQUAL_TO && this.pclass.totalHits > this.pclass.totalHitsThreshold)
+            if (this.pclass.scoreMode.IsExhaustive() == false && this.pclass.totalHitsRelation == TotalHitsRelation.EqualTo && this.pclass.totalHits > this.pclass.totalHitsThreshold)
             {
                 // for the first time hitsThreshold is reached, notify comparator about this
                 comparator.SetHitsThresholdReached();
-                this.pclass.totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
+                this.pclass.totalHitsRelation = TotalHitsRelation.GreaterThanOrEqualTo;
             }
         }
 
@@ -59,7 +59,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 // since docs are visited in doc Id order, if compare is 0, it means
                 // this document is larger than anything else in the queue, and
                 // therefore not competitive.
-                if (this.pclass.totalHitsRelation == TotalHitsRelation.EQUAL_TO)
+                if (this.pclass.totalHitsRelation == TotalHitsRelation.EqualTo)
                 {
                     // we can start setting the min competitive score if the
                     // threshold is reached for the first time here.
@@ -233,7 +233,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 if (topCmp > 0 || (topCmp == 0 && doc <= afterDoc))
                 {
                     // Already collected on a previous page
-                    if (this.pclass.totalHitsRelation == TotalHitsRelation.EQUAL_TO)
+                    if (this.pclass.totalHitsRelation == TotalHitsRelation.EqualTo)
                     {
                         this.pclass.// check if totalHitsThreshold is reached and we can update competitive score
                         // necessary to account for possible update to global min competitive score
@@ -264,7 +264,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         }
     }
 
-    private static readonly ScoreDoc[] EMPTY_SCOREDOCS = new ScoreDoc[0];
+    private static readonly ScoreDoc[] EmptyScoredocs = new ScoreDoc[0];
     internal readonly int numHits;
     internal readonly int totalHitsThreshold;
     internal readonly FieldComparator firstComparator;
@@ -294,7 +294,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         int reverseMul = pq.GetReverseMul()[0];
         if (firstComparator.GetType().Equals(typeof(FieldComparator.RelevanceComparator)) && reverseMul == 1 && totalHitsThreshold != int.MaxValue)
         {
-            scoreMode = Search.ScoreMode.TOP_SCORES;
+            scoreMode = Search.ScoreMode.TopScores;
             canSetMinScore = true;
         }
         else
@@ -302,11 +302,11 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             canSetMinScore = false;
             if (totalHitsThreshold != int.MaxValue)
             {
-                scoreMode = needsScores ? Search.ScoreMode.TOP_DOCS_WITH_SCORES : Search.ScoreMode.TOP_DOCS;
+                scoreMode = needsScores ? Search.ScoreMode.TopDocsWithScores : Search.ScoreMode.TopDocs;
             }
             else
             {
-                scoreMode = needsScores ? Search.ScoreMode.COMPLETE : Search.ScoreMode.COMPLETE_NO_SCORES;
+                scoreMode = needsScores ? Search.ScoreMode.Complete : Search.ScoreMode.CompleteNoScores;
             }
         }
 
@@ -333,7 +333,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             {
                 scorer.SetMinCompetitiveScore(score);
                 minCompetitiveScore = score;
-                totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
+                totalHitsRelation = TotalHitsRelation.GreaterThanOrEqualTo;
             }
         }
     }
@@ -349,7 +349,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             {
                 scorer.SetMinCompetitiveScore(minScore);
                 minCompetitiveScore = minScore;
-                totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
+                totalHitsRelation = TotalHitsRelation.GreaterThanOrEqualTo;
                 if (minScoreAcc != null)
                 {
                     minScoreAcc.Accumulate(DocScoreEncoder.Encode(docBase, minScore));
@@ -372,7 +372,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         // Get the score docs sorted in doc id order
         topDocs = (ScoreDoc[])topDocs.Clone();
         Arrays.Sort(topDocs, Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.doc));
-        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), Search.ScoreMode.COMPLETE, 1);
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), Search.ScoreMode.Complete, 1);
         IList<LeafReaderContext> contexts = searcher.GetIndexReader().Leaves();
         LeafReaderContext currentContext = null;
         Scorer currentScorer = null;
@@ -438,7 +438,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     {
         if (results == null)
         {
-            results = EMPTY_SCOREDOCS;
+            results = EmptyScoredocs;
         }
 
         // If this is a maxScoring tracking collector and there were no results,
@@ -455,6 +455,6 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     /// </summary>
     public virtual bool IsEarlyTerminated()
     {
-        return totalHitsRelation == TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
+        return totalHitsRelation == TotalHitsRelation.GreaterThanOrEqualTo;
     }
 }

@@ -21,12 +21,12 @@ public class TestIndexOptions : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        FieldType ft1 = new FieldType(TextField.TYPE_STORED);
+        FieldType ft1 = new FieldType(TextField.TypeStored);
         ft1.SetIndexOptions(from);
         if (freeze)
             ft1.Freeze();
         w.AddDocument(Collections.Singleton(new Field("foo", "bar", ft1)));
-        FieldType ft2 = new FieldType(TextField.TYPE_STORED);
+        FieldType ft2 = new FieldType(TextField.TypeStored);
         ft2.SetIndexOptions(to);
         if (freeze)
             ft2.Freeze();
@@ -38,7 +38,7 @@ public class TestIndexOptions : LuceneTestCase
         else
         {
             ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2))));
-            AssertEquals("Inconsistency of field data structures across documents for field [foo] of doc [1]." + " index options: expected '" + from + "', but it has '" + to + "'.", e.GetMessage());
+            AssertEquals("Inconsistency of field data structures across documents for field [foo] of doc [1]." + " index options: expected '" + from.Name() + "', but it has '" + to.Name() + "'.", e.GetMessage());
         }
 
         w.Dispose();
@@ -60,12 +60,12 @@ public class TestIndexOptions : LuceneTestCase
     {
         Directory dir1 = NewDirectory();
         IndexWriter w1 = new IndexWriter(dir1, NewIndexWriterConfig());
-        FieldType ft1 = new FieldType(TextField.TYPE_STORED);
+        FieldType ft1 = new FieldType(TextField.TypeStored);
         ft1.SetIndexOptions(from);
         w1.AddDocument(Collections.Singleton(new Field("foo", "bar", ft1)));
         Directory dir2 = NewDirectory();
         IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig());
-        FieldType ft2 = new FieldType(TextField.TYPE_STORED);
+        FieldType ft2 = new FieldType(TextField.TypeStored);
         ft2.SetIndexOptions(to);
         w2.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2)));
         using (CodecReader cr = (CodecReader)GetOnlyLeafReader(DirectoryReader.Open(w2)))
@@ -77,14 +77,14 @@ public class TestIndexOptions : LuceneTestCase
                 w1.ForceMerge(1);
                 using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w1)))
                 {
-                    IndexOptions expected = from == IndexOptions.NONE ? to : from;
+                    IndexOptions expected = from == IndexOptions.None ? to : from;
                     AssertEquals(expected, r.GetFieldInfos().FieldInfo("foo").GetIndexOptions());
                 }
             }
             else
             {
                 ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w1.AddIndexes(cr));
-                AssertEquals("cannot change field \"foo\" from index options=" + from + " to inconsistent index options=" + to, e.GetMessage());
+                AssertEquals("cannot change field \"foo\" from index options=" + from.Name() + " to inconsistent index options=" + to.Name(), e.GetMessage());
             }
         }
 
@@ -106,12 +106,12 @@ public class TestIndexOptions : LuceneTestCase
     {
         Directory dir1 = NewDirectory();
         IndexWriter w1 = new IndexWriter(dir1, NewIndexWriterConfig());
-        FieldType ft1 = new FieldType(TextField.TYPE_STORED);
+        FieldType ft1 = new FieldType(TextField.TypeStored);
         ft1.SetIndexOptions(from);
         w1.AddDocument(Collections.Singleton(new Field("foo", "bar", ft1)));
         Directory dir2 = NewDirectory();
         IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig());
-        FieldType ft2 = new FieldType(TextField.TYPE_STORED);
+        FieldType ft2 = new FieldType(TextField.TypeStored);
         ft2.SetIndexOptions(to);
         w2.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2)));
         w2.Dispose();
@@ -122,14 +122,14 @@ public class TestIndexOptions : LuceneTestCase
             w1.ForceMerge(1);
             using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w1)))
             {
-                IndexOptions expected = from == IndexOptions.NONE ? to : from;
+                IndexOptions expected = from == IndexOptions.None ? to : from;
                 AssertEquals(expected, r.GetFieldInfos().FieldInfo("foo").GetIndexOptions());
             }
         }
         else
         {
             ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w1.AddIndexes(dir2));
-            AssertEquals("cannot change field \"foo\" from index options=" + from + " to inconsistent index options=" + to, e.GetMessage());
+            AssertEquals("cannot change field \"foo\" from index options=" + from.Name() + " to inconsistent index options=" + to.Name(), e.GetMessage());
         }
 
         IOUtils.Dispose(w1, dir1, dir2);
@@ -150,8 +150,8 @@ public class TestIndexOptions : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        FieldType ft = new FieldType(TextField.TYPE_STORED);
-        ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FieldType ft = new FieldType(TextField.TypeStored);
+        ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
         ft.Freeze();
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; i++)
@@ -163,7 +163,7 @@ public class TestIndexOptions : LuceneTestCase
         using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w)))
         {
             AssertEquals(numDocs, r.MaxDoc());
-            AssertEquals(IndexOptions.DOCS_AND_FREQS, r.GetFieldInfos().FieldInfo("foo").GetIndexOptions());
+            AssertEquals(IndexOptions.DocsAndFreqs, r.GetFieldInfos().FieldInfo("foo").GetIndexOptions());
         }
 
         w.Dispose();
@@ -174,7 +174,7 @@ public class TestIndexOptions : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        FieldType ft = new FieldType(TextField.TYPE_STORED);
+        FieldType ft = new FieldType(TextField.TypeStored);
         ft.Freeze();
         Document doc = new Document();
         doc.Add(new Field("foo", "bar1", ft));
@@ -195,10 +195,10 @@ public class TestIndexOptions : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        FieldType frozenFt = new FieldType(TextField.TYPE_STORED);
+        FieldType frozenFt = new FieldType(TextField.TypeStored);
         frozenFt.Freeze();
         // Unfrozen copy with same settings
-        FieldType unfrozenFt = new FieldType(TextField.TYPE_STORED);
+        FieldType unfrozenFt = new FieldType(TextField.TypeStored);
         Document doc = new Document();
         doc.Add(new Field("foo", "bar1", frozenFt));
         doc.Add(new Field("foo", "bar2", unfrozenFt));
@@ -217,11 +217,11 @@ public class TestIndexOptions : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        FieldType frozenFt = new FieldType(TextField.TYPE_STORED);
-        frozenFt.SetIndexOptions(IndexOptions.DOCS);
+        FieldType frozenFt = new FieldType(TextField.TypeStored);
+        frozenFt.SetIndexOptions(IndexOptions.Docs);
         frozenFt.Freeze();
-        FieldType differentFt = new FieldType(TextField.TYPE_STORED);
-        differentFt.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FieldType differentFt = new FieldType(TextField.TypeStored);
+        differentFt.SetIndexOptions(IndexOptions.DocsAndFreqs);
         differentFt.Freeze();
         Document doc = new Document();
         doc.Add(new Field("foo", "bar1", frozenFt));
@@ -238,16 +238,16 @@ public class TestIndexOptions : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // First doc uses one frozen type
-        FieldType ft1 = new FieldType(TextField.TYPE_STORED);
-        ft1.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FieldType ft1 = new FieldType(TextField.TypeStored);
+        ft1.SetIndexOptions(IndexOptions.DocsAndFreqs);
         ft1.Freeze();
         w.AddDocument(Collections.Singleton(new Field("foo", "bar", ft1)));
         // Second doc uses a different frozen type with different options — must fail
-        FieldType ft2 = new FieldType(TextField.TYPE_STORED);
-        ft2.SetIndexOptions(IndexOptions.DOCS);
+        FieldType ft2 = new FieldType(TextField.TypeStored);
+        ft2.SetIndexOptions(IndexOptions.Docs);
         ft2.Freeze();
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2))));
-        AssertEquals("Inconsistency of field data structures across documents for field [foo] of doc [1]." + " index options: expected '" + IndexOptions.DOCS_AND_FREQS + "', but it has '" + IndexOptions.DOCS + "'.", e.GetMessage());
+        AssertEquals("Inconsistency of field data structures across documents for field [foo] of doc [1]." + " index options: expected '" + IndexOptions.DocsAndFreqs.Name() + "', but it has '" + IndexOptions.Docs.Name() + "'.", e.GetMessage());
         w.Dispose();
         dir.Dispose();
     }
@@ -257,9 +257,9 @@ public class TestIndexOptions : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Two distinct frozen FieldType instances with identical settings
-        FieldType ftA = new FieldType(TextField.TYPE_STORED);
+        FieldType ftA = new FieldType(TextField.TypeStored);
         ftA.Freeze();
-        FieldType ftB = new FieldType(TextField.TYPE_STORED);
+        FieldType ftB = new FieldType(TextField.TypeStored);
         ftB.Freeze();
         // different instances
         if (Asserts.Enabled && !(ftA != ftB))
@@ -297,8 +297,8 @@ public class TestIndexOptions : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        FieldType ft = new FieldType(TextField.TYPE_STORED);
-        ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FieldType ft = new FieldType(TextField.TypeStored);
+        ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
         ft.Freeze();
         // Index several docs in the first segment using the frozen fast-path
         for (int i = 0; i < 10; i++)
@@ -320,8 +320,8 @@ public class TestIndexOptions : LuceneTestCase
         }
 
         // Different frozen type in a third segment — must fail against global field infos
-        FieldType ft2 = new FieldType(TextField.TYPE_STORED);
-        ft2.SetIndexOptions(IndexOptions.DOCS);
+        FieldType ft2 = new FieldType(TextField.TypeStored);
+        ft2.SetIndexOptions(IndexOptions.Docs);
         ft2.Freeze();
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("index options"));
@@ -333,10 +333,10 @@ public class TestIndexOptions : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        FieldType ftA = new FieldType(TextField.TYPE_STORED);
+        FieldType ftA = new FieldType(TextField.TypeStored);
         ftA.Freeze();
         // same schema, different instance
-        FieldType ftB = new FieldType(TextField.TYPE_STORED);
+        FieldType ftB = new FieldType(TextField.TypeStored);
         ftB.Freeze();
         // Doc 0
         w.AddDocument(Collections.Singleton(new Field("foo", "val0", ftA)));
@@ -356,7 +356,7 @@ public class TestIndexOptions : LuceneTestCase
         }
 
         // Doc 4: multi-valued with incompatible frozen type — must fail
-        FieldType ftC = new FieldType(TextField.TYPE_STORED);
+        FieldType ftC = new FieldType(TextField.TypeStored);
         ftC.SetStoreTermVectors(true);
         ftC.Freeze();
         Document doc4 = new Document();
@@ -374,7 +374,7 @@ public class TestIndexOptions : LuceneTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetParentField("__parent");
         IndexWriter w = new IndexWriter(dir, iwc);
-        FieldType ft = new FieldType(TextField.TYPE_STORED);
+        FieldType ft = new FieldType(TextField.TypeStored);
         ft.Freeze();
         IList<Document> block = new List<Document>();
         for (int i = 0; i < 5; i++)

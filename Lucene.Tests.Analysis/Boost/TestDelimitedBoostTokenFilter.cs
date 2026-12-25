@@ -9,7 +9,7 @@ public class TestDelimitedBoostTokenFilter : BaseTokenStreamTestCase
     public virtual void TestBoosts()
     {
         string test = "The quick|0.4 red|0.5 fox|0.2 jumped|0.1 over the lazy|0.8 brown|0.9 dogs|0.9";
-        DelimitedBoostTokenFilter filter = new DelimitedBoostTokenFilter(WhitespaceMockTokenizer(test), DelimitedBoostTokenFilterFactory.DEFAULT_DELIMITER);
+        DelimitedBoostTokenFilter filter = new DelimitedBoostTokenFilter(WhitespaceMockTokenizer(test), DelimitedBoostTokenFilterFactory.DefaultDelimiter);
         ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         IBoostAttribute boostAtt = filter.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         filter.Reset();
@@ -31,7 +31,7 @@ public class TestDelimitedBoostTokenFilter : BaseTokenStreamTestCase
     public virtual void TestNext()
     {
         string test = "The quick|0.1 red|0.2 fox|0.3 jumped|0.4 over the lazy|0.5 brown|0.6 dogs|0.6";
-        DelimitedBoostTokenFilter filter = new DelimitedBoostTokenFilter(WhitespaceMockTokenizer(test), DelimitedBoostTokenFilterFactory.DEFAULT_DELIMITER);
+        DelimitedBoostTokenFilter filter = new DelimitedBoostTokenFilter(WhitespaceMockTokenizer(test), DelimitedBoostTokenFilterFactory.DefaultDelimiter);
         filter.Reset();
         AssertTermEquals("The", filter, 1.0F);
         AssertTermEquals("quick", filter, 0.1F);

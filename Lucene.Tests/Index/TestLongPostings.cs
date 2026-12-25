@@ -60,14 +60,14 @@ public class TestLongPostings : LuceneTestCase
         // randomness (ie same seed will point to same dir):
         Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
         int NUM_DOCS = AtLeast(1000);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: NUM_DOCS=" + NUM_DOCS);
         }
 
         string s1 = GetRandomTerm(null);
         string s2 = GetRandomTerm(s1);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: s1=" + s1 + " s2=" + s2);
         }
@@ -82,7 +82,7 @@ public class TestLongPostings : LuceneTestCase
         }
 
         IndexReader r;
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMergePolicy(NewLogMergePolicy());
         iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
         iwc.SetMaxBufferedDocs(-1);
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
@@ -90,7 +90,7 @@ public class TestLongPostings : LuceneTestCase
         {
             Document doc = new Document();
             string s = isS1[idx] ? s1 : s2;
-            Field f = NewTextField("field", s, Field.Store.NO);
+            Field f = NewTextField("field", s, Field.Store.No);
             int count = TestUtil.NextInt(Random(), 1, 4);
             for (int ct = 0; ct < count; ct++)
             {
@@ -121,19 +121,19 @@ public class TestLongPostings : LuceneTestCase
                 doS1 = false;
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " doS1=" + doS1);
             }
 
             PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", new BytesRef(term));
             int docID = -1;
-            while (docID < DocIdSetIterator.NO_MORE_DOCS)
+            while (docID < DocIdSetIterator.NoMoreDocs)
             {
                 int what = Random().NextInt(3);
                 if (what == 0)
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: docID=" + docID + "; do next()");
                     }
@@ -158,20 +158,20 @@ public class TestLongPostings : LuceneTestCase
                     }
 
                     docID = postings.NextDoc();
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  got docID=" + docID);
                     }
 
                     AssertEquals(expected, docID);
-                    if (docID == DocIdSetIterator.NO_MORE_DOCS)
+                    if (docID == DocIdSetIterator.NoMoreDocs)
                     {
                         break;
                     }
 
                     if (Random().NextInt(6) == 3)
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("    check positions");
                         }
@@ -206,7 +206,7 @@ public class TestLongPostings : LuceneTestCase
                         targetDocID = docID + TestUtil.NextInt(Random(), 1, NUM_DOCS - docID);
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: docID=" + docID + "; do advance(" + targetDocID + ")");
                     }
@@ -230,13 +230,13 @@ public class TestLongPostings : LuceneTestCase
                     }
 
                     docID = postings.Advance(targetDocID);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  got docID=" + docID);
                     }
 
                     AssertEquals(expected, docID);
-                    if (docID == DocIdSetIterator.NO_MORE_DOCS)
+                    if (docID == DocIdSetIterator.NoMoreDocs)
                     {
                         break;
                     }
@@ -270,8 +270,8 @@ public class TestLongPostings : LuceneTestCase
     // a weaker form of testLongPostings, that doesnt check positions
     public virtual void TestLongPostingsNoPositions()
     {
-        DoTestLongPostingsNoPositions(IndexOptions.DOCS);
-        DoTestLongPostingsNoPositions(IndexOptions.DOCS_AND_FREQS);
+        DoTestLongPostingsNoPositions(IndexOptions.Docs);
+        DoTestLongPostingsNoPositions(IndexOptions.DocsAndFreqs);
     }
 
     public virtual void DoTestLongPostingsNoPositions(IndexOptions options)
@@ -280,14 +280,14 @@ public class TestLongPostings : LuceneTestCase
         // randomness (ie same seed will point to same dir):
         Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
         int NUM_DOCS = AtLeast(1000);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: NUM_DOCS=" + NUM_DOCS);
         }
 
         string s1 = GetRandomTerm(null);
         string s2 = GetRandomTerm(s1);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: s1=" + s1 + " s2=" + s2);
         }
@@ -304,11 +304,11 @@ public class TestLongPostings : LuceneTestCase
         IndexReader r;
         if (true)
         {
-            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMergePolicy(NewLogMergePolicy());
             iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
             iwc.SetMaxBufferedDocs(-1);
             RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
-            FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+            FieldType ft = new FieldType(TextField.TypeNotStored);
             ft.SetIndexOptions(options);
             for (int idx = 0; idx < NUM_DOCS; idx++)
             {
@@ -351,21 +351,21 @@ public class TestLongPostings : LuceneTestCase
                 doS1 = false;
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " doS1=" + doS1 + " term=" + term);
             }
 
             PostingsEnum docs;
             PostingsEnum postings;
-            if (options == IndexOptions.DOCS)
+            if (options == IndexOptions.Docs)
             {
-                docs = TestUtil.Docs(Random(), r, "field", new BytesRef(term), null, PostingsEnum.NONE);
+                docs = TestUtil.Docs(Random(), r, "field", new BytesRef(term), null, PostingsEnum.None);
                 postings = null;
             }
             else
             {
-                docs = postings = TestUtil.Docs(Random(), r, "field", new BytesRef(term), null, PostingsEnum.FREQS);
+                docs = postings = TestUtil.Docs(Random(), r, "field", new BytesRef(term), null, PostingsEnum.Freqs);
                 if (Asserts.Enabled && !(postings != null))
                     throw new InvalidOperationException("postings!=null");
             }
@@ -373,12 +373,12 @@ public class TestLongPostings : LuceneTestCase
             if (Asserts.Enabled && !(docs != null))
                 throw new InvalidOperationException("docs!=null");
             int docID = -1;
-            while (docID < DocIdSetIterator.NO_MORE_DOCS)
+            while (docID < DocIdSetIterator.NoMoreDocs)
             {
                 int what = Random().NextInt(3);
                 if (what == 0)
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: docID=" + docID + "; do next()");
                     }
@@ -403,13 +403,13 @@ public class TestLongPostings : LuceneTestCase
                     }
 
                     docID = docs.NextDoc();
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  got docID=" + docID);
                     }
 
                     AssertEquals(expected, docID);
-                    if (docID == DocIdSetIterator.NO_MORE_DOCS)
+                    if (docID == DocIdSetIterator.NoMoreDocs)
                     {
                         break;
                     }
@@ -433,7 +433,7 @@ public class TestLongPostings : LuceneTestCase
                         targetDocID = docID + TestUtil.NextInt(Random(), 1, NUM_DOCS - docID);
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: docID=" + docID + "; do advance(" + targetDocID + ")");
                     }
@@ -457,13 +457,13 @@ public class TestLongPostings : LuceneTestCase
                     }
 
                     docID = docs.Advance(targetDocID);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  got docID=" + docID);
                     }
 
                     AssertEquals(expected, docID);
-                    if (docID == DocIdSetIterator.NO_MORE_DOCS)
+                    if (docID == DocIdSetIterator.NoMoreDocs)
                     {
                         break;
                     }

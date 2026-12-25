@@ -12,9 +12,9 @@ public class TestSumDocFreq : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        Field id = NewStringField("id", "", Field.Store.NO);
-        Field field1 = NewTextField("foo", "", Field.Store.NO);
-        Field field2 = NewTextField("bar", "", Field.Store.NO);
+        Field id = NewStringField("id", "", Field.Store.No);
+        Field field1 = NewTextField("foo", "", Field.Store.No);
+        Field field2 = NewTextField("bar", "", Field.Store.No);
         doc.Add(id);
         doc.Add(field1);
         doc.Add(field2);
@@ -57,7 +57,7 @@ public class TestSumDocFreq : LuceneTestCase
             long sumDocFreq = terms.GetSumDocFreq();
             if (sumDocFreq == -1)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("skipping field: " + f + ", codec does not support sumDocFreq");
                 }

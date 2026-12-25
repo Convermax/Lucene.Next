@@ -86,7 +86,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             using (DirectoryReader reader = iw.GetReader())
             {
                 IndexSearcher searcher = new AnonymousIndexSearcher(reader, executor);
-                searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager(searcher));
+                searcher.Search(MatchAllDocsQuery.Instance, new AnonymousCollectorManager(searcher));
             }
         }
     }
@@ -144,7 +144,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
         public ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
     }
 
@@ -192,7 +192,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             using (DirectoryReader reader = iw.GetReader())
             {
                 IndexSearcher searcher = new AnonymousIndexSearcher1(reader, executor);
-                searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager1(reader, executor));
+                searcher.Search(MatchAllDocsQuery.Instance, new AnonymousCollectorManager1(reader, executor));
             }
         }
     }
@@ -253,7 +253,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
         public ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
     }
 
@@ -410,7 +410,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
     public virtual void TestTaskRejectionDoesNotFailExecution()
     {
-        using (ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, new ArrayBlockingQueue(1), new NamedThreadFactory("TestTaskExecutor")))
+        using (ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.Milliseconds, new ArrayBlockingQueue(1), new NamedThreadFactory("TestTaskExecutor")))
         {
             // enough tasks to cause queuing and rejections on the executor
             int taskCount = 1000;

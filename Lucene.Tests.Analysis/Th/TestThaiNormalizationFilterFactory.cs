@@ -10,7 +10,7 @@ public class TestThaiNormalizationFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestNormalization()
     {
         TextReader reader = new StringReader("\u0E40\u0E40\u0E1B\u0E25\u0E01 \u0E17\u0E4D\u0E32\u0E07\u0E32\u0E19");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("ThaiNormalization").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "\u0E41\u0E1B\u0E25\u0E01", "\u0E17\u0E33\u0E07\u0E32\u0E19" });

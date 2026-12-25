@@ -124,7 +124,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenFilter filters = new ASCIIFoldingFilter(tokenizer);
             filters = new NGramTokenFilter(filters, 2, 2, false);
             return new TokenStreamComponents(tokenizer, filters);
@@ -156,7 +156,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
             int max = TestUtil.NextInt(Random(), min, 20);
             bool preserveOriginal = TestUtil.NextInt(Random(), 0, 1) % 2 == 0;
             Analyzer a = new AnonymousAnalyzer1(min, max, preserveOriginal);
-            CheckRandomData(Random(), a, 10 * RANDOM_MULTIPLIER, 20);
+            CheckRandomData(Random(), a, 10 * RandomMultiplier, 20);
             a.Dispose();
         }
     }
@@ -165,7 +165,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new NGramTokenFilter(tokenizer, min, max, preserveOriginal));
         }
 

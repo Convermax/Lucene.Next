@@ -33,7 +33,7 @@ public interface IAccountable
     /// <summary>
     /// An accountable that always returns 0
     /// </summary>
-    internal static IAccountable NULL_ACCOUNTABLE = new AnonymousAccountable(() => 0);
+    internal static IAccountable NullAccountable = new AnonymousAccountable(() => 0);
 
     private class AnonymousAccountable : IAccountable
     {

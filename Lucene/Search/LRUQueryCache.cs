@@ -76,7 +76,7 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
     private readonly HashSet<Query> queriesToClean = Collections.NewSetFromMap(new ConcurrentDictionary<Query, object>());
     private readonly ScheduledThreadPoolExecutor scheduler;
 
-    private static readonly int DEFAULT_NUMBER_OF_PARTITIONS = 16;
+    private static readonly int defaultNumberOfPartitions = 16;
 
     /// <summary>
     /// <para>
@@ -98,7 +98,7 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
     // The default number of partitions, capped so that every partition can hold at least one entry.
     private static int DefaultNumberOfPartitions(int maxSize)
     {
-        return Integer.HighestOneBit(Math.Clamp(maxSize, 1, DEFAULT_NUMBER_OF_PARTITIONS));
+        return Integer.HighestOneBit(Math.Clamp(maxSize, 1, defaultNumberOfPartitions));
     }
 
     /// <summary>
@@ -164,7 +164,7 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
         if (cacheCleanUpParameters != null && cacheCleanUpParameters.GetScheduledThreadPoolExecutor().IsPresent())
         {
             this.scheduler = cacheCleanUpParameters.GetScheduledThreadPoolExecutor().Get();
-            this.scheduler.ScheduleWithFixedDelay(this.CleanUp, cacheCleanUpParameters.GetScheduleDelayMs(), cacheCleanUpParameters.GetScheduleDelayMs(), TimeUnit.MILLISECONDS);
+            this.scheduler.ScheduleWithFixedDelay(this.CleanUp, cacheCleanUpParameters.GetScheduleDelayMs(), cacheCleanUpParameters.GetScheduleDelayMs(), TimeUnit.Milliseconds);
         }
         else
         {
@@ -454,7 +454,7 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
                 }
 
                 long recomputedRamBytesUsed = 0;
-                recomputedRamBytesUsed = HASHTABLE_RAM_BYTES_PER_ENTRY * this.lruQueryCachePartition[i].cache.Count;
+                recomputedRamBytesUsed = HashtableRamBytesPerEntry * this.lruQueryCachePartition[i].cache.Count;
                 foreach (QueryCacheKey queryCacheKey in this.lruQueryCachePartition[i].mostRecentlyUsedCacheKeys)
                 {
                     recomputedRamBytesUsed += queryCacheKey.RamBytesUsed();
@@ -582,7 +582,7 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
     private static CacheAndCount CacheIntoBitSet(BulkScorer scorer, int maxDoc)
     {
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector(bitSet), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector(bitSet), null, 0, DocIdSetIterator.NoMoreDocs);
         int count = bitSet.Cardinality();
         return new CacheAndCount(new BitDocIdSet(bitSet, count), count);
     }
@@ -612,14 +612,14 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
 
         public void Collect(DocIdStream stream)
         {
-            stream.IntoBitSet(DocIdSetIterator.NO_MORE_DOCS, bitSet, 0);
+            stream.IntoBitSet(DocIdSetIterator.NoMoreDocs, bitSet, 0);
         }
     }
 
     private static CacheAndCount CacheIntoRoaringDocIdSet(BulkScorer scorer, int maxDoc)
     {
         RoaringDocIdSet.Builder builder = new RoaringDocIdSet.Builder(maxDoc);
-        scorer.Score(new AnonymousLeafCollector1(builder), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector1(builder), null, 0, DocIdSetIterator.NoMoreDocs);
         RoaringDocIdSet cache = builder.Build();
         return new CacheAndCount(cache, cache.Cardinality());
     }
@@ -815,12 +815,12 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
                     ScorerSupplier supplier = @in.ScorerSupplier(context);
                     if (supplier == null)
                     {
-                        this.pclass.PutIfAbsent(@in.GetQuery(), CacheAndCount.EMPTY, cacheHelper);
+                        this.pclass.PutIfAbsent(@in.GetQuery(), CacheAndCount.Empty, cacheHelper);
                         return null;
                     }
 
                     long cost = supplier.Cost();
-                    return new AnonymousConstantScoreScorerSupplier(0F, ScoreMode.COMPLETE_NO_SCORES, maxDoc, this, cost, supplier, cacheHelper, context);
+                    return new AnonymousConstantScoreScorerSupplier(0F, ScoreMode.CompleteNoScores, maxDoc, this, cost, supplier, cacheHelper, context);
                 }
                 else
                 {
@@ -830,7 +830,7 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
 
             if (Asserts.Enabled && !(cached != null))
                 throw new InvalidOperationException("cached!=null");
-            if (cached == CacheAndCount.EMPTY)
+            if (cached == CacheAndCount.Empty)
             {
                 return null;
             }
@@ -841,7 +841,7 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
                 return null;
             }
 
-            return ConstantScoreScorerSupplier.FromIterator(disi, 0F, ScoreMode.COMPLETE_NO_SCORES, maxDoc);
+            return ConstantScoreScorerSupplier.FromIterator(disi, 0F, ScoreMode.CompleteNoScores, maxDoc);
         }
 
         private sealed class AnonymousConstantScoreScorerSupplier : ConstantScoreScorerSupplier
@@ -1049,7 +1049,7 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
         /// </summary>
         private static long EntryBytes(long perEntryBytes, CacheAndCount cached)
         {
-            return perEntryBytes + HASHTABLE_RAM_BYTES_PER_ENTRY + cached.RamBytesUsed();
+            return perEntryBytes + HashtableRamBytesPerEntry + cached.RamBytesUsed();
         }
 
         internal virtual void SetMaxSize(int maxSize)
@@ -1381,8 +1381,8 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
     /// </summary>
     public class CacheAndCount : IAccountable
     {
-        internal static readonly CacheAndCount EMPTY = new CacheAndCount(DocIdSet.EMPTY, 0);
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(CacheAndCount));
+        internal static readonly CacheAndCount Empty = new CacheAndCount(DocIdSet.Empty, 0);
+        private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(CacheAndCount));
         private readonly DocIdSet cache;
         private readonly int count;
         public CacheAndCount(DocIdSet cache, int count)
@@ -1403,13 +1403,13 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
 
         public virtual long RamBytesUsed()
         {
-            return BASE_RAM_BYTES_USED + cache.RamBytesUsed();
+            return BaseRamBytesUsed + cache.RamBytesUsed();
         }
     }
 
     internal class QueryCacheKey : IAccountable
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(QueryCacheKey));
+        private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(QueryCacheKey));
         internal IndexReader.CacheKey cacheKey;
         internal Query query;
         private readonly int hash;
@@ -1449,7 +1449,7 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
         {
             // Per-entry overhead only: the QueryCacheKey object plus its slot in the uniqueCacheKeys
             // LinkedHashMap. The query object is accounted separately, once per distinct query.
-            return BASE_RAM_BYTES_USED + LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY;
+            return BaseRamBytesUsed + LinkedHashtableRamBytesPerEntry;
         }
     }
 

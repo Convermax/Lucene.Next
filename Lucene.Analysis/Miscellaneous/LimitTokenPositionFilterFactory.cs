@@ -25,9 +25,9 @@ public class LimitTokenPositionFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "limitTokenPosition";
-    public static readonly string MAX_TOKEN_POSITION_KEY = "maxTokenPosition";
-    public static readonly string CONSUME_ALL_TOKENS_KEY = "consumeAllTokens";
+    public static readonly string Name = "limitTokenPosition";
+    public static readonly string MaxTokenPositionKey = "maxTokenPosition";
+    public static readonly string ConsumeAllTokensKey = "consumeAllTokens";
     internal readonly int maxTokenPosition;
     internal readonly bool consumeAllTokens;
     /// <summary>
@@ -35,8 +35,8 @@ public class LimitTokenPositionFilterFactory : TokenFilterFactory
     /// </summary>
     public LimitTokenPositionFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        maxTokenPosition = RequireInt(args, MAX_TOKEN_POSITION_KEY);
-        consumeAllTokens = GetBoolean(args, CONSUME_ALL_TOKENS_KEY, false);
+        maxTokenPosition = RequireInt(args, MaxTokenPositionKey);
+        consumeAllTokens = GetBoolean(args, ConsumeAllTokensKey, false);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

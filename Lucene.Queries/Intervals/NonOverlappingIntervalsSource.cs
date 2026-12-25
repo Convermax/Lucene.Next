@@ -13,7 +13,7 @@ internal class NonOverlappingIntervalsSource : DifferenceIntervalsSource
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
-        if (maxGaps != Disjunctions.UNLIMITED_GAPS)
+        if (maxGaps != Disjunctions.UnlimitedGaps)
         {
             // a narrower minuend overlaps less, so hiding a wider one loses nothing
             return Disjunctions.PullUpThrough(minuend, maxGaps, (m) => new NonOverlappingIntervalsSource(m, subtrahend));
@@ -55,11 +55,11 @@ internal class NonOverlappingIntervalsSource : DifferenceIntervalsSource
                 return a.NextInterval();
             }
 
-            while (a.NextInterval() != NO_MORE_INTERVALS)
+            while (a.NextInterval() != NoMoreIntervals)
             {
                 while (b.End() < a.Start())
                 {
-                    if (b.NextInterval() == NO_MORE_INTERVALS)
+                    if (b.NextInterval() == NoMoreIntervals)
                     {
                         bpos = false;
                         return a.Start();
@@ -72,7 +72,7 @@ internal class NonOverlappingIntervalsSource : DifferenceIntervalsSource
                 }
             }
 
-            return NO_MORE_INTERVALS;
+            return NoMoreIntervals;
         }
     }
 }

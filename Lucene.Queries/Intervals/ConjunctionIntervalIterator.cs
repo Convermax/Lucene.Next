@@ -28,7 +28,7 @@ internal abstract class ConjunctionIntervalIterator : IntervalIterator
     public override int NextDoc()
     {
         int doc = approximation.NextDoc();
-        if (doc != NO_MORE_DOCS)
+        if (doc != NoMoreDocs)
         {
             Reset();
         }
@@ -39,7 +39,7 @@ internal abstract class ConjunctionIntervalIterator : IntervalIterator
     public override int Advance(int target)
     {
         int doc = approximation.Advance(target);
-        if (doc != NO_MORE_DOCS)
+        if (doc != NoMoreDocs)
         {
             Reset();
         }

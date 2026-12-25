@@ -33,7 +33,7 @@ record DefaultIOContext : IOContext
 
     public virtual UsageContext DoContext()
     {
-        return UsageContext.DEFAULT;
+        return UsageContext.Default;
     }
 
     public virtual MergeInfo MergeInfo()

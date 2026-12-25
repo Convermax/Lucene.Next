@@ -16,7 +16,7 @@ public class SynonymMap
     /// <summary>
     /// for multiword support, you must separate words with this separator
     /// </summary>
-    public static readonly char WORD_SEPARATOR = (char)0;
+    public static readonly char WordSeparator = (char)0;
     /// <summary>
     /// map&lt;input word, list&lt;ord&gt; &gt;
     /// </summary>
@@ -75,7 +75,7 @@ public class SynonymMap
         }
 
         /// <summary>
-        /// Sugar: just joins the provided terms with <see cref="SynonymMap.WORD_SEPARATOR"/>. reuse and its
+        /// Sugar: just joins the provided terms with <see cref="SynonymMap.WordSeparator"/>. reuse and its
         /// chars must not be null.
         /// </summary>
         public static CharsRef Join(string[] words, CharsRefBuilder reuse)
@@ -85,7 +85,7 @@ public class SynonymMap
             foreach (string word in words)
             {
                 int wordLen = word.Length;
-                // Add 1 for WORD_SEPARATOR
+                // Add 1 for WordSeparator
                 int needed = (0 == upto ? wordLen : 1 + upto + wordLen);
                 if (needed > buffer.Length)
                 {
@@ -95,7 +95,7 @@ public class SynonymMap
 
                 if (upto > 0)
                 {
-                    buffer[upto++] = SynonymMap.WORD_SEPARATOR;
+                    buffer[upto++] = SynonymMap.WordSeparator;
                 }
 
                 word.GetChars(0, wordLen, buffer, upto);
@@ -114,7 +114,7 @@ public class SynonymMap
             int end = chars.offset + chars.length;
             for (int idx = chars.offset + 1; idx < end; idx++)
             {
-                if (chars.chars[idx] == SynonymMap.WORD_SEPARATOR && chars.chars[idx - 1] == SynonymMap.WORD_SEPARATOR)
+                if (chars.chars[idx] == SynonymMap.WordSeparator && chars.chars[idx - 1] == SynonymMap.WordSeparator)
                 {
                     return true;
                 }
@@ -224,7 +224,7 @@ public class SynonymMap
             int limit = chars.offset + chars.length;
             while (upto < limit)
             {
-                if (chars.chars[upto++] == SynonymMap.WORD_SEPARATOR)
+                if (chars.chars[upto++] == SynonymMap.WordSeparator)
                 {
                     wordCount++;
                 }
@@ -253,7 +253,7 @@ public class SynonymMap
         {
             ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
             // TODO: are we using the best sharing options?
-            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.BYTE4, outputs).Build();
+            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.Byte4, outputs).Build();
             BytesRefBuilder scratch = new BytesRefBuilder();
             ByteArrayDataOutput scratchOutput = new ByteArrayDataOutput();
             IntHashSet dedupSet;
@@ -343,7 +343,7 @@ public class SynonymMap
         /// <param name="in">The input to parse</param>
         public abstract void Parse(TextReader @in);
         /// <summary>
-        /// Sugar: analyzes the text with the analyzer and separates by <see cref="SynonymMap.WORD_SEPARATOR"/>. reuse and its chars must not be null.
+        /// Sugar: analyzes the text with the analyzer and separates by <see cref="SynonymMap.WordSeparator"/>. reuse and its chars must not be null.
         /// </summary>
         public virtual CharsRef Analyze(string text, CharsRefBuilder reuse)
         {
@@ -372,7 +372,7 @@ public class SynonymMap
                     int end = reuse.Length();
                     if (reuse.Length() > 0)
                     {
-                        reuse.SetCharAt(end++, SynonymMap.WORD_SEPARATOR);
+                        reuse.SetCharAt(end++, SynonymMap.WordSeparator);
                         reuse.SetLength(reuse.Length() + 1);
                     }
 

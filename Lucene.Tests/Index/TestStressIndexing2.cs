@@ -49,7 +49,7 @@ public class TestStressIndexing2 : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             // increase iterations for better testing
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\n\nTEST: top iter=" + i);
             }
@@ -64,19 +64,19 @@ public class TestStressIndexing2 : LuceneTestCase
             int range = Random().NextInt(20) + 1;
             Directory dir1 = NewDirectory();
             Directory dir2 = NewDirectory();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  nThreads=" + nThreads + " iter=" + iter + " range=" + range + " doPooling=" + doReaderPooling + " sameFieldOrder=" + sameFieldOrder + " mergeFactor=" + mergeFactor + " maxBufferedDocs=" + maxBufferedDocs);
             }
 
             Dictionary<string, Document> docs = IndexRandom(nThreads, iter, range, dir1, doReaderPooling);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: index serial");
             }
 
             IndexSerial(Random(), docs, dir2);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: verify");
             }
@@ -98,7 +98,7 @@ public class TestStressIndexing2 : LuceneTestCase
     public virtual DocsAndWriter IndexRandomIWReader(int nThreads, int iterations, int range, Directory dir)
     {
         Dictionary<string, Document> docs = new Dictionary<string, Document>();
-        IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetMergePolicy(NewLogMergePolicy()), Random());
+        IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetMergePolicy(NewLogMergePolicy()), Random());
         w.Commit();
         LogMergePolicy lmp = (LogMergePolicy)w.GetConfig().GetMergePolicy();
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
@@ -143,7 +143,7 @@ public class TestStressIndexing2 : LuceneTestCase
     public virtual Dictionary<string, Document> IndexRandom(int nThreads, int iterations, int range, Directory dir, bool doReaderPooling)
     {
         Dictionary<string, Document> docs = new Dictionary<string, Document>();
-        IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetReaderPooling(doReaderPooling).SetMergePolicy(NewLogMergePolicy()), Random());
+        IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetReaderPooling(doReaderPooling).SetMergePolicy(NewLogMergePolicy()), Random());
         LogMergePolicy lmp = (LogMergePolicy)w.GetConfig().GetMergePolicy();
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         lmp.SetMergeFactor(mergeFactor);
@@ -251,7 +251,7 @@ public class TestStressIndexing2 : LuceneTestCase
     private static int NextNonDeletedDoc(PostingsEnum it, IBits liveDocs)
     {
         int doc = it.NextDoc();
-        while (doc != DocIdSetIterator.NO_MORE_DOCS && liveDocs != null && liveDocs[doc] == false)
+        while (doc != DocIdSetIterator.NoMoreDocs && liveDocs != null && liveDocs[doc] == false)
         {
             doc = it.NextDoc();
         }
@@ -261,7 +261,7 @@ public class TestStressIndexing2 : LuceneTestCase
 
     public virtual void VerifyEquals(DirectoryReader r1, DirectoryReader r2, string idField)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nr1 docs:");
             PrintDocs(r1);
@@ -304,8 +304,8 @@ public class TestStressIndexing2 : LuceneTestCase
             PostingsEnum docs = null;
             while (termsEnum.Next() != null)
             {
-                docs = TestUtil.Docs(Random(), termsEnum, docs, PostingsEnum.NONE);
-                while (NextNonDeletedDoc(docs, liveDocs) != DocIdSetIterator.NO_MORE_DOCS)
+                docs = TestUtil.Docs(Random(), termsEnum, docs, PostingsEnum.None);
+                while (NextNonDeletedDoc(docs, liveDocs) != DocIdSetIterator.NoMoreDocs)
                 {
                     Fail("r1 is not empty but r2 is");
                 }
@@ -326,28 +326,28 @@ public class TestStressIndexing2 : LuceneTestCase
                 break;
             }
 
-            termDocs1 = TestUtil.Docs(Random(), termsEnum, termDocs1, PostingsEnum.NONE);
+            termDocs1 = TestUtil.Docs(Random(), termsEnum, termDocs1, PostingsEnum.None);
             if (termsEnum2.SeekExact(term))
             {
-                termDocs2 = TestUtil.Docs(Random(), termsEnum2, termDocs2, PostingsEnum.NONE);
+                termDocs2 = TestUtil.Docs(Random(), termsEnum2, termDocs2, PostingsEnum.None);
             }
             else
             {
                 termDocs2 = null;
             }
 
-            if (NextNonDeletedDoc(termDocs1, liveDocs1) == DocIdSetIterator.NO_MORE_DOCS)
+            if (NextNonDeletedDoc(termDocs1, liveDocs1) == DocIdSetIterator.NoMoreDocs)
             {
                 // This doc is deleted and wasn't replaced
-                AssertTrue(termDocs2 == null || NextNonDeletedDoc(termDocs2, liveDocs2) == DocIdSetIterator.NO_MORE_DOCS);
+                AssertTrue(termDocs2 == null || NextNonDeletedDoc(termDocs2, liveDocs2) == DocIdSetIterator.NoMoreDocs);
                 continue;
             }
 
             int id1 = termDocs1.DocID();
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, NextNonDeletedDoc(termDocs1, liveDocs1));
-            AssertTrue(NextNonDeletedDoc(termDocs2, liveDocs2) != DocIdSetIterator.NO_MORE_DOCS);
+            AssertEquals(DocIdSetIterator.NoMoreDocs, NextNonDeletedDoc(termDocs1, liveDocs1));
+            AssertTrue(NextNonDeletedDoc(termDocs2, liveDocs2) != DocIdSetIterator.NoMoreDocs);
             int id2 = termDocs2.DocID();
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, NextNonDeletedDoc(termDocs2, liveDocs2));
+            AssertEquals(DocIdSetIterator.NoMoreDocs, NextNonDeletedDoc(termDocs2, liveDocs2));
             r2r1[id2] = id1;
             // verify stored fields are equivalent
             try
@@ -386,10 +386,10 @@ public class TestStressIndexing2 : LuceneTestCase
                         while ((term2 = termsEnum3.Next()) != null)
                         {
                             JavaSystem.Out.Println("      " + term2.Utf8ToString() + ": freq=" + termsEnum3.TotalTermFreq());
-                            dpEnum = termsEnum3.Postings(dpEnum, PostingsEnum.ALL);
+                            dpEnum = termsEnum3.Postings(dpEnum, PostingsEnum.All);
                             if (terms3.HasPositions())
                             {
-                                AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+                                AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
                                 int freq = dpEnum.Freq();
                                 JavaSystem.Out.Println("        doc=" + dpEnum.DocID() + " freq=" + freq);
                                 for (int posUpto = 0; posUpto < freq; posUpto++)
@@ -399,9 +399,9 @@ public class TestStressIndexing2 : LuceneTestCase
                             }
                             else
                             {
-                                dEnum = TestUtil.Docs(Random(), termsEnum3, dEnum, PostingsEnum.FREQS);
+                                dEnum = TestUtil.Docs(Random(), termsEnum3, dEnum, PostingsEnum.Freqs);
                                 AssertNotNull(dEnum);
-                                AssertTrue(dEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+                                AssertTrue(dEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
                                 int freq = dEnum.Freq();
                                 JavaSystem.Out.Println("        doc=" + dEnum.DocID() + " freq=" + freq);
                             }
@@ -425,10 +425,10 @@ public class TestStressIndexing2 : LuceneTestCase
                         while ((term2 = termsEnum3.Next()) != null)
                         {
                             JavaSystem.Out.Println("      " + term2.Utf8ToString() + ": freq=" + termsEnum3.TotalTermFreq());
-                            dpEnum = termsEnum3.Postings(dpEnum, PostingsEnum.ALL);
+                            dpEnum = termsEnum3.Postings(dpEnum, PostingsEnum.All);
                             if (dpEnum != null)
                             {
-                                AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+                                AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
                                 int freq = dpEnum.Freq();
                                 JavaSystem.Out.Println("        doc=" + dpEnum.DocID() + " freq=" + freq);
                                 for (int posUpto = 0; posUpto < freq; posUpto++)
@@ -438,9 +438,9 @@ public class TestStressIndexing2 : LuceneTestCase
                             }
                             else
                             {
-                                dEnum = TestUtil.Docs(Random(), termsEnum3, dEnum, PostingsEnum.FREQS);
+                                dEnum = TestUtil.Docs(Random(), termsEnum3, dEnum, PostingsEnum.Freqs);
                                 AssertNotNull(dEnum);
-                                AssertTrue(dEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+                                AssertTrue(dEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
                                 int freq = dEnum.Freq();
                                 JavaSystem.Out.Println("        doc=" + dEnum.DocID() + " freq=" + freq);
                             }
@@ -498,8 +498,8 @@ public class TestStressIndexing2 : LuceneTestCase
                 }
 
                 // System.out.println("TEST: term1=" + term1);
-                docs1 = TestUtil.Docs(Random(), termsEnum1, docs1, PostingsEnum.FREQS);
-                while (docs1.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                docs1 = TestUtil.Docs(Random(), termsEnum1, docs1, PostingsEnum.Freqs);
+                while (docs1.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
                     int d = docs1.DocID();
                     if (liveDocs1 != null && liveDocs1[d] == false)
@@ -547,8 +547,8 @@ public class TestStressIndexing2 : LuceneTestCase
                 }
 
                 // System.out.println("TEST: term1=" + term1);
-                docs2 = TestUtil.Docs(Random(), termsEnum2, docs2, PostingsEnum.FREQS);
-                while (docs2.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                docs2 = TestUtil.Docs(Random(), termsEnum2, docs2, PostingsEnum.Freqs);
+                while (docs2.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
                     if (liveDocs2 != null && liveDocs2[docs2.DocID()] == false)
                     {
@@ -639,8 +639,8 @@ public class TestStressIndexing2 : LuceneTestCase
                 BytesRef term2 = termsEnum2.Next();
                 AssertEquals(term1, term2);
                 AssertEquals(termsEnum1.TotalTermFreq(), termsEnum2.TotalTermFreq());
-                dpEnum1 = termsEnum1.Postings(dpEnum1, PostingsEnum.ALL);
-                dpEnum2 = termsEnum2.Postings(dpEnum2, PostingsEnum.ALL);
+                dpEnum1 = termsEnum1.Postings(dpEnum1, PostingsEnum.All);
+                dpEnum2 = termsEnum2.Postings(dpEnum2, PostingsEnum.All);
                 if (terms1.HasPositions())
                 {
                     AssertTrue(terms2.HasPositions());
@@ -649,7 +649,7 @@ public class TestStressIndexing2 : LuceneTestCase
                     // docIDs are not supposed to be equal
                     // int docID2 = dpEnum2.nextDoc();
                     // assertEquals(docID1, docID2);
-                    AssertTrue(docID1 != DocIdSetIterator.NO_MORE_DOCS);
+                    AssertTrue(docID1 != DocIdSetIterator.NoMoreDocs);
                     int freq1 = dpEnum1.Freq();
                     int freq2 = dpEnum2.Freq();
                     AssertEquals(freq1, freq2);
@@ -666,13 +666,13 @@ public class TestStressIndexing2 : LuceneTestCase
                         }
                     }
 
-                    AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum1.NextDoc());
-                    AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum2.NextDoc());
+                    AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum1.NextDoc());
+                    AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum2.NextDoc());
                 }
                 else
                 {
-                    dEnum1 = TestUtil.Docs(Random(), termsEnum1, dEnum1, PostingsEnum.FREQS);
-                    dEnum2 = TestUtil.Docs(Random(), termsEnum2, dEnum2, PostingsEnum.FREQS);
+                    dEnum1 = TestUtil.Docs(Random(), termsEnum1, dEnum1, PostingsEnum.Freqs);
+                    dEnum2 = TestUtil.Docs(Random(), termsEnum2, dEnum2, PostingsEnum.Freqs);
                     AssertNotNull(dEnum1);
                     AssertNotNull(dEnum2);
                     int docID1 = dEnum1.NextDoc();
@@ -680,12 +680,12 @@ public class TestStressIndexing2 : LuceneTestCase
                     // docIDs are not supposed to be equal
                     // int docID2 = dEnum2.nextDoc();
                     // assertEquals(docID1, docID2);
-                    AssertTrue(docID1 != DocIdSetIterator.NO_MORE_DOCS);
+                    AssertTrue(docID1 != DocIdSetIterator.NoMoreDocs);
                     int freq1 = dEnum1.Freq();
                     int freq2 = dEnum2.Freq();
                     AssertEquals(freq1, freq2);
-                    AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dEnum1.NextDoc());
-                    AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dEnum2.NextDoc());
+                    AssertEquals(DocIdSetIterator.NoMoreDocs, dEnum1.NextDoc());
+                    AssertEquals(DocIdSetIterator.NoMoreDocs, dEnum2.NextDoc());
                 }
             }
 
@@ -789,7 +789,7 @@ public class TestStressIndexing2 : LuceneTestCase
         public virtual void IndexDoc()
         {
             Document d = new Document();
-            FieldType customType1 = new FieldType(TextField.TYPE_STORED);
+            FieldType customType1 = new FieldType(TextField.TypeStored);
             customType1.SetTokenized(false);
             customType1.SetOmitNorms(true);
             List<Field> fields = new List<Field>();
@@ -826,10 +826,10 @@ public class TestStressIndexing2 : LuceneTestCase
                         case 0:
                             ft.SetStored(true);
                             ft.SetOmitNorms(true);
-                            ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+                            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
                             break;
                         case 1:
-                            ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+                            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
                             ft.SetTokenized(true);
                             break;
                         case 2:
@@ -840,7 +840,7 @@ public class TestStressIndexing2 : LuceneTestCase
                             break;
                         case 3:
                             ft.SetStored(true);
-                            ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+                            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
                             ft.SetTokenized(true);
                             break;
                     }
@@ -868,7 +868,7 @@ public class TestStressIndexing2 : LuceneTestCase
                 d.Add(fields[i]);
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": indexing id:" + idString);
             }
@@ -881,7 +881,7 @@ public class TestStressIndexing2 : LuceneTestCase
         public virtual void DeleteDoc()
         {
             string idString = GetIdString();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": del id:" + idString);
             }
@@ -893,7 +893,7 @@ public class TestStressIndexing2 : LuceneTestCase
         public virtual void DeleteByQuery()
         {
             string idString = GetIdString();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": del query id:" + idString);
             }

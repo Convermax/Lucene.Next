@@ -73,9 +73,9 @@ public class TestDisjunctionRewrites : LuceneTestCase
     public virtual void TestContainedBy()
     {
         // the 'big' interval should not be minimized, the 'small' one should be
-        // CONTAINED_BY(or("s", BLOCK("s", "t")), MAXGAPS/4(or(ORDERED("a", "b"), ORDERED("c", "d"))))
-        // => or(CONTAINED_BY(or("s", BLOCK("s", "t")), MAXGAPS/4(ORDERED("a", "b"))),
-        //       CONTAINED_BY(or("s", BLOCK("s", "t")), MAXGAPS/4(ORDERED("c", "d"))))
+        // containedBy(or("s", BLOCK("s", "t")), MAXGAPS/4(or(ORDERED("a", "b"), ORDERED("c", "d"))))
+        // => or(containedBy(or("s", BLOCK("s", "t")), MAXGAPS/4(ORDERED("a", "b"))),
+        //       containedBy(or("s", BLOCK("s", "t")), MAXGAPS/4(ORDERED("c", "d"))))
         IntervalsSource actual = ContainedBy(Or(Term("s"), Phrase("s", "t")), Maxgaps(4, Or(Ordered(Term("a"), Term("b")), Ordered(Term("c"), Term("d")))));
         IntervalsSource expected = Or(ContainedBy(Or(Term("s"), Phrase("s", "t")), Maxgaps(4, Ordered(Term("a"), Term("b")))), ContainedBy(Or(Term("s"), Phrase("s", "t")), Maxgaps(4, Ordered(Term("c"), Term("d")))));
         AssertEquals(expected, actual);
@@ -96,9 +96,9 @@ public class TestDisjunctionRewrites : LuceneTestCase
     {
         // the 'small' alternatives are separate sources, but an interval of one survives only if it is
         // not contained by any of the 'big' alternatives, so those exclusions are applied in turn
-        // NOT_CONTAINED_BY(or(BLOCK("a", "b"), "a"), or(BLOCK("c", "d"), "d"))
-        // => or(NOT_CONTAINED_BY(NOT_CONTAINED_BY(BLOCK("a", "b"), ...), ...),
-        // NOT_CONTAINED_BY(NOT_CONTAINED_BY("a", ...), ...))
+        // notContainedBy(or(BLOCK("a", "b"), "a"), or(BLOCK("c", "d"), "d"))
+        // => or(notContainedBy(notContainedBy(BLOCK("a", "b"), ...), ...),
+        // notContainedBy(notContainedBy("a", ...), ...))
         IntervalsSource actual = NotContainedBy(Or(Phrase("a", "b"), Term("a")), Or(Phrase("c", "d"), Term("d")));
         AssertEquals(2, Alternatives(actual));
         AssertTrue(actual.ToString(), actual.ToString().Contains("NOT_CONTAINED_BY(NOT_CONTAINED_BY(", StringComparison.Ordinal));
@@ -107,8 +107,8 @@ public class TestDisjunctionRewrites : LuceneTestCase
     public virtual void TestNotContaining()
     {
         // the 'big' interval should not be minimized, the 'small' one should be
-        // NOT_CONTAINING(or(BLOCK("a", "b"), "a"), or(BLOCK("c", "d"), "d"))
-        // => or(NOT_CONTAINING(BLOCK("a", "b"), or(BLOCK("c", "d"), "d")), NOT_CONTAINING("a",
+        // notContaining(or(BLOCK("a", "b"), "a"), or(BLOCK("c", "d"), "d"))
+        // => or(notContaining(BLOCK("a", "b"), or(BLOCK("c", "d"), "d")), notContaining("a",
         // or(BLOCK("c", "d"), "d")))
         IntervalsSource actual = NotContaining(Or(Phrase("a", "b"), Term("a")), Or(Phrase("c", "d"), Term("d")));
         IntervalsSource expected = Or(NotContaining(Phrase("a", "b"), Or(Phrase("c", "d"), Term("d"))), NotContaining(Term("a"), Or(Phrase("c", "d"), Term("d"))));

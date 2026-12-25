@@ -12,56 +12,56 @@ namespace Lucene.Tests.Search.Similarities;
 
 public abstract class BaseSimilarityTestCase : LuceneTestCase
 {
-    internal static LeafReader READER;
-    internal static Directory DIR;
+    internal static LeafReader reader;
+    internal static Directory Dir;
     public BaseSimilarityTestCase()
     {
         // with norms
-        DIR = NewDirectory();
-        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
+        Dir = NewDirectory();
+        FieldType fieldType = new FieldType(TextField.TypeNotStored);
         fieldType.SetOmitNorms(true);
         if (Random().NextBoolean())
         {
-            fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+            fieldType.SetIndexOptions(IndexOptions.DocsAndFreqs);
         }
         else
         {
-            fieldType.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
+            fieldType.SetIndexOptions(IndexOptions.DocsAndCustomFreqs);
         }
 
         IIndexableField field = NewField("field", "value", fieldType);
         RandomIndexWriter writer;
-        if (field.FieldType().IndexOptions == IndexOptions.DOCS_AND_CUSTOM_FREQS)
+        if (field.FieldType().IndexOptions == IndexOptions.DocsAndCustomFreqs)
         {
-            writer = new RandomIndexWriter(Random(), DIR, new MockAnalyzer(Random(), (_) => Random().NextBoolean() ? 100 : int.MaxValue));
+            writer = new RandomIndexWriter(Random(), Dir, new MockAnalyzer(Random(), (_) => Random().NextBoolean() ? 100 : int.MaxValue));
         }
         else
         {
-            writer = new RandomIndexWriter(Random(), DIR);
+            writer = new RandomIndexWriter(Random(), Dir);
         }
 
         Document doc = new Document();
         doc.Add(field);
         writer.AddDocument(doc);
-        READER = GetOnlyLeafReader(writer.GetReader());
+        reader = GetOnlyLeafReader(writer.GetReader());
         writer.Dispose();
     }
 
     public override void Dispose()
     {
         base.Dispose();
-        IOUtils.Dispose(READER, DIR);
-        READER = null;
-        DIR = null;
+        IOUtils.Dispose(reader, Dir);
+        reader = null;
+        Dir = null;
     }
 
     /// <summary>
     /// Return a new similarity with all parameters randomized within valid ranges.
     /// </summary>
     protected abstract Similarity GetSimilarity(Random random);
-    internal static readonly long MAXDOC_FORTESTING = 1L << 48;
-    // must be at least MAXDOC_FORTESTING + int.MaxValue
-    internal static readonly long MAXTOKENS_FORTESTING = 1L << 49;
+    internal static readonly long MaxdocFortesting = 1L << 48;
+    // must be at least MaxdocFortesting + int.MaxValue
+    internal static readonly long MaxtokensFortesting = 1L << 49;
     /// <summary>
     /// returns a random corpus that is at least possible given the norm value for a single document.
     /// </summary>
@@ -101,11 +101,11 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 break;
             case 4:
                 // big collection
-                maxDoc = TestUtil.NextLong(random, 100000, MAXDOC_FORTESTING);
+                maxDoc = TestUtil.NextLong(random, 100000, MaxdocFortesting);
                 break;
             default:
                 // yuge collection
-                maxDoc = MAXDOC_FORTESTING;
+                maxDoc = MaxdocFortesting;
                 break;
         }
 
@@ -130,11 +130,11 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         long upperBound;
         try
         {
-            upperBound = Math.Min(MAXTOKENS_FORTESTING, checked(docCount * int.MaxValue));
+            upperBound = Math.Min(MaxtokensFortesting, checked(docCount * int.MaxValue));
         }
         catch (ArithmeticException)
         {
-            upperBound = MAXTOKENS_FORTESTING;
+            upperBound = MaxtokensFortesting;
         }
 
         long sumDocFreq;
@@ -180,7 +180,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         return new FieldStats("field", maxDoc, docCount, sumTotalTermFreq, sumDocFreq);
     }
 
-    private static readonly BytesRef TERM = new BytesRef("term");
+    private static readonly BytesRef term = new BytesRef("term");
     /// <summary>
     /// returns new random term, that fits within the bounds of the corpus
     /// </summary>
@@ -239,7 +239,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             }
         }
 
-        return new TermStats(TERM, docFreq, totalTermFreq);
+        return new TermStats(term, docFreq, totalTermFreq);
     }
 
     /// <summary>
@@ -333,7 +333,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                                 }
 
                                 // we need to be 2nd float value at a minimum, the pairwise test will check
-                                // MIN_VALUE in this case.
+                                // MinValue in this case.
                                 // this avoids testing frequencies of 0 which seem wrong to allow (we should enforce
                                 // computeSlopFactor etc)
                                 if (freqCandidate <= float.Epsilon)

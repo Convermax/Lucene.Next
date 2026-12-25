@@ -11,7 +11,7 @@ public class TestStoredFieldsConsumer : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig();
-        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, null, "_0", -1, false, false, iwc.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, null, "_0", -1, false, false, iwc.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         AtomicInt32 startDocCounter = new AtomicInt32(), finishDocCounter = new AtomicInt32();
         StoredFieldsConsumer consumer = new AnonymousStoredFieldsConsumer(iwc.GetCodec(), dir, si, startDocCounter, finishDocCounter);
         int numDocs = 3;

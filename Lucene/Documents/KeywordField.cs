@@ -7,7 +7,7 @@ namespace Lucene.Documents;
 /// <summary>
 /// <para>
 /// Field that indexes a per-document String or <see cref="BytesRef"/> into an inverted index for fast
-/// filtering, stores values in a columnar fashion using <c>DocValuesType.SORTED_SET</c> doc values
+/// filtering, stores values in a columnar fashion using <c>DocValuesType.SortedSet</c> doc values
 /// for sorting and faceting, and optionally stores values as stored fields for top-hits retrieval.
 /// This field does not support scoring: queries produce constant scores. If you need more
 /// fine-grained control you can use <see cref="StringField"/>, <see cref="SortedDocValuesField"/> or <see cref="SortedSetDocValuesField"/>, and <see cref="StoredField"/>.
@@ -23,18 +23,18 @@ namespace Lucene.Documents;
 /// </summary>
 public class KeywordField : Field
 {
-    private static readonly FieldType FIELD_TYPE = new FieldType();
-    private static readonly FieldType FIELD_TYPE_STORED;
+    private static readonly FieldType fieldType = new FieldType();
+    private static readonly FieldType FieldTypeStored;
     static KeywordField()
     {
-        FIELD_TYPE.SetIndexOptions(IndexOptions.DOCS);
-        FIELD_TYPE.SetOmitNorms(true);
-        FIELD_TYPE.SetTokenized(false);
-        FIELD_TYPE.SetDocValuesType(DocValuesType.SORTED_SET);
-        FIELD_TYPE.Freeze();
-        FIELD_TYPE_STORED = new FieldType(FIELD_TYPE);
-        FIELD_TYPE_STORED.SetStored(true);
-        FIELD_TYPE_STORED.Freeze();
+        fieldType.SetIndexOptions(IndexOptions.Docs);
+        fieldType.SetOmitNorms(true);
+        fieldType.SetTokenized(false);
+        fieldType.SetDocValuesType(DocValuesType.SortedSet);
+        fieldType.Freeze();
+        FieldTypeStored = new FieldType(fieldType);
+        FieldTypeStored.SetStored(true);
+        FieldTypeStored.Freeze();
     }
 
     private BytesRef binaryValue;
@@ -46,10 +46,10 @@ public class KeywordField : Field
     /// <param name="value">the BytesRef value</param>
     /// <param name="stored">whether to store the field</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public KeywordField(string name, BytesRef value, Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public KeywordField(string name, BytesRef value, Field.Store stored) : base(name, value, stored == Field.Store.Yes ? FieldTypeStored : fieldType)
     {
         this.binaryValue = value;
-        if (stored == Store.YES)
+        if (stored == Store.Yes)
         {
             storedValue = new StoredValue(value);
         }
@@ -66,10 +66,10 @@ public class KeywordField : Field
     /// <param name="value">the BytesRef value</param>
     /// <param name="stored">whether to store the field</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public KeywordField(string name, string value, Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public KeywordField(string name, string value, Field.Store stored) : base(name, value, stored == Field.Store.Yes ? FieldTypeStored : fieldType)
     {
         this.binaryValue = new BytesRef(value);
-        if (stored == Store.YES)
+        if (stored == Store.Yes)
         {
             storedValue = new StoredValue(value);
         }
@@ -86,7 +86,7 @@ public class KeywordField : Field
 
     public override InvertableType? InvertableType()
     {
-        return Lucene.Documents.InvertableType.BINARY;
+        return Lucene.Documents.InvertableType.Binary;
     }
 
     public override void SetStringValue(string value)
@@ -152,7 +152,7 @@ public class KeywordField : Field
     {
         Objects.RequireNonNull(field, "field must not be null");
         Objects.RequireNonNull(values, "values must not be null");
-        return TermInSetQuery.NewIndexOrDocValuesQuery(MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE, field, values);
+        return TermInSetQuery.NewIndexOrDocValuesQuery(MultiTermQuery.ConstantScoreBlendedRewrite, field, values);
     }
 
     /// <summary>

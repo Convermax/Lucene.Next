@@ -260,13 +260,13 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
     }
 
-    private static readonly long BASE_LIST_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new List<object>());
+    private static readonly long BaseListNumBytes = RamUsageEstimator.ShallowSizeOf(new List<object>());
     public override long RamBytesUsed(object output)
     {
         long bytes = 0;
         if (output is IList<T>)
         {
-            bytes += BASE_LIST_NUM_BYTES;
+            bytes += BaseListNumBytes;
             IList<T> outputList = (IList<T>)output;
             foreach (T _output in outputList)
             {
@@ -274,7 +274,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
             }
 
             // 2 * to allow for ArrayList's oversizing:
-            bytes += 2L * outputList.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+            bytes += 2L * outputList.Count * RamUsageEstimator.NumBytesObjectRef;
         }
         else
         {

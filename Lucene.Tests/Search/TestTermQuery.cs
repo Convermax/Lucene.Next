@@ -26,15 +26,15 @@ public class TestTermQuery : LuceneTestCase
     public virtual void TestCreateWeightDoesNotSeekIfScoresAreNotNeeded()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.Instance));
         // segment that contains the term
         Document doc = new Document();
-        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.No));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the term
         doc = new Document();
-        doc.Add(new StringField("foo", "baz", Field.Store.NO));
+        doc.Add(new StringField("foo", "baz", Field.Store.No));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the field
@@ -43,9 +43,9 @@ public class TestTermQuery : LuceneTestCase
         FilterDirectoryReader noSeekReader = new NoSeekDirectoryReader(reader);
         IndexSearcher noSeekSearcher = new IndexSearcher(noSeekReader);
         Query query = new TermQuery(new Term("foo", "bar"));
-        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => noSeekSearcher.CreateWeight(noSeekSearcher.Rewrite(query), ScoreMode.COMPLETE, 1));
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => noSeekSearcher.CreateWeight(noSeekSearcher.Rewrite(query), ScoreMode.Complete, 1));
         AssertEquals("no seek", e.GetMessage());
-        noSeekSearcher.CreateWeight(noSeekSearcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1); // no exception
+        noSeekSearcher.CreateWeight(noSeekSearcher.Rewrite(query), ScoreMode.CompleteNoScores, 1); // no exception
         IndexSearcher searcher = new IndexSearcher(reader);
         // use a collector rather than searcher.count() which would just read the
         // doc freq instead of creating a scorer
@@ -69,7 +69,7 @@ public class TestTermQuery : LuceneTestCase
             Document doc = new Document();
             if (Random().NextBoolean())
             {
-                doc.Add(new StringField("foo", "bar", Field.Store.NO));
+                doc.Add(new StringField("foo", "bar", Field.Store.No));
                 numMatchingDocs++;
             }
 
@@ -81,7 +81,7 @@ public class TestTermQuery : LuceneTestCase
         IndexSearcher searcher = new IndexSearcher(reader);
         Query testQuery = new TermQuery(new Term("foo", "bar"));
         AssertEquals(searcher.Count(testQuery), numMatchingDocs);
-        Weight weight = searcher.CreateWeight(testQuery, ScoreMode.COMPLETE, 1);
+        Weight weight = searcher.CreateWeight(testQuery, ScoreMode.Complete, 1);
         AssertEquals(weight.Count(reader.Leaves()[0]), numMatchingDocs);
         IOUtils.Dispose(reader, w, dir);
     }
@@ -91,15 +91,15 @@ public class TestTermQuery : LuceneTestCase
         // no term states:
         AssertNull(new TermQuery(new Term("foo", "bar")).GetTermStates());
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.Instance));
         // segment that contains the term
         Document doc = new Document();
-        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.No));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the term
         doc = new Document();
-        doc.Add(new StringField("foo", "baz", Field.Store.NO));
+        doc.Add(new StringField("foo", "baz", Field.Store.No));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the field
@@ -114,10 +114,10 @@ public class TestTermQuery : LuceneTestCase
     public virtual void TestWithWithDifferentScoreModes()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.Instance));
         // segment that contains the term
         Document doc = new Document();
-        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.No));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         DirectoryReader reader = w.GetReader();

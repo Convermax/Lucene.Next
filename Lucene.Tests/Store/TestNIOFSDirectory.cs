@@ -17,12 +17,12 @@ public class TestNIOFSDirectory : BaseDirectoryTestCase
         FileSystemInfo wrapped = leakFS.WrapPath(path);
         using (Directory dir = new NIOFSDirectory(wrapped))
         {
-            using (IndexOutput @out = dir.CreateOutput("test.bin", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test.bin", IOContext.Default))
             {
                 @out.WriteString("hello");
             }
 
-            IOException error = ExpectThrows<IOException>(typeof(IOException), () => dir.OpenInput("test.bin", IOContext.DEFAULT));
+            IOException error = ExpectThrows<IOException>(typeof(IOException), () => dir.OpenInput("test.bin", IOContext.Default));
             AssertEquals("simulated", error.GetMessage());
         }
     }

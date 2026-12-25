@@ -103,9 +103,9 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
 
     internal enum Status
     {
-        UNDEFINED,
-        STARTED,
-        FINISHED
+        Undefined,
+        Started,
+        Finished
     }
 
     internal class AssertingStoredFieldsWriter : StoredFieldsWriter
@@ -116,78 +116,78 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         internal AssertingStoredFieldsWriter(StoredFieldsWriter @in)
         {
             this.@in = @in;
-            this.docStatus = Status.UNDEFINED;
+            this.docStatus = Status.Undefined;
         }
 
         public override void StartDocument()
         {
-            if (Asserts.Enabled && !(docStatus != Status.STARTED))
+            if (Asserts.Enabled && !(docStatus != Status.Started))
                 throw new InvalidOperationException("docStatus!=Status.STARTED");
             @in.StartDocument();
             numWritten++;
-            docStatus = Status.STARTED;
+            docStatus = Status.Started;
         }
 
         public override void FinishDocument()
         {
-            if (Asserts.Enabled && !(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.Started))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.FinishDocument();
-            docStatus = Status.FINISHED;
+            docStatus = Status.Finished;
         }
 
         public override void WriteField(FieldInfo info, int value)
         {
-            if (Asserts.Enabled && !(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.Started))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, long value)
         {
-            if (Asserts.Enabled && !(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.Started))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, float value)
         {
-            if (Asserts.Enabled && !(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.Started))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, double value)
         {
-            if (Asserts.Enabled && !(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.Started))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, BytesRef value)
         {
-            if (Asserts.Enabled && !(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.Started))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, StoredFieldDataInput value)
         {
-            if (Asserts.Enabled && !(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.Started))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, string value)
         {
-            if (Asserts.Enabled && !(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.Started))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void Finish(int numDocs)
         {
-            if (Asserts.Enabled && !(docStatus == (numDocs > 0 ? Status.FINISHED : Status.UNDEFINED)))
+            if (Asserts.Enabled && !(docStatus == (numDocs > 0 ? Status.Finished : Status.Undefined)))
                 throw new InvalidOperationException("docStatus==(numDocs>0?Status.FINISHED:Status.UNDEFINED)");
             @in.Finish(numDocs);
             if (Asserts.Enabled && !(numDocs == numWritten))
@@ -198,7 +198,7 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         {
             // note that there's a direct concrete type check in Lucene90CompressingStoredFieldsWriter
             // that this will skip
-            if (Asserts.Enabled && !(docStatus == Status.UNDEFINED))
+            if (Asserts.Enabled && !(docStatus == Status.Undefined))
                 throw new InvalidOperationException("docStatus==Status.UNDEFINED");
             StoredFieldsReader[] readers = mergeState.storedFieldsReaders;
             for (int i = 0; i < readers.Length; i++)

@@ -71,7 +71,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         {
             string file = "foo.txt";
             AssertThat(dir.ListAll(), Not(HasItemInArray(file)));
-            dir.CreateOutput("foo.txt", IOContext.DEFAULT).Dispose();
+            dir.CreateOutput("foo.txt", IOContext.Default).Dispose();
             AssertThat(dir.ListAll(), HasItemInArray(file));
             dir.DeleteFile("foo.txt");
             AssertThat(dir.ListAll(), Not(HasItemInArray(file)));
@@ -602,7 +602,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             if (dir is MockDirectoryWrapper)
             {
                 // makes this test really slow
-                ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+                ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
             }
 
             AtomicBoolean stop = new AtomicBoolean();
@@ -884,11 +884,11 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         {
             int headerLen = 100;
             byte[] data = RandomBytes.RandomBytesOfLengthBetween(Random(), headerLen + 1, 10000);
-            IndexOutput output = d.CreateOutput("data", IOContext.DEFAULT);
+            IndexOutput output = d.CreateOutput("data", IOContext.Default);
             output.WriteBytes(data, 0, data.Length);
             output.Dispose();
-            IndexInput input = d.OpenInput("data", IOContext.DEFAULT);
-            IndexOutput outputHeader = d.CreateOutput("header", IOContext.DEFAULT);
+            IndexInput input = d.OpenInput("data", IOContext.Default);
+            IndexOutput outputHeader = d.CreateOutput("header", IOContext.Default);
             // copy our header
             outputHeader.CopyBytes(input, headerLen);
             outputHeader.Dispose();
@@ -903,7 +903,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     try
                     {
                         start.Await();
-                        IndexOutput dst = d.CreateOutput("copy" + i, IOContext.DEFAULT);
+                        IndexOutput dst = d.CreateOutput("copy" + i, IOContext.Default);
                         dst.CopyBytes(src, src.Length() - headerLen);
                         dst.Dispose();
                     }
@@ -922,7 +922,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
 
             for (int i = 0; i < threads; i++)
             {
-                using (IndexInput copiedData = d.OpenInput("copy" + i, IOContext.DEFAULT))
+                using (IndexInput copiedData = d.OpenInput("copy" + i, IOContext.Default))
                 {
                     byte[] dataCopy = new byte[data.Length];
                     Array.Copy(data, 0, dataCopy, 0, headerLen);
@@ -1158,7 +1158,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         using (Directory dir = GetDirectory(CreateTempDir("testBytes")))
         {
             IndexOutput output = dir.CreateOutput("bytes", NewIOContext(Random()));
-            int num = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 1000, 3000) : TestUtil.NextInt(Random(), 50, 1000);
+            int num = TestNightly ? TestUtil.NextInt(Random(), 1000, 3000) : TestUtil.NextInt(Random(), 50, 1000);
             byte[] bytes = new byte[num];
             Random().NextBytes(bytes);
             for (int i = 0; i < bytes.Length; i++)
@@ -1227,7 +1227,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         {
             IndexOutput output = dir.CreateOutput("bytes", NewIOContext(Random()));
             int num;
-            if (TEST_NIGHTLY)
+            if (TestNightly)
             {
                 num = TestUtil.NextInt(Random(), 250, 2500);
             }
@@ -1383,7 +1383,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         using (Directory dir = GetDirectory(CreateTempDir()))
         {
             string name = "file";
-            using (IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(name, IOContext.Default))
             {
                 if (Asserts.Enabled && !(@out != null))
                     throw new InvalidOperationException("@out!=null");
@@ -1392,7 +1392,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             // Try to create an existing file should fail.
             ExpectThrows<FileAlreadyExistsException>(typeof(FileAlreadyExistsException), () =>
             {
-                using (IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+                using (IndexOutput @out = dir.CreateOutput(name, IOContext.Default))
                 {
                     if (Asserts.Enabled && !(@out != null))
                         throw new InvalidOperationException("@out!=null");
@@ -1400,7 +1400,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             });
             // Delete file and try to recreate it.
             dir.DeleteFile(name);
-            dir.CreateOutput(name, IOContext.DEFAULT).Dispose();
+            dir.CreateOutput(name, IOContext.Default).Dispose();
         }
     }
 
@@ -1408,7 +1408,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
     {
         using (Directory dir = GetDirectory(CreateTempDir()))
         {
-            using (IndexOutput @out = dir.CreateOutput("a", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("a", IOContext.Default))
             {
                 for (int i = 0; i < 1024; ++i)
                 {
@@ -1416,7 +1416,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 }
             }
 
-            using (IndexInput @in = dir.OpenInput("a", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("a", IOContext.Default))
             {
                 @in.Seek(100);
                 AssertEquals(100, @in.GetFilePointer());
@@ -1430,7 +1430,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
     {
         using (Directory dir = GetDirectory(CreateTempDir()))
         {
-            using (IndexOutput @out = dir.CreateOutput("a", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("a", IOContext.Default))
             {
                 for (int i = 0; i < 1024; ++i)
                 {
@@ -1438,7 +1438,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 }
             }
 
-            using (IndexInput @in = dir.OpenInput("a", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("a", IOContext.Default))
             {
                 @in.Seek(100);
                 AssertEquals(100, @in.GetFilePointer());
@@ -1465,7 +1465,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 // create a random filename (segment file name style), so it cannot hit windows problem with
                 // special filenames ("con", "com1",...):
                 string candidate = IndexFileNames.SegmentFileName(TestUtil.RandomSimpleString(Random(), 1, 6), TestUtil.RandomSimpleString(Random()), "test");
-                using (IndexOutput @out = dir.CreateOutput(candidate, IOContext.DEFAULT))
+                using (IndexOutput @out = dir.CreateOutput(candidate, IOContext.Default))
                 {
                     // just fake access to prevent compiler warning
                     @out.GetFilePointer();
@@ -1500,7 +1500,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             // Make sure we cannot open it for reading:
             ExpectThrowsAnyOf<FileNotFoundException>(Arrays.AsList(typeof(FileNotFoundException), typeof(FileNotFoundException)), () =>
             {
-                fsDir.OpenInput(fileName, IOContext.DEFAULT);
+                fsDir.OpenInput(fileName, IOContext.Default);
             });
         }
     }
@@ -1518,13 +1518,13 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 string name = IndexFileNames.SegmentFileName(TestUtil.RandomSimpleString(Random(), 1, 6), TestUtil.RandomSimpleString(Random()), "test");
                 if (Random().NextInt(5) == 1)
                 {
-                    IndexOutput @out = dir.CreateTempOutput(name, "foo", IOContext.DEFAULT);
+                    IndexOutput @out = dir.CreateTempOutput(name, "foo", IOContext.Default);
                     names.Add(@out.GetName());
                     @out.Dispose();
                 }
                 else if (names.Contains(name) == false)
                 {
-                    IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT);
+                    IndexOutput @out = dir.CreateOutput(name, IOContext.Default);
                     names.Add(@out.GetName());
                     @out.Dispose();
                 }
@@ -1548,7 +1548,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         };
         using (Directory dir = GetDirectory(CreateTempDir("testDataTypes")))
         {
-            IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT);
+            IndexOutput @out = dir.CreateOutput("test", IOContext.Default);
             @out.WriteByte((byte)43);
             @out.WriteShort((short)12345);
             @out.WriteInt(1234567890);
@@ -1556,7 +1556,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             @out.WriteLong(1234567890123456789L);
             @out.Dispose();
             int[] restored = new int[4];
-            IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT);
+            IndexInput @in = dir.OpenInput("test", IOContext.Default);
             AssertEquals(43, @in.ReadByte());
             AssertEquals(12345, @in.ReadShort());
             AssertEquals(1234567890, @in.ReadInt());
@@ -1583,8 +1583,8 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
     {
         int[] values = new int[maxNumValues];
         int[] numValuesArray = new int[iterations];
-        IndexOutput groupVIntOut = dir.CreateOutput("group-varint", IOContext.DEFAULT);
-        IndexOutput vIntOut = dir.CreateOutput("vint", IOContext.DEFAULT);
+        IndexOutput groupVIntOut = dir.CreateOutput("group-varint", IOContext.Default);
+        IndexOutput vIntOut = dir.CreateOutput("vint", IOContext.Default);
         // encode
         for (int iter = 0; iter < iterations; iter++)
         {
@@ -1602,8 +1602,8 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         groupVIntOut.Dispose();
         vIntOut.Dispose();
         // decode
-        IndexInput groupVIntIn = dir.OpenInput("group-varint", IOContext.DEFAULT);
-        IndexInput vIntIn = dir.OpenInput("vint", IOContext.DEFAULT);
+        IndexInput groupVIntIn = dir.OpenInput("group-varint", IOContext.Default);
+        IndexInput vIntIn = dir.OpenInput("vint", IOContext.Default);
         for (int iter = 0; iter < iterations; iter++)
         {
             GroupVIntUtil.ReadGroupVInts(groupVIntIn, values, numValuesArray[iter]);
@@ -1636,13 +1636,13 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             int totalLength = startOffset + TestUtil.NextInt(Random(), 16384, 65536);
             byte[] arr = new byte[totalLength];
             Random().NextBytes(arr);
-            using (IndexOutput @out = dir.CreateOutput("temp.bin", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("temp.bin", IOContext.Default))
             {
                 @out.WriteBytes(arr, arr.Length);
             }
 
             byte[] temp = new byte[2048];
-            using (IndexInput orig = dir.OpenInput("temp.bin", IOContext.DEFAULT))
+            using (IndexInput orig = dir.OpenInput("temp.bin", IOContext.Default))
             {
                 IndexInput @in;
                 if (startOffset == 0)
@@ -1673,7 +1673,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         case 1:
                             if (@in.Length() - offset >= sizeof(long))
                             {
-                                AssertEquals((long)BitUtil.VH_LE_LONG.Get(arr, startOffset + offset), @in.ReadLong());
+                                AssertEquals((long)BitUtil.VhLeLong.Get(arr, startOffset + offset), @in.ReadLong());
                             }
 
                             break;
@@ -1713,18 +1713,18 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             MMapDirectory mMapDir = inner is MMapDirectory mmap ? mmap : null;
             if (mMapDir != null)
             {
-                mMapDir.SetPreload(MMapDirectory.ALL_FILES);
+                mMapDir.SetPreload(MMapDirectory.AllFiles);
             }
 
             int totalLength = startOffset + TestUtil.NextInt(Random(), 16384, 65536);
             byte[] arr = new byte[totalLength];
             Random().NextBytes(arr);
-            using (IndexOutput @out = dir.CreateOutput("temp.bin", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("temp.bin", IOContext.Default))
             {
                 @out.WriteBytes(arr, arr.Length);
             }
 
-            using (IndexInput orig = dir.OpenInput("temp.bin", IOContext.DEFAULT))
+            using (IndexInput orig = dir.OpenInput("temp.bin", IOContext.Default))
             {
                 IndexInput @in;
                 if (startOffset == 0)
@@ -1737,7 +1737,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 }
 
                 var loaded = @in.IsLoaded();
-                if (Constants.WINDOWS)
+                if (Constants.Windows)
                 {
                 }
                 else if (mMapDir != null)

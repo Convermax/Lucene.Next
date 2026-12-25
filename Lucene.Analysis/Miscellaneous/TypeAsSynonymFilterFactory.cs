@@ -33,7 +33,7 @@ public class TypeAsSynonymFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "typeAsSynonym";
+    public static readonly string Name = "typeAsSynonym";
     private readonly string prefix;
     private readonly HashSet<string> ignore;
     private readonly int synFlagMask;

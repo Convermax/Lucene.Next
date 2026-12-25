@@ -11,7 +11,7 @@ public class TestPostingsUtil : LuceneTestCase
         // Size that writes the first value as a regular vint
         int randomSize1 = Random().NextInt(1, 3);
         // Size that writes the first value as a group vint
-        int randomSize2 = Random().NextInt(4, ForUtil.BLOCK_SIZE);
+        int randomSize2 = Random().NextInt(4, ForUtil.BlockSize);
         DoTestIntegerOverflow(randomSize1);
         DoTestIntegerOverflow(randomSize2);
     }
@@ -24,7 +24,7 @@ public class TestPostingsUtil : LuceneTestCase
         docDeltaBuffer[0] = delta;
         using (Directory dir = NewDirectory())
         {
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default))
             {
                 // In old implementation, this would cause integer overflow exception.
                 PostingsUtil.WriteVIntBlock(@out, docDeltaBuffer, freqBuffer, size, true);
@@ -32,7 +32,7 @@ public class TestPostingsUtil : LuceneTestCase
 
             int[] restoredDocs = new int[size];
             int[] restoredFreqs = new int[size];
-            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("test", IOContext.Default))
             {
                 PostingsUtil.ReadVIntBlock(@in, restoredDocs, restoredFreqs, size, true, true);
             }

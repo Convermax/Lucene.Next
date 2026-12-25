@@ -127,7 +127,7 @@ public sealed class Polygon : LatLonGeometry
         this.maxLat = maxLat;
         this.minLon = minLon;
         this.maxLon = maxLon;
-        this.windingOrder = (windingSum < 0) ? GeoUtils.WindingOrder.CCW : GeoUtils.WindingOrder.CW;
+        this.windingOrder = (windingSum < 0) ? GeoUtils.WindingOrder.Ccw : GeoUtils.WindingOrder.Cw;
     }
 
     /// <summary>

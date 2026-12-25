@@ -9,12 +9,12 @@ namespace Lucene.Index;
 
 public class TestOrdinalMap : LuceneTestCase
 {
-    private static readonly System.Reflection.FieldInfo ORDINAL_MAP_OWNER_FIELD;
+    private static readonly System.Reflection.FieldInfo OrdinalMapOwnerField;
     static TestOrdinalMap()
     {
         try
         {
-            ORDINAL_MAP_OWNER_FIELD = typeof(OrdinalMap).GetField("owner");
+            OrdinalMapOwnerField = typeof(OrdinalMap).GetField("owner");
         }
         catch (Exception e)
         {
@@ -22,12 +22,12 @@ public class TestOrdinalMap : LuceneTestCase
         }
     }
 
-    private static readonly RamUsageTester.Accumulator ORDINAL_MAP_ACCUMULATOR = new AnonymousAccumulator();
+    private static readonly RamUsageTester.Accumulator OrdinalMapAccumulator = new AnonymousAccumulator();
     private sealed class AnonymousAccumulator : RamUsageTester.Accumulator
     {
         public override long AccumulateObject(object o, long shallowSize, IDictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
         {
-            if (o == LongValues.ZEROES || o == LongValues.IDENTITY || o == PackedInts.NullReader.ForCount(PackedLongValues.DEFAULT_PAGE_SIZE))
+            if (o == LongValues.Zeroes || o == LongValues.Identity || o == PackedInts.NullReader.ForCount(PackedLongValues.DefaultPageSize))
             {
                 return 0L;
             }
@@ -35,7 +35,7 @@ public class TestOrdinalMap : LuceneTestCase
             if (o is OrdinalMap)
             {
                 fieldValues = new Dictionary<System.Reflection.FieldInfo, object>(fieldValues);
-                fieldValues.Remove(ORDINAL_MAP_OWNER_FIELD);
+                fieldValues.Remove(OrdinalMapOwnerField);
             }
 
             return base.AccumulateObject(o, shallowSize, fieldValues, queue);
@@ -76,14 +76,14 @@ public class TestOrdinalMap : LuceneTestCase
         if (sdv is MultiDocValues.MultiSortedDocValues)
         {
             OrdinalMap map = ((MultiDocValues.MultiSortedDocValues)sdv).mapping;
-            AssertEquals(RamUsageTester.RamUsed(map, ORDINAL_MAP_ACCUMULATOR), map.RamBytesUsed());
+            AssertEquals(RamUsageTester.RamUsed(map, OrdinalMapAccumulator), map.RamBytesUsed());
         }
 
         SortedSetDocValues ssdv = MultiDocValues.GetSortedSetValues(r, "ssdv");
         if (ssdv is MultiDocValues.MultiSortedSetDocValues)
         {
             OrdinalMap map = ((MultiDocValues.MultiSortedSetDocValues)ssdv).mapping;
-            AssertEquals(RamUsageTester.RamUsed(map, ORDINAL_MAP_ACCUMULATOR), map.RamBytesUsed());
+            AssertEquals(RamUsageTester.RamUsed(map, OrdinalMapAccumulator), map.RamBytesUsed());
         }
 
         iw.Dispose();
@@ -98,7 +98,7 @@ public class TestOrdinalMap : LuceneTestCase
     public virtual void TestOneSegmentWithAllValues()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat())).SetMergePolicy(NoMergePolicy.Instance);
         IndexWriter iw = new IndexWriter(dir, cfg);
         int numTerms = 1000;
         for (int i = 0; i < numTerms; ++i)
@@ -125,8 +125,8 @@ public class TestOrdinalMap : LuceneTestCase
         AssertTrue(sdv is MultiDocValues.MultiSortedDocValues);
         // Check that the optimization kicks in.
         OrdinalMap map = ((MultiDocValues.MultiSortedDocValues)sdv).mapping;
-        AssertEquals(LongValues.ZEROES, map.firstSegments);
-        AssertEquals(LongValues.ZEROES, map.globalOrdDeltas);
+        AssertEquals(LongValues.Zeroes, map.firstSegments);
+        AssertEquals(LongValues.Zeroes, map.globalOrdDeltas);
         // Check the map's basic behavior.
         AssertEquals(numTerms, (int)map.GetValueCount());
         for (int i = 0; i < numTerms; i++)

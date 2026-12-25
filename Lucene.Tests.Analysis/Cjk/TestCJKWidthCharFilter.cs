@@ -74,7 +74,7 @@ public class TestCJKWidthCharFilter : BaseTokenStreamTestCase
     public virtual void TestRandom()
     {
         Analyzer analyzer = new AnonymousAnalyzer();
-        int numRounds = RANDOM_MULTIPLIER * 1000;
+        int numRounds = RandomMultiplier * 1000;
         CheckRandomData(Random(), analyzer, numRounds);
         analyzer.Dispose();
     }
@@ -83,7 +83,7 @@ public class TestCJKWidthCharFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 

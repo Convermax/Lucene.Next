@@ -7,7 +7,7 @@ namespace Lucene.Index;
 
 public class TestTransactionRollback : LuceneTestCase
 {
-    private static readonly string FIELD_RECORD_ID = "record_id";
+    private static readonly string FieldRecordId = "record_id";
     private Directory dir;
     // Rolls back index to a chosen ID
     private void RollBackLast(int id)
@@ -65,7 +65,7 @@ public class TestTransactionRollback : LuceneTestCase
         {
             if (liveDocs == null || liveDocs[i])
             {
-                string sval = storedFields.Document(i)[FIELD_RECORD_ID];
+                string sval = storedFields.Document(i)[FieldRecordId];
                 if (sval != null)
                 {
                     int val = int.Parse(sval);
@@ -89,7 +89,7 @@ public class TestTransactionRollback : LuceneTestCase
         for (int currentRecordId = 1; currentRecordId <= 100; currentRecordId++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField(FIELD_RECORD_ID, "" + currentRecordId, Field.Store.YES));
+            doc.Add(NewTextField(FieldRecordId, "" + currentRecordId, Field.Store.Yes));
             w.AddDocument(doc);
             if (currentRecordId % 10 == 0)
             {

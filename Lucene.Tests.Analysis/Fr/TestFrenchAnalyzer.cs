@@ -47,10 +47,10 @@ public class TestFrenchAnalyzer : BaseTokenStreamTestCase
     {
         CharArraySet set = new CharArraySet(1, true);
         set.Add("habitable");
-        FrenchAnalyzer fa = new FrenchAnalyzer(CharArraySet.EMPTY_SET, set);
+        FrenchAnalyzer fa = new FrenchAnalyzer(CharArraySet.EmptySet, set);
         AssertAnalyzesTo(fa, "habitable chiste", new string[] { "habitable", "chist" });
         fa.Dispose();
-        fa = new FrenchAnalyzer(CharArraySet.EMPTY_SET, set);
+        fa = new FrenchAnalyzer(CharArraySet.EmptySet, set);
         AssertAnalyzesTo(fa, "habitable chiste", new string[] { "habitable", "chist" });
         fa.Dispose();
     }
@@ -78,7 +78,7 @@ public class TestFrenchAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new FrenchAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 

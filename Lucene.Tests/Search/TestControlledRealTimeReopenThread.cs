@@ -28,7 +28,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     protected override IndexSearcher GetFinalSearcher()
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: finalSearcher maxGen=" + maxGen);
         }
@@ -42,7 +42,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         // Randomly swap in NRTCachingDir
         if (Random().NextBoolean())
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: wrap NRTCachingDir");
             }
@@ -61,7 +61,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         // Randomly verify the update "took":
         if (Random().NextInt(20) == 2)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: verify updateDocuments " + id + " gen=" + gen);
             }
@@ -69,7 +69,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             nrtDeletesThread.WaitForGeneration(gen);
             AssertTrue(gen <= nrtDeletesThread.GetSearchingGen());
             IndexSearcher s = nrtDeletes.Acquire();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
             }
@@ -93,7 +93,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         // Randomly verify the add "took":
         if (Random().NextInt(20) == 2)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: verify addDocuments " + id + " gen=" + gen);
             }
@@ -101,7 +101,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             nrtNoDeletesThread.WaitForGeneration(gen);
             AssertTrue(gen <= nrtNoDeletesThread.GetSearchingGen());
             IndexSearcher s = nrtNoDeletes.Acquire();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: got noDeletes searcher=" + s);
             }
@@ -125,7 +125,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         // Randomly verify the add "took":
         if (Random().NextInt(20) == 2)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: verify addDocument " + id + " gen=" + gen);
             }
@@ -133,7 +133,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             nrtNoDeletesThread.WaitForGeneration(gen);
             AssertTrue(gen <= nrtNoDeletesThread.GetSearchingGen());
             IndexSearcher s = nrtNoDeletes.Acquire();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: got noDeletes searcher=" + s);
             }
@@ -157,7 +157,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         // Randomly verify the update "took":
         if (Random().NextInt(20) == 2)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: verify updateDocument " + id + " gen=" + gen);
             }
@@ -165,7 +165,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             nrtDeletesThread.WaitForGeneration(gen);
             AssertTrue(gen <= nrtDeletesThread.GetSearchingGen());
             IndexSearcher s = nrtDeletes.Acquire();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
             }
@@ -189,7 +189,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         // randomly verify the delete "took":
         if (Random().NextInt(20) == 7)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: verify deleteDocuments " + id + " gen=" + gen);
             }
@@ -197,7 +197,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             nrtDeletesThread.WaitForGeneration(gen);
             AssertTrue(gen <= nrtDeletesThread.GetSearchingGen());
             IndexSearcher s = nrtDeletes.Acquire();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
             }
@@ -219,7 +219,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
     {
         Duration minReopenSec = Duration.OfMillis((long)(1 + 5 * Random().NextDouble()));
         Duration maxReopenSec = Duration.OfMillis((long)(minReopenSec.ToMillis() * (100 + 10 * Random().NextDouble())));
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: make SearcherManager maxReopenSec=" + maxReopenSec + " minReopenSec=" + minReopenSec);
         }
@@ -311,7 +311,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
     protected override void DoClose()
     {
         AssertTrue(warmCalled);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: now close SearcherManagers");
         }
@@ -327,14 +327,14 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
      */
     public virtual void TestThreadStarvationNoDeleteNRTReader()
     {
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         Directory d = NewDirectory();
         CountDownLatch latch = new CountDownLatch(1);
         CountDownLatch signal = new CountDownLatch(1);
         LatchedIndexWriter writer = new LatchedIndexWriter(d, conf, latch, signal);
         SearcherManager manager = new SearcherManager(writer, false, false, null);
         Document doc = new Document();
-        doc.Add(NewTextField("test", "test", Field.Store.YES));
+        doc.Add(NewTextField("test", "test", Field.Store.Yes));
         writer.AddDocument(doc);
         manager.MaybeRefresh();
         ThreadWrapper t = new AnonymousThreadWrapper(writer, signal, manager, latch);
@@ -357,7 +357,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         ControlledRealTimeReopenThread<IndexSearcher> thread = new ControlledRealTimeReopenThread<IndexSearcher>(writer, manager, Duration.OfMillis(1), Duration.OfMillis(1));
         // start reopening
         thread.Start();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("waiting now for generation " + lastGen);
         }
@@ -562,7 +562,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         IndexWriterConfig config = new IndexWriterConfig(new MockAnalyzer(Random()));
         config.SetCommitOnClose(true);
         config.SetIndexDeletionPolicy(sdp);
-        config.SetOpenMode(OpenMode.CREATE_OR_APPEND);
+        config.SetOpenMode(OpenMode.CreateOrAppend);
         IndexWriter iw = new IndexWriter(dir, config);
         SearcherManager sm = new SearcherManager(iw, new SearcherFactory());
         ControlledRealTimeReopenThread<IndexSearcher> controlledRealTimeReopenThread = new ControlledRealTimeReopenThread<IndexSearcher>(iw, sm, maxStale, Duration.OfSeconds(0));
@@ -579,8 +579,8 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             }
 
             Document d = new Document();
-            d.Add(new TextField("count", i + "", Field.Store.NO));
-            d.Add(new TextField("content", content, Field.Store.YES));
+            d.Add(new TextField("count", i + "", Field.Store.No));
+            d.Add(new TextField("content", content, Field.Store.Yes));
             long start = JavaSystem.NanoTime();
             long l = iw.AddDocument(d);
             controlledRealTimeReopenThread.WaitForGeneration(l);

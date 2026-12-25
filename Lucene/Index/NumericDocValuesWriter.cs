@@ -21,7 +21,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
     private int lastDocID = -1;
     internal NumericDocValuesWriter(FieldInfo fieldInfo, Counter iwBytesUsed)
     {
-        pending = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
+        pending = PackedLongValues.DeltaPackedBuilder(PackedInts.Compact);
         docsWithField = new DocsWithFieldSet();
         bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed();
         this.fieldInfo = fieldInfo;
@@ -102,7 +102,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
         while (true)
         {
             int docID = oldDocValues.NextDoc();
-            if (docID == NO_MORE_DOCS)
+            if (docID == NoMoreDocs)
             {
                 break;
             }
@@ -198,7 +198,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
         public override int NextDoc()
         {
             int docID = docsWithField.NextDoc();
-            if (docID != NO_MORE_DOCS)
+            if (docID != NoMoreDocs)
             {
                 value = iter.Next();
             }
@@ -256,7 +256,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
         {
             if (docID + 1 == dvs.MaxDoc())
             {
-                docID = NO_MORE_DOCS;
+                docID = NoMoreDocs;
             }
             else
             {
@@ -307,7 +307,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
                 {
                     FixedBitSet.OrRange(dvs.docsWithField, docID, bitSet, docID - offset, upTo - docID);
                     // set the current doc
-                    docID = upTo < dvs.maxDoc ? dvs.Advance(upTo) : NO_MORE_DOCS;
+                    docID = upTo < dvs.maxDoc ? dvs.Advance(upTo) : NoMoreDocs;
                 }
             }
         }

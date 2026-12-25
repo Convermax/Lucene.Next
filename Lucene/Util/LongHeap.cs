@@ -30,10 +30,10 @@ public sealed class LongHeap
     public LongHeap(int initialCapacity)
     {
         int heapSize;
-        if (initialCapacity < 1 || initialCapacity >= ArrayUtil.MAX_ARRAY_LENGTH)
+        if (initialCapacity < 1 || initialCapacity >= ArrayUtil.MaxArrayLength)
         {
             // Throw exception to prevent confusing OOME:
-            throw new ArgumentException("initialCapacity must be > 0 and < " + (ArrayUtil.MAX_ARRAY_LENGTH - 1) + "; got: " + initialCapacity);
+            throw new ArgumentException("initialCapacity must be > 0 and < " + (ArrayUtil.MaxArrayLength - 1) + "; got: " + initialCapacity);
         }
 
         // NOTE: we add +1 because all access to heap is 1-based not 0-based.  heap[0] is unused.

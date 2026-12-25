@@ -77,7 +77,7 @@ internal class MergeReaderWrapper : LeafReader
             return null;
         }
 
-        if (fi.GetDocValuesType() != DocValuesType.NUMERIC)
+        if (fi.GetDocValuesType() != DocValuesType.Numeric)
         {
             // Field was not indexed with doc values
             return null;
@@ -96,7 +96,7 @@ internal class MergeReaderWrapper : LeafReader
             return null;
         }
 
-        if (fi.GetDocValuesType() != DocValuesType.BINARY)
+        if (fi.GetDocValuesType() != DocValuesType.Binary)
         {
             // Field was not indexed with doc values
             return null;
@@ -115,7 +115,7 @@ internal class MergeReaderWrapper : LeafReader
             return null;
         }
 
-        if (fi.GetDocValuesType() != DocValuesType.SORTED)
+        if (fi.GetDocValuesType() != DocValuesType.Sorted)
         {
             // Field was not indexed with doc values
             return null;
@@ -134,7 +134,7 @@ internal class MergeReaderWrapper : LeafReader
             return null;
         }
 
-        if (fi.GetDocValuesType() != DocValuesType.SORTED_NUMERIC)
+        if (fi.GetDocValuesType() != DocValuesType.SortedNumeric)
         {
             // Field was not indexed with doc values
             return null;
@@ -153,7 +153,7 @@ internal class MergeReaderWrapper : LeafReader
             return null;
         }
 
-        if (fi.GetDocValuesType() != DocValuesType.SORTED_SET)
+        if (fi.GetDocValuesType() != DocValuesType.SortedSet)
         {
             // Field was not indexed with doc values
             return null;
@@ -208,7 +208,7 @@ internal class MergeReaderWrapper : LeafReader
         EnsureOpen();
         if (vectors == null)
         {
-            return Lucene.Index.TermVectors.EMPTY;
+            return Lucene.Index.TermVectors.Empty;
         }
         else
         {

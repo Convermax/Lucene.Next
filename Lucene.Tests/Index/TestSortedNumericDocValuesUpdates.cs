@@ -7,7 +7,7 @@ using Lucene.Util;
 namespace Lucene.Index;
 
 /// <summary>
-/// Tests in-place updates of SORTED_NUMERIC doc-values. An update sets a single value per matched
+/// Tests in-place updates of SortedNumeric doc-values. An update sets a single value per matched
 /// document, replacing whatever value(s) that document had; the field itself may be single- or
 /// multi-valued, and documents not matched by the update keep their existing values. A single-valued
 /// column is stored as a numeric column and reuses the numeric update machinery; a multi-valued
@@ -18,7 +18,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     private Document Doc(int id, params long[] values)
     {
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc-" + id, Field.Store.NO));
+        doc.Add(new StringField("id", "doc-" + id, Field.Store.No));
         foreach (long v in values)
         {
             doc.Add(new SortedNumericDocValuesField("val", v));
@@ -183,13 +183,13 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         // Drive a fold-to-dense rewrite over a genuinely multi-valued base. With
         // maxDocValuesOverlays==1
         // the first round writes a sparse delta; once its coverage crosses
-        // FOLD_TO_DENSE_COVERAGE_RATIO (0.5) the next update folds the field back to a single dense
+        // FoldToDenseCoverageRatio (0.5) the next update folds the field back to a single dense
         // column, merging the single-valued update over the multi-valued base per doc. Docs never
         // updated
         // must keep their full value sets.
         int numDocs = 10;
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.Instance)))
         {
             for (int i = 0; i < numDocs; i++)
             {
@@ -339,7 +339,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, Conf());
         writer.AddDocument(Doc(0, 1));
         writer.Commit();
-        // "val" is SORTED_NUMERIC; trying to update it as NUMERIC must fail
+        // "val" is SortedNumeric; trying to update it as NUMERIC must fail
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 5L));
         IOUtils.Dispose(writer, dir);
     }
@@ -348,7 +348,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = Conf();
-        conf.SetIndexSort(new Sort(new SortedNumericSortField("val", SortFieldType.LONG)));
+        conf.SetIndexSort(new Sort(new SortedNumericSortField("val", SortFieldType.Long)));
         IndexWriter writer = new IndexWriter(dir, conf);
         writer.AddDocument(Doc(0, 1));
         writer.Commit();
@@ -405,7 +405,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         // sorted-numeric fold must preserve this.
         int numDocs = 10;
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.Instance)))
         {
             for (int i = 0; i < numDocs; i++)
             {
@@ -582,7 +582,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
             for (int d = 0; d < docsPerSegment; d++, id++)
             {
                 Document doc = new Document();
-                doc.Add(new StringField("id", "doc-" + id, Field.Store.NO));
+                doc.Add(new StringField("id", "doc-" + id, Field.Store.No));
                 long sv = id * 7L;
                 doc.Add(new SortedNumericDocValuesField("sv", sv));
                 expectedSv.Put("doc-" + id, new long[] { sv });
@@ -702,7 +702,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxDocValuesOverlays(1 + Random().NextInt(4)); // write the update as a delta overlay
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE); // a merge would fold the overlay away
+        conf.SetMergePolicy(NoMergePolicy.Instance); // a merge would fold the overlay away
         IndexWriter writer = new IndexWriter(dir, conf);
         Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
         for (int i = 0; i < 10; i++)
@@ -771,21 +771,21 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
                     IList<long> selected = new List<long>();
                     foreach (long[] values in expected.Values())
                     {
-                        selected.Add(selector == SortedNumericSelector.Type.MIN ? values[0] : values[values.Length - 1]);
+                        selected.Add(selector == SortedNumericSelector.Type.Min ? values[0] : values[values.Length - 1]);
                     }
 
                     selected.Sort(reverse ? Collections.ReverseOrder<long>() : Comparator.NaturalOrder<long>());
                     int n = TestUtil.NextInt(Random(), 1, 5); // fewer than numDocs, so the queue fills up
 
-                    Sort sort = new Sort(new SortedNumericSortField("val", SortFieldType.LONG, reverse, selector));
-                    TopFieldDocs top = searcher.Search(MatchAllDocsQuery.INSTANCE, n, sort);
+                    Sort sort = new Sort(new SortedNumericSortField("val", SortFieldType.Long, reverse, selector));
+                    TopFieldDocs top = searcher.Search(MatchAllDocsQuery.Instance, n, sort);
                     IList<long> actual = new List<long>();
                     foreach (ScoreDoc hit in top.scoreDocs)
                     {
                         actual.Add((long)((FieldDoc)hit).fields.GetValue(0));
                     }
 
-                    AssertEquals(selector + " reverse=" + JavaText.Format(reverse), selected.SubList(0, n), actual);
+                    AssertEquals(selector.Name() + " reverse=" + JavaText.Format(reverse), selected.SubList(0, n), actual);
                 }
             }
         }
@@ -866,7 +866,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
             dv = leaf.GetSortedNumericDocValues("val");
             int count = 0;
-            for (int doc = dv.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = dv.NextDoc())
+            for (int doc = dv.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = dv.NextDoc())
             {
                 AssertReadsDocAgain(dv, expected.GetValueOrDefault(ids.GetValueOrDefault(doc)));
                 count++;
@@ -913,9 +913,9 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         BytesRef term;
         while ((term = te.Next()) != null)
         {
-            PostingsEnum pe = te.Postings(null, PostingsEnum.NONE);
+            PostingsEnum pe = te.Postings(null, PostingsEnum.None);
             int d;
-            while ((d = pe.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((d = pe.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 idByDoc.Put(d, term.Utf8ToString());
             }
@@ -955,7 +955,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
             IBits liveDocs = lr.GetLiveDocs();
             int doc;
-            while ((doc = dv.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((doc = dv.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 if (liveDocs != null && liveDocs.Get(doc) == false)
                 {

@@ -25,11 +25,11 @@ public abstract class Column
         /// <summary>
         /// The column has a value for every batch-local doc-id in <c>[0, numDocs)</c>, in order.
         /// </summary>
-        DENSE,
+        Dense,
         /// <summary>
         /// The column may be missing values or have multiple values for some doc-ids.
         /// </summary>
-        SPARSE
+        Sparse
     }
 
     private readonly string name;

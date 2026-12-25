@@ -43,10 +43,10 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
 
     private PagedGrowableWriter offsets, lengths;
     private BytesRefBuilder values;
-    public BinaryDocValuesFieldUpdates(long delGen, string field, int maxDoc) : base(maxDoc, delGen, field, DocValuesType.BINARY)
+    public BinaryDocValuesFieldUpdates(long delGen, string field, int maxDoc) : base(maxDoc, delGen, field, DocValuesType.Binary)
     {
-        offsets = new PagedGrowableWriter(1, PAGE_SIZE, 1, PackedInts.FAST);
-        lengths = new PagedGrowableWriter(1, PAGE_SIZE, 1, PackedInts.FAST);
+        offsets = new PagedGrowableWriter(1, PageSize, 1, PackedInts.Fast);
+        lengths = new PagedGrowableWriter(1, PageSize, 1, PackedInts.Fast);
         values = new BytesRefBuilder();
     }
 
@@ -104,6 +104,6 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
 
     public override long RamBytesUsed()
     {
-        return base.RamBytesUsed() + offsets.RamBytesUsed() + lengths.RamBytesUsed() + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int) + 3 * (long)RamUsageEstimator.NUM_BYTES_OBJECT_REF + values.Bytes().Length;
+        return base.RamBytesUsed() + offsets.RamBytesUsed() + lengths.RamBytesUsed() + RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(int) + 3 * (long)RamUsageEstimator.NumBytesObjectRef + values.Bytes().Length;
     }
 }

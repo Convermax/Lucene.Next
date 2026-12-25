@@ -36,7 +36,7 @@ public class TestOperations : LuceneTestCase
             eachIndividual[i++] = Automata.MakeString(bref.Utf8ToString());
         }
 
-        return Operations.Determinize(Operations.Union(Arrays.AsList(eachIndividual)), DEFAULT_DETERMINIZE_WORK_LIMIT);
+        return Operations.Determinize(Operations.Union(Arrays.AsList(eachIndividual)), DefaultDeterminizeWorkLimit);
     }
 
     /// <summary>
@@ -115,9 +115,9 @@ public class TestOperations : LuceneTestCase
         for (int i = 0; i < ITER1; i++)
         {
             string text = AutomatonTestUtil.RandomRegexp(Random());
-            RegExp re = new RegExp(text, RegExp.NONE);
+            RegExp re = new RegExp(text, RegExp.None);
             // System.out.println("TEST i=" + i + " re=" + re);
-            Automaton a = Operations.Determinize(re.ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
+            Automaton a = Operations.Determinize(re.ToAutomaton(), DefaultDeterminizeWorkLimit);
             AssertFalse("empty: " + text, Operations.IsEmpty(a));
             AutomatonTestUtil.RandomAcceptedStrings rx = new AutomatonTestUtil.RandomAcceptedStrings(a);
             for (int j = 0; j < ITER2; j++)

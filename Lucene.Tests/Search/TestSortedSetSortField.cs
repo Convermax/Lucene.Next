@@ -31,7 +31,7 @@ public class TestSortedSetSortField : LuceneTestCase
         AssertEquals(sf.GetHashCode(), sf2.GetHashCode());
         AssertFalse(sf.Equals(new SortedSetSortField("a", true)));
         AssertFalse(sf.Equals(new SortedSetSortField("b", false)));
-        AssertFalse(sf.Equals(new SortedSetSortField("a", false, SortedSetSelector.Type.MAX)));
+        AssertFalse(sf.Equals(new SortedSetSortField("a", false, SortedSetSelector.Type.Max)));
         AssertFalse(sf.Equals("foo"));
     }
 
@@ -40,19 +40,19 @@ public class TestSortedSetSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.No));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
-        doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.No));
+        doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.No));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortedSetSortField("value", false));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -66,19 +66,19 @@ public class TestSortedSetSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
-        doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.No));
+        doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.No));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.No));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortedSetSortField("value", true));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'bar' comes before 'baz'
         AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -92,23 +92,23 @@ public class TestSortedSetSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.No));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
-        doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.No));
+        doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.No));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("id", "3", Field.Store.YES));
+        doc.Add(NewStringField("id", "3", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.Min, SortField.StringFirst);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // 'bar' comes before 'baz'
         // null comes first
@@ -124,23 +124,23 @@ public class TestSortedSetSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.No));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
-        doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.No));
+        doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.No));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("id", "3", Field.Store.YES));
+        doc.Add(NewStringField("id", "3", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.Min, SortField.StringLast);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -156,18 +156,18 @@ public class TestSortedSetSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.No));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.No));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortedSetSortField("value", false));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);

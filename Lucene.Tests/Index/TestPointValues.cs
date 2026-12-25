@@ -19,7 +19,7 @@ public class TestPointValues : LuceneTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        doc.Add(NewStringField("dim", "foo", Field.Store.NO));
+        doc.Add(NewStringField("dim", "foo", Field.Store.No));
         w.AddDocument(doc);
         w.Dispose();
         iwc = NewIndexWriterConfig();
@@ -289,7 +289,7 @@ public class TestPointValues : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => doc.Add(new BinaryPoint("dim", new byte[PointValues.MAX_NUM_BYTES + 1])));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => doc.Add(new BinaryPoint("dim", new byte[PointValues.MaxNumBytes + 1])));
         Document doc2 = new Document();
         doc2.Add(new IntPoint("dim", 17));
         w.AddDocument(doc2);
@@ -303,7 +303,7 @@ public class TestPointValues : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        byte[][] values = new byte[PointValues.MAX_INDEX_DIMENSIONS + 1][];
+        byte[][] values = new byte[PointValues.MaxIndexDimensions + 1][];
         for (int i = 0; i < values.Length; i++)
         {
             values[i] = new byte[4];
@@ -398,7 +398,7 @@ public class TestPointValues : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new IntPoint("int", 17));
-        int numDocs = TEST_NIGHTLY ? 300000 : 3000;
+        int numDocs = TestNightly ? 300000 : 3000;
         for (int i = 0; i < numDocs; i++)
         {
             w.AddDocument(doc);
@@ -442,11 +442,11 @@ public class TestPointValues : LuceneTestCase
         {
             if (Random().NextBoolean())
             {
-                return Relation.CELL_CROSSES_QUERY;
+                return Relation.CellCrossesQuery;
             }
             else
             {
-                return Relation.CELL_INSIDE_QUERY;
+                return Relation.CellInsideQuery;
             }
         }
     }
@@ -457,7 +457,7 @@ public class TestPointValues : LuceneTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         doc.Add(new IntPoint("int", 17));
         w.AddDocument(doc);
         w.AddDocument(new Document());
@@ -477,7 +477,7 @@ public class TestPointValues : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(null);
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         doc.Add(new IntPoint("int0", 0));
         w.AddDocument(doc);
         w.Commit();
@@ -558,7 +558,7 @@ public class TestPointValues : LuceneTestCase
         w.AddDocument(doc);
         w.Dispose();
         MemoryStream output = new MemoryStream();
-        CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
+        CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndexLevel.MinLevelForIntegrityChecks, true, true, output);
         AssertEquals(1, status.segmentInfos.Count);
         CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
         // total 3 point values were index:
@@ -582,7 +582,7 @@ public class TestPointValues : LuceneTestCase
     public virtual void TestMergedStatsOneSegmentWithoutPoints()
     {
         Directory dir = new ByteBuffersDirectory();
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.INSTANCE));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.Instance));
         w.AddDocument(new Document());
         DirectoryReader.Open(w).Dispose();
         Document doc = new Document();
@@ -606,7 +606,7 @@ public class TestPointValues : LuceneTestCase
         w.AddDocument(new Document());
         Document doc = new Document();
         doc.Add(new IntPoint("field", int.MinValue));
-        doc.Add(new StringField("delete", "yes", Field.Store.NO));
+        doc.Add(new StringField("delete", "yes", Field.Store.No));
         w.AddDocument(doc);
         w.ForceMerge(1);
         w.DeleteDocuments(new Term("delete", "yes"));

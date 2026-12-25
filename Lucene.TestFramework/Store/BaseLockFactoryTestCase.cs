@@ -176,7 +176,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         AssumeFalse("cannot handle buggy Files.delete", TestUtil.HasWindowsFS(tempPath));
         Directory dir = GetDirectory(tempPath);
         // First create a 1 doc index:
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create));
         AddDoc(w);
         w.Dispose();
         int numIterations = AtLeast(20);
@@ -194,7 +194,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     private void AddDoc(IndexWriter writer)
     {
         Document doc = new Document();
-        doc.Add(NewTextField("content", "aaa", Field.Store.NO));
+        doc.Add(NewTextField("content", "aaa", Field.Store.No));
         writer.AddDocument(doc);
     }
 
@@ -229,7 +229,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
             MemoryStream baos = new MemoryStream();
             for (int i = 0; i < this.numIteration; i++)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: WriterThread iter=" + i);
                 }
@@ -250,14 +250,14 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
                 iwc.SetInfoStream(new PrintStreamInfoStream(printStream));
                 printStream.Println("\nTEST: WriterThread iter=" + i);
-                iwc.SetOpenMode(OpenMode.APPEND);
+                iwc.SetOpenMode(OpenMode.Append);
                 try
                 {
                     writer = new IndexWriter(dir, iwc);
                 }
                 catch (Exception t)
                 {
-                    if (Constants.WINDOWS && t is AccessDeniedException)
+                    if (Constants.Windows && t is AccessDeniedException)
                     {
                         // LUCENE-6684: suppress this: on Windows, a file in the curious "pending delete" state
                         // can

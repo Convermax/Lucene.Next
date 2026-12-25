@@ -23,7 +23,7 @@ public abstract class Scorer : Scorable
     /// </para>
     /// <para>
     /// The returned iterator will either be positioned on <c>-1</c> if no documents have been
-    /// scored yet, <see cref="DocIdSetIterator.NO_MORE_DOCS"/> if all documents have been scored already, or
+    /// scored yet, <see cref="DocIdSetIterator.NoMoreDocs"/> if all documents have been scored already, or
     /// the last document id that has been scored otherwise.
     /// </para>
     /// <para>
@@ -64,7 +64,7 @@ public abstract class Scorer : Scorable
     /// </summary>
     public virtual int AdvanceShallow(int target)
     {
-        return DocIdSetIterator.NO_MORE_DOCS;
+        return DocIdSetIterator.NoMoreDocs;
     }
 
     /// <summary>

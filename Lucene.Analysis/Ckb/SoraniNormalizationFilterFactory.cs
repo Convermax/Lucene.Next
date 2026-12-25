@@ -21,7 +21,7 @@ public class SoraniNormalizationFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "soraniNormalization";
+    public static readonly string Name = "soraniNormalization";
     /// <summary>
     /// Creates a new SoraniNormalizationFilterFactory
     /// </summary>

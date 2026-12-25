@@ -4,11 +4,11 @@ public class DetectThreadLeaks : Attribute
 {
     public enum Scope
     {
-        SUITE,
-        TEST
+        Suite,
+        Test
     }
 
-    public DetectThreadLeaks(Scope scope = Scope.SUITE)
+    public DetectThreadLeaks(Scope scope = Scope.Suite)
     {
     }
 

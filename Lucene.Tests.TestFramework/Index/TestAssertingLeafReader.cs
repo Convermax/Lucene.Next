@@ -10,12 +10,12 @@ public class TestAssertingLeafReader : LuceneTestCase
     public virtual void TestAssertBits()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance));
         // Not deleted:
         w.AddDocument(new Document());
         // Does get deleted:
         Document doc = new Document();
-        doc.Add(NewStringField("id", "0", Field.Store.NO));
+        doc.Add(NewStringField("id", "0", Field.Store.No));
         w.AddDocument(doc);
         w.Commit();
         w.DeleteDocuments(new Term("id", "0"));

@@ -23,7 +23,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     private Document Doc(int id, long val)
     {
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc-" + id, Field.Store.NO));
+        doc.Add(new StringField("id", "doc-" + id, Field.Store.No));
         doc.Add(new NumericDocValuesField("val", val));
         return doc;
     }
@@ -53,10 +53,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         IndexSearcher searcher = new IndexSearcher(reader);
         TopFieldDocs td;
-        td = searcher.Search(new TermQuery(new Term("id", "doc-1")), 1, new Sort(new SortField("val", SortFieldType.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc-1")), 1, new Sort(new SortField("val", SortFieldType.Long)));
         AssertEquals("doc-1 missing?", 1, td.scoreDocs.Length);
         AssertEquals("doc-1 value", 1111111111L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
-        td = searcher.Search(new TermQuery(new Term("id", "doc-2")), 1, new Sort(new SortField("val", SortFieldType.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc-2")), 1, new Sort(new SortField("val", SortFieldType.Long)));
         AssertEquals("doc-2 missing?", 1, td.scoreDocs.Length);
         AssertEquals("doc-2 value", 2222222222L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         IOUtils.Dispose(reader, writer, dir);
@@ -116,7 +116,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         foreach (KeyValuePair<int, long> expect in expected.EntrySet())
         {
             string id = "doc-" + expect.GetKey();
-            TopFieldDocs td = searcher.Search(new TermQuery(new Term("id", id)), 1, new Sort(new SortField("val", SortFieldType.LONG)));
+            TopFieldDocs td = searcher.Search(new TermQuery(new Term("id", id)), 1, new Sort(new SortField("val", SortFieldType.Long)));
             AssertEquals(id + " missing?", 1, td.totalHits.value);
             AssertEquals(id + " value", expect.GetValue(), ((FieldDoc)td.scoreDocs.GetValue(0)).fields.GetValue(0));
         }
@@ -127,7 +127,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdatesAreFlushed()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetRAMBufferSizeMB(0.00000001));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)).SetRAMBufferSizeMB(0.00000001));
         // val=1
         writer.AddDocument(Doc(0));
         // val=2
@@ -155,7 +155,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // make sure random config doesn't flush on us
         conf.SetMaxBufferedDocs(10);
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        conf.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
         IndexWriter writer = new IndexWriter(dir, conf);
         // val=1
         writer.AddDocument(Doc(0));
@@ -197,7 +197,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateFewSegments()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // prevent merges for this test
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // prevent merges for this test
         // generate few segments
         conf.SetMaxBufferedDocs(2);
         // prevent merges for this test
@@ -273,7 +273,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             reader1 = DirectoryReader.Open(dir);
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: isNRT=" + isNRT);
         }
@@ -287,7 +287,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         // reopen reader and assert only it sees the update
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: openIfChanged");
         }
@@ -310,7 +310,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // create an index with a segment with only deletes, a segment with both
         // deletes and updates and a segment with only updates
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // prevent merges for this test
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // prevent merges for this test
         // control segment flushing
         conf.SetMaxBufferedDocs(10);
         // prevent merges for this test
@@ -384,7 +384,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // update and delete different documents in the same commit session
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE); // otherwise a singleton merge could get rid of the delete
+        conf.SetMergePolicy(NoMergePolicy.Instance); // otherwise a singleton merge could get rid of the delete
         // control segment flushing
         conf.SetMaxBufferedDocs(10);
         IndexWriter writer = new IndexWriter(dir, conf);
@@ -430,7 +430,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < 4; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
+            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.No));
             doc.Add(new NumericDocValuesField("ndv", i));
             doc.Add(new BinaryDocValuesField("bdv", NewBytesRef(Convert.ToString(i))));
             doc.Add(new SortedDocValuesField("sdv", NewBytesRef(Convert.ToString(i))));
@@ -490,7 +490,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
+            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.No));
             doc.Add(new NumericDocValuesField("ndv1", i));
             doc.Add(new NumericDocValuesField("ndv2", i));
             writer.AddDocument(doc);
@@ -524,7 +524,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
+            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.No));
             if (i == 0)
             {
                 // index only one document with value
@@ -535,26 +535,26 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         writer.Commit();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: first commit");
         }
 
         // update all docs' ndv field
         writer.UpdateNumericDocValue(new Term("dvUpdateKey", "dv"), "ndv", 17L);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: first close");
         }
 
         writer.Dispose();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: done close");
         }
 
         DirectoryReader reader = DirectoryReader.Open(dir);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: got reader=reader");
         }
@@ -579,8 +579,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("key", "doc", Field.Store.NO));
-        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("key", "doc", Field.Store.No));
+        doc.Add(new StringField("foo", "bar", Field.Store.No));
         // flushed document
         writer.AddDocument(doc);
         writer.Commit();
@@ -608,7 +608,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         conf.SetCodec(new AnonymousAssertingCodec());
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("key", "doc", Field.Store.NO));
+        doc.Add(new StringField("key", "doc", Field.Store.No));
         doc.Add(new NumericDocValuesField("ndv", 5));
         doc.Add(new SortedDocValuesField("sorted", NewBytesRef("value")));
         // flushed document
@@ -648,7 +648,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("key", "doc", Field.Store.NO));
+        doc.Add(new StringField("key", "doc", Field.Store.No));
         doc.Add(new NumericDocValuesField("ndv", 5));
         // flushed document
         writer.AddDocument(doc);
@@ -679,23 +679,23 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, conf);
         int docid = 0;
         int numRounds = AtLeast(10);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: " + numRounds + " rounds");
         }
 
         for (int rnd = 0; rnd < numRounds; rnd++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: round=" + rnd);
             }
 
             Document doc = new Document();
-            doc.Add(new StringField("key", "doc", Field.Store.NO));
+            doc.Add(new StringField("key", "doc", Field.Store.No));
             doc.Add(new NumericDocValuesField("ndv", -1));
             int numDocs = AtLeast(30);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: " + numDocs + " docs");
             }
@@ -703,8 +703,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 doc.RemoveField("id");
-                doc.Add(new StringField("id", Convert.ToString(docid), Field.Store.YES));
-                if (VERBOSE)
+                doc.Add(new StringField("id", Convert.ToString(docid), Field.Store.Yes));
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: add doc id=" + docid);
                 }
@@ -714,7 +714,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             }
 
             long value = rnd + 1;
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: update all ndv values to " + value);
             }
@@ -724,7 +724,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 // randomly delete one doc
                 int delID = random.NextInt(docid);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: delete random doc id=" + delID);
                 }
@@ -735,7 +735,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             // randomly commit or reopen-IW (or nothing), before forceMerge
             if (random.NextDouble() < 0.4)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: commit writer");
                 }
@@ -744,7 +744,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             }
             else if (random.NextDouble() < 0.1)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: close writer");
                 }
@@ -761,17 +761,17 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             // and some MPs might now merge it, thereby invalidating test's
             // assumption that the reader has no deletes).
             doc = new Document();
-            doc.Add(new StringField("id", Convert.ToString(docid), Field.Store.YES));
-            doc.Add(new StringField("key", "doc", Field.Store.NO));
+            doc.Add(new StringField("id", Convert.ToString(docid), Field.Store.Yes));
+            doc.Add(new StringField("key", "doc", Field.Store.No));
             doc.Add(new NumericDocValuesField("ndv", value));
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: add one more doc id=" + docid);
             }
 
             writer.AddDocument(doc);
             docid++;
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: force merge");
             }
@@ -780,7 +780,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             DirectoryReader reader;
             if (random.NextBoolean())
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: commit and open non-NRT reader");
                 }
@@ -790,7 +790,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             }
             else
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: open NRT reader");
                 }
@@ -798,7 +798,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 reader = DirectoryReader.Open(writer);
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: got reader=" + reader);
             }
@@ -808,7 +808,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             AssertNull("index should have no deletes after forceMerge", r.GetLiveDocs());
             NumericDocValues ndv = r.GetNumericDocValues("ndv");
             AssertNotNull(ndv);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: maxDoc=" + r.MaxDoc());
             }
@@ -835,8 +835,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("k1", "v1", Field.Store.NO));
-        doc.Add(new StringField("k2", "v2", Field.Store.NO));
+        doc.Add(new StringField("k1", "v1", Field.Store.No));
+        doc.Add(new StringField("k2", "v2", Field.Store.No));
         doc.Add(new NumericDocValuesField("ndv", 5));
         // flushed document
         writer.AddDocument(doc);
@@ -889,7 +889,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.LONG)));
+        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long)));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int valueRange = TestUtil.NextInt(Random(), 1, 1000);
         int sortValueRange = TestUtil.NextInt(Random(), 1, 1000);
@@ -907,11 +907,11 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 int id = docs.Count;
                 // add new doc
                 Document doc = new Document();
-                doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.YES));
+                doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.Yes));
                 doc.Add(new NumericDocValuesField("number", value));
                 int sortValue = Random().NextInt(sortValueRange);
                 doc.Add(new NumericDocValuesField("sort", sortValue));
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: iter=" + iter + " add doc id=" + id + " sortValue=" + sortValue + " value=" + value);
                 }
@@ -923,7 +923,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 // update existing doc value
                 int idToUpdate = Random().NextInt(docs.Count);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: iter=" + iter + " update doc id=" + idToUpdate + " new value=" + value);
                 }
@@ -935,7 +935,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             if (Random().NextInt(deleteChance) == 0)
             {
                 int idToDelete = Random().NextInt(docs.Count);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: delete doc id=" + idToDelete);
                 }
@@ -950,7 +950,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
             if (Random().NextInt(refreshChance) == 0)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: now get reader; old reader=" + r);
                 }
@@ -958,7 +958,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 DirectoryReader r2 = w.GetReader();
                 r.Dispose();
                 r = r2;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: got reader=" + r);
                 }
@@ -1012,7 +1012,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         conf.SetMergePolicy(lmp);
         IndexWriter writer = new IndexWriter(dir, conf);
         bool isNRT = random.NextBoolean();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: isNRT=" + isNRT);
         }
@@ -1041,7 +1041,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numRounds; i++)
         {
             int numDocs = AtLeast(5);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: round=" + i + ", numDocs=" + numDocs);
             }
@@ -1049,9 +1049,9 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             for (int j = 0; j < numDocs; j++)
             {
                 Document doc = new Document();
-                doc.Add(new StringField("id", "doc-" + docID, Field.Store.YES));
+                doc.Add(new StringField("id", "doc-" + docID, Field.Store.Yes));
                 // update key
-                doc.Add(new StringField("key", "all", Field.Store.NO));
+                doc.Add(new StringField("key", "all", Field.Store.No));
                 // add all fields with their current value
                 for (int f = 0; f < fieldValues.Length; f++)
                 {
@@ -1059,7 +1059,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 }
 
                 writer.AddDocument(doc);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST add doc id=" + docID);
                 }
@@ -1069,7 +1069,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
             int fieldIdx = random.NextInt(fieldValues.Length);
             string updateField = "f" + fieldIdx;
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: update field=" + updateField + " for all docs to value=" + (fieldValues[fieldIdx] + 1));
             }
@@ -1078,7 +1078,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             if (random.NextDouble() < 0.2)
             {
                 int deleteDoc = random.NextInt(numDocs); // might also delete an already deleted document, ok!
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: delete doc id=" + deleteDoc);
                 }
@@ -1089,7 +1089,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             // verify reader
             if (isNRT == false)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: now commit");
                 }
@@ -1101,7 +1101,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             AssertNotNull(newReader);
             reader.Dispose();
             reader = newReader;
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: got reader maxDoc=" + reader.MaxDoc() + " " + reader);
             }
@@ -1138,28 +1138,28 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateSegmentWithNoDocValues()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // prevent merges, otherwise by the time updates are applied
         // (writer.close()), the segments might have merged and that update becomes
         // legit.
         IndexWriter writer = new IndexWriter(dir, conf);
         // first segment with NDV
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc0", Field.Store.NO));
+        doc.Add(new StringField("id", "doc0", Field.Store.No));
         doc.Add(new NumericDocValuesField("ndv", 3));
         writer.AddDocument(doc);
         doc = new Document();
         // document without 'ndv' field
-        doc.Add(new StringField("id", "doc4", Field.Store.NO));
+        doc.Add(new StringField("id", "doc4", Field.Store.No));
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no NDV
         doc = new Document();
-        doc.Add(new StringField("id", "doc1", Field.Store.NO));
+        doc.Add(new StringField("id", "doc1", Field.Store.No));
         writer.AddDocument(doc);
         doc = new Document();
         // document that isn't updated
-        doc.Add(new StringField("id", "doc2", Field.Store.NO));
+        doc.Add(new StringField("id", "doc2", Field.Store.No));
         writer.AddDocument(doc);
         writer.Commit();
         // update document in the first segment - should not affect docsWithField of
@@ -1187,29 +1187,29 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateSegmentWithNoDocValues2()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // prevent merges, otherwise by the time updates are applied
         // (writer.close()), the segments might have merged and that update becomes
         // legit.
         IndexWriter writer = new IndexWriter(dir, conf);
         // first segment with NDV
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc0", Field.Store.NO));
+        doc.Add(new StringField("id", "doc0", Field.Store.No));
         doc.Add(new NumericDocValuesField("ndv", 3));
         writer.AddDocument(doc);
         doc = new Document();
         // document without 'ndv' field
-        doc.Add(new StringField("id", "doc4", Field.Store.NO));
+        doc.Add(new StringField("id", "doc4", Field.Store.No));
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no NDV, but another dv field "foo"
         doc = new Document();
-        doc.Add(new StringField("id", "doc1", Field.Store.NO));
+        doc.Add(new StringField("id", "doc1", Field.Store.No));
         doc.Add(new NumericDocValuesField("foo", 3));
         writer.AddDocument(doc);
         doc = new Document();
         // document that isn't updated
-        doc.Add(new StringField("id", "doc2", Field.Store.NO));
+        doc.Add(new StringField("id", "doc2", Field.Store.No));
         writer.AddDocument(doc);
         writer.Commit();
         // update document in the first segment - should not affect docsWithField of
@@ -1237,21 +1237,21 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Dispose();
         reader = DirectoryReader.Open(dir);
         LeafReader ar = GetOnlyLeafReader(reader);
-        AssertEquals(DocValuesType.NUMERIC, ar.GetFieldInfos().FieldInfo("foo").GetDocValuesType());
+        AssertEquals(DocValuesType.Numeric, ar.GetFieldInfos().FieldInfo("foo").GetDocValuesType());
         IndexSearcher searcher = new IndexSearcher(reader);
         TopFieldDocs td;
         // doc0
-        td = searcher.Search(new TermQuery(new Term("id", "doc0")), 1, new Sort(new SortField("ndv", SortFieldType.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc0")), 1, new Sort(new SortField("ndv", SortFieldType.Long)));
         AssertEquals(5L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         // doc1
-        td = searcher.Search(new TermQuery(new Term("id", "doc1")), 1, new Sort(new SortField("ndv", SortFieldType.LONG), new SortField("foo", SortFieldType.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc1")), 1, new Sort(new SortField("ndv", SortFieldType.Long), new SortField("foo", SortFieldType.Long)));
         AssertEquals(5L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         AssertEquals(3L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(1));
         // doc2
-        td = searcher.Search(new TermQuery(new Term("id", "doc2")), 1, new Sort(new SortField("ndv", SortFieldType.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc2")), 1, new Sort(new SortField("ndv", SortFieldType.Long)));
         AssertEquals(0L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         // doc4
-        td = searcher.Search(new TermQuery(new Term("id", "doc4")), 1, new Sort(new SortField("ndv", SortFieldType.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc4")), 1, new Sort(new SortField("ndv", SortFieldType.Long)));
         AssertEquals(0L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         reader.Dispose();
         dir.Dispose();
@@ -1260,22 +1260,22 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateSegmentWithPostingButNoDocValues()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // prevent merges, otherwise by the time updates are applied
         // (writer.close()), the segments might have merged and that update becomes
         // legit.
         IndexWriter writer = new IndexWriter(dir, conf);
         // first segment with ndv and ndv2 fields
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc0", Field.Store.NO));
+        doc.Add(new StringField("id", "doc0", Field.Store.No));
         doc.Add(new NumericDocValuesField("ndv", 5));
-        doc.Add(new StringField("ndv2", "10", Field.Store.NO));
+        doc.Add(new StringField("ndv2", "10", Field.Store.No));
         doc.Add(new NumericDocValuesField("ndv2", 10));
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no ndv and ndv2 fields
         doc = new Document();
-        doc.Add(new StringField("id", "doc1", Field.Store.NO));
+        doc.Add(new StringField("id", "doc1", Field.Store.No));
         writer.AddDocument(doc);
         writer.Commit();
         // update docValues of "ndv" field in the second segment
@@ -1311,7 +1311,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("f", "mock-value", Field.Store.NO));
+        doc.Add(new StringField("f", "mock-value", Field.Store.No));
         doc.Add(new NumericDocValuesField("f", 5));
         writer.AddDocument(doc);
         writer.Commit();
@@ -1335,11 +1335,11 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, conf);
         // create index
         int numFields = TestUtil.NextInt(Random(), 1, 4);
-        int numDocs = TEST_NIGHTLY ? AtLeast(2000) : AtLeast(200);
+        int numDocs = TestNightly ? AtLeast(2000) : AtLeast(200);
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
+            doc.Add(new StringField("id", "doc" + i, Field.Store.No));
             double group = Random().NextDouble();
             string g;
             if (group < 0.1)
@@ -1350,7 +1350,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 g = "g2";
             else
                 g = "g3";
-            doc.Add(new StringField("updKey", g, Field.Store.NO));
+            doc.Add(new StringField("updKey", g, Field.Store.No));
             for (int j = 0; j < numFields; j++)
             {
                 long value = randomValues.NextValue();
@@ -1362,7 +1362,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             writer.AddDocument(doc);
         }
 
-        int numThreads = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 3, 6) : 2;
+        int numThreads = TestNightly ? TestUtil.NextInt(Random(), 3, 6) : 2;
         CountDownLatch done = new CountDownLatch(numThreads);
         AtomicInt32 numUpdates = new AtomicInt32(AtLeast(100));
         // same thread updates a field as well as reopens
@@ -1518,7 +1518,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
+            doc.Add(new StringField("id", "doc" + i, Field.Store.No));
             long value = randomValues.NextValue();
             doc.Add(new NumericDocValuesField("f", value));
             doc.Add(new NumericDocValuesField("cf", value * 2));
@@ -1556,23 +1556,23 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestChangeCodec()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // disable merges to simplify test assertions.
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // disable merges to simplify test assertions.
         // disable merges to simplify test assertions.
         conf.SetCodec(new AnonymousAssertingCodec1());
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "d0", Field.Store.NO));
+        doc.Add(new StringField("id", "d0", Field.Store.No));
         doc.Add(new NumericDocValuesField("f1", 5L));
         doc.Add(new NumericDocValuesField("f2", 13L));
         writer.AddDocument(doc);
         writer.Dispose();
         // change format
         // disable merges to simplify test assertions.
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         conf.SetCodec(new AnonymousAssertingCodec2());
         writer = new IndexWriter(dir, conf);
         doc = new Document();
-        doc.Add(new StringField("id", "d1", Field.Store.NO));
+        doc.Add(new StringField("id", "d1", Field.Store.No));
         doc.Add(new NumericDocValuesField("f1", 17L));
         doc.Add(new NumericDocValuesField("f2", 2L));
         writer.AddDocument(doc);
@@ -1627,7 +1627,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", RandomPicks.RandomFrom(Random(), randomTerms), Field.Store.NO));
+            doc.Add(new StringField("id", RandomPicks.RandomFrom(Random(), randomTerms), Field.Store.No));
             doc.Add(new NumericDocValuesField("ndv", 4L));
             doc.Add(new NumericDocValuesField("control", 8L));
             writer.AddDocument(doc);
@@ -1680,7 +1680,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
         Directory dir1 = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         int numDocs = AtLeast(50);
         using (IndexWriter writer = new IndexWriter(dir1, conf))
         {
@@ -1688,7 +1688,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 Document doc = new Document();
-                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.No));
                 doc.Add(new NumericDocValuesField("a1", 0L));
                 doc.Add(new NumericDocValuesField("a2", 1L));
                 writer.AddDocument(doc);
@@ -1696,14 +1696,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         Directory dir2 = NewDirectory();
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         using (IndexWriter writer = new IndexWriter(dir2, conf))
         {
             // create second index
             for (int i = 0; i < numDocs; i++)
             {
                 Document doc = new Document();
-                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.No));
                 doc.Add(new NumericDocValuesField("i1", 0L));
                 doc.Add(new NumericDocValuesField("i2", 1L));
                 doc.Add(new NumericDocValuesField("i3", 2L));
@@ -1712,7 +1712,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         Directory mainDir = NewDirectory();
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         using (IndexWriter writer = new IndexWriter(mainDir, conf))
         {
             writer.AddIndexes(dir1, dir2);
@@ -1742,7 +1742,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                     FieldInfos origFieldInfos = originalFieldInfos[i];
                     FieldInfos newFieldInfos = leafReader.GetFieldInfos();
                     EnsureConsistentFieldInfos(origFieldInfos, newFieldInfos);
-                    AssertEquals(DocValuesType.NUMERIC, newFieldInfos.FieldInfo("ndv").GetDocValuesType());
+                    AssertEquals(DocValuesType.Numeric, newFieldInfos.FieldInfo("ndv").GetDocValuesType());
                     NumericDocValues ndv = leafReader.GetNumericDocValues("ndv");
                     for (int docId = 0; docId < leafReader.MaxDoc(); docId++)
                     {
@@ -1760,7 +1760,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
         Directory dir1 = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         int numDocs = AtLeast(50);
         using (IndexWriter writer = new IndexWriter(dir1, conf))
         {
@@ -1768,7 +1768,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 Document doc = new Document();
-                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.No));
                 doc.Add(new NumericDocValuesField("ndv", 4L));
                 doc.Add(new NumericDocValuesField("control", 8L));
                 doc.Add(new LongPoint("i1", 4L));
@@ -1777,14 +1777,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         Directory dir2 = NewDirectory();
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         using (IndexWriter writer = new IndexWriter(dir2, conf))
         {
             // create second index
             for (int i = numDocs; i < numDocs * 2; i++)
             {
                 Document doc = new Document();
-                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.No));
                 doc.Add(new NumericDocValuesField("ndv", 2L));
                 doc.Add(new NumericDocValuesField("control", 4L));
                 doc.Add(new LongPoint("i2", 16L));
@@ -1794,7 +1794,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         Directory mainDir = NewDirectory();
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         using (IndexWriter writer = new IndexWriter(mainDir, conf))
         {
             writer.AddIndexes(dir1, dir2);
@@ -1821,8 +1821,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                     FieldInfos newFieldInfos = leafReader.GetFieldInfos();
                     EnsureConsistentFieldInfos(origFieldInfos, newFieldInfos);
                     AssertNotNull(newFieldInfos.FieldInfo("ndv"));
-                    AssertEquals(DocValuesType.NUMERIC, newFieldInfos.FieldInfo("ndv").GetDocValuesType());
-                    AssertEquals(DocValuesType.NUMERIC, newFieldInfos.FieldInfo("control").GetDocValuesType());
+                    AssertEquals(DocValuesType.Numeric, newFieldInfos.FieldInfo("ndv").GetDocValuesType());
+                    AssertEquals(DocValuesType.Numeric, newFieldInfos.FieldInfo("control").GetDocValuesType());
                     NumericDocValues ndv = leafReader.GetNumericDocValues("ndv");
                     NumericDocValues control = leafReader.GetNumericDocValues("control");
                     for (int docId = 0; docId < leafReader.MaxDoc(); docId++)
@@ -1863,7 +1863,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(0);
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "d0", Field.Store.NO));
+        doc.Add(new StringField("id", "d0", Field.Store.No));
         doc.Add(new NumericDocValuesField("f1", 1L));
         doc.Add(new NumericDocValuesField("f2", 1L));
         writer.AddDocument(doc);
@@ -1897,12 +1897,12 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         Random random = Random();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
+        conf.SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb);
         // don't flush by doc
-        conf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        conf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         IndexWriter writer = new IndexWriter(dir, conf);
         // test data: lots of documents (few 10Ks) and lots of update terms (few hundreds)
-        int numDocs = TEST_NIGHTLY ? AtLeast(20000) : AtLeast(200);
+        int numDocs = TestNightly ? AtLeast(20000) : AtLeast(200);
         int numNumericFields = AtLeast(5);
         // terms should affect many docs
         int numTerms = TestUtil.NextInt(random, 10, 100);
@@ -1919,7 +1919,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             int numUpdateTerms = TestUtil.NextInt(random, 1, numTerms / 10);
             for (int j = 0; j < numUpdateTerms; j++)
             {
-                doc.Add(new StringField("upd", RandomPicks.RandomFrom(random, updateTerms), Field.Store.NO));
+                doc.Add(new StringField("upd", RandomPicks.RandomFrom(random, updateTerms), Field.Store.No));
             }
 
             for (int j = 0; j < numNumericFields; j++)
@@ -1974,8 +1974,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("upd", "t1", Field.Store.NO));
-        doc.Add(new StringField("upd", "t2", Field.Store.NO));
+        doc.Add(new StringField("upd", "t1", Field.Store.No));
+        doc.Add(new StringField("upd", "t2", Field.Store.No));
         doc.Add(new NumericDocValuesField("f1", 1L));
         doc.Add(new NumericDocValuesField("f2", 1L));
         writer.AddDocument(doc);
@@ -1989,7 +1989,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.UpdateNumericDocValue(new Term("upd", "t2"), "f2", 3L);
         // update f1 to 4 (but not f2)
         writer.UpdateNumericDocValue(new Term("upd", "t1"), "f1", 4L);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: now close");
         }
@@ -2012,7 +2012,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc", Field.Store.NO));
+        doc.Add(new StringField("id", "doc", Field.Store.No));
         doc.Add(new NumericDocValuesField("f1", 1L));
         writer.AddDocument(doc);
         writer.AddDocument(doc);
@@ -2037,7 +2037,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "doc", Field.Store.NO));
+        doc.Add(new StringField("id", "doc", Field.Store.No));
         doc.Add(new NumericDocValuesField("f1", 1L));
         writer.AddDocument(doc);
         // update w/ multiple nonexisting terms in same field
@@ -2058,11 +2058,11 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // LUCENE-5591: make sure we pass an IOContext with an approximate
         // segmentSize in FlushInfo
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // we want a single large enough segment so that a doc-values update writes a large file
         // manually flush
         conf.SetMaxBufferedDocs(int.MaxValue);
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        conf.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
         IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < 100; i++)
         {
@@ -2072,11 +2072,11 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Commit();
         writer.Dispose();
         NRTCachingDirectory cachingDir = new NRTCachingDirectory(dir, 100, 1 / (1024.0 * 1024.0));
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // we want a single large enough segment so that a doc-values update writes a large file
         // manually flush
         conf.SetMaxBufferedDocs(int.MaxValue);
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        conf.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
         writer = new IndexWriter(cachingDir, conf);
         writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 100L);
         // flush
@@ -2095,7 +2095,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
+            doc.Add(new StringField("id", "doc" + i, Field.Store.No));
             doc.Add(new NumericDocValuesField("f", 1L));
             writer.AddDocument(doc);
         }

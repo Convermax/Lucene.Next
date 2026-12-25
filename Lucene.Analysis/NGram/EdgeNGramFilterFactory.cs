@@ -21,7 +21,7 @@ public class EdgeNGramFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "edgeNGram";
+    public static readonly string Name = "edgeNGram";
     private readonly int maxGramSize;
     private readonly int minGramSize;
     private readonly bool preserveOriginal;
@@ -32,7 +32,7 @@ public class EdgeNGramFilterFactory : TokenFilterFactory
     {
         minGramSize = RequireInt(args, "minGramSize");
         maxGramSize = RequireInt(args, "maxGramSize");
-        preserveOriginal = GetBoolean(args, "preserveOriginal", EdgeNGramTokenFilter.DEFAULT_PRESERVE_ORIGINAL);
+        preserveOriginal = GetBoolean(args, "preserveOriginal", EdgeNGramTokenFilter.DefaultPreserveOriginal);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

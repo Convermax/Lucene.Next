@@ -11,7 +11,7 @@ namespace Lucene.Queries.Function.ValueSources;
 /// </summary>
 public class EnumFieldSource : FieldCacheSource
 {
-    internal static readonly int DEFAULT_VALUE = -1;
+    internal static readonly int DefaultValue = -1;
     internal readonly Dictionary<int, string> enumIntToStringMap;
     internal readonly Dictionary<string, int> enumStringToIntMap;
     public EnumFieldSource(string field, Dictionary<int, string> enumIntToStringMap, Dictionary<string, int> enumStringToIntMap) : base(field)
@@ -47,8 +47,8 @@ public class EnumFieldSource : FieldCacheSource
             return enumString;
         }
 
-        // can't find matching enum name - return DEFAULT_VALUE.toString()
-        return DEFAULT_VALUE.ToString(CultureInfo.InvariantCulture);
+        // can't find matching enum name - return DefaultValue.toString()
+        return DefaultValue.ToString(CultureInfo.InvariantCulture);
     }
 
     private int? StringValueToIntValue(string stringVal)
@@ -65,11 +65,11 @@ public class EnumFieldSource : FieldCacheSource
         // enum int not found for string
         intValue = TryParseInt(stringVal);
         if (intValue == null)
-            intValue = DEFAULT_VALUE;
+            intValue = DefaultValue;
         string enumString = enumIntToStringMap.GetValueOrDefault(intValue.Value);
         if (enumString != null)
             return intValue.Value;
-        return DEFAULT_VALUE;
+        return DefaultValue;
     }
 
     public override string Description()

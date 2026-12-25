@@ -30,14 +30,14 @@ namespace Lucene.QueryParsers.Surround.Parser;
 /// </summary>
 public class QueryParser : IQueryParserConstants
 {
-    internal static readonly int MINIMUM_PREFIX_LENGTH = 3;
-    internal static readonly int MINIMUM_CHARS_IN_TRUNC = 3;
-    internal static readonly string TRUNCATION_ERROR_MESSAGE = "Too unrestrictive truncation: ";
-    internal static readonly string BOOST_ERROR_MESSAGE = "Cannot handle boost value: ";
+    internal static readonly int MinimumPrefixLength = 3;
+    internal static readonly int MinimumCharsInTrunc = 3;
+    internal static readonly string TruncationErrorMessage = "Too unrestrictive truncation: ";
+    internal static readonly string BoostErrorMessage = "Cannot handle boost value: ";
     /* CHECKME: These should be the same as for the tokenizer. How? */
-    internal static readonly char TRUNCATOR = '*';
-    internal static readonly char ANY_CHAR = '?';
-    internal static readonly char FIELD_OPERATOR = ':';
+    internal static readonly char Truncator = '*';
+    internal static readonly char AnyChar = '?';
+    internal static readonly char FieldOperator = ':';
     public static SrndQuery Parse(string query)
     {
         QueryParser parser = new QueryParser();
@@ -66,7 +66,7 @@ public class QueryParser : IQueryParserConstants
         /* FIXME: check acceptable subquery: at least one subquery should not be
          * a fields query.
          */
-        return new FieldsQuery(q, fieldNames, FIELD_OPERATOR);
+        return new FieldsQuery(q, fieldNames, FieldOperator);
     }
 
     protected virtual SrndQuery GetOrQuery(IList<SrndQuery> queries, bool infix, Token orToken)
@@ -113,12 +113,12 @@ public class QueryParser : IQueryParserConstants
 
     protected virtual bool AllowedSuffix(string suffixed)
     {
-        return (suffixed.Length - 1) >= MINIMUM_PREFIX_LENGTH;
+        return (suffixed.Length - 1) >= MinimumPrefixLength;
     }
 
     protected virtual SrndQuery GetPrefixQuery(string prefix, bool quoted)
     {
-        return new SrndPrefixQuery(prefix, quoted, TRUNCATOR);
+        return new SrndPrefixQuery(prefix, quoted, Truncator);
     }
 
     protected virtual bool AllowedTruncation(string truncated)
@@ -128,13 +128,13 @@ public class QueryParser : IQueryParserConstants
         for (int i = 0; i < truncated.Length; i++)
         {
             char c = truncated.CharAt(i);
-            if ((c != TRUNCATOR) && (c != ANY_CHAR))
+            if ((c != Truncator) && (c != AnyChar))
             {
                 nrNormalChars++;
             }
         }
 
-        return nrNormalChars >= MINIMUM_CHARS_IN_TRUNC;
+        return nrNormalChars >= MinimumCharsInTrunc;
     }
 
     protected virtual SrndQuery GetTruncQuery(string truncated)
@@ -184,8 +184,8 @@ public class QueryParser : IQueryParserConstants
             }
 
             // to the colon
-            fieldName = JjConsumeToken(TERM);
-            JjConsumeToken(COLON);
+            fieldName = JjConsumeToken(term);
+            JjConsumeToken(Colon);
             if (fieldNames == null)
             {
                 fieldNames = new List<string>();
@@ -212,7 +212,7 @@ public class QueryParser : IQueryParserConstants
         {
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case OR:
+                case or:
                     {
                         break;
                     }
@@ -222,7 +222,7 @@ public class QueryParser : IQueryParserConstants
                     goto breakLabel2;
             }
 
-            oprt = JjConsumeToken(OR);
+            oprt = JjConsumeToken(or);
             /* keep only last used operator */
             if (queries == null)
             {
@@ -254,7 +254,7 @@ public class QueryParser : IQueryParserConstants
         {
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case AND:
+                case And:
                     {
                         break;
                     }
@@ -264,7 +264,7 @@ public class QueryParser : IQueryParserConstants
                     goto breakLabel3;
             }
 
-            oprt = JjConsumeToken(AND);
+            oprt = JjConsumeToken(And);
             /* keep only last used operator */
             if (queries == null)
             {
@@ -296,7 +296,7 @@ public class QueryParser : IQueryParserConstants
         {
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case NOT:
+                case Not:
                     {
                         break;
                     }
@@ -306,7 +306,7 @@ public class QueryParser : IQueryParserConstants
                     goto breakLabel4;
             }
 
-            oprt = JjConsumeToken(NOT);
+            oprt = JjConsumeToken(Not);
             /* keep only last used operator */
             if (queries == null)
             {
@@ -410,16 +410,16 @@ public class QueryParser : IQueryParserConstants
         SrndQuery q;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case LPAREN:
+            case Lparen:
                 {
-                    JjConsumeToken(LPAREN);
+                    JjConsumeToken(Lparen);
                     q = FieldsQuery();
-                    JjConsumeToken(RPAREN);
+                    JjConsumeToken(Rparen);
                     break;
                 }
 
-            case OR:
-            case AND:
+            case or:
+            case And:
             case W:
             case N:
                 {
@@ -427,11 +427,11 @@ public class QueryParser : IQueryParserConstants
                     break;
                 }
 
-            case TRUNCQUOTED:
-            case QUOTED:
-            case SUFFIXTERM:
-            case TRUNCTERM:
-            case TERM:
+            case Truncquoted:
+            case Quoted:
+            case Suffixterm:
+            case Truncterm:
+            case term:
                 {
                     q = SimpleTerm();
                     break;
@@ -458,9 +458,9 @@ public class QueryParser : IQueryParserConstants
         IList<SrndQuery> queries;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case OR:
+            case or:
                 {
-                    oprt = JjConsumeToken(OR);
+                    oprt = JjConsumeToken(or);
                     /* prefix OR */
                     queries = FieldsQueryList();
                     {
@@ -469,9 +469,9 @@ public class QueryParser : IQueryParserConstants
                     }
                 }
 
-            case AND:
+            case And:
                 {
-                    oprt = JjConsumeToken(AND);
+                    oprt = JjConsumeToken(And);
                     /* prefix AND */
                     queries = FieldsQueryList();
                     {
@@ -515,17 +515,17 @@ public class QueryParser : IQueryParserConstants
     {
         SrndQuery q;
         List<SrndQuery> queries = new List<SrndQuery>();
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(Lparen);
         q = FieldsQuery();
         queries.Add(q);
         while (true)
         {
-            JjConsumeToken(COMMA);
+            JjConsumeToken(Comma);
             q = FieldsQuery();
             queries.Add(q);
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case COMMA:
+                case Comma:
                     {
                         break;
                     }
@@ -538,7 +538,7 @@ public class QueryParser : IQueryParserConstants
 
     breakLabel7:;
 
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return queries;
@@ -552,33 +552,33 @@ public class QueryParser : IQueryParserConstants
         Token term;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case TERM:
+            case IQueryParserConstants.term:
                 {
-                    term = JjConsumeToken(TERM);
+                    term = JjConsumeToken(IQueryParserConstants.term);
                     {
                         if ("" != null)
                             return GetTermQuery(term.image, false);
                     }
                 }
 
-            case QUOTED:
+            case Quoted:
                 {
-                    term = JjConsumeToken(QUOTED);
+                    term = JjConsumeToken(Quoted);
                     {
                         if ("" != null)
                             return GetTermQuery(term.image.Substring(1, term.image.Length - 1), true);
                     }
                 }
 
-            case SUFFIXTERM:
+            case Suffixterm:
                 {
-                    term = JjConsumeToken(SUFFIXTERM);
+                    term = JjConsumeToken(Suffixterm);
                     /* ending in * */
                     if (!AllowedSuffix(term.image))
                     {
                         {
                             if (true)
-                                throw new ParseException(TRUNCATION_ERROR_MESSAGE + term.image);
+                                throw new ParseException(TruncationErrorMessage + term.image);
                         }
                     }
 
@@ -588,15 +588,15 @@ public class QueryParser : IQueryParserConstants
                     }
                 }
 
-            case TRUNCTERM:
+            case Truncterm:
                 {
-                    term = JjConsumeToken(TRUNCTERM);
+                    term = JjConsumeToken(Truncterm);
                     /* with at least one * or ? */
                     if (!AllowedTruncation(term.image))
                     {
                         {
                             if (true)
-                                throw new ParseException(TRUNCATION_ERROR_MESSAGE + term.image);
+                                throw new ParseException(TruncationErrorMessage + term.image);
                         }
                     }
 
@@ -606,15 +606,15 @@ public class QueryParser : IQueryParserConstants
                     }
                 }
 
-            case TRUNCQUOTED:
+            case Truncquoted:
                 {
-                    term = JjConsumeToken(TRUNCQUOTED);
+                    term = JjConsumeToken(Truncquoted);
                     /* eg. "9b-b,m"* */
-                    if ((term.image.Length - 3) < MINIMUM_PREFIX_LENGTH)
+                    if ((term.image.Length - 3) < MinimumPrefixLength)
                     {
                         {
                             if (true)
-                                throw new ParseException(TRUNCATION_ERROR_MESSAGE + term.image);
+                                throw new ParseException(TruncationErrorMessage + term.image);
                         }
                     }
 
@@ -640,7 +640,7 @@ public class QueryParser : IQueryParserConstants
         {
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case CARAT:
+                case Carat:
                     {
                         break;
                     }
@@ -650,8 +650,8 @@ public class QueryParser : IQueryParserConstants
                     goto breakLabel8;
             }
 
-            JjConsumeToken(CARAT);
-            weight = JjConsumeToken(NUMBER);
+            JjConsumeToken(Carat);
+            weight = JjConsumeToken(number);
             float f;
             try
             {
@@ -661,7 +661,7 @@ public class QueryParser : IQueryParserConstants
             {
                 {
                     if (true)
-                        throw new ParseException(BOOST_ERROR_MESSAGE + weight.image + " (" + floatExc + ")");
+                        throw new ParseException(BoostErrorMessage + weight.image + " (" + floatExc + ")");
                 }
             }
 
@@ -669,7 +669,7 @@ public class QueryParser : IQueryParserConstants
             {
                 {
                     if (true)
-                        throw new ParseException(BOOST_ERROR_MESSAGE + weight.image);
+                        throw new ParseException(BoostErrorMessage + weight.image);
                 }
             }
 
@@ -699,9 +699,9 @@ public class QueryParser : IQueryParserConstants
 
     private bool Jj_3_1()
     {
-        if (JjScanToken(TERM))
+        if (JjScanToken(term))
             return true;
-        if (JjScanToken(COLON))
+        if (JjScanToken(Colon))
             return true;
         return false;
     }

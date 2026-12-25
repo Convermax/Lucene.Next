@@ -31,9 +31,9 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, IFla
     {
         return encoding switch
         {
-            VectorEncoding.BYTE => ByteVectorValues.FromBytes((IList<byte[]>)GetVectors(), dim),
-            VectorEncoding.FLOAT16 => Float16VectorValues.FromFloats16((IList<short[]>)GetVectors(), dim),
-            VectorEncoding.FLOAT32 => FloatVectorValues.FromFloats((IList<float[]>)GetVectors(), dim)
+            VectorEncoding.Byte => ByteVectorValues.FromBytes((IList<byte[]>)GetVectors(), dim),
+            VectorEncoding.Float16 => Float16VectorValues.FromFloats16((IList<short[]>)GetVectors(), dim),
+            VectorEncoding.Float32 => FloatVectorValues.FromFloats((IList<float[]>)GetVectors(), dim)
         };
     }
 

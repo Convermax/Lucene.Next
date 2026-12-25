@@ -45,7 +45,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
             }
         }
 
-        if (TEST_NIGHTLY == false)
+        if (TestNightly == false)
         {
             riw.ForceMerge(1);
         }
@@ -59,7 +59,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
     {
         foreach (string name in dir.ListAll())
         {
-            if (name.Equals(IndexWriter.WRITE_LOCK_NAME) == false)
+            if (name.Equals(IndexWriter.WriteLockName) == false)
             {
                 CheckOneFile(dir, name);
             }
@@ -77,7 +77,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
             int wrongBytes = TestUtil.NextInt(Random(), 1, (int)Math.Min(100, victimLength));
             if (Asserts.Enabled && !(victimLength > 0))
                 throw new InvalidOperationException("victimLength>0");
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: now break file " + victim + " by randomizing first " + wrongBytes + " of " + victimLength);
             }
@@ -86,7 +86,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
             {
                 if (name.Equals(victim) == false)
                 {
-                    dirCopy.CopyFrom(dir, name, name, IOContext.DEFAULT);
+                    dirCopy.CopyFrom(dir, name, name, IOContext.Default);
                 }
                 else
                 {
@@ -95,8 +95,8 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
                     // time this will only require one iteration!
                     while (true)
                     {
-                        using (IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
-                        using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
+                        using (IndexOutput @out = dirCopy.CreateOutput(name, IOContext.Default))
+                        using (IndexInput @in = dir.OpenInput(name, IOContext.Readonce))
                         {
                             // keeps same file length, but replaces the first wrongBytes with random bytes:
                             byte[] bytes = new byte[wrongBytes];

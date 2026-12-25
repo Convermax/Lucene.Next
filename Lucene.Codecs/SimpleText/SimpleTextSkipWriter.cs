@@ -12,24 +12,24 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
 {
     internal static readonly int skipMultiplier = 3;
     internal static readonly int maxSkipLevels = 4;
-    internal static readonly int BLOCK_SIZE = 8;
+    internal static readonly int BlockSize = 8;
     private Dictionary<int, bool> wroteHeaderPerLevelMap = new Dictionary<int, bool>();
     private int curDoc;
     private long curDocFilePointer;
     private CompetitiveImpactAccumulator[] curCompetitiveFreqNorms;
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
-    internal static readonly BytesRef SKIP_LIST = new BytesRef("    skipList ");
-    internal static readonly BytesRef LEVEL_LENGTH = new BytesRef("      levelLength ");
-    internal static readonly BytesRef LEVEL = new BytesRef("      level ");
-    internal static readonly BytesRef SKIP_DOC = new BytesRef("        skipDoc ");
-    internal static readonly BytesRef SKIP_DOC_FP = new BytesRef("        skipDocFP ");
-    internal static readonly BytesRef IMPACTS = new BytesRef("        impacts ");
-    internal static readonly BytesRef IMPACT = new BytesRef("          impact ");
-    internal static readonly BytesRef FREQ = new BytesRef("            freq ");
-    internal static readonly BytesRef NORM = new BytesRef("            norm ");
-    internal static readonly BytesRef IMPACTS_END = new BytesRef("        impactsEnd ");
-    internal static readonly BytesRef CHILD_POINTER = new BytesRef("        childPointer ");
-    internal SimpleTextSkipWriter(SegmentWriteState writeState) : base(BLOCK_SIZE, skipMultiplier, maxSkipLevels, writeState.segmentInfo.MaxDoc())
+    internal static readonly BytesRef SkipList = new BytesRef("    skipList ");
+    internal static readonly BytesRef LevelLength = new BytesRef("      levelLength ");
+    internal static readonly BytesRef level = new BytesRef("      level ");
+    internal static readonly BytesRef SkipDoc = new BytesRef("        skipDoc ");
+    internal static readonly BytesRef SkipDocFp = new BytesRef("        skipDocFP ");
+    internal static readonly BytesRef impacts = new BytesRef("        impacts ");
+    internal static readonly BytesRef impact = new BytesRef("          impact ");
+    internal static readonly BytesRef Freq = new BytesRef("            freq ");
+    internal static readonly BytesRef Norm = new BytesRef("            norm ");
+    internal static readonly BytesRef ImpactsEnd = new BytesRef("        impactsEnd ");
+    internal static readonly BytesRef ChildPointer = new BytesRef("        childPointer ");
+    internal SimpleTextSkipWriter(SegmentWriteState writeState) : base(BlockSize, skipMultiplier, maxSkipLevels, writeState.segmentInfo.MaxDoc())
     {
         curCompetitiveFreqNorms = new CompetitiveImpactAccumulator[maxSkipLevels];
         for (int i = 0; i < maxSkipLevels; ++i)
@@ -45,16 +45,16 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         bool? wroteHeader = wroteHeaderPerLevelMap.GetValueOrDefaultNullable(level, null);
         if ((wroteHeader == null) || !wroteHeader.Value)
         {
-            SimpleTextUtil.Write(skipBuffer, LEVEL);
+            SimpleTextUtil.Write(skipBuffer, SimpleTextSkipWriter.level);
             SimpleTextUtil.Write(skipBuffer, level + "", scratch);
             SimpleTextUtil.WriteNewline(skipBuffer);
             wroteHeaderPerLevelMap.Put(level, true);
         }
 
-        SimpleTextUtil.Write(skipBuffer, SKIP_DOC);
+        SimpleTextUtil.Write(skipBuffer, SkipDoc);
         SimpleTextUtil.Write(skipBuffer, curDoc + "", scratch);
         SimpleTextUtil.WriteNewline(skipBuffer);
-        SimpleTextUtil.Write(skipBuffer, SKIP_DOC_FP);
+        SimpleTextUtil.Write(skipBuffer, SkipDocFp);
         SimpleTextUtil.Write(skipBuffer, curDocFilePointer + "", scratch);
         SimpleTextUtil.WriteNewline(skipBuffer);
         CompetitiveImpactAccumulator competitiveFreqNorms = curCompetitiveFreqNorms[level];
@@ -66,21 +66,21 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
             curCompetitiveFreqNorms[level + 1].AddAll(competitiveFreqNorms);
         }
 
-        SimpleTextUtil.Write(skipBuffer, IMPACTS);
+        SimpleTextUtil.Write(skipBuffer, SimpleTextSkipWriter.impacts);
         SimpleTextUtil.WriteNewline(skipBuffer);
         foreach (Impact impact in impacts)
         {
-            SimpleTextUtil.Write(skipBuffer, IMPACT);
+            SimpleTextUtil.Write(skipBuffer, SimpleTextSkipWriter.impact);
             SimpleTextUtil.WriteNewline(skipBuffer);
-            SimpleTextUtil.Write(skipBuffer, FREQ);
+            SimpleTextUtil.Write(skipBuffer, Freq);
             SimpleTextUtil.Write(skipBuffer, impact.freq + "", scratch);
             SimpleTextUtil.WriteNewline(skipBuffer);
-            SimpleTextUtil.Write(skipBuffer, NORM);
+            SimpleTextUtil.Write(skipBuffer, Norm);
             SimpleTextUtil.Write(skipBuffer, impact.norm + "", scratch);
             SimpleTextUtil.WriteNewline(skipBuffer);
         }
 
-        SimpleTextUtil.Write(skipBuffer, IMPACTS_END);
+        SimpleTextUtil.Write(skipBuffer, ImpactsEnd);
         SimpleTextUtil.WriteNewline(skipBuffer);
         competitiveFreqNorms.Clear();
     }
@@ -100,7 +100,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
     public override long WriteSkip(IndexOutput output)
     {
         long skipOffset = output.GetFilePointer();
-        SimpleTextUtil.Write(output, SKIP_LIST);
+        SimpleTextUtil.Write(output, SkipList);
         SimpleTextUtil.WriteNewline(output);
         base.WriteSkip(output);
         return skipOffset;
@@ -118,14 +118,14 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
 
     protected override void WriteLevelLength(long levelLength, IndexOutput output)
     {
-        SimpleTextUtil.Write(output, LEVEL_LENGTH);
+        SimpleTextUtil.Write(output, LevelLength);
         SimpleTextUtil.Write(output, levelLength + "", scratch);
         SimpleTextUtil.WriteNewline(output);
     }
 
     protected override void WriteChildPointer(long childPointer, DataOutput skipBuffer)
     {
-        SimpleTextUtil.Write(skipBuffer, CHILD_POINTER);
+        SimpleTextUtil.Write(skipBuffer, ChildPointer);
         SimpleTextUtil.Write(skipBuffer, childPointer + "", scratch);
         SimpleTextUtil.WriteNewline(skipBuffer);
     }

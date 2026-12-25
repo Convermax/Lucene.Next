@@ -198,7 +198,7 @@ public class FieldMetadata
         /// <summary>
         /// Stateless singleton.
         /// </summary>
-        public static readonly Serializer INSTANCE = new Serializer();
+        public static readonly Serializer Instance = new Serializer();
         public virtual void Write(DataOutput output, FieldMetadata fieldMetadata)
         {
             if (Asserts.Enabled && !(fieldMetadata.dictionaryStartFP >= 0))
@@ -216,7 +216,7 @@ public class FieldMetadata
             output.WriteVInt(fieldMetadata.fieldInfo.number);
             output.WriteVLong(fieldMetadata.numTerms);
             output.WriteVLong(fieldMetadata.sumDocFreq);
-            if (fieldMetadata.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS))
+            if (fieldMetadata.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs))
             {
                 if (Asserts.Enabled && !(fieldMetadata.sumTotalTermFreq >= fieldMetadata.sumDocFreq))
                     throw new InvalidOperationException("sumTotalFQ: " + fieldMetadata.sumTotalTermFreq + " sumDocFQ: " + fieldMetadata.sumDocFreq);
@@ -256,7 +256,7 @@ public class FieldMetadata
 
             fieldMetadata.sumDocFreq = input.ReadVLong();
             fieldMetadata.sumTotalTermFreq = fieldMetadata.sumDocFreq;
-            if (fieldMetadata.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS))
+            if (fieldMetadata.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs))
             {
                 fieldMetadata.sumTotalTermFreq += input.ReadVLong();
                 if (fieldMetadata.sumTotalTermFreq < fieldMetadata.sumDocFreq)

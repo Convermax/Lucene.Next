@@ -18,7 +18,7 @@ public class TestPatienceFloatVectorQuery : BaseKnnVectorQueryTestCase
     internal override PatienceKnnVectorQuery GetKnnVectorQuery(string field, float[] query, int k, Query queryFilter)
     {
         KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(field, query, k, queryFilter);
-        return wrapSeeded ? PatienceKnnVectorQuery.FromSeededQuery(SeededKnnVectorQuery.FromFloatQuery(knnQuery, MatchNoDocsQuery.INSTANCE)) : PatienceKnnVectorQuery.FromFloatQuery(knnQuery);
+        return wrapSeeded ? PatienceKnnVectorQuery.FromSeededQuery(SeededKnnVectorQuery.FromFloatQuery(knnQuery, MatchNoDocsQuery.Instance)) : PatienceKnnVectorQuery.FromFloatQuery(knnQuery);
     }
 
     internal override AbstractKnnVectorQuery GetThrowingKnnVectorQuery(string field, float[] vec, int k, Query query)

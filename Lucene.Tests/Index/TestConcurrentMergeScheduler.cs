@@ -60,14 +60,14 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
         IndexWriter writer = new IndexWriter(directory, iwc);
         Document doc = new Document();
-        Field idField = NewStringField("id", "", Field.Store.YES);
+        Field idField = NewStringField("id", "", Field.Store.Yes);
         KnnFloatVectorField knnField = new KnnFloatVectorField("knn", new float[] { 0.0F, 0.0F });
         doc.Add(idField);
         // Add knn float vectors to test parallel merge
         doc.Add(knnField);
         for (int i = 0; i < 10; i++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: iter=" + i);
             }
@@ -96,7 +96,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 }
                 catch (IOException ioe)
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         ioe.PrintStackTrace(JavaSystem.Out);
                     }
@@ -150,11 +150,11 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(mp));
         TestUtil.ReduceOpenFiles(writer);
         Document doc = new Document();
-        Field idField = NewStringField("id", "", Field.Store.YES);
+        Field idField = NewStringField("id", "", Field.Store.Yes);
         doc.Add(idField);
         for (int i = 0; i < 10; i++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: cycle");
             }
@@ -168,7 +168,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             int delID = i;
             while (delID < 100 * (1 + i))
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: del " + delID);
                 }
@@ -194,7 +194,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
         for (int iter = 0; iter < 7; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: iter=" + iter);
             }
@@ -202,14 +202,14 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             for (int j = 0; j < 21; j++)
             {
                 Document doc = new Document();
-                doc.Add(NewTextField("content", "a b c", Field.Store.NO));
+                doc.Add(NewTextField("content", "a b c", Field.Store.No));
                 writer.AddDocument(doc);
             }
 
             writer.Dispose();
             TestIndexWriter.AssertNoUnreferencedFiles(directory, "testNoExtraFiles");
             // Reopen
-            writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(2));
+            writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMaxBufferedDocs(2));
         }
 
         writer.Dispose();
@@ -220,7 +220,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     {
         Directory directory = NewDirectory();
         Document doc = new Document();
-        Field idField = NewStringField("id", "", Field.Store.YES);
+        Field idField = NewStringField("id", "", Field.Store.Yes);
         KnnFloatVectorField knnField = new KnnFloatVectorField("knn", new float[] { 0.0F, 0.0F });
         doc.Add(idField);
         doc.Add(knnField);
@@ -231,7 +231,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         }
 
         IndexWriter writer = new IndexWriter(directory, iwc);
-        int numIters = TEST_NIGHTLY ? 10 : 3;
+        int numIters = TestNightly ? 10 : 3;
         for (int iter = 0; iter < numIters; iter++)
         {
             for (int j = 0; j < 201; j++)
@@ -265,7 +265,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             AssertEquals((1 + iter) * 182, reader.NumDocs());
             reader.Dispose();
             // Reopen
-            writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy(100)).SetMaxBufferedDocs(2).SetCommitOnClose(false));
+            writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMergePolicy(NewLogMergePolicy(100)).SetMaxBufferedDocs(2).SetCommitOnClose(false));
         }
 
         writer.Dispose();
@@ -294,7 +294,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         CountDownLatch enoughMergesWaiting = new CountDownLatch(maxMergeCount);
         AtomicInt32 runningMergeCount = new AtomicInt32(0);
         AtomicBoolean failed = new AtomicBoolean();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: maxMergeCount=" + maxMergeCount + " maxMergeThreads=" + maxMergeThreads);
         }
@@ -308,7 +308,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         tmp.SetSegmentsPerTier(2);
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        doc.Add(NewField("field", "field", TextField.TYPE_NOT_STORED));
+        doc.Add(NewField("field", "field", TextField.TypeNotStored));
         while (enoughMergesWaiting.GetCount() != 0 && !failed.Get())
         {
             for (int i = 0; i < 10; i++)
@@ -347,7 +347,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                     // maxMergeCount merges waiting
                     while (true)
                     {
-                        if (enoughMergesWaiting.Await(10, TimeUnit.MILLISECONDS) || failed.Get())
+                        if (enoughMergesWaiting.Await(10, TimeUnit.Milliseconds) || failed.Get())
                         {
                             break;
                         }
@@ -395,7 +395,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "" + i, Field.Store.NO));
+            doc.Add(new StringField("id", "" + i, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -420,8 +420,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         using (Directory dir = NewDirectory())
         using (mergeScheduler)
         {
-            MergePolicy.OneMerge merge = new MergePolicy.OneMerge(ListUtils.Of(new SegmentCommitInfo(new SegmentInfo(dir, Version.LATEST, null, "test", 0, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null), 0, 0, 0, 0, 0, new byte[16])));
-            mergeScheduler.Initialize(InfoStream.NO_OUTPUT, dir);
+            MergePolicy.OneMerge merge = new MergePolicy.OneMerge(ListUtils.Of(new SegmentCommitInfo(new SegmentInfo(dir, Version.Latest, null, "test", 0, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null), 0, 0, 0, 0, 0, new byte[16])));
+            mergeScheduler.Initialize(InfoStream.NoOutput, dir);
             mergeScheduler.SetMaxMergesAndThreads(6, 6);
             Executor executor = mergeScheduler.intraMergeExecutor;
             AtomicInt32 threadsExecutedOnPool = new AtomicInt32();
@@ -538,7 +538,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         Directory d = NewDirectory();
         if (d is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)d).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)d).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
@@ -555,7 +555,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         for (int i = 0; i < 1000; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "" + i, Field.Store.NO));
+            doc.Add(new StringField("id", "" + i, Field.Store.No));
             w.AddDocument(doc);
             if (Random().NextBoolean())
             {
@@ -572,8 +572,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     public virtual void TestInvalidMaxMergeCountAndThreads()
     {
         ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, 3));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(3, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, 3));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(3, ConcurrentMergeScheduler.AutoDetectMergesAndThreads));
     }
 
     public virtual void TestLiveMaxMergeCount()
@@ -585,8 +585,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         iwc.SetRAMBufferSizeMB(-1);
         AtomicInt32 maxRunningMergeCount = new AtomicInt32();
         ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler3(maxRunningMergeCount);
-        AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxMergeCount());
-        AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxThreadCount());
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxMergeCount());
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxThreadCount());
         cms.SetMaxMergesAndThreads(5, 3);
         iwc.SetMergeScheduler(cms);
         IndexWriter w = new IndexWriter(d, iwc);
@@ -896,8 +896,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
-        AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxMergeCount());
-        AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxThreadCount());
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxMergeCount());
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxThreadCount());
         iwc.SetMergeScheduler(cms);
         iwc.SetMaxBufferedDocs(2);
         LogMergePolicy lmp = NewLogMergePolicy();
@@ -910,8 +910,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         w.AddDocument(new Document());
         // flush + merge
         // CMS should have now set true values:
-        AssertTrue(cms.GetMaxMergeCount() != ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS);
-        AssertTrue(cms.GetMaxThreadCount() != ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS);
+        AssertTrue(cms.GetMaxMergeCount() != ConcurrentMergeScheduler.AutoDetectMergesAndThreads);
+        AssertTrue(cms.GetMaxThreadCount() != ConcurrentMergeScheduler.AutoDetectMergesAndThreads);
         w.Dispose();
         dir.Dispose();
     }
@@ -919,16 +919,16 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     public virtual void TestResetToAutoDefault()
     {
         ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
-        AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxMergeCount());
-        AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxThreadCount());
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxMergeCount());
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxThreadCount());
         cms.SetMaxMergesAndThreads(4, 3);
         AssertEquals(4, cms.GetMaxMergeCount());
         AssertEquals(3, cms.GetMaxThreadCount());
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, 4));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(4, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS));
-        cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS);
-        AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxMergeCount());
-        AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxThreadCount());
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, 4));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(4, ConcurrentMergeScheduler.AutoDetectMergesAndThreads));
+        cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, ConcurrentMergeScheduler.AutoDetectMergesAndThreads);
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxMergeCount());
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxThreadCount());
     }
 
     public virtual void TestSpinningDefaults()
@@ -963,16 +963,16 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     public virtual void TestNoStallMergeThreads()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         iwc.SetMaxBufferedDocs(2);
         // reduce open files
         iwc.SetUseCompoundFile(true);
         IndexWriter w = new IndexWriter(dir, iwc);
-        int numDocs = TEST_NIGHTLY ? 1000 : 100;
+        int numDocs = TestNightly ? 1000 : 100;
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("field", "" + i, Field.Store.YES));
+            doc.Add(NewStringField("field", "" + i, Field.Store.Yes));
             w.AddDocument(doc);
         }
 
@@ -1016,7 +1016,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         AtomicBoolean closed = new AtomicBoolean(false);
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetOpenMode(OpenMode.APPEND);
+        iwc.SetOpenMode(OpenMode.Append);
         iwc.SetMergeScheduler(new AnonymousConcurrentMergeScheduler8(closed));
         // Opening with APPEND on an empty directory should fail with IndexNotFoundException,
         // which happens after mergeScheduler.initialize() has already created the CachedExecutor.
@@ -1050,7 +1050,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
      */
     public virtual void TestChangeMaxMergeCountyWhileForceMerge()
     {
-        int numIters = TEST_NIGHTLY ? 100 : 10;
+        int numIters = TestNightly ? 100 : 10;
         for (int iters = 0; iters < numIters; iters++)
         {
             LogDocMergePolicy mp = new LogDocMergePolicy();
@@ -1080,8 +1080,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                     for (int i = 0; i < 4; i++)
                     {
                         Document document = new Document();
-                        document.Add(new TextField("foo", "the quick brown fox jumps over the lazy dog", Field.Store.YES));
-                        document.Add(new TextField("bar", RandomStrings.RandomRealisticUnicodeOfLength(Random(), 20), Field.Store.YES));
+                        document.Add(new TextField("foo", "the quick brown fox jumps over the lazy dog", Field.Store.Yes));
+                        document.Add(new TextField("bar", RandomStrings.RandomRealisticUnicodeOfLength(Random(), 20), Field.Store.Yes));
                         writer.AddDocument(document);
                         writer.Flush();
                     }

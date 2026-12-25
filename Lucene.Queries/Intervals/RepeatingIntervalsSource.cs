@@ -141,12 +141,12 @@ internal class RepeatingIntervalsSource : IntervalsSource
 
         public override int Start()
         {
-            return exhausted ? NO_MORE_INTERVALS : cache[(cacheBase % cacheLength) * 2];
+            return exhausted ? NoMoreIntervals : cache[(cacheBase % cacheLength) * 2];
         }
 
         public override int End()
         {
-            return exhausted ? NO_MORE_INTERVALS : cache[(((cacheBase + cacheLength - 1) % cacheLength) * 2) + 1];
+            return exhausted ? NoMoreIntervals : cache[(((cacheBase + cacheLength - 1) % cacheLength) * 2) + 1];
         }
 
         public override int Width()
@@ -170,16 +170,16 @@ internal class RepeatingIntervalsSource : IntervalsSource
         {
             if (exhausted)
             {
-                return NO_MORE_INTERVALS;
+                return NoMoreIntervals;
             }
 
             if (started == false)
             {
                 for (int i = 0; i < cacheLength; i++)
                 {
-                    if (CacheNextInterval(i) == NO_MORE_INTERVALS)
+                    if (CacheNextInterval(i) == NoMoreIntervals)
                     {
-                        return NO_MORE_INTERVALS;
+                        return NoMoreIntervals;
                     }
                 }
 
@@ -197,10 +197,10 @@ internal class RepeatingIntervalsSource : IntervalsSource
 
         private int CacheNextInterval(int linePos)
         {
-            if (@in.NextInterval() == NO_MORE_INTERVALS)
+            if (@in.NextInterval() == NoMoreIntervals)
             {
                 exhausted = true;
-                return NO_MORE_INTERVALS;
+                return NoMoreIntervals;
             }
 
             cache[linePos * 2] = @in.Start();

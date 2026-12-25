@@ -19,14 +19,14 @@ public sealed class NorwegianMinimalStemFilter : TokenFilter
     /// <summary>
     /// Calls <see cref="NorwegianMinimalStemFilter(TokenStream, int)">NorwegianMinimalStemFilter(input, BOKMAAL)</see>
     /// </summary>
-    public NorwegianMinimalStemFilter(TokenStream input) : this(input, NorwegianLightStemmer.BOKMAAL)
+    public NorwegianMinimalStemFilter(TokenStream input) : this(input, NorwegianLightStemmer.Bokmaal)
     {
     }
 
     /// <summary>
     /// Creates a new NorwegianLightStemFilter
     /// </summary>
-    /// <param name="flags">set to <see cref="NorwegianLightStemmer.BOKMAAL"/>, <see cref="NorwegianLightStemmer.NYNORSK"/>, or both.</param>
+    /// <param name="flags">set to <see cref="NorwegianLightStemmer.Bokmaal"/>, <see cref="NorwegianLightStemmer.Nynorsk"/>, or both.</param>
     public NorwegianMinimalStemFilter(TokenStream input, int flags) : base(input)
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));

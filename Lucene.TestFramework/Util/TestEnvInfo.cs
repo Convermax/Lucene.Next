@@ -10,8 +10,8 @@ namespace Lucene.Tests.Util;
 
 record TestEnvInfo(string codec, string similarity, string locale, string timeZone)
 {
-    internal static readonly string TEST_ENV_LEAD = "NOTE: test environment is:";
-    internal static readonly string TEST_REPRO_LEAD = "NOTE: reproduce with:";
+    internal static readonly string TestEnvLead = "NOTE: test environment is:";
+    internal static readonly string TestReproLead = "NOTE: reproduce with:";
     internal TestEnvInfo(Codec codec, Similarity similarity, Locale locale, TimeZoneInfo timeZone) : this(Objects.ToString(codec), Objects.ToString(similarity), Optional<Locale>.OfNullable(locale).Map(l => l.ToLanguageTag()).OrElse(null), Optional<TimeZoneInfo>.OfNullable(timeZone).Map(tz => tz.Id).OrElse(null))
     {
     }
@@ -23,48 +23,48 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
     {
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
-        pw.Println((TEST_ENV_LEAD + " codec=" + codec) + (", sim=" + similarity) + (", locale=" + locale) + (", timezone=" + timeZone));
-        pw.Println("NOTE: " + (JavaSystem.GetProperty("os.name") + " ") + (JavaSystem.GetProperty("os.version") + " ") + (JavaSystem.GetProperty("os.arch") + "/" + JavaSystem.GetProperty("java.vendor")) + (" " + JavaSystem.GetProperty("java.version")) + (" " + (Constants.JRE_IS_64BIT ? "(64-bit)" : "(32-bit)") + "/" + "cpus=" + Runtime.GetRuntime().AvailableProcessors() + ",") + ("threads=" + Process.GetCurrentProcess().Threads.Count + ",") + ("free=" + Runtime.GetRuntime().FreeMemory() + ",") + ("total=" + Runtime.GetRuntime().TotalMemory()));
+        pw.Println((TestEnvLead + " codec=" + codec) + (", sim=" + similarity) + (", locale=" + locale) + (", timezone=" + timeZone));
+        pw.Println("NOTE: " + (JavaSystem.GetProperty("os.name") + " ") + (JavaSystem.GetProperty("os.version") + " ") + (JavaSystem.GetProperty("os.arch") + "/" + JavaSystem.GetProperty("java.vendor")) + (" " + JavaSystem.GetProperty("java.version")) + (" " + (Constants.JreIs64bit ? "(64-bit)" : "(32-bit)") + "/" + "cpus=" + Runtime.GetRuntime().AvailableProcessors() + ",") + ("threads=" + Process.GetCurrentProcess().Threads.Count + ",") + ("free=" + Runtime.GetRuntime().FreeMemory() + ",") + ("total=" + Runtime.GetRuntime().TotalMemory()));
         pw.Flush();
         return sw.ToString();
     }
 
     internal virtual string GetAdditionalFailureInfo(string seed, Action<StringBuilder> extraArguments)
     {
-        if (TEST_LINE_DOCS_FILE.EndsWith(JENKINS_LARGE_LINE_DOCS_FILE, StringComparison.Ordinal))
+        if (TestLineDocsFile.EndsWith(JenkinsLargeLineDocsFile, StringComparison.Ordinal))
         {
-            JavaSystem.Err.Println("NOTE: large line-docs file was used in this run. You have to download " + "it manually ('gradlew getEnWikiRandomLines') and use -P" + TEST_LINE_DOCS_FILE + "=... property to point to it.");
+            JavaSystem.Err.Println("NOTE: large line-docs file was used in this run. You have to download " + "it manually ('gradlew getEnWikiRandomLines') and use -P" + TestLineDocsFile + "=... property to point to it.");
         }
 
         StringBuilder b = new StringBuilder();
-        b.Append(TEST_REPRO_LEAD + " gradlew test ");
+        b.Append(TestReproLead + " gradlew test ");
         extraArguments.Accept(b);
         // Pass the master seed.
         AddVmOpt(b, "tests.seed", seed);
         AddVmOpt(b, "tests.jvmargs", JavaSystem.GetProperty("tests.jvmargs"));
         // Test groups and multipliers.
-        if (RANDOM_MULTIPLIER != DefaultRandomMultiplier())
-            AddVmOpt(b, "tests.multiplier", RANDOM_MULTIPLIER);
-        if (TEST_NIGHTLY)
-            AddVmOpt(b, SYSPROP_NIGHTLY, TEST_NIGHTLY);
-        if (TEST_WEEKLY)
-            AddVmOpt(b, SYSPROP_WEEKLY, TEST_WEEKLY);
-        if (TEST_MONSTER)
-            AddVmOpt(b, SYSPROP_MONSTER, TEST_MONSTER);
-        if (TEST_AWAITSFIX)
-            AddVmOpt(b, SYSPROP_AWAITSFIX, TEST_AWAITSFIX);
+        if (RandomMultiplier != DefaultRandomMultiplier())
+            AddVmOpt(b, "tests.multiplier", RandomMultiplier);
+        if (TestNightly)
+            AddVmOpt(b, SyspropNightly, TestNightly);
+        if (TestWeekly)
+            AddVmOpt(b, SyspropWeekly, TestWeekly);
+        if (TestMonster)
+            AddVmOpt(b, SyspropMonster, TestMonster);
+        if (TestAwaitsfix)
+            AddVmOpt(b, SyspropAwaitsfix, TestAwaitsfix);
         // Codec, postings, directories.
-        if (!TEST_CODEC.Equals("random"))
-            AddVmOpt(b, "tests.codec", TEST_CODEC);
-        if (!TEST_POSTINGSFORMAT.Equals("random"))
-            AddVmOpt(b, "tests.postingsformat", TEST_POSTINGSFORMAT);
-        if (!TEST_DOCVALUESFORMAT.Equals("random"))
-            AddVmOpt(b, "tests.docvaluesformat", TEST_DOCVALUESFORMAT);
-        if (!TEST_DIRECTORY.Equals("random"))
-            AddVmOpt(b, "tests.directory", TEST_DIRECTORY);
+        if (!TestCodec.Equals("random"))
+            AddVmOpt(b, "tests.codec", TestCodec);
+        if (!TestPostingsformat.Equals("random"))
+            AddVmOpt(b, "tests.postingsformat", TestPostingsformat);
+        if (!TestDocvaluesformat.Equals("random"))
+            AddVmOpt(b, "tests.docvaluesformat", TestDocvaluesformat);
+        if (!TestDirectoryName.Equals("random"))
+            AddVmOpt(b, "tests.directory", TestDirectoryName);
         // Environment.
-        if (!TEST_LINE_DOCS_FILE.Equals(DEFAULT_LINE_DOCS_FILE))
-            AddVmOpt(b, "tests.linedocsfile", TEST_LINE_DOCS_FILE);
+        if (!TestLineDocsFile.Equals(DefaultLineDocsFile))
+            AddVmOpt(b, "tests.linedocsfile", TestLineDocsFile);
         if (locale != null)
         {
             AddVmOpt(b, "tests.locale", locale);
@@ -75,7 +75,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
             AddVmOpt(b, "tests.timezone", timeZone);
         }
 
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             AddVmOpt(b, "tests.asserts", "true");
         }

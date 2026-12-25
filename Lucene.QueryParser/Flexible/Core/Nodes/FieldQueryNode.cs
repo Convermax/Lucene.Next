@@ -55,12 +55,12 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
 
     public virtual CharSequence GetTermEscaped(IEscapeQuerySyntax escaper)
     {
-        return escaper.Escape(this.text, Locale.GetDefault(), IEscapeQuerySyntax.Type.NORMAL);
+        return escaper.Escape(this.text, Locale.GetDefault(), IEscapeQuerySyntax.Type.Normal);
     }
 
     protected virtual ICharSequence GetTermEscapeQuoted(IEscapeQuerySyntax escaper)
     {
-        return escaper.Escape(this.text, Locale.GetDefault(), IEscapeQuerySyntax.Type.STRING);
+        return escaper.Escape(this.text, Locale.GetDefault(), IEscapeQuerySyntax.Type.String);
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)

@@ -5,10 +5,10 @@ namespace Lucene.Util.Fst;
 
 [SkippableFact("Requires tons of heap to run (30 GB hits OOME but 35 GB passes after ~4.5 hours)")]
 [SuppressSysoutChecks(bugUrl: "test prints helpful progress reports with time")]
-[TimeoutSuite(millis: 100 * TimeUnits.HOUR)]
+[TimeoutSuite(millis: 100 * TimeUnits.Hour)]
 public class Test2BFST : LuceneTestCase
 {
-    private static readonly long LIMIT = 3L * 1024 * 1024 * 1024;
+    private static readonly long Limit = 3L * 1024 * 1024 * 1024;
     public virtual void Test()
     {
         int[] ints = new int[7];
@@ -22,7 +22,7 @@ public class Test2BFST : LuceneTestCase
                 JavaSystem.Out.Println("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
                 Outputs<object> outputs = NoOutputs.GetSingleton();
                 object NO_OUTPUT = outputs.GetNoOutput();
-                FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.InputType.BYTE1, outputs).Build();
+                FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.InputType.Byte1, outputs).Build();
                 int count = 0;
                 Random r = new Random(seed);
                 int[] ints2 = new int[200];
@@ -102,10 +102,10 @@ public class Test2BFST : LuceneTestCase
                     if (verify == 0)
                     {
                         JavaSystem.Out.Println("\nTEST: save/load FST and re-verify");
-                        IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+                        IndexOutput @out = dir.CreateOutput("fst", IOContext.Default);
                         fst.Save(@out, @out);
                         @out.Dispose();
-                        IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
+                        IndexInput @in = dir.OpenInput("fst", IOContext.Default);
                         fst = new FST<object>(FST.ReadMetadata(@in, outputs), @in);
                         @in.Dispose();
                     }
@@ -121,7 +121,7 @@ public class Test2BFST : LuceneTestCase
             {
                 JavaSystem.Out.Println("\nTEST: 3 GB size; outputs=bytes");
                 Outputs<BytesRef> outputs = ByteSequenceOutputs.GetSingleton();
-                FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.BYTE1, outputs).Build();
+                FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.Byte1, outputs).Build();
                 byte[] outputBytes = new byte[20];
                 BytesRef output = new BytesRef(outputBytes);
                 Arrays.Fill(ints, 0);
@@ -141,7 +141,7 @@ public class Test2BFST : LuceneTestCase
                             JavaSystem.Out.Println(count + "...: " + size + " bytes");
                         }
 
-                        if (size > LIMIT)
+                        if (size > Limit)
                         {
                             break;
                         }
@@ -193,10 +193,10 @@ public class Test2BFST : LuceneTestCase
                     if (verify == 0)
                     {
                         JavaSystem.Out.Println("\nTEST: save/load FST and re-verify");
-                        IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+                        IndexOutput @out = dir.CreateOutput("fst", IOContext.Default);
                         fst.Save(@out, @out);
                         @out.Dispose();
-                        IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
+                        IndexInput @in = dir.OpenInput("fst", IOContext.Default);
                         fst = new FST<BytesRef>(FST.ReadMetadata(@in, outputs), @in);
                         @in.Dispose();
                     }
@@ -212,7 +212,7 @@ public class Test2BFST : LuceneTestCase
             {
                 JavaSystem.Out.Println("\nTEST: 3 GB size; outputs=long");
                 Outputs<Long> outputs = PositiveIntOutputs.GetSingleton();
-                FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
+                FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.Byte1, outputs).Build();
                 Long output = 1;
                 Arrays.Fill(ints, 0);
                 int count = 0;
@@ -231,7 +231,7 @@ public class Test2BFST : LuceneTestCase
                             JavaSystem.Out.Println(count + "...: " + size + " bytes");
                         }
 
-                        if (size > LIMIT)
+                        if (size > Limit)
                         {
                             break;
                         }
@@ -285,10 +285,10 @@ public class Test2BFST : LuceneTestCase
                     if (verify == 0)
                     {
                         JavaSystem.Out.Println("\nTEST: save/load FST and re-verify");
-                        IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+                        IndexOutput @out = dir.CreateOutput("fst", IOContext.Default);
                         fst.Save(@out, @out);
                         @out.Dispose();
-                        IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
+                        IndexInput @in = dir.OpenInput("fst", IOContext.Default);
                         fst = new FST<Long>(FST.ReadMetadata(@in, outputs), @in);
                         @in.Dispose();
                     }

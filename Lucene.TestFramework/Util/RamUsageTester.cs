@@ -134,7 +134,7 @@ public sealed class RamUsageTester
         Predicate<Type> isSystemModule = (clazz) => clazz.GetName().StartsWith("System.", StringComparison.Ordinal);
         // Java 9+: Best guess for some known types, as we cannot precisely look into runtime
         // classes:
-        if (SIMPLE_TYPES.TryGetValue(obClazz, out ToLongFunction<object>? func))
+        if (SimpleTypes.TryGetValue(obClazz, out ToLongFunction<object>? func))
         {
             // some simple type like String where the size is easy to get from public
             // properties
@@ -152,12 +152,12 @@ public sealed class RamUsageTester
         else if (isSystemModule.Test(obClazz) && ob is IDictionary dic)
         {
             IReadOnlyList<object> values = dic.Keys.Cast<object>().Concat(dic.Values.Cast<object>()).ToList();
-            return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
+            return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NumBytesArrayHeader, values, stack) + RamUsageEstimator.NumBytesArrayHeader;
         }
         else if (isSystemModule.Test(obClazz) && ob is ICollection)
         {
             IReadOnlyList<object> values = ((ICollection)ob).Cast<object>().ToHashSet().ToList();
-            return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
+            return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NumBytesArrayHeader, values, stack) + RamUsageEstimator.NumBytesArrayHeader;
         }
 
         ClassCache? cachedInfo = classCache.GetValueOrDefault(obClazz);
@@ -229,7 +229,7 @@ public sealed class RamUsageTester
     /// their public properties. This is needed for Java 9, which does not allow to look into runtime
     /// class fields.
     /// </summary>
-    private static readonly IDictionary<Type, ToLongFunction<object>> SIMPLE_TYPES = Collections.UnmodifiableMap(new AnonymousIdentityHashMap());
+    private static readonly IDictionary<Type, ToLongFunction<object>> SimpleTypes = Collections.UnmodifiableMap(new AnonymousIdentityHashMap());
     private sealed class AnonymousIdentityHashMap : IdentityHashMap<Type, ToLongFunction<object>>
     {
         internal AnonymousIdentityHashMap()
@@ -268,7 +268,7 @@ public sealed class RamUsageTester
 
         private long CharArraySize(int len)
         {
-            return RamUsageEstimator.AlignObjectSize((long)RamUsageEstimator.NUM_BYTES_ARRAY_HEADER + (long)sizeof(char) * len);
+            return RamUsageEstimator.AlignObjectSize((long)RamUsageEstimator.NumBytesArrayHeader + (long)sizeof(char) * len);
         }
     }
 
@@ -286,7 +286,7 @@ public sealed class RamUsageTester
     private static ClassCache CreateCacheEntry(Type clazz)
     {
         ClassCache cachedInfo;
-        long shallowInstanceSize = RamUsageEstimator.NUM_BYTES_OBJECT_HEADER;
+        long shallowInstanceSize = RamUsageEstimator.NumBytesObjectHeader;
         List<FieldInfo> referenceFields = new List<FieldInfo>(32);
         for (Type c = clazz; c != null; c = c.GetSuperclass())
         {
@@ -327,6 +327,6 @@ public sealed class RamUsageTester
 
     private static long ByteArraySize(int len)
     {
-        return RamUsageEstimator.AlignObjectSize((long)RamUsageEstimator.NUM_BYTES_ARRAY_HEADER + len);
+        return RamUsageEstimator.AlignObjectSize((long)RamUsageEstimator.NumBytesArrayHeader + len);
     }
 }

@@ -13,15 +13,15 @@ namespace Lucene.Search;
 /// </summary>
 internal class RandomIndexBuilder
 {
-    internal static readonly int[] INTERESTING_DOC_COUNTS = InterestingDocCounts();
+    internal static readonly int[] interestingDocCounts = InterestingDocCounts();
 
     private static int[] InterestingDocCounts()
     {
-        int w = DenseConjunctionBulkScorer.WINDOW_SIZE;
+        int w = DenseConjunctionBulkScorer.WindowSize;
         // BooleanScorer's window and the DV skip-index interval (Lucene90DocValuesFormat, private)
         // are the same size today; if this trips, add their boundaries separately.
-        if (Asserts.Enabled && !(BooleanScorer.SIZE == w))
-            throw new InvalidOperationException(Convert.ToString(BooleanScorer.SIZE));
+        if (Asserts.Enabled && !(BooleanScorer.Size == w))
+            throw new InvalidOperationException(Convert.ToString(BooleanScorer.Size));
         return new int[] { 0, 1, w / 8, w / 4, w / 2 - 1, w / 2, w / 2 + 1, w - 1, w, w + 1, 2 * w, 2 * w + 1 };
     }
 
@@ -33,7 +33,7 @@ internal class RandomIndexBuilder
     /// </summary>
     private enum ValueLayout
     {
-        CYCLIC, CLUSTERED, RANDOM
+        Cyclic, Clustered, Random
     }
 
     internal RandomIndexBuilder(Random random)
@@ -63,7 +63,7 @@ internal class RandomIndexBuilder
             for (int i = 0; i < numDocs; i++)
             {
                 Document doc = new Document();
-                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.No));
                 foreach (FieldSpec spec in specs)
                 {
                     AddFieldValue(doc, spec, i);
@@ -89,7 +89,7 @@ internal class RandomIndexBuilder
                 {
                     int id = random.NextInt(numDocs);
                     Document doc = new Document();
-                    doc.Add(new StringField("id", Convert.ToString(id), Field.Store.NO));
+                    doc.Add(new StringField("id", Convert.ToString(id), Field.Store.No));
                     foreach (FieldSpec spec in specs)
                     {
                         AddFieldValue(doc, spec, id);
@@ -112,10 +112,10 @@ internal class RandomIndexBuilder
     {
         if (random.NextInt(3) == 0)
         {
-            return INTERESTING_DOC_COUNTS[random.NextInt(INTERESTING_DOC_COUNTS.Length)];
+            return interestingDocCounts[random.NextInt(interestingDocCounts.Length)];
         }
 
-        return TestUtil.NextInt(random, 1, INTERESTING_DOC_COUNTS[INTERESTING_DOC_COUNTS.Length - 1]);
+        return TestUtil.NextInt(random, 1, interestingDocCounts[interestingDocCounts.Length - 1]);
     }
 
     private int PickMissingOneIn()
@@ -136,10 +136,10 @@ internal class RandomIndexBuilder
     private IList<FieldSpec> BuildSpecs(int lowCard, int highCard)
     {
         IList<FieldSpec> specs = new List<FieldSpec>();
-        specs.Add(FieldSpec.Keyword("f_kw", FieldSpec.FieldKind.INDEXED_KEYWORD, MakeTerms("kw", lowCard)));
-        specs.Add(FieldSpec.Keyword("f_dv_kw", FieldSpec.FieldKind.DV_KEYWORD, MakeTerms("dv", lowCard)));
-        specs.Add(FieldSpec.Numeric("f_dv_num", FieldSpec.FieldKind.DV_NUMERIC, 0L, highCard - 1L));
-        specs.Add(FieldSpec.Numeric("f_pt", FieldSpec.FieldKind.POINT_LONG, 0L, highCard - 1L));
+        specs.Add(FieldSpec.Keyword("f_kw", FieldSpec.FieldKind.IndexedKeyword, MakeTerms("kw", lowCard)));
+        specs.Add(FieldSpec.Keyword("f_dv_kw", FieldSpec.FieldKind.DvKeyword, MakeTerms("dv", lowCard)));
+        specs.Add(FieldSpec.Numeric("f_dv_num", FieldSpec.FieldKind.DvNumeric, 0L, highCard - 1L));
+        specs.Add(FieldSpec.Numeric("f_pt", FieldSpec.FieldKind.PointLong, 0L, highCard - 1L));
         return specs;
     }
 
@@ -158,9 +158,9 @@ internal class RandomIndexBuilder
     {
         return layout switch
         {
-            ValueLayout.CYCLIC => docId % n,
-            ValueLayout.CLUSTERED => (int)((long)docId * n / numDocs),
-            ValueLayout.RANDOM => random.NextInt(n),
+            ValueLayout.Cyclic => docId % n,
+            ValueLayout.Clustered => (int)((long)docId * n / numDocs),
+            ValueLayout.Random => random.NextInt(n),
             _ => throw new InvalidOperationException()
         };
     }
@@ -169,14 +169,14 @@ internal class RandomIndexBuilder
     {
         switch (spec.kind)
         {
-            case FieldSpec.FieldKind.INDEXED_KEYWORD:
+            case FieldSpec.FieldKind.IndexedKeyword:
                 {
                     BytesRef term = spec.terms[OrdinalFor(docId, spec.terms.Count)];
-                    doc.Add(new StringField(spec.name, term.Utf8ToString(), Field.Store.NO));
+                    doc.Add(new StringField(spec.name, term.Utf8ToString(), Field.Store.No));
                 }
 
                 break;
-            case FieldSpec.FieldKind.DV_KEYWORD:
+            case FieldSpec.FieldKind.DvKeyword:
                 {
                     BytesRef term = spec.terms[OrdinalFor(docId, spec.terms.Count)];
                     if (Present(dvKeywordMissingOneIn))
@@ -186,7 +186,7 @@ internal class RandomIndexBuilder
                 }
 
                 break;
-            case FieldSpec.FieldKind.DV_NUMERIC:
+            case FieldSpec.FieldKind.DvNumeric:
                 {
                     long val = spec.minValue + OrdinalFor(docId, (int)(spec.maxValue - spec.minValue + 1));
                     if (Present(dvNumericMissingOneIn))
@@ -197,7 +197,7 @@ internal class RandomIndexBuilder
                 }
 
                 break;
-            case FieldSpec.FieldKind.POINT_LONG:
+            case FieldSpec.FieldKind.PointLong:
                 {
                     long val = spec.minValue + OrdinalFor(docId, (int)(spec.maxValue - spec.minValue + 1));
                     doc.Add(new LongPoint(spec.name + "_point", val));

@@ -9,7 +9,7 @@ namespace Lucene.Analysis.Morph;
 /// </summary>
 public abstract class ConnectionCosts
 {
-    public static readonly string FILENAME_SUFFIX = ".dat";
+    public static readonly string FilenameSuffix = ".dat";
     private readonly ByteBuffer buffer;
     private readonly int forwardSize;
     protected ConnectionCosts(IOSupplier<Stream> connectionCostResource, string connectionCostsCodecHeader, int dictCodecVersion)

@@ -16,7 +16,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
         for (int i = 0; i < n; i++)
         {
             Document d = new Document();
-            d.Add(NewTextField("default", "ones ", Field.Store.YES));
+            d.Add(NewTextField("default", "ones ", Field.Store.Yes));
             writer.AddDocument(d);
         }
 
@@ -40,7 +40,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
 
     public virtual void TestExponentialRate()
     {
-        int MAX_DOCS = DocIdSetIterator.NO_MORE_DOCS - 1;
+        int MAX_DOCS = DocIdSetIterator.NoMoreDocs - 1;
         var bulkScorer = new AnonymousBulkScorer(MAX_DOCS);
         var scorer = new TimeLimitingBulkScorer(bulkScorer, new QueryTimeoutImpl(-1).ShouldExit);
         scorer.Score(DummyCollector(), new IBits.MatchAllBits(int.MaxValue), 0, MAX_DOCS);
@@ -48,7 +48,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
 
     private sealed class AnonymousBulkScorer : BulkScorer
     {
-        internal int expectedInterval = TimeLimitingBulkScorer.INTERVAL;
+        internal int expectedInterval = TimeLimitingBulkScorer.Interval;
         internal int lastMax = 0;
         internal int lastInterval = 0;
         public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
@@ -60,7 +60,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
             AssertTrue("Documents skipped", lastMax == min);
             // the difference should be exactly the step except the last run where the difference is
             // smaller since there are not enough docs
-            AssertTrue("Incorrect rate encountered", max == MAX_DOCS ? expectedInterval >= difference : expectedInterval == difference);
+            AssertTrue("Incorrect rate encountered", max == MaxDocs ? expectedInterval >= difference : expectedInterval == difference);
             lastMax = max;
             lastInterval = difference;
             // use integer sum since the exponential growth formula yields different result due to
@@ -80,10 +80,10 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
             return 1;
         }
 
-        private readonly int MAX_DOCS;
+        private readonly int MaxDocs;
         public AnonymousBulkScorer(int MAX_DOCS)
         {
-            this.MAX_DOCS = MAX_DOCS;
+            this.MaxDocs = MAX_DOCS;
         }
     }
 
@@ -122,7 +122,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
     {
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.CompleteNoScores;
         }
 
         public override void Collect(int doc)

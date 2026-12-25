@@ -9,14 +9,14 @@ namespace Lucene.Util;
 /// start position returned when they are appended.
 /// </para>
 /// <para>
-/// The <see cref="BytesRef"/> is written so it never crosses the <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/>
-/// boundary. The limit of the largest <see cref="BytesRef"/> is therefore <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/>-2 bytes.
+/// The <see cref="BytesRef"/> is written so it never crosses the <see cref="ByteBlockPool.ByteBlockSize"/>
+/// boundary. The limit of the largest <see cref="BytesRef"/> is therefore <see cref="ByteBlockPool.ByteBlockSize"/>-2 bytes.
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class BytesRefBlockPool : IAccountable
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefBlockPool));
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefBlockPool));
     private readonly ByteBlockPool byteBlockPool;
     public BytesRefBlockPool()
     {
@@ -43,8 +43,8 @@ public class BytesRefBlockPool : IAccountable
     /// <seealso cref="FillBytesRef(BytesRef, int)"/>
     public virtual void FillBytesRef(BytesRef term, int start)
     {
-        byte[] bytes = term.bytes = byteBlockPool.GetBuffer(start >> BYTE_BLOCK_SHIFT);
-        int pos = start & BYTE_BLOCK_MASK;
+        byte[] bytes = term.bytes = byteBlockPool.GetBuffer(start >> ByteBlockShift);
+        int pos = start & ByteBlockMask;
         if ((bytes[pos] & 0x80) == 0)
         {
             // length is 1 byte
@@ -54,7 +54,7 @@ public class BytesRefBlockPool : IAccountable
         else
         {
             // length is 2 bytes
-            term.length = ((short)BitUtil.VH_BE_SHORT.Get(bytes, pos)) & 0x7FFF;
+            term.length = ((short)BitUtil.VhBeShort.Get(bytes, pos)) & 0x7FFF;
             term.offset = pos + 2;
         }
 
@@ -71,11 +71,11 @@ public class BytesRefBlockPool : IAccountable
     {
         int length = bytes.length;
         int len2 = 2 + bytes.length;
-        if (len2 + byteBlockPool.byteUpto > BYTE_BLOCK_SIZE)
+        if (len2 + byteBlockPool.byteUpto > ByteBlockSize)
         {
-            if (len2 > BYTE_BLOCK_SIZE)
+            if (len2 > ByteBlockSize)
             {
-                throw new BytesRefHash.MaxBytesLengthExceededException("bytes can be at most " + (BYTE_BLOCK_SIZE - 2) + " in length; got " + bytes.length);
+                throw new BytesRefHash.MaxBytesLengthExceededException("bytes can be at most " + (ByteBlockSize - 2) + " in length; got " + bytes.length);
             }
 
             byteBlockPool.NextBuffer();
@@ -100,7 +100,7 @@ public class BytesRefBlockPool : IAccountable
         else
         {
             // 2 byte to store length
-            BitUtil.VH_BE_SHORT.Set(buffer, bufferUpto, (short)(length | 0x8000));
+            BitUtil.VhBeShort.Set(buffer, bufferUpto, (short)(length | 0x8000));
             byteBlockPool.byteUpto += length + 2;
             Array.Copy(bytes.bytes, bytes.offset, buffer, bufferUpto + 2, length);
         }
@@ -121,8 +121,8 @@ public class BytesRefBlockPool : IAccountable
     /// </summary>
     internal virtual int Hash(int start)
     {
-        int offset = start & BYTE_BLOCK_MASK;
-        byte[] bytes = byteBlockPool.GetBuffer(start >> BYTE_BLOCK_SHIFT);
+        int offset = start & ByteBlockMask;
+        byte[] bytes = byteBlockPool.GetBuffer(start >> ByteBlockShift);
         int len;
         int pos;
         if ((bytes[offset] & 0x80) == 0)
@@ -133,7 +133,7 @@ public class BytesRefBlockPool : IAccountable
         }
         else
         {
-            len = ((short)BitUtil.VH_BE_SHORT.Get(bytes, offset)) & 0x7FFF;
+            len = ((short)BitUtil.VhBeShort.Get(bytes, offset)) & 0x7FFF;
             pos = offset + 2;
         }
 
@@ -154,8 +154,8 @@ public class BytesRefBlockPool : IAccountable
     /// </summary>
     internal virtual bool Equals(int start, BytesRef b)
     {
-        byte[] bytes = byteBlockPool.GetBuffer(start >> BYTE_BLOCK_SHIFT);
-        int pos = start & BYTE_BLOCK_MASK;
+        byte[] bytes = byteBlockPool.GetBuffer(start >> ByteBlockShift);
+        int pos = start & ByteBlockMask;
         int length;
         int offset;
         if ((bytes[pos] & 0x80) == 0)
@@ -167,7 +167,7 @@ public class BytesRefBlockPool : IAccountable
         else
         {
             // length is 2 bytes
-            length = ((short)BitUtil.VH_BE_SHORT.Get(bytes, pos)) & 0x7FFF;
+            length = ((short)BitUtil.VhBeShort.Get(bytes, pos)) & 0x7FFF;
             offset = pos + 2;
         }
 
@@ -176,6 +176,6 @@ public class BytesRefBlockPool : IAccountable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES + byteBlockPool.RamBytesUsed();
+        return BaseRamBytes + byteBlockPool.RamBytesUsed();
     }
 }

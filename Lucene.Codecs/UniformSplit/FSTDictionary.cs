@@ -163,7 +163,7 @@ public class FSTDictionary : IIndexDictionary
         public Builder()
         {
             PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-            fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
+            fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.Byte1, outputs).Build();
             scratchInts = new IntsRefBuilder();
         }
 

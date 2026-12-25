@@ -22,7 +22,7 @@ public class GalicianStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "galicianStem";
+    public static readonly string Name = "galicianStem";
     /// <summary>
     /// Creates a new GalicianStemFilterFactory
     /// </summary>

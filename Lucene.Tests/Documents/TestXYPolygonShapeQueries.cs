@@ -7,7 +7,7 @@ public class TestXYPolygonShapeQueries : BaseXYShapeTestCase
 {
     protected override ShapeType GetShapeType()
     {
-        return ShapeType.POLYGON;
+        return ShapeType.Polygon;
     }
 
     protected override Field[] CreateIndexableFields(string field, object polygon)
@@ -17,7 +17,7 @@ public class TestXYPolygonShapeQueries : BaseXYShapeTestCase
 
     protected override Validator GetValidator()
     {
-        return new PolygonValidator(this.ENCODER);
+        return new PolygonValidator(this.encoder);
     }
 
     internal class PolygonValidator : Validator
@@ -29,9 +29,9 @@ public class TestXYPolygonShapeQueries : BaseXYShapeTestCase
         public override bool TestComponentQuery(IComponent2D query, object o)
         {
             XYPolygon polygon = (XYPolygon)o;
-            if (queryRelation == QueryRelation.CONTAINS)
+            if (queryRelation == QueryRelation.Contains)
             {
-                return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", polygon)) == IComponent2D.WithinRelation.CANDIDATE;
+                return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", polygon)) == IComponent2D.WithinRelation.Candidate;
             }
 
             return TestComponentQuery(query, XYShape.CreateIndexableFields("dummy", polygon));

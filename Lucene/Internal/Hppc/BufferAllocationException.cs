@@ -22,7 +22,7 @@ public class BufferAllocationException : Exception
     {
         try
         {
-            return String.Format(Locale.ROOT, message, args);
+            return String.Format(Locale.Root, message, args);
         }
         catch (FormatException e)
         {

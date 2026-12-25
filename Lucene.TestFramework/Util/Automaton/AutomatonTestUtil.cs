@@ -8,11 +8,11 @@ public class AutomatonTestUtil : JUnitAssert
     /// <summary>
     /// Default maximum number of states that {@link Operations#determinize} should create.
     /// </summary>
-    public static readonly int DEFAULT_MAX_DETERMINIZED_STATES = 1000000;
+    public static readonly int DefaultMaxDeterminizedStates = 1000000;
     /// <summary>
     /// Maximum level of recursion allowed in recursive operations.
     /// </summary>
-    public static readonly int MAX_RECURSION_LEVEL = 1000;
+    public static readonly int MaxRecursionLevel = 1000;
     /// <summary>
     /// Returns an automaton that accepts the difference of the languages of the given automata.
     ///
@@ -52,7 +52,7 @@ public class AutomatonTestUtil : JUnitAssert
                 continue;
             try
             {
-                new RegExp(regexp, RegExp.NONE);
+                new RegExp(regexp, RegExp.None);
                 return regexp;
             }
             catch (Exception)
@@ -122,29 +122,29 @@ public class AutomatonTestUtil : JUnitAssert
     private static int GetRandomCodePoint(Random r, int min, int max)
     {
         int code;
-        if (max < UnicodeUtil.UNI_SUR_HIGH_START || min > UnicodeUtil.UNI_SUR_HIGH_END)
+        if (max < UnicodeUtil.UniSurHighStart || min > UnicodeUtil.UniSurHighEnd)
         {
             // easy: entire range is before or after surrogates
             code = min + r.NextInt(max - min + 1);
         }
-        else if (min >= UnicodeUtil.UNI_SUR_HIGH_START)
+        else if (min >= UnicodeUtil.UniSurHighStart)
         {
-            if (max > UnicodeUtil.UNI_SUR_LOW_END)
+            if (max > UnicodeUtil.UniSurLowEnd)
             {
                 // after surrogates
-                code = 1 + UnicodeUtil.UNI_SUR_LOW_END + r.NextInt(max - UnicodeUtil.UNI_SUR_LOW_END);
+                code = 1 + UnicodeUtil.UniSurLowEnd + r.NextInt(max - UnicodeUtil.UniSurLowEnd);
             }
             else
             {
                 throw new ArgumentException("transition accepts only surrogates: min=" + min + " max=" + max);
             }
         }
-        else if (max <= UnicodeUtil.UNI_SUR_LOW_END)
+        else if (max <= UnicodeUtil.UniSurLowEnd)
         {
-            if (min < UnicodeUtil.UNI_SUR_HIGH_START)
+            if (min < UnicodeUtil.UniSurHighStart)
             {
                 // before surrogates
-                code = min + r.NextInt(UnicodeUtil.UNI_SUR_HIGH_START - min);
+                code = min + r.NextInt(UnicodeUtil.UniSurHighStart - min);
             }
             else
             {
@@ -154,8 +154,8 @@ public class AutomatonTestUtil : JUnitAssert
         else
         {
             // range includes all surrogates
-            int gap1 = UnicodeUtil.UNI_SUR_HIGH_START - min;
-            int gap2 = max - UnicodeUtil.UNI_SUR_LOW_END;
+            int gap1 = UnicodeUtil.UniSurHighStart - min;
+            int gap2 = max - UnicodeUtil.UniSurLowEnd;
             int c = r.NextInt(gap1 + gap2);
             if (c < gap1)
             {
@@ -163,11 +163,11 @@ public class AutomatonTestUtil : JUnitAssert
             }
             else
             {
-                code = UnicodeUtil.UNI_SUR_LOW_END + c - gap1 + 1;
+                code = UnicodeUtil.UniSurLowEnd + c - gap1 + 1;
             }
         }
 
-        if (Asserts.Enabled && !(code >= min && code <= max && (code < UnicodeUtil.UNI_SUR_HIGH_START || code > UnicodeUtil.UNI_SUR_LOW_END)))
+        if (Asserts.Enabled && !(code >= min && code <= max && (code < UnicodeUtil.UniSurHighStart || code > UnicodeUtil.UniSurLowEnd)))
             throw new InvalidOperationException("code=" + code + " min=" + min + " max=" + max);
         return code;
     }
@@ -319,10 +319,10 @@ public class AutomatonTestUtil : JUnitAssert
         {
             try
             {
-                Lucene.Util.Automaton.Automaton a1 = new RegExp(AutomatonTestUtil.RandomRegexp(random), RegExp.NONE).ToAutomaton();
+                Lucene.Util.Automaton.Automaton a1 = new RegExp(AutomatonTestUtil.RandomRegexp(random), RegExp.None).ToAutomaton();
                 if (random.NextBoolean())
                 {
-                    a1 = Operations.Complement(a1, DEFAULT_MAX_DETERMINIZED_STATES);
+                    a1 = Operations.Complement(a1, DefaultMaxDeterminizedStates);
                 }
 
                 return a1;
@@ -351,7 +351,7 @@ public class AutomatonTestUtil : JUnitAssert
             case 2:
                 return Operations.Intersection(a1, a2);
             default:
-                return Minus(a1, a2, DEFAULT_MAX_DETERMINIZED_STATES);
+                return Minus(a1, a2, DefaultMaxDeterminizedStates);
         }
     }
 
@@ -653,7 +653,7 @@ public class AutomatonTestUtil : JUnitAssert
     // large automata could exceed java's stack so the maximum level of recursion is bounded to 1000
     private static bool IsFinite(Transition scratch, Lucene.Util.Automaton.Automaton a, int state, JavaBitSet path, JavaBitSet visited, int level)
     {
-        if (level > MAX_RECURSION_LEVEL)
+        if (level > MaxRecursionLevel)
         {
             throw new ArgumentException("input automaton is too large: " + level);
         }

@@ -57,8 +57,8 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// Basic Lucene point types behave like their java peers: for example <see cref="Lucene.Documents.IntPoint"/> represents
-/// a signed 32-bit <see cref="int"/>, supporting values ranging from <c>int.MIN_VALUE</c> to
-/// <c>int.MAX_VALUE</c>, ordered consistent with <c>int.CompareTo(int)</c>. In
+/// a signed 32-bit <see cref="int"/>, supporting values ranging from <c>int.MinValue</c> to
+/// <c>int.MaxValue</c>, ordered consistent with <c>int.CompareTo(int)</c>. In
 /// addition to indexing support, point classes also contain static methods (such as <see cref="Lucene.Documents.IntPoint.NewRangeQuery(string, int, int)"/>) for creating common queries. For example:
 /// </para>
 /// <code>
@@ -101,15 +101,15 @@ public abstract class PointValues
     /// <summary>
     /// Maximum number of bytes for each dimension
     /// </summary>
-    public static readonly int MAX_NUM_BYTES = 16;
+    public static readonly int MaxNumBytes = 16;
     /// <summary>
     /// Maximum number of dimensions
     /// </summary>
-    public static readonly int MAX_DIMENSIONS = BKDConfig.MAX_DIMS;
+    public static readonly int MaxDimensions = BKDConfig.MaxDims;
     /// <summary>
     /// Maximum number of index dimensions
     /// </summary>
-    public static readonly int MAX_INDEX_DIMENSIONS = BKDConfig.MAX_INDEX_DIMS;
+    public static readonly int MaxIndexDimensions = BKDConfig.MaxIndexDims;
     /// <summary>
     /// Return the cumulated number of points across all leaves of the given <see cref="IndexReader"/>.
     /// Leaves that do not have points for the given field are ignored.
@@ -254,15 +254,15 @@ public abstract class PointValues
         /// <summary>
         /// Return this if the cell is fully contained by the query
         /// </summary>
-        CELL_INSIDE_QUERY,
+        CellInsideQuery,
         /// <summary>
         /// Return this if the cell and query do not overlap
         /// </summary>
-        CELL_OUTSIDE_QUERY,
+        CellOutsideQuery,
         /// <summary>
         /// Return this if the cell partially overlaps the query
         /// </summary>
-        CELL_CROSSES_QUERY
+        CellCrossesQuery
     }
 
     /// <summary>
@@ -341,7 +341,7 @@ public abstract class PointValues
         public virtual void Visit(DocIdSetIterator iterator)
         {
             int docID;
-            while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((docID = iterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 Visit(docID);
             }
@@ -382,7 +382,7 @@ public abstract class PointValues
         public void DefaultVisit(DocIdSetIterator iterator, byte[] packedValue)
         {
             int docID;
-            while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((docID = iterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 Visit(docID, packedValue);
             }
@@ -418,13 +418,13 @@ public abstract class PointValues
         while (true)
         {
             PointValues.Relation compare = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
-            if (compare == Relation.CELL_INSIDE_QUERY)
+            if (compare == Relation.CellInsideQuery)
             {
                 // This cell is fully inside the query shape: recursively add all points in this cell
                 // without filtering
                 pointTree.VisitDocIDs(visitor);
             }
-            else if (compare == Relation.CELL_CROSSES_QUERY)
+            else if (compare == Relation.CellCrossesQuery)
             {
                 // The cell crosses the shape boundary, or the cell fully contains the query, so we fall
                 // through and do full filtering:
@@ -492,13 +492,13 @@ public abstract class PointValues
         PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
         switch (r)
         {
-            case Relation.CELL_OUTSIDE_QUERY:
+            case Relation.CellOutsideQuery:
                 // This cell is fully outside the query shape: no points added
                 return 0L;
-            case Relation.CELL_INSIDE_QUERY:
+            case Relation.CellInsideQuery:
                 // This cell is fully inside the query shape: add all points
                 return pointTree.Size();
-            case Relation.CELL_CROSSES_QUERY:
+            case Relation.CellCrossesQuery:
                 // The cell crosses the shape boundary: keep recursing
                 if (pointTree.MoveToChild())
                 {

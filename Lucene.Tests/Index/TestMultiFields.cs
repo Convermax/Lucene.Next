@@ -13,24 +13,24 @@ public class TestMultiFields : LuceneTestCase
         int num = AtLeast(2);
         for (int iter = 0; iter < num; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: iter=" + iter);
             }
 
             Directory dir = NewDirectory();
-            IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new AnonymousFilterMergePolicy(NoMergePolicy.INSTANCE)));
+            IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new AnonymousFilterMergePolicy(NoMergePolicy.Instance)));
             Dictionary<BytesRef, IList<int>> docs = new Dictionary<BytesRef, IList<int>>();
             HashSet<int> deleted = new HashSet<int>();
             IList<BytesRef> terms = new List<BytesRef>();
-            int numDocs = TestUtil.NextInt(Random(), 1, 100 * RANDOM_MULTIPLIER);
+            int numDocs = TestUtil.NextInt(Random(), 1, 100 * RandomMultiplier);
             Document doc = new Document();
-            Field f = NewStringField("field", "", Field.Store.NO);
+            Field f = NewStringField("field", "", Field.Store.No);
             doc.Add(f);
-            Field id = NewStringField("id", "", Field.Store.NO);
+            Field id = NewStringField("id", "", Field.Store.No);
             doc.Add(id);
             bool onlyUniqueTerms = Random().NextBoolean();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: onlyUniqueTerms=" + onlyUniqueTerms + " numDocs=" + numDocs);
             }
@@ -72,14 +72,14 @@ public class TestMultiFields : LuceneTestCase
                     int delID = Random().NextInt(i);
                     deleted.Add(delID);
                     w.DeleteDocuments(new Term("id", "" + delID));
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: delete " + delID);
                     }
                 }
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 IList<BytesRef> termsList = new List<BytesRef>(uniqueTerms);
                 Collections.Sort(termsList);
@@ -103,7 +103,7 @@ public class TestMultiFields : LuceneTestCase
 
             IndexReader reader = DirectoryReader.Open(w);
             w.Dispose();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: reader=" + reader);
             }
@@ -117,19 +117,19 @@ public class TestMultiFields : LuceneTestCase
             for (int i = 0; i < 100; i++)
             {
                 BytesRef term = terms[Random().NextInt(terms.Count)];
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: seek term=" + UnicodeUtil.ToHexString(term.Utf8ToString()) + " " + term);
                 }
 
-                PostingsEnum postingsEnum = TestUtil.Docs(Random(), reader, "field", term, null, PostingsEnum.NONE);
+                PostingsEnum postingsEnum = TestUtil.Docs(Random(), reader, "field", term, null, PostingsEnum.None);
                 AssertNotNull(postingsEnum);
                 foreach (int docID in docs[term])
                 {
                     AssertEquals(docID, postingsEnum.NextDoc());
                 }
 
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postingsEnum.NextDoc());
+                AssertEquals(DocIdSetIterator.NoMoreDocs, postingsEnum.NextDoc());
             }
 
             reader.Dispose();
@@ -156,14 +156,14 @@ public class TestMultiFields : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document d = new Document();
-        d.Add(NewStringField("f", "j", Field.Store.NO));
+        d.Add(NewStringField("f", "j", Field.Store.No));
         w.AddDocument(d);
         w.Commit();
         w.AddDocument(d);
         IndexReader r = DirectoryReader.Open(w);
         w.Dispose();
-        PostingsEnum d1 = TestUtil.Docs(Random(), r, "f", new BytesRef("j"), null, PostingsEnum.NONE);
-        PostingsEnum d2 = TestUtil.Docs(Random(), r, "f", new BytesRef("j"), null, PostingsEnum.NONE);
+        PostingsEnum d1 = TestUtil.Docs(Random(), r, "f", new BytesRef("j"), null, PostingsEnum.None);
+        PostingsEnum d2 = TestUtil.Docs(Random(), r, "f", new BytesRef("j"), null, PostingsEnum.None);
         AssertEquals(0, d1.NextDoc());
         AssertEquals(0, d2.NextDoc());
         r.Dispose();
@@ -175,16 +175,16 @@ public class TestMultiFields : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document d = new Document();
-        d.Add(NewStringField("f", "j", Field.Store.NO));
+        d.Add(NewStringField("f", "j", Field.Store.No));
         w.AddDocument(d);
         w.Commit();
         w.AddDocument(d);
         IndexReader r = DirectoryReader.Open(w);
         w.Dispose();
-        PostingsEnum de = MultiTerms.GetTermPostingsEnum(r, "f", new BytesRef("j"), (int)PostingsEnum.FREQS);
+        PostingsEnum de = MultiTerms.GetTermPostingsEnum(r, "f", new BytesRef("j"), (int)PostingsEnum.Freqs);
         AssertEquals(0, de.NextDoc());
         AssertEquals(1, de.NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, de.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, de.NextDoc());
         r.Dispose();
         dir.Dispose();
     }

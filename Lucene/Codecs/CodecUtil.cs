@@ -24,11 +24,11 @@ public sealed class CodecUtil
     /// <summary>
     /// Constant to identify the start of a codec header.
     /// </summary>
-    public static readonly int CODEC_MAGIC = 0x3fd76c17;
+    public static readonly int CodecMagic = 0x3fd76c17;
     /// <summary>
     /// Constant to identify the start of a codec footer.
     /// </summary>
-    public static readonly int FOOTER_MAGIC = ~CODEC_MAGIC;
+    public static readonly int FooterMagic = ~CodecMagic;
     /// <summary>
     /// <para>
     /// Writes a codec header, which records both a string to identify the file and a version number.
@@ -39,7 +39,7 @@ public sealed class CodecUtil
     /// </para>
     /// <list type="bullet">
     /// <item><description>Magic --&gt; Uint32. This identifies the start of the header.
-    ///       It is always <see cref="CODEC_MAGIC"/>.</description></item>
+    ///       It is always <see cref="CodecMagic"/>.</description></item>
     /// <item><description>CodecName --&gt; String. This is a string to identify this
     ///       file.</description></item>
     /// <item><description>Version --&gt; Uint32. Records the version of the file.</description></item>
@@ -64,7 +64,7 @@ public sealed class CodecUtil
             throw new ArgumentException("codec must be simple ASCII, less than 128 characters in length [got " + codec + "]");
         }
 
-        WriteBEInt(@out, CODEC_MAGIC);
+        WriteBEInt(@out, CodecMagic);
         @out.WriteString(codec);
         WriteBEInt(@out, version);
     }
@@ -106,7 +106,7 @@ public sealed class CodecUtil
     ///     than 255 characters in length.</exception>
     public static void WriteIndexHeader(DataOutput @out, string codec, int version, byte[] id, string suffix)
     {
-        if (id.Length != StringHelper.ID_LENGTH)
+        if (id.Length != StringHelper.IdLength)
         {
             throw new ArgumentException("Invalid id: " + StringHelper.IdToString(id));
         }
@@ -142,7 +142,7 @@ public sealed class CodecUtil
     /// <seealso cref="WriteIndexHeader(DataOutput, string, int, byte[], string)"/>
     public static int IndexHeaderLength(string codec, string suffix)
     {
-        return HeaderLength(codec) + StringHelper.ID_LENGTH + 1 + suffix.Length;
+        return HeaderLength(codec) + StringHelper.IdLength + 1 + suffix.Length;
     }
 
     /// <summary>
@@ -162,7 +162,7 @@ public sealed class CodecUtil
     /// <returns>The actual version found, when a valid header is found that matches <c>codec</c>,
     ///     with an actual version where <c>minVersion &lt;= actual &lt;= maxVersion</c>. Otherwise an
     ///     exception is thrown.</returns>
-    /// <exception cref="CorruptIndexException">If the first four bytes are not <see cref="CODEC_MAGIC"/>, or if the
+    /// <exception cref="CorruptIndexException">If the first four bytes are not <see cref="CodecMagic"/>, or if the
     ///     actual codec found is not <c>codec</c>.</exception>
     /// <exception cref="IndexFormatTooOldException">If the actual version is less than <c>minVersion</c>.</exception>
     /// <exception cref="IndexFormatTooNewException">If the actual version is greater than <c>maxVersion</c>.</exception>
@@ -172,9 +172,9 @@ public sealed class CodecUtil
     {
         // Safety to guard against reading a bogus string:
         int actualHeader = ReadBEInt(@in);
-        if (actualHeader != CODEC_MAGIC)
+        if (actualHeader != CodecMagic)
         {
-            throw new CorruptIndexException("codec header mismatch: actual header=" + actualHeader + " vs expected header=" + CODEC_MAGIC, @in);
+            throw new CorruptIndexException("codec header mismatch: actual header=" + actualHeader + " vs expected header=" + CodecMagic, @in);
         }
 
         return CheckHeaderNoMagic(@in, codec, minVersion, maxVersion);
@@ -224,7 +224,7 @@ public sealed class CodecUtil
     /// <returns>The actual version found, when a valid header is found that matches <c>codec</c>,
     ///     with an actual version where <c>minVersion &lt;= actual &lt;= maxVersion</c>, and matching
     ///     <c>expectedID</c> and <c>expectedSuffix</c> Otherwise an exception is thrown.</returns>
-    /// <exception cref="CorruptIndexException">If the first four bytes are not <see cref="CODEC_MAGIC"/>, or if the
+    /// <exception cref="CorruptIndexException">If the first four bytes are not <see cref="CodecMagic"/>, or if the
     ///     actual codec found is not <c>codec</c>, or if the <c>expectedID</c> or <c>expectedSuffix</c> do not match.</exception>
     /// <exception cref="IndexFormatTooOldException">If the actual version is less than <c>minVersion</c>.</exception>
     /// <exception cref="IndexFormatTooNewException">If the actual version is greater than <c>maxVersion</c>.</exception>
@@ -246,7 +246,7 @@ public sealed class CodecUtil
     ///     Typically this is located at the beginning of the file.</param>
     /// <param name="out">Output stream, where the header will be copied to.</param>
     /// <param name="expectedID">Expected segment ID</param>
-    /// <exception cref="CorruptIndexException">If the first four bytes are not <see cref="CODEC_MAGIC"/>, or if the
+    /// <exception cref="CorruptIndexException">If the first four bytes are not <see cref="CodecMagic"/>, or if the
     ///     <c>expectedID</c> does not match.</exception>
     /// <exception cref="IOException">If there is an I/O error reading from the underlying medium.</exception>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
@@ -259,9 +259,9 @@ public sealed class CodecUtil
         }
 
         int actualHeader = ReadBEInt(@in);
-        if (actualHeader != CODEC_MAGIC)
+        if (actualHeader != CodecMagic)
         {
-            throw new CorruptIndexException("compound sub-files must have a valid codec header and footer: codec header mismatch: actual header=" + actualHeader + " vs expected header=" + CodecUtil.CODEC_MAGIC, @in);
+            throw new CorruptIndexException("compound sub-files must have a valid codec header and footer: codec header mismatch: actual header=" + actualHeader + " vs expected header=" + CodecUtil.CodecMagic, @in);
         }
 
         // we can't verify these, so we pass-through:
@@ -274,7 +274,7 @@ public sealed class CodecUtil
         byte[] suffixBytes = new byte[suffixLength];
         @in.ReadBytes(suffixBytes, 0, suffixLength);
         // now write the header we just verified
-        WriteBEInt(@out, CodecUtil.CODEC_MAGIC);
+        WriteBEInt(@out, CodecUtil.CodecMagic);
         @out.WriteString(codec);
         WriteBEInt(@out, version);
         @out.WriteBytes(expectedID, 0, expectedID.Length);
@@ -289,16 +289,16 @@ public sealed class CodecUtil
     {
         @in.Seek(0);
         int actualHeader = ReadBEInt(@in);
-        if (actualHeader != CODEC_MAGIC)
+        if (actualHeader != CodecMagic)
         {
-            throw new CorruptIndexException("codec header mismatch: actual header=" + actualHeader + " vs expected header=" + CODEC_MAGIC, @in);
+            throw new CorruptIndexException("codec header mismatch: actual header=" + actualHeader + " vs expected header=" + CodecMagic, @in);
         }
 
         string codec = @in.ReadString();
         ReadBEInt(@in);
-        @in.Seek(@in.GetFilePointer() + StringHelper.ID_LENGTH);
+        @in.Seek(@in.GetFilePointer() + StringHelper.IdLength);
         int suffixLength = @in.ReadByte() & 0xFF;
-        byte[] bytes = new byte[HeaderLength(codec) + StringHelper.ID_LENGTH + 1 + suffixLength];
+        byte[] bytes = new byte[HeaderLength(codec) + StringHelper.IdLength + 1 + suffixLength];
         @in.Seek(0);
         @in.ReadBytes(bytes, 0, bytes.Length);
         return bytes;
@@ -327,7 +327,7 @@ public sealed class CodecUtil
     /// </summary>
     public static byte[] CheckIndexHeaderID(DataInput @in, byte[] expectedID)
     {
-        byte[] id = new byte[StringHelper.ID_LENGTH];
+        byte[] id = new byte[StringHelper.IdLength];
         @in.ReadBytes(id, 0, id.Length);
         if (!Arrays.Equals(id, expectedID))
         {
@@ -364,7 +364,7 @@ public sealed class CodecUtil
     /// </para>
     /// <list type="bullet">
     /// <item><description>Magic --&gt; Uint32. This identifies the start of the footer.
-    ///       It is always <see cref="FOOTER_MAGIC"/>.</description></item>
+    ///       It is always <see cref="FooterMagic"/>.</description></item>
     /// <item><description>AlgorithmID --&gt; Uint32. This indicates the checksum
     ///       algorithm used. Currently this is always 0, for zlib-crc32.</description></item>
     /// <item><description>Checksum --&gt; Uint64. The actual checksum value for all
@@ -375,7 +375,7 @@ public sealed class CodecUtil
     /// <exception cref="IOException">If there is an I/O error writing to the underlying medium.</exception>
     public static void WriteFooter(IndexOutput @out)
     {
-        WriteBEInt(@out, FOOTER_MAGIC);
+        WriteBEInt(@out, FooterMagic);
         WriteBEInt(@out, 0);
         WriteCRC(@out);
     }
@@ -540,9 +540,9 @@ public sealed class CodecUtil
         }
 
         int magic = ReadBEInt(@in);
-        if (magic != FOOTER_MAGIC)
+        if (magic != FooterMagic)
         {
-            throw new CorruptIndexException("codec footer mismatch (file truncated?): actual footer=" + magic + " vs expected footer=" + FOOTER_MAGIC, @in);
+            throw new CorruptIndexException("codec footer mismatch (file truncated?): actual footer=" + magic + " vs expected footer=" + FooterMagic, @in);
         }
 
         int algorithmID = ReadBEInt(@in);
@@ -556,7 +556,7 @@ public sealed class CodecUtil
     /// Number of bytes between consecutive merge abort checks during <see cref="ChecksumEntireFile(IndexInput, MergePolicy.OneMerge)"/>. Files smaller than this are checksummed
     /// in one shot without checking for abort.
     /// </summary>
-    private static readonly long ABORT_CHECK_INTERVAL = 1024 * 1024;
+    private static readonly long AbortCheckInterval = 1024 * 1024;
 
     /// <summary>
     /// <para>
@@ -582,7 +582,7 @@ public sealed class CodecUtil
     /// <exception cref="Lucene.Index.MergePolicy.MergeAbortedException">if the merge is aborted during checksumming</exception>
     public static long ChecksumEntireFile(IndexInput input, MergePolicy.OneMerge merge)
     {
-        return ChecksumEntireFile(input, merge, ABORT_CHECK_INTERVAL);
+        return ChecksumEntireFile(input, merge, AbortCheckInterval);
     }
 
     internal static long ChecksumEntireFile(IndexInput input, MergePolicy.OneMerge merge, long abortCheckInterval)

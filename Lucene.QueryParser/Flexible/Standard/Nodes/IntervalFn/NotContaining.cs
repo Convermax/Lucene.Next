@@ -34,6 +34,6 @@ public class NotContaining : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:notContaining({0} {1})", minuend, subtrahend);
+        return String.Format(Locale.Root, "fn:notContaining({0} {1})", minuend, subtrahend);
     }
 }

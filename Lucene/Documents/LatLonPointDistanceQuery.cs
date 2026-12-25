@@ -234,13 +234,13 @@ internal sealed class LatLonPointDistanceQuery : Query
             PointValues.Relation relation = this.pclass.Relate(minPackedValue, maxPackedValue);
             switch (relation)
             {
-                case Relation.CELL_INSIDE_QUERY:
+                case Relation.CellInsideQuery:
                     // all points match, skip this subtree
-                    return Relation.CELL_OUTSIDE_QUERY;
-                case Relation.CELL_OUTSIDE_QUERY:
+                    return Relation.CellOutsideQuery;
+                case Relation.CellOutsideQuery:
                     // none of the points match, clear all documents
-                    return Relation.CELL_INSIDE_QUERY;
-                case Relation.CELL_CROSSES_QUERY:
+                    return Relation.CellInsideQuery;
+                case Relation.CellCrossesQuery:
                 default:
                     return relation;
             }
@@ -323,15 +323,15 @@ internal sealed class LatLonPointDistanceQuery : Query
             if (latLowerBound > maxLat || latUpperBound < minLat)
             {
                 // latitude out of bounding box range
-                return Relation.CELL_OUTSIDE_QUERY;
+                return Relation.CellOutsideQuery;
             }
 
-            int lonLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, LatLonPoint.BYTES);
-            int lonUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, LatLonPoint.BYTES);
+            int lonLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, LatLonPoint.Bytes);
+            int lonUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, LatLonPoint.Bytes);
             if ((lonLowerBound > maxLon || lonUpperBound < minLon) && lonUpperBound < minLon2)
             {
                 // longitude out of bounding box range
-                return Relation.CELL_OUTSIDE_QUERY;
+                return Relation.CellOutsideQuery;
             }
 
             double latMin = DecodeLatitude(latLowerBound);

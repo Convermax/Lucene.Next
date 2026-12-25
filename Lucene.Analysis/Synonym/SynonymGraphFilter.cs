@@ -23,7 +23,7 @@ namespace Lucene.Analysis.Synonym;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SynonymGraphFilter : TokenFilter
 {
-    public static readonly string TYPE_SYNONYM = "SYNONYM";
+    public static readonly string TypeSynonym = "SYNONYM";
     private readonly ICharTermAttribute termAtt;
     private readonly IPositionIncrementAttribute posIncrAtt;
     private readonly IPositionLengthAttribute posLenAtt;
@@ -199,7 +199,7 @@ public sealed class SynonymGraphFilter : TokenFilter
                 throw new InvalidOperationException("matchStartOffset!=-1");
             offsetAtt.SetOffset(matchStartOffset, matchEndOffset);
             // System.out.println("    startOffset=" + matchStartOffset + " endOffset=" + matchEndOffset);
-            typeAtt.SetType(TYPE_SYNONYM);
+            typeAtt.SetType(TypeSynonym);
         }
 
         posIncrAtt.SetPositionIncrement(token.startNode - lastNodeOut);
@@ -311,7 +311,7 @@ public sealed class SynonymGraphFilter : TokenFilter
 
             // See if the FST can continue matching (ie, needs to
             // see the next input token):
-            if (fst.FindTargetArc(SynonymMap.WORD_SEPARATOR, scratchArc, scratchArc, fstReader) == null)
+            if (fst.FindTargetArc(SynonymMap.WordSeparator, scratchArc, scratchArc, fstReader) == null)
             {
                 // No further rules can match here; we're done
                 // searching for matching rules starting at the
@@ -406,7 +406,7 @@ public sealed class SynonymGraphFilter : TokenFilter
             int chEnd = scratchChars.Length();
             for (int chUpto = 0; chUpto <= chEnd; chUpto++)
             {
-                if (chUpto == chEnd || scratchChars.CharAt(chUpto) == SynonymMap.WORD_SEPARATOR)
+                if (chUpto == chEnd || scratchChars.CharAt(chUpto) == SynonymMap.WordSeparator)
                 {
                     path.Add(new string(scratchChars.Chars(), lastStart, chUpto - lastStart));
                     lastStart = 1 + chUpto;

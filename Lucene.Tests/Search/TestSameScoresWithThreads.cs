@@ -13,7 +13,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
     {
         Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, analyzer);
         LineFileDocs docs = new LineFileDocs(Random());
         int charsToIndex = AtLeast(100000);
@@ -55,7 +55,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
         if (!answers.IsEmpty())
         {
             CountDownLatch startingGun = new CountDownLatch(1);
-            int numThreads = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 2, 5) : 2;
+            int numThreads = TestNightly ? TestUtil.NextInt(Random(), 2, 5) : 2;
             ThreadWrapper[] threads = new ThreadWrapper[numThreads];
             for (int threadID = 0; threadID < numThreads; threadID++)
             {

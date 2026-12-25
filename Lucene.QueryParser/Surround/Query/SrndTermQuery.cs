@@ -37,7 +37,7 @@ public class SrndTermQuery : SimpleTerm
         {
             TermsEnum termsEnum = terms.GetEnumerator();
             TermsEnum.SeekStatus status = termsEnum.SeekCeil(new BytesRef(GetTermText()));
-            if (status == TermsEnum.SeekStatus.FOUND)
+            if (status == TermsEnum.SeekStatus.Found)
             {
                 mtv.VisitMatchingTerm(GetLuceneTerm(fieldName));
             }

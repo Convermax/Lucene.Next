@@ -753,7 +753,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         if (iw != null)
         {
             doc = new Document();
-            FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+            FieldType ft = new FieldType(TextField.TypeNotStored);
             if (random.NextBoolean())
             {
                 ft.SetStoreTermVectors(true);
@@ -773,16 +773,16 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             switch (random.NextInt(4))
             {
                 case 0:
-                    ft.SetIndexOptions(IndexOptions.DOCS);
+                    ft.SetIndexOptions(IndexOptions.Docs);
                     break;
                 case 1:
-                    ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+                    ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
                     break;
                 case 2:
-                    ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+                    ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
                     break;
                 default:
-                    ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+                    ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
                     break;
             }
 
@@ -863,7 +863,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             {
                 // TODO: we can make ascii easier to read if we
                 // don't escape...
-                sb.Append(String.Format(Locale.ROOT, "\\u{0:x4}", c));
+                sb.Append(String.Format(Locale.Root, "\\u{0:x4}", c));
             }
 
             charUpto++;
@@ -884,7 +884,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     private static void CheckAnalysisConsistency(Random random, Analyzer a, bool useCharFilter, string text, bool graphOffsetsAreCorrect, Field field)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: get first token stream now text=" + text);
         }
@@ -935,7 +935,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 int evilness = random.NextInt(50);
                 if (evilness == 17)
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis w/ exception");
                     }
@@ -994,7 +994,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 {
                     // Only consume a subset of the tokens:
                     int numTokensToRead = random.NextInt(tokens.Count);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis, only consuming " + numTokensToRead + " of " + tokens.Count + " tokens");
                     }
@@ -1029,7 +1029,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             }
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis; " + tokens.Count + " tokens");
         }
@@ -1039,7 +1039,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         random = new Random((int)seed);
         if (random.NextInt(30) == 7)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: using spoon-feed reader");
             }
@@ -1086,7 +1086,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             random = new Random((int)seed);
             if (random.NextInt(30) == 7)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: indexing using spoon-feed reader");
                 }
@@ -1123,28 +1123,28 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     protected static MockTokenizer WhitespaceMockTokenizer(TextReader input)
     {
-        MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         mockTokenizer.SetReader(input);
         return mockTokenizer;
     }
 
     protected static MockTokenizer WhitespaceMockTokenizer(string input)
     {
-        MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         mockTokenizer.SetReader(new StringReader(input));
         return mockTokenizer;
     }
 
     protected static MockTokenizer KeywordMockTokenizer(TextReader input)
     {
-        MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.KEYWORD, false);
+        MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.Keyword, false);
         mockTokenizer.SetReader(input);
         return mockTokenizer;
     }
 
     protected static MockTokenizer KeywordMockTokenizer(string input)
     {
-        MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.KEYWORD, false);
+        MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.Keyword, false);
         mockTokenizer.SetReader(new StringReader(input));
         return mockTokenizer;
     }
@@ -1157,11 +1157,11 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         switch (random.NextInt(3))
         {
             case 0:
-                return TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY;
+                return TokenStream.DefaultTokenAttributeFactory;
             case 1:
-                return Token.TOKEN_ATTRIBUTE_FACTORY;
+                return Token.TokenAttributeFactory;
             case 2:
-                return AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY;
+                return AttributeFactory.DefaultAttributeFactory;
             default:
                 throw new InvalidOperationException("Please fix the Random.nextInt() call above");
         }
@@ -1221,7 +1221,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         HashSet<string> actualStrings = new HashSet<string>();
         foreach (IntsRef ir in actualStringPaths)
         {
-            actualStrings.Add(Lucene.Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)TokenStreamToAutomaton.POS_SEP, ' '));
+            actualStrings.Add(Lucene.Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)TokenStreamToAutomaton.PosSep, ' '));
         }
 
         foreach (string s in actualStrings)
@@ -1260,7 +1260,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         HashSet<string> paths = new HashSet<string>();
         foreach (IntsRef ir in actualStringPaths)
         {
-            paths.Add(Lucene.Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)TokenStreamToAutomaton.POS_SEP, ' '));
+            paths.Add(Lucene.Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)TokenStreamToAutomaton.PosSep, ' '));
         }
 
         return paths;

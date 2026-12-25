@@ -19,24 +19,24 @@ public sealed class CJKAnalyzer : StopwordAnalyzerBase
     /// and some double-byte interpunctions.
     /// </para>
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Cjk.stopwords.txt";
+    public static readonly string DefaultStopwordFile = "Lucene.Analysis.Cjk.stopwords.txt";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop-words set.
     /// </summary>
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(CJKAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE), "#");
+                DefaultStopSet = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(CJKAnalyzer).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile), "#");
             }
             catch (IOException ex)
             {
@@ -50,7 +50,7 @@ public sealed class CJKAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer which removes words in <see cref="GetDefaultStopSet()"/>.
     /// </summary>
-    public CJKAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    public CJKAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {
     }
 

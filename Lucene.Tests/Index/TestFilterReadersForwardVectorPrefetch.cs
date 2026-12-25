@@ -16,9 +16,9 @@ namespace Lucene.Index;
 /// </summary>
 public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
 {
-    private static readonly string FIELD = "vector";
-    private static readonly string SORT_FIELD = "sort";
-    private static readonly int DIMS = 4;
+    private static readonly string FieldName = "vector";
+    private static readonly string SortFieldName = "sort";
+    private static readonly int Dims = 4;
 
     public virtual void TestExitableDirectoryReaderForwardsPrefetch()
     {
@@ -40,7 +40,7 @@ public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
         {
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                Sort sort = new Sort(new SortField(SORT_FIELD, SortFieldType.LONG, true));
+                Sort sort = new Sort(new SortField(SortFieldName, SortFieldType.Long, true));
                 CodecReader sorting = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(reader)), sort);
                 AssertPrefetchReachesStore("SortingCodecReader", dir, sorting);
             }
@@ -58,10 +58,10 @@ public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
             {
                 DirectoryReader exitable = new ExitableDirectoryReader(reader, () => false);
                 IndexSearcher searcher = new IndexSearcher(exitable);
-                float[] target = new float[DIMS];
+                float[] target = new float[Dims];
                 target[0] = 1F;
-                Query knn = new KnnFloatVectorQuery(FIELD, target, 8);
-                TopDocs topDocs = searcher.Search(RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knn, target, FIELD, 4), 4);
+                Query knn = new KnnFloatVectorQuery(FieldName, target, 8);
+                TopDocs topDocs = searcher.Search(RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knn, target, FieldName, 4), 4);
                 AssertEquals(4, topDocs.scoreDocs.Length);
             }
         }
@@ -82,7 +82,7 @@ public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
 
     private static void AssertPrefetchReachesStore(string what, PrefetchCountingDirectory dir, LeafReader leaf)
     {
-        FloatVectorValues values = leaf.GetFloatVectorValues(FIELD);
+        FloatVectorValues values = leaf.GetFloatVectorValues(FieldName);
         AssertNotNull(what + " has no vector values", values);
         int before = dir.PrefetchCount(".vec");
         values.Prefetch(0, 2);
@@ -103,10 +103,10 @@ public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
             for (int i = 0; i < 16; i++)
             {
                 Document doc = new Document();
-                float[] vector = new float[DIMS];
-                vector[i % DIMS] = 1F;
-                doc.Add(new KnnFloatVectorField(FIELD, vector, VectorSimilarityFunction.DOT_PRODUCT));
-                doc.Add(new NumericDocValuesField(SORT_FIELD, i));
+                float[] vector = new float[Dims];
+                vector[i % Dims] = 1F;
+                doc.Add(new KnnFloatVectorField(FieldName, vector, VectorSimilarityFunction.DotProduct));
+                doc.Add(new NumericDocValuesField(SortFieldName, i));
                 writer.AddDocument(doc);
             }
 

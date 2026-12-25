@@ -16,11 +16,11 @@ namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
 /// <summary>
 /// This listener is used to listen to <see cref="FieldConfig"/> requests in <see cref="QueryConfigHandler"/> and
-/// add <c>ConfigurationKeys.POINTS_CONFIG</c> based on the <c>ConfigurationKeys.POINTS_CONFIG_MAP</c> set in the <see cref="QueryConfigHandler"/>.
+/// add <c>ConfigurationKeys.PointsConfig</c> based on the <c>ConfigurationKeys.PointsConfigMap</c> set in the <see cref="QueryConfigHandler"/>.
 /// </summary>
 /// <remarks>
-/// <para>See <c>ConfigurationKeys.POINTS_CONFIG</c></para>
-/// <para>See <c>ConfigurationKeys.POINTS_CONFIG_MAP</c></para>
+/// <para>See <c>ConfigurationKeys.PointsConfig</c></para>
+/// <para>See <c>ConfigurationKeys.PointsConfigMap</c></para>
 /// </remarks>
 /// <seealso cref="PointsConfig"/>
 /// <seealso cref="QueryConfigHandler"/>
@@ -43,13 +43,13 @@ public class PointsConfigListener : IFieldConfigListener
 
     public virtual void BuildFieldConfig(FieldConfig fieldConfig)
     {
-        Dictionary<string, PointsConfig> pointsConfigMap = config[ConfigurationKeys.POINTS_CONFIG_MAP];
+        Dictionary<string, PointsConfig> pointsConfigMap = config[ConfigurationKeys.PointsConfigMap];
         if (pointsConfigMap != null)
         {
             PointsConfig pointsConfig = pointsConfigMap[fieldConfig.GetField()];
             if (pointsConfig != null)
             {
-                fieldConfig[ConfigurationKeys.POINTS_CONFIG] = pointsConfig;
+                fieldConfig[ConfigurationKeys.PointsConfig] = pointsConfig;
             }
         }
     }

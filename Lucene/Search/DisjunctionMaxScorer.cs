@@ -29,7 +29,7 @@ internal sealed class DisjunctionMaxScorer : DisjunctionScorer
             throw new ArgumentException("tieBreakerMultiplier must be in [0, 1]");
         }
 
-        if (scoreMode == ScoreMode.TOP_SCORES)
+        if (scoreMode == ScoreMode.TopScores)
         {
             this.disjunctionBlockPropagator = new DisjunctionScoreBlockBoundaryPropagator(subScorers);
         }

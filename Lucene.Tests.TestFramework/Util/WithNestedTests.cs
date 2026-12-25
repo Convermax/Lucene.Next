@@ -30,7 +30,7 @@ public abstract class WithNestedTests : IDisposable
         private TestRuleIgnoreAfterMaxFailures prevRule;
         protected override void Before()
         {
-            if (!IsPropertyEmpty(SysGlobals.SYSPROP_TESTFILTER) || !IsPropertyEmpty(SysGlobals.SYSPROP_TESTCLASS) || !IsPropertyEmpty(SysGlobals.SYSPROP_TESTMETHOD) || !IsPropertyEmpty(SysGlobals.SYSPROP_ITERATIONS))
+            if (!IsPropertyEmpty(SysGlobals.SyspropTestfilter) || !IsPropertyEmpty(SysGlobals.SyspropTestclass) || !IsPropertyEmpty(SysGlobals.SyspropTestmethod) || !IsPropertyEmpty(SysGlobals.SyspropIterations))
             {
                 // We're running with a complex test filter that is properly handled by classes
                 // which are executed by RandomizedRunner. The "outer" classes testing
@@ -71,7 +71,7 @@ public abstract class WithNestedTests : IDisposable
     WithNestedTests()
     {
         TestRuleMarkFailure marker = new TestRuleMarkFailure();
-        rules = RuleChain.OuterRule(new TestRuleRestoreSystemProperties(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED)).Around(new AnonymousTestRuleAdapter1(this, marker)).Around(marker);
+        rules = RuleChain.OuterRule(new TestRuleRestoreSystemProperties(TestRuleIgnoreTestSuites.PropertyRunNested)).Around(new AnonymousTestRuleAdapter1(this, marker)).Around(marker);
     }
 
     private sealed class AnonymousTestRuleAdapter1 : TestRuleAdapter
@@ -112,7 +112,7 @@ public abstract class WithNestedTests : IDisposable
         }
 
         FailureMarker.ResetFailures();
-        JavaSystem.SetProperty(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED, "true");
+        JavaSystem.SetProperty(TestRuleIgnoreTestSuites.PropertyRunNested, "true");
     }
 
     public void Dispose()

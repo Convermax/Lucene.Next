@@ -174,7 +174,7 @@ public sealed class SynonymQuery : Query
             return;
         }
 
-        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Should, this);
         Term[] ts = Arrays.Stream(terms).Map((t) => new Term(field, t.term)).ToArray();
         v.ConsumeTerms(this, ts);
     }
@@ -191,10 +191,10 @@ public sealed class SynonymQuery : Query
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
             foreach (TermAndBoost term in terms)
             {
-                bq.Add(new TermQuery(new Term(field, term.term)), Occur.SHOULD);
+                bq.Add(new TermQuery(new Term(field, term.term)), Occur.Should);
             }
 
-            return searcher.Rewrite(bq.Build()).CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, boost);
+            return searcher.Rewrite(bq.Build()).CreateWeight(searcher, ScoreMode.CompleteNoScores, boost);
         }
     }
 
@@ -332,15 +332,15 @@ public sealed class SynonymQuery : Query
                     {
                         TermsEnum termsEnum = context.Reader().Terms(this.pclass.pclass.field).GetEnumerator();
                         termsEnum.SeekExact(this.pclass.pclass.terms[i].term, state);
-                        if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
+                        if (this.pclass.scoreMode == ScoreMode.TopScores)
                         {
-                            ImpactsEnum impactsEnum = termsEnum.Impacts(PostingsEnum.FREQS);
+                            ImpactsEnum impactsEnum = termsEnum.Impacts(PostingsEnum.Freqs);
                             iterators.Add(impactsEnum);
                             impacts.Add(impactsEnum);
                         }
                         else
                         {
-                            PostingsEnum postingsEnum = termsEnum.Postings(null, PostingsEnum.FREQS);
+                            PostingsEnum postingsEnum = termsEnum.Postings(null, PostingsEnum.Freqs);
                             iterators.Add(postingsEnum);
                             impacts.Add(new SlowImpactsEnum(postingsEnum));
                         }
@@ -373,7 +373,7 @@ public sealed class SynonymQuery : Query
                 if (iterators.Count == 1)
                 {
                     TermScorer scorer;
-                    if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
+                    if (this.pclass.scoreMode == ScoreMode.TopScores)
                     {
                         scorer = new TermScorer(impacts[0], this.pclass.simWeight, norms, topLevelScoringClause);
                     }
@@ -383,7 +383,7 @@ public sealed class SynonymQuery : Query
                     }
 
                     float boost = termBoosts[0];
-                    return this.pclass.scoreMode == ScoreMode.COMPLETE_NO_SCORES || boost == 1F ? scorer : new FreqBoostTermScorer(boost, scorer, this.pclass.simWeight, norms);
+                    return this.pclass.scoreMode == ScoreMode.CompleteNoScores || boost == 1F ? scorer : new FreqBoostTermScorer(boost, scorer, this.pclass.simWeight, norms);
                 }
                 else
                 {
@@ -411,7 +411,7 @@ public sealed class SynonymQuery : Query
                     IImpactsSource impactsSource = MergeImpacts(impacts.ToArray(), boosts);
                     MaxScoreCache maxScoreCache = new MaxScoreCache(impactsSource, this.pclass.simWeight);
                     ImpactsDISI impactsDisi = new ImpactsDISI(iterator, maxScoreCache);
-                    if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
+                    if (this.pclass.scoreMode == ScoreMode.TopScores)
                     {
                         // TODO: only do this when this is the top-level scoring clause
                         // (ScorerSupplier#setTopLevelScoringClause) to save the overhead of wrapping with

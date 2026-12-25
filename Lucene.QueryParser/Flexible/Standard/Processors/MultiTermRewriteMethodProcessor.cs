@@ -18,18 +18,18 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
-/// This processor instates the default <c>Lucene.Search.MultiTermQuery.RewriteMethod</c>, <c>MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE</c>, for multi-term query nodes.
+/// This processor instates the default <c>Lucene.Search.MultiTermQuery.RewriteMethod</c>, <c>MultiTermQuery.ConstantScoreBlendedRewrite</c>, for multi-term query nodes.
 /// </summary>
 public class MultiTermRewriteMethodProcessor : QueryNodeProcessorImpl
 {
-    public static readonly string TAG_ID = "MultiTermRewriteMethodConfiguration";
+    public static readonly string TagId = "MultiTermRewriteMethodConfiguration";
     protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         // set setMultiTermRewriteMethod for WildcardQueryNode and
         // PrefixWildcardQueryNode
         if (node is WildcardQueryNode || node is AbstractRangeQueryNode || node is RegexpQueryNode)
         {
-            RewriteMethod rewriteMethod = GetQueryConfigHandler()[ConfigurationKeys.MULTI_TERM_REWRITE_METHOD];
+            RewriteMethod rewriteMethod = GetQueryConfigHandler()[ConfigurationKeys.MultiTermRewriteMethod];
             if (rewriteMethod == null)
             {
                 // This should not happen, this configuration is set in the
@@ -38,7 +38,7 @@ public class MultiTermRewriteMethodProcessor : QueryNodeProcessorImpl
             }
 
             // use a TAG to take the value to the Builder
-            node.SetTag(MultiTermRewriteMethodProcessor.TAG_ID, rewriteMethod);
+            node.SetTag(MultiTermRewriteMethodProcessor.TagId, rewriteMethod);
         }
 
         return node;

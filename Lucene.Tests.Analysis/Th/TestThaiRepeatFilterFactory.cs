@@ -10,7 +10,7 @@ public class TestThaiRepeatFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestRepeat()
     {
         TextReader reader = new StringReader("เร็ว ๆ");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("ThaiRepeat").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "เร็ว", "เร็ว" });

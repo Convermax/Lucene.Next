@@ -18,7 +18,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     /// <summary>
     /// threshold for comparing floats
     /// </summary>
-    public static readonly float SCORE_COMP_THRESH = 1E-6F;
+    public static readonly float ScoreCompThresh = 1E-6F;
     private static IndexSearcher searcher;
     private static IndexReader reader;
     private PhraseQuery query;
@@ -29,17 +29,17 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         Analyzer analyzer = new AnonymousAnalyzer();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, analyzer);
         Document doc = new Document();
-        doc.Add(NewTextField("field", "one two three four five", Field.Store.YES));
-        doc.Add(NewTextField("repeated", "this is a repeated field - first part", Field.Store.YES));
-        Field repeatedField = NewTextField("repeated", "second part of a repeated field", Field.Store.YES);
+        doc.Add(NewTextField("field", "one two three four five", Field.Store.Yes));
+        doc.Add(NewTextField("repeated", "this is a repeated field - first part", Field.Store.Yes));
+        Field repeatedField = NewTextField("repeated", "second part of a repeated field", Field.Store.Yes);
         doc.Add(repeatedField);
-        doc.Add(NewTextField("palindrome", "one two three two one", Field.Store.YES));
+        doc.Add(NewTextField("palindrome", "one two three two one", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewTextField("nonexist", "phrase exist notexist exist found", Field.Store.YES));
+        doc.Add(NewTextField("nonexist", "phrase exist notexist exist found", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewTextField("nonexist", "phrase exist notexist exist found", Field.Store.YES));
+        doc.Add(NewTextField("nonexist", "phrase exist notexist exist found", Field.Store.Yes));
         writer.AddDocument(doc);
         reader = writer.GetReader();
         writer.Dispose();
@@ -50,7 +50,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.WHITESPACE, false));
+            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.Whitespace, false));
         }
 
         public override int GetPositionIncrementGap(string fieldName)
@@ -160,10 +160,10 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     public virtual void TestPhraseQueryWithStopAnalyzer()
     {
         Directory directory = NewDirectory();
-        Analyzer stopAnalyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET);
+        Analyzer stopAnalyzer = new MockAnalyzer(Random(), MockTokenizer.Simple, true, MockTokenFilter.EnglishStopset);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(stopAnalyzer));
         Document doc = new Document();
-        doc.Add(NewTextField("field", "the stop words are here", Field.Store.YES));
+        doc.Add(NewTextField("field", "the stop words are here", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
         writer.Dispose();
@@ -182,11 +182,11 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         Document doc = new Document();
-        doc.Add(NewTextField("source", "marketing info", Field.Store.YES));
+        doc.Add(NewTextField("source", "marketing info", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewTextField("contents", "foobar", Field.Store.YES));
-        doc.Add(NewTextField("source", "marketing info", Field.Store.YES));
+        doc.Add(NewTextField("contents", "foobar", Field.Store.Yes));
+        doc.Add(NewTextField("source", "marketing info", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
         writer.Dispose();
@@ -197,21 +197,21 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         QueryUtils.Check(Random(), phraseQuery, searcher);
         TermQuery termQuery = new TermQuery(new Term("contents", "foobar"));
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(termQuery, Occur.MUST);
-        booleanQuery.Add(phraseQuery, Occur.MUST);
+        booleanQuery.Add(termQuery, Occur.Must);
+        booleanQuery.Add(phraseQuery, Occur.Must);
         hits = searcher.Search(booleanQuery.Build(), 1000).scoreDocs;
         AssertEquals(1, hits.Length);
         QueryUtils.Check(Random(), termQuery, searcher);
         reader.Dispose();
-        writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
+        writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create));
         doc = new Document();
-        doc.Add(NewTextField("contents", "map entry woo", Field.Store.YES));
+        doc.Add(NewTextField("contents", "map entry woo", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewTextField("contents", "woo map entry", Field.Store.YES));
+        doc.Add(NewTextField("contents", "woo map entry", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewTextField("contents", "map foobarword entry woo", Field.Store.YES));
+        doc.Add(NewTextField("contents", "map foobarword entry woo", Field.Store.Yes));
         writer.AddDocument(doc);
         reader = writer.GetReader();
         writer.Dispose();
@@ -223,13 +223,13 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         hits = searcher.Search(phraseQuery, 1000).scoreDocs;
         AssertEquals(2, hits.Length);
         booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(termQuery, Occur.MUST);
-        booleanQuery.Add(phraseQuery, Occur.MUST);
+        booleanQuery.Add(termQuery, Occur.Must);
+        booleanQuery.Add(phraseQuery, Occur.Must);
         hits = searcher.Search(booleanQuery.Build(), 1000).scoreDocs;
         AssertEquals(2, hits.Length);
         booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(phraseQuery, Occur.MUST);
-        booleanQuery.Add(termQuery, Occur.MUST);
+        booleanQuery.Add(phraseQuery, Occur.Must);
+        booleanQuery.Add(termQuery, Occur.Must);
         hits = searcher.Search(booleanQuery.Build(), 1000).scoreDocs;
         AssertEquals(2, hits.Length);
         QueryUtils.Check(Random(), booleanQuery.Build(), searcher);
@@ -242,13 +242,13 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetSimilarity(new BM25Similarity()));
         Document doc = new Document();
-        doc.Add(NewTextField("field", "foo firstname lastname foo", Field.Store.YES));
+        doc.Add(NewTextField("field", "foo firstname lastname foo", Field.Store.Yes));
         writer.AddDocument(doc);
         Document doc2 = new Document();
-        doc2.Add(NewTextField("field", "foo firstname zzz lastname foo", Field.Store.YES));
+        doc2.Add(NewTextField("field", "foo firstname zzz lastname foo", Field.Store.Yes));
         writer.AddDocument(doc2);
         Document doc3 = new Document();
-        doc3.Add(NewTextField("field", "foo firstname zzz yyy lastname foo", Field.Store.YES));
+        doc3.Add(NewTextField("field", "foo firstname zzz yyy lastname foo", Field.Store.Yes));
         writer.AddDocument(doc3);
         IndexReader reader = writer.GetReader();
         writer.Dispose();
@@ -360,7 +360,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         AssertEquals("just sloppy enough", 1, hits.Length);
         float score1 = hits[0].score;
         // System.out.println("(sloppy) field: two three: "+score1);
-        AssertEquals("exact scorer and sloppy scorer score the same when slop does not matter", score0, score1, SCORE_COMP_THRESH);
+        AssertEquals("exact scorer and sloppy scorer score the same when slop does not matter", score0, score1, ScoreCompThresh);
         QueryUtils.Check(Random(), query, searcher);
         // search ordered in palyndrome, find it twice
         query = new PhraseQuery(2, "palindrome", "two", "three"); // must be at least two for both ordered and reversed to match
@@ -370,7 +370,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         // System.out.println("palindrome: two three: "+score2);
         QueryUtils.Check(Random(), query, searcher);
         // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
-        // assertTrue("ordered scores higher in palindrome",score1+SCORE_COMP_THRESH<score2);
+        // assertTrue("ordered scores higher in palindrome",score1+ScoreCompThresh<score2);
         // search reversed in palyndrome, find it twice
         query = new PhraseQuery(2, "palindrome", "three", "two"); // must be at least two for both ordered and reversed to match
         hits = searcher.Search(query, 1000).scoreDocs;
@@ -378,8 +378,8 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         // float score3 = hits[0].score;
         // System.out.println("palindrome: three two: "+score3);
         QueryUtils.Check(Random(), query, searcher); // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
-                                                     // assertTrue("reversed scores higher in palindrome",score1+SCORE_COMP_THRESH<score3);
-                                                     // assertEquals("ordered or reversed does not matter",score2, score3, SCORE_COMP_THRESH);
+                                                     // assertTrue("reversed scores higher in palindrome",score1+ScoreCompThresh<score3);
+                                                     // assertEquals("ordered or reversed does not matter",score2, score3, ScoreCompThresh);
     }
 
     /// <summary>
@@ -408,7 +408,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         AssertEquals("just sloppy enough", 1, hits.Length);
         float score1 = hits[0].score;
         // System.out.println("(sloppy) field: one two three: "+score1);
-        AssertEquals("exact scorer and sloppy scorer score the same when slop does not matter", score0, score1, SCORE_COMP_THRESH);
+        AssertEquals("exact scorer and sloppy scorer score the same when slop does not matter", score0, score1, ScoreCompThresh);
         QueryUtils.Check(Random(), query, searcher);
         // search ordered in palyndrome, find it twice
         // slop must be at least four for both ordered and reversed to match
@@ -421,7 +421,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         // System.out.println("palindrome: one two three: "+score2);
         QueryUtils.Check(Random(), query, searcher);
         // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
-        // assertTrue("ordered scores higher in palindrome",score1+SCORE_COMP_THRESH<score2);
+        // assertTrue("ordered scores higher in palindrome",score1+ScoreCompThresh<score2);
         // search reversed in palyndrome, find it twice
         // must be at least four for both ordered and reversed to match
         query = new PhraseQuery(4, "palindrome", "three", "two", "one");
@@ -430,15 +430,15 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         // float score3 = hits[0].score;
         // System.out.println("palindrome: three two one: "+score3);
         QueryUtils.Check(Random(), query, searcher); // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
-                                                     // assertTrue("reversed scores higher in palindrome",score1+SCORE_COMP_THRESH<score3);
-                                                     // assertEquals("ordered or reversed does not matter",score2, score3, SCORE_COMP_THRESH);
+                                                     // assertTrue("reversed scores higher in palindrome",score1+ScoreCompThresh<score3);
+                                                     // assertEquals("ordered or reversed does not matter",score2, score3, ScoreCompThresh);
     }
 
     // LUCENE-1280
     public virtual void TestEmptyPhraseQuery()
     {
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new PhraseQuery("field", new string[0]), Occur.MUST);
+        q2.Add(new PhraseQuery("field", new string[0]), Occur.Must);
         q2.Build().ToString();
     }
 
@@ -501,14 +501,14 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy()));
         IList<IList<string>> docs = new List<IList<string>>();
         Document d = new Document();
-        Field f = NewTextField("f", "", Field.Store.NO);
+        Field f = NewTextField("f", "", Field.Store.No);
         d.Add(f);
         Random r = Random();
         int NUM_DOCS = AtLeast(10);
         for (int i = 0; i < NUM_DOCS; i++)
         {
             // at night, must be > 4096 so it spans multiple chunks
-            int termCount = TEST_NIGHTLY ? AtLeast(4097) : AtLeast(200);
+            int termCount = TestNightly ? AtLeast(4097) : AtLeast(200);
             IList<string> doc = new List<string>();
             StringBuilder sb = new StringBuilder();
             while (doc.Count < termCount)
@@ -642,7 +642,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         });
     }
 
-    private static readonly string[] DOCS = new string[]
+    private static readonly string[] Docs = new string[]
     {
         "a b c d e f g h",
         "b c b",
@@ -655,12 +655,12 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        string[] docs = ArrayUtil.CopyArray(DOCS);
+        string[] docs = ArrayUtil.CopyArray(Docs);
         Collections.Shuffle(Arrays.AsList(docs), Random());
-        foreach (string value in DOCS)
+        foreach (string value in Docs)
         {
             Document doc = new Document();
-            doc.Add(new TextField("f", value, Field.Store.NO));
+            doc.Add(new TextField("f", value, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -837,13 +837,13 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100); // at night, make sure some terms have skip data
+        int numDocs = TestNightly ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; ++i)
         {
             Document doc = new Document();
             int numTerms = Random().NextInt(1 << Random().NextInt(5));
             string text = IntStream.Range(0, numTerms).MapToObj((_) => Random().NextBoolean() ? "a" : Random().NextBoolean() ? "b" : "c").Collect(Collectors.Joining(" "));
-            doc.Add(new TextField("foo", text, Field.Store.NO));
+            doc.Add(new TextField("foo", text, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -870,14 +870,14 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
             {
                 Query query = new PhraseQuery("foo", NewBytesRef(firstTerm), NewBytesRef(secondTerm));
                 TopScoreDocCollectorManager completeManager = new TopScoreDocCollectorManager(10, int.MaxValue); // COMPLETE
-                TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 10); // TOP_SCORES
+                TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 10); // TopScores
                 TopDocs complete = searcher.Search(query, completeManager);
                 TopDocs topScores = searcher.Search(query, topScoresManager);
                 CheckHits.CheckEqual(query, complete.scoreDocs, topScores.scoreDocs);
-                Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new TermQuery(new Term("foo", "b")), Occur.FILTER).Build();
+                Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.Must).Add(new TermQuery(new Term("foo", "b")), Occur.Filter).Build();
                 // COMPLETE
                 completeManager = new TopScoreDocCollectorManager(10, int.MaxValue);
-                // TOP_SCORES
+                // TopScores
                 topScoresManager = new TopScoreDocCollectorManager(10, 10);
                 complete = searcher.Search(filteredQuery, completeManager);
                 topScores = searcher.Search(filteredQuery, topScoresManager);

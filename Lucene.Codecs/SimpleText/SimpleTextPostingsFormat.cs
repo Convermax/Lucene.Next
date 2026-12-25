@@ -31,9 +31,9 @@ internal sealed class SimpleTextPostingsFormat : PostingsFormat
     /// <summary>
     /// Extension of freq postings file
     /// </summary>
-    internal static readonly string POSTINGS_EXTENSION = "pst";
+    internal static readonly string PostingsExtension = "pst";
     internal static string GetPostingsFileName(string segment, string segmentSuffix)
     {
-        return IndexFileNames.SegmentFileName(segment, segmentSuffix, POSTINGS_EXTENSION);
+        return IndexFileNames.SegmentFileName(segment, segmentSuffix, PostingsExtension);
     }
 }

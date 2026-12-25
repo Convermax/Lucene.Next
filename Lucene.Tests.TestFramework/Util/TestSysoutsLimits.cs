@@ -21,7 +21,7 @@ public class TestSysoutsLimits : WithNestedTests
     {
     }
 
-    [TestRuleLimitSysouts.Limit(bytes: TestRuleLimitSysouts.DEFAULT_LIMIT, hardLimit: TestRuleLimitSysouts.DEFAULT_HARD_LIMIT)]
+    [TestRuleLimitSysouts.Limit(bytes: TestRuleLimitSysouts.DefaultLimit, hardLimit: TestRuleLimitSysouts.DefaultHardLimit)]
     public class ParentNestedTest : RandomizedTest, TestRuleIgnoreTestSuites.INestedTestSuite
     {
         public static readonly TestRule classRules;
@@ -60,7 +60,7 @@ public class TestSysoutsLimits : WithNestedTests
     [Fact]
     public virtual void TestNotEnforcedWhenRepeatingTestCases()
     {
-        string iters = SysGlobals.SYSPROP_ITERATIONS;
+        string iters = SysGlobals.SyspropIterations;
         try
         {
             // Still apply limit for single iter.

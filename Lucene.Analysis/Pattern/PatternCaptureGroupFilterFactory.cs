@@ -24,7 +24,7 @@ public class PatternCaptureGroupFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "patternCaptureGroup";
+    public static readonly string Name = "patternCaptureGroup";
     private readonly Regex pattern;
     private readonly bool preserveOriginal;
     public PatternCaptureGroupFilterFactory(Dictionary<string, string> args) : base(args)

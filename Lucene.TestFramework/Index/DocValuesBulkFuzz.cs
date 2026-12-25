@@ -29,7 +29,7 @@ internal abstract class DocValuesBulkFuzz
     /// </summary>
     internal enum Kind
     {
-        NUMERIC, SORTED_NUMERIC, BINARY, SORTED, SORTED_SET
+        Numeric, SortedNumeric, Binary, Sorted, SortedSet
     }
 
     /// <summary>
@@ -55,8 +55,8 @@ internal abstract class DocValuesBulkFuzz
     {
     }
 
-    internal static readonly string FIELD = "dv";
-    internal static readonly string ID_FIELD = "id";
+    internal static readonly string FieldName = "dv";
+    internal static readonly string IdField = "id";
 
     /// <summary>
     /// Fuzzes every shape of data for a kind of doc values, on small indexes unless this is a nightly
@@ -64,13 +64,13 @@ internal abstract class DocValuesBulkFuzz
     /// </summary>
     internal static void RunAll(Kind kind, ReaderWrapper readerWrapper)
     {
-        int iterations = TEST_NIGHTLY ? 5 : 1;
+        int iterations = TestNightly ? 5 : 1;
         for (int i = 0; i < iterations; i++)
         {
             switch (kind)
             {
-                case Kind.NUMERIC:
-                case Kind.SORTED_NUMERIC:
+                case Kind.Numeric:
+                case Kind.SortedNumeric:
                     {
                         foreach (Distribution distribution in Enum.GetValues<Distribution>())
                         {
@@ -79,9 +79,9 @@ internal abstract class DocValuesBulkFuzz
                     }
 
                     break;
-                case Kind.BINARY:
-                case Kind.SORTED:
-                case Kind.SORTED_SET:
+                case Kind.Binary:
+                case Kind.Sorted:
+                case Kind.SortedSet:
                     {
                         foreach (BytesDocValuesBulkFuzz.Shape shape in Enum.GetValues<BytesDocValuesBulkFuzz.Shape>())
                         {
@@ -104,7 +104,7 @@ internal abstract class DocValuesBulkFuzz
         Random random = LuceneTestCase.Random();
         this.kind = kind;
         this.readerWrapper = readerWrapper;
-        this.numDocs = TEST_NIGHTLY ? TestUtil.NextInt(random, 20_000, 70_000) : TestUtil.NextInt(random, 100, 5_000);
+        this.numDocs = TestNightly ? TestUtil.NextInt(random, 20_000, 70_000) : TestUtil.NextInt(random, 100, 5_000);
         this.skipIndex = random.NextBoolean();
     }
 
@@ -135,7 +135,7 @@ internal abstract class DocValuesBulkFuzz
 
     internal static Term IdTerm(int id)
     {
-        return new Term(ID_FIELD, Convert.ToString(id));
+        return new Term(IdField, Convert.ToString(id));
     }
 
     internal void Run()
@@ -147,7 +147,7 @@ internal abstract class DocValuesBulkFuzz
             for (int id = 0; id < numDocs; id++)
             {
                 Document doc = new Document();
-                doc.Add(new StringField(ID_FIELD, Convert.ToString(id), Field.Store.YES));
+                doc.Add(new StringField(IdField, Convert.ToString(id), Field.Store.Yes));
                 AddFields(doc, id);
                 writer.AddDocument(doc);
                 if (random.NextInt(numDocs / 3 + 1) == 0)
@@ -225,7 +225,7 @@ internal abstract class DocValuesBulkFuzz
             StoredFields storedFields = reader.StoredFields();
             for (int doc = 0; doc < maxDoc; doc++)
             {
-                ids[doc] = int.Parse(storedFields.Document(doc, Collections.Singleton(ID_FIELD)).Get(ID_FIELD));
+                ids[doc] = int.Parse(storedFields.Document(doc, Collections.Singleton(IdField)).Get(IdField));
             }
 
             this.docsWithValues = Enumerable.Range(0, maxDoc).Where(doc => outer.HasValue(ids[doc])).ToArray();
@@ -260,7 +260,7 @@ internal abstract class DocValuesBulkFuzz
         {
             int index = Array.BinarySearch(docsWithValues, target);
             index = index >= 0 ? index : -index - 1;
-            return index < docsWithValues.Length ? docsWithValues[index] : NO_MORE_DOCS;
+            return index < docsWithValues.Length ? docsWithValues[index] : NoMoreDocs;
         }
 
         internal int RandomJump()
@@ -352,7 +352,7 @@ internal abstract class DocValuesBulkFuzz
                 return null;
             }
 
-            return iterator.Advance(LuceneTestCase.Random().NextInt(maxDoc)) == NO_MORE_DOCS ? null : iterator;
+            return iterator.Advance(LuceneTestCase.Random().NextInt(maxDoc)) == NoMoreDocs ? null : iterator;
         }
 
         private void CheckIntoBitSet()
@@ -406,7 +406,7 @@ internal abstract class DocValuesBulkFuzz
                     }
 
                     index += size;
-                    int expectedPosition = index < docsWithValues.Length ? docsWithValues[index] : NO_MORE_DOCS;
+                    int expectedPosition = index < docsWithValues.Length ? docsWithValues[index] : NoMoreDocs;
                     AssertEquals("position after intoArray", expectedPosition, iterator.DocID());
                     if (size == 0)
                     {
@@ -426,7 +426,7 @@ internal abstract class DocValuesBulkFuzz
                     return;
                 }
 
-                for (int i = 0; i < 5 && iterator.DocID() != NO_MORE_DOCS; i++)
+                for (int i = 0; i < 5 && iterator.DocID() != NoMoreDocs; i++)
                 {
                     int doc = iterator.DocID();
                     int runEnd = iterator.DocIDRunEnd();

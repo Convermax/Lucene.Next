@@ -24,7 +24,7 @@ public sealed class FileDeleter
     /*
      * used to return 0 ref count
      */
-    private static readonly RefCount ZERO_REF = new RefCount("");
+    private static readonly RefCount ZeroRef = new RefCount("");
     /// <summary>
     /// Create a new FileDeleter with a messenger consumes various verbose messages
     /// </summary>
@@ -43,8 +43,8 @@ public sealed class FileDeleter
     /// </summary>
     public enum MsgType
     {
-        REF,
-        FILE
+        Ref,
+        File
     }
 
     public void IncRef(ICollection<string> fileNames)
@@ -60,7 +60,7 @@ public sealed class FileDeleter
         RefCount rc = GetRefCountInternal(fileName);
         if (messenger != null)
         {
-            messenger.Accept(MsgType.REF, "IncRef \"" + fileName + "\": pre-incr count is " + rc.count);
+            messenger.Accept(MsgType.Ref, "IncRef \"" + fileName + "\": pre-incr count is " + rc.count);
         }
 
         rc.IncRef();
@@ -112,7 +112,7 @@ public sealed class FileDeleter
         RefCount rc = GetRefCountInternal(fileName);
         if (messenger != null)
         {
-            messenger.Accept(MsgType.REF, "DecRef \"" + fileName + "\": pre-decr count is " + rc.count);
+            messenger.Accept(MsgType.Ref, "DecRef \"" + fileName + "\": pre-decr count is " + rc.count);
         }
 
         if (rc.DecRef() == 0)
@@ -142,7 +142,7 @@ public sealed class FileDeleter
     /// </summary>
     public int GetRefCount(string fileName)
     {
-        return refCounts.GetOrDefault(fileName, ZERO_REF).count;
+        return refCounts.GetOrDefault(fileName, ZeroRef).count;
     }
 
     /// <summary>
@@ -173,7 +173,7 @@ public sealed class FileDeleter
             string fileName = entry.GetKey();
             if (rc.count == 0)
             {
-                messenger.Accept(MsgType.FILE, "removing unreferenced file \"" + fileName + "\"");
+                messenger.Accept(MsgType.File, "removing unreferenced file \"" + fileName + "\"");
                 unrefed.Add(fileName);
             }
         }
@@ -199,7 +199,7 @@ public sealed class FileDeleter
             {
                 if (messenger != null)
                 {
-                    messenger.Accept(MsgType.FILE, "will delete new file \"" + fileName + "\"");
+                    messenger.Accept(MsgType.File, "will delete new file \"" + fileName + "\"");
                 }
 
                 toDelete.Add(fileName);
@@ -221,7 +221,7 @@ public sealed class FileDeleter
         {
             if (messenger != null)
             {
-                messenger.Accept(MsgType.FILE, "will delete new file \"" + fileName + "\"");
+                messenger.Accept(MsgType.File, "will delete new file \"" + fileName + "\"");
             }
 
             Delete(fileName);
@@ -232,7 +232,7 @@ public sealed class FileDeleter
     {
         if (messenger != null)
         {
-            messenger.Accept(MsgType.FILE, "now delete " + toDelete.Count + " files: " + JavaText.Format(toDelete));
+            messenger.Accept(MsgType.File, "now delete " + toDelete.Count + " files: " + JavaText.Format(toDelete));
         }
 
         // First pass: delete any segments_N files.  We do these first to be certain stale commit points
@@ -242,7 +242,7 @@ public sealed class FileDeleter
         {
             if (Asserts.Enabled && !(Exists(fileName) == false))
                 throw new InvalidOperationException("Exists(fileName)==false");
-            if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal))
+            if (fileName.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal))
             {
                 Delete(fileName);
             }
@@ -254,7 +254,7 @@ public sealed class FileDeleter
         {
             if (Asserts.Enabled && !(Exists(fileName) == false))
                 throw new InvalidOperationException("Exists(fileName)==false");
-            if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) == false)
+            if (fileName.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal) == false)
             {
                 Delete(fileName);
             }
@@ -269,7 +269,7 @@ public sealed class FileDeleter
         }
         catch (FileNotFoundException)
         {
-            if (Constants.WINDOWS)
+            if (Constants.Windows)
             {
             }
             else

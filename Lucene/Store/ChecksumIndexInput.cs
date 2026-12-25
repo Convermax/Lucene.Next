@@ -6,7 +6,7 @@ namespace Lucene.Store;
 /// </summary>
 public abstract class ChecksumIndexInput : IndexInput
 {
-    private static readonly int SKIP_BUFFER_SIZE = 1024;
+    private static readonly int SkipBufferSize = 1024;
     /* This buffer is used when skipping bytes in skipBytes(). Skipping bytes
      * still requires reading in the bytes we skip in order to update the checksum.
      * The reason we need to use an instance member instead of sharing a single
@@ -58,14 +58,14 @@ public abstract class ChecksumIndexInput : IndexInput
     {
         if (skipBuffer == null)
         {
-            skipBuffer = new byte[SKIP_BUFFER_SIZE];
+            skipBuffer = new byte[SkipBufferSize];
         }
 
-        if (Asserts.Enabled && !(skipBuffer.Length == SKIP_BUFFER_SIZE))
+        if (Asserts.Enabled && !(skipBuffer.Length == SkipBufferSize))
             throw new InvalidOperationException("skipBuffer.length==SKIP_BUFFER_SIZE");
         for (long skipped = 0; skipped < numBytes;)
         {
-            int step = (int)Math.Min(SKIP_BUFFER_SIZE, numBytes - skipped);
+            int step = (int)Math.Min(SkipBufferSize, numBytes - skipped);
             ReadBytes(skipBuffer, 0, step, false);
             skipped += step;
         }

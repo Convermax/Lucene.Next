@@ -19,27 +19,27 @@ namespace Lucene.QueryParsers.Classic;
 /// </summary>
 public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfiguration
 {
-    internal static readonly int CONJ_NONE = 0;
-    internal static readonly int CONJ_AND = 1;
-    internal static readonly int CONJ_OR = 2;
-    internal static readonly int MOD_NONE = 0;
-    internal static readonly int MOD_NOT = 10;
-    internal static readonly int MOD_REQ = 11;
+    internal static readonly int ConjNone = 0;
+    internal static readonly int ConjAnd = 1;
+    internal static readonly int ConjOr = 2;
+    internal static readonly int ModNone = 0;
+    internal static readonly int ModNot = 10;
+    internal static readonly int ModReq = 11;
     // make it possible to call setDefaultOperator() without accessing
     // the nested class:
     /// <summary>
     /// Alternative form of QueryParser.Operator.AND
     /// </summary>
-    public static readonly Operator AND_OPERATOR = Operator.AND;
+    public static readonly Operator AndOperator = Operator.And;
     /// <summary>
     /// Alternative form of QueryParser.Operator.OR
     /// </summary>
-    public static readonly Operator OR_OPERATOR = Operator.OR;
+    public static readonly Operator OrOperator = Operator.Or;
     /// <summary>
     /// The actual operator that parser uses to combine query terms
     /// </summary>
-    internal Operator @operator = OR_OPERATOR;
-    internal RewriteMethod multiTermRewriteMethod = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
+    internal Operator @operator = OrOperator;
+    internal RewriteMethod multiTermRewriteMethod = MultiTermQuery.ConstantScoreBlendedRewrite;
     internal bool allowLeadingWildcard = false;
     protected string field;
     internal int phraseSlop = 0;
@@ -209,10 +209,10 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     }
 
     /// <summary>
-    /// Sets the boolean operator of the QueryParser. In default mode (<c>OR_OPERATOR</c>) terms
+    /// Sets the boolean operator of the QueryParser. In default mode (<c>OrOperator</c>) terms
     /// without any modifiers are considered optional: for example <c>capital of Hungary</c> is
     /// equal to <c>capital OR of OR Hungary</c>.<br/>
-    /// In <c>AND_OPERATOR</c> mode terms are considered to be in conjunction: the
+    /// In <c>AndOperator</c> mode terms are considered to be in conjunction: the
     /// above-mentioned query is parsed as <c>capital AND of AND Hungary</c>
     /// </summary>
     public virtual void SetDefaultOperator(Operator op)
@@ -221,7 +221,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     }
 
     /// <summary>
-    /// Gets implicit operator setting, which will be either AND_OPERATOR or OR_OPERATOR.
+    /// Gets implicit operator setting, which will be either AndOperator or OrOperator.
     /// </summary>
     public virtual Operator GetDefaultOperator()
     {
@@ -328,14 +328,14 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         bool required, prohibited;
         // If this term is introduced by AND, make the preceding term required,
         // unless it's already prohibited
-        if (clauses.Count > 0 && conj == CONJ_AND)
+        if (clauses.Count > 0 && conj == ConjAnd)
         {
             BooleanClause c = clauses[clauses.Count - 1];
             if (!c.IsProhibited())
-                clauses[clauses.Count - 1] = new BooleanClause(c.query, Occur.MUST);
+                clauses[clauses.Count - 1] = new BooleanClause(c.query, Occur.Must);
         }
 
-        if (clauses.Count > 0 && @operator == AND_OPERATOR && conj == CONJ_OR)
+        if (clauses.Count > 0 && @operator == AndOperator && conj == ConjOr)
         {
             // If this term is introduced by OR, make the preceding term optional,
             // unless it's prohibited (that means we leave -a OR b but +a OR b-->a OR b)
@@ -343,20 +343,20 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
             // this modification a OR b would be parsed as +a OR b
             BooleanClause c = clauses[clauses.Count - 1];
             if (!c.IsProhibited())
-                clauses[clauses.Count - 1] = new BooleanClause(c.query, Occur.SHOULD);
+                clauses[clauses.Count - 1] = new BooleanClause(c.query, Occur.Should);
         }
 
         // We might have been passed a null query; the term might have been
         // filtered away by the analyzer.
         if (q == null)
             return;
-        if (@operator == OR_OPERATOR)
+        if (@operator == OrOperator)
         {
             // We set REQUIRED if we're introduced by AND or +; PROHIBITED if
             // introduced by NOT or -; make sure not to set both.
-            prohibited = mods == MOD_NOT;
-            required = mods == MOD_REQ;
-            if (conj == CONJ_AND && !prohibited)
+            prohibited = mods == ModNot;
+            required = mods == ModReq;
+            if (conj == ConjAnd && !prohibited)
             {
                 required = true;
             }
@@ -365,16 +365,16 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         {
             // We set PROHIBITED if we're introduced by NOT or -; We set REQUIRED
             // if not PROHIBITED and not introduced by OR
-            prohibited = mods == MOD_NOT;
-            required = !prohibited && conj != CONJ_OR;
+            prohibited = mods == ModNot;
+            required = !prohibited && conj != ConjOr;
         }
 
         if (required && !prohibited)
-            clauses.Add(NewBooleanClause(q, Occur.MUST));
+            clauses.Add(NewBooleanClause(q, Occur.Must));
         else if (!required && !prohibited)
-            clauses.Add(NewBooleanClause(q, Occur.SHOULD));
+            clauses.Add(NewBooleanClause(q, Occur.Should));
         else if (!required && prohibited)
-            clauses.Add(NewBooleanClause(q, Occur.MUST_NOT));
+            clauses.Add(NewBooleanClause(q, Occur.MustNot));
         else
             throw new Exception("Clause cannot be both required and prohibited");
     }
@@ -390,7 +390,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     ///     disallow</exception>
     protected virtual Query NewFieldQuery(Analyzer analyzer, string field, string queryText, bool quoted)
     {
-        Occur occur = @operator == Operator.AND ? Occur.MUST : Occur.SHOULD;
+        Occur occur = @operator == Operator.And ? Occur.Must : Occur.Should;
         return CreateFieldQuery(analyzer, occur, field, queryText, quoted || autoGeneratePhraseQueries, phraseSlop);
     }
 
@@ -458,10 +458,10 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
                 // include all documents:
                 Calendar cal = Calendar.GetInstance(timeZone, locale);
                 cal.SetTime(d2);
-                cal[Calendar.HOUR_OF_DAY] = 23;
-                cal[Calendar.MINUTE] = 59;
-                cal[Calendar.SECOND] = 59;
-                cal[Calendar.MILLISECOND] = 999;
+                cal[Calendar.HourOfDay] = 23;
+                cal[Calendar.Minute] = 59;
+                cal[Calendar.Second] = 59;
+                cal[Calendar.Millisecond] = 999;
                 d2 = cal.GetTime();
             }
 
@@ -502,7 +502,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <returns>new RegexpQuery instance</returns>
     protected virtual Query NewRegexpQuery(Term regexp)
     {
-        return new RegexpQuery(regexp, RegExp.ALL, 0, RegexpQuery.DEFAULT_PROVIDER, multiTermRewriteMethod);
+        return new RegexpQuery(regexp, RegExp.All, 0, RegexpQuery.DefaultProvider, multiTermRewriteMethod);
     }
 
     /// <summary>
@@ -560,7 +560,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <returns>new MatchAllDocsQuery instance</returns>
     protected virtual Query NewMatchAllDocsQuery()
     {
-        return MatchAllDocsQuery.INSTANCE;
+        return MatchAllDocsQuery.Instance;
     }
 
     /// <summary>
@@ -640,11 +640,11 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         return NewWildcardQuery(t);
     }
 
-    private static readonly Regex WILDCARD_PATTERN = new Regex("(\\\\.)|([?*]+)", RegexOptions.Compiled);
+    private static readonly Regex WildcardPattern = new Regex("(\\\\.)|([?*]+)", RegexOptions.Compiled);
     private BytesRef AnalyzeWildcard(string field, string termStr)
     {
         // best effort to not pass the wildcard characters and escaped characters through #normalize
-        Matcher wildcardMatcher = WILDCARD_PATTERN.Matcher(termStr);
+        Matcher wildcardMatcher = WildcardPattern.Matcher(termStr);
         BytesRefBuilder sb = new BytesRefBuilder();
         int last = 0;
         while (wildcardMatcher.Find())

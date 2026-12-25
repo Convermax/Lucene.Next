@@ -18,7 +18,7 @@ public class TestBinarySortField : LuceneTestCase
         AssertEquals(sf.GetHashCode(), sf2.GetHashCode());
         AssertFalse(sf.Equals(new BinarySortField("a", true)));
         AssertFalse(sf.Equals(new BinarySortField("b", false)));
-        AssertFalse(sf.Equals(new BinarySortField("a", false, SortField.STRING_LAST)));
+        AssertFalse(sf.Equals(new BinarySortField("a", false, SortField.StringLast)));
         AssertFalse(sf.Equals("foo"));
     }
 
@@ -26,12 +26,12 @@ public class TestBinarySortField : LuceneTestCase
     {
         AssertEquals("<binary: \"a\">", new BinarySortField("a", false).ToString());
         AssertEquals("<binary: \"a\">!", new BinarySortField("a", true).ToString());
-        AssertTrue(new BinarySortField("a", false, SortField.STRING_LAST).ToString().Contains("missingValue"));
+        AssertTrue(new BinarySortField("a", false, SortField.StringLast).ToString().Contains("missingValue"));
     }
 
     public virtual void TestIllegalMissingValue()
     {
-        ExpectThrows(typeof(ArgumentException), () => new BinarySortField("a", false, SortField.FIELD_DOC));
+        ExpectThrows(typeof(ArgumentException), () => new BinarySortField("a", false, SortField.FieldDoc));
     }
 
     /// <summary>
@@ -41,8 +41,8 @@ public class TestBinarySortField : LuceneTestCase
     {
         AssertSerializes(new BinarySortField("field", false));
         AssertSerializes(new BinarySortField("field", true));
-        AssertSerializes(new BinarySortField("field", false, SortField.STRING_FIRST));
-        AssertSerializes(new BinarySortField("field", true, SortField.STRING_LAST));
+        AssertSerializes(new BinarySortField("field", false, SortField.StringFirst));
+        AssertSerializes(new BinarySortField("field", true, SortField.StringLast));
     }
 
     private static void AssertSerializes(BinarySortField sf)
@@ -50,7 +50,7 @@ public class TestBinarySortField : LuceneTestCase
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         SortFieldProvider.Write(sf, @out);
         ByteBuffersDataInput @in = @out.ToDataInput();
-        SortField read = SortFieldProvider.ForName(BinarySortField.Provider.NAME).ReadSortField(@in);
+        SortField read = SortFieldProvider.ForName(BinarySortField.Provider.ProviderName).ReadSortField(@in);
         AssertEquals(sf, read);
     }
 
@@ -105,7 +105,7 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse, Random().NextBoolean() ? SortField.STRING_FIRST : null)));
+            iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse, Random().NextBoolean() ? SortField.StringFirst : null)));
             iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 10, 30));
             int numDocs = AtLeast(50);
             using (IndexWriter w = new IndexWriter(dir, iwc))
@@ -204,8 +204,8 @@ public class TestBinarySortField : LuceneTestCase
     public virtual void TestEmptyByteValues()
     {
         bool reverse = Random().NextBoolean();
-        object missingValue = Random().NextBoolean() ? SortField.STRING_FIRST : SortField.STRING_LAST;
-        bool missingLast = missingValue == SortField.STRING_LAST;
+        object missingValue = Random().NextBoolean() ? SortField.StringFirst : SortField.StringLast;
+        bool missingLast = missingValue == SortField.StringLast;
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
@@ -223,7 +223,7 @@ public class TestBinarySortField : LuceneTestCase
                     }
                     else if (r == 1)
                     {
-                        doc.Add(new BinaryDocValuesField("dv", new BytesRef(BytesRef.EMPTY_BYTES)));
+                        doc.Add(new BinaryDocValuesField("dv", new BytesRef(BytesRef.EmptyBytes)));
                     }
                     else
                     {
@@ -304,7 +304,7 @@ public class TestBinarySortField : LuceneTestCase
                     BytesRef previous = null;
                     int previousDoc = -1;
                     int doc;
-                    while ((doc = parents.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    while ((doc = parents.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                     {
                         AssertTrue("parent must have the sort value", sort.AdvanceExact(doc));
                         BytesRef current = BytesRef.DeepCopyOf(sort.BinaryValue());
@@ -354,7 +354,7 @@ public class TestBinarySortField : LuceneTestCase
                 for (int i = 0; i < numDocs; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+                    doc.Add(new StringField("id", Convert.ToString(i), Field.Store.No));
                     byte[] b = new byte[TestUtil.NextInt(Random(), 1, 8)];
                     Random().NextBytes(b);
                     doc.Add(new BinaryDocValuesField("dv", new BytesRef(b)));
@@ -395,7 +395,7 @@ public class TestBinarySortField : LuceneTestCase
             using (Directory dir = NewDirectory())
             {
                 SortField binary = new BinarySortField("bin", false);
-                SortField numeric = new SortField("num", SortFieldType.LONG, false);
+                SortField numeric = new SortField("num", SortFieldType.Long, false);
                 Sort sort = binaryFirst ? new Sort(binary, numeric) : new Sort(numeric, binary);
                 IndexWriterConfig iwc = NewIndexWriterConfig();
                 iwc.SetIndexSort(sort);
@@ -468,7 +468,7 @@ public class TestBinarySortField : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE); // keep the flush-sorted segments separate
+            IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.Instance); // keep the flush-sorted segments separate
             iwc.SetIndexSort(new Sort(new BinarySortField("a", false), new BinarySortField("b", false)));
             iwc.SetMaxBufferedDocs(25);
             // keep the flush-sorted segments separate
@@ -533,11 +533,11 @@ public class TestBinarySortField : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            Sort sort = new Sort(new FirstValueSortField("a", false), new BinarySortField("b", false), new SortField("n", SortFieldType.LONG, false)); // numeric
+            Sort sort = new Sort(new FirstValueSortField("a", false), new BinarySortField("b", false), new SortField("n", SortFieldType.Long, false)); // numeric
             IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(sort);
             iwc.SetMaxBufferedDocs(25);
-            iwc.SetMergePolicy(Random().NextBoolean() ? NoMergePolicy.INSTANCE : NewLogMergePolicy());
+            iwc.SetMergePolicy(Random().NextBoolean() ? NoMergePolicy.Instance : NewLogMergePolicy());
             int numDocs = AtLeast(300);
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -668,7 +668,7 @@ public class TestBinarySortField : LuceneTestCase
         }
 
         int[] binaryOrder = IndexAndReadStoredOrder(values, new BinarySortField("dv", reverse), true);
-        int[] sortedOrder = IndexAndReadStoredOrder(values, new SortField("dv", SortFieldType.STRING, reverse), false);
+        int[] sortedOrder = IndexAndReadStoredOrder(values, new SortField("dv", SortFieldType.String, reverse), false);
         // Ties between equal byte[] values may be broken differently; compare the sequence of values
         // rather than the original ords.
         for (int i = 0; i < numDocs; i++)
@@ -683,8 +683,8 @@ public class TestBinarySortField : LuceneTestCase
     public virtual void TestSearchSort()
     {
         bool reverse = Random().NextBoolean();
-        object missingValue = Random().NextBoolean() ? SortField.STRING_FIRST : SortField.STRING_LAST;
-        bool missingLast = missingValue == SortField.STRING_LAST;
+        object missingValue = Random().NextBoolean() ? SortField.StringFirst : SortField.StringLast;
+        bool missingLast = missingValue == SortField.StringLast;
         using (Directory dir = NewDirectory())
         {
             int numDocs = AtLeast(100);
@@ -707,7 +707,7 @@ public class TestBinarySortField : LuceneTestCase
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, reader.MaxDoc(), new Sort(new BinarySortField("dv", reverse, missingValue)));
+                TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, reader.MaxDoc(), new Sort(new BinarySortField("dv", reverse, missingValue)));
                 BytesRef previous = null;
                 bool previousMissing = false;
                 bool first = true;
@@ -853,7 +853,7 @@ public class TestBinarySortField : LuceneTestCase
             iwc.SetIndexSort(new Sort(new MinValueSortField("dv", reverse)));
             // force frequent flushes
             iwc.SetMaxBufferedDocs(25);
-            iwc.SetMergePolicy(merge ? NewLogMergePolicy() : NoMergePolicy.INSTANCE);
+            iwc.SetMergePolicy(merge ? NewLogMergePolicy() : NoMergePolicy.Instance);
             int numDocs = 400;
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -927,7 +927,7 @@ public class TestBinarySortField : LuceneTestCase
         {
             int numDocs = AtLeast(100);
             // keep segments separate so the merge-path check below sees more than one leaf
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance)))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
@@ -1009,8 +1009,8 @@ public class TestBinarySortField : LuceneTestCase
     public virtual void TestRandom()
     {
         bool reverse = Random().NextBoolean();
-        object missingValue = Random().NextBoolean() ? null : (Random().NextBoolean() ? SortField.STRING_FIRST : SortField.STRING_LAST);
-        bool missingLast = missingValue == SortField.STRING_LAST;
+        object missingValue = Random().NextBoolean() ? null : (Random().NextBoolean() ? SortField.StringFirst : SortField.StringLast);
+        bool missingLast = missingValue == SortField.StringLast;
         int cardinality = TestUtil.NextInt(Random(), 1, 1000);
         byte[][] pool = new byte[cardinality][];
         for (int i = 0; i < cardinality; i++)
@@ -1036,7 +1036,7 @@ public class TestBinarySortField : LuceneTestCase
                 for (int i = 0; i < numDocs; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+                    doc.Add(new StringField("id", Convert.ToString(i), Field.Store.No));
                     if (Random().NextInt(8) != 0)
                     {
                         doc.Add(new BinaryDocValuesField("dv", new BytesRef(pool[Random().NextInt(cardinality)])));
@@ -1137,8 +1137,8 @@ public class TestBinarySortField : LuceneTestCase
     private void AssertIndexSorted(bool multiSegment, bool reverse, bool missing)
     {
         int numDocs = AtLeast(200);
-        object missingValue = missing ? (Random().NextBoolean() ? SortField.STRING_FIRST : SortField.STRING_LAST) : null;
-        bool missingLast = missingValue == SortField.STRING_LAST;
+        object missingValue = missing ? (Random().NextBoolean() ? SortField.StringFirst : SortField.StringLast) : null;
+        bool missingLast = missingValue == SortField.StringLast;
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
@@ -1262,8 +1262,8 @@ public class TestBinarySortField : LuceneTestCase
     /// </summary>
     public sealed class FirstValueSortField : BinarySortField
     {
-        internal static readonly string NAME = "FirstValueSortField";
-        public FirstValueSortField(string field, bool reverse) : base(field, reverse, null, NAME)
+        internal static readonly string Name = "FirstValueSortField";
+        public FirstValueSortField(string field, bool reverse) : base(field, reverse, null, Name)
         {
         }
 
@@ -1324,7 +1324,7 @@ public class TestBinarySortField : LuceneTestCase
         /// </summary>
         public new sealed class Provider : SortFieldProvider
         {
-            public Provider() : base(NAME)
+            public Provider() : base(Name)
             {
             }
 
@@ -1350,8 +1350,8 @@ public class TestBinarySortField : LuceneTestCase
     /// </summary>
     public sealed class MinValueSortField : BinarySortField
     {
-        internal static readonly string NAME = "MinValueSortField";
-        public MinValueSortField(string field, bool reverse) : base(field, reverse, null, NAME)
+        internal static readonly string Name = "MinValueSortField";
+        public MinValueSortField(string field, bool reverse) : base(field, reverse, null, Name)
         {
         }
 
@@ -1427,7 +1427,7 @@ public class TestBinarySortField : LuceneTestCase
         /// </summary>
         public new sealed class Provider : SortFieldProvider
         {
-            public Provider() : base(NAME)
+            public Provider() : base(Name)
             {
             }
 

@@ -10,9 +10,9 @@ public enum InvertableType
     /// multiple values, you should pass multiple <see cref="Lucene.Index.IIndexableField"/> instances to the <see cref="Lucene.Index.IndexWriter"/>. If the same value is provided multiple times, the term frequency will be equal to
     /// the number of times that this value occurred in the same document.
     /// </summary>
-    BINARY,
+    Binary,
     /// <summary>
     /// The field should be inverted through its <c>IndexableField.TokenStream(lucene.analysis.Analyzer, lucene.analysis.TokenStream)</c>.
     /// </summary>
-    TOKEN_STREAM
+    TokenStream
 }

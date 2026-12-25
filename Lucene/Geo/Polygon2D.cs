@@ -98,25 +98,25 @@ internal sealed class Polygon2D : IComponent2D
     {
         if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
-            return Relation.CELL_OUTSIDE_QUERY;
+            return Relation.CellOutsideQuery;
         }
 
         if (IComponent2D.Within(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
 
         // check any holes
         if (holes != null)
         {
             PointValues.Relation holeRelation = holes.Relate(minX, maxX, minY, maxY);
-            if (holeRelation == Relation.CELL_CROSSES_QUERY)
+            if (holeRelation == Relation.CellCrossesQuery)
             {
-                return Relation.CELL_CROSSES_QUERY;
+                return Relation.CellCrossesQuery;
             }
-            else if (holeRelation == Relation.CELL_INSIDE_QUERY)
+            else if (holeRelation == Relation.CellInsideQuery)
             {
-                return Relation.CELL_OUTSIDE_QUERY;
+                return Relation.CellOutsideQuery;
             }
         }
 
@@ -126,27 +126,27 @@ internal sealed class Polygon2D : IComponent2D
         {
             if (tree.CrossesBox(minX, maxX, minY, maxY, true))
             {
-                return Relation.CELL_CROSSES_QUERY;
+                return Relation.CellCrossesQuery;
             }
 
-            return Relation.CELL_INSIDE_QUERY;
+            return Relation.CellInsideQuery;
         }
         else if (numCorners == 0)
         {
             if (IComponent2D.ContainsPoint(tree.x1, tree.y1, minX, maxX, minY, maxY))
             {
-                return Relation.CELL_CROSSES_QUERY;
+                return Relation.CellCrossesQuery;
             }
 
             if (tree.CrossesBox(minX, maxX, minY, maxY, true))
             {
-                return Relation.CELL_CROSSES_QUERY;
+                return Relation.CellCrossesQuery;
             }
 
-            return Relation.CELL_OUTSIDE_QUERY;
+            return Relation.CellOutsideQuery;
         }
 
-        return Relation.CELL_CROSSES_QUERY;
+        return Relation.CellCrossesQuery;
     }
 
     public bool IntersectsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
@@ -211,44 +211,44 @@ internal sealed class Polygon2D : IComponent2D
 
     public WithinRelation WithinPoint(double x, double y)
     {
-        return Contains(x, y) ? WithinRelation.NOTWITHIN : WithinRelation.DISJOINT;
+        return Contains(x, y) ? WithinRelation.Notwithin : WithinRelation.Disjoint;
     }
 
     public WithinRelation WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
-            return WithinRelation.DISJOINT;
+            return WithinRelation.Disjoint;
         }
 
         if (Contains(aX, aY) || Contains(bX, bY))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
         if (ab == true && tree.CrossesLine(minX, maxX, minY, maxY, aX, aY, bX, bY, true))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
-        return WithinRelation.DISJOINT;
+        return WithinRelation.Disjoint;
     }
 
     public WithinRelation WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
-            return WithinRelation.DISJOINT;
+            return WithinRelation.Disjoint;
         }
 
         // if any of the points is inside the polygon, the polygon cannot be within this indexed
         // shape because points belong to the original indexed shape.
         if (Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
-        WithinRelation relation = WithinRelation.DISJOINT;
+        WithinRelation relation = WithinRelation.Disjoint;
         // if any of the edges intersects an the edge belongs to the shape then it cannot be within.
         // if it only intersects edges that do not belong to the shape, then it is a candidate
         // we skip edges at the dateline to support shapes crossing it
@@ -256,11 +256,11 @@ internal sealed class Polygon2D : IComponent2D
         {
             if (ab == true)
             {
-                return WithinRelation.NOTWITHIN;
+                return WithinRelation.Notwithin;
             }
             else
             {
-                relation = WithinRelation.CANDIDATE;
+                relation = WithinRelation.Candidate;
             }
         }
 
@@ -268,11 +268,11 @@ internal sealed class Polygon2D : IComponent2D
         {
             if (bc == true)
             {
-                return WithinRelation.NOTWITHIN;
+                return WithinRelation.Notwithin;
             }
             else
             {
-                relation = WithinRelation.CANDIDATE;
+                relation = WithinRelation.Candidate;
             }
         }
 
@@ -280,25 +280,25 @@ internal sealed class Polygon2D : IComponent2D
         {
             if (ca == true)
             {
-                return WithinRelation.NOTWITHIN;
+                return WithinRelation.Notwithin;
             }
             else
             {
-                relation = WithinRelation.CANDIDATE;
+                relation = WithinRelation.Candidate;
             }
         }
 
         // if any of the edges crosses and edge that does not belong to the shape
         // then it is a candidate for within
-        if (relation == WithinRelation.CANDIDATE)
+        if (relation == WithinRelation.Candidate)
         {
-            return WithinRelation.CANDIDATE;
+            return WithinRelation.Candidate;
         }
 
         // Check if shape is within the triangle
         if (IComponent2D.PointInTriangle(minX, maxX, minY, maxY, tree.x1, tree.y1, aX, aY, bX, bY, cX, cY) == true)
         {
-            return WithinRelation.CANDIDATE;
+            return WithinRelation.Candidate;
         }
 
         return relation;

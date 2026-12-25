@@ -21,30 +21,30 @@ namespace Lucene.Util.Bkd;
 /// This consumes heap during writing: it allocates a <c>Long[numLeaves]</c>, a <c>byte[numLeaves*(1+config.bytesPerDim())]</c> and then uses up to the specified <c>maxMBSortInHeap</c> heap space for writing.
 /// </para>
 /// <para>
-/// <b>NOTE</b>: This can write at most Integer.MAX_VALUE * <c>config.maxPointsInLeafNode()</c> / config.bytesPerDim() total points.
+/// <b>NOTE</b>: This can write at most Integer.MaxValue * <c>config.maxPointsInLeafNode()</c> / config.bytesPerDim() total points.
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BKDWriter : IDisposable
 {
-    public static readonly string CODEC_NAME = "BKD";
+    public static readonly string CodecName = "BKD";
     // version used by Lucene 7.0
-    public static readonly int VERSION_START = 4;
-    // public static final int VERSION_CURRENT = VERSION_START;
-    public static readonly int VERSION_LEAF_STORES_BOUNDS = 5;
-    public static readonly int VERSION_SELECTIVE_INDEXING = 6;
-    public static readonly int VERSION_LOW_CARDINALITY_LEAVES = 7;
-    public static readonly int VERSION_META_FILE = 9;
-    public static readonly int VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21 = 10;
-    public static readonly int VERSION_CURRENT = VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21;
+    public static readonly int VersionStart = 4;
+    // public static final int VersionCurrent = VersionStart;
+    public static readonly int VersionLeafStoresBounds = 5;
+    public static readonly int VersionSelectiveIndexing = 6;
+    public static readonly int VersionLowCardinalityLeaves = 7;
+    public static readonly int VersionMetaFile = 9;
+    public static readonly int VersionVectorizeBpv24AndIntroduceBpv21 = 10;
+    public static readonly int VersionCurrent = VersionVectorizeBpv24AndIntroduceBpv21;
     /// <summary>
     /// Number of splits before we compute the exact bounding box of an inner node.
     /// </summary>
-    private static readonly int SPLITS_BEFORE_EXACT_BOUNDS = 4;
+    private static readonly int SplitsBeforeExactBounds = 4;
     /// <summary>
     /// Default maximum heap to use, before spilling to (slower) disk
     /// </summary>
-    public static readonly float DEFAULT_MAX_MB_SORT_IN_HEAP = 16.0F;
+    public static readonly float DefaultMaxMbSortInHeap = 16.0F;
     /// <summary>
     /// BKD tree configuration
     /// </summary>
@@ -81,7 +81,7 @@ public class BKDWriter : IDisposable
     private readonly long totalPointCount;
     private readonly int maxDoc;
     private readonly DocIdsWriter docIdsWriter;
-    public BKDWriter(int maxDoc, Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount) : this(maxDoc, tempDir, tempFileNamePrefix, config, maxMBSortInHeap, totalPointCount, BKDWriter.VERSION_CURRENT)
+    public BKDWriter(int maxDoc, Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount) : this(maxDoc, tempDir, tempFileNamePrefix, config, maxMBSortInHeap, totalPointCount, BKDWriter.VersionCurrent)
     {
     }
 
@@ -90,7 +90,7 @@ public class BKDWriter : IDisposable
     /// </summary>
     public BKDWriter(int maxDoc, Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount, int version)
     {
-        if (version < VERSION_START || version > VERSION_CURRENT)
+        if (version < VersionStart || version > VersionCurrent)
         {
             throw new ArgumentException("Version out of range: " + version);
         }
@@ -316,9 +316,9 @@ public class BKDWriter : IDisposable
             {
                 docIDs = ArrayUtil.Grow(docIDs, count);
                 int packedValuesSize = checked((int)(docIDs.Length * (long)packedBytesLength));
-                if (packedValuesSize > ArrayUtil.MAX_ARRAY_LENGTH)
+                if (packedValuesSize > ArrayUtil.MaxArrayLength)
                 {
-                    throw new InvalidOperationException("array length must be <= to " + ArrayUtil.MAX_ARRAY_LENGTH + " but was: " + packedValuesSize);
+                    throw new InvalidOperationException("array length must be <= to " + ArrayUtil.MaxArrayLength + " but was: " + packedValuesSize);
                 }
 
                 packedValues = ArrayUtil.GrowExact(packedValues, packedValuesSize);
@@ -338,7 +338,7 @@ public class BKDWriter : IDisposable
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
     }
 
@@ -519,7 +519,7 @@ public class BKDWriter : IDisposable
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
     }
 
@@ -578,7 +578,7 @@ public class BKDWriter : IDisposable
     {
         internal readonly IndexOutput metaOut, indexOut, dataOut;
         internal readonly long dataStartFP;
-        private readonly PackedLongValues.Builder leafBlockFPs = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
+        private readonly PackedLongValues.Builder leafBlockFPs = PackedLongValues.MonotonicBuilder(PackedInts.Compact);
         internal readonly FixedLengthBytesRefArray leafBlockStartValues;
         internal readonly byte[] leafValues;
         internal readonly int[] leafDocs;
@@ -776,7 +776,7 @@ public class BKDWriter : IDisposable
 
     private void CheckMaxLeafNodeCount(int numLeaves)
     {
-        if (config.bytesPerDim * (long)numLeaves > ArrayUtil.MAX_ARRAY_LENGTH)
+        if (config.bytesPerDim * (long)numLeaves > ArrayUtil.MaxArrayLength)
         {
             throw new InvalidOperationException("too many nodes; increase config.maxPointsInLeafNode (currently " + config.maxPointsInLeafNode + ") and reindex");
         }
@@ -822,7 +822,7 @@ public class BKDWriter : IDisposable
         byte[] splitDimensionValues = new byte[numSplits];
         // +1 because leaf count is power of 2 (e.g. 8), and innerNodeCount is power of 2 minus 1 (e.g.
         // 7)
-        PackedLongValues.Builder leafBlockFPs = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
+        PackedLongValues.Builder leafBlockFPs = PackedLongValues.MonotonicBuilder(PackedInts.Compact);
         // Make sure the math above "worked":
         if (Asserts.Enabled && !(pointCount / numLeaves <= config.maxPointsInLeafNode))
             throw new InvalidOperationException("pointCount=" + pointCount + " numLeaves=" + numLeaves + " config.maxPointsInLeafNode()=" + config.maxPointsInLeafNode);
@@ -1069,7 +1069,7 @@ public class BKDWriter : IDisposable
 
     private void WriteIndex(IndexOutput metaOut, IndexOutput indexOut, int countPerLeaf, int numLeaves, byte[] packedIndex, long dataStartFP)
     {
-        CodecUtil.WriteHeader(metaOut, CODEC_NAME, version);
+        CodecUtil.WriteHeader(metaOut, CodecName, version);
         metaOut.WriteVInt(config.numDims);
         metaOut.WriteVInt(config.numIndexDims);
         metaOut.WriteVInt(countPerLeaf);
@@ -1555,8 +1555,8 @@ public class BKDWriter : IDisposable
                 // algorithm choose best
                 // split dimensions. Because it is an expensive operation, the frequency we recompute the
                 // bounds is given
-                // by SPLITS_BEFORE_EXACT_BOUNDS.
-                if (numLeaves != leafBlockFPs.Length && config.numIndexDims > 2 && Arrays.Stream(parentSplits).Sum() % SPLITS_BEFORE_EXACT_BOUNDS == 0)
+                // by SplitsBeforeExactBounds.
+                if (numLeaves != leafBlockFPs.Length && config.numIndexDims > 2 && Arrays.Stream(parentSplits).Sum() % SplitsBeforeExactBounds == 0)
                 {
                     ComputePackedValueBounds(reader, from, to, minPackedValue, maxPackedValue, scratchBytesRef1);
                 }
@@ -1730,8 +1730,8 @@ public class BKDWriter : IDisposable
                 // algorithm choose best
                 // split dimensions. Because it is an expensive operation, the frequency we recompute the
                 // bounds is given
-                // by SPLITS_BEFORE_EXACT_BOUNDS.
-                if (numLeaves != totalNumLeaves && config.numIndexDims > 2 && Arrays.Stream(parentSplits).Sum() % SPLITS_BEFORE_EXACT_BOUNDS == 0)
+                // by SplitsBeforeExactBounds.
+                if (numLeaves != totalNumLeaves && config.numIndexDims > 2 && Arrays.Stream(parentSplits).Sum() % SplitsBeforeExactBounds == 0)
                 {
                     ComputePackedValueBounds(points, minPackedValue, maxPackedValue);
                 }

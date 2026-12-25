@@ -11,7 +11,7 @@ public class TestRandomLongValues : LuceneTestCase
             for (int i = 0; i < 200; i++)
             {
                 long value = values.NextValue();
-                AssertTrue(distribution + " " + value, values.GetBounds().Contains(value));
+                AssertTrue(distribution.Name() + " " + value, values.GetBounds().Contains(value));
             }
         });
     }
@@ -23,7 +23,7 @@ public class TestRandomLongValues : LuceneTestCase
             for (int i = 0; i < 200; i++)
             {
                 Bounds bound = values.NextContainingBound();
-                AssertTrue(distribution + " " + bound, bound.Contains(values.GetBounds()));
+                AssertTrue(distribution.Name() + " " + bound, bound.Contains(values.GetBounds()));
             }
         });
     }
@@ -35,7 +35,7 @@ public class TestRandomLongValues : LuceneTestCase
             for (int i = 0; i < 200; i++)
             {
                 Bounds bound = values.NextContainedBound();
-                AssertTrue(distribution + " " + bound, values.GetBounds().Contains(bound));
+                AssertTrue(distribution.Name() + " " + bound, values.GetBounds().Contains(bound));
             }
         });
     }
@@ -47,14 +47,14 @@ public class TestRandomLongValues : LuceneTestCase
             for (int i = 0; i < 200; i++)
             {
                 Bounds bound = values.NextOverlappingBound();
-                AssertTrue(distribution + " " + bound, values.GetBounds().Overlaps(bound));
+                AssertTrue(distribution.Name() + " " + bound, values.GetBounds().Overlaps(bound));
             }
         });
     }
 
     public virtual void TestConstantHasSingleValue()
     {
-        RandomLongValues values = RandomLongValues.Of(Random(), Distribution.CONSTANT);
+        RandomLongValues values = RandomLongValues.Of(Random(), Distribution.Constant);
         AssertEquals(values.GetBounds().Min(), values.GetBounds().Max());
         AssertEquals(values.GetBounds().Min(), values.NextValue());
     }

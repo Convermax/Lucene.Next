@@ -16,19 +16,19 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
             Document doc = new Document();
             if (i == 42)
             {
-                doc.Add(new StringField("f1", "bar", Field.Store.NO));
+                doc.Add(new StringField("f1", "bar", Field.Store.No));
                 doc.Add(new LongPoint("f2", 42L));
                 doc.Add(new NumericDocValuesField("f2", 42L));
             }
             else if (i == 100)
             {
-                doc.Add(new StringField("f1", "foo", Field.Store.NO));
+                doc.Add(new StringField("f1", "foo", Field.Store.No));
                 doc.Add(new LongPoint("f2", 2L));
                 doc.Add(new NumericDocValuesField("f2", 2L));
             }
             else
             {
-                doc.Add(new StringField("f1", "bar", Field.Store.NO));
+                doc.Add(new StringField("f1", "bar", Field.Store.No));
                 doc.Add(new LongPoint("f2", 2L));
                 doc.Add(new NumericDocValuesField("f2", 2L));
             }
@@ -41,16 +41,16 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetQueryCache(null);
         // The term query is more selective, so the IndexOrDocValuesQuery should use doc values
-        Query q1 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "foo")), Occur.MUST).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 2), NumericDocValuesField.NewSlowRangeQuery("f2", 2L, 2L)), Occur.MUST).Build();
+        Query q1 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "foo")), Occur.Must).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 2), NumericDocValuesField.NewSlowRangeQuery("f2", 2L, 2L)), Occur.Must).Build();
         QueryUtils.Check(Random(), q1, searcher);
-        Weight w1 = searcher.CreateWeight(searcher.Rewrite(q1), ScoreMode.COMPLETE, 1);
+        Weight w1 = searcher.CreateWeight(searcher.Rewrite(q1), ScoreMode.Complete, 1);
         Scorer s1 = w1.Scorer(searcher.GetIndexReader().Leaves()[0]);
         // means we use doc values
         AssertNotNull(s1.TwoPhaseIterator());
         // The term query is less selective, so the IndexOrDocValuesQuery should use points
-        Query q2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.MUST).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), NumericDocValuesField.NewSlowRangeQuery("f2", 42L, 42L)), Occur.MUST).Build();
+        Query q2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.Must).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), NumericDocValuesField.NewSlowRangeQuery("f2", 42L, 42L)), Occur.Must).Build();
         QueryUtils.Check(Random(), q2, searcher);
-        Weight w2 = searcher.CreateWeight(searcher.Rewrite(q2), ScoreMode.COMPLETE, 1);
+        Weight w2 = searcher.CreateWeight(searcher.Rewrite(q2), ScoreMode.Complete, 1);
         Scorer s2 = w2.Scorer(searcher.GetIndexReader().Leaves()[0]);
         // means we use points
         AssertNull(s2.TwoPhaseIterator());
@@ -71,23 +71,23 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
             Document doc = new Document();
             if (i < numDocs / 2)
             {
-                doc.Add(new StringField("f1", "bar", Field.Store.NO));
+                doc.Add(new StringField("f1", "bar", Field.Store.No));
                 for (int j = 0; j < 500; j++)
                 {
-                    doc.Add(new LongField("f2", 42L, Field.Store.NO));
+                    doc.Add(new LongField("f2", 42L, Field.Store.No));
                 }
             }
             else if (i == numDocs / 2)
             {
-                doc.Add(new StringField("f1", "foo", Field.Store.NO));
-                doc.Add(new LongField("f2", 2L, Field.Store.NO));
+                doc.Add(new StringField("f1", "foo", Field.Store.No));
+                doc.Add(new LongField("f2", 2L, Field.Store.No));
             }
             else
             {
-                doc.Add(new StringField("f1", "bar", Field.Store.NO));
+                doc.Add(new StringField("f1", "bar", Field.Store.No));
                 for (int j = 0; j < 100; j++)
                 {
-                    doc.Add(new LongField("f2", 2L, Field.Store.NO));
+                    doc.Add(new LongField("f2", 2L, Field.Store.No));
                 }
             }
 
@@ -99,23 +99,23 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetQueryCache(null);
         // The term query is less selective, so the IndexOrDocValuesQuery should use points
-        Query q1 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.MUST).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 2), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 2L, 2L)), Occur.MUST).Build();
+        Query q1 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.Must).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 2), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 2L, 2L)), Occur.Must).Build();
         QueryUtils.Check(Random(), q1, searcher);
-        Weight w1 = searcher.CreateWeight(searcher.Rewrite(q1), ScoreMode.COMPLETE, 1);
+        Weight w1 = searcher.CreateWeight(searcher.Rewrite(q1), ScoreMode.Complete, 1);
         Scorer s1 = w1.Scorer(searcher.GetIndexReader().Leaves()[0]);
         // means we use points
         AssertNull(s1.TwoPhaseIterator());
         // The term query is less selective, so the IndexOrDocValuesQuery should use points
-        Query q2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.MUST).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 42, 42L)), Occur.MUST).Build();
+        Query q2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.Must).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 42, 42L)), Occur.Must).Build();
         QueryUtils.Check(Random(), q2, searcher);
-        Weight w2 = searcher.CreateWeight(searcher.Rewrite(q2), ScoreMode.COMPLETE, 1);
+        Weight w2 = searcher.CreateWeight(searcher.Rewrite(q2), ScoreMode.Complete, 1);
         Scorer s2 = w2.Scorer(searcher.GetIndexReader().Leaves()[0]);
         // means we use points
         AssertNull(s2.TwoPhaseIterator());
         // The term query is more selective, so the IndexOrDocValuesQuery should use doc values
-        Query q3 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "foo")), Occur.MUST).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 42, 42L)), Occur.MUST).Build();
+        Query q3 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "foo")), Occur.Must).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 42, 42L)), Occur.Must).Build();
         QueryUtils.Check(Random(), q3, searcher);
-        Weight w3 = searcher.CreateWeight(searcher.Rewrite(q3), ScoreMode.COMPLETE, 1);
+        Weight w3 = searcher.CreateWeight(searcher.Rewrite(q3), ScoreMode.Complete, 1);
         Scorer s3 = w3.Scorer(searcher.GetIndexReader().Leaves()[0]);
         // means we use doc values
         AssertNotNull(s3.TwoPhaseIterator());
@@ -144,7 +144,7 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         IndexOrDocValuesQuery query = new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 42, 42L));
         QueryUtils.Check(Random(), query, searcher);
         int searchCount = searcher.Count(query);
-        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1);
+        Weight weight = searcher.CreateWeight(query, ScoreMode.Complete, 1);
         int weightCount = 0;
         foreach (LeafReaderContext leafReaderContext in reader.Leaves())
         {

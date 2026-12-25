@@ -9,14 +9,14 @@ namespace Lucene.Documents;
 
 public class TestShapeDocValues : LuceneTestCase
 {
-    private static readonly double TOLERANCE = 1E-7;
-    private static readonly string FIELD_NAME = "field";
+    private static readonly double Tolerance = 1E-7;
+    private static readonly string FieldName = "field";
     public virtual void TestSimpleDocValue()
     {
         ShapeDocValues dv = new LatLonShapeDocValues(GetTessellation(GetTestPolygonWithHole()));
         // tests geometry inside a hole and crossing
-        AssertEquals(dv.Relate(LatLonGeometry.Create(new Rectangle(-0.25, -0.24, -3.8, -3.7))), PointValues.Relation.CELL_OUTSIDE_QUERY);
-        AssertEquals(dv.Relate(LatLonGeometry.Create(new Rectangle(-1.2, 1.2, -1.5, 1.7))), PointValues.Relation.CELL_CROSSES_QUERY);
+        AssertEquals(dv.Relate(LatLonGeometry.Create(new Rectangle(-0.25, -0.24, -3.8, -3.7))), PointValues.Relation.CellOutsideQuery);
+        AssertEquals(dv.Relate(LatLonGeometry.Create(new Rectangle(-1.2, 1.2, -1.5, 1.7))), PointValues.Relation.CellCrossesQuery);
     }
 
     public virtual void TestLatLonPolygonBBox()
@@ -25,23 +25,23 @@ public class TestShapeDocValues : LuceneTestCase
         if (Area(p) != 0)
         {
             Rectangle expected = (Rectangle)ComputeBoundingBox(p);
-            LatLonShapeDocValuesField dv = LatLonShape.CreateDocValueField(FIELD_NAME, p);
-            AssertEquals(expected.minLat, dv.GetBoundingBox().minLat, TOLERANCE);
-            AssertEquals(expected.maxLat, dv.GetBoundingBox().maxLat, TOLERANCE);
-            AssertEquals(expected.minLon, dv.GetBoundingBox().minLon, TOLERANCE);
-            AssertEquals(expected.maxLon, dv.GetBoundingBox().maxLon, TOLERANCE);
+            LatLonShapeDocValuesField dv = LatLonShape.CreateDocValueField(FieldName, p);
+            AssertEquals(expected.minLat, dv.GetBoundingBox().minLat, Tolerance);
+            AssertEquals(expected.maxLat, dv.GetBoundingBox().maxLat, Tolerance);
+            AssertEquals(expected.minLon, dv.GetBoundingBox().minLon, Tolerance);
+            AssertEquals(expected.maxLon, dv.GetBoundingBox().maxLon, Tolerance);
         }
     }
 
     public virtual void TestXYPolygonBBox()
     {
-        XYPolygon p = (XYPolygon)BaseXYShapeTestCase.ShapeType.POLYGON.NextShape();
+        XYPolygon p = (XYPolygon)BaseXYShapeTestCase.ShapeType.Polygon.NextShape();
         XYRectangle expected = (XYRectangle)ComputeBoundingBox(p);
-        XYShapeDocValuesField dv = XYShape.CreateDocValueField(FIELD_NAME, p);
-        AssertEquals(expected.minX, dv.GetBoundingBox().minX, TOLERANCE);
-        AssertEquals(expected.maxX, dv.GetBoundingBox().maxX, TOLERANCE);
-        AssertEquals(expected.minY, dv.GetBoundingBox().minY, TOLERANCE);
-        AssertEquals(expected.maxY, dv.GetBoundingBox().maxY, TOLERANCE);
+        XYShapeDocValuesField dv = XYShape.CreateDocValueField(FieldName, p);
+        AssertEquals(expected.minX, dv.GetBoundingBox().minX, Tolerance);
+        AssertEquals(expected.maxX, dv.GetBoundingBox().maxX, Tolerance);
+        AssertEquals(expected.minY, dv.GetBoundingBox().minY, Tolerance);
+        AssertEquals(expected.maxY, dv.GetBoundingBox().maxY, Tolerance);
     }
 
     public virtual void TestLatLonPolygonCentroid()
@@ -49,21 +49,21 @@ public class TestShapeDocValues : LuceneTestCase
         Polygon p = GeoTestUtil.NextPolygon();
         Point expected = (Point)ComputeCentroid(p);
         IList<ShapeField.DecodedTriangle> tess = GetTessellation(p);
-        LatLonShapeDocValuesField dvField = LatLonShape.CreateDocValueField(FIELD_NAME, p);
+        LatLonShapeDocValuesField dvField = LatLonShape.CreateDocValueField(FieldName, p);
         AssertEquals(tess.Count, dvField.NumberOfTerms());
-        AssertEquals(expected.GetLat(), dvField.GetCentroid().GetLat(), TOLERANCE);
-        AssertEquals(expected.GetLon(), dvField.GetCentroid().GetLon(), TOLERANCE);
-        AssertEquals(TYPE.TRIANGLE, dvField.GetHighestDimensionType());
+        AssertEquals(expected.GetLat(), dvField.GetCentroid().GetLat(), Tolerance);
+        AssertEquals(expected.GetLon(), dvField.GetCentroid().GetLon(), Tolerance);
+        AssertEquals(TYPE.Triangle, dvField.GetHighestDimensionType());
     }
 
     public virtual void TestXYPolygonCentroid()
     {
-        XYPolygon p = (XYPolygon)BaseXYShapeTestCase.ShapeType.POLYGON.NextShape();
+        XYPolygon p = (XYPolygon)BaseXYShapeTestCase.ShapeType.Polygon.NextShape();
         XYPoint expected = (XYPoint)ComputeCentroid(p);
-        XYShapeDocValuesField dvField = XYShape.CreateDocValueField(FIELD_NAME, GetTessellation(p));
-        AssertEquals(expected.GetX(), dvField.GetCentroid().GetX(), TOLERANCE);
-        AssertEquals(expected.GetY(), dvField.GetCentroid().GetY(), TOLERANCE);
-        AssertEquals(TYPE.TRIANGLE, dvField.GetHighestDimensionType());
+        XYShapeDocValuesField dvField = XYShape.CreateDocValueField(FieldName, GetTessellation(p));
+        AssertEquals(expected.GetX(), dvField.GetCentroid().GetX(), Tolerance);
+        AssertEquals(expected.GetY(), dvField.GetCentroid().GetY(), Tolerance);
+        AssertEquals(TYPE.Triangle, dvField.GetHighestDimensionType());
     }
 
     private Geometry ComputeCentroid(Geometry p)
@@ -134,10 +134,10 @@ public class TestShapeDocValues : LuceneTestCase
         string mp = "POLYGON((-80 -10, -40 -10, -40 10, -80 10, -80 -10))";
         Polygon p = (Polygon)SimpleWKTShapeParser.Parse(mp);
         IList<ShapeField.DecodedTriangle> tess = GetTessellation(p);
-        LatLonShapeDocValuesField dvField = LatLonShape.CreateDocValueField(FIELD_NAME, tess);
+        LatLonShapeDocValuesField dvField = LatLonShape.CreateDocValueField(FieldName, tess);
         AssertEquals(0D, dvField.GetCentroid().GetLat(), 1E-7);
         AssertEquals(-60.0, dvField.GetCentroid().GetLon(), 1E-7);
-        AssertEquals(TYPE.TRIANGLE, dvField.GetHighestDimensionType());
+        AssertEquals(TYPE.Triangle, dvField.GetHighestDimensionType());
     }
 
     /// <summary>
@@ -188,7 +188,7 @@ public class TestShapeDocValues : LuceneTestCase
 
     private IList<ShapeField.DecodedTriangle> GetTessellation(Polygon p)
     {
-        Field[] fields = LatLonShape.CreateIndexableFields(FIELD_NAME, p);
+        Field[] fields = LatLonShape.CreateIndexableFields(FieldName, p);
         IList<ShapeField.DecodedTriangle> tess = new List<ShapeField.DecodedTriangle>(fields.Length);
         foreach (Field f in fields)
         {
@@ -202,7 +202,7 @@ public class TestShapeDocValues : LuceneTestCase
 
     private IList<ShapeField.DecodedTriangle> GetTessellation(XYPolygon p)
     {
-        Field[] fields = XYShape.CreateIndexableFields(FIELD_NAME, p, true);
+        Field[] fields = XYShape.CreateIndexableFields(FieldName, p, true);
         IList<ShapeField.DecodedTriangle> tess = new List<ShapeField.DecodedTriangle>(fields.Length);
         foreach (Field f in fields)
         {

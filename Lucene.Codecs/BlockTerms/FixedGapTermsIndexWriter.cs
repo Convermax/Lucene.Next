@@ -17,15 +17,15 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
     /// <summary>
     /// Extension of terms index file
     /// </summary>
-    internal static readonly string TERMS_INDEX_EXTENSION = "tii";
-    internal static readonly string CODEC_NAME = "FixedGapTermsIndex";
-    internal static readonly int VERSION_START = 4;
-    internal static readonly int VERSION_CURRENT = VERSION_START;
-    internal static readonly int BLOCKSIZE = 4096;
+    internal static readonly string TermsIndexExtension = "tii";
+    internal static readonly string CodecName = "FixedGapTermsIndex";
+    internal static readonly int VersionStart = 4;
+    internal static readonly int VersionCurrent = VersionStart;
+    internal static readonly int Blocksize = 4096;
     private readonly int termIndexInterval;
-    public static readonly int DEFAULT_TERM_INDEX_INTERVAL = 32;
+    public static readonly int DefaultTermIndexInterval = 32;
     private readonly IList<SimpleFieldWriter> fields = new List<SimpleFieldWriter>();
-    public FixedGapTermsIndexWriter(SegmentWriteState state) : this(state, DEFAULT_TERM_INDEX_INTERVAL)
+    public FixedGapTermsIndexWriter(SegmentWriteState state) : this(state, DefaultTermIndexInterval)
     {
     }
 
@@ -37,14 +37,14 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
         }
 
         this.termIndexInterval = termIndexInterval;
-        string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_INDEX_EXTENSION);
+        string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsIndexExtension);
         @out = state.directory.CreateOutput(indexFileName, state.context);
         try
         {
-            CodecUtil.WriteIndexHeader(@out, CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(@out, CodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
             @out.WriteVInt(termIndexInterval);
-            @out.WriteVInt(PackedInts.VERSION_CURRENT);
-            @out.WriteVInt(BLOCKSIZE);
+            @out.WriteVInt(PackedInts.VersionCurrent);
+            @out.WriteVInt(Blocksize);
         }
         catch (Exception t)
         {
@@ -91,8 +91,8 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
         internal SimpleFieldWriter(FieldInfo fieldInfo, long termsFilePointer, FixedGapTermsIndexWriter pclass)
         {
             this.pclass = pclass;
-            termOffsets = new MonotonicBlockPackedWriter(offsetsBuffer, BLOCKSIZE);
-            termAddresses = new MonotonicBlockPackedWriter(addressBuffer, BLOCKSIZE);
+            termOffsets = new MonotonicBlockPackedWriter(offsetsBuffer, Blocksize);
+            termAddresses = new MonotonicBlockPackedWriter(addressBuffer, Blocksize);
             this.fieldInfo = fieldInfo;
             indexStart = this.pclass.@out.GetFilePointer();
             termsStart = termsFilePointer;

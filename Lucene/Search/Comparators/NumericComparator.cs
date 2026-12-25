@@ -17,9 +17,9 @@ namespace Lucene.Search.Comparators;
 /// </summary>
 public abstract class NumericComparator<T> : FieldComparator<T>
 {
-    // MIN_SKIP_INTERVAL and MAX_SKIP_INTERVAL both should be powers of 2
-    private static readonly int MIN_SKIP_INTERVAL = 32;
-    private static readonly int MAX_SKIP_INTERVAL = 8192;
+    // MinSkipInterval and MaxSkipInterval both should be powers of 2
+    private static readonly int MinSkipInterval = 32;
+    private static readonly int MaxSkipInterval = 8192;
     protected readonly T missingValue;
     private readonly long missingValueAsLong;
     protected readonly string field;
@@ -84,7 +84,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
         internal virtual CompetitiveDISIBuilder BuildCompetitiveDISIBuilder()
         {
-            if (this.pclass.pruning == Pruning.NONE)
+            if (this.pclass.pruning == Pruning.None)
             {
                 return null;
             }
@@ -200,7 +200,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         protected long maxValueAsLong = long.MaxValue;
         internal int maxDocVisited = -1;
         internal int updateCounter = 0;
-        internal int currentSkipInterval = MIN_SKIP_INTERVAL;
+        internal int currentSkipInterval = MinSkipInterval;
         /// <summary>
         /// Are there documents in this segment with no value for the comparator to use
         /// </summary>
@@ -278,16 +278,16 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         }
 
         /// <summary>
-        /// If <c>NumericComparator.Pruning</c> equals <see cref="Lucene.Search.Pruning.GREATER_THAN_OR_EQUAL_TO"/>, we
+        /// If <c>NumericComparator.Pruning</c> equals <see cref="Lucene.Search.Pruning.GreaterThanOrEqualTo"/>, we
         /// could better tune the <c>MaxValueAsLong</c>/<c>MinValueAsLong</c>. For instance, if the
-        /// sort is ascending and bottom value is 5, we will use a range on [MIN_VALUE, 4].
+        /// sort is ascending and bottom value is 5, we will use a range on [MinValue, 4].
         /// </summary>
         private void EncodeBottom()
         {
             if (this.pclass.reverse == false)
             {
                 maxValueAsLong = leafComparator.BottomAsComparableLong();
-                if (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO && maxValueAsLong != long.MinValue)
+                if (this.pclass.pruning == Pruning.GreaterThanOrEqualTo && maxValueAsLong != long.MinValue)
                 {
                     maxValueAsLong--;
                 }
@@ -295,7 +295,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             else
             {
                 minValueAsLong = leafComparator.BottomAsComparableLong();
-                if (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO && minValueAsLong != long.MaxValue)
+                if (this.pclass.pruning == Pruning.GreaterThanOrEqualTo && minValueAsLong != long.MaxValue)
                 {
                     minValueAsLong++;
                 }
@@ -326,7 +326,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                 int result = this.pclass.missingValueAsLong.CompareTo(leafComparator.BottomAsComparableLong());
                 // in reverse (desc) sort missingValue is competitive when it's greater or equal to bottom,
                 // in asc sort missingValue is competitive when it's smaller or equal to bottom
-                bool competitive = this.pclass.reverse ? (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result > 0 : result >= 0) : (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result < 0 : result <= 0);
+                bool competitive = this.pclass.reverse ? (this.pclass.pruning == Pruning.GreaterThanOrEqualTo ? result > 0 : result >= 0) : (this.pclass.pruning == Pruning.GreaterThanOrEqualTo ? result < 0 : result <= 0);
                 if (competitive == false)
                 {
                     return false;
@@ -466,7 +466,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
             public override void Visit(DocIdSetIterator iterator)
             {
-                if (iterator.Advance(this.pclass.maxDocVisited + 1) != DocIdSetIterator.NO_MORE_DOCS)
+                if (iterator.Advance(this.pclass.maxDocVisited + 1) != DocIdSetIterator.NoMoreDocs)
                 {
                     adder.Add(iterator.DocID());
                     adder.Add(iterator);
@@ -484,19 +484,19 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                 long max = this.pclass.pclass.SortableBytesToLong(maxPackedValue);
                 if (min > this.pclass.maxValueAsLong || max < this.pclass.minValueAsLong)
                 {
-                    // 1. cmp ==0 and pruning==Pruning.GREATER_THAN_OR_EQUAL_TO : if the sort is
+                    // 1. cmp ==0 and pruning==Pruning.GreaterThanOrEqualTo : if the sort is
                     // ascending then maxValueAsLong is bottom's next less value, so it is competitive
-                    // 2. cmp ==0 and pruning==Pruning.GREATER_THAN: maxValueAsLong equals to
+                    // 2. cmp ==0 and pruning==Pruning.GreaterThan: maxValueAsLong equals to
                     // bottom, but there are multiple comparators, so it could be competitive
-                    return PointValues.Relation.CELL_OUTSIDE_QUERY;
+                    return PointValues.Relation.CellOutsideQuery;
                 }
 
                 if (min < this.pclass.minValueAsLong || max > this.pclass.maxValueAsLong)
                 {
-                    return PointValues.Relation.CELL_CROSSES_QUERY;
+                    return PointValues.Relation.CellCrossesQuery;
                 }
 
-                return PointValues.Relation.CELL_INSIDE_QUERY;
+                return PointValues.Relation.CellInsideQuery;
             }
 
             private readonly PointsCompetitiveDISIBuilder pclass;
@@ -525,14 +525,14 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             {
                 if (success)
                 {
-                    currentSkipInterval = Math.Max(currentSkipInterval / 2, MIN_SKIP_INTERVAL);
+                    currentSkipInterval = Math.Max(currentSkipInterval / 2, MinSkipInterval);
                     tryUpdateFailCount = 0;
                 }
                 else
                 {
                     if (tryUpdateFailCount >= 3)
                     {
-                        currentSkipInterval = Math.Min(currentSkipInterval * 2, MAX_SKIP_INTERVAL);
+                        currentSkipInterval = Math.Min(currentSkipInterval * 2, MaxSkipInterval);
                         tryUpdateFailCount = 0;
                     }
                     else

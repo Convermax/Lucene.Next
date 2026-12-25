@@ -14,7 +14,7 @@ public class TestLucene90PointsFormatV0 : BasePointsFormatTestCase
     {
         public override PointsFormat PointsFormat()
         {
-            return new Lucene90PointsFormat(Lucene90PointsFormat.VERSION_START);
+            return new Lucene90PointsFormat(Lucene90PointsFormat.VersionStart);
         }
     }
 }

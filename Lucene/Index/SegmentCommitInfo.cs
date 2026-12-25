@@ -74,7 +74,7 @@ public class SegmentCommitInfo
         this.docValuesGen = docValuesGen;
         this.nextWriteDocValuesGen = docValuesGen == -1 ? 1 : docValuesGen + 1;
         this.id = id;
-        if (id != null && id.Length != StringHelper.ID_LENGTH)
+        if (id != null && id.Length != StringHelper.IdLength)
         {
             throw new ArgumentException("invalid id: " + Arrays.ToString(id));
         }

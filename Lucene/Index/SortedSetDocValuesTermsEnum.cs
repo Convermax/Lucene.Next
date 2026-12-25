@@ -26,20 +26,20 @@ internal class SortedSetDocValuesTermsEnum : BaseTermsEnum
         {
             currentOrd = ord;
             scratch.CopyBytes(text);
-            return SeekStatus.FOUND;
+            return SeekStatus.Found;
         }
         else
         {
             currentOrd = -ord - 1;
             if (currentOrd == values.GetValueCount())
             {
-                return SeekStatus.END;
+                return SeekStatus.End;
             }
             else
             {
                 // TODO: hmm can we avoid this "extra" lookup?:
                 scratch.CopyBytes(values.LookupOrd(currentOrd));
-                return SeekStatus.NOT_FOUND;
+                return SeekStatus.NotFound;
             }
         }
     }

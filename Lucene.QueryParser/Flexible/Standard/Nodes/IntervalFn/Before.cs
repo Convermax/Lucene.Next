@@ -34,6 +34,6 @@ public class Before : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:before({0} {1})", source, reference);
+        return String.Format(Locale.Root, "fn:before({0} {1})", source, reference);
     }
 }

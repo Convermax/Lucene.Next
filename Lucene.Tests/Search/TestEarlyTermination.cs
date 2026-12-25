@@ -39,7 +39,7 @@ public class TestEarlyTermination : LuceneTestCase
         for (int i = 0; i < iters; ++i)
         {
             IndexSearcher searcher = NewSearcher(reader);
-            searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager());
+            searcher.Search(MatchAllDocsQuery.Instance, new AnonymousCollectorManager());
         }
 
         reader.Dispose();
@@ -73,7 +73,7 @@ public class TestEarlyTermination : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.CompleteNoScores;
         }
     }
 

@@ -156,7 +156,7 @@ public abstract class LeafReader : IndexReader
 
     /// <summary>
     /// <para>
-    /// Returns <see cref="PostingsEnum"/> for the specified term with <see cref="PostingsEnum.FREQS"/>.
+    /// Returns <see cref="PostingsEnum"/> for the specified term with <see cref="PostingsEnum.Freqs"/>.
     /// </para>
     /// <para>
     /// Use this method if you only require documents and frequencies, and do not need any proximity
@@ -169,7 +169,7 @@ public abstract class LeafReader : IndexReader
     /// <seealso cref="Postings(Term, int)"/>
     public PostingsEnum Postings(Term term)
     {
-        return Postings(term, PostingsEnum.FREQS);
+        return Postings(term, PostingsEnum.Freqs);
     }
 
     /// <summary>
@@ -257,7 +257,7 @@ public abstract class LeafReader : IndexReader
     /// <para>
     /// The returned <see cref="TopDocs"/> will contain a <see cref="ScoreDoc"/> for each nearest neighbor,
     /// sorted in order of their similarity to the query vector (decreasing scores). The <see cref="TotalHits"/> contains the number of documents visited during the search. If the search stopped
-    /// early because it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO</c>.
+    /// early because it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GreaterThanOrEqualTo</c>.
     /// </para>
     /// </summary>
     /// <param name="field">the vector field to search</param>
@@ -272,19 +272,19 @@ public abstract class LeafReader : IndexReader
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
         if (fi == null || fi.GetVectorDimension() == 0)
         {
-            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
         FloatVectorValues floatVectorValues = GetFloatVectorValues(fi.name);
         if (floatVectorValues == null)
         {
-            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
         k = Math.Min(k, floatVectorValues.Size());
         if (k == 0)
         {
-            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
         IKnnCollector collector = new TopKnnCollector(k, visitedLimit);
@@ -307,7 +307,7 @@ public abstract class LeafReader : IndexReader
     /// <para>
     /// The returned <see cref="TopDocs"/> will contain a <see cref="ScoreDoc"/> for each nearest neighbor,
     /// sorted in order of their similarity to the query vector (decreasing scores). The <see cref="TotalHits"/> contains the number of documents visited during the search. If the search stopped
-    /// early because it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO</c>.
+    /// early because it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GreaterThanOrEqualTo</c>.
     /// </para>
     /// </summary>
     /// <param name="field">the vector field to search</param>
@@ -322,19 +322,19 @@ public abstract class LeafReader : IndexReader
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
         if (fi == null || fi.GetVectorDimension() == 0)
         {
-            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
         ByteVectorValues byteVectorValues = GetByteVectorValues(fi.name);
         if (byteVectorValues == null)
         {
-            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
         k = Math.Min(k, byteVectorValues.Size());
         if (k == 0)
         {
-            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
         IKnnCollector collector = new TopKnnCollector(k, visitedLimit);
@@ -357,7 +357,7 @@ public abstract class LeafReader : IndexReader
     /// <para>
     /// The returned <see cref="TopDocs"/> will contain a <see cref="ScoreDoc"/> for each nearest neighbor,
     /// sorted in order of their similarity to the query vector (decreasing scores). The <see cref="TotalHits"/> contains the number of documents visited during the search. If the search stopped
-    /// early because it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO</c>.
+    /// early because it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GreaterThanOrEqualTo</c>.
     /// </para>
     /// </summary>
     /// <param name="field">the vector field to search</param>
@@ -372,19 +372,19 @@ public abstract class LeafReader : IndexReader
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
         if (fi == null || fi.GetVectorDimension() == 0)
         {
-            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
         Float16VectorValues vectorValues = GetFloat16VectorValues(fi.name);
         if (vectorValues == null)
         {
-            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
         k = Math.Min(k, vectorValues.Size());
         if (k == 0)
         {
-            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
         IKnnCollector collector = new TopKnnCollector(k, visitedLimit);
@@ -408,7 +408,7 @@ public abstract class LeafReader : IndexReader
     /// The returned <see cref="TopDocs"/> will contain a <see cref="ScoreDoc"/> for each nearest neighbor, in
     /// order of their similarity to the query vector (decreasing scores). The <see cref="TotalHits"/>
     /// contains the number of documents visited during the search. If the search stopped early because
-    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO</c>.
+    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GreaterThanOrEqualTo</c>.
     /// </para>
     /// <para>
     /// The behavior is undefined if the given field doesn't have KNN vectors enabled on its <see cref="FieldInfo"/>. The return value is never <c>null</c>.
@@ -437,7 +437,7 @@ public abstract class LeafReader : IndexReader
     /// The returned <see cref="TopDocs"/> will contain a <see cref="ScoreDoc"/> for each nearest neighbor, in
     /// order of their similarity to the query vector (decreasing scores). The <see cref="TotalHits"/>
     /// contains the number of documents visited during the search. If the search stopped early because
-    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO</c>.
+    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GreaterThanOrEqualTo</c>.
     /// </para>
     /// <para>
     /// The behavior is undefined if the given field doesn't have KNN vectors enabled on its <see cref="FieldInfo"/>. The return value is never <c>null</c>.
@@ -466,7 +466,7 @@ public abstract class LeafReader : IndexReader
     /// The returned <see cref="TopDocs"/> will contain a <see cref="ScoreDoc"/> for each nearest neighbor, in
     /// order of their similarity to the query vector (decreasing scores). The <see cref="TotalHits"/>
     /// contains the number of documents visited during the search. If the search stopped early because
-    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO</c>.
+    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GreaterThanOrEqualTo</c>.
     /// </para>
     /// <para>
     /// The behavior is undefined if the given field doesn't have KNN vectors enabled on its <see cref="FieldInfo"/>. The return value is never <c>null</c>.

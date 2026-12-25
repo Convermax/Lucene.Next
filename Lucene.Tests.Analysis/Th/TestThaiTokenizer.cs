@@ -12,7 +12,7 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
     public override void SetUp()
     {
         base.SetUp();
-        AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DBBI_AVAILABLE);
+        AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DbbiAvailable);
     }
 
     public virtual void TestDefaultSegmentation()

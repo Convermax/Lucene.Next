@@ -464,7 +464,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             // stats
             state.docFreq = statsReader.ReadVInt();
             // if (DEBUG) System.out.println("    dF=" + state.docFreq);
-            if (ste.fr.fieldInfo.GetIndexOptions() == IndexOptions.DOCS)
+            if (ste.fr.fieldInfo.GetIndexOptions() == IndexOptions.Docs)
             {
                 // all tf values are 1
                 state.totalTermFreq = state.docFreq;
@@ -571,7 +571,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
                 FillTerm();
             }
 
-            return SeekStatus.END;
+            return SeekStatus.End;
         }
 
         if (Asserts.Enabled && !PrefixMatches(target))
@@ -592,16 +592,16 @@ internal sealed class OrdsSegmentTermsEnumFrame
             else if (cmp > 0)
             {
                 // Done!  Current entry is after target --
-                // return NOT_FOUND:
+                // return NotFound:
                 FillTerm();
                 // if (DEBUG) System.out.println("        not found");
-                return SeekStatus.NOT_FOUND;
+                return SeekStatus.NotFound;
             }
             else
             {
                 FillTerm();
                 // if (DEBUG) System.out.println("        found!");
-                return SeekStatus.FOUND;
+                return SeekStatus.Found;
             }
         }
         while (nextEnt < entCount);
@@ -623,7 +623,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         // TODO: not consistent that in the
         // not-exact case we don't next() into the next
         // frame here
-        return SeekStatus.END;
+        return SeekStatus.End;
     }
 
     // Target's prefix matches this block's prefix; we
@@ -640,7 +640,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
                 ste.termExists = subCode == 0;
             }
 
-            return SeekStatus.END;
+            return SeekStatus.End;
         }
 
         if (Asserts.Enabled && !PrefixMatches(target))
@@ -677,7 +677,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             else if (cmp > 0)
             {
                 // Done!  Current entry is after target --
-                // return NOT_FOUND:
+                // return NotFound:
                 FillTerm();
                 if (!exactOnly && !ste.termExists)
                 {
@@ -695,7 +695,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
                 }
 
                 // if (DEBUG) System.out.println("        not found");
-                return SeekStatus.NOT_FOUND;
+                return SeekStatus.NotFound;
             }
             else
             {
@@ -703,7 +703,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
                     throw new InvalidOperationException("ste.termExists");
                 FillTerm();
                 // if (DEBUG) System.out.println("        found!");
-                return SeekStatus.FOUND;
+                return SeekStatus.Found;
             }
         }
 
@@ -725,7 +725,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         // TODO: not consistent that in the
         // not-exact case we don't next() into the next
         // frame here
-        return SeekStatus.END;
+        return SeekStatus.End;
     }
 
     private void FillTerm()

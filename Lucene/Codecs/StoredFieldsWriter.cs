@@ -98,7 +98,7 @@ public abstract class StoredFieldsWriter : IDisposable, IAccountable
             docID++;
             if (docID == maxDoc)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
             else
             {
@@ -225,7 +225,7 @@ public abstract class StoredFieldsWriter : IDisposable, IAccountable
 
         public override Status NeedsField(FieldInfo fieldInfo)
         {
-            return Status.YES;
+            return Status.Yes;
         }
 
         private FieldInfo Remap(FieldInfo field)

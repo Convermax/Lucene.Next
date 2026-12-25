@@ -9,7 +9,7 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class NotDocIdSet : DocIdSet
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(NotDocIdSet));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(NotDocIdSet));
     private readonly int maxDoc;
     private readonly DocIdSet @in;
     /// <summary>
@@ -23,7 +23,7 @@ public sealed class NotDocIdSet : DocIdSet
 
     public override long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + @in.RamBytesUsed();
+        return BaseRamBytesUsed + @in.RamBytesUsed();
     }
 
     public override DocIdSetIterator GetEnumerator()
@@ -52,7 +52,7 @@ public sealed class NotDocIdSet : DocIdSet
             {
                 if (doc >= this.pclass.maxDoc)
                 {
-                    return doc = NO_MORE_DOCS;
+                    return doc = NoMoreDocs;
                 }
 
                 if (Asserts.Enabled && !(doc <= nextSkippedDoc))
@@ -69,7 +69,7 @@ public sealed class NotDocIdSet : DocIdSet
 
         public override int DocIDRunEnd()
         {
-            if (Asserts.Enabled && !(doc != NO_MORE_DOCS))
+            if (Asserts.Enabled && !(doc != NoMoreDocs))
                 throw new InvalidOperationException("doc!=NO_MORE_DOCS");
             if (Asserts.Enabled && !(nextSkippedDoc > doc))
                 throw new InvalidOperationException("nextSkippedDoc>doc");

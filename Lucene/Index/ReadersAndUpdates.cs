@@ -9,11 +9,11 @@ namespace Lucene.Index;
 
 internal sealed class ReadersAndUpdates
 {
-    private static readonly long[] EMPTY_GENS = new long[0];
+    private static readonly long[] EmptyGens = new long[0];
 
     // Fold the deltas back into a dense column once they cover at least this fraction of the segment,
     // capping the read-time overlay depth. TODO: expose as a config option.
-    private static readonly double FOLD_TO_DENSE_COVERAGE_RATIO = 0.5;
+    private static readonly double FoldToDenseCoverageRatio = 0.5;
 
     // Not final because we replace (clone) when we need to
     // change it and it's been shared:
@@ -197,7 +197,7 @@ internal sealed class ReadersAndUpdates
             if (reader == null && pendingDeletes.MustInitOnDelete())
             {
                 // pass a reader to initialize the pending deletes
-                GetReader(IOContext.DEFAULT).DecRef();
+                GetReader(IOContext.Default).DecRef();
             }
 
             return pendingDeletes.Delete(docID);
@@ -275,7 +275,7 @@ internal sealed class ReadersAndUpdates
             if (this.reader == null)
             {
                 // get a reader and dec the ref right away we just make sure we have a reader
-                GetReader(IOContext.DEFAULT).DecRef();
+                GetReader(IOContext.Default).DecRef();
             }
 
             if (pendingDeletes.NeedsRefresh(reader))
@@ -346,8 +346,8 @@ internal sealed class ReadersAndUpdates
                 string field = ent.GetKey();
                 IList<DocValuesFieldUpdates> updates = ent.GetValue();
                 DocValuesType type = updates[0].type;
-                if (Asserts.Enabled && !(type == DocValuesType.NUMERIC || type == DocValuesType.BINARY || type == DocValuesType.SORTED_NUMERIC))
-                    throw new InvalidOperationException("unsupported type: " + type);
+                if (Asserts.Enabled && !(type == DocValuesType.Numeric || type == DocValuesType.Binary || type == DocValuesType.SortedNumeric))
+                    throw new InvalidOperationException("unsupported type: " + type.Name());
                 IList<DocValuesFieldUpdates> updatesToApply = new List<DocValuesFieldUpdates>();
                 long bytes = 0;
                 foreach (DocValuesFieldUpdates update in updates)
@@ -368,7 +368,7 @@ internal sealed class ReadersAndUpdates
 
                 if (infoStream.IsEnabled("BD"))
                 {
-                    infoStream.Message("BD", String.Format(Locale.ROOT, "now write {0} pending numeric DV updates for field={1}, seg={2}, bytes={3:F3} MB", updatesToApply.Count, field, info, bytes / 1024.0 / 1024.0));
+                    infoStream.Message("BD", String.Format(Locale.Root, "now write {0} pending numeric DV updates for field={1}, seg={2}, bytes={3:F3} MB", updatesToApply.Count, field, info, bytes / 1024.0 / 1024.0));
                 }
 
                 long nextDocValuesGen = info.GetNextDocValuesGen();
@@ -382,7 +382,7 @@ internal sealed class ReadersAndUpdates
                 // dense generation).
                 long[] existingOverlay = info.GetDocValuesOverlay(fieldInfo.number);
                 long baseGen = existingOverlay != null ? existingOverlay[0] : fieldInfo.GetDocValuesGen();
-                long[] priorGens = existingOverlay != null ? ArrayUtil.CopyOfSubArray(existingOverlay, 1, existingOverlay.Length) : EMPTY_GENS;
+                long[] priorGens = existingOverlay != null ? ArrayUtil.CopyOfSubArray(existingOverlay, 1, existingOverlay.Length) : EmptyGens;
                 bool anyRemoval = false;
                 foreach (DocValuesFieldUpdates u in updatesToApply)
                 {
@@ -414,15 +414,15 @@ internal sealed class ReadersAndUpdates
                         foreach (long gen in priorGens)
                         {
                             FieldInfo fiGen = SegmentDocValuesProducer.WithGen(fieldInfo, gen);
-                            SegmentReadState srs = new SegmentReadState(info.info.dir, info.info, new FieldInfos(new FieldInfo[] { fiGen }), IOContext.DEFAULT, LongUtils.ToString(gen, Character.MaxRadix));
+                            SegmentReadState srs = new SegmentReadState(info.info.dir, info.info, new FieldInfos(new FieldInfo[] { fiGen }), IOContext.Default, LongUtils.ToString(gen, Character.MaxRadix));
                             DocValuesProducer p = dvFormat.FieldsProducer(srs);
                             deltaProducers.Add(p);
                             // Count docs-with-value by iteration: cost() is only an estimate (SimpleText reports
                             // maxDoc for sparse columns) and deltas are small by construction.
                             deltaCoverage += DocsWithValueCount(type switch
                             {
-                                DocValuesType.BINARY => p.GetBinary(fieldInfo),
-                                DocValuesType.SORTED_NUMERIC => p.GetSortedNumeric(fieldInfo),
+                                DocValuesType.Binary => p.GetBinary(fieldInfo),
+                                DocValuesType.SortedNumeric => p.GetSortedNumeric(fieldInfo),
                                 _ => p.GetNumeric(fieldInfo)
                             });
                         }
@@ -436,8 +436,8 @@ internal sealed class ReadersAndUpdates
                     }
                 }
                 // Fold into one dense column (reclaiming the base) once the deltas cover at least
-                // FOLD_TO_DENSE_COVERAGE_RATIO of the segment.
-                bool foldToDense = compact && deltaCoverage >= info.info.MaxDoc() * FOLD_TO_DENSE_COVERAGE_RATIO;
+                // FoldToDenseCoverageRatio of the segment.
+                bool foldToDense = compact && deltaCoverage >= info.info.MaxDoc() * FoldToDenseCoverageRatio;
                 fieldInfo.SetDocValuesGen(nextDocValuesGen);
                 FieldInfos fieldInfos = new FieldInfos(new FieldInfo[] { fieldInfo });
                 // separately also track which files were created for this gen
@@ -464,19 +464,19 @@ internal sealed class ReadersAndUpdates
                             return DocValuesFieldUpdates.MergedIterator(subs);
                         };
                         pendingDeletes.OnDocValuesUpdate(fieldInfo, updateSupplier.Apply(fieldInfo));
-                        if (type == DocValuesType.BINARY)
+                        if (type == DocValuesType.Binary)
                         {
                             fieldsConsumer.AddBinaryField(fieldInfo, new AnonymousEmptyDocValuesProducer(fieldInfo, sparseDelta, compact, foldToDense, deltaProducers, field, updateSupplier, reader));
                         }
-                        else if (type == DocValuesType.NUMERIC)
+                        else if (type == DocValuesType.Numeric)
                         {
                             // write the numeric updates to a new gen'd docvalues file
                             fieldsConsumer.AddNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer1(this, fieldInfo, sparseDelta, compact, foldToDense, deltaProducers, updateSupplier, reader, field));
                         }
                         else
                         {
-                            if (Asserts.Enabled && !(type == DocValuesType.SORTED_NUMERIC))
-                                throw new InvalidOperationException("unsupported type: " + type);
+                            if (Asserts.Enabled && !(type == DocValuesType.SortedNumeric))
+                                throw new InvalidOperationException("unsupported type: " + type.Name());
                             // The update is single-valued but the base column may be multi-valued, so merge/overlay
                             // natively as sorted-numeric (the update wins per doc, other docs keep their whole set).
                             fieldsConsumer.AddSortedNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer2(this, updateSupplier, fieldInfo, sparseDelta, compact, foldToDense, deltaProducers, reader, field));
@@ -734,7 +734,7 @@ internal sealed class ReadersAndUpdates
     private static long DocsWithValueCount(DocIdSetIterator it)
     {
         long count = 0;
-        while (it.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+        while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
             count++;
         }
@@ -832,7 +832,7 @@ internal sealed class ReadersAndUpdates
                 {
                     if (onDiskDocValues == null)
                     {
-                        docIDOnDisk = NO_MORE_DOCS;
+                        docIDOnDisk = NoMoreDocs;
                     }
                     else
                     {
@@ -855,7 +855,7 @@ internal sealed class ReadersAndUpdates
                 else
                 {
                     docIDOut = updateDocID;
-                    if (docIDOut != NO_MORE_DOCS)
+                    if (docIDOut != NoMoreDocs)
                     {
                         currentValuesSupplier = updateDocValues;
                         hasValue = updateIterator.HasValue();
@@ -912,7 +912,7 @@ internal sealed class ReadersAndUpdates
                     updateDocValues.NextDoc();
                 }
 
-                if (docIDOnDisk != NO_MORE_DOCS && updateDocValues.DocID() == docIDOnDisk && updateIterator.HasValue() == false)
+                if (docIDOnDisk != NoMoreDocs && updateDocValues.DocID() == docIDOnDisk && updateIterator.HasValue() == false)
                 {
                     // value of docIDOnDisk removed
                     docIDOnDisk = onDiskDocValues.NextDoc();
@@ -1043,7 +1043,7 @@ internal sealed class ReadersAndUpdates
                 SegmentReader reader;
                 if (this.reader == null)
                 {
-                    reader = new SegmentReader(info, indexCreatedVersionMajor, IOContext.READONCE);
+                    reader = new SegmentReader(info, indexCreatedVersionMajor, IOContext.Readonce);
                     pendingDeletes.OnNewReader(reader, info);
                 }
                 else
@@ -1239,7 +1239,7 @@ internal sealed class ReadersAndUpdates
 
             if (infoStream.IsEnabled("BD"))
             {
-                infoStream.Message("BD", String.Format(Locale.ROOT, "done write field updates for seg={0}; took {1:F3}s; new files: {2}", info, (JavaSystem.NanoTime() - startTimeNS) / (double)TimeUnit.SECONDS.ToNanos(1), newDVFiles));
+                infoStream.Message("BD", String.Format(Locale.Root, "done write field updates for seg={0}; took {1:F3}s; new files: {2}", info, (JavaSystem.NanoTime() - startTimeNS) / (double)TimeUnit.Seconds.ToNanos(1), newDVFiles));
             }
 
             return true;

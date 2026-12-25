@@ -45,12 +45,12 @@ internal class Circle2D : IComponent2D
     {
         if (calculator.Disjoint(minX, maxX, minY, maxY))
         {
-            return Relation.CELL_OUTSIDE_QUERY;
+            return Relation.CellOutsideQuery;
         }
 
         if (calculator.Within(minX, maxX, minY, maxY))
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
 
         return calculator.Relate(minX, maxX, minY, maxY);
@@ -98,58 +98,58 @@ internal class Circle2D : IComponent2D
 
     public virtual WithinRelation WithinPoint(double x, double y)
     {
-        return Contains(x, y) ? WithinRelation.NOTWITHIN : WithinRelation.DISJOINT;
+        return Contains(x, y) ? WithinRelation.Notwithin : WithinRelation.Disjoint;
     }
 
     public virtual WithinRelation WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         if (calculator.Disjoint(minX, maxX, minY, maxY))
         {
-            return WithinRelation.DISJOINT;
+            return WithinRelation.Disjoint;
         }
 
         if (Contains(aX, aY) || Contains(bX, bY))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
         if (ab == true && calculator.IntersectsLine(aX, aY, bX, bY))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
-        return WithinRelation.DISJOINT;
+        return WithinRelation.Disjoint;
     }
 
     public virtual WithinRelation WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         if (calculator.Disjoint(minX, maxX, minY, maxY))
         {
-            return WithinRelation.DISJOINT;
+            return WithinRelation.Disjoint;
         }
 
         // if any of the points is inside the circle then we cannot be within this
         // indexed shape
         if (Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
         // we only check edges that belong to the original polygon. If we intersect any of them, then
         // we are not within.
         if (ab == true && calculator.IntersectsLine(aX, aY, bX, bY))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
         if (bc == true && calculator.IntersectsLine(bX, bY, cX, cY))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
         if (ca == true && calculator.IntersectsLine(cX, cY, aX, aY))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
         // check if center is within the triangle. This is the only check that returns this circle as a
@@ -157,10 +157,10 @@ internal class Circle2D : IComponent2D
         // is fine as the center must be inside to be one of the triangles.
         if (IComponent2D.PointInTriangle(minX, maxX, minY, maxY, calculator.GetX(), calculator.GetY(), aX, aY, bX, bY, cX, cY) == true)
         {
-            return WithinRelation.CANDIDATE;
+            return WithinRelation.Candidate;
         }
 
-        return WithinRelation.DISJOINT;
+        return WithinRelation.Disjoint;
     }
 
     private static bool IntersectsLine(double centerX, double centerY, double aX, double aY, double bX, double bY, IDistanceCalculator calculator)
@@ -263,7 +263,7 @@ internal class Circle2D : IComponent2D
                 if (Contains(minX, minY) && Contains(maxX, minY) && Contains(maxX, maxY) && Contains(minX, maxY))
                 {
                     // we are fully enclosed, collect everything within this subtree
-                    return Relation.CELL_INSIDE_QUERY;
+                    return Relation.CellInsideQuery;
                 }
             }
             else
@@ -295,11 +295,11 @@ internal class Circle2D : IComponent2D
                 if (sumOfSquaredDiffs > radiusSquared)
                 {
                     // disjoint
-                    return Relation.CELL_OUTSIDE_QUERY;
+                    return Relation.CellOutsideQuery;
                 }
             }
 
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
 
         public virtual bool Contains(double x, double y)
@@ -387,7 +387,7 @@ internal class Circle2D : IComponent2D
         {
             if (crossesDateline)
             {
-                if (IComponent2D.ContainsPoint(x, y, rectangle.minLon, GeoUtils.MAX_LON_INCL, rectangle.minLat, rectangle.maxLat) || IComponent2D.ContainsPoint(x, y, GeoUtils.MIN_LON_INCL, rectangle.maxLon, rectangle.minLat, rectangle.maxLat))
+                if (IComponent2D.ContainsPoint(x, y, rectangle.minLon, GeoUtils.MaxLonIncl, rectangle.minLat, rectangle.maxLat) || IComponent2D.ContainsPoint(x, y, GeoUtils.MinLonIncl, rectangle.maxLon, rectangle.minLat, rectangle.maxLat))
                 {
                     return SloppyMath.HaversinSortKey(y, x, this.centerLat, this.centerLon) <= sortKey;
                 }
@@ -423,7 +423,7 @@ internal class Circle2D : IComponent2D
         {
             if (crossesDateline)
             {
-                return IComponent2D.Disjoint(rectangle.minLon, GeoUtils.MAX_LON_INCL, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY) && IComponent2D.Disjoint(GeoUtils.MIN_LON_INCL, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
+                return IComponent2D.Disjoint(rectangle.minLon, GeoUtils.MaxLonIncl, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY) && IComponent2D.Disjoint(GeoUtils.MinLonIncl, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
             }
             else
             {
@@ -435,7 +435,7 @@ internal class Circle2D : IComponent2D
         {
             if (crossesDateline)
             {
-                return IComponent2D.Within(rectangle.minLon, GeoUtils.MAX_LON_INCL, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY) || IComponent2D.Within(GeoUtils.MIN_LON_INCL, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
+                return IComponent2D.Within(rectangle.minLon, GeoUtils.MaxLonIncl, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY) || IComponent2D.Within(GeoUtils.MinLonIncl, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
             }
             else
             {
@@ -448,7 +448,7 @@ internal class Circle2D : IComponent2D
             if (crossesDateline)
             {
                 // Component2D does not support boxes that crosses the dateline
-                return GeoUtils.MIN_LON_INCL;
+                return GeoUtils.MinLonIncl;
             }
 
             return rectangle.minLon;
@@ -459,7 +459,7 @@ internal class Circle2D : IComponent2D
             if (crossesDateline)
             {
                 // Component2D does not support boxes that crosses the dateline
-                return GeoUtils.MAX_LON_INCL;
+                return GeoUtils.MaxLonIncl;
             }
 
             return rectangle.maxLon;

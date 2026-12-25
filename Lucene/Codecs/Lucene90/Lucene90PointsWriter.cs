@@ -31,17 +31,17 @@ public class Lucene90PointsWriter : PointsWriter
         this.maxPointsInLeafNode = maxPointsInLeafNode;
         this.maxMBSortInHeap = maxMBSortInHeap;
         this.version = version;
-        string dataFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, Lucene90PointsFormat.DATA_EXTENSION);
+        string dataFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, Lucene90PointsFormat.DataExtension);
         dataOut = writeState.directory.CreateOutput(dataFileName, writeState.context);
         try
         {
-            CodecUtil.WriteIndexHeader(dataOut, Lucene90PointsFormat.DATA_CODEC_NAME, Lucene90PointsFormat.VERSION_CURRENT, writeState.segmentInfo.GetId(), writeState.segmentSuffix);
-            string metaFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, Lucene90PointsFormat.META_EXTENSION);
+            CodecUtil.WriteIndexHeader(dataOut, Lucene90PointsFormat.DataCodecName, Lucene90PointsFormat.VersionCurrent, writeState.segmentInfo.GetId(), writeState.segmentSuffix);
+            string metaFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, Lucene90PointsFormat.MetaExtension);
             metaOut = writeState.directory.CreateOutput(metaFileName, writeState.context);
-            CodecUtil.WriteIndexHeader(metaOut, Lucene90PointsFormat.META_CODEC_NAME, Lucene90PointsFormat.VERSION_CURRENT, writeState.segmentInfo.GetId(), writeState.segmentSuffix);
-            string indexFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, Lucene90PointsFormat.INDEX_EXTENSION);
+            CodecUtil.WriteIndexHeader(metaOut, Lucene90PointsFormat.MetaCodecName, Lucene90PointsFormat.VersionCurrent, writeState.segmentInfo.GetId(), writeState.segmentSuffix);
+            string indexFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, Lucene90PointsFormat.IndexExtension);
             indexOut = writeState.directory.CreateOutput(indexFileName, writeState.context);
-            CodecUtil.WriteIndexHeader(indexOut, Lucene90PointsFormat.INDEX_CODEC_NAME, Lucene90PointsFormat.VERSION_CURRENT, writeState.segmentInfo.GetId(), writeState.segmentSuffix);
+            CodecUtil.WriteIndexHeader(indexOut, Lucene90PointsFormat.IndexCodecName, Lucene90PointsFormat.VersionCurrent, writeState.segmentInfo.GetId(), writeState.segmentSuffix);
         }
         catch (Exception t)
         {
@@ -50,7 +50,7 @@ public class Lucene90PointsWriter : PointsWriter
         }
     }
 
-    public Lucene90PointsWriter(SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap) : this(writeState, maxPointsInLeafNode, maxMBSortInHeap, Lucene90PointsFormat.VERSION_CURRENT)
+    public Lucene90PointsWriter(SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap) : this(writeState, maxPointsInLeafNode, maxMBSortInHeap, Lucene90PointsFormat.VersionCurrent)
     {
     }
 
@@ -58,14 +58,14 @@ public class Lucene90PointsWriter : PointsWriter
     /// Uses the defaults values for <c>maxPointsInLeafNode</c> (512) and <c>maxMBSortInHeap</c>
     /// (16.0)
     /// </summary>
-    public Lucene90PointsWriter(SegmentWriteState writeState) : this(writeState, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE, BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, Lucene90PointsFormat.VERSION_CURRENT)
+    public Lucene90PointsWriter(SegmentWriteState writeState) : this(writeState, BKDConfig.DefaultMaxPointsInLeafNode, BKDWriter.DefaultMaxMbSortInHeap, Lucene90PointsFormat.VersionCurrent)
     {
     }
 
     /// <summary>
     /// Constructor that takes a version. This is used for testing with older versions.
     /// </summary>
-    internal Lucene90PointsWriter(SegmentWriteState writeState, int version) : this(writeState, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE, BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, version)
+    internal Lucene90PointsWriter(SegmentWriteState writeState, int version) : this(writeState, BKDConfig.DefaultMaxPointsInLeafNode, BKDWriter.DefaultMaxMbSortInHeap, version)
     {
     }
 
@@ -119,7 +119,7 @@ public class Lucene90PointsWriter : PointsWriter
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
     }
 

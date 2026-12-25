@@ -35,8 +35,8 @@ public class CorruptingIndexOutput : FilterIndexOutput
     {
         // Now corrupt the specified byte:
         string newTempName;
-        using (IndexOutput tmpOut = dir.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
-        using (IndexInput @in = dir.OpenInput(@out.GetName(), IOContext.DEFAULT))
+        using (IndexOutput tmpOut = dir.CreateTempOutput("tmp", "tmp", IOContext.Default))
+        using (IndexInput @in = dir.OpenInput(@out.GetName(), IOContext.Default))
         {
             newTempName = tmpOut.GetName();
             if (byteToCorrupt >= @in.Length())
@@ -52,7 +52,7 @@ public class CorruptingIndexOutput : FilterIndexOutput
 
         // Delete original and copy corrupt version back:
         dir.DeleteFile(@out.GetName());
-        dir.CopyFrom(dir, newTempName, @out.GetName(), IOContext.DEFAULT);
+        dir.CopyFrom(dir, newTempName, @out.GetName(), IOContext.Default);
         dir.DeleteFile(newTempName);
     }
 

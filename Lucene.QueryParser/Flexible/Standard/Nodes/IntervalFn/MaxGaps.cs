@@ -34,6 +34,6 @@ public class MaxGaps : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:maxgaps({0} {1})", maxGaps, source);
+        return String.Format(Locale.Root, "fn:maxgaps({0} {1})", maxGaps, source);
     }
 }

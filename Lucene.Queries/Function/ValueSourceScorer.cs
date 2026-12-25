@@ -20,7 +20,7 @@ namespace Lucene.Queries.Function;
 public abstract class ValueSourceScorer : Scorer
 {
     // Fixed cost for a single iteration of the TwoPhaseIterator instance
-    private static readonly int DEF_COST = 5;
+    private static readonly int DefCost = 5;
     protected readonly FunctionValues values;
     private readonly TwoPhaseIterator twoPhaseIterator;
     private readonly DocIdSetIterator disi;
@@ -95,6 +95,6 @@ public abstract class ValueSourceScorer : Scorer
     protected virtual float MatchCost()
     {
         // Cost of iteration is fixed cost + cost exposed by delegated FunctionValues instance
-        return DEF_COST + values.Cost();
+        return DefCost + values.Cost();
     }
 }

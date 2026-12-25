@@ -8,7 +8,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestBasicReverse()
     {
         string path = "/a/b/c";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/a/b/c", "a/b/c", "b/c", "c" }, new int[] { 0, 1, 3, 5 }, new int[] { 6, 6, 6, 6 }, new int[] { 1, 1, 1, 1 }, path.Length);
     }
@@ -16,7 +16,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestEndOfDelimiterReverse()
     {
         string path = "/a/b/c/";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/a/b/c/", "a/b/c/", "b/c/", "c/" }, new int[] { 0, 1, 3, 5 }, new int[] { 7, 7, 7, 7 }, new int[] { 1, 1, 1, 1 }, path.Length);
     }
@@ -24,7 +24,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestStartOfCharReverse()
     {
         string path = "a/b/c";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "a/b/c", "b/c", "c" }, new int[] { 0, 2, 4 }, new int[] { 5, 5, 5 }, new int[] { 1, 1, 1 }, path.Length);
     }
@@ -32,7 +32,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestStartOfCharEndOfDelimiterReverse()
     {
         string path = "a/b/c/";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "a/b/c/", "b/c/", "c/" }, new int[] { 0, 2, 4 }, new int[] { 6, 6, 6 }, new int[] { 1, 1, 1 }, path.Length);
     }
@@ -40,7 +40,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestOnlyDelimiterReverse()
     {
         string path = "/";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/" }, new int[] { 0 }, new int[] { 1 }, new int[] { 1 }, path.Length);
     }
@@ -48,7 +48,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestOnlyDelimitersReverse()
     {
         string path = "//";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "//", "/" }, new int[] { 0, 1 }, new int[] { 2, 2 }, new int[] { 1, 1 }, path.Length);
     }
@@ -56,7 +56,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestEndOfDelimiterReverseSkip()
     {
         string path = "/a/b/c/";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 1);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 1);
         t.SetReader(new StringReader(path));
         new StringReader(path);
         AssertTokenStreamContents(t, new string[] { "/a/b/", "a/b/", "b/" }, new int[] { 0, 1, 3 }, new int[] { 5, 5, 5 }, new int[] { 1, 1, 1 }, path.Length);
@@ -65,7 +65,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestStartOfCharReverseSkip()
     {
         string path = "a/b/c";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 1);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 1);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "a/b/", "b/" }, new int[] { 0, 2 }, new int[] { 4, 4 }, new int[] { 1, 1 }, path.Length);
     }
@@ -73,7 +73,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestStartOfCharEndOfDelimiterReverseSkip()
     {
         string path = "a/b/c/";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 1);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 1);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "a/b/", "b/" }, new int[] { 0, 2 }, new int[] { 4, 4 }, new int[] { 1, 1 }, path.Length);
     }
@@ -81,7 +81,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestOnlyDelimiterReverseSkip()
     {
         string path = "/";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 1);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 1);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { }, new int[] { }, new int[] { }, new int[] { }, path.Length);
     }
@@ -89,7 +89,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestOnlyDelimitersReverseSkip()
     {
         string path = "//";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 1);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 1);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/" }, new int[] { 0 }, new int[] { 1 }, new int[] { 1 }, path.Length);
     }
@@ -97,7 +97,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestReverseSkip2()
     {
         string path = "/a/b/c/";
-        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 2);
+        ReversePathHierarchyTokenizer t = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 2);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/a/", "a/" }, new int[] { 0, 1 }, new int[] { 3, 3 }, new int[] { 1, 1 }, path.Length);
     }
@@ -109,7 +109,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     {
         Analyzer a = new AnonymousAnalyzer();
         // TODO: properly support positionLengthAttribute
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER, 20, false, false);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier, 20, false, false);
         a.Dispose();
     }
 
@@ -117,7 +117,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+            Tokenizer tokenizer = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
     }
@@ -130,7 +130,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
         Random random = Random();
         Analyzer a = new AnonymousAnalyzer1();
         // TODO: properly support positionLengthAttribute
-        CheckRandomData(random, a, 100 * RANDOM_MULTIPLIER, 1027, false, false);
+        CheckRandomData(random, a, 100 * RandomMultiplier, 1027, false, false);
         a.Dispose();
     }
 
@@ -138,7 +138,7 @@ public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+            Tokenizer tokenizer = new ReversePathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
     }

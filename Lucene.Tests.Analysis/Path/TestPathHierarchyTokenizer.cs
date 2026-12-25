@@ -9,7 +9,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestBasic()
     {
         string path = "/a/b/c";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/a", "/a/b", "/a/b/c" }, new int[] { 0, 0, 0 }, new int[] { 2, 4, 6 }, new int[] { 1, 1, 1 }, path.Length);
     }
@@ -17,7 +17,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestEndOfDelimiter()
     {
         string path = "/a/b/c/";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/a", "/a/b", "/a/b/c", "/a/b/c/" }, new int[] { 0, 0, 0, 0 }, new int[] { 2, 4, 6, 7 }, new int[] { 1, 1, 1, 1 }, path.Length);
     }
@@ -25,7 +25,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestStartOfChar()
     {
         string path = "a/b/c";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "a", "a/b", "a/b/c" }, new int[] { 0, 0, 0 }, new int[] { 1, 3, 5 }, new int[] { 1, 1, 1 }, path.Length);
     }
@@ -33,7 +33,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestStartOfCharEndOfDelimiter()
     {
         string path = "a/b/c/";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "a", "a/b", "a/b/c", "a/b/c/" }, new int[] { 0, 0, 0, 0 }, new int[] { 1, 3, 5, 6 }, new int[] { 1, 1, 1, 1 }, path.Length);
     }
@@ -41,7 +41,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestOnlyDelimiter()
     {
         string path = "/";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/" }, new int[] { 0 }, new int[] { 1 }, new int[] { 1 }, path.Length);
     }
@@ -49,7 +49,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestOnlyDelimiters()
     {
         string path = "//";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/", "//" }, new int[] { 0, 0 }, new int[] { 1, 2 }, new int[] { 1, 1 }, path.Length);
     }
@@ -57,7 +57,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestReplace()
     {
         string path = "/a/b/c";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), '/', '\\', DEFAULT_SKIP);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), '/', '\\', DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "\\a", "\\a\\b", "\\a\\b\\c" }, new int[] { 0, 0, 0 }, new int[] { 2, 4, 6 }, new int[] { 1, 1, 1 }, path.Length);
     }
@@ -65,7 +65,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestWindowsPath()
     {
         string path = "c:\\a\\b\\c";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), '\\', '\\', DEFAULT_SKIP);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), '\\', '\\', DefaultSkip);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "c:", "c:\\a", "c:\\a\\b", "c:\\a\\b\\c" }, new int[] { 0, 0, 0, 0 }, new int[] { 2, 4, 6, 8 }, new int[] { 1, 1, 1, 1 }, path.Length);
     }
@@ -77,7 +77,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
         NormalizeCharMap normMap = builder.Build();
         string path = "c:\\a\\b\\c";
         TextReader cs = new MappingCharFilter(normMap, new StringReader(path));
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
         t.SetReader(cs);
         AssertTokenStreamContents(t, new string[] { "c:", "c:/a", "c:/a/b", "c:/a/b/c" }, new int[] { 0, 0, 0, 0 }, new int[] { 2, 4, 6, 8 }, new int[] { 1, 1, 1, 1 }, path.Length);
     }
@@ -85,7 +85,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestBasicSkip()
     {
         string path = "/a/b/c";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 1);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 1);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/b", "/b/c" }, new int[] { 2, 2 }, new int[] { 4, 6 }, new int[] { 1, 1 }, path.Length);
     }
@@ -93,7 +93,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestEndOfDelimiterSkip()
     {
         string path = "/a/b/c/";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 1);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 1);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/b", "/b/c", "/b/c/" }, new int[] { 2, 2, 2 }, new int[] { 4, 6, 7 }, new int[] { 1, 1, 1 }, path.Length);
     }
@@ -101,7 +101,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestStartOfCharSkip()
     {
         string path = "a/b/c";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 1);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 1);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/b", "/b/c" }, new int[] { 1, 1 }, new int[] { 3, 5 }, new int[] { 1, 1 }, path.Length);
     }
@@ -109,7 +109,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestStartOfCharEndOfDelimiterSkip()
     {
         string path = "a/b/c/";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 1);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 1);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/b", "/b/c", "/b/c/" }, new int[] { 1, 1, 1 }, new int[] { 3, 5, 6 }, new int[] { 1, 1, 1 }, path.Length);
     }
@@ -117,7 +117,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestOnlyDelimiterSkip()
     {
         string path = "/";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 1);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 1);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { }, new int[] { }, new int[] { }, new int[] { }, path.Length);
     }
@@ -125,7 +125,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     public virtual void TestOnlyDelimitersSkip()
     {
         string path = "//";
-        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, 1);
+        PathHierarchyTokenizer t = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, 1);
         t.SetReader(new StringReader(path));
         AssertTokenStreamContents(t, new string[] { "/" }, new int[] { 1 }, new int[] { 2 }, new int[] { 1 }, path.Length);
     }
@@ -137,7 +137,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     {
         Analyzer a = new AnonymousAnalyzer();
         // TODO: properly support positionLengthAttribute
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER, 20, false, false);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier, 20, false, false);
         a.Dispose();
     }
 
@@ -145,7 +145,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+            Tokenizer tokenizer = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
     }
@@ -158,7 +158,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
         Random random = Random();
         Analyzer a = new AnonymousAnalyzer1();
         // TODO: properly support positionLengthAttribute
-        CheckRandomData(random, a, 100 * RANDOM_MULTIPLIER, 1027, false, false);
+        CheckRandomData(random, a, 100 * RandomMultiplier, 1027, false, false);
         a.Dispose();
     }
 
@@ -166,7 +166,7 @@ public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new PathHierarchyTokenizer(NewAttributeFactory(), DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP);
+            Tokenizer tokenizer = new PathHierarchyTokenizer(NewAttributeFactory(), DefaultDelimiter, DefaultDelimiter, DefaultSkip);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
     }

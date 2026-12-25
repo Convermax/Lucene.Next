@@ -21,7 +21,7 @@ public class HindiNormalizationFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "hindiNormalization";
+    public static readonly string Name = "hindiNormalization";
     /// <summary>
     /// Creates a new HindiNormalizationFilterFactory
     /// </summary>

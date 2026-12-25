@@ -20,8 +20,8 @@ namespace Lucene.Codecs.UniformSplit;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class DeltaBaseTermStateSerializer : IAccountable
 {
-    private static readonly long RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(DeltaBaseTermStateSerializer));
-    private static readonly long INT_BLOCK_TERM_STATE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntBlockTermState));
+    private static readonly long RamUsage = RamUsageEstimator.ShallowSizeOfInstance(typeof(DeltaBaseTermStateSerializer));
+    private static readonly long IntBlockTermStateRamUsage = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntBlockTermState));
     protected long baseDocStartFP;
     protected long basePosStartFP;
     protected long basePayStartFP;
@@ -71,9 +71,9 @@ public class DeltaBaseTermStateSerializer : IAccountable
     public virtual void WriteTermState(DataOutput termStatesOutput, FieldInfo fieldInfo, BlockTermState termState)
     {
         IndexOptions indexOptions = fieldInfo.GetIndexOptions();
-        bool hasFreqs = indexOptions != IndexOptions.DOCS;
-        bool hasPositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        bool hasOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        bool hasFreqs = indexOptions != IndexOptions.Docs;
+        bool hasPositions = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+        bool hasOffsets = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         bool hasPayloads = fieldInfo.HasPayloads();
         IntBlockTermState intTermState = (IntBlockTermState)termState;
         termStatesOutput.WriteVInt(intTermState.docFreq);
@@ -135,8 +135,8 @@ public class DeltaBaseTermStateSerializer : IAccountable
     public virtual BlockTermState ReadTermState(long baseDocStartFP, long basePosStartFP, long basePayStartFP, DataInput termStatesInput, FieldInfo fieldInfo, BlockTermState reuse)
     {
         IndexOptions indexOptions = fieldInfo.GetIndexOptions();
-        bool hasFreqs = indexOptions != IndexOptions.DOCS;
-        bool hasPositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        bool hasFreqs = indexOptions != IndexOptions.Docs;
+        bool hasPositions = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         IntBlockTermState intTermState = reuse != null ? Reset((IntBlockTermState)reuse) : new IntBlockTermState();
         intTermState.docFreq = termStatesInput.ReadVInt();
         intTermState.totalTermFreq = hasFreqs ? intTermState.docFreq + termStatesInput.ReadVLong() : intTermState.docFreq;
@@ -154,13 +154,13 @@ public class DeltaBaseTermStateSerializer : IAccountable
         if (hasPositions)
         {
             intTermState.posStartFP = basePosStartFP + termStatesInput.ReadVLong();
-            bool hasOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            bool hasOffsets = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
             if (hasOffsets || fieldInfo.HasPayloads())
             {
                 intTermState.payStartFP = basePayStartFP + termStatesInput.ReadVLong();
             }
 
-            if (intTermState.totalTermFreq > BLOCK_SIZE)
+            if (intTermState.totalTermFreq > BlockSize)
             {
                 intTermState.lastPosBlockOffset = termStatesInput.ReadVLong();
             }
@@ -189,12 +189,12 @@ public class DeltaBaseTermStateSerializer : IAccountable
 
     public virtual long RamBytesUsed()
     {
-        return RAM_USAGE;
+        return RamUsage;
     }
 
     /// <returns>The estimated RAM usage of the given <see cref="TermState"/>.</returns>
     public static long RamBytesUsed(TermState termState)
     {
-        return termState is IntBlockTermState ? INT_BLOCK_TERM_STATE_RAM_USAGE : RamUsageEstimator.ShallowSizeOf(termState);
+        return termState is IntBlockTermState ? IntBlockTermStateRamUsage : RamUsageEstimator.ShallowSizeOf(termState);
     }
 }

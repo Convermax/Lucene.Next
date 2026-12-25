@@ -88,7 +88,7 @@ public abstract class KnnVectorsReader : IDisposable
     /// The returned <see cref="TopDocs"/> will contain a <see cref="ScoreDoc"/> for each nearest neighbor, in
     /// order of their similarity to the query vector (decreasing scores). The <see cref="TotalHits"/>
     /// contains the number of documents visited during the search. If the search stopped early because
-    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO</c>.
+    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GreaterThanOrEqualTo</c>.
     /// </para>
     /// <para>
     /// The behavior is undefined if the given field doesn't have KNN vectors enabled on its <see cref="FieldInfo"/>.
@@ -116,7 +116,7 @@ public abstract class KnnVectorsReader : IDisposable
     /// The returned <see cref="TopDocs"/> will contain a <see cref="ScoreDoc"/> for each nearest neighbor, in
     /// order of their similarity to the query vector (decreasing scores). The <see cref="TotalHits"/>
     /// contains the number of documents visited during the search. If the search stopped early because
-    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO</c>.
+    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GreaterThanOrEqualTo</c>.
     /// </para>
     /// <para>
     /// The behavior is undefined if the given field doesn't have KNN vectors enabled on its <see cref="FieldInfo"/>.
@@ -145,7 +145,7 @@ public abstract class KnnVectorsReader : IDisposable
     /// The returned <see cref="TopDocs"/> will contain a <see cref="ScoreDoc"/> for each nearest neighbor, in
     /// order of their similarity to the query vector (decreasing scores). The <see cref="TotalHits"/>
     /// contains the number of documents visited during the search. If the search stopped early because
-    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO</c>.
+    /// it hit <c>visitedLimit</c>, it is indicated through the relation <c>TotalHits.Relation.GreaterThanOrEqualTo</c>.
     /// </para>
     /// <para>
     /// The behavior is undefined if the given field doesn't have KNN vectors enabled on its <see cref="FieldInfo"/>.
@@ -216,9 +216,9 @@ public abstract class KnnVectorsReader : IDisposable
 
         return fieldInfo.GetVectorEncoding() switch
         {
-            VectorEncoding.FLOAT32 => GetFloatVectorValues(fieldInfo.name).Size(),
-            VectorEncoding.BYTE => GetByteVectorValues(fieldInfo.name).Size(),
-            VectorEncoding.FLOAT16 => GetFloat16VectorValues(fieldInfo.name).Size()
+            VectorEncoding.Float32 => GetFloatVectorValues(fieldInfo.name).Size(),
+            VectorEncoding.Byte => GetByteVectorValues(fieldInfo.name).Size(),
+            VectorEncoding.Float16 => GetFloat16VectorValues(fieldInfo.name).Size()
         };
     }
 

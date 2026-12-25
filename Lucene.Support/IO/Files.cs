@@ -50,8 +50,8 @@ public static class Files
 
     internal static FileStream OpenStream(FileSystemInfo path, OpenOption[] options, FileShare share, int bufferSize = 4096, bool useAsync = false)
     {
-        FileOptions fileOptions = options.Contains(OpenOption.DELETE_ON_CLOSE) ? FileOptions.DeleteOnClose : FileOptions.None;
-        bool appendOnly = options.Contains(OpenOption.APPEND) && !options.Contains(OpenOption.CREATE) && !options.Contains(OpenOption.CREATE_NEW);
+        FileOptions fileOptions = options.Contains(OpenOption.DeleteOnClose) ? FileOptions.DeleteOnClose : FileOptions.None;
+        bool appendOnly = options.Contains(OpenOption.Append) && !options.Contains(OpenOption.Create) && !options.Contains(OpenOption.CreateNew);
         if (appendOnly)
         {
             var fs = OpenStream(path, FileMode.Open, ToAccess(options), share, bufferSize, useAsync, fileOptions);
@@ -84,7 +84,7 @@ public static class Files
 
     public static FileSystemInfo CreateFile(FileSystemInfo lockFile)
     {
-        NewByteChannel(lockFile, OpenOption.CREATE_NEW, OpenOption.WRITE).Dispose();
+        NewByteChannel(lockFile, OpenOption.CreateNew, OpenOption.Write).Dispose();
         return lockFile;
     }
 
@@ -118,7 +118,7 @@ public static class Files
             FileSystemInfo candidate = dir.Resolve($"{p}{Guid.NewGuid():N}{s}");
             try
             {
-                using (NewOutputStream(candidate, OpenOption.CREATE_NEW, OpenOption.WRITE))
+                using (NewOutputStream(candidate, OpenOption.CreateNew, OpenOption.Write))
                 {
                 }
                 return candidate;
@@ -232,15 +232,15 @@ public static class Files
     {
         foreach (var opt in options)
         {
-            if (opt is OpenOption.WRITE or OpenOption.APPEND or OpenOption.CREATE or OpenOption.CREATE_NEW)
-                throw new NotSupportedException($"{opt} not allowed");
+            if (opt is OpenOption.Write or OpenOption.Append or OpenOption.Create or OpenOption.CreateNew)
+                throw new NotSupportedException($"{opt.Name()} not allowed");
         }
         return Provider(path).NewInputStream(path, options);
     }
 
     public static Stream NewOutputStream(FileSystemInfo path, params OpenOption[] options)
     {
-        if (options.Contains(OpenOption.READ))
+        if (options.Contains(OpenOption.Read))
             throw new ArgumentException("READ not allowed");
         return Provider(path).NewOutputStream(path, options);
     }
@@ -252,11 +252,11 @@ public static class Files
 
     internal static FileAccess ToAccess(OpenOption[] options)
     {
-        bool read = options.Contains(OpenOption.READ);
-        bool write = options.Contains(OpenOption.WRITE)
-            || options.Contains(OpenOption.APPEND)
-            || options.Contains(OpenOption.CREATE_NEW)
-            || options.Contains(OpenOption.CREATE);
+        bool read = options.Contains(OpenOption.Read);
+        bool write = options.Contains(OpenOption.Write)
+            || options.Contains(OpenOption.Append)
+            || options.Contains(OpenOption.CreateNew)
+            || options.Contains(OpenOption.Create);
         if (read && write)
             return FileAccess.ReadWrite;
         if (write)
@@ -266,14 +266,14 @@ public static class Files
 
     internal static FileMode ToMode(OpenOption[] options)
     {
-        if (options.Contains(OpenOption.CREATE_NEW))
+        if (options.Contains(OpenOption.CreateNew))
             return FileMode.CreateNew;
         // Java's CREATE opens an existing file as is; truncating is TRUNCATE_EXISTING's job. A
         // truncated write.lock changes its ctime, which Linux .NET reports as the creation time
         // NativeFSLock checks.
-        if (options.Contains(OpenOption.CREATE))
+        if (options.Contains(OpenOption.Create))
             return FileMode.OpenOrCreate;
-        if (options.Contains(OpenOption.APPEND))
+        if (options.Contains(OpenOption.Append))
             return FileMode.Append;
         return FileMode.Open;
     }

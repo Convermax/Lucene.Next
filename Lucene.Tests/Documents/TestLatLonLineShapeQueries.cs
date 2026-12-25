@@ -8,7 +8,7 @@ public class TestLatLonLineShapeQueries : BaseLatLonShapeTestCase
 {
     protected override ShapeType GetShapeType()
     {
-        return ShapeType.LINE;
+        return ShapeType.Line;
     }
 
     protected override Line RandomQueryLine(params object[] shapes)
@@ -54,7 +54,7 @@ public class TestLatLonLineShapeQueries : BaseLatLonShapeTestCase
 
     protected override Validator GetValidator()
     {
-        return new LineValidator(this.ENCODER);
+        return new LineValidator(this.encoder);
     }
 
     internal class LineValidator : Validator
@@ -66,9 +66,9 @@ public class TestLatLonLineShapeQueries : BaseLatLonShapeTestCase
         public override bool TestComponentQuery(IComponent2D query, object shape)
         {
             Line line = (Line)shape;
-            if (queryRelation == QueryRelation.CONTAINS)
+            if (queryRelation == QueryRelation.Contains)
             {
-                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", line)) == IComponent2D.WithinRelation.CANDIDATE;
+                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", line)) == IComponent2D.WithinRelation.Candidate;
             }
 
             return TestComponentQuery(query, LatLonShape.CreateIndexableFields("dummy", line));

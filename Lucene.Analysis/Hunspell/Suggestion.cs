@@ -15,7 +15,7 @@ public class Suggestion
         IList<string> result = new List<string>();
         string adjusted = AdjustSuggestionCase(raw, misspelled, originalCase);
         result.Add(CleanOutput(speller, adjusted.Contains(" ") || speller.Spell(adjusted) ? adjusted : raw));
-        if (originalCase == WordCase.UPPER && speller.dictionary.checkSharpS && raw.Contains("ß"))
+        if (originalCase == WordCase.Upper && speller.dictionary.checkSharpS && raw.Contains("ß"))
         {
             result.Add(CleanOutput(speller, raw));
         }
@@ -41,9 +41,9 @@ public class Suggestion
 
     private string AdjustSuggestionCase(string candidate, string misspelled, WordCase originalCase)
     {
-        if (originalCase == WordCase.UPPER)
+        if (originalCase == WordCase.Upper)
         {
-            return candidate.ToUpperCase(Locale.ROOT);
+            return candidate.ToUpperCase(Locale.Root);
         }
 
         if (char.IsUpper(misspelled.CharAt(0)))

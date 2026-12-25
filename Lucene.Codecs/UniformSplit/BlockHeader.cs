@@ -25,7 +25,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BlockHeader : IAccountable
 {
-    private static readonly long RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockHeader));
+    private static readonly long RamUsage = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockHeader));
     protected int linesCount;
     protected long baseDocsFP;
     protected long basePositionsFP;
@@ -127,7 +127,7 @@ public class BlockHeader : IAccountable
 
     public virtual long RamBytesUsed()
     {
-        return RAM_USAGE;
+        return RamUsage;
     }
 
     /// <summary>
@@ -150,7 +150,7 @@ public class BlockHeader : IAccountable
         public virtual BlockHeader Read(DataInput input, BlockHeader reuse)
         {
             int linesCount = input.ReadVInt();
-            if (linesCount <= 0 || linesCount > UniformSplitTermsWriter.MAX_NUM_BLOCK_LINES)
+            if (linesCount <= 0 || linesCount > UniformSplitTermsWriter.MaxNumBlockLines)
             {
                 throw new CorruptIndexException("Illegal number of lines in block: " + linesCount, input);
             }

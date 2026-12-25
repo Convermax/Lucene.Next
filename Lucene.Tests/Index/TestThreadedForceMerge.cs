@@ -7,14 +7,14 @@ namespace Lucene.Index;
 
 public class TestThreadedForceMerge : LuceneTestCase
 {
-    private static Analyzer ANALYZER;
-    private static readonly int NUM_THREADS = 3;
-    private static readonly int NUM_ITER = 1;
-    private static readonly int NUM_ITER2 = 1;
+    private static Analyzer analyzer;
+    private static readonly int NumThreads = 3;
+    private static readonly int NumIter = 1;
+    private static readonly int NumIter2 = 1;
     private volatile bool failed;
     public TestThreadedForceMerge()
     {
-        ANALYZER = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true);
+        analyzer = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
     }
 
     private void SetFailed()
@@ -24,12 +24,12 @@ public class TestThreadedForceMerge : LuceneTestCase
 
     public virtual void RunTest(Random random, Directory directory)
     {
-        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(ANALYZER).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
-        for (int iter = 0; iter < NUM_ITER; iter++)
+        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        for (int iter = 0; iter < NumIter; iter++)
         {
             int iterFinal = iter;
             ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(1000);
-            FieldType customType = new FieldType(StringField.TYPE_STORED);
+            FieldType customType = new FieldType(StringField.TypeStored);
             customType.SetOmitNorms(true);
             for (int i = 0; i < 200; i++)
             {
@@ -40,24 +40,24 @@ public class TestThreadedForceMerge : LuceneTestCase
             }
 
             ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(4);
-            ThreadWrapper[] threads = new ThreadWrapper[NUM_THREADS];
-            for (int i = 0; i < NUM_THREADS; i++)
+            ThreadWrapper[] threads = new ThreadWrapper[NumThreads];
+            for (int i = 0; i < NumThreads; i++)
             {
                 int iFinal = i;
                 IndexWriter writerFinal = writer;
                 threads[i] = new AnonymousThreadWrapper(this, writerFinal, iFinal, iterFinal, customType);
             }
 
-            for (int i = 0; i < NUM_THREADS; i++)
+            for (int i = 0; i < NumThreads; i++)
                 threads[i].Start();
-            for (int i = 0; i < NUM_THREADS; i++)
+            for (int i = 0; i < NumThreads; i++)
                 threads[i].Join();
             AssertTrue(!failed);
-            int expectedDocCount = (int)((1 + iter) * (200 + 8 * NUM_ITER2 * (NUM_THREADS / 2.0) * (1 + NUM_THREADS)));
+            int expectedDocCount = (int)((1 + iter) * (200 + 8 * NumIter2 * (NumThreads / 2.0) * (1 + NumThreads)));
             AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().numDocs + " maxDoc=" + writer.GetDocStats().maxDoc + " config=" + writer.GetConfig(), expectedDocCount, writer.GetDocStats().numDocs);
             AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().numDocs + " maxDoc=" + writer.GetDocStats().maxDoc + " config=" + writer.GetConfig(), expectedDocCount, writer.GetDocStats().maxDoc);
             writer.Dispose();
-            writer = new IndexWriter(directory, NewIndexWriterConfig(ANALYZER).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(2));
+            writer = new IndexWriter(directory, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Append).SetMaxBufferedDocs(2));
             DirectoryReader reader = DirectoryReader.Open(directory);
             AssertEquals("reader=" + reader, 1, reader.Leaves().Count);
             AssertEquals(expectedDocCount, reader.NumDocs());
@@ -73,7 +73,7 @@ public class TestThreadedForceMerge : LuceneTestCase
         {
             try
             {
-                for (int j = 0; j < NUM_ITER2; j++)
+                for (int j = 0; j < NumIter2; j++)
                 {
                     writerFinal.ForceMerge(1, false);
                     for (int k = 0; k < 17 * (1 + iFinal); k++)

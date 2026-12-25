@@ -31,7 +31,7 @@ public class TestCzechAnalyzer : BaseTokenStreamTestCase
     {
         CharArraySet set = new CharArraySet(1, true);
         set.Add("hole");
-        CzechAnalyzer cz = new CzechAnalyzer(CharArraySet.EMPTY_SET, set);
+        CzechAnalyzer cz = new CzechAnalyzer(CharArraySet.EmptySet, set);
         AssertAnalyzesTo(cz, "hole desek", new string[] { "hole", "desk" });
         cz.Dispose();
     }
@@ -42,7 +42,7 @@ public class TestCzechAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer analyzer = new CzechAnalyzer();
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
         analyzer.Dispose();
     }
 }

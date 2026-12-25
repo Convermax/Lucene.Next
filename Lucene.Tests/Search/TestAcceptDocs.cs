@@ -43,7 +43,7 @@ public class TestAcceptDocs : LuceneTestCase
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.NextDoc());
         }
     }
 
@@ -238,12 +238,12 @@ public class TestAcceptDocs : LuceneTestCase
 
             // The iterator must agree with the bits.
             DocIdSetIterator iterator = acceptDocs.GetEnumerator();
-            for (int doc = expected.NextSetBit(0); doc != DocIdSetIterator.NO_MORE_DOCS; doc = doc + 1 >= maxDoc ? DocIdSetIterator.NO_MORE_DOCS : expected.NextSetBit(doc + 1))
+            for (int doc = expected.NextSetBit(0); doc != DocIdSetIterator.NoMoreDocs; doc = doc + 1 >= maxDoc ? DocIdSetIterator.NoMoreDocs : expected.NextSetBit(doc + 1))
             {
                 AssertEquals(doc, iterator.NextDoc());
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.NextDoc());
         }
     }
 }

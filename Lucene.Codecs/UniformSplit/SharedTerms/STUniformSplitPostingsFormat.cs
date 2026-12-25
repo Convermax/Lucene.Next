@@ -19,22 +19,22 @@ public class STUniformSplitPostingsFormat : UniformSplitPostingsFormat
     /// <summary>
     /// Extension of the file containing the terms dictionary (the FST "trie").
     /// </summary>
-    public new static readonly string TERMS_DICTIONARY_EXTENSION = "stustd";
+    public new static readonly string TermsDictionaryExtension = "stustd";
     /// <summary>
     /// Extension of the file containing the terms blocks for each field and the fields metadata.
     /// </summary>
-    public new static readonly string TERMS_BLOCKS_EXTENSION = "stustb";
-    public new static readonly int VERSION_CURRENT = UniformSplitPostingsFormat.VERSION_CURRENT;
-    public new static readonly string NAME = "SharedTermsUniformSplit";
+    public new static readonly string TermsBlocksExtension = "stustb";
+    public new static readonly int VersionCurrent = UniformSplitPostingsFormat.VersionCurrent;
+    public new static readonly string FormatName = "SharedTermsUniformSplit";
     /// <summary>
     /// Creates a <see cref="Lucene.Codecs.UniformSplit.SharedTerms.STUniformSplitPostingsFormat"/> with default settings.
     /// </summary>
-    public STUniformSplitPostingsFormat() : this(UniformSplitTermsWriter.DEFAULT_TARGET_NUM_BLOCK_LINES, UniformSplitTermsWriter.DEFAULT_DELTA_NUM_LINES, null, null, false)
+    public STUniformSplitPostingsFormat() : this(UniformSplitTermsWriter.DefaultTargetNumBlockLines, UniformSplitTermsWriter.DefaultDeltaNumLines, null, null, false)
     {
     }
 
     /// <seealso cref="Lucene.Codecs.UniformSplit.UniformSplitPostingsFormat.UniformSplitPostingsFormat(int, int, BlockEncoder, BlockDecoder, bool)"/>
-    public STUniformSplitPostingsFormat(int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(NAME, targetNumBlockLines, deltaNumLines, blockEncoder, blockDecoder, dictionaryOnHeap)
+    public STUniformSplitPostingsFormat(int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(FormatName, targetNumBlockLines, deltaNumLines, blockEncoder, blockDecoder, dictionaryOnHeap)
     {
     }
 

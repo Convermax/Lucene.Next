@@ -76,7 +76,7 @@ public class TestAllDictionaries : LuceneTestCase
                     baos.Write(chr);
                     if (chr == '\n')
                     {
-                        string line = baos.ToString(StandardCharsets.ISO_8859_1);
+                        string line = baos.ToString(StandardCharsets.Iso8859_1);
                         if (!line.IsBlank())
                         {
                             string firstWord = line.SplitRegex("\\s")[0];
@@ -99,7 +99,7 @@ public class TestAllDictionaries : LuceneTestCase
             {
                 if (positions.Count > 1)
                 {
-                    JavaSystem.Out.Format(Locale.ROOT, "Flag %s at more than one position in %s: %s%n", flag, aff, positions);
+                    JavaSystem.Out.Format(Locale.Root, "Flag %s at more than one position in %s: %s%n", flag, aff, positions);
                     failTest.Set(true);
                 }
             });
@@ -108,8 +108,8 @@ public class TestAllDictionaries : LuceneTestCase
         global.ForEach((flag, positions) =>
         {
             long max = positions.Stream().MapToLong((v) => v).Max().OrElse(0);
-            JavaSystem.Out.Printf(Locale.ROOT, "Flag %s at maximum offset %s%n", flag, max);
-            JUnitAssert.AssertTrue("Flags beyond max prologue scan window: " + max, max < Dictionary.MAX_PROLOGUE_SCAN_WINDOW);
+            JavaSystem.Out.Printf(Locale.Root, "Flag %s at maximum offset %s%n", flag, max);
+            JUnitAssert.AssertTrue("Flags beyond max prologue scan window: " + max, max < Dictionary.MaxPrologueScanWindow);
         });
         if (failTest.Get())
         {
@@ -134,7 +134,7 @@ public class TestAllDictionaries : LuceneTestCase
                 Suggester suggester = new Suggester(dic).WithSuggestibleEntryCache();
                 try
                 {
-                    suggester.SuggestWithTimeout("aaaaaaaaaa", Hunspell.SUGGEST_TIME_LIMIT, () =>
+                    suggester.SuggestWithTimeout("aaaaaaaaaa", Hunspell.SuggestTimeLimit, () =>
                     {
                     });
                 }
@@ -172,7 +172,7 @@ public class TestAllDictionaries : LuceneTestCase
         finally
         {
             executor.Shutdown();
-            AssertTrue(executor.AwaitTermination(1, TimeUnit.MINUTES));
+            AssertTrue(executor.AwaitTermination(1, TimeUnit.Minutes));
         }
 
         JavaSystem.Out.Println("Total dictionaries loaded: " + tasks.Count);

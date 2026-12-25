@@ -36,13 +36,13 @@ public class ParseException : QueryNodeParseException
     /// <summary>
     /// The end of line string for this machine.
     /// </summary>
-    protected static string EOL = System.GetProperty("line.separator", "\n");
+    protected static string Eol = System.GetProperty("line.separator", "\n");
     /// <summary>
     /// This constructor is used by the method "generateParseException" in the generated parser.
     /// Calling this constructor generates a new object of this type with the fields "currentToken",
     /// "expectedTokenSequences", and "tokenImage" set.
     /// </summary>
-    public ParseException(Token currentTokenVal, int[][] expectedTokenSequencesVal, string[] tokenImageVal) : base(new MessageImpl(QueryParserMessages.INVALID_SYNTAX, Initialise(currentTokenVal, expectedTokenSequencesVal, tokenImageVal)))
+    public ParseException(Token currentTokenVal, int[][] expectedTokenSequencesVal, string[] tokenImageVal) : base(new MessageImpl(QueryParserMessages.InvalidSyntax, Initialise(currentTokenVal, expectedTokenSequencesVal, tokenImageVal)))
     {
         this.currentToken = currentTokenVal;
         this.expectedTokenSequences = expectedTokenSequencesVal;
@@ -56,7 +56,7 @@ public class ParseException : QueryNodeParseException
     /// "tokenImage" do not contain relevant information. The JavaCC generated code does not use these
     /// constructors.
     /// </summary>
-    public ParseException() : base(new MessageImpl(QueryParserMessages.INVALID_SYNTAX, "Error"))
+    public ParseException() : base(new MessageImpl(QueryParserMessages.InvalidSyntax, "Error"))
     {
     }
 
@@ -108,7 +108,7 @@ public class ParseException : QueryNodeParseException
                 expected.Append("...");
             }
 
-            expected.Append(EOL).Append("    ");
+            expected.Append(Eol).Append("    ");
         }
 
         string retval = "Encountered \"";
@@ -135,7 +135,7 @@ public class ParseException : QueryNodeParseException
             retval += "\" at line " + currentToken.next.beginLine + ", column " + currentToken.next.beginColumn;
         }
 
-        retval += "." + EOL;
+        retval += "." + Eol;
         if (expectedTokenSequences.Length == 0)
         {
         }
@@ -143,11 +143,11 @@ public class ParseException : QueryNodeParseException
         {
             if (expectedTokenSequences.Length == 1)
             {
-                retval += "Was expecting:" + EOL + "    ";
+                retval += "Was expecting:" + Eol + "    ";
             }
             else
             {
-                retval += "Was expecting one of:" + EOL + "    ";
+                retval += "Was expecting one of:" + Eol + "    ";
             }
 
             retval += expected.ToString();

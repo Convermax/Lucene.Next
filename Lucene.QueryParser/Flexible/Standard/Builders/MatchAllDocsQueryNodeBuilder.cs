@@ -32,10 +32,10 @@ public class MatchAllDocsQueryNodeBuilder : IStandardQueryBuilder
         // validates node
         if (!(queryNode is MatchAllDocsQueryNode))
         {
-            throw new QueryNodeException(new MessageImpl(QueryParserMessages.LUCENE_QUERY_CONVERSION_ERROR, queryNode.ToQueryString(new EscapeQuerySyntaxImpl()), queryNode.GetType().GetName()));
+            throw new QueryNodeException(new MessageImpl(QueryParserMessages.LuceneQueryConversionError, queryNode.ToQueryString(new EscapeQuerySyntaxImpl()), queryNode.GetType().GetName()));
         }
 
-        return MatchAllDocsQuery.INSTANCE;
+        return MatchAllDocsQuery.Instance;
     }
 
     Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

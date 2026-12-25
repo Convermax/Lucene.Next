@@ -90,7 +90,7 @@ public class IndriDirichletSimilarity : LMSimilarity
 
     public override string GetName()
     {
-        return String.Format(Locale.ROOT, "IndriDirichlet({0:F6})", GetMu());
+        return String.Format(Locale.Root, "IndriDirichlet({0:F6})", GetMu());
     }
 
     /// <summary>

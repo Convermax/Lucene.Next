@@ -8,7 +8,7 @@ namespace Lucene.Codecs.Lucene103.BlockTree;
 /// </summary>
 internal enum CompressionAlgorithm
 {
-    // NO_COMPRESSION(0x00) {
+    // NoCompression(0x00) {
     //
     //     @Override
     //     void read(DataInput in, byte[] out, int len) throws IOException {
@@ -16,8 +16,8 @@ internal enum CompressionAlgorithm
     //     }
     // }
     //
-    NO_COMPRESSION = 0x00,
-    // LOWERCASE_ASCII(0x01) {
+    NoCompression = 0x00,
+    // LowercaseAscii(0x01) {
     //
     //     @Override
     //     void read(DataInput in, byte[] out, int len) throws IOException {
@@ -25,7 +25,7 @@ internal enum CompressionAlgorithm
     //     }
     // }
     //
-    LOWERCASE_ASCII = 0x01,
+    LowercaseAscii = 0x01,
     // LZ4(0x02) {
     //
     //     @Override
@@ -34,17 +34,17 @@ internal enum CompressionAlgorithm
     //     }
     // }
     //
-    LZ4 = 0x02
+    Lz4 = 0x02
 }
 
 internal static class CompressionAlgorithmStatics
 {
-    private static CompressionAlgorithm[] BY_CODE = new CompressionAlgorithm[3];
+    private static CompressionAlgorithm[] byCode = new CompressionAlgorithm[3];
     static CompressionAlgorithmStatics()
     {
         foreach (CompressionAlgorithm alg in Enum.GetValues<CompressionAlgorithm>())
         {
-            BY_CODE[(int)alg] = alg;
+            byCode[(int)alg] = alg;
         }
     }
 
@@ -54,24 +54,24 @@ internal static class CompressionAlgorithmStatics
     /// </summary>
     public static CompressionAlgorithm ByCode(int code)
     {
-        if (code < 0 || code >= BY_CODE.Length)
+        if (code < 0 || code >= byCode.Length)
         {
             throw new ArgumentException("Illegal code for a compression algorithm: " + code);
         }
-        return BY_CODE[code];
+        return byCode[code];
     }
 
     public static void Read(this CompressionAlgorithm alg, DataInput @in, byte[] @out, int len)
     {
         switch (alg)
         {
-            case CompressionAlgorithm.NO_COMPRESSION:
+            case CompressionAlgorithm.NoCompression:
                 @in.ReadBytes(@out, 0, len);
                 break;
-            case CompressionAlgorithm.LOWERCASE_ASCII:
+            case CompressionAlgorithm.LowercaseAscii:
                 LowercaseAsciiCompression.Decompress(@in, @out, len);
                 break;
-            case CompressionAlgorithm.LZ4:
+            case CompressionAlgorithm.Lz4:
                 LZ4.Decompress(@in, len, @out, 0);
                 break;
             default:

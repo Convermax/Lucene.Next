@@ -14,8 +14,8 @@ public class TestTotalHitCountCollector : LuceneTestCase
         for (int i = 0; i < 5; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("string", "a" + i, Field.Store.NO));
-            doc.Add(new StringField("string", "b" + i, Field.Store.NO));
+            doc.Add(new StringField("string", "a" + i, Field.Store.No));
+            doc.Add(new StringField("string", "b" + i, Field.Store.No));
             writer.AddDocument(doc);
         }
 
@@ -24,9 +24,9 @@ public class TestTotalHitCountCollector : LuceneTestCase
         Concurrency concurrency = RandomizedTest.RandomFrom(Enum.GetValues<Concurrency>());
         IndexSearcher searcher = NewSearcher(reader, true, true, concurrency);
         TotalHitCountCollectorManager collectorManager = new TotalHitCountCollectorManager(searcher.GetSlices());
-        int totalHits = searcher.Search(MatchAllDocsQuery.INSTANCE, collectorManager);
+        int totalHits = searcher.Search(MatchAllDocsQuery.Instance, collectorManager);
         AssertEquals(5, totalHits);
-        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "a1")), Occur.SHOULD).Add(new TermQuery(new Term("string", "b3")), Occur.SHOULD).Build();
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "a1")), Occur.Should).Add(new TermQuery(new Term("string", "b3")), Occur.Should).Build();
         totalHits = searcher.Search(query, collectorManager);
         AssertEquals(2, totalHits);
         reader.Dispose();

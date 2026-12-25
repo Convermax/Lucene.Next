@@ -81,7 +81,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         public override int NextDoc()
         {
-            if (Asserts.Enabled && !(docs[this.aclass.i] != NO_MORE_DOCS))
+            if (Asserts.Enabled && !(docs[this.aclass.i] != NoMoreDocs))
                 throw new InvalidOperationException("docs[i]!=NO_MORE_DOCS");
             return docs[++this.aclass.i];
         }
@@ -148,9 +148,9 @@ public sealed class BlockScoreQueryWrapper : Query
         public override int AdvanceShallow(int target)
         {
             lastShallowTarget = target;
-            if (target == DocIdSetIterator.NO_MORE_DOCS)
+            if (target == DocIdSetIterator.NoMoreDocs)
             {
-                return DocIdSetIterator.NO_MORE_DOCS;
+                return DocIdSetIterator.NoMoreDocs;
             }
 
             return docs[EndOfBlock(target)] - 1;
@@ -212,7 +212,7 @@ public sealed class BlockScoreQueryWrapper : Query
                 tmpDocs = ArrayUtil.Grow(tmpDocs, i + 1);
                 tmpScores = ArrayUtil.Grow(tmpScores, i + 1);
                 tmpDocs[i] = doc;
-                if (doc == DocIdSetIterator.NO_MORE_DOCS)
+                if (doc == DocIdSetIterator.NoMoreDocs)
                 {
                     i++;
                     break;

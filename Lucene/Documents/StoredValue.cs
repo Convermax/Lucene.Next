@@ -22,7 +22,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(int value)
     {
-        type = StoredValueType.INTEGER;
+        type = StoredValueType.Integer;
         intValue = value;
     }
 
@@ -31,7 +31,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(long value)
     {
-        type = StoredValueType.LONG;
+        type = StoredValueType.Long;
         longValue = value;
     }
 
@@ -40,7 +40,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(float value)
     {
-        type = StoredValueType.FLOAT;
+        type = StoredValueType.Float;
         floatValue = value;
     }
 
@@ -49,7 +49,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(double value)
     {
-        type = StoredValueType.DOUBLE;
+        type = StoredValueType.Double;
         doubleValue = value;
     }
 
@@ -58,7 +58,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(BytesRef value)
     {
-        type = StoredValueType.BINARY;
+        type = StoredValueType.Binary;
         binaryValue = Objects.RequireNonNull(value);
     }
 
@@ -67,7 +67,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(StoredFieldDataInput value)
     {
-        type = StoredValueType.DATA_INPUT;
+        type = StoredValueType.DataInput;
         dataInput = Objects.RequireNonNull(value);
     }
 
@@ -76,7 +76,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(string value)
     {
-        type = StoredValueType.STRING;
+        type = StoredValueType.String;
         stringValue = Objects.RequireNonNull(value);
     }
 
@@ -93,9 +93,9 @@ public sealed class StoredValue
     /// </summary>
     public void SetIntValue(int value)
     {
-        if (type != StoredValueType.INTEGER)
+        if (type != StoredValueType.Integer)
         {
-            throw new ArgumentException("Cannot set an integer on a " + type + " value");
+            throw new ArgumentException("Cannot set an integer on a " + type.Name() + " value");
         }
 
         intValue = value;
@@ -106,9 +106,9 @@ public sealed class StoredValue
     /// </summary>
     public void SetLongValue(long value)
     {
-        if (type != StoredValueType.LONG)
+        if (type != StoredValueType.Long)
         {
-            throw new ArgumentException("Cannot set a long on a " + type + " value");
+            throw new ArgumentException("Cannot set a long on a " + type.Name() + " value");
         }
 
         longValue = value;
@@ -119,9 +119,9 @@ public sealed class StoredValue
     /// </summary>
     public void SetFloatValue(float value)
     {
-        if (type != StoredValueType.FLOAT)
+        if (type != StoredValueType.Float)
         {
-            throw new ArgumentException("Cannot set a float on a " + type + " value");
+            throw new ArgumentException("Cannot set a float on a " + type.Name() + " value");
         }
 
         floatValue = value;
@@ -132,9 +132,9 @@ public sealed class StoredValue
     /// </summary>
     public void SetDoubleValue(double value)
     {
-        if (type != StoredValueType.DOUBLE)
+        if (type != StoredValueType.Double)
         {
-            throw new ArgumentException("Cannot set a double on a " + type + " value");
+            throw new ArgumentException("Cannot set a double on a " + type.Name() + " value");
         }
 
         doubleValue = value;
@@ -145,9 +145,9 @@ public sealed class StoredValue
     /// </summary>
     public void SetBinaryValue(BytesRef value)
     {
-        if (type != StoredValueType.BINARY)
+        if (type != StoredValueType.Binary)
         {
-            throw new ArgumentException("Cannot set a binary value on a " + type + " value");
+            throw new ArgumentException("Cannot set a binary value on a " + type.Name() + " value");
         }
 
         binaryValue = Objects.RequireNonNull(value);
@@ -158,9 +158,9 @@ public sealed class StoredValue
     /// </summary>
     public void SetDataInputValue(StoredFieldDataInput value)
     {
-        if (type != StoredValueType.DATA_INPUT)
+        if (type != StoredValueType.DataInput)
         {
-            throw new ArgumentException("Cannot set a data input value on a " + type + " value");
+            throw new ArgumentException("Cannot set a data input value on a " + type.Name() + " value");
         }
 
         dataInput = Objects.RequireNonNull(value);
@@ -171,9 +171,9 @@ public sealed class StoredValue
     /// </summary>
     public void SetStringValue(string value)
     {
-        if (type != StoredValueType.STRING)
+        if (type != StoredValueType.String)
         {
-            throw new ArgumentException("Cannot set a string value on a " + type + " value");
+            throw new ArgumentException("Cannot set a string value on a " + type.Name() + " value");
         }
 
         stringValue = Objects.RequireNonNull(value);
@@ -184,9 +184,9 @@ public sealed class StoredValue
     /// </summary>
     public int GetIntValue()
     {
-        if (type != StoredValueType.INTEGER)
+        if (type != StoredValueType.Integer)
         {
-            throw new ArgumentException("Cannot get an integer on a " + type + " value");
+            throw new ArgumentException("Cannot get an integer on a " + type.Name() + " value");
         }
 
         return intValue;
@@ -197,9 +197,9 @@ public sealed class StoredValue
     /// </summary>
     public long GetLongValue()
     {
-        if (type != StoredValueType.LONG)
+        if (type != StoredValueType.Long)
         {
-            throw new ArgumentException("Cannot get a long on a " + type + " value");
+            throw new ArgumentException("Cannot get a long on a " + type.Name() + " value");
         }
 
         return longValue;
@@ -210,9 +210,9 @@ public sealed class StoredValue
     /// </summary>
     public float GetFloatValue()
     {
-        if (type != StoredValueType.FLOAT)
+        if (type != StoredValueType.Float)
         {
-            throw new ArgumentException("Cannot get a float on a " + type + " value");
+            throw new ArgumentException("Cannot get a float on a " + type.Name() + " value");
         }
 
         return floatValue;
@@ -223,9 +223,9 @@ public sealed class StoredValue
     /// </summary>
     public double GetDoubleValue()
     {
-        if (type != StoredValueType.DOUBLE)
+        if (type != StoredValueType.Double)
         {
-            throw new ArgumentException("Cannot get a double on a " + type + " value");
+            throw new ArgumentException("Cannot get a double on a " + type.Name() + " value");
         }
 
         return doubleValue;
@@ -236,9 +236,9 @@ public sealed class StoredValue
     /// </summary>
     public BytesRef GetBinaryValue()
     {
-        if (type != StoredValueType.BINARY)
+        if (type != StoredValueType.Binary)
         {
-            throw new ArgumentException("Cannot get a binary value on a " + type + " value");
+            throw new ArgumentException("Cannot get a binary value on a " + type.Name() + " value");
         }
 
         return binaryValue;
@@ -249,9 +249,9 @@ public sealed class StoredValue
     /// </summary>
     public StoredFieldDataInput GetDataInputValue()
     {
-        if (type != StoredValueType.DATA_INPUT)
+        if (type != StoredValueType.DataInput)
         {
-            throw new ArgumentException("Cannot get a data input value on a " + type + " value");
+            throw new ArgumentException("Cannot get a data input value on a " + type.Name() + " value");
         }
 
         return dataInput;
@@ -262,9 +262,9 @@ public sealed class StoredValue
     /// </summary>
     public string GetStringValue()
     {
-        if (type != StoredValueType.STRING)
+        if (type != StoredValueType.String)
         {
-            throw new ArgumentException("Cannot get a string value on a " + type + " value");
+            throw new ArgumentException("Cannot get a string value on a " + type.Name() + " value");
         }
 
         return stringValue;
@@ -279,29 +279,29 @@ public enum StoredValueType
     /// <summary>
     /// Type of integer values.
     /// </summary>
-    INTEGER,
+    Integer,
     /// <summary>
     /// Type of long values.
     /// </summary>
-    LONG,
+    Long,
     /// <summary>
     /// Type of float values.
     /// </summary>
-    FLOAT,
+    Float,
     /// <summary>
     /// Type of double values.
     /// </summary>
-    DOUBLE,
+    Double,
     /// <summary>
     /// Type of binary values.
     /// </summary>
-    BINARY,
+    Binary,
     /// <summary>
     /// Type of data input values.
     /// </summary>
-    DATA_INPUT,
+    DataInput,
     /// <summary>
     /// Type of string values.
     /// </summary>
-    STRING
+    String
 }

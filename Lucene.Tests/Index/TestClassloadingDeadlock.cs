@@ -21,7 +21,7 @@ namespace Lucene.Index;
 [RunWith(typeof(RandomizedRunner))]
 public class TestClassloadingDeadlock : JUnitAssert
 {
-    private static readonly int MAX_TIME_SECONDS = 30;
+    private static readonly int MaxTimeSeconds = 30;
     [SuppressForbidden(reason: "Uses Path.toFile because ProcessBuilder requires it.")]
     public virtual void TestDeadlock()
     {
@@ -31,7 +31,7 @@ public class TestClassloadingDeadlock : JUnitAssert
         string codecName = new List<string>(avail)[rnd.NextInt(avail.Count)];
         string pfName = new List<string>(avail = PostingsFormat.AvailablePostingsFormats())[rnd.NextInt(avail.Count)];
         string dvfName = new List<string>(avail = DocValuesFormat.AvailableDocValuesFormats())[rnd.NextInt(avail.Count)];
-        JavaSystem.Out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
+        JavaSystem.Out.Printf(Locale.Root, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
         IList<string> args = new List<string>();
         args.Add(System.IO.Path.Combine(JavaSystem.GetProperty("java.home"), "bin", "java"));
         args.AddAll(LuceneTestCase.GetJvmForkArguments());
@@ -42,7 +42,7 @@ public class TestClassloadingDeadlock : JUnitAssert
         bool success = false;
         try
         {
-            if (p.WaitForExit(MAX_TIME_SECONDS * 2 * 1000))
+            if (p.WaitForExit(MaxTimeSeconds * 2 * 1000))
             {
                 p.WaitForExit();
                 AssertEquals("Process died abnormally?", 0, p.ExitCode);
@@ -99,10 +99,10 @@ public class TestClassloadingDeadlock : JUnitAssert
             }
         }))));
         pool.Shutdown();
-        if (!pool.AwaitTermination(MAX_TIME_SECONDS, TimeUnit.SECONDS))
+        if (!pool.AwaitTermination(MaxTimeSeconds, TimeUnit.Seconds))
         {
             // Try to collect stacks so that we can better diagnose the failure.
-            JavaSystem.Err.Println("Pool didn't return after " + MAX_TIME_SECONDS + " seconds, classloader deadlock? Dumping stack traces.");
+            JavaSystem.Err.Println("Pool didn't return after " + MaxTimeSeconds + " seconds, classloader deadlock? Dumping stack traces.");
             foreach (ThreadWrapper t in allThreads)
             {
                 JavaSystem.Err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + Arrays.Stream(t.GetStackTrace()).Map(Convert.ToString).Collect(Collectors.Joining("\t")) + "\n");

@@ -25,18 +25,18 @@ namespace Lucene.Store;
 internal sealed class RefCountedSharedArena : Arena
 {
     // default maximum permits
-    internal static readonly int DEFAULT_MAX_PERMITS = 64;
+    internal static readonly int DefaultMaxPermits = 64;
 
     // the largest configurable number of permits, since the remaining permits are tracked in the high
     // 16 bits of the (signed) state
-    internal static readonly int MAX_PERMITS = 0x7FFF;
+    internal static readonly int MaxPermits = 0x7FFF;
 
-    private static readonly int CLOSED = 0;
+    private static readonly int Closed = 0;
     // minimum value, beyond which permits are exhausted
-    private static readonly int REMAINING_UNIT = 1 << 16;
+    private static readonly int RemainingUnit = 1 << 16;
     // acquire decrement; effectively decrements permits and increments ref count
     // 0xffff
-    private static readonly int ACQUIRE_DECREMENT = REMAINING_UNIT - 1;
+    private static readonly int AcquireDecrement = RemainingUnit - 1;
     private readonly string segmentName;
     // onClose could be called multiple times when the inner Arena's close fails with
     // IllegalStateException
@@ -44,7 +44,7 @@ internal sealed class RefCountedSharedArena : Arena
     // high 16 bits contain the total remaining acquires; monotonically decreasing
     // low 16 bit contain the current ref count
     private readonly AtomicInt32 state;
-    internal RefCountedSharedArena(string segmentName, Action<RefCountedSharedArena> onClose) : this(segmentName, onClose, DEFAULT_MAX_PERMITS)
+    internal RefCountedSharedArena(string segmentName, Action<RefCountedSharedArena> onClose) : this(segmentName, onClose, DefaultMaxPermits)
     {
     }
 
@@ -62,7 +62,7 @@ internal sealed class RefCountedSharedArena : Arena
 
     internal static bool ValidMaxPermits(int v)
     {
-        return v > 0 && v <= MAX_PERMITS;
+        return v > 0 && v <= MaxPermits;
     }
 
     // for debugging
@@ -81,12 +81,12 @@ internal sealed class RefCountedSharedArena : Arena
         while (true)
         {
             value = state.Get();
-            if (value < REMAINING_UNIT)
+            if (value < RemainingUnit)
             {
                 return false;
             }
 
-            if (this.state.CompareAndSet(value, value - ACQUIRE_DECREMENT))
+            if (this.state.CompareAndSet(value, value - AcquireDecrement))
             {
                 return true;
             }
@@ -102,10 +102,10 @@ internal sealed class RefCountedSharedArena : Arena
         {
             int value = state.Get();
             int count = value & 0xFFFF;
-            int newValue = count <= 1 ? CLOSED : value - 1;
+            int newValue = count <= 1 ? Closed : value - 1;
             if (this.state.CompareAndSet(value, newValue))
             {
-                if (newValue == CLOSED)
+                if (newValue == Closed)
                 {
                     onClose(this);
                     // The segments subscribe to this arena itself, so its own disposal unmaps them.

@@ -42,7 +42,7 @@ public class TestSegmentTermEnum : LuceneTestCase
         // verify document frequency of terms in an multi segment index
         VerifyDocFreq();
         // merge segments
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
         writer.ForceMerge(1);
         writer.Dispose();
         // verify document frequency of terms in a single segment index
@@ -110,7 +110,7 @@ public class TestSegmentTermEnum : LuceneTestCase
     private void AddDoc(IndexWriter writer, string value)
     {
         Document doc = new Document();
-        doc.Add(NewTextField("content", value, Field.Store.NO));
+        doc.Add(NewTextField("content", value, Field.Store.No));
         writer.AddDocument(doc);
     }
 }

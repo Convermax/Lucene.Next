@@ -24,25 +24,25 @@ public sealed class DutchAnalyzer : Analyzer
     /// <summary>
     /// File containing default Dutch stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "dutch_stop.txt";
+    public static readonly string DefaultStopwordFile = "dutch_stop.txt";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop-words set.
     /// </summary>
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
-        internal static readonly CharArrayMap<string> DEFAULT_STEM_DICT;
+        internal static readonly CharArraySet DefaultStopSet;
+        internal static readonly CharArrayMap<string> DefaultStemDict;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
+                DefaultStopSet = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile));
             }
             catch (IOException ex)
             {
@@ -51,13 +51,13 @@ public sealed class DutchAnalyzer : Analyzer
                 throw new IOException("Unable to load default stopword set", ex);
             }
 
-            DEFAULT_STEM_DICT = new CharArrayMap<string>(4, false);
+            DefaultStemDict = new CharArrayMap<string>(4, false);
             // otherwise fiet
-            DEFAULT_STEM_DICT.Put("fiets", "fiets");
+            DefaultStemDict.Put("fiets", "fiets");
             // otherwise bromfiet
-            DEFAULT_STEM_DICT.Put("bromfiets", "bromfiets");
-            DEFAULT_STEM_DICT.Put("ei", "eier");
-            DEFAULT_STEM_DICT.Put("kind", "kinder");
+            DefaultStemDict.Put("bromfiets", "bromfiets");
+            DefaultStemDict.Put("ei", "eier");
+            DefaultStemDict.Put("kind", "kinder");
         }
     }
 
@@ -74,15 +74,15 @@ public sealed class DutchAnalyzer : Analyzer
     /// Builds an analyzer with the default stop words (<see cref="GetDefaultStopSet()"/>) and a few default
     /// entries for the stem exclusion table.
     /// </summary>
-    public DutchAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET, CharArraySet.EMPTY_SET, DefaultSetHolder.DEFAULT_STEM_DICT)
+    public DutchAnalyzer() : this(DefaultSetHolder.DefaultStopSet, CharArraySet.EmptySet, DefaultSetHolder.DefaultStemDict)
     {
     }
 
-    public DutchAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET, DefaultSetHolder.DEFAULT_STEM_DICT)
+    public DutchAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet, DefaultSetHolder.DefaultStemDict)
     {
     }
 
-    public DutchAnalyzer(CharArraySet stopwords, CharArraySet stemExclusionTable) : this(stopwords, stemExclusionTable, DefaultSetHolder.DEFAULT_STEM_DICT)
+    public DutchAnalyzer(CharArraySet stopwords, CharArraySet stemExclusionTable) : this(stopwords, stemExclusionTable, DefaultSetHolder.DefaultStemDict)
     {
     }
 

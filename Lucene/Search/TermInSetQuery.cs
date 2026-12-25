@@ -26,11 +26,11 @@ namespace Lucene.Search;
 /// regular disjunction where there are few terms. However, when there are many terms, instead of
 /// merging iterators on the fly, it will populate a bit set with matching docs for the least-costly
 /// terms and maintain a size-limited set of more costly iterators that are merged on the fly. For
-/// more details, see <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/>.
+/// more details, see <see cref="MultiTermQuery.ConstantScoreBlendedRewrite"/>.
 /// </para>
 /// <para>
 /// Users may also provide a custom <see cref="Lucene.Search.RewriteMethod"/> to define different
-/// execution behavior, such as relying on doc values (see: <see cref="MultiTermQuery.DOC_VALUES_REWRITE"/>), or if scores are required (see: <see cref="MultiTermQuery.SCORING_BOOLEAN_REWRITE"/>). See <see cref="MultiTermQuery"/> documentation for more
+/// execution behavior, such as relying on doc values (see: <see cref="MultiTermQuery.DocValuesRewrite"/>), or if scores are required (see: <see cref="MultiTermQuery.ScoringBooleanRewrite"/>). See <see cref="MultiTermQuery"/> documentation for more
 /// rewrite options.
 /// </para>
 /// <para>
@@ -39,7 +39,7 @@ namespace Lucene.Search;
 /// </summary>
 public class TermInSetQuery : MultiTermQuery, IAccountable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermInSetQuery));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermInSetQuery));
     private new readonly string field;
     private readonly PrefixCodedTerms termData;
     // cached hashcode of termData
@@ -60,7 +60,7 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
 
     /// <summary>
     /// Creates a new <see cref="IndexOrDocValuesQuery"/> combining two <see cref="Lucene.Search.TermInSetQuery"/> with the same
-    /// terms allowing to pack them only once that's faster. Doc Values query always uses <see cref="MultiTermQuery.DOC_VALUES_REWRITE"/>.
+    /// terms allowing to pack them only once that's faster. Doc Values query always uses <see cref="MultiTermQuery.DocValuesRewrite"/>.
     /// </summary>
     /// <param name="field">field name for indexed and doc values queries.</param>
     /// <param name="indexRewriteMethod">rewrite method used for indexed query.</param>
@@ -70,11 +70,11 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
     {
         PrefixCodedTerms packed = PackTerms(field, terms);
         Query indexQuery = new TermInSetQuery(indexRewriteMethod, field, packed);
-        Query dvQuery = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, field, packed);
+        Query dvQuery = new TermInSetQuery(MultiTermQuery.DocValuesRewrite, field, packed);
         return new IndexOrDocValuesQuery(indexQuery, dvQuery);
     }
 
-    private TermInSetQuery(string field, PrefixCodedTerms termData) : this(MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE, field, termData)
+    private TermInSetQuery(string field, PrefixCodedTerms termData) : this(MultiTermQuery.ConstantScoreBlendedRewrite, field, termData)
     {
     }
 
@@ -92,7 +92,7 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
         bool sorted = terms is SortedSet<BytesRef> && ((SortedSet<BytesRef>)terms).Comparer == null;
         if (sorted == false)
         {
-            new AnonymousStringSorter(BytesRefComparator.NATURAL, sortedTerms).Sort(0, sortedTerms.Length);
+            new AnonymousStringSorter(BytesRefComparator.Natural, sortedTerms).Sort(0, sortedTerms.Length);
         }
 
         PrefixCodedTerms.Builder builder = new PrefixCodedTerms.Builder();
@@ -231,7 +231,7 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + termData.RamBytesUsed();
+        return BaseRamBytesUsed + termData.RamBytesUsed();
     }
 
     public virtual ICollection<IAccountable> GetChildResources()
@@ -271,15 +271,15 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
 
             if (seekTerm == null)
             {
-                return AcceptStatus.END;
+                return AcceptStatus.End;
             }
             else if (cmp == 0)
             {
-                return AcceptStatus.YES_AND_SEEK;
+                return AcceptStatus.YesAndSeek;
             }
             else
             {
-                return AcceptStatus.NO_AND_SEEK;
+                return AcceptStatus.NoAndSeek;
             }
         }
 

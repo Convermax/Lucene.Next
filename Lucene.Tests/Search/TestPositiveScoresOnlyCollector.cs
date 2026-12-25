@@ -39,13 +39,13 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
 
             public override int NextDoc()
             {
-                return ++this.pclass.idx != scores.Length ? this.pclass.idx : NO_MORE_DOCS;
+                return ++this.pclass.idx != scores.Length ? this.pclass.idx : NoMoreDocs;
             }
 
             public override int Advance(int target)
             {
                 this.pclass.idx = target;
-                return this.pclass.idx < scores.Length ? this.pclass.idx : NO_MORE_DOCS;
+                return this.pclass.idx < scores.Length ? this.pclass.idx : NoMoreDocs;
             }
 
             public override long Cost()
@@ -100,7 +100,7 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
         ICollector c = new PositiveScoresOnlyCollector(tdc);
         ILeafCollector ac = c.GetLeafCollector(ir.Leaves()[0]);
         ac.SetScorer(s);
-        while (s.GetEnumerator().NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+        while (s.GetEnumerator().NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
             ac.Collect(0);
         }

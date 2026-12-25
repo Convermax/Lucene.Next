@@ -146,8 +146,8 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
 
     public virtual void TestMaximumGraphCacheSize()
     {
-        Token[] tokens = new Token[GraphTokenFilter.MAX_TOKEN_CACHE_SIZE + 5];
-        for (int i = 0; i < GraphTokenFilter.MAX_TOKEN_CACHE_SIZE + 5; i++)
+        Token[] tokens = new Token[GraphTokenFilter.MaxTokenCacheSize + 5];
+        for (int i = 0; i < GraphTokenFilter.MaxTokenCacheSize + 5; i++)
         {
             tokens[i] = new Token("a", 1, i * 2, i * 2 + 1);
         }

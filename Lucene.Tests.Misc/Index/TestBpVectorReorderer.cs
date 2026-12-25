@@ -9,12 +9,12 @@ namespace Lucene.Misc.Index;
 
 public class TestBpVectorReorderer : LuceneTestCase
 {
-    public static readonly string FIELD_NAME = "knn";
+    public static readonly string FieldName = "knn";
     internal BpVectorReorderer reorderer;
     public override void SetUp()
     {
         base.SetUp();
-        reorderer = new BpVectorReorderer(FIELD_NAME);
+        reorderer = new BpVectorReorderer(FieldName);
         reorderer.SetMinPartitionSize(1);
         reorderer.SetMaxIters(10);
     }
@@ -29,7 +29,7 @@ public class TestBpVectorReorderer : LuceneTestCase
             foreach (float[] vector in vectors)
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField(FIELD_NAME, vector));
+                doc.Add(new KnnFloatVectorField(FieldName, vector));
                 doc.Add(new StoredField("id", i++));
                 writer.AddDocument(doc);
             }
@@ -49,7 +49,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         double closestDistanceSum = SumClosestDistances(points);
         // run one iter so we can see what it did
         reorderer.SetMaxIters(1);
-        Lucene.Index.Sorter.DocMap map = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(points, 3), VectorSimilarityFunction.EUCLIDEAN, null);
+        Lucene.Index.Sorter.DocMap map = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(points, 3), VectorSimilarityFunction.Euclidean, null);
         IList<float[]> reordered = new List<float[]>();
         for (int i = 0; i < points.Count; i++)
         {
@@ -123,7 +123,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         IList<float[]> vectors = RandomLinearVectors();
         IList<float[]> shuffled = ShuffleVectors(vectors);
         TaskExecutor taskExecutor = GetTaskExecutor(executor);
-        Lucene.Index.Sorter.DocMap map = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(shuffled, 2), VectorSimilarityFunction.EUCLIDEAN, taskExecutor);
+        Lucene.Index.Sorter.DocMap map = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(shuffled, 2), VectorSimilarityFunction.Euclidean, taskExecutor);
         VerifyEuclideanLinear(map, vectors, shuffled);
     }
 
@@ -284,7 +284,7 @@ public class TestBpVectorReorderer : LuceneTestCase
             t += Random().NextDouble();
         }
 
-        Lucene.Index.Sorter.DocMap map = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(vectors, 2), VectorSimilarityFunction.DOT_PRODUCT, executor);
+        Lucene.Index.Sorter.DocMap map = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(vectors, 2), VectorSimilarityFunction.DotProduct, executor);
         AssertEquals(n, map.Size());
         double t0min = 2 * Math.PI, t0max = 0;
         double t1min = 2 * Math.PI, t1max = 0;
@@ -325,7 +325,7 @@ public class TestBpVectorReorderer : LuceneTestCase
                 foreach (float[] vector in vectors)
                 {
                     Document doc = new Document();
-                    doc.Add(new KnnFloatVectorField("f", vector, VectorSimilarityFunction.EUCLIDEAN));
+                    doc.Add(new KnnFloatVectorField("f", vector, VectorSimilarityFunction.Euclidean));
                     doc.Add(new StoredField("id", id++));
                     writer.AddDocument(doc);
                 }
@@ -343,7 +343,7 @@ public class TestBpVectorReorderer : LuceneTestCase
                 FloatVectorValues values = leafReader.GetFloatVectorValues("f");
                 StoredFields storedFields = reader.StoredFields();
                 KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
-                while (it.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
                     int storedId = int.Parse(storedFields.Document(it.DocID())["id"]);
                     vectors.Add((float[])values.VectorValue(it.Index()).Clone());
@@ -352,7 +352,7 @@ public class TestBpVectorReorderer : LuceneTestCase
             }
 
             // compute the expected ordering
-            Lucene.Index.Sorter.DocMap expected = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(vectors, 2), VectorSimilarityFunction.EUCLIDEAN, null);
+            Lucene.Index.Sorter.DocMap expected = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(vectors, 2), VectorSimilarityFunction.Euclidean, null);
             int threadCount = Random().NextInt(4) + 1;
             threadCount = 1;
             // reorder using the index reordering tool
@@ -365,7 +365,7 @@ public class TestBpVectorReorderer : LuceneTestCase
                 int newId = 0;
                 StoredFields storedFields = reader.StoredFields();
                 KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
-                while (it.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
                     int oldDocId = storedIdToDocId[int.Parse(storedFields.Document(it.DocID())["id"])];
                     AssertEquals(expected.OldToNew(oldDocId), newId);
@@ -382,7 +382,7 @@ public class TestBpVectorReorderer : LuceneTestCase
     {
         IList<float[]> vectors = ShuffleVectors(RandomLinearVectors());
         // compute the expected ordering
-        Lucene.Index.Sorter.DocMap expected = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(vectors, 2), VectorSimilarityFunction.EUCLIDEAN, null);
+        Lucene.Index.Sorter.DocMap expected = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(vectors, 2), VectorSimilarityFunction.Euclidean, null);
         FileSystemInfo tmpdir = CreateTempDir();
         int maxDoc = 0;
         using (Directory dir = NewFSDirectory(tmpdir))
@@ -403,7 +403,7 @@ public class TestBpVectorReorderer : LuceneTestCase
                         }
                     }
 
-                    doc.Add(new KnnFloatVectorField("f", vector, VectorSimilarityFunction.EUCLIDEAN));
+                    doc.Add(new KnnFloatVectorField("f", vector, VectorSimilarityFunction.Euclidean));
                     writer.AddDocument(doc);
                     maxDoc++;
                 }
@@ -419,7 +419,7 @@ public class TestBpVectorReorderer : LuceneTestCase
                 FloatVectorValues values = leafReader.GetFloatVectorValues("f");
                 int lastDocID = 0;
                 KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
-                while (it.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
                     lastDocID = it.DocID();
                     float[] expectedVector = vectors[expected.NewToOld(lastDocID)];

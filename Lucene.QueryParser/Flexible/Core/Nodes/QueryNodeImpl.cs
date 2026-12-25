@@ -21,8 +21,8 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 public abstract class QueryNodeImpl : IQueryNode, ICloneable
 {
     /* index default field */
-    // TODO remove PLAINTEXT_FIELD_NAME replacing it with configuration APIs
-    public static readonly string PLAINTEXT_FIELD_NAME = "_plain";
+    // TODO remove PlaintextFieldName replacing it with configuration APIs
+    public static readonly string PlaintextFieldName = "_plain";
     private bool isLeaf = true;
     private Dictionary<string, object> tags = new Dictionary();
     private IList<IQueryNode> clauses = null;
@@ -42,7 +42,7 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
     {
         if (IsLeaf() || this.clauses == null || child == null)
         {
-            throw new ArgumentException(NLS.GetLocalizedMessage(QueryParserMessages.NODE_ACTION_NOT_SUPPORTED));
+            throw new ArgumentException(NLS.GetLocalizedMessage(QueryParserMessages.NodeActionNotSupported));
         }
 
         this.clauses.Add(child);
@@ -53,7 +53,7 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
     {
         if (IsLeaf() || this.clauses == null)
         {
-            throw new ArgumentException(NLS.GetLocalizedMessage(QueryParserMessages.NODE_ACTION_NOT_SUPPORTED));
+            throw new ArgumentException(NLS.GetLocalizedMessage(QueryParserMessages.NodeActionNotSupported));
         }
 
         foreach (IQueryNode child in children)
@@ -141,12 +141,12 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
 
     public virtual void SetTag(string tagName, object value)
     {
-        this.tags.Put(tagName.ToLowerCase(Locale.ROOT), value);
+        this.tags.Put(tagName.ToLowerCase(Locale.Root), value);
     }
 
     public virtual void UnsetTag(string tagName)
     {
-        this.tags.Remove(tagName.ToLowerCase(Locale.ROOT));
+        this.tags.Remove(tagName.ToLowerCase(Locale.Root));
     }
 
     /// <summary>
@@ -154,12 +154,12 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
     /// </summary>
     public virtual bool ContainsTag(string tagName)
     {
-        return this.tags.ContainsKey(tagName.ToLowerCase(Locale.ROOT));
+        return this.tags.ContainsKey(tagName.ToLowerCase(Locale.Root));
     }
 
     public virtual object GetTag(string tagName)
     {
-        return this.tags[tagName.ToLowerCase(Locale.ROOT)];
+        return this.tags[tagName.ToLowerCase(Locale.Root)];
     }
 
     private IQueryNode parent = null;
@@ -202,7 +202,7 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
             return true;
         if (fld == null)
             return true;
-        if (QueryNodeImpl.PLAINTEXT_FIELD_NAME.Equals(StringUtils.ToString(fld)))
+        if (QueryNodeImpl.PlaintextFieldName.Equals(StringUtils.ToString(fld)))
             return true;
         return false;
     }

@@ -9,7 +9,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
     private readonly int[] fixedStartOffsets;
     public StableMSBRadixSorter(int maxLength) : base(maxLength)
     {
-        fixedStartOffsets = new int[HISTOGRAM_SIZE];
+        fixedStartOffsets = new int[HistogramSize];
     }
 
     /// <summary>
@@ -81,7 +81,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
     protected override void Reorder(int from, int to, int[] startOffsets, int[] endOffsets, int k)
     {
         Array.Copy(startOffsets, 0, fixedStartOffsets, 0, startOffsets.Length);
-        for (int i = 0; i < HISTOGRAM_SIZE; ++i)
+        for (int i = 0; i < HistogramSize; ++i)
         {
             int limit = endOffsets[i];
             for (int h1 = fixedStartOffsets[i]; h1 < limit; h1++)
@@ -108,7 +108,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
 
         private void MergeSort(int from, int to)
         {
-            if (to - from < BINARY_SORT_THRESHOLD)
+            if (to - from < BinarySortThreshold)
             {
                 BinarySort(from, to);
             }

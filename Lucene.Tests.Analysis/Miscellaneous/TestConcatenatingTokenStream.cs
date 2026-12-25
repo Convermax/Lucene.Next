@@ -9,11 +9,11 @@ public class TestConcatenatingTokenStream : BaseTokenStreamTestCase
     public virtual void TestBasic()
     {
         AttributeFactory factory = NewAttributeFactory();
-        MockTokenizer first = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
+        MockTokenizer first = new MockTokenizer(factory, MockTokenizer.Whitespace, false);
         first.SetReader(new StringReader("first words "));
-        MockTokenizer second = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
+        MockTokenizer second = new MockTokenizer(factory, MockTokenizer.Whitespace, false);
         second.SetReader(new StringReader("second words"));
-        MockTokenizer third = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
+        MockTokenizer third = new MockTokenizer(factory, MockTokenizer.Whitespace, false);
         third.SetReader(new StringReader(" third words"));
         TokenStream ts = new ConcatenatingTokenStream(first, second, new EmptyTokenStream(), third);
         AssertTokenStreamContents(ts, new string[] { "first", "words", "second", "words", "third", "words" }, new int[] { 0, 6, 12, 19, 25, 31 }, new int[] { 5, 11, 18, 24, 30, 36 });
@@ -35,10 +35,10 @@ public class TestConcatenatingTokenStream : BaseTokenStreamTestCase
     public virtual void TestInconsistentAttributes()
     {
         AttributeFactory factory = NewAttributeFactory();
-        MockTokenizer first = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
+        MockTokenizer first = new MockTokenizer(factory, MockTokenizer.Whitespace, false);
         first.SetReader(new StringReader("first words "));
         first.AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-        MockTokenizer second = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
+        MockTokenizer second = new MockTokenizer(factory, MockTokenizer.Whitespace, false);
         second.SetReader(new StringReader("second words"));
         second.AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
         TokenStream ts = new ConcatenatingTokenStream(first, second);
@@ -49,8 +49,8 @@ public class TestConcatenatingTokenStream : BaseTokenStreamTestCase
 
     public virtual void TestInconsistentAttributeFactories()
     {
-        MockTokenizer first = new MockTokenizer(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, true);
-        MockTokenizer second = new MockTokenizer(TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, true);
+        MockTokenizer first = new MockTokenizer(AttributeFactory.DefaultAttributeFactory, MockTokenizer.Whitespace, true);
+        MockTokenizer second = new MockTokenizer(TokenStream.DefaultTokenAttributeFactory, MockTokenizer.Whitespace, true);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new ConcatenatingTokenStream(first, second));
     }
 }

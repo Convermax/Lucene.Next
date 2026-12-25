@@ -19,10 +19,10 @@ public class TestValueSources : LuceneTestCase
     internal static Analyzer analyzer;
     internal static IndexReader reader;
     internal static IndexSearcher searcher;
-    internal static readonly ValueSource BOGUS_FLOAT_VS = new FloatFieldSource("bogus_field");
-    internal static readonly ValueSource BOGUS_DOUBLE_VS = new DoubleFieldSource("bogus_field");
-    internal static readonly ValueSource BOGUS_INT_VS = new IntFieldSource("bogus_field");
-    internal static readonly ValueSource BOGUS_LONG_VS = new LongFieldSource("bogus_field");
+    internal static readonly ValueSource BogusFloatVs = new FloatFieldSource("bogus_field");
+    internal static readonly ValueSource BogusDoubleVs = new DoubleFieldSource("bogus_field");
+    internal static readonly ValueSource BogusIntVs = new IntFieldSource("bogus_field");
+    internal static readonly ValueSource BogusLongVs = new LongFieldSource("bogus_field");
     internal static readonly IList<string[]> documents = Arrays.AsList(new string[][] { new string[] { "0", "3.63", "5.2", "35", "4343", "test", "this is a test test test", "2.13", "3.69", "0.11", "1", "7", "5" }, new string[] { "1", "5.65", "9.3", "54", "1954", "bar", "second test", "12.79", "123.456", "0.01", "12", "900", "3" } });
     public TestValueSources()
     {
@@ -34,15 +34,15 @@ public class TestValueSources : LuceneTestCase
         foreach (string[] doc in documents)
         {
             Document document = new Document();
-            document.Add(new StringField("id", doc[0], Field.Store.NO));
+            document.Add(new StringField("id", doc[0], Field.Store.No));
             document.Add(new SortedDocValuesField("id", new BytesRef(doc[0])));
             document.Add(new NumericDocValuesField("double", BitConverter.DoubleToInt64Bits(double.Parse(doc[1]))));
             document.Add(new NumericDocValuesField("float", FloatUtils.FloatToRawIntBits(float.Parse(doc[2]))));
             document.Add(new NumericDocValuesField("int", int.Parse(doc[3])));
             document.Add(new NumericDocValuesField("long", long.Parse(doc[4])));
-            document.Add(new StringField("string", doc[5], Field.Store.NO));
+            document.Add(new StringField("string", doc[5], Field.Store.No));
             document.Add(new SortedDocValuesField("string", new BytesRef(doc[5])));
-            document.Add(new TextField("text", doc[6], Field.Store.NO));
+            document.Add(new TextField("text", doc[6], Field.Store.No));
             document.Add(new SortedNumericDocValuesField("floatMv", NumericUtils.FloatToSortableInt(float.Parse(doc[7]))));
             document.Add(new SortedNumericDocValuesField("floatMv", NumericUtils.FloatToSortableInt(float.Parse(doc[8]))));
             document.Add(new SortedNumericDocValuesField("floatMv", NumericUtils.FloatToSortableInt(float.Parse(doc[9]))));
@@ -87,9 +87,9 @@ public class TestValueSources : LuceneTestCase
         ValueSource vs = new DivFloatFunction(new ConstValueSource(10F), new ConstValueSource(5F));
         AssertHits(new FunctionQuery(vs), new float[] { 2F, 2F });
         AssertAllExist(vs);
-        vs = new DivFloatFunction(new ConstValueSource(10F), BOGUS_FLOAT_VS);
+        vs = new DivFloatFunction(new ConstValueSource(10F), BogusFloatVs);
         AssertNoneExist(vs);
-        vs = new DivFloatFunction(BOGUS_FLOAT_VS, new ConstValueSource(10F));
+        vs = new DivFloatFunction(BogusFloatVs, new ConstValueSource(10F));
         AssertNoneExist(vs);
     }
 
@@ -112,15 +112,15 @@ public class TestValueSources : LuceneTestCase
         ValueSource vs = new DoubleFieldSource("double");
         AssertHits(new FunctionQuery(vs), new float[] { 3.63F, 5.65F });
         AssertAllExist(vs);
-        AssertNoneExist(BOGUS_DOUBLE_VS);
+        AssertNoneExist(BogusDoubleVs);
     }
 
     public virtual void TestDoubleMultiValued()
     {
-        ValueSource vs = new MultiValuedDoubleFieldSource("doubleMv", SortedNumericSelector.Type.MAX);
+        ValueSource vs = new MultiValuedDoubleFieldSource("doubleMv", SortedNumericSelector.Type.Max);
         AssertHits(new FunctionQuery(vs), new float[] { 3.69F, 123.456F });
         AssertAllExist(vs);
-        vs = new MultiValuedDoubleFieldSource("doubleMv", SortedNumericSelector.Type.MIN);
+        vs = new MultiValuedDoubleFieldSource("doubleMv", SortedNumericSelector.Type.Min);
         AssertHits(new FunctionQuery(vs), new float[] { 0.11F, 0.01F });
         AssertAllExist(vs);
     }
@@ -130,15 +130,15 @@ public class TestValueSources : LuceneTestCase
         ValueSource vs = new FloatFieldSource("float");
         AssertHits(new FunctionQuery(vs), new float[] { 5.2F, 9.3F });
         AssertAllExist(vs);
-        AssertNoneExist(BOGUS_FLOAT_VS);
+        AssertNoneExist(BogusFloatVs);
     }
 
     public virtual void TestFloatMultiValued()
     {
-        ValueSource vs = new MultiValuedFloatFieldSource("floatMv", SortedNumericSelector.Type.MAX);
+        ValueSource vs = new MultiValuedFloatFieldSource("floatMv", SortedNumericSelector.Type.Max);
         AssertHits(new FunctionQuery(vs), new float[] { 3.69F, 123.456F });
         AssertAllExist(vs);
-        vs = new MultiValuedFloatFieldSource("floatMv", SortedNumericSelector.Type.MIN);
+        vs = new MultiValuedFloatFieldSource("floatMv", SortedNumericSelector.Type.Min);
         AssertHits(new FunctionQuery(vs), new float[] { 0.11F, 0.01F });
         AssertAllExist(vs);
     }
@@ -169,11 +169,11 @@ public class TestValueSources : LuceneTestCase
         AssertHits(new FunctionQuery(vs), new float[] { 1F, 1F });
         AssertAllExist(vs);
         // false value if tests value does not exist
-        vs = new IfFunction(BOGUS_FLOAT_VS, new ConstValueSource(1.0F), new ConstValueSource(2.0F)); // match
+        vs = new IfFunction(BogusFloatVs, new ConstValueSource(1.0F), new ConstValueSource(2.0F)); // match
         AssertHits(new FunctionQuery(vs), new float[] { 2F, 2F });
         AssertAllExist(vs);
         // final value may still not exist
-        vs = new IfFunction(new BytesRefFieldSource("id"), BOGUS_FLOAT_VS, new ConstValueSource(1.0F));
+        vs = new IfFunction(new BytesRefFieldSource("id"), BogusFloatVs, new ConstValueSource(1.0F));
         AssertNoneExist(vs);
     }
 
@@ -182,15 +182,15 @@ public class TestValueSources : LuceneTestCase
         ValueSource vs = new IntFieldSource("int");
         AssertHits(new FunctionQuery(vs), new float[] { 35F, 54F });
         AssertAllExist(vs);
-        AssertNoneExist(BOGUS_INT_VS);
+        AssertNoneExist(BogusIntVs);
     }
 
     public virtual void TestIntMultiValued()
     {
-        ValueSource vs = new MultiValuedIntFieldSource("intMv", SortedNumericSelector.Type.MAX);
+        ValueSource vs = new MultiValuedIntFieldSource("intMv", SortedNumericSelector.Type.Max);
         AssertHits(new FunctionQuery(vs), new float[] { 7F, 900F });
         AssertAllExist(vs);
-        vs = new MultiValuedIntFieldSource("intMv", SortedNumericSelector.Type.MIN);
+        vs = new MultiValuedIntFieldSource("intMv", SortedNumericSelector.Type.Min);
         AssertHits(new FunctionQuery(vs), new float[] { 1F, 3F });
         AssertAllExist(vs);
     }
@@ -205,7 +205,7 @@ public class TestValueSources : LuceneTestCase
         ValueSource vs = new LinearFloatFunction(new ConstValueSource(2.0F), 3, 1);
         AssertHits(new FunctionQuery(vs), new float[] { 7F, 7F });
         AssertAllExist(vs);
-        vs = new LinearFloatFunction(BOGUS_FLOAT_VS, 3, 1);
+        vs = new LinearFloatFunction(BogusFloatVs, 3, 1);
         AssertNoneExist(vs);
     }
 
@@ -214,15 +214,15 @@ public class TestValueSources : LuceneTestCase
         ValueSource vs = new LongFieldSource("long");
         AssertHits(new FunctionQuery(vs), new float[] { 4343F, 1954F });
         AssertAllExist(vs);
-        AssertNoneExist(BOGUS_LONG_VS);
+        AssertNoneExist(BogusLongVs);
     }
 
     public virtual void TestLongMultiValued()
     {
-        ValueSource vs = new MultiValuedLongFieldSource("longMv", SortedNumericSelector.Type.MAX);
+        ValueSource vs = new MultiValuedLongFieldSource("longMv", SortedNumericSelector.Type.Max);
         AssertHits(new FunctionQuery(vs), new float[] { 7F, 900F });
         AssertAllExist(vs);
-        vs = new MultiValuedLongFieldSource("longMv", SortedNumericSelector.Type.MIN);
+        vs = new MultiValuedLongFieldSource("longMv", SortedNumericSelector.Type.Min);
         AssertHits(new FunctionQuery(vs), new float[] { 1F, 3F });
         AssertAllExist(vs);
     }
@@ -240,18 +240,18 @@ public class TestValueSources : LuceneTestCase
         AssertAllExist(vs);
         AssertHits(new FunctionQuery(vs), new float[] { 2F, 2F });
         // as long as one value exists, then max exists
-        vs = new MaxFloatFunction(new ValueSource[] { BOGUS_FLOAT_VS, new ConstValueSource(2F) });
+        vs = new MaxFloatFunction(new ValueSource[] { BogusFloatVs, new ConstValueSource(2F) });
         AssertAllExist(vs);
         AssertHits(new FunctionQuery(vs), new float[] { 2F, 2F });
-        vs = new MaxFloatFunction(new ValueSource[] { BOGUS_FLOAT_VS, new ConstValueSource(2F), BOGUS_DOUBLE_VS });
+        vs = new MaxFloatFunction(new ValueSource[] { BogusFloatVs, new ConstValueSource(2F), BogusDoubleVs });
         AssertAllExist(vs);
         AssertHits(new FunctionQuery(vs), new float[] { 2F, 2F });
         // if none exist, then max doesn't exist
-        vs = new MaxFloatFunction(new ValueSource[] { BOGUS_FLOAT_VS, BOGUS_INT_VS, BOGUS_DOUBLE_VS });
+        vs = new MaxFloatFunction(new ValueSource[] { BogusFloatVs, BogusIntVs, BogusDoubleVs });
         AssertNoneExist(vs);
         AssertHits(new FunctionQuery(vs), new float[] { 0F, 0F });
         // if no values exist should return 0f even if value returned is non zero
-        vs = new MaxFloatFunction(new ValueSource[] { new SumFloatFunction(new ValueSource[] { BOGUS_FLOAT_VS, new ConstValueSource(42) }) });
+        vs = new MaxFloatFunction(new ValueSource[] { new SumFloatFunction(new ValueSource[] { BogusFloatVs, new ConstValueSource(42) }) });
         AssertNoneExist(vs);
         AssertHits(new FunctionQuery(vs), new float[] { 0F, 0F });
     }
@@ -262,18 +262,18 @@ public class TestValueSources : LuceneTestCase
         AssertAllExist(vs);
         AssertHits(new FunctionQuery(vs), new float[] { 1F, 1F });
         // as long as one value exists, then min exists
-        vs = new MinFloatFunction(new ValueSource[] { BOGUS_FLOAT_VS, new ConstValueSource(2F) });
+        vs = new MinFloatFunction(new ValueSource[] { BogusFloatVs, new ConstValueSource(2F) });
         AssertAllExist(vs);
         AssertHits(new FunctionQuery(vs), new float[] { 2F, 2F });
-        vs = new MinFloatFunction(new ValueSource[] { BOGUS_FLOAT_VS, new ConstValueSource(2F), BOGUS_DOUBLE_VS });
+        vs = new MinFloatFunction(new ValueSource[] { BogusFloatVs, new ConstValueSource(2F), BogusDoubleVs });
         AssertAllExist(vs);
         AssertHits(new FunctionQuery(vs), new float[] { 2F, 2F });
         // if none exist, then min doesn't exist
-        vs = new MinFloatFunction(new ValueSource[] { BOGUS_FLOAT_VS, BOGUS_INT_VS, BOGUS_DOUBLE_VS });
+        vs = new MinFloatFunction(new ValueSource[] { BogusFloatVs, BogusIntVs, BogusDoubleVs });
         AssertNoneExist(vs);
         AssertHits(new FunctionQuery(vs), new float[] { 0F, 0F });
         // if no values exist should return 0f even if value returned is non zero
-        vs = new MinFloatFunction(new ValueSource[] { new SumFloatFunction(new ValueSource[] { BOGUS_FLOAT_VS, new ConstValueSource(42) }) });
+        vs = new MinFloatFunction(new ValueSource[] { new SumFloatFunction(new ValueSource[] { BogusFloatVs, new ConstValueSource(42) }) });
         AssertNoneExist(vs);
         AssertHits(new FunctionQuery(vs), new float[] { 0F, 0F });
     }
@@ -310,9 +310,9 @@ public class TestValueSources : LuceneTestCase
         ValueSource vs = new PowFloatFunction(new ConstValueSource(2F), new ConstValueSource(3F));
         AssertHits(new FunctionQuery(vs), new float[] { 8F, 8F });
         AssertAllExist(vs);
-        vs = new PowFloatFunction(BOGUS_FLOAT_VS, new ConstValueSource(3F));
+        vs = new PowFloatFunction(BogusFloatVs, new ConstValueSource(3F));
         AssertNoneExist(vs);
-        vs = new PowFloatFunction(new ConstValueSource(3F), BOGUS_FLOAT_VS);
+        vs = new PowFloatFunction(new ConstValueSource(3F), BogusFloatVs);
         AssertNoneExist(vs);
     }
 
@@ -321,7 +321,7 @@ public class TestValueSources : LuceneTestCase
         ValueSource vs = new ProductFloatFunction(new ValueSource[] { new ConstValueSource(2F), new ConstValueSource(3F) });
         AssertHits(new FunctionQuery(vs), new float[] { 6F, 6F });
         AssertAllExist(vs);
-        vs = new ProductFloatFunction(new ValueSource[] { BOGUS_FLOAT_VS, new ConstValueSource(3F) });
+        vs = new ProductFloatFunction(new ValueSource[] { BogusFloatVs, new ConstValueSource(3F) });
         AssertNoneExist(vs);
     }
 
@@ -354,7 +354,7 @@ public class TestValueSources : LuceneTestCase
             vs = new QueryValueSource(new TermQuery(new Term("bogus", "does not exist")), 0F);
             AssertNoneExist(vs);
             // doc doesn't match the query, so default value should be returned
-            vs = new QueryValueSource(MatchNoDocsQuery.INSTANCE, 5.0F);
+            vs = new QueryValueSource(MatchNoDocsQuery.Instance, 5.0F);
             LeafReaderContext leaf = searcher.GetIndexReader().Leaves()[0];
             FunctionValues fv = vs.GetValues(ValueSource.NewContext(searcher), leaf);
             AssertEquals(5.0F, fv.ObjectVal(1));
@@ -405,7 +405,7 @@ public class TestValueSources : LuceneTestCase
         ValueSource vs = new ReciprocalFloatFunction(new ConstValueSource(2F), 3, 1, 4);
         AssertHits(new FunctionQuery(vs), new float[] { 0.1F, 0.1F });
         AssertAllExist(vs);
-        vs = new ReciprocalFloatFunction(BOGUS_FLOAT_VS, 3, 1, 4);
+        vs = new ReciprocalFloatFunction(BogusFloatVs, 3, 1, 4);
         AssertNoneExist(vs);
     }
 
@@ -414,7 +414,7 @@ public class TestValueSources : LuceneTestCase
         ValueSource vs = new ScaleFloatFunction(new IntFieldSource("int"), 0, 1);
         AssertHits(new FunctionQuery(vs), new float[] { 0.0F, 1.0F });
         AssertAllExist(vs);
-        vs = new ScaleFloatFunction(BOGUS_INT_VS, 0, 1);
+        vs = new ScaleFloatFunction(BogusIntVs, 0, 1);
         AssertNoneExist(vs);
     }
 
@@ -423,7 +423,7 @@ public class TestValueSources : LuceneTestCase
         ValueSource vs = new SumFloatFunction(new ValueSource[] { new ConstValueSource(1F), new ConstValueSource(2F) });
         AssertHits(new FunctionQuery(vs), new float[] { 3F, 3F });
         AssertAllExist(vs);
-        vs = new SumFloatFunction(new ValueSource[] { BOGUS_FLOAT_VS, new ConstValueSource(2F) });
+        vs = new SumFloatFunction(new ValueSource[] { BogusFloatVs, new ConstValueSource(2F) });
         AssertNoneExist(vs);
     }
 
@@ -515,10 +515,10 @@ public class TestValueSources : LuceneTestCase
         // actual doc / index is not relevant for this test
         LeafReaderContext leaf = searcher.GetIndexReader().Leaves()[0];
         Dictionary<object, object> context = ValueSource.NewContext(searcher);
-        ALL_EXIST_VS.CreateWeight(context, searcher);
-        NONE_EXIST_VS.CreateWeight(context, searcher);
-        FunctionValues ALL = ALL_EXIST_VS.GetValues(context, leaf);
-        FunctionValues NONE = NONE_EXIST_VS.GetValues(context, leaf);
+        AllExistVs.CreateWeight(context, searcher);
+        NoneExistVs.CreateWeight(context, searcher);
+        FunctionValues ALL = AllExistVs.GetValues(context, leaf);
+        FunctionValues NONE = NoneExistVs.GetValues(context, leaf);
         // quick sanity checks of explicit results
         AssertTrue(MultiFunction.AllExists(1, ALL, ALL));
         AssertTrue(MultiFunction.AllExists(1, new FunctionValues[] { ALL, ALL }));
@@ -728,7 +728,7 @@ public class TestValueSources : LuceneTestCase
         TopDocs originalDocs = searcher.Search(query, documents.Count);
         ScoreDoc[] originalScoreDocs = originalDocs.scoreDocs;
         // Use a DoubleValuesSource that references the score and convert it to a ValueSource
-        ValueSource scoreSource = ValueSource.FromDoubleValuesSource(DoubleValuesSource.SCORES);
+        ValueSource scoreSource = ValueSource.FromDoubleValuesSource(DoubleValuesSource.Scores);
         // true for reverse (descending)
         SortField sortField = scoreSource.GetSortField(true);
         Sort sort = new Sort(sortField);
@@ -750,7 +750,7 @@ public class TestValueSources : LuceneTestCase
     /// </summary>
     internal virtual void AssertAllExist(ValueSource vs)
     {
-        AssertExists(ALL_EXIST_VS, vs);
+        AssertExists(AllExistVs, vs);
     }
 
     /// <summary>
@@ -759,7 +759,7 @@ public class TestValueSources : LuceneTestCase
     /// </summary>
     internal virtual void AssertNoneExist(ValueSource vs)
     {
-        AssertExists(NONE_EXIST_VS, vs);
+        AssertExists(NoneExistVs, vs);
     }
 
     /// <summary>
@@ -801,7 +801,7 @@ public class TestValueSources : LuceneTestCase
             expected[i] = new ScoreDoc(i, scores[i]);
         }
 
-        TopDocs docs = searcher.Search(q, documents.Count, new Sort(new SortField("id", SortFieldType.STRING)), true);
+        TopDocs docs = searcher.Search(q, documents.Count, new Sort(new SortField("id", SortFieldType.String)), true);
         CheckHits.DoCheckHits(Random(), q, "", searcher, expectedDocs);
         CheckHits.CheckHitsQuery(q, expected, docs.scoreDocs, expectedDocs);
         CheckHits.CheckExplanations(q, "", searcher);
@@ -811,8 +811,8 @@ public class TestValueSources : LuceneTestCase
     /// Simple test value source that implements {@link FunctionValues#exists} as a constant
     /// </summary>
     /// <remarks>
-    /// @see#ALL_EXIST_VS
-    /// @see#NONE_EXIST_VS
+    /// @see#AllExistVs
+    /// @see#NoneExistVs
     /// </remarks>
     private sealed class ExistsValueSource : ValueSource
     {
@@ -867,9 +867,9 @@ public class TestValueSources : LuceneTestCase
     /// <summary>
     /// </summary>
     /// <remarks>@seeExistsValueSource</remarks>
-    private static readonly ValueSource ALL_EXIST_VS = new ExistsValueSource(true);
+    private static readonly ValueSource AllExistVs = new ExistsValueSource(true);
     /// <summary>
     /// </summary>
     /// <remarks>@seeExistsValueSource</remarks>
-    private static readonly ValueSource NONE_EXIST_VS = new ExistsValueSource(false);
+    private static readonly ValueSource NoneExistVs = new ExistsValueSource(false);
 }

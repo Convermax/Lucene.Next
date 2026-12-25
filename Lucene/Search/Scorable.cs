@@ -34,7 +34,7 @@ public abstract class Scorable
     /// is less than the given <c>minScore</c>. This is a no-op by default.
     /// </para>
     /// <para>
-    /// This method may only be called from collectors that use <see cref="ScoreMode.TOP_SCORES"/>, and
+    /// This method may only be called from collectors that use <see cref="ScoreMode.TopScores"/>, and
     /// successive calls may only set increasing values of <c>minScore</c>.
     /// </para>
     /// </summary>

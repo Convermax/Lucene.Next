@@ -10,7 +10,7 @@ namespace Lucene.Search;
 public abstract class ReferenceManager<G> : IDisposable
     where G : class
 {
-    private static readonly string REFERENCE_MANAGER_IS_CLOSED_MSG = "this ReferenceManager is closed";
+    private static readonly string ReferenceManagerIsClosedMsg = "this ReferenceManager is closed";
     protected volatile G current;
     private readonly System.Threading.Lock refreshLock = new System.Threading.Lock();
     private readonly IList<IRefreshListener> refreshListeners = new CopyOnWriteArrayList<IRefreshListener>();
@@ -18,7 +18,7 @@ public abstract class ReferenceManager<G> : IDisposable
     {
         if (current == null)
         {
-            throw new ObjectDisposedException(REFERENCE_MANAGER_IS_CLOSED_MSG);
+            throw new ObjectDisposedException(ReferenceManagerIsClosedMsg);
         }
     }
 
@@ -63,7 +63,7 @@ public abstract class ReferenceManager<G> : IDisposable
         {
             if ((@ref = current) == null)
             {
-                throw new ObjectDisposedException(REFERENCE_MANAGER_IS_CLOSED_MSG);
+                throw new ObjectDisposedException(ReferenceManagerIsClosedMsg);
             }
 
             if (TryIncRef(@ref))

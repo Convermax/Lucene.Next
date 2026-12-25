@@ -16,7 +16,7 @@ public class TestMultiTermsEnum : LuceneTestCase
         Directory directory = new ByteBuffersDirectory();
         IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(new MockAnalyzer(Random())));
         Document document = new Document();
-        document.Add(new StringField("deleted", "0", Field.Store.YES));
+        document.Add(new StringField("deleted", "0", Field.Store.Yes));
         writer.AddDocument(document);
         DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
@@ -99,16 +99,16 @@ public class TestMultiTermsEnum : LuceneTestCase
                             // I don't think it will actually get here because they are supposed to call
                             // nextSeekTerm
                             // to get the initial term to seek to.
-                            return AcceptStatus.NO_AND_SEEK;
+                            return AcceptStatus.NoAndSeek;
                         }
                         else if (comparison > 0)
                         {
-                            return AcceptStatus.END;
+                            return AcceptStatus.End;
                         }
                         else
                         {
                             // comparison == 0
-                            return AcceptStatus.YES;
+                            return AcceptStatus.Yes;
                         }
                     }
 

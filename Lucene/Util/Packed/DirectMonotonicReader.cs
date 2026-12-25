@@ -15,7 +15,7 @@ public sealed class DirectMonotonicReader : LongValues
     public class Meta
     {
         // Use a shift of 63 so that there would be a single block regardless of the number of values.
-        internal static readonly Meta SINGLE_ZERO_BLOCK = new Meta(1L, 63);
+        internal static readonly Meta SingleZeroBlock = new Meta(1L, 63);
         internal readonly int blockShift;
         internal readonly int numBlocks;
         internal readonly long[] mins;
@@ -60,7 +60,7 @@ public sealed class DirectMonotonicReader : LongValues
         }
 
         // save heap in case all values are zero
-        return allValuesZero ? Meta.SINGLE_ZERO_BLOCK : meta;
+        return allValuesZero ? Meta.SingleZeroBlock : meta;
     }
 
     /// <summary>
@@ -81,9 +81,9 @@ public sealed class DirectMonotonicReader : LongValues
         {
             if (meta.bpvs[i] == 0)
             {
-                readers[i] = LongValues.ZEROES;
+                readers[i] = LongValues.Zeroes;
             }
-            else if (merging && i < meta.numBlocks - 1 && meta.blockShift >= DirectReader.MERGE_BUFFER_SHIFT)
+            else if (merging && i < meta.numBlocks - 1 && meta.blockShift >= DirectReader.MergeBufferShift)
             {
                 readers[i] = DirectReader.GetMergeInstance(data, meta.bpvs[i], meta.offsets[i], 1L << meta.blockShift);
             }

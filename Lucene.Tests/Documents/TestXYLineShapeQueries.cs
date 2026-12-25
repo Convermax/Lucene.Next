@@ -8,7 +8,7 @@ public class TestXYLineShapeQueries : BaseXYShapeTestCase
 {
     protected override ShapeType GetShapeType()
     {
-        return ShapeType.LINE;
+        return ShapeType.Line;
     }
 
     protected override XYLine RandomQueryLine(params object[] shapes)
@@ -55,7 +55,7 @@ public class TestXYLineShapeQueries : BaseXYShapeTestCase
 
     protected override Validator GetValidator()
     {
-        return new LineValidator(this.ENCODER);
+        return new LineValidator(this.encoder);
     }
 
     public class LineValidator : Validator
@@ -67,9 +67,9 @@ public class TestXYLineShapeQueries : BaseXYShapeTestCase
         public override bool TestComponentQuery(IComponent2D query, object shape)
         {
             XYLine line = (XYLine)shape;
-            if (queryRelation == QueryRelation.CONTAINS)
+            if (queryRelation == QueryRelation.Contains)
             {
-                return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", line)) == IComponent2D.WithinRelation.CANDIDATE;
+                return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", line)) == IComponent2D.WithinRelation.Candidate;
             }
 
             return TestComponentQuery(query, XYShape.CreateIndexableFields("dummy", line));

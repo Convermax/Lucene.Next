@@ -80,7 +80,7 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
     // print debug info depending on VERBOSE
     private static void Log(string s)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println(s);
         }

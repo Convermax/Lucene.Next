@@ -26,31 +26,31 @@ namespace Lucene.Analysis.Path;
 [IgnoreRandomChains(reason: "broken offsets")]
 public class PathHierarchyTokenizer : Tokenizer
 {
-    public PathHierarchyTokenizer() : this(DEFAULT_BUFFER_SIZE, DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP)
+    public PathHierarchyTokenizer() : this(DefaultBufferSize, DefaultDelimiter, DefaultDelimiter, DefaultSkip)
     {
     }
 
-    public PathHierarchyTokenizer(int skip) : this(DEFAULT_BUFFER_SIZE, DEFAULT_DELIMITER, DEFAULT_DELIMITER, skip)
+    public PathHierarchyTokenizer(int skip) : this(DefaultBufferSize, DefaultDelimiter, DefaultDelimiter, skip)
     {
     }
 
-    public PathHierarchyTokenizer(int bufferSize, char delimiter) : this(bufferSize, delimiter, delimiter, DEFAULT_SKIP)
+    public PathHierarchyTokenizer(int bufferSize, char delimiter) : this(bufferSize, delimiter, delimiter, DefaultSkip)
     {
     }
 
-    public PathHierarchyTokenizer(char delimiter, char replacement) : this(DEFAULT_BUFFER_SIZE, delimiter, replacement, DEFAULT_SKIP)
+    public PathHierarchyTokenizer(char delimiter, char replacement) : this(DefaultBufferSize, delimiter, replacement, DefaultSkip)
     {
     }
 
-    public PathHierarchyTokenizer(char delimiter, char replacement, int skip) : this(DEFAULT_BUFFER_SIZE, delimiter, replacement, skip)
+    public PathHierarchyTokenizer(char delimiter, char replacement, int skip) : this(DefaultBufferSize, delimiter, replacement, skip)
     {
     }
 
-    public PathHierarchyTokenizer(AttributeFactory factory, char delimiter, char replacement, int skip) : this(factory, DEFAULT_BUFFER_SIZE, delimiter, replacement, skip)
+    public PathHierarchyTokenizer(AttributeFactory factory, char delimiter, char replacement, int skip) : this(factory, DefaultBufferSize, delimiter, replacement, skip)
     {
     }
 
-    public PathHierarchyTokenizer(int bufferSize, char delimiter, char replacement, int skip) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, bufferSize, delimiter, replacement, skip)
+    public PathHierarchyTokenizer(int bufferSize, char delimiter, char replacement, int skip) : this(DefaultTokenAttributeFactory, bufferSize, delimiter, replacement, skip)
     {
     }
 
@@ -76,9 +76,9 @@ public class PathHierarchyTokenizer : Tokenizer
         resultToken = new StringBuilder(bufferSize);
     }
 
-    private static readonly int DEFAULT_BUFFER_SIZE = 1024;
-    public static readonly char DEFAULT_DELIMITER = '/';
-    public static readonly int DEFAULT_SKIP = 0;
+    private static readonly int DefaultBufferSize = 1024;
+    public static readonly char DefaultDelimiter = '/';
+    public static readonly int DefaultSkip = 0;
     private readonly char delimiter;
     private readonly char replacement;
     private readonly int skip;

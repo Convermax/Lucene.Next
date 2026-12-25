@@ -21,7 +21,7 @@ public class IndicNormalizationFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "indicNormalization";
+    public static readonly string Name = "indicNormalization";
     /// <summary>
     /// Creates a new IndicNormalizationFilterFactory
     /// </summary>

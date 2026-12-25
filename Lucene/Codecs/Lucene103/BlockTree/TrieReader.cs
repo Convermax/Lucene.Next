@@ -4,9 +4,9 @@ namespace Lucene.Codecs.Lucene103.BlockTree;
 
 internal class TrieReader
 {
-    private static readonly long NO_OUTPUT = -1;
-    private static readonly long NO_FLOOR_DATA = -1;
-    private static readonly long[] BYTES_MINUS_1_MASK = new long[]
+    private static readonly long NoOutput = -1;
+    private static readonly long NoFloorData = -1;
+    private static readonly long[] BytesMinus1Mask = new long[]
     {
         0xFFL,
         0xFFFFL,
@@ -36,12 +36,12 @@ internal class TrieReader
         internal long floorDataFp;
         internal virtual bool HasOutput()
         {
-            return outputFp != NO_OUTPUT;
+            return outputFp != NoOutput;
         }
 
         internal virtual bool IsFloor()
         {
-            return floorDataFp != NO_FLOOR_DATA;
+            return floorDataFp != NoFloorData;
         }
 
         internal virtual IndexInput FloorData(TrieReader r)
@@ -70,11 +70,11 @@ internal class TrieReader
         long termFlagsLong = access.ReadLong(fp);
         int termFlags = (int)termFlagsLong;
         int sign = node.sign = termFlags & 0x03;
-        if (sign == TrieBuilder.SIGN_NO_CHILDREN)
+        if (sign == TrieBuilder.SignNoChildren)
         {
             LoadLeafNode(fp, termFlags, termFlagsLong, node);
         }
-        else if (sign == TrieBuilder.SIGN_MULTI_CHILDREN)
+        else if (sign == TrieBuilder.SignMultiChildren)
         {
             LoadMultiChildrenNode(fp, termFlags, termFlagsLong, node);
         }
@@ -89,22 +89,22 @@ internal class TrieReader
         int fpBytesMinus1 = (term >>> 2) & 0x07;
         if (fpBytesMinus1 <= 6)
         {
-            node.outputFp = (termLong >>> 8) & BYTES_MINUS_1_MASK[fpBytesMinus1];
+            node.outputFp = (termLong >>> 8) & BytesMinus1Mask[fpBytesMinus1];
         }
         else
         {
             node.outputFp = access.ReadLong(fp + 1);
         }
 
-        node.hasTerms = (term & TrieBuilder.LEAF_NODE_HAS_TERMS) != 0;
-        if ((term & TrieBuilder.LEAF_NODE_HAS_FLOOR) != 0)
+        node.hasTerms = (term & TrieBuilder.LeafNodeHasTerms) != 0;
+        if ((term & TrieBuilder.LeafNodeHasFloor) != 0)
         {
             // has floor
             node.floorDataFp = fp + 2 + fpBytesMinus1;
         }
         else
         {
-            node.floorDataFp = NO_FLOOR_DATA;
+            node.floorDataFp = NoFloorData;
         }
     }
 
@@ -112,30 +112,30 @@ internal class TrieReader
     {
         int childDeltaFpBytesMinus1 = (term >>> 2) & 0x07;
         long l = childDeltaFpBytesMinus1 <= 5 ? termLong >>> 16 : access.ReadLong(fp + 2);
-        node.childDeltaFp = l & BYTES_MINUS_1_MASK[childDeltaFpBytesMinus1];
+        node.childDeltaFp = l & BytesMinus1Mask[childDeltaFpBytesMinus1];
         node.minChildrenLabel = (term >>> 8) & 0xFF;
-        if (sign == TrieBuilder.SIGN_SINGLE_CHILD_WITHOUT_OUTPUT)
+        if (sign == TrieBuilder.SignSingleChildWithoutOutput)
         {
-            node.outputFp = NO_OUTPUT;
+            node.outputFp = NoOutput;
         }
         else
         {
             // has output
-            if (Asserts.Enabled && !(sign == TrieBuilder.SIGN_SINGLE_CHILD_WITH_OUTPUT))
+            if (Asserts.Enabled && !(sign == TrieBuilder.SignSingleChildWithOutput))
                 throw new InvalidOperationException("sign==TrieBuilder.SIGN_SINGLE_CHILD_WITH_OUTPUT");
             int encodedOutputFpBytesMinus1 = (term >>> 5) & 0x07;
             long offset = fp + childDeltaFpBytesMinus1 + 3;
-            long encodedFp = access.ReadLong(offset) & BYTES_MINUS_1_MASK[encodedOutputFpBytesMinus1];
+            long encodedFp = access.ReadLong(offset) & BytesMinus1Mask[encodedOutputFpBytesMinus1];
             node.outputFp = encodedFp >>> 2;
-            node.hasTerms = (encodedFp & TrieBuilder.NON_LEAF_NODE_HAS_TERMS) != 0;
-            if ((encodedFp & TrieBuilder.NON_LEAF_NODE_HAS_FLOOR) != 0)
+            node.hasTerms = (encodedFp & TrieBuilder.NonLeafNodeHasTerms) != 0;
+            if ((encodedFp & TrieBuilder.NonLeafNodeHasFloor) != 0)
             {
                 // has floor
                 node.floorDataFp = offset + encodedOutputFpBytesMinus1 + 1;
             }
             else
             {
-                node.floorDataFp = NO_FLOOR_DATA;
+                node.floorDataFp = NoFloorData;
             }
         }
     }
@@ -151,10 +151,10 @@ internal class TrieReader
             // has output
             int encodedOutputFpBytesMinus1 = (term >>> 6) & 0x07;
             long l = encodedOutputFpBytesMinus1 <= 4 ? termLong >>> 24 : access.ReadLong(fp + 3);
-            long encodedFp = l & BYTES_MINUS_1_MASK[encodedOutputFpBytesMinus1];
+            long encodedFp = l & BytesMinus1Mask[encodedOutputFpBytesMinus1];
             node.outputFp = encodedFp >>> 2;
-            node.hasTerms = (encodedFp & TrieBuilder.NON_LEAF_NODE_HAS_TERMS) != 0;
-            if ((encodedFp & TrieBuilder.NON_LEAF_NODE_HAS_FLOOR) != 0)
+            node.hasTerms = (encodedFp & TrieBuilder.NonLeafNodeHasTerms) != 0;
+            if ((encodedFp & TrieBuilder.NonLeafNodeHasFloor) != 0)
             {
                 // has floor
                 long offset = fp + 4 + encodedOutputFpBytesMinus1;
@@ -164,13 +164,13 @@ internal class TrieReader
             }
             else
             {
-                node.floorDataFp = NO_FLOOR_DATA;
+                node.floorDataFp = NoFloorData;
                 node.strategyFp = fp + 4 + encodedOutputFpBytesMinus1;
             }
         }
         else
         {
-            node.outputFp = NO_OUTPUT;
+            node.outputFp = NoOutput;
             node.strategyFp = fp + 3;
         }
     }
@@ -181,12 +181,12 @@ internal class TrieReader
     internal virtual Node LookupChild(int targetLabel, Node parent, Node child)
     {
         int sign = parent.sign;
-        if (sign == TrieBuilder.SIGN_NO_CHILDREN)
+        if (sign == TrieBuilder.SignNoChildren)
         {
             return null;
         }
 
-        if (sign != TrieBuilder.SIGN_MULTI_CHILDREN)
+        if (sign != TrieBuilder.SignMultiChildren)
         {
             // single child
             if (targetLabel != parent.minChildrenLabel)
@@ -219,7 +219,7 @@ internal class TrieReader
 
         int bytesPerEntry = parent.childrenDeltaFpBytes;
         long pos = strategyBytesStartFp + strategyBytes + (long)bytesPerEntry * position;
-        long fp = parent.fp - (access.ReadLong(pos) & BYTES_MINUS_1_MASK[bytesPerEntry - 1]);
+        long fp = parent.fp - (access.ReadLong(pos) & BytesMinus1Mask[bytesPerEntry - 1]);
         child.label = targetLabel;
         Load(child, fp);
         return child;

@@ -19,7 +19,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         CharArraySet dict = MakeDictionary("læse", "hest");
         InputSource @is = new InputSource(GetType().GetResource("da_UTF8.xml").ToExternalForm());
         HyphenationTree hyphenator = HyphenationCompoundWordTokenFilter.GetHyphenationTree(@is);
-        HyphenationCompoundWordTokenFilter tf = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer("min veninde som er lidt af en læsehest"), hyphenator, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
+        HyphenationCompoundWordTokenFilter tf = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer("min veninde som er lidt af en læsehest"), hyphenator, dict, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, false);
         AssertTokenStreamContents(tf, new string[] { "min", "veninde", "som", "er", "lidt", "af", "en", "læsehest", "læse", "hest" }, new int[] { 1, 1, 1, 1, 1, 1, 1, 1, 0, 0 });
     }
 
@@ -29,7 +29,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         InputSource @is = new InputSource(GetType().GetResource("da_UTF8.xml").ToExternalForm());
         HyphenationTree hyphenator = HyphenationCompoundWordTokenFilter.GetHyphenationTree(@is);
         // the word basket will not be added due to the longest match option
-        HyphenationCompoundWordTokenFilter tf = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer("basketballkurv"), hyphenator, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, 40, true);
+        HyphenationCompoundWordTokenFilter tf = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer("basketballkurv"), hyphenator, dict, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, 40, true);
         AssertTokenStreamContents(tf, new string[] { "basketballkurv", "basketball", "ball", "kurv" }, new int[] { 1, 0, 0, 0 });
     }
 
@@ -41,13 +41,13 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     {
         InputSource @is = new InputSource(GetType().GetResource("da_UTF8.xml").ToExternalForm());
         HyphenationTree hyphenator = HyphenationCompoundWordTokenFilter.GetHyphenationTree(@is);
-        HyphenationCompoundWordTokenFilter tf = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer("basketballkurv"), hyphenator, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, 2, 4);
+        HyphenationCompoundWordTokenFilter tf = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer("basketballkurv"), hyphenator, CompoundWordTokenFilterBase.DefaultMinWordSize, 2, 4);
         // min=2, max=4
         AssertTokenStreamContents(tf, new string[] { "basketballkurv", "ba", "sket", "ball", "bal", "kurv" });
-        tf = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer("basketballkurv"), hyphenator, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, 4, 6);
+        tf = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer("basketballkurv"), hyphenator, CompoundWordTokenFilterBase.DefaultMinWordSize, 4, 6);
         // min=4, max=6
         AssertTokenStreamContents(tf, new string[] { "basketballkurv", "basket", "sket", "ball", "lkurv", "kurv" });
-        tf = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer("basketballkurv"), hyphenator, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, 4, 10);
+        tf = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer("basketballkurv"), hyphenator, CompoundWordTokenFilterBase.DefaultMinWordSize, 4, 10);
         // min=4, max=10
         AssertTokenStreamContents(tf, new string[] { "basketballkurv", "basketball", "basketbal", "basket", "sketball", "sketbal", "sket", "ballkurv", "ball", "lkurv", "kurv" });
     }
@@ -62,14 +62,14 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     public virtual void TestDumbCompoundWordsSELongestMatch()
     {
         CharArraySet dict = MakeDictionary("Bil", "Dörr", "Motor", "Tak", "Borr", "Slag", "Hammar", "Pelar", "Glas", "Ögon", "Fodral", "Bas", "Fiols", "Makare", "Gesäll", "Sko", "Vind", "Rute", "Torkare", "Blad", "Fiolsfodral");
-        DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(WhitespaceMockTokenizer("Basfiolsfodralmakaregesäll"), dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true);
+        DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(WhitespaceMockTokenizer("Basfiolsfodralmakaregesäll"), dict, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, true);
         AssertTokenStreamContents(tf, new string[] { "Basfiolsfodralmakaregesäll", "Bas", "fiolsfodral", "makare", "gesäll" }, new int[] { 0, 0, 0, 0, 0, 0 }, new int[] { 26, 26, 26, 26, 26, 26 }, new int[] { 1, 0, 0, 0, 0, 0 });
     }
 
     public virtual void TestTypeOnExtractedWord()
     {
         CharArraySet dict = MakeDictionary("Schlüssel", "Kasten");
-        DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(WhitespaceMockTokenizer("Schlüsselkasten"), dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true);
+        DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(WhitespaceMockTokenizer("Schlüsselkasten"), dict, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, true);
         string[] output = { "Schlüsselkasten", "Schlüssel", "kasten" };
         AssertTokenStreamContents(tf, output, new int[] { 0, 0, 0 }, new int[] { 15, 15, 15 }, new string[] { "word", "subword", "subword" }, new int[] { 1, 0, 0 }, null, null);
     }
@@ -77,18 +77,18 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     public virtual void TestTokenEndingWithWordComponentOfMinimumLength()
     {
         CharArraySet dict = MakeDictionary("ab", "cd", "ef");
-        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader("abcdef"));
-        DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(tokenizer, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
+        DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(tokenizer, dict, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, false);
         AssertTokenStreamContents(tf, new string[] { "abcdef", "ab", "cd", "ef" }, new int[] { 0, 0, 0, 0 }, new int[] { 6, 6, 6, 6 }, new int[] { 1, 0, 0, 0 });
     }
 
     public virtual void TestWordComponentWithLessThanMinimumLength()
     {
         CharArraySet dict = MakeDictionary("abc", "d", "efg");
-        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader("abcdefg"));
-        DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(tokenizer, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
+        DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(tokenizer, dict, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, false);
         // since "d" is shorter than the minimum subword size, it should not be added to the token
         // stream
         AssertTokenStreamContents(tf, new string[] { "abcdefg", "abc", "efg" }, new int[] { 0, 0, 0 }, new int[] { 7, 7, 7 }, new int[] { 1, 0, 0 });
@@ -97,11 +97,11 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     public virtual void TestReset()
     {
         CharArraySet dict = MakeDictionary("Rind", "Fleisch", "Draht", "Schere", "Gesetz", "Aufgabe", "Überwachung");
-        MockTokenizer wsTokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer wsTokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         // we will reset in a strange place
         wsTokenizer.SetEnableChecks(false);
         wsTokenizer.SetReader(new StringReader("Rindfleischüberwachungsgesetz"));
-        DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(wsTokenizer, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
+        DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(wsTokenizer, dict, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, false);
         ICharTermAttribute termAtt = tf.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         tf.Reset();
         AssertTrue(tf.IncrementToken());
@@ -119,10 +119,10 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     public virtual void TestRetainMockAttribute()
     {
         CharArraySet dict = MakeDictionary("abc", "d", "efg");
-        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader("abcdefg"));
         TokenStream stream = new MockRetainAttributeFilter(tokenizer);
-        stream = new DictionaryCompoundWordTokenFilter(stream, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
+        stream = new DictionaryCompoundWordTokenFilter(stream, dict, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, false);
         IMockRetainAttribute retAtt = stream.AddAttribute<IMockRetainAttribute>(typeof(IMockRetainAttribute));
         stream.Reset();
         while (stream.IncrementToken())
@@ -150,23 +150,23 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         HyphenationCompoundWordTokenFilter tf1 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary);
         AssertTokenStreamContents(tf1, new string[] { "fußballpumpe", "fußball", "fuß", "ballpumpe", "ball", "pumpe" });
         // test with onlyLongestMatch
-        HyphenationCompoundWordTokenFilter tf2 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true);
+        HyphenationCompoundWordTokenFilter tf2 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, true);
         AssertTokenStreamContents(tf2, new string[] { "fußballpumpe", "fußball", "ballpumpe", "pumpe" });
         // test with noSub enabled and noOverlap disabled
-        HyphenationCompoundWordTokenFilter tf3 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true, true, false);
+        HyphenationCompoundWordTokenFilter tf3 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, true, true, false);
         AssertTokenStreamContents(tf3, new string[] { "fußballpumpe", "fußball", "ballpumpe" });
         // assert that the onlyLongestMatch state does not matter if noSub is active
-        HyphenationCompoundWordTokenFilter tf3b = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false, true, false);
+        HyphenationCompoundWordTokenFilter tf3b = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, false, true, false);
         AssertTokenStreamContents(tf3b, new string[] { "fußballpumpe", "fußball", "ballpumpe" });
         // test with noOverlap enabled
-        HyphenationCompoundWordTokenFilter tf4 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true, true, true);
+        HyphenationCompoundWordTokenFilter tf4 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, true, true, true);
         // NOTE: 'fußball' consumes 'ball' as possible start so 'ballpumpe' is not considered and
         // 'pumpe' is added
         AssertTokenStreamContents(tf4, new string[] { "fußballpumpe", "fußball", "pumpe" });
         // assert that the noSub and onlyLongestMatch states do not matter
-        HyphenationCompoundWordTokenFilter tf4b = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false, false, true);
+        HyphenationCompoundWordTokenFilter tf4b = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, false, false, true);
         AssertTokenStreamContents(tf4b, new string[] { "fußballpumpe", "fußball", "pumpe" });
-        HyphenationCompoundWordTokenFilter tf4c = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true, false, true);
+        HyphenationCompoundWordTokenFilter tf4c = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, true, false, true);
         AssertTokenStreamContents(tf4c, new string[] { "fußballpumpe", "fußball", "pumpe" });
     }
 
@@ -184,15 +184,15 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(tf5, new string[] { "fußball", "fuß", "ball" });
         // when onlyLongestMatch is enabled fußball matches dictionary. So even so
         // fußball is not added as token it MUST prevent shorter matches to be added
-        HyphenationCompoundWordTokenFilter tf6 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true, false, false);
+        HyphenationCompoundWordTokenFilter tf6 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, true, false, false);
         AssertTokenStreamContents(tf6, new string[] { "fußball" });
         // when noSub is enabled fuß and ball MUST NOT be added as subwords as fußball is in the
         // dictionary
-        HyphenationCompoundWordTokenFilter tf7 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false, true, false);
+        HyphenationCompoundWordTokenFilter tf7 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, false, true, false);
         AssertTokenStreamContents(tf7, new string[] { "fußball" });
         // when noOverlap is enabled fuß and ball MUST NOT be added as subwords as fußball is in the
         // dictionary
-        HyphenationCompoundWordTokenFilter tf8 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false, false, true);
+        HyphenationCompoundWordTokenFilter tf8 = new HyphenationCompoundWordTokenFilter(WhitespaceMockTokenizer(input), hyphenator, dictionary, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, false, false, true);
         AssertTokenStreamContents(tf8, new string[] { "fußball" });
     }
 
@@ -274,7 +274,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenFilter filter = new DictionaryCompoundWordTokenFilter(tokenizer, dict);
             return new TokenStreamComponents(tokenizer, filter);
         }
@@ -300,12 +300,12 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     {
         CharArraySet dict = MakeDictionary("a", "e", "i", "o", "u", "y", "bc", "def");
         Analyzer a = new AnonymousAnalyzer1(dict);
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
         InputSource @is = new InputSource(GetType().GetResource("da_UTF8.xml").ToExternalForm());
         HyphenationTree hyphenator = HyphenationCompoundWordTokenFilter.GetHyphenationTree(@is);
         Analyzer b = new AnonymousAnalyzer2(hyphenator);
-        CheckRandomData(Random(), b, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), b, 200 * RandomMultiplier);
         b.Dispose();
     }
 
@@ -313,7 +313,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new DictionaryCompoundWordTokenFilter(tokenizer, dict));
         }
 
@@ -328,7 +328,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenFilter filter = new HyphenationCompoundWordTokenFilter(tokenizer, hyphenator);
             return new TokenStreamComponents(tokenizer, filter);
         }
@@ -387,7 +387,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     public virtual void TestDecompoundingWithConsumingChars()
     {
         CharArraySet dict = MakeDictionary("wein", "schwein", "fleisch");
-        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         string searchTerm = "schweinefleisch";
         DictionaryCompoundWordTokenFilter tf = GetDictionaryCompoundWordTokenFilter(tokenizer, searchTerm, dict);
         AssertTokenStreamContents(tf, new string[] { searchTerm, "schwein", "fleisch" });
@@ -396,7 +396,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     public virtual void TestDecompoundingWithConsumingChars2()
     {
         CharArraySet dict = MakeDictionary("waffe", "affe", "kampf");
-        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         string searchTerm = "nahkampfwaffen";
         DictionaryCompoundWordTokenFilter tf = GetDictionaryCompoundWordTokenFilter(tokenizer, searchTerm, dict);
         AssertTokenStreamContents(tf, new string[] { searchTerm, "kampf", "waffe" });
@@ -405,6 +405,6 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     private DictionaryCompoundWordTokenFilter GetDictionaryCompoundWordTokenFilter(Tokenizer tokenizer, string searchTerm, CharArraySet dict)
     {
         tokenizer.SetReader(new StringReader(searchTerm));
-        return new DictionaryCompoundWordTokenFilter(tokenizer, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true);
+        return new DictionaryCompoundWordTokenFilter(tokenizer, dict, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, true);
     }
 }

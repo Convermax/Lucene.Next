@@ -15,7 +15,7 @@ public static partial class EnumUtils
         public static readonly FrozenDictionary<string, T> By = Enum.GetNames<T>().ToFrozenDictionary(Java, Enum.Parse<T>);
     }
 
-    /// <summary>A name as Java writes it: SORTED_NUMERIC for SortedNumeric.</summary>
+    /// <summary>A name as Java writes it: SortedNumeric for SortedNumeric.</summary>
     internal static string Java(string name) => Words.Replace(name, "_").ToUpperInvariant();
 
     /// <summary>

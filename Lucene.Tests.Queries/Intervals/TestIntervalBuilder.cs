@@ -107,7 +107,7 @@ public class TestIntervalBuilder : LuceneTestCase
         Directory directory = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), directory);
         Document doc = new Document();
-        doc.Add(NewStringField("field", "value", Field.Store.NO));
+        doc.Add(NewStringField("field", "value", Field.Store.No));
         w.AddDocument(doc);
         w.Dispose();
         IndexReader reader = DirectoryReader.Open(directory);

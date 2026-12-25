@@ -8,7 +8,7 @@ internal class IntArrayDocIdSet : DocIdSet
     private readonly int length;
     internal IntArrayDocIdSet(int[] docs, int length)
     {
-        if (docs[length] != DocIdSetIterator.NO_MORE_DOCS)
+        if (docs[length] != DocIdSetIterator.NoMoreDocs)
         {
             throw new ArgumentException();
         }

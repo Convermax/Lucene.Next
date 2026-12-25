@@ -32,10 +32,10 @@ public class Test2BPostingsBytes : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BPostingsBytes1"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
@@ -45,8 +45,8 @@ public class Test2BPostingsBytes : LuceneTestCase
         }
 
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
-        ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
+        ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
         ft.SetOmitNorms(true);
         MyTokenStream tokenStream = new MyTokenStream();
         Field field = new Field("field", tokenStream, ft);
@@ -75,7 +75,7 @@ public class Test2BPostingsBytes : LuceneTestCase
         BaseDirectoryWrapper dir2 = NewFSDirectory(CreateTempDir("2BPostingsBytes2"));
         if (dir2 is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir2).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir2).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
         IndexWriter w2 = new IndexWriter(dir2, new IndexWriterConfig(null));
@@ -89,7 +89,7 @@ public class Test2BPostingsBytes : LuceneTestCase
         BaseDirectoryWrapper dir3 = NewFSDirectory(CreateTempDir("2BPostingsBytes3"));
         if (dir3 is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir3).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir3).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
         IndexWriter w3 = new IndexWriter(dir3, new IndexWriterConfig(null));

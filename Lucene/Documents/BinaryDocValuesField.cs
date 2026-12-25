@@ -25,11 +25,11 @@ public class BinaryDocValuesField : Field
     /// <summary>
     /// Type for straight bytes DocValues.
     /// </summary>
-    public static readonly FieldType TYPE = new FieldType();
+    public static readonly FieldType Type = new FieldType();
     static BinaryDocValuesField()
     {
-        TYPE.SetDocValuesType(DocValuesType.BINARY);
-        TYPE.Freeze();
+        Type.SetDocValuesType(DocValuesType.Binary);
+        Type.Freeze();
     }
 
     /// <summary>
@@ -38,7 +38,7 @@ public class BinaryDocValuesField : Field
     /// <param name="name">field name</param>
     /// <param name="value">binary content</param>
     /// <exception cref="ArgumentException">if the field name is null</exception>
-    public BinaryDocValuesField(string name, BytesRef value) : base(name, TYPE)
+    public BinaryDocValuesField(string name, BytesRef value) : base(name, Type)
     {
         fieldsData = value;
     }

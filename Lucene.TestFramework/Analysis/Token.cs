@@ -176,5 +176,5 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.I
     /// and return the default impl (with &quot;Impl&quot; appended) for all other attributes.
     /// </summary>
     /// <remarks>@since3.0</remarks>
-    public static readonly AttributeFactory TOKEN_ATTRIBUTE_FACTORY = AttributeFactory.GetStaticImplementation<Token>(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY, typeof(Token));
+    public static readonly AttributeFactory TokenAttributeFactory = AttributeFactory.GetStaticImplementation<Token>(AttributeFactory.DefaultAttributeFactory, typeof(Token));
 }

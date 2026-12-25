@@ -10,7 +10,7 @@ public class TestIndonesianStemFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestStemming()
     {
         TextReader reader = new StringReader("dibukukannya");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("IndonesianStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "buku" });
@@ -22,7 +22,7 @@ public class TestIndonesianStemFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestStemmingInflectional()
     {
         TextReader reader = new StringReader("dibukukannya");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("IndonesianStem", "stemDerivational", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "dibukukan" });

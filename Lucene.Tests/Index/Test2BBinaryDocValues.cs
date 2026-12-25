@@ -8,28 +8,28 @@ using Lucene.Util;
 namespace Lucene.Index;
 
 [SuppressCodecs("SimpleText", "Direct")]
-[TimeoutSuite(millis: 80 * TimeUnits.HOUR)]
+[TimeoutSuite(millis: 80 * TimeUnits.Hour)]
 [Monster("takes ~ 6 hours if the heap is 5gb")]
 [SuppressSysoutChecks(bugUrl: "Stuff gets printed.")]
 public class Test2BBinaryDocValues : LuceneTestCase
 {
-    // indexes IndexWriter.MAX_DOCS docs with a fixed binary field
+    // indexes IndexWriter.MaxDocs docs with a fixed binary field
     public virtual void TestFixedBinary()
     {
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BFixedBinary"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         Document doc = new Document();
         byte[] bytes = new byte[4];
         BytesRef data = new BytesRef(bytes);
         BinaryDocValuesField dvField = new BinaryDocValuesField("dv", data);
         doc.Add(dvField);
-        for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
+        for (int i = 0; i < IndexWriter.MaxDocs; i++)
         {
             bytes[0] = (byte)(i >> 24);
             bytes[1] = (byte)(i >> 16);
@@ -70,16 +70,16 @@ public class Test2BBinaryDocValues : LuceneTestCase
         dir.Dispose();
     }
 
-    // indexes IndexWriter.MAX_DOCS docs with a variable binary field
+    // indexes IndexWriter.MaxDocs docs with a variable binary field
     public virtual void TestVariableBinary()
     {
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BVariableBinary"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         Document doc = new Document();
         byte[] bytes = new byte[4];
@@ -87,7 +87,7 @@ public class Test2BBinaryDocValues : LuceneTestCase
         BytesRef data = new BytesRef(bytes);
         BinaryDocValuesField dvField = new BinaryDocValuesField("dv", data);
         doc.Add(dvField);
-        for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
+        for (int i = 0; i < IndexWriter.MaxDocs; i++)
         {
             encoder.Reset(bytes);
             // 1, 2, or 3 bytes

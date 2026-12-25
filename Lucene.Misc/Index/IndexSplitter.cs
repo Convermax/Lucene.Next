@@ -65,7 +65,7 @@ public class IndexSplitter
     [SuppressForbidden(reason: "System.out required: command line tool")]
     public virtual void ListSegments()
     {
-        DecimalFormat formatter = new DecimalFormat("###,###.###", DecimalFormatSymbols.GetInstance(Locale.ROOT));
+        DecimalFormat formatter = new DecimalFormat("###,###.###", DecimalFormatSymbols.GetInstance(Locale.Root));
         for (int x = 0; x < infos.Count(); x++)
         {
             SegmentCommitInfo info = infos.Info(x);

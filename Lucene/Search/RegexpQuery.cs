@@ -29,7 +29,7 @@ public class RegexpQuery : AutomatonQuery
     /// <summary>
     /// A provider that provides no named automata
     /// </summary>
-    public static readonly AutomatonProvider DEFAULT_PROVIDER = (_) => null;
+    public static readonly AutomatonProvider DefaultProvider = (_) => null;
     /// <summary>
     /// <para>
     /// Constructs a query for terms matching <c>term</c>.
@@ -39,7 +39,7 @@ public class RegexpQuery : AutomatonQuery
     /// </para>
     /// </summary>
     /// <param name="term">regular expression.</param>
-    public RegexpQuery(Term term) : this(term, RegExp.ALL)
+    public RegexpQuery(Term term) : this(term, RegExp.All)
     {
     }
 
@@ -60,7 +60,7 @@ public class RegexpQuery : AutomatonQuery
     ///     can result in. Set higher to allow more complex queries and lower to prevent memory
     ///     exhaustion.</param>
     /// <param name="matchFlags">boolean 'or' of match behavior options such as case insensitivity</param>
-    public RegexpQuery(Term term, int syntaxFlags, int matchFlags) : this(term, syntaxFlags, matchFlags, DEFAULT_PROVIDER, CONSTANT_SCORE_BLENDED_REWRITE)
+    public RegexpQuery(Term term, int syntaxFlags, int matchFlags) : this(term, syntaxFlags, matchFlags, DefaultProvider, ConstantScoreBlendedRewrite)
     {
     }
 

@@ -142,9 +142,9 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     public virtual void TestMockGraphTokenFilterBasic()
     {
-        for (int iter = 0; iter < 10 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 10 * RandomMultiplier; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -160,7 +160,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer t = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream t2 = new MockGraphTokenFilter(Random(), t);
             return new TokenStreamComponents(t, t2);
         }
@@ -168,9 +168,9 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     public virtual void TestMockGraphTokenFilterOnGraphInput()
     {
-        for (int iter = 0; iter < 100 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 100 * RandomMultiplier; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -241,9 +241,9 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     public virtual void TestMockGraphTokenFilterBeforeHoles()
     {
-        for (int iter = 0; iter < 100 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 100 * RandomMultiplier; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -263,7 +263,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer t = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream t2 = new MockGraphTokenFilter(Random(), t);
             TokenStream t3 = new RemoveATokens(t2);
             return new TokenStreamComponents(t, t3);
@@ -272,9 +272,9 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     public virtual void TestMockGraphTokenFilterAfterHoles()
     {
-        for (int iter = 0; iter < 100 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 100 * RandomMultiplier; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -294,7 +294,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer t = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream t2 = new RemoveATokens(t);
             TokenStream t3 = new MockGraphTokenFilter(Random(), t2);
             return new TokenStreamComponents(t, t3);
@@ -303,9 +303,9 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     public virtual void TestMockGraphTokenFilterRandom()
     {
-        for (int iter = 0; iter < 3 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 3 * RandomMultiplier; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -322,7 +322,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer t = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream t2 = new MockGraphTokenFilter(Random(), t);
             return new TokenStreamComponents(t, t2);
         }
@@ -331,9 +331,9 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     // Two MockGraphTokenFilters
     public virtual void TestDoubleMockGraphTokenFilterRandom()
     {
-        for (int iter = 0; iter < 3 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 3 * RandomMultiplier; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -350,7 +350,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer t = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream t1 = new MockGraphTokenFilter(Random(), t);
             TokenStream t2 = new MockGraphTokenFilter(Random(), t1);
             return new TokenStreamComponents(t, t2);
@@ -359,9 +359,9 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     public virtual void TestMockGraphTokenFilterBeforeHolesRandom()
     {
-        for (int iter = 0; iter < 3 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 3 * RandomMultiplier; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -378,7 +378,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer t = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream t1 = new MockGraphTokenFilter(Random(), t);
             TokenStream t2 = new MockHoleInjectingTokenFilter(Random(), t1);
             return new TokenStreamComponents(t, t2);
@@ -387,9 +387,9 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     public virtual void TestMockGraphTokenFilterAfterHolesRandom()
     {
-        for (int iter = 0; iter < 3 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 3 * RandomMultiplier; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
@@ -406,7 +406,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer t = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream t1 = new MockHoleInjectingTokenFilter(Random(), t);
             TokenStream t2 = new MockGraphTokenFilter(Random(), t1);
             return new TokenStreamComponents(t, t2);
@@ -438,26 +438,26 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     public virtual void TestMultipleHoles()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("a", 1, 1), Token("b", 3, 1) });
-        AssertSameLanguage(Join(S2a("a"), SEP_A, HOLE_A, SEP_A, HOLE_A, SEP_A, S2a("b")), ts);
+        AssertSameLanguage(Join(S2a("a"), SepA, HoleA, SepA, HoleA, SepA, S2a("b")), ts);
     }
 
     public virtual void TestSynOverMultipleHoles()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("a", 1, 1), Token("x", 0, 3), Token("b", 3, 1) });
-        Automaton a1 = Join(S2a("a"), SEP_A, HOLE_A, SEP_A, HOLE_A, SEP_A, S2a("b"));
-        Automaton a2 = Join(S2a("x"), SEP_A, S2a("b"));
+        Automaton a1 = Join(S2a("a"), SepA, HoleA, SepA, HoleA, SepA, S2a("b"));
+        Automaton a2 = Join(S2a("x"), SepA, S2a("b"));
         AssertSameLanguage(Operations.Union(ListUtils.Of(a1, a2)), ts);
     }
 
-    private static readonly Automaton SEP_A = Automata.MakeChar(TokenStreamToAutomaton.POS_SEP);
-    private static readonly Automaton HOLE_A = Automata.MakeChar(TokenStreamToAutomaton.HOLE);
+    private static readonly Automaton SepA = Automata.MakeChar(TokenStreamToAutomaton.PosSep);
+    private static readonly Automaton HoleA = Automata.MakeChar(TokenStreamToAutomaton.Hole);
     private Automaton Join(params string[] strings)
     {
         IList<Automaton> @as = new List<Automaton>();
         foreach (string s in strings)
         {
             @as.Add(S2a(s));
-            @as.Add(SEP_A);
+            @as.Add(SepA);
         }
 
         @as.Remove(@as.Count - 1);
@@ -483,7 +483,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     public virtual void TestHole()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 1, 1), Token("def", 2, 1) });
-        AssertSameLanguage(Join(S2a("abc"), SEP_A, HOLE_A, SEP_A, S2a("def")), ts);
+        AssertSameLanguage(Join(S2a("abc"), SepA, HoleA, SepA, S2a("def")), ts);
     }
 
     public virtual void TestOverlappedTokensSausage()
@@ -506,15 +506,15 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     public virtual void TestSynOverHole()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("a", 1, 1), Token("X", 0, 2), Token("b", 2, 1) });
-        Automaton a1 = Operations.Union(ListUtils.Of(Join(S2a("a"), SEP_A, HOLE_A), S2a("X")));
-        Automaton expected = Operations.Concatenate(ListUtils.Of(a1, Join(SEP_A, S2a("b"))));
+        Automaton a1 = Operations.Union(ListUtils.Of(Join(S2a("a"), SepA, HoleA), S2a("X")));
+        Automaton expected = Operations.Concatenate(ListUtils.Of(a1, Join(SepA, S2a("b"))));
         AssertSameLanguage(expected, ts);
     }
 
     public virtual void TestSynOverHole2()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("xyz", 1, 1), Token("abc", 0, 3), Token("def", 2, 1) });
-        Automaton expected = Operations.Union(ListUtils.Of(Join(S2a("xyz"), SEP_A, HOLE_A, SEP_A, S2a("def")), S2a("abc")));
+        Automaton expected = Operations.Union(ListUtils.Of(Join(S2a("xyz"), SepA, HoleA, SepA, S2a("def")), S2a("abc")));
         AssertSameLanguage(expected, ts);
     }
 
@@ -537,13 +537,13 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     public virtual void TestStartsWithHole()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 2, 1) });
-        AssertSameLanguage(Join(HOLE_A, SEP_A, S2a("abc")), ts);
+        AssertSameLanguage(Join(HoleA, SepA, S2a("abc")), ts);
     }
 
     public virtual void TestEndsWithHole()
     {
         TokenStream ts = new CannedTokenStream(1, 0, new Token[] { Token("abc", 2, 1) });
-        AssertSameLanguage(Join(HOLE_A, SEP_A, S2a("abc"), SEP_A, HOLE_A), ts);
+        AssertSameLanguage(Join(HoleA, SepA, S2a("abc"), SepA, HoleA), ts);
     }
 
     public virtual void TestSynHangingOverEnd()
@@ -561,7 +561,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         HashSet<string> paths = new HashSet<string>();
         foreach (IntsRef ir in AutomatonTestUtil.GetFiniteStringsRecursive(a, -1))
         {
-            paths.Add(Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)TokenStreamToAutomaton.POS_SEP, ' '));
+            paths.Add(Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)TokenStreamToAutomaton.PosSep, ' '));
         }
 
         return paths;
@@ -574,8 +574,8 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     private void AssertSameLanguage(Automaton expected, Automaton actual)
     {
-        Automaton expectedDet = Operations.Determinize(Operations.RemoveDeadStates(expected), DEFAULT_DETERMINIZE_WORK_LIMIT);
-        Automaton actualDet = Operations.Determinize(Operations.RemoveDeadStates(actual), DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton expectedDet = Operations.Determinize(Operations.RemoveDeadStates(expected), DefaultDeterminizeWorkLimit);
+        Automaton actualDet = Operations.Determinize(Operations.RemoveDeadStates(actual), DefaultDeterminizeWorkLimit);
         if (AutomatonTestUtil.SameLanguage(expectedDet, actualDet) == false)
         {
             HashSet<string> expectedPaths = ToPathStrings(expectedDet);
@@ -614,6 +614,6 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     public virtual void TestTokenStreamGraphWithHoles()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 1, 1), Token("xyz", 1, 8), Token("def", 1, 1), Token("ghi", 1, 1) });
-        AssertSameLanguage(Operations.Union(ListUtils.Of(Join(S2a("abc"), SEP_A, S2a("xyz")), Join(S2a("abc"), SEP_A, HOLE_A, SEP_A, S2a("def"), SEP_A, S2a("ghi")))), ts);
+        AssertSameLanguage(Operations.Union(ListUtils.Of(Join(S2a("abc"), SepA, S2a("xyz")), Join(S2a("abc"), SepA, HoleA, SepA, S2a("def"), SepA, S2a("ghi")))), ts);
     }
 }

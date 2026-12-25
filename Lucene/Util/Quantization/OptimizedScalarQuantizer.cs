@@ -1,5 +1,4 @@
 using Lucene.Index;
-using static Lucene.Index.VectorSimilarityFunction;
 
 namespace Lucene.Util.Quantization;
 
@@ -25,7 +24,7 @@ public class OptimizedScalarQuantizer
 {
     // The initial interval is set to the minimum MSE grid for each number of bits
     // these starting points are derived from the optimal MSE grid for a uniform distribution
-    internal static readonly float[][] MINIMUM_MSE_GRID = new float[][]
+    internal static readonly float[][] MinimumMseGrid = new float[][]
     {
         new[]
         {
@@ -69,9 +68,9 @@ public class OptimizedScalarQuantizer
         }
     };
     // the default lambda value
-    private static readonly float DEFAULT_LAMBDA = 0.1F;
+    private static readonly float DefaultLambda = 0.1F;
     // the default optimization iterations allowed
-    private static readonly int DEFAULT_ITERS = 5;
+    private static readonly int DefaultIters = 5;
     private readonly VectorSimilarityFunction similarityFunction;
     // This determines how much emphasis we place on quantization errors perpendicular to the
     // embedding
@@ -101,7 +100,7 @@ public class OptimizedScalarQuantizer
     /// Create a new scalar quantizer with the default lambda and number of iterations.
     /// </summary>
     /// <param name = "similarityFunction">similarity function to use</param>
-    public OptimizedScalarQuantizer(VectorSimilarityFunction similarityFunction) : this(similarityFunction, DEFAULT_LAMBDA, DEFAULT_ITERS)
+    public OptimizedScalarQuantizer(VectorSimilarityFunction similarityFunction) : this(similarityFunction, DefaultLambda, DefaultIters)
     {
     }
 
@@ -126,9 +125,9 @@ public class OptimizedScalarQuantizer
     /// <returns>array of quantization results</returns>
     public virtual QuantizationResult[] MultiScalarQuantize(float[] vector, byte[][] destinations, byte[] bits, float[] centroid)
     {
-        if (Asserts.Enabled && !(similarityFunction != COSINE || VectorUtil.IsUnitVector(vector)))
+        if (Asserts.Enabled && !(similarityFunction != VectorSimilarityFunction.Cosine || VectorUtil.IsUnitVector(vector)))
             throw new InvalidOperationException("similarityFunction!=COSINE||VectorUtil.IsUnitVector(vector)");
-        if (Asserts.Enabled && !(similarityFunction != COSINE || VectorUtil.IsUnitVector(centroid)))
+        if (Asserts.Enabled && !(similarityFunction != VectorSimilarityFunction.Cosine || VectorUtil.IsUnitVector(centroid)))
             throw new InvalidOperationException("similarityFunction!=COSINE||VectorUtil.IsUnitVector(centroid)");
         if (Asserts.Enabled && !(bits.Length == destinations.Length))
             throw new InvalidOperationException("bits.length==destinations.length");
@@ -141,7 +140,7 @@ public class OptimizedScalarQuantizer
         float max = -float.MaxValue;
         for (int i = 0; i < vector.Length; ++i)
         {
-            if (similarityFunction != EUCLIDEAN)
+            if (similarityFunction != VectorSimilarityFunction.Euclidean)
             {
                 centroidDot += vector[i] * centroid[i];
             }
@@ -165,8 +164,8 @@ public class OptimizedScalarQuantizer
             int points = (1 << bits[i]);
             // Linearly scale the interval to the standard deviation of the vector, ensuring we are within
             // the min/max bounds
-            intervalScratch[0] = (float)Clamp(MINIMUM_MSE_GRID[bits[i] - 1][0] * vecStd + vecMean, min, max);
-            intervalScratch[1] = (float)Clamp(MINIMUM_MSE_GRID[bits[i] - 1][1] * vecStd + vecMean, min, max);
+            intervalScratch[0] = (float)Clamp(MinimumMseGrid[bits[i] - 1][0] * vecStd + vecMean, min, max);
+            intervalScratch[1] = (float)Clamp(MinimumMseGrid[bits[i] - 1][1] * vecStd + vecMean, min, max);
             OptimizeIntervals(intervalScratch, vector, norm2, points);
             float nSteps = ((1 << bits[i]) - 1);
             float a = intervalScratch[0];
@@ -182,7 +181,7 @@ public class OptimizedScalarQuantizer
                 destinations[i][h] = (byte)assignment;
             }
 
-            results[i] = new QuantizationResult(intervalScratch[0], intervalScratch[1], similarityFunction == EUCLIDEAN ? norm2 : centroidDot, sumQuery);
+            results[i] = new QuantizationResult(intervalScratch[0], intervalScratch[1], similarityFunction == VectorSimilarityFunction.Euclidean ? norm2 : centroidDot, sumQuery);
         }
 
         return results;
@@ -198,9 +197,9 @@ public class OptimizedScalarQuantizer
     /// <returns>quantization result</returns>
     public virtual QuantizationResult ScalarQuantize(float[] vector, byte[] destination, byte bits, float[] centroid)
     {
-        if (Asserts.Enabled && !(similarityFunction != COSINE || VectorUtil.IsUnitVector(vector)))
+        if (Asserts.Enabled && !(similarityFunction != VectorSimilarityFunction.Cosine || VectorUtil.IsUnitVector(vector)))
             throw new InvalidOperationException("similarityFunction!=COSINE||VectorUtil.IsUnitVector(vector)");
-        if (Asserts.Enabled && !(similarityFunction != COSINE || VectorUtil.IsUnitVector(centroid)))
+        if (Asserts.Enabled && !(similarityFunction != VectorSimilarityFunction.Cosine || VectorUtil.IsUnitVector(centroid)))
             throw new InvalidOperationException("similarityFunction!=COSINE||VectorUtil.IsUnitVector(centroid)");
         if (Asserts.Enabled && !(vector.Length <= destination.Length))
             throw new InvalidOperationException("vector.length<=destination.length");
@@ -216,7 +215,7 @@ public class OptimizedScalarQuantizer
         float max = -float.MaxValue;
         for (int i = 0; i < vector.Length; ++i)
         {
-            if (similarityFunction != EUCLIDEAN)
+            if (similarityFunction != VectorSimilarityFunction.Euclidean)
             {
                 centroidDot += vector[i] * centroid[i];
             }
@@ -234,8 +233,8 @@ public class OptimizedScalarQuantizer
         double vecStd = Math.Sqrt(vecVar);
         // Linearly scale the interval to the standard deviation of the vector, ensuring we are within
         // the min/max bounds
-        intervalScratch[0] = (float)Clamp(MINIMUM_MSE_GRID[bits - 1][0] * vecStd + vecMean, min, max);
-        intervalScratch[1] = (float)Clamp(MINIMUM_MSE_GRID[bits - 1][1] * vecStd + vecMean, min, max);
+        intervalScratch[0] = (float)Clamp(MinimumMseGrid[bits - 1][0] * vecStd + vecMean, min, max);
+        intervalScratch[1] = (float)Clamp(MinimumMseGrid[bits - 1][1] * vecStd + vecMean, min, max);
         OptimizeIntervals(intervalScratch, vector, norm2, points);
         float nSteps = ((1 << bits) - 1);
         // Now we have the optimized intervals, quantize the vector
@@ -251,7 +250,7 @@ public class OptimizedScalarQuantizer
             destination[h] = (byte)assignment;
         }
 
-        return new QuantizationResult(intervalScratch[0], intervalScratch[1], similarityFunction == EUCLIDEAN ? norm2 : centroidDot, sumQuery);
+        return new QuantizationResult(intervalScratch[0], intervalScratch[1], similarityFunction == VectorSimilarityFunction.Euclidean ? norm2 : centroidDot, sumQuery);
     }
 
     /// <summary>

@@ -27,19 +27,19 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
     /// <summary>
     /// Name of this <see cref="Lucene.Codecs.DocValuesFormat"/>.
     /// </summary>
-    public static readonly string PER_FIELD_NAME = "PerFieldDV40";
+    public static readonly string PerFieldName = "PerFieldDV40";
     /// <summary>
     /// <see cref="FieldInfo"/> attribute name used to store the format name for each field.
     /// </summary>
-    public static readonly string PER_FIELD_FORMAT_KEY = typeof(PerFieldDocValuesFormat).GetSimpleName() + ".format";
+    public static readonly string PerFieldFormatKey = typeof(PerFieldDocValuesFormat).GetSimpleName() + ".format";
     /// <summary>
     /// <see cref="FieldInfo"/> attribute name used to store the segment suffix name for each field.
     /// </summary>
-    public static readonly string PER_FIELD_SUFFIX_KEY = typeof(PerFieldDocValuesFormat).GetSimpleName() + ".suffix";
+    public static readonly string PerFieldSuffixKey = typeof(PerFieldDocValuesFormat).GetSimpleName() + ".suffix";
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    protected PerFieldDocValuesFormat() : base(PER_FIELD_NAME)
+    protected PerFieldDocValuesFormat() : base(PerFieldName)
     {
     }
 
@@ -99,7 +99,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             // Group each consumer by the fields it handles
             foreach (FieldInfo fi in mergeState.mergeFieldInfos)
             {
-                if (fi.GetDocValuesType() == DocValuesType.NONE)
+                if (fi.GetDocValuesType() == DocValuesType.None)
                 {
                     continue;
                 }
@@ -143,7 +143,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                 string docformatName = null;
                 if (ignoreCurrentFormat == false)
                 {
-                    docformatName = field.GetAttribute(PER_FIELD_FORMAT_KEY);
+                    docformatName = field.GetAttribute(PerFieldFormatKey);
                 }
 
                 // this means the field never existed in that segment, yet is applied updates
@@ -173,7 +173,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                     string suffixAtt = null;
                     if (!ignoreCurrentFormat)
                     {
-                        suffixAtt = field.GetAttribute(PER_FIELD_SUFFIX_KEY);
+                        suffixAtt = field.GetAttribute(PerFieldSuffixKey);
                     }
 
                     // even when dvGen is != -1, it can still be a new field, that never
@@ -212,7 +212,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                 suffix = consumer.suffix;
             }
 
-            field.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
+            field.PutAttributes(Map.Of(PerFieldFormatKey, formatName, PerFieldSuffixKey, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
             // TODO: we should only provide the "slice" of FIS
             // that this DVF actually sees ...
             return consumer.consumer;
@@ -276,17 +276,17 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                 // Read field name -> format name
                 foreach (FieldInfo fi in readState.fieldInfos)
                 {
-                    if (fi.GetDocValuesType() != DocValuesType.NONE)
+                    if (fi.GetDocValuesType() != DocValuesType.None)
                     {
                         string fieldName = fi.name;
-                        string formatName = fi.GetAttribute(PER_FIELD_FORMAT_KEY);
+                        string formatName = fi.GetAttribute(PerFieldFormatKey);
                         if (formatName != null)
                         {
                             // null formatName means the field is in fieldInfos, but has no docvalues!
-                            string suffix = fi.GetAttribute(PER_FIELD_SUFFIX_KEY);
+                            string suffix = fi.GetAttribute(PerFieldSuffixKey);
                             if (suffix == null)
                             {
-                                throw new InvalidOperationException("missing attribute: " + PER_FIELD_SUFFIX_KEY + " for field: " + fieldName);
+                                throw new InvalidOperationException("missing attribute: " + PerFieldSuffixKey + " for field: " + fieldName);
                             }
 
                             DocValuesFormat format = DocValuesFormat.ForName(formatName);

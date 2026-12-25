@@ -21,10 +21,10 @@ public class TestSpanMatches : MatchesTestBase
 
     public virtual void TestSpanQuery()
     {
-        SpanQuery subq = SpanNearQuery.NewOrderedNearQuery(FIELD_WITH_OFFSETS).AddClause(new SpanTermQuery(new Term(FIELD_WITH_OFFSETS, "with"))).AddClause(new SpanTermQuery(new Term(FIELD_WITH_OFFSETS, "many"))).Build();
-        Query q = SpanNearQuery.NewOrderedNearQuery(FIELD_WITH_OFFSETS).AddClause(new SpanTermQuery(new Term(FIELD_WITH_OFFSETS, "sentence"))).AddClause(new SpanOrQuery(subq, new SpanTermQuery(new Term(FIELD_WITH_OFFSETS, "iterations")))).Build();
-        CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 2, 4, 9, 27, 6, 7, 35, 54 } });
-        CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 0, 0, 0, 0, 1 });
-        CheckTermMatches(q, FIELD_WITH_OFFSETS, new TermMatch[][][] { new TermMatch[][] { }, new TermMatch[][] { }, new TermMatch[][] { }, new TermMatch[][] { }, new[] { new[] { new TermMatch(2, 9, 17), new TermMatch(3, 18, 22), new TermMatch(4, 23, 27) }, new[] { new TermMatch(6, 35, 43), new TermMatch(7, 44, 54) } } });
+        SpanQuery subq = SpanNearQuery.NewOrderedNearQuery(FieldWithOffsets).AddClause(new SpanTermQuery(new Term(FieldWithOffsets, "with"))).AddClause(new SpanTermQuery(new Term(FieldWithOffsets, "many"))).Build();
+        Query q = SpanNearQuery.NewOrderedNearQuery(FieldWithOffsets).AddClause(new SpanTermQuery(new Term(FieldWithOffsets, "sentence"))).AddClause(new SpanOrQuery(subq, new SpanTermQuery(new Term(FieldWithOffsets, "iterations")))).Build();
+        CheckMatches(q, FieldWithOffsets, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 2, 4, 9, 27, 6, 7, 35, 54 } });
+        CheckLabelCount(q, FieldWithOffsets, new int[] { 0, 0, 0, 0, 1 });
+        CheckTermMatches(q, FieldWithOffsets, new TermMatch[][][] { new TermMatch[][] { }, new TermMatch[][] { }, new TermMatch[][] { }, new TermMatch[][] { }, new[] { new[] { new TermMatch(2, 9, 17), new TermMatch(3, 18, 22), new TermMatch(4, 23, 27) }, new[] { new TermMatch(6, 35, 43), new TermMatch(7, 44, 54) } } });
     }
 }

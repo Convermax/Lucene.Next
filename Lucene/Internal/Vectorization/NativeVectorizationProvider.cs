@@ -33,7 +33,7 @@ internal sealed class NativeVectorizationProvider : VectorizationProvider
     private void LogIncubatorSetup()
     {
         var log = Logger.GetLogger(GetType().GetName());
-        log.Info(String.Format(Locale.ENGLISH, "Native vectorization enabled; uses preferredBitSize={0}{1}{2}; strict mode={3}; native library loaded={4};", PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE, Constants.HAS_FAST_VECTOR_FMA ? "; FMA enabled" : "", VectorizationProvider.TESTS_VECTOR_SIZE.IsPresent() ? "; testMode enabled" : "", Constants.NATIVE_STRICT_MODE ? "true" : "false", NativeVectorUtilSupport.IsLibraryLoaded() ? "true, using " + GetType().GetSimpleName() : "false, switching to " + delegateVectorUtilProvider.GetType().GetSimpleName() + "as fallback"));
+        log.Info(String.Format(Locale.English, "Native vectorization enabled; uses preferredBitSize={0}{1}{2}; strict mode={3}; native library loaded={4};", PanamaVectorConstants.PreferredVectorBitsize, Constants.HasFastVectorFma ? "; FMA enabled" : "", VectorizationProvider.TestsVectorSize.IsPresent() ? "; testMode enabled" : "", Constants.NativeStrictMode ? "true" : "false", NativeVectorUtilSupport.IsLibraryLoaded() ? "true, using " + GetType().GetSimpleName() : "false, switching to " + delegateVectorUtilProvider.GetType().GetSimpleName() + "as fallback"));
     }
 
     public override IVectorUtilSupport GetVectorUtilSupport()

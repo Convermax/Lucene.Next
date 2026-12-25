@@ -22,7 +22,7 @@ public class TestDoc : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: setUp");
         }
@@ -74,7 +74,7 @@ public class TestDoc : LuceneTestCase
             ((MockDirectoryWrapper)directory).SetAssertNoUnrefencedFilesOnClose(false);
         }
 
-        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
+        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
         SegmentCommitInfo si1 = IndexDoc(writer, "test.txt");
         PrintSegment(@out, si1);
         SegmentCommitInfo si2 = IndexDoc(writer, "test2.txt");
@@ -100,7 +100,7 @@ public class TestDoc : LuceneTestCase
             ((MockDirectoryWrapper)directory).SetAssertNoUnrefencedFilesOnClose(false);
         }
 
-        writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
+        writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
         si1 = IndexDoc(writer, "test.txt");
         PrintSegment(@out, si1);
         si2 = IndexDoc(writer, "test2.txt");
@@ -134,11 +134,11 @@ public class TestDoc : LuceneTestCase
     private SegmentCommitInfo Merge(Directory dir, SegmentCommitInfo si1, SegmentCommitInfo si2, string merged, bool useCompoundFile)
     {
         IOContext context = NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1)));
-        SegmentReader r1 = new SegmentReader(si1, Version.LATEST.major, context);
-        SegmentReader r2 = new SegmentReader(si2, Version.LATEST.major, context);
+        SegmentReader r1 = new SegmentReader(si1, Version.Latest.major, context);
+        SegmentReader r2 = new SegmentReader(si2, Version.Latest.major, context);
         Codec codec = Codec.GetDefault();
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(si1.info.dir);
-        SegmentInfo si = new SegmentInfo(si1.info.dir, Version.LATEST, null, merged, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(si1.info.dir, Version.Latest, null, merged, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentMerger merger = new SegmentMerger(Arrays.AsList(r1, r2), si, InfoStream.GetDefault(), trackingDir, new FieldInfos.FieldNumbers(null, null), context, new SameThreadExecutorService(), null);
         merger.Merge();
         merger.CleanupMerge();
@@ -161,7 +161,7 @@ public class TestDoc : LuceneTestCase
 
     private void PrintSegment(TextWriter @out, SegmentCommitInfo si)
     {
-        SegmentReader reader = new SegmentReader(si, Version.LATEST.major, NewIOContext(Random()));
+        SegmentReader reader = new SegmentReader(si, Version.Latest.major, NewIOContext(Random()));
         StoredFields storedFields = reader.StoredFields();
         for (int i = 0; i < reader.NumDocs(); i++)
         {
@@ -170,7 +170,7 @@ public class TestDoc : LuceneTestCase
 
         foreach (FieldInfo fieldInfo in reader.GetFieldInfos())
         {
-            if (fieldInfo.GetIndexOptions() == IndexOptions.NONE)
+            if (fieldInfo.GetIndexOptions() == IndexOptions.None)
             {
                 continue;
             }
@@ -182,9 +182,9 @@ public class TestDoc : LuceneTestCase
             {
                 @out.Print("  term=" + fieldInfo.name + ":" + tis.Term());
                 @out.Println("    DF=" + tis.DocFreq());
-                PostingsEnum positions = tis.Postings(null, PostingsEnum.POSITIONS);
+                PostingsEnum positions = tis.Postings(null, PostingsEnum.Positions);
                 IBits liveDocs = reader.GetLiveDocs();
-                while (positions.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                while (positions.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
                     if (liveDocs != null && liveDocs[positions.DocID()] == false)
                     {

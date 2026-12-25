@@ -17,7 +17,7 @@ namespace Lucene.Queries.Intervals;
 /// <remarks>See "https://github.com/elastic/elasticsearch/blob/7.10/server/src/main/java/org/elasticsearch/index/query/IntervalBuilder.java"</remarks>
 internal sealed class IntervalBuilder
 {
-    private static readonly IntervalsSource NO_INTERVALS = Intervals.NoIntervals("No terms in analyzed text");
+    private static readonly IntervalsSource NoIntervals = Intervals.NoIntervals("No terms in analyzed text");
     internal static IntervalsSource AnalyzeText(CachingTokenFilter stream, int maxGaps, bool ordered)
     {
         if (Asserts.Enabled && !(stream != null))
@@ -27,7 +27,7 @@ internal sealed class IntervalBuilder
         IPositionLengthAttribute posLenAtt = stream.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
         if (termAtt == null)
         {
-            return NO_INTERVALS;
+            return NoIntervals;
         }
 
         int numTokens = 0;
@@ -52,7 +52,7 @@ internal sealed class IntervalBuilder
 
         if (numTokens == 0)
         {
-            return NO_INTERVALS;
+            return NoIntervals;
         }
         else if (numTokens == 1)
         {
@@ -92,7 +92,7 @@ internal sealed class IntervalBuilder
     {
         if (sources.Count == 0)
         {
-            return NO_INTERVALS;
+            return NoIntervals;
         }
 
         if (sources.Count == 1)

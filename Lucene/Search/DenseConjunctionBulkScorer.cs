@@ -51,16 +51,16 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
 
     // Use a small-ish window size to make sure that we can take advantage of gaps in the postings of
     // clauses that are not leading iteration.
-    internal static readonly int WINDOW_SIZE = 4096;
+    internal static readonly int WindowSize = 4096;
     // Only use bit sets to compute the intersection if more than 1/32th of the docs are expected to
     // match. Experiments suggested that values that are a bit higher than this would work better, but
     // we're erring on the conservative side.
-    internal static readonly int DENSITY_THRESHOLD_INVERSE = (sizeof(long) * 8) / 2;
+    internal static readonly int DensityThresholdInverse = (sizeof(long) * 8) / 2;
     private readonly int maxDoc;
     private readonly IList<DisiWrapper> iterators;
     private readonly SimpleScorable scorable;
-    private readonly FixedBitSet windowMatches = new FixedBitSet(WINDOW_SIZE);
-    private readonly FixedBitSet clauseWindowMatches = new FixedBitSet(WINDOW_SIZE);
+    private readonly FixedBitSet windowMatches = new FixedBitSet(WindowSize);
+    private readonly FixedBitSet clauseWindowMatches = new FixedBitSet(WindowSize);
     private readonly IList<DisiWrapper> windowClauses = new List<DisiWrapper>();
     // Reused by the leap-frog path.
     private readonly IList<DocIdSetIterator> windowApproximations = new List<DocIdSetIterator>();
@@ -140,7 +140,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         {
             if (scorable.minCompetitiveScore > scorable.score)
             {
-                return DocIdSetIterator.NO_MORE_DOCS;
+                return DocIdSetIterator.NoMoreDocs;
             }
 
             min = ScoreWindow(collector, acceptDocs, iterators, min, max);
@@ -152,7 +152,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         }
         else if (max >= maxDoc)
         {
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
         else
         {
@@ -162,9 +162,9 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
 
     private static int Advance(FixedBitSet set, int i)
     {
-        if (i >= WINDOW_SIZE)
+        if (i >= WindowSize)
         {
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
         else
         {
@@ -201,9 +201,9 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         // match.
         // This logic helps align scoring windows with the natural #docIDRunEnd() boundaries of the
         // data, which helps evaluate fewer clauses per window - without allowing windows to become too
-        // small thanks to the WINDOW_SIZE/2 threshold.
+        // small thanks to the WindowSize/2 threshold.
         int minDocIDRunEnd = max;
-        int minRunEndThreshold = MathUtil.UnsignedMin(min + WINDOW_SIZE / 2, max);
+        int minRunEndThreshold = MathUtil.UnsignedMin(min + WindowSize / 2, max);
         foreach (DisiWrapper w in iterators)
         {
             int docIdRunEnd = w.DocIDRunEnd();
@@ -224,14 +224,14 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
             return minDocIDRunEnd;
         }
 
-        int bitsetWindowMax = MathUtil.UnsignedMin(minDocIDRunEnd, WINDOW_SIZE + min);
+        int bitsetWindowMax = MathUtil.UnsignedMin(minDocIDRunEnd, WindowSize + min);
         // The bit-set path pays a fixed per-window cost (materialize the lead, applyMask, cardinality,
         // BitSetDocIdStream); it wins when most candidates must be tested anyway. But for a sparse
         // window confirmed by a two-phase clause that can be skipped, plain leap-frog -- which only
         // touches surviving docs and never materializes a bit set -- is cheaper.
         //
         // A two-phase clause whose approximation matches every doc (cost >= maxDoc, e.g. a skip-indexed
-        // doc-values range, whose block iterator reports NO_MORE_DOCS) cannot be skipped and stays on
+        // doc-values range, whose block iterator reports NoMoreDocs) cannot be skipped and stays on
         // the bit-set path for its vectorized intoBitSet. A selective approximation (cost < maxDoc,
         // e.g. a phrase) can be skipped, so a sparse window is cheaper via leap-frog.
         bool skippableTwoPhase = false;
@@ -304,7 +304,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         }
 
         int windowSize = windowMax - windowBase;
-        int threshold = windowSize / DENSITY_THRESHOLD_INVERSE;
+        int threshold = windowSize / DensityThresholdInverse;
         // the leading clause at index 0 is already applied
         int upTo = 1;
         // Only compute the cardinality of the window if there are clauses left to apply.
@@ -344,7 +344,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
             // wikibigall, where the intersection becomes sparse after intersecting "secretary" and
             // "state". As the leap-frog only visits surviving docs, two-phase clauses confirm matches()
             // here only on docs that no cheaper clause already excluded.
-            for (int windowMatch = windowMatches.NextSetBit(0); windowMatch != DocIdSetIterator.NO_MORE_DOCS;)
+            for (int windowMatch = windowMatches.NextSetBit(0); windowMatch != DocIdSetIterator.NoMoreDocs;)
             {
                 int doc = windowBase + windowMatch;
                 // First confirm every remaining approximation is on doc...

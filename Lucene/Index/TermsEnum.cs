@@ -39,15 +39,15 @@ public abstract class TermsEnum : IBytesRefIterator
         /// <summary>
         /// The term was not found, and the end of iteration was hit.
         /// </summary>
-        END,
+        End,
         /// <summary>
         /// The precise term was found.
         /// </summary>
-        FOUND,
+        Found,
         /// <summary>
         /// A different term was found after the requested term
         /// </summary>
-        NOT_FOUND
+        NotFound
     }
 
     /// <summary>
@@ -121,7 +121,7 @@ public abstract class TermsEnum : IBytesRefIterator
     public abstract long Ord();
     /// <summary>
     /// Returns the number of documents containing the current term. Do not call this when the enum is
-    /// unpositioned. <see cref="SeekStatus.END"/>.
+    /// unpositioned. <see cref="SeekStatus.End"/>.
     /// </summary>
     public abstract int DocFreq();
     /// <summary>
@@ -148,7 +148,7 @@ public abstract class TermsEnum : IBytesRefIterator
     /// <seealso cref="Postings(PostingsEnum, int)"/>
     public PostingsEnum Postings(PostingsEnum reuse)
     {
-        return Postings(reuse, PostingsEnum.FREQS);
+        return Postings(reuse, PostingsEnum.Freqs);
     }
 
     /// <summary>
@@ -163,7 +163,7 @@ public abstract class TermsEnum : IBytesRefIterator
     /// </para>
     /// </summary>
     /// <param name="reuse">pass a prior PostingsEnum for possible reuse</param>
-    /// <param name="flags">specifies which optional per-document values you require; see <see cref="PostingsEnum.FREQS"/></param>
+    /// <param name="flags">specifies which optional per-document values you require; see <see cref="PostingsEnum.Freqs"/></param>
     public abstract PostingsEnum Postings(PostingsEnum reuse, int flags);
     /// <summary>
     /// Return a <see cref="ImpactsEnum"/>.
@@ -212,7 +212,7 @@ public abstract class TermsEnum : IBytesRefIterator
     /// </summary>
     // Avoid refactoring that results in a dependency on a subclass, like
     // BaseTermsEnum. See: https://github.com/apache/lucene/issues/15317
-    public static readonly TermsEnum EMPTY = new AnonymousTermsEnum();
+    public static readonly TermsEnum Empty = new AnonymousTermsEnum();
     private sealed class AnonymousTermsEnum : TermsEnum
     {
         private AttributeSource atts;
@@ -228,7 +228,7 @@ public abstract class TermsEnum : IBytesRefIterator
 
         public override bool SeekExact(BytesRef text)
         {
-            return SeekCeil(text) == SeekStatus.FOUND;
+            return SeekCeil(text) == SeekStatus.Found;
         }
 
         public override IOBooleanSupplier PrepareSeekExact(BytesRef text)
@@ -238,7 +238,7 @@ public abstract class TermsEnum : IBytesRefIterator
 
         public override TermsEnum.SeekStatus SeekCeil(BytesRef term)
         {
-            return SeekStatus.END;
+            return SeekStatus.End;
         }
 
         public override void SeekExact(long ord)

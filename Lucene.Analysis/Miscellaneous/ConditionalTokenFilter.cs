@@ -17,9 +17,9 @@ public abstract class ConditionalTokenFilter : TokenFilter
 {
     private enum TokenState
     {
-        READING,
-        PREBUFFERING,
-        DELEGATING
+        Reading,
+        Prebuffering,
+        Delegating
     }
 
     private sealed class OneTimeWrapper : TokenStream
@@ -35,7 +35,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
 
         public override bool IncrementToken()
         {
-            if (this.pclass.state == TokenState.PREBUFFERING)
+            if (this.pclass.state == TokenState.Prebuffering)
             {
                 if (posIncAtt.GetPositionIncrement() == 0)
                 {
@@ -43,11 +43,11 @@ public abstract class ConditionalTokenFilter : TokenFilter
                     posIncAtt.SetPositionIncrement(1);
                 }
 
-                this.pclass.state = TokenState.DELEGATING;
+                this.pclass.state = TokenState.Delegating;
                 return true;
             }
 
-            if (Asserts.Enabled && !(this.pclass.state == TokenState.DELEGATING))
+            if (Asserts.Enabled && !(this.pclass.state == TokenState.Delegating))
                 throw new InvalidOperationException("state==TokenState.DELEGATING");
             if (this.pclass.input.IncrementToken())
             {
@@ -93,7 +93,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
     }
 
     private readonly TokenStream @delegate;
-    private TokenState state = TokenState.READING;
+    private TokenState state = TokenState.Reading;
     private bool lastTokenFiltered;
     private State bufferedState = null;
     private bool exhausted;
@@ -120,7 +120,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
     {
         base.Reset();
         this.@delegate.Reset();
-        this.state = TokenState.READING;
+        this.state = TokenState.Reading;
         this.lastTokenFiltered = false;
         this.bufferedState = null;
         this.exhausted = false;
@@ -160,7 +160,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
         lastTokenFiltered = false;
         while (true)
         {
-            if (state == TokenState.READING)
+            if (state == TokenState.Reading)
             {
                 if (bufferedState != null)
                 {
@@ -184,7 +184,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
                 if (ShouldFilter())
                 {
                     lastTokenFiltered = true;
-                    state = TokenState.PREBUFFERING;
+                    state = TokenState.Prebuffering;
                     // we determine that the delegate has emitted all the tokens it can at the current
                     // position when OneTimeWrapper.incrementToken() is called in DELEGATING state.  To
                     // signal this back to the delegate, we return false, so we now need to reset it
@@ -193,7 +193,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
                     bool more = @delegate.IncrementToken();
                     if (more)
                     {
-                        state = TokenState.DELEGATING;
+                        state = TokenState.Delegating;
                         if (adjustPosition)
                         {
                             int posInc = posIncAtt.GetPositionIncrement();
@@ -204,7 +204,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
                     }
                     else
                     {
-                        state = TokenState.READING;
+                        state = TokenState.Reading;
                         return EndDelegating();
                     }
 
@@ -214,7 +214,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
                 return true;
             }
 
-            if (state == TokenState.DELEGATING)
+            if (state == TokenState.Delegating)
             {
                 lastTokenFiltered = true;
                 if (@delegate.IncrementToken())
@@ -223,7 +223,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
                 }
 
                 // no more cached tokens
-                state = TokenState.READING;
+                state = TokenState.Reading;
                 return EndDelegating();
             }
         }

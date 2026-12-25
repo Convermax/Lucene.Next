@@ -51,8 +51,8 @@ public class TestOfflineSorter : LuceneTestCase
         }
         else
         {
-            int maxThreads = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 2, 6) : 2;
-            return new ThreadPoolExecutor(1, maxThreads, long.MaxValue, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("TestOfflineSorter"));
+            int maxThreads = TestNightly ? TestUtil.NextInt(Random(), 2, 6) : 2;
+            return new ThreadPoolExecutor(1, maxThreads, long.MaxValue, TimeUnit.Milliseconds, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("TestOfflineSorter"));
         }
     }
 
@@ -62,7 +62,7 @@ public class TestOfflineSorter : LuceneTestCase
         using (Directory dir = NewFSDirectory(CreateTempDir()))
         {
             ExecutorService exec = RandomExecutorServiceOrNull();
-            OfflineSorter.SortInfo info = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), 2, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.MB * 20));
+            OfflineSorter.SortInfo info = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(1), 2, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.Mb * 20));
             if (exec != null)
             {
                 exec.ShutdownNow();
@@ -78,7 +78,7 @@ public class TestOfflineSorter : LuceneTestCase
         using (Directory dir = NewFSDirectory(CreateTempDir()))
         {
             ExecutorService exec = RandomExecutorServiceOrNull();
-            OfflineSorter.SortInfo sortInfo = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Kilobytes(512), OfflineSorter.MAX_TEMPFILES, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.MB * 10));
+            OfflineSorter.SortInfo sortInfo = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Kilobytes(512), OfflineSorter.MaxTempfiles, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.Mb * 10));
             if (exec != null)
             {
                 exec.ShutdownNow();
@@ -95,7 +95,7 @@ public class TestOfflineSorter : LuceneTestCase
         using (Directory dir = NewFSDirectory(CreateTempDir()))
         {
             ExecutorService exec = RandomExecutorServiceOrNull();
-            CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(16), OfflineSorter.MAX_TEMPFILES, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.MB * 100));
+            CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(16), OfflineSorter.MaxTempfiles, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.Mb * 100));
             if (exec != null)
             {
                 exec.ShutdownNow();
@@ -170,9 +170,9 @@ public class TestOfflineSorter : LuceneTestCase
     /// </summary>
     private OfflineSorter.SortInfo CheckSort(Directory dir, OfflineSorter sorter, byte[][] data)
     {
-        IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+        IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.Default);
         WriteAll(unsorted, data);
-        IndexOutput golden = dir.CreateTempOutput("golden", "tmp", IOContext.DEFAULT);
+        IndexOutput golden = dir.CreateTempOutput("golden", "tmp", IOContext.Default);
         Arrays.Sort(data, unsignedByteOrderComparator);
         WriteAll(golden, data);
         string sorted = sorter.Sort(unsorted.GetName());
@@ -191,8 +191,8 @@ public class TestOfflineSorter : LuceneTestCase
         AssertEquals(numBytes, dir.FileLength(sorted));
         byte[] buf1 = new byte[64 * 1024];
         byte[] buf2 = new byte[64 * 1024];
-        using (IndexInput in1 = dir.OpenInput(golden, IOContext.READONCE))
-        using (IndexInput in2 = dir.OpenInput(sorted, IOContext.READONCE))
+        using (IndexInput in1 = dir.OpenInput(golden, IOContext.Readonce))
+        using (IndexInput in2 = dir.OpenInput(sorted, IOContext.Readonce))
         {
             long left = numBytes;
             while (left > 0)
@@ -315,7 +315,7 @@ public class TestOfflineSorter : LuceneTestCase
         using (Directory dir0 = NewMockDirectory())
         {
             Directory dir = new AnonymousFilterDirectory(dir0);
-            IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+            IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.Default);
             WriteAll(unsorted, GenerateFixed(10 * 1024));
             CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
@@ -357,7 +357,7 @@ public class TestOfflineSorter : LuceneTestCase
         using (Directory dir0 = NewMockDirectory())
         {
             Directory dir = new AnonymousFilterDirectory1(dir0);
-            IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+            IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.Default);
             WriteAll(unsorted, GenerateFixed(5 * 1024));
             // This corruption made OfflineSorter fail with its own exception, but we verify and throw a
             // CorruptIndexException
@@ -377,8 +377,8 @@ public class TestOfflineSorter : LuceneTestCase
         protected override void CorruptFile()
         {
             string newTempName;
-            using (IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
-            using (IndexInput @in = dir0.OpenInput(@out.GetName(), IOContext.DEFAULT))
+            using (IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", IOContext.Default))
+            using (IndexInput @in = dir0.OpenInput(@out.GetName(), IOContext.Default))
             {
                 newTempName = tmpOut.GetName();
                 // Replace length at the end with a too-long value:
@@ -390,7 +390,7 @@ public class TestOfflineSorter : LuceneTestCase
 
             // Delete original and copy corrupt version back:
             dir0.DeleteFile(@out.GetName());
-            dir0.CopyFrom(dir0, newTempName, @out.GetName(), IOContext.DEFAULT);
+            dir0.CopyFrom(dir0, newTempName, @out.GetName(), IOContext.Default);
             dir0.DeleteFile(newTempName);
         }
 
@@ -434,11 +434,11 @@ public class TestOfflineSorter : LuceneTestCase
         using (Directory dir0 = NewMockDirectory())
         {
             Directory dir = new AnonymousFilterDirectory2(dir0);
-            IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
-            WriteAll(unsorted, GenerateFixed((int)(OfflineSorter.MB * 3)));
+            IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.Default);
+            WriteAll(unsorted, GenerateFixed((int)(OfflineSorter.Mb * 3)));
             CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
-                new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), 10, -1, null, 0).Sort(unsorted.GetName());
+                new OfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(1), 10, -1, null, 0).Sort(unsorted.GetName());
             });
             AssertTrue(e.GetMessage().Contains("checksum failed (hardware problem?)"));
         }
@@ -477,11 +477,11 @@ public class TestOfflineSorter : LuceneTestCase
         using (Directory dir0 = NewMockDirectory())
         {
             Directory dir = new AnonymousFilterDirectory3(dir0);
-            IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
-            WriteAll(unsorted, GenerateFixed((int)(OfflineSorter.MB * 3)));
+            IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.Default);
+            WriteAll(unsorted, GenerateFixed((int)(OfflineSorter.Mb * 3)));
             CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
-                new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), 10, -1, null, 0).Sort(unsorted.GetName());
+                new OfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(1), 10, -1, null, 0).Sort(unsorted.GetName());
             });
             AssertTrue(e.GetMessage().Contains("checksum failed (hardware problem?)"));
         }
@@ -494,8 +494,8 @@ public class TestOfflineSorter : LuceneTestCase
         protected override void CorruptFile()
         {
             string newTempName;
-            using (IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
-            using (IndexInput @in = dir0.OpenInput(@out.GetName(), IOContext.DEFAULT))
+            using (IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", IOContext.Default))
+            using (IndexInput @in = dir0.OpenInput(@out.GetName(), IOContext.Default))
             {
                 newTempName = tmpOut.GetName();
                 tmpOut.CopyBytes(@in, 1025905);
@@ -507,7 +507,7 @@ public class TestOfflineSorter : LuceneTestCase
 
             // Delete original and copy corrupt version back:
             dir0.DeleteFile(@out.GetName());
-            dir0.CopyFrom(dir0, newTempName, @out.GetName(), IOContext.DEFAULT);
+            dir0.CopyFrom(dir0, newTempName, @out.GetName(), IOContext.Default);
             dir0.DeleteFile(newTempName);
         }
 
@@ -549,7 +549,7 @@ public class TestOfflineSorter : LuceneTestCase
         // Make sure the RAM accounting is correct, i.e. if we are sorting fixed width
         // ints (4 bytes) then the heap used is really only 4 bytes per value:
         Directory dir = NewDirectory();
-        IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.Default);
         using (ByteSequencesWriter w = new OfflineSorter.ByteSequencesWriter(@out))
         {
             byte[] bytes = new byte[sizeof(int)];
@@ -563,7 +563,7 @@ public class TestOfflineSorter : LuceneTestCase
         }
 
         ExecutorService exec = RandomExecutorServiceOrNull();
-        OfflineSorter sorter = new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(4), OfflineSorter.MAX_TEMPFILES, sizeof(int), exec, TestUtil.NextInt(Random(), 1, 4));
+        OfflineSorter sorter = new OfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(4), OfflineSorter.MaxTempfiles, sizeof(int), exec, TestUtil.NextInt(Random(), 1, 4));
         sorter.Sort(@out.GetName());
         if (exec != null)
         {
@@ -579,7 +579,7 @@ public class TestOfflineSorter : LuceneTestCase
     {
         // Make sure OfflineSorter catches me if I lie about the fixed value length:
         Directory dir = NewDirectory();
-        IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.Default);
         using (ByteSequencesWriter w = new OfflineSorter.ByteSequencesWriter(@out))
         {
             byte[] bytes = new byte[sizeof(int)];
@@ -588,7 +588,7 @@ public class TestOfflineSorter : LuceneTestCase
             CodecUtil.WriteFooter(@out);
         }
 
-        OfflineSorter sorter = new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(4), OfflineSorter.MAX_TEMPFILES, sizeof(long), null, 0);
+        OfflineSorter sorter = new OfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(4), OfflineSorter.MaxTempfiles, sizeof(long), null, 0);
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             sorter.Sort(@out.GetName());
@@ -602,7 +602,7 @@ public class TestOfflineSorter : LuceneTestCase
     public virtual void TestOverNext()
     {
         Directory dir = NewDirectory();
-        IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.Default);
         using (ByteSequencesWriter w = new OfflineSorter.ByteSequencesWriter(@out))
         {
             byte[] bytes = new byte[sizeof(int)];
@@ -611,7 +611,7 @@ public class TestOfflineSorter : LuceneTestCase
             CodecUtil.WriteFooter(@out);
         }
 
-        new AnonymousOfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(4), OfflineSorter.MAX_TEMPFILES, sizeof(int), null, 0).Sort(@out.GetName());
+        new AnonymousOfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(4), OfflineSorter.MaxTempfiles, sizeof(int), null, 0).Sort(@out.GetName());
         dir.Dispose();
     }
 
@@ -661,12 +661,12 @@ public class TestOfflineSorter : LuceneTestCase
         ArgumentException e;
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new OfflineSorter(null, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), OfflineSorter.MAX_TEMPFILES, 0, null, 0);
+            new OfflineSorter(null, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(1), OfflineSorter.MaxTempfiles, 0, null, 0);
         });
         AssertEquals("valueLength must be 1 .. 32767; got: 0", e.GetMessage());
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new OfflineSorter(null, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), OfflineSorter.MAX_TEMPFILES, int.MaxValue, null, 0);
+            new OfflineSorter(null, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(1), OfflineSorter.MaxTempfiles, int.MaxValue, null, 0);
         });
         AssertEquals("valueLength must be 1 .. 32767; got: 2147483647", e.GetMessage());
     }

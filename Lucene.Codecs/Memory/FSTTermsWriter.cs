@@ -71,10 +71,10 @@ namespace Lucene.Codecs.Memory;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class FSTTermsWriter : FieldsConsumer
 {
-    internal static readonly string TERMS_EXTENSION = "tfp";
-    internal static readonly string TERMS_CODEC_NAME = "FSTTerms";
-    public static readonly int TERMS_VERSION_START = 2;
-    public static readonly int TERMS_VERSION_CURRENT = TERMS_VERSION_START;
+    internal static readonly string TermsExtension = "tfp";
+    internal static readonly string TermsCodecName = "FSTTerms";
+    public static readonly int TermsVersionStart = 2;
+    public static readonly int TermsVersionCurrent = TermsVersionStart;
     internal readonly PostingsWriterBase postingsWriter;
     internal readonly FieldInfos fieldInfos;
     internal IndexOutput @out;
@@ -82,14 +82,14 @@ public class FSTTermsWriter : FieldsConsumer
     internal readonly IList<FieldMetaData> fields = new List<FieldMetaData>();
     public FSTTermsWriter(SegmentWriteState state, PostingsWriterBase postingsWriter)
     {
-        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_EXTENSION);
+        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsExtension);
         this.postingsWriter = postingsWriter;
         this.fieldInfos = state.fieldInfos;
         this.@out = state.directory.CreateOutput(termsFileName, state.context);
         this.maxDoc = state.segmentInfo.MaxDoc();
         try
         {
-            CodecUtil.WriteIndexHeader(@out, TERMS_CODEC_NAME, TERMS_VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(@out, TermsCodecName, TermsVersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
             this.postingsWriter.Init(@out, state);
         }
         catch (Exception t)
@@ -115,7 +115,7 @@ public class FSTTermsWriter : FieldsConsumer
             }
 
             FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
-            bool hasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
+            bool hasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
             TermsEnum termsEnum = terms.GetEnumerator();
             TermsWriter termsWriter = new TermsWriter(fieldInfo, this);
             long sumTotalTermFreq = 0;
@@ -158,7 +158,7 @@ public class FSTTermsWriter : FieldsConsumer
                     {
                         @out.WriteVInt(field.fieldInfo.number);
                         @out.WriteVLong(field.numTerms);
-                        if (field.fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                        if (field.fieldInfo.GetIndexOptions() != IndexOptions.Docs)
                         {
                             @out.WriteVLong(field.sumTotalTermFreq);
                         }
@@ -213,7 +213,7 @@ public class FSTTermsWriter : FieldsConsumer
             this.fieldInfo = fieldInfo;
             this.pclass.postingsWriter.SetField(fieldInfo);
             this.outputs = new FSTTermOutputs(fieldInfo);
-            this.fstCompiler = new FSTCompiler.Builder<FSTTermOutputs.TermData>(FST.InputType.BYTE1, outputs).Build();
+            this.fstCompiler = new FSTCompiler.Builder<FSTTermOutputs.TermData>(FST.InputType.Byte1, outputs).Build();
         }
 
         public void FinishTerm(BytesRef text, BlockTermState state)

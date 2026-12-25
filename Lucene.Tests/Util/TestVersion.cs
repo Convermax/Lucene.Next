@@ -12,37 +12,37 @@ public class TestVersion : LuceneTestCase
             if (field.IsStatic && field.FieldType == typeof(Version))
             {
                 Version v = (Version)field.GetValue(null);
-                AssertTrue("LATEST must be always onOrAfter(" + v + ")", Version.LATEST.OnOrAfter(v));
+                AssertTrue("LATEST must be always onOrAfter(" + v + ")", Version.Latest.OnOrAfter(v));
             }
         }
 
-        AssertTrue(Version.LUCENE_11_0_0.OnOrAfter(Version.FromBits(9, 0, 0)));
-        AssertTrue(Version.LUCENE_11_0_0.OnOrAfter(Version.LUCENE_10_0_0));
-        AssertTrue(Version.LUCENE_11_0_0.OnOrAfter(Version.LUCENE_10_1_0));
+        AssertTrue(Version.Lucene11_0_0.OnOrAfter(Version.FromBits(9, 0, 0)));
+        AssertTrue(Version.Lucene11_0_0.OnOrAfter(Version.Lucene10_0_0));
+        AssertTrue(Version.Lucene11_0_0.OnOrAfter(Version.Lucene10_1_0));
     }
 
     public virtual void TestToString()
     {
         AssertEquals("9.0.0", Version.FromBits(9, 0, 0).ToString());
-        AssertEquals("10.0.0", Version.LUCENE_10_0_0.ToString());
-        AssertEquals("10.1.0", Version.LUCENE_10_1_0.ToString());
-        AssertEquals("11.0.0", Version.LUCENE_11_0_0.ToString());
+        AssertEquals("10.0.0", Version.Lucene10_0_0.ToString());
+        AssertEquals("10.1.0", Version.Lucene10_1_0.ToString());
+        AssertEquals("11.0.0", Version.Lucene11_0_0.ToString());
     }
 
     public virtual void TestParseLeniently()
     {
-        AssertEquals(Version.LUCENE_11_0_0, Version.ParseLeniently("11.0"));
-        AssertEquals(Version.LUCENE_11_0_0, Version.ParseLeniently("11.0.0"));
-        AssertEquals(Version.LUCENE_11_0_0, Version.ParseLeniently("LUCENE_11_0"));
-        AssertEquals(Version.LUCENE_11_0_0, Version.ParseLeniently("LUCENE_11_0_0"));
-        AssertEquals(Version.LUCENE_10_0_0, Version.ParseLeniently("10.0"));
-        AssertEquals(Version.LUCENE_10_0_0, Version.ParseLeniently("10.0.0"));
-        AssertEquals(Version.LUCENE_10_0_0, Version.ParseLeniently("LUCENE_10_0"));
-        AssertEquals(Version.LUCENE_10_0_0, Version.ParseLeniently("LUCENE_10_0_0"));
-        AssertEquals(Version.LATEST, Version.ParseLeniently("LATEST"));
-        AssertEquals(Version.LATEST, Version.ParseLeniently("latest"));
-        AssertEquals(Version.LATEST, Version.ParseLeniently("LUCENE_CURRENT"));
-        AssertEquals(Version.LATEST, Version.ParseLeniently("lucene_current"));
+        AssertEquals(Version.Lucene11_0_0, Version.ParseLeniently("11.0"));
+        AssertEquals(Version.Lucene11_0_0, Version.ParseLeniently("11.0.0"));
+        AssertEquals(Version.Lucene11_0_0, Version.ParseLeniently("LUCENE_11_0"));
+        AssertEquals(Version.Lucene11_0_0, Version.ParseLeniently("LUCENE_11_0_0"));
+        AssertEquals(Version.Lucene10_0_0, Version.ParseLeniently("10.0"));
+        AssertEquals(Version.Lucene10_0_0, Version.ParseLeniently("10.0.0"));
+        AssertEquals(Version.Lucene10_0_0, Version.ParseLeniently("LUCENE_10_0"));
+        AssertEquals(Version.Lucene10_0_0, Version.ParseLeniently("LUCENE_10_0_0"));
+        AssertEquals(Version.Latest, Version.ParseLeniently("LATEST"));
+        AssertEquals(Version.Latest, Version.ParseLeniently("latest"));
+        AssertEquals(Version.Latest, Version.ParseLeniently("LUCENE_CURRENT"));
+        AssertEquals(Version.Latest, Version.ParseLeniently("lucene_current"));
     }
 
     public virtual void TestParseLenientlyExceptions()
@@ -80,7 +80,7 @@ public class TestVersion : LuceneTestCase
                 Version v = (Version)field.GetValue(null);
                 AssertEquals(v, Version.ParseLeniently(v.ToString()));
                 AssertEquals(v, Version.ParseLeniently(field.GetName()));
-                AssertEquals(v, Version.ParseLeniently(field.GetName().ToLowerCase(Locale.ROOT)));
+                AssertEquals(v, Version.ParseLeniently(field.GetName().ToLowerCase(Locale.Root)));
             }
         }
 
@@ -89,8 +89,8 @@ public class TestVersion : LuceneTestCase
 
     public virtual void TestParse()
     {
-        AssertEquals(Version.LUCENE_10_0_0, Version.Parse("10.0.0"));
-        AssertEquals(Version.LUCENE_11_0_0, Version.Parse("11.0.0"));
+        AssertEquals(Version.Lucene10_0_0, Version.Parse("10.0.0"));
+        AssertEquals(Version.Lucene11_0_0, Version.Parse("11.0.0"));
         // Version does not pass judgement on the major version:
         AssertEquals(1, Version.Parse("1.0").major);
         AssertEquals(7, Version.Parse("7.0.0").major);
@@ -98,8 +98,8 @@ public class TestVersion : LuceneTestCase
 
     public virtual void TestForwardsCompatibility()
     {
-        AssertTrue(Version.Parse("11.10.20").OnOrAfter(Version.LUCENE_11_0_0));
-        AssertTrue(Version.Parse("10.10.20").OnOrAfter(Version.LUCENE_10_0_0));
+        AssertTrue(Version.Parse("11.10.20").OnOrAfter(Version.Lucene11_0_0));
+        AssertTrue(Version.Parse("10.10.20").OnOrAfter(Version.Lucene10_0_0));
         AssertTrue(Version.Parse("9.10.20").OnOrAfter(Version.FromBits(9, 0, 0)));
     }
 
@@ -178,7 +178,7 @@ public class TestVersion : LuceneTestCase
                 atLeastOne = true;
                 Version v = (Version)field.GetValue(null);
                 bool dep = field.IsAnnotationPresent(typeof(ObsoleteAttribute));
-                if (v.Equals(Version.LATEST) && field.GetName().Equals("LUCENE_CURRENT") == false)
+                if (v.Equals(Version.Latest) && field.GetName().Equals("LuceneCurrent") == false)
                 {
                     AssertFalse(field.GetName() + " should not be deprecated", dep);
                 }
@@ -210,7 +210,7 @@ public class TestVersion : LuceneTestCase
         // common-build.xml sets 'tests.LUCENE_VERSION', if not, we skip this test!
         string commonBuildVersion = JavaSystem.GetProperty("tests.LUCENE_VERSION");
         AssumeTrue("Null 'tests.LUCENE_VERSION' test property. You should run the tests with the official Lucene build file", commonBuildVersion != null);
-        AssertEquals("Version.LATEST does not match the one given in tests.LUCENE_VERSION property", Version.LATEST.ToString(), commonBuildVersion);
+        AssertEquals("Version.LATEST does not match the one given in tests.LUCENE_VERSION property", Version.Latest.ToString(), commonBuildVersion);
     }
 
     public virtual void TestEqualsHashCode()

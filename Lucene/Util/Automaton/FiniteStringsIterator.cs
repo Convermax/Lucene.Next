@@ -20,7 +20,7 @@ public class FiniteStringsIterator
     /// <summary>
     /// Empty string.
     /// </summary>
-    private static readonly IntsRef EMPTY = new IntsRef();
+    private static readonly IntsRef Empty = new IntsRef();
     /// <summary>
     /// Automaton to create finite string from.
     /// </summary>
@@ -93,7 +93,7 @@ public class FiniteStringsIterator
         if (emitEmptyString)
         {
             emitEmptyString = false;
-            return EMPTY;
+            return Empty;
         }
 
         for (int depth = @string.Length(); depth > 0;)
@@ -155,7 +155,7 @@ public class FiniteStringsIterator
     {
         if (nodes.Length == depth)
         {
-            PathNode[] newNodes = new PathNode[ArrayUtil.Oversize(nodes.Length + 1, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            PathNode[] newNodes = new PathNode[ArrayUtil.Oversize(nodes.Length + 1, RamUsageEstimator.NumBytesObjectRef)];
             Array.Copy(nodes, 0, newNodes, 0, nodes.Length);
             for (int i = depth, end = newNodes.Length; i < end; i++)
             {

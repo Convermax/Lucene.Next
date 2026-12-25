@@ -6,25 +6,25 @@ using Lucene.Tests.Util;
 namespace Lucene.Index;
 
 [SuppressCodecs("SimpleText", "Direct")]
-[TimeoutSuite(millis: 8 * TimeUnits.HOUR)]
+[TimeoutSuite(millis: 8 * TimeUnits.Hour)]
 [Monster("takes ~ 2 hours if the heap is 5gb")]
 [SuppressSysoutChecks(bugUrl: "Stuff gets printed")]
 public class Test2BNumericDocValues : LuceneTestCase
 {
-    // indexes IndexWriter.MAX_DOCS docs with an increasing dv field
+    // indexes IndexWriter.MaxDocs docs with an increasing dv field
     public virtual void TestNumerics()
     {
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BNumerics"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec(false)));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec(false)));
         Document doc = new Document();
         NumericDocValuesField dvField = new NumericDocValuesField("dv", 0);
         doc.Add(dvField);
-        for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
+        for (int i = 0; i < IndexWriter.MaxDocs; i++)
         {
             dvField.SetLongValue(i);
             w.AddDocument(doc);

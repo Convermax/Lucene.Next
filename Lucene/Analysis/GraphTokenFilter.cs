@@ -24,11 +24,11 @@ public abstract class GraphTokenFilter : TokenFilter
     /// <summary>
     /// The maximum permitted number of routes through a graph
     /// </summary>
-    public static readonly int MAX_GRAPH_STACK_SIZE = 1000;
+    public static readonly int MaxGraphStackSize = 1000;
     /// <summary>
     /// The maximum permitted read-ahead in the token stream
     /// </summary>
-    public static readonly int MAX_TOKEN_CACHE_SIZE = 100;
+    public static readonly int MaxTokenCacheSize = 100;
     private Token baseToken;
     private int graphDepth;
     private int graphPos;
@@ -118,9 +118,9 @@ public abstract class GraphTokenFilter : TokenFilter
                     currentGraph[j] = NextTokenInGraph(currentGraph[j]);
                 }
 
-                if (stackSize++ > MAX_GRAPH_STACK_SIZE)
+                if (stackSize++ > MaxGraphStackSize)
                 {
-                    throw new InvalidOperationException("Too many graph paths (> " + MAX_GRAPH_STACK_SIZE + ")");
+                    throw new InvalidOperationException("Too many graph paths (> " + MaxGraphStackSize + ")");
                 }
 
                 currentGraph[0].attSource.CopyTo(this);
@@ -184,9 +184,9 @@ public abstract class GraphTokenFilter : TokenFilter
         if (tokenPool.Count == 0)
         {
             cacheSize++;
-            if (cacheSize > MAX_TOKEN_CACHE_SIZE)
+            if (cacheSize > MaxTokenCacheSize)
             {
-                throw new InvalidOperationException("Too many cached tokens (> " + MAX_TOKEN_CACHE_SIZE + ")");
+                throw new InvalidOperationException("Too many cached tokens (> " + MaxTokenCacheSize + ")");
             }
 
             return new Token(this.CloneAttributes());

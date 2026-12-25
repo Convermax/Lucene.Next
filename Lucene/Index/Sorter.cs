@@ -154,7 +154,7 @@ public sealed class Sorter
         // The reason why we use MonotonicAppendingLongBuffer here is that it
         // wastes very little memory if the index is in random order but can save
         // a lot of memory if the index is already "almost" sorted
-        PackedLongValues.Builder newToOldBuilder = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
+        PackedLongValues.Builder newToOldBuilder = PackedLongValues.MonotonicBuilder(PackedInts.Compact);
         for (int i = 0; i < maxDoc; ++i)
         {
             newToOldBuilder.Add(docs[i]);
@@ -198,7 +198,7 @@ public sealed class Sorter
             comparatorWrapper = (@in) => (docID1, docID2) => @in(parents.NextSetBit(docID1), parents.NextSetBit(docID2));
         }
 
-        if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Version.LUCENE_10_0_0.major)
+        if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Version.Lucene10_0_0.major)
         {
             throw new CorruptIndexException("parent field is not set but the index has blocks. indexCreatedVersionMajor: " + metaData.createdVersionMajor, "Sorter");
         }
@@ -314,7 +314,7 @@ public sealed class Sorter
                 return this;
             }
 
-            PackedLongValues.Builder oldToNewBuilder = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
+            PackedLongValues.Builder oldToNewBuilder = PackedLongValues.MonotonicBuilder(PackedInts.Compact);
             for (int i = 0; i < maxDoc; ++i)
             {
                 oldToNewBuilder.Add(oldToNewUnpacked[i]);

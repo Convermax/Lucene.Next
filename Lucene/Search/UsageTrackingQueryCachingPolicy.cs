@@ -10,7 +10,7 @@ namespace Lucene.Search;
 public class UsageTrackingQueryCachingPolicy : IQueryCachingPolicy
 {
     // the hash code that we use as a sentinel in the ring buffer.
-    private static readonly int SENTINEL = int.MinValue;
+    private static readonly int Sentinel = int.MinValue;
     private static bool IsPointQuery(Query query)
     {
         // we need to check for super classes because we occasionally use anonymous
@@ -103,7 +103,7 @@ public class UsageTrackingQueryCachingPolicy : IQueryCachingPolicy
     /// <param name="historySize">the number of recently used filters to track</param>
     public UsageTrackingQueryCachingPolicy(int historySize)
     {
-        this.recentlyUsedFilters = new StripedFrequencyTracker(historySize, SENTINEL);
+        this.recentlyUsedFilters = new StripedFrequencyTracker(historySize, Sentinel);
     }
 
     /// <summary>

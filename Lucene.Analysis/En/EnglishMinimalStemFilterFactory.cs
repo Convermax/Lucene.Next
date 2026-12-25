@@ -22,7 +22,7 @@ public class EnglishMinimalStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "englishMinimalStem";
+    public static readonly string Name = "englishMinimalStem";
     /// <summary>
     /// Creates a new EnglishMinimalStemFilterFactory
     /// </summary>

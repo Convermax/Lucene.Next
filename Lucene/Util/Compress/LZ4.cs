@@ -30,21 +30,21 @@ public sealed class LZ4
     /// Window size: this is the maximum supported distance between two strings so that LZ4 can replace
     /// the second one by a reference to the first one.
     /// </summary>
-    public static readonly int MAX_DISTANCE = 1 << 16;
-    internal static readonly int MEMORY_USAGE = 14;
+    public static readonly int MaxDistance = 1 << 16;
+    internal static readonly int MemoryUsage = 14;
     // minimum length of a match
-    internal static readonly int MIN_MATCH = 4;
+    internal static readonly int MinMatch = 4;
     // the last 5 bytes must be encoded as literals
-    internal static readonly int LAST_LITERALS = 5;
+    internal static readonly int LastLiterals = 5;
     // log size of the dictionary for compressHC
-    internal static readonly int HASH_LOG_HC = 15;
-    internal static readonly int HASH_TABLE_SIZE_HC = 1 << HASH_LOG_HC;
+    internal static readonly int HashLogHc = 15;
+    internal static readonly int HashTableSizeHc = 1 << HashLogHc;
 
     /// <summary>
     /// Minimum length of an overlapping match to expand with bulk copies instead of byte by byte. See
     /// https://github.com/apache/lucene/pull/16746.
     /// </summary>
-    internal static readonly int MIN_BULK_OVERLAP_LEN = 274;
+    internal static readonly int MinBulkOverlapLen = 274;
 
     private static int Hash(int i, int hashBits)
     {
@@ -53,13 +53,13 @@ public sealed class LZ4
 
     private static int HashHC(int i)
     {
-        return Hash(i, HASH_LOG_HC);
+        return Hash(i, HashLogHc);
     }
 
     private static int ReadInt(byte[] buf, int i)
     {
         // According to LZ4's algorithm the endianness does not matter at all:
-        return (int)BitUtil.VH_NATIVE_INT.Get(buf, i);
+        return (int)BitUtil.VhNativeInt.Get(buf, i);
     }
 
     private static int CommonBytes(byte[] b, int o1, int o2, int limit)
@@ -131,12 +131,12 @@ public sealed class LZ4
                 matchLen += len & 0xFF;
             }
 
-            matchLen += MIN_MATCH;
+            matchLen += MinMatch;
             // copying a multiple of 8 bytes can make decompression from 5% to 10% faster
             int fastLen = (matchLen + 7) & unchecked((int)0xFFFFFFF8);
             if (matchDec < matchLen || dOff + fastLen > destEnd)
             {
-                if (matchLen >= MIN_BULK_OVERLAP_LEN && matchDec < matchLen)
+                if (matchLen >= MinBulkOverlapLen && matchDec < matchLen)
                 {
                     dOff = CopyLongOverlap(matchLen, matchDec, dest, dOff);
                     continue;
@@ -216,7 +216,7 @@ public sealed class LZ4
                 matchLen += ReadLength(compressed, ref i);
             }
 
-            matchLen += MIN_MATCH;
+            matchLen += MinMatch;
             if (matchLen <= 16 && matchDec >= 16 && dOff + 16 <= destEnd)
             {
                 Vector128.Create(dest, dOff - matchDec).CopyTo(dest, dOff);
@@ -228,7 +228,7 @@ public sealed class LZ4
                 dest.AsSpan(dOff - matchDec, matchLen).CopyTo(dest.AsSpan(dOff));
                 dOff += matchLen;
             }
-            else if (matchLen >= MIN_BULK_OVERLAP_LEN)
+            else if (matchLen >= MinBulkOverlapLen)
             {
                 dOff = CopyLongOverlap(matchLen, matchDec, dest, dOff);
             }
@@ -323,9 +323,9 @@ public sealed class LZ4
             throw new InvalidOperationException("matchDec>0&&matchDec<1<<16");
         @out.WriteShort((short)matchDec);
         // encode match len
-        if (matchLen >= MIN_MATCH + 0x0F)
+        if (matchLen >= MinMatch + 0x0F)
         {
-            EncodeLen(matchLen - 0x0F - MIN_MATCH, @out);
+            EncodeLen(matchLen - 0x0F - MinMatch, @out);
         }
     }
 
@@ -472,7 +472,7 @@ public sealed class LZ4
             this.@base = off;
             this.end = off + len;
             int bitsPerOffset;
-            if (len - LAST_LITERALS < 1 << (sizeof(short) * 8))
+            if (len - LastLiterals < 1 << (sizeof(short) * 8))
             {
                 bitsPerOffset = sizeof(short) * 8;
             }
@@ -482,7 +482,7 @@ public sealed class LZ4
             }
 
             int bitsPerOffsetLog = 32 - Integer.NumberOfLeadingZeros(bitsPerOffset - 1);
-            hashLog = MEMORY_USAGE + 3 - bitsPerOffsetLog;
+            hashLog = MemoryUsage + 3 - bitsPerOffsetLog;
             if (hashTable == null || hashTable.Size() < 1 << hashLog || hashTable.GetBitsPerValue() < bitsPerOffset)
             {
                 if (bitsPerOffset > (sizeof(short) * 8))
@@ -527,7 +527,7 @@ public sealed class LZ4
             int h = Hash(v, hashLog);
             int @ref = @base + hashTable.GetAndSet(h, off - @base);
             lastOff = off;
-            if (@ref < off && off - @ref < MAX_DISTANCE && ReadInt(bytes, @ref) == v)
+            if (@ref < off && off - @ref < MaxDistance && ReadInt(bytes, @ref) == v)
             {
                 return @ref;
             }
@@ -554,8 +554,8 @@ public sealed class LZ4
     /// </summary>
     public sealed class HighCompressionHashTable : LZ4.HashTable
     {
-        private static readonly int MAX_ATTEMPTS = 256;
-        private static readonly int MASK = MAX_DISTANCE - 1;
+        private static readonly int MaxAttempts = 256;
+        private static readonly int Mask = MaxDistance - 1;
         private byte[] bytes;
         private int @base;
         private int next;
@@ -568,9 +568,9 @@ public sealed class LZ4
         /// </summary>
         public HighCompressionHashTable()
         {
-            hashTable = new int[HASH_TABLE_SIZE_HC];
+            hashTable = new int[HashTableSizeHc];
             Arrays.Fill(hashTable, -1);
-            chainTable = new short[MAX_DISTANCE];
+            chainTable = new short[MaxDistance];
             Arrays.Fill(chainTable, unchecked((short)0xFFFF));
         }
 
@@ -583,8 +583,8 @@ public sealed class LZ4
                 // the hashTable and only reset the relevant parts of the chainTable.
                 // This helps avoid slowing down calling compress() many times on short
                 // inputs.
-                int startOffset = @base & MASK;
-                int endOffset = end == 0 ? 0 : ((end - 1) & MASK) + 1;
+                int startOffset = @base & Mask;
+                int endOffset = end == 0 ? 0 : ((end - 1) & Mask) + 1;
                 if (startOffset < endOffset)
                 {
                     Arrays.Fill(chainTable, startOffset, endOffset, unchecked((short)0xFFFF));
@@ -642,7 +642,7 @@ public sealed class LZ4
                 return -1;
             }
 
-            for (int min = Math.Max(@base, off - MAX_DISTANCE + 1); @ref >= min && attempts < MAX_ATTEMPTS; @ref -= chainTable[@ref & MASK] & 0xFFFF, attempts++)
+            for (int min = Math.Max(@base, off - MaxDistance + 1); @ref >= min && attempts < MaxAttempts; @ref -= chainTable[@ref & Mask] & 0xFFFF, attempts++)
             {
                 if (ReadInt(bytes, @ref) == v)
                 {
@@ -658,19 +658,19 @@ public sealed class LZ4
             int v = ReadInt(bytes, off);
             int h = HashHC(v);
             int delta = off - hashTable[h];
-            if (delta <= 0 || delta >= MAX_DISTANCE)
+            if (delta <= 0 || delta >= MaxDistance)
             {
-                delta = MAX_DISTANCE - 1;
+                delta = MaxDistance - 1;
             }
 
-            chainTable[off & MASK] = (short)delta;
+            chainTable[off & Mask] = (short)delta;
             hashTable[h] = off;
         }
 
         internal override int Previous(int off)
         {
             int v = ReadInt(bytes, off);
-            for (int @ref = off - (chainTable[off & MASK] & 0xFFFF); @ref >= @base && attempts < MAX_ATTEMPTS; @ref -= chainTable[@ref & MASK] & 0xFFFF, attempts++)
+            for (int @ref = off - (chainTable[off & Mask] & 0xFFFF); @ref >= @base && attempts < MaxAttempts; @ref -= chainTable[@ref & Mask] & 0xFFFF, attempts++)
             {
                 if (ReadInt(bytes, @ref) == v)
                 {
@@ -706,7 +706,7 @@ public sealed class LZ4
     /// <para>
     /// Compress <c>bytes[dictOff+dictLen:dictOff+dictLen+len]</c> into <c>out</c> using at most 16kB
     /// of memory. <c>bytes[dictOff:dictOff+dictLen]</c> will be used as a dictionary. <c>dictLen</c>
-    /// must not be greater than <see cref="LZ4.MAX_DISTANCE">64kB</see>, the maximum window size.
+    /// must not be greater than <see cref="LZ4.MaxDistance">64kB</see>, the maximum window size.
     /// </para>
     /// <para>
     /// <c>ht</c> shouldn't be shared across threads but can safely be reused.
@@ -716,7 +716,7 @@ public sealed class LZ4
     {
         Objects.CheckFromIndexSize(dictOff, dictLen, bytes.Length);
         Objects.CheckFromIndexSize(dictOff + dictLen, len, bytes.Length);
-        if (dictLen > MAX_DISTANCE)
+        if (dictLen > MaxDistance)
         {
             throw new ArgumentException("dictLen must not be greater than 64kB, but got " + dictLen);
         }
@@ -724,10 +724,10 @@ public sealed class LZ4
         int end = dictOff + dictLen + len;
         int off = dictOff + dictLen;
         int anchor = off;
-        if (len > LAST_LITERALS + MIN_MATCH)
+        if (len > LastLiterals + MinMatch)
         {
-            int limit = end - LAST_LITERALS;
-            int matchLimit = limit - MIN_MATCH;
+            int limit = end - LastLiterals;
+            int matchLimit = limit - MinMatch;
             ht.Reset(bytes, dictOff, dictLen + len);
             ht.InitDictionary(dictLen);
             while (off <= limit)
@@ -755,13 +755,13 @@ public sealed class LZ4
                 }
 
                 // compute match length
-                int matchLen = MIN_MATCH + CommonBytes(bytes, @ref + MIN_MATCH, off + MIN_MATCH, limit);
+                int matchLen = MinMatch + CommonBytes(bytes, @ref + MinMatch, off + MinMatch, limit);
                 // try to find a better match
-                for (int r = ht.Previous(@ref), min = Math.Max(off - MAX_DISTANCE + 1, dictOff); r >= min; r = ht.Previous(r))
+                for (int r = ht.Previous(@ref), min = Math.Max(off - MaxDistance + 1, dictOff); r >= min; r = ht.Previous(r))
                 {
                     if (Asserts.Enabled && !(ReadInt(bytes, r) == ReadInt(bytes, off)))
                         throw new InvalidOperationException("ReadInt(bytes,r)==ReadInt(bytes,off)");
-                    int rMatchLen = MIN_MATCH + CommonBytes(bytes, r + MIN_MATCH, off + MIN_MATCH, limit);
+                    int rMatchLen = MinMatch + CommonBytes(bytes, r + MinMatch, off + MinMatch, limit);
                     if (rMatchLen > matchLen)
                     {
                         @ref = r;
@@ -778,7 +778,7 @@ public sealed class LZ4
 
         // last literals
         int literalLen = end - anchor;
-        if (Asserts.Enabled && !(literalLen >= LAST_LITERALS || literalLen == len))
+        if (Asserts.Enabled && !(literalLen >= LastLiterals || literalLen == len))
             throw new InvalidOperationException("literalLen>=LAST_LITERALS||literalLen==len");
         EncodeLastLiterals(bytes, anchor, end - anchor, @out);
     }

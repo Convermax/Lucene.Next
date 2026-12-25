@@ -22,7 +22,7 @@ public class TestMaxPosition : LuceneTestCase
 
         Token t2 = new Token("foo", 4, 7);
         // This should overflow max:
-        t2.SetPositionIncrement(IndexWriter.MAX_POSITION);
+        t2.SetPositionIncrement(IndexWriter.MaxPosition);
         if (Random().NextBoolean())
         {
             t2.SetPayload(new BytesRef(new byte[] { 0x1 }));
@@ -54,7 +54,7 @@ public class TestMaxPosition : LuceneTestCase
         }
 
         Token t2 = new Token("foo", 4, 7);
-        t2.SetPositionIncrement(IndexWriter.MAX_POSITION);
+        t2.SetPositionIncrement(IndexWriter.MaxPosition);
         if (Random().NextBoolean())
         {
             t2.SetPayload(new BytesRef(new byte[] { 0x1 }));
@@ -73,7 +73,7 @@ public class TestMaxPosition : LuceneTestCase
         // first at pos=0
         AssertEquals(0, postings.NextPosition());
         // next at pos=MAX
-        AssertEquals(IndexWriter.MAX_POSITION, postings.NextPosition());
+        AssertEquals(IndexWriter.MaxPosition, postings.NextPosition());
         r.Dispose();
         iw.Dispose();
         dir.Dispose();

@@ -21,7 +21,7 @@ namespace Lucene.Analysis;
 /// </summary>
 public abstract class AbstractAnalysisFactory
 {
-    public static readonly string LUCENE_MATCH_VERSION_PARAM = "luceneMatchVersion";
+    public static readonly string LuceneMatchVersionParam = "luceneMatchVersion";
     /// <summary>
     /// The original args, before any processing
     /// </summary>
@@ -71,10 +71,10 @@ public abstract class AbstractAnalysisFactory
     protected AbstractAnalysisFactory(IDictionary<string, string> args)
     {
         originalArgs = Map.CopyOf(args);
-        string version = Get(args, LUCENE_MATCH_VERSION_PARAM);
+        string version = Get(args, LuceneMatchVersionParam);
         if (version == null)
         {
-            luceneMatchVersion = Version.LATEST;
+            luceneMatchVersion = Version.Latest;
         }
         else
         {
@@ -89,9 +89,9 @@ public abstract class AbstractAnalysisFactory
         }
 
         // consume the class arg
-        args.Remove(CLASS_NAME);
+        args.Remove(ClassName);
         // consume the spi arg
-        args.Remove(SPI_NAME);
+        args.Remove(SpiName);
     }
 
     public IDictionary<string, string> GetOriginalArgs()
@@ -263,7 +263,7 @@ public abstract class AbstractAnalysisFactory
         }
     }
 
-    private static readonly Regex ITEM_PATTERN = new Regex("[^,\\s]+", RegexOptions.Compiled);
+    private static readonly Regex ItemPattern = new Regex("[^,\\s]+", RegexOptions.Compiled);
     /// <summary>
     /// Returns whitespace- and/or comma-separated set of values, or null if none are found
     /// </summary>
@@ -277,7 +277,7 @@ public abstract class AbstractAnalysisFactory
         else
         {
             HashSet<string> set = null;
-            Matcher matcher = ITEM_PATTERN.Matcher(s);
+            Matcher matcher = ItemPattern.Matcher(s);
             if (matcher.Find())
             {
                 set = new HashSet<string>();
@@ -355,7 +355,7 @@ public abstract class AbstractAnalysisFactory
             {
                 var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
 
-                //CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
+                //CharsetDecoder decoder = StandardCharsets.Utf8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
                 using (StreamReader reader = new StreamReader(loader.OpenResource(file.Trim()), decoder))
                 {
                     WordlistLoader.GetSnowballWordSet(reader, words);
@@ -398,15 +398,15 @@ public abstract class AbstractAnalysisFactory
         return result;
     }
 
-    private static readonly string CLASS_NAME = "class";
-    private static readonly string SPI_NAME = "name";
+    private static readonly string ClassName = "class";
+    private static readonly string SpiName = "name";
     /// <returns>the string used to specify the concrete class name in a serialized representation: the
     ///     class arg. If the concrete class name was not specified via a class arg, returns <c>getClass().getName()</c>.</returns>
     public virtual string GetClassArg()
     {
         if (null != originalArgs)
         {
-            string className = originalArgs.GetOrDefault(CLASS_NAME, null);
+            string className = originalArgs.GetOrDefault(ClassName, null);
             if (null != className)
             {
                 return className;

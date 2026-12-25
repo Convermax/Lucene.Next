@@ -9,16 +9,16 @@ namespace Lucene.Search.Similarities;
 
 public class TestSimilarityBase : LuceneTestCase
 {
-    private static readonly string FIELD_BODY = "body";
-    private static readonly string FIELD_ID = "id";
+    private static readonly string FieldBody = "body";
+    private static readonly string FieldId = "id";
     /// <summary>
     /// The tolerance range for float equality.
     /// </summary>
-    private static readonly float FLOAT_EPSILON = 1E-5F;
+    private static readonly float FloatEpsilon = 1E-5F;
     /// <summary>
     /// The DFR basic models to test.
     /// </summary>
-    internal static readonly BasicModel[] BASIC_MODELS = new BasicModel[]
+    internal static readonly BasicModel[] BasicModels = new BasicModel[]
     {
         new BasicModelG(),
         new BasicModelIF(),
@@ -28,7 +28,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The DFR aftereffects to test.
     /// </summary>
-    internal static readonly AfterEffect[] AFTER_EFFECTS = new AfterEffect[]
+    internal static readonly AfterEffect[] AfterEffects = new AfterEffect[]
     {
         new AfterEffectB(),
         new AfterEffectL()
@@ -36,7 +36,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The DFR normalizations to test.
     /// </summary>
-    internal static readonly Normalization[] NORMALIZATIONS = new Normalization[]
+    internal static readonly Normalization[] Normalizations = new Normalization[]
     {
         new NormalizationH1(),
         new NormalizationH2(),
@@ -47,7 +47,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The distributions for IB.
     /// </summary>
-    internal static readonly Distribution[] DISTRIBUTIONS = new Distribution[]
+    internal static readonly Distribution[] Distributions = new Distribution[]
     {
         new DistributionLL(),
         new DistributionSPL()
@@ -55,7 +55,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// Lambdas for IB.
     /// </summary>
-    internal static readonly Lambda[] LAMBDAS = new Lambda[]
+    internal static readonly Lambda[] Lambdas = new Lambda[]
     {
         new LambdaDF(),
         new LambdaTTF()
@@ -63,7 +63,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// Independence measures for DFI
     /// </summary>
-    internal static readonly Independence[] INDEPENDENCE_MEASURES = new Independence[]
+    internal static readonly Independence[] IndependenceMeasures = new Independence[]
     {
         new IndependenceStandardized(),
         new IndependenceSaturated(),
@@ -84,10 +84,10 @@ public class TestSimilarityBase : LuceneTestCase
         for (int i = 0; i < docs.Length; i++)
         {
             Document d = new Document();
-            FieldType ft = new FieldType(TextField.TYPE_STORED);
-            ft.SetIndexOptions(IndexOptions.NONE);
-            d.Add(NewField(FIELD_ID, Convert.ToString(i), ft));
-            d.Add(NewTextField(FIELD_BODY, docs[i], Field.Store.YES));
+            FieldType ft = new FieldType(TextField.TypeStored);
+            ft.SetIndexOptions(IndexOptions.None);
+            d.Add(NewField(FieldId, Convert.ToString(i), ft));
+            d.Add(NewTextField(FieldBody, docs[i], Field.Store.Yes));
             writer.AddDocument(d);
         }
 
@@ -95,22 +95,22 @@ public class TestSimilarityBase : LuceneTestCase
         searcher = NewSearcher(reader);
         writer.Dispose();
         sims = new List<SimilarityBase>();
-        foreach (BasicModel basicModel in BASIC_MODELS)
+        foreach (BasicModel basicModel in BasicModels)
         {
-            foreach (AfterEffect afterEffect in AFTER_EFFECTS)
+            foreach (AfterEffect afterEffect in AfterEffects)
             {
-                foreach (Normalization normalization in NORMALIZATIONS)
+                foreach (Normalization normalization in Normalizations)
                 {
                     sims.Add(new DFRSimilarity(basicModel, afterEffect, normalization));
                 }
             }
         }
 
-        foreach (Distribution distribution in DISTRIBUTIONS)
+        foreach (Distribution distribution in Distributions)
         {
-            foreach (Lambda lambda in LAMBDAS)
+            foreach (Lambda lambda in Lambdas)
             {
-                foreach (Normalization normalization in NORMALIZATIONS)
+                foreach (Normalization normalization in Normalizations)
                 {
                     sims.Add(new IBSimilarity(distribution, lambda, normalization));
                 }
@@ -120,7 +120,7 @@ public class TestSimilarityBase : LuceneTestCase
         sims.Add(new LMDirichletSimilarity());
         sims.Add(new LMJelinekMercerSimilarity(0.1F));
         sims.Add(new LMJelinekMercerSimilarity(0.7F));
-        foreach (Independence independence in INDEPENDENCE_MEASURES)
+        foreach (Independence independence in IndependenceMeasures)
         {
             sims.Add(new DFISimilarity(independence));
         }
@@ -130,42 +130,42 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The default number of documents in the unit tests.
     /// </summary>
-    private static readonly int NUMBER_OF_DOCUMENTS = 100;
+    private static readonly int NumberOfDocuments = 100;
     /// <summary>
     /// The default total number of tokens in the field in the unit tests.
     /// </summary>
-    private static readonly long NUMBER_OF_FIELD_TOKENS = 5000;
+    private static readonly long NumberOfFieldTokens = 5000;
     /// <summary>
     /// The default average field length in the unit tests.
     /// </summary>
-    private static readonly float AVG_FIELD_LENGTH = 50;
+    private static readonly float AvgFieldLength = 50;
     /// <summary>
     /// The default document frequency in the unit tests.
     /// </summary>
-    private static readonly int DOC_FREQ = 10;
+    private static readonly int DocFreq = 10;
     /// <summary>
     /// The default total number of occurrences of this term across all documents in the unit tests.
     /// </summary>
-    private static readonly long TOTAL_TERM_FREQ = 70;
+    private static readonly long TotalTermFreq = 70;
     /// <summary>
     /// The default tf in the unit tests.
     /// </summary>
-    private static readonly float FREQ = 7;
+    private static readonly float Freq = 7;
     /// <summary>
     /// The default document length in the unit tests.
     /// </summary>
-    private static readonly int DOC_LEN = 40;
+    private static readonly int DocLen = 40;
     /// <summary>
     /// Creates the default statistics object that the specific tests modify.
     /// </summary>
     private BasicStats CreateStats()
     {
         BasicStats stats = new BasicStats("spoof", 1F);
-        stats.SetNumberOfDocuments(NUMBER_OF_DOCUMENTS);
-        stats.SetNumberOfFieldTokens(NUMBER_OF_FIELD_TOKENS);
-        stats.SetAvgFieldLength(AVG_FIELD_LENGTH);
-        stats.SetDocFreq(DOC_FREQ);
-        stats.SetTotalTermFreq(TOTAL_TERM_FREQ);
+        stats.SetNumberOfDocuments(NumberOfDocuments);
+        stats.SetNumberOfFieldTokens(NumberOfFieldTokens);
+        stats.SetAvgFieldLength(AvgFieldLength);
+        stats.SetDocFreq(DocFreq);
+        stats.SetTotalTermFreq(TotalTermFreq);
         return stats;
     }
 
@@ -207,7 +207,7 @@ public class TestSimilarityBase : LuceneTestCase
             AssertFalse("Score infinite: " + sim.ToString(), float.IsInfinity(score));
             AssertFalse("Score NaN: " + sim.ToString(), float.IsNaN(score));
             AssertTrue("Score negative: " + sim.ToString(), score >= 0);
-            AssertEquals("score() and explain() return different values: " + sim.ToString(), score, explScore, FLOAT_EPSILON);
+            AssertEquals("score() and explain() return different values: " + sim.ToString(), score, explScore, FloatEpsilon);
         }
     }
 
@@ -216,7 +216,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// </summary>
     public virtual void TestDefault()
     {
-        UnitTestCore(CreateStats(), FREQ, DOC_LEN);
+        UnitTestCore(CreateStats(), Freq, DocLen);
     }
 
     /// <summary>
@@ -228,7 +228,7 @@ public class TestSimilarityBase : LuceneTestCase
         stats.SetNumberOfFieldTokens(stats.GetNumberOfDocuments());
         stats.SetTotalTermFreq(stats.GetDocFreq());
         stats.SetAvgFieldLength((float)stats.GetNumberOfFieldTokens() / stats.GetNumberOfDocuments());
-        UnitTestCore(stats, FREQ, DOC_LEN);
+        UnitTestCore(stats, Freq, DocLen);
     }
 
     /// <summary>
@@ -240,7 +240,7 @@ public class TestSimilarityBase : LuceneTestCase
         stats.SetNumberOfFieldTokens(stats.GetNumberOfDocuments() * 2 / 3);
         stats.SetTotalTermFreq(stats.GetDocFreq());
         stats.SetAvgFieldLength((float)stats.GetNumberOfFieldTokens() / stats.GetNumberOfDocuments());
-        UnitTestCore(stats, FREQ, DOC_LEN);
+        UnitTestCore(stats, Freq, DocLen);
     }
 
     /// <summary>
@@ -250,11 +250,11 @@ public class TestSimilarityBase : LuceneTestCase
     {
         BasicStats stats = CreateStats();
         stats.SetNumberOfDocuments(1);
-        stats.SetNumberOfFieldTokens(DOC_LEN);
-        stats.SetAvgFieldLength(DOC_LEN);
+        stats.SetNumberOfFieldTokens(DocLen);
+        stats.SetAvgFieldLength(DocLen);
         stats.SetDocFreq(1);
-        stats.SetTotalTermFreq((int)FREQ);
-        UnitTestCore(stats, FREQ, DOC_LEN);
+        stats.SetTotalTermFreq((int)Freq);
+        UnitTestCore(stats, Freq, DocLen);
     }
 
     /// <summary>
@@ -266,7 +266,7 @@ public class TestSimilarityBase : LuceneTestCase
         float mult = (0.0F + stats.GetNumberOfDocuments()) / stats.GetDocFreq();
         stats.SetTotalTermFreq((int)(stats.GetTotalTermFreq() * mult));
         stats.SetDocFreq(stats.GetNumberOfDocuments());
-        UnitTestCore(stats, FREQ, DOC_LEN);
+        UnitTestCore(stats, Freq, DocLen);
     }
 
     /// <summary>
@@ -278,7 +278,7 @@ public class TestSimilarityBase : LuceneTestCase
         float mult = (0.6F * stats.GetNumberOfDocuments()) / stats.GetDocFreq();
         stats.SetTotalTermFreq((int)(stats.GetTotalTermFreq() * mult));
         stats.SetDocFreq((int)(stats.GetNumberOfDocuments() * 0.6));
-        UnitTestCore(stats, FREQ, DOC_LEN);
+        UnitTestCore(stats, Freq, DocLen);
     }
 
     /// <summary>
@@ -288,8 +288,8 @@ public class TestSimilarityBase : LuceneTestCase
     {
         BasicStats stats = CreateStats();
         stats.SetDocFreq(1);
-        stats.SetTotalTermFreq((int)FREQ + 3);
-        UnitTestCore(stats, FREQ, DOC_LEN);
+        stats.SetTotalTermFreq((int)Freq + 3);
+        UnitTestCore(stats, Freq, DocLen);
     }
 
     /// <summary>
@@ -299,9 +299,9 @@ public class TestSimilarityBase : LuceneTestCase
     {
         BasicStats stats = CreateStats();
         stats.SetTotalTermFreq(stats.GetNumberOfFieldTokens());
-        UnitTestCore(stats, DOC_LEN, DOC_LEN);
-        stats.SetAvgFieldLength(DOC_LEN + 10);
-        UnitTestCore(stats, DOC_LEN, DOC_LEN);
+        UnitTestCore(stats, DocLen, DocLen);
+        stats.SetAvgFieldLength(DocLen + 10);
+        UnitTestCore(stats, DocLen, DocLen);
     }
 
     /// <summary>
@@ -311,7 +311,7 @@ public class TestSimilarityBase : LuceneTestCase
     {
         BasicStats stats = CreateStats();
         stats.SetTotalTermFreq(stats.GetTotalTermFreq() + stats.GetNumberOfDocuments());
-        UnitTestCore(stats, 2 * FREQ, DOC_LEN);
+        UnitTestCore(stats, 2 * Freq, DocLen);
     }
 
     /// <summary>
@@ -321,7 +321,7 @@ public class TestSimilarityBase : LuceneTestCase
     {
         BasicStats stats = CreateStats();
         stats.SetTotalTermFreq(stats.GetNumberOfDocuments());
-        UnitTestCore(stats, FREQ, DOC_LEN);
+        UnitTestCore(stats, Freq, DocLen);
     }
 
     /// <summary>
@@ -332,7 +332,7 @@ public class TestSimilarityBase : LuceneTestCase
         BasicStats stats = CreateStats();
         stats.SetDocFreq(1);
         stats.SetTotalTermFreq(1);
-        UnitTestCore(stats, 1, DOC_LEN);
+        UnitTestCore(stats, 1, DocLen);
     }
 
     /// <summary>
@@ -342,8 +342,8 @@ public class TestSimilarityBase : LuceneTestCase
     {
         BasicStats stats = CreateStats();
         stats.SetDocFreq(1);
-        stats.SetTotalTermFreq((int)FREQ);
-        UnitTestCore(stats, FREQ, DOC_LEN);
+        stats.SetTotalTermFreq((int)Freq);
+        UnitTestCore(stats, Freq, DocLen);
     }
 
     /// <summary>
@@ -384,7 +384,7 @@ public class TestSimilarityBase : LuceneTestCase
         stats.SetAvgFieldLength(1.0F / stats.GetNumberOfDocuments());
         stats.SetDocFreq(1);
         stats.SetTotalTermFreq(1);
-        UnitTestCore(stats, 1, DOC_LEN);
+        UnitTestCore(stats, 1, DocLen);
     }
 
     /// <summary>
@@ -393,7 +393,7 @@ public class TestSimilarityBase : LuceneTestCase
     public virtual void TestDocumentLengthAverage()
     {
         BasicStats stats = CreateStats();
-        UnitTestCore(stats, FREQ, (int)stats.GetAvgFieldLength());
+        UnitTestCore(stats, Freq, (int)stats.GetAvgFieldLength());
     }
 
     // ---------------------------- Correctness tests ----------------------------
@@ -402,9 +402,9 @@ public class TestSimilarityBase : LuceneTestCase
     /// </summary>
     public virtual void TestLMDirichlet()
     {
-        float p = (FREQ + 2000.0F * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1.0F)) / (DOC_LEN + 2000.0F);
-        float a = 2000.0F / (DOC_LEN + 2000.0F);
-        float gold = (float)(Math.Log(p / (a * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1.0F))) + Math.Log(a));
+        float p = (Freq + 2000.0F * (TotalTermFreq + 1) / (NumberOfFieldTokens + 1.0F)) / (DocLen + 2000.0F);
+        float a = 2000.0F / (DocLen + 2000.0F);
+        float gold = (float)(Math.Log(p / (a * (TotalTermFreq + 1) / (NumberOfFieldTokens + 1.0F))) + Math.Log(a));
         CorrectnessTestCore(new LMDirichletSimilarity(), gold);
     }
 
@@ -413,8 +413,8 @@ public class TestSimilarityBase : LuceneTestCase
     /// </summary>
     public virtual void TestLMJelinekMercer()
     {
-        float p = (1 - 0.1F) * FREQ / DOC_LEN + 0.1F * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1.0F);
-        float gold = (float)Math.Log(p / (0.1F * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1.0F)));
+        float p = (1 - 0.1F) * Freq / DocLen + 0.1F * (TotalTermFreq + 1) / (NumberOfFieldTokens + 1.0F);
+        float gold = (float)Math.Log(p / (0.1F * (TotalTermFreq + 1) / (NumberOfFieldTokens + 1.0F)));
         CorrectnessTestCore(new LMJelinekMercerSimilarity(0.1F), gold);
     }
 
@@ -460,8 +460,8 @@ public class TestSimilarityBase : LuceneTestCase
     public virtual void TestIn2()
     {
         SimilarityBase sim = new DFRSimilarity(new BasicModelIn(), new AfterEffectL(), new NormalizationH2());
-        float tfn = (float)(FREQ * SimilarityBase.Log2(1 + AVG_FIELD_LENGTH / DOC_LEN));
-        float gold = (float)(tfn * SimilarityBase.Log2((NUMBER_OF_DOCUMENTS + 1) / (DOC_FREQ + 0.5)) / (1 + tfn));
+        float tfn = (float)(Freq * SimilarityBase.Log2(1 + AvgFieldLength / DocLen));
+        float gold = (float)(tfn * SimilarityBase.Log2((NumberOfDocuments + 1) / (DocFreq + 0.5)) / (1 + tfn));
         CorrectnessTestCore(sim, gold);
     }
 
@@ -472,8 +472,8 @@ public class TestSimilarityBase : LuceneTestCase
     {
         SimilarityBase sim = new DFRSimilarity(new BasicModelIF(), new AfterEffectB(), new Normalization.NoNormalization());
         // 0.8875
-        float B = (TOTAL_TERM_FREQ + 1f + 1f) / ((DOC_FREQ + 1f) * (FREQ + 1f));
-        float IF = (float)(FREQ * SimilarityBase.Log2(1 + (NUMBER_OF_DOCUMENTS + 1f) / (TOTAL_TERM_FREQ + 0.5)));
+        float B = (TotalTermFreq + 1f + 1f) / ((DocFreq + 1f) * (Freq + 1f));
+        float IF = (float)(Freq * SimilarityBase.Log2(1 + (NumberOfDocuments + 1f) / (TotalTermFreq + 0.5)));
         // 7.96761458307
         float gold = B * IF;
         CorrectnessTestCore(sim, gold);
@@ -488,8 +488,8 @@ public class TestSimilarityBase : LuceneTestCase
     {
         BasicStats stats = CreateStats();
         BasicStats realStats = ((BasicSimScorer)sim.Scorer((float)stats.GetBoost(), ToFieldStats(stats), ToTermStats(stats))).stats;
-        float score = (float)sim.Score(realStats, FREQ, DOC_LEN);
-        AssertEquals(sim.ToString() + " score not correct.", gold, score, FLOAT_EPSILON);
+        float score = (float)sim.Score(realStats, Freq, DocLen);
+        AssertEquals(sim.ToString() + " score not correct.", gold, score, FloatEpsilon);
     }
 
     // ---------------------------- Integration tests ----------------------------
@@ -512,7 +512,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// </summary>
     public virtual void TestHeartList()
     {
-        Query q = new TermQuery(new Term(FIELD_BODY, "heart"));
+        Query q = new TermQuery(new Term(FieldBody, "heart"));
         foreach (SimilarityBase sim in sims)
         {
             searcher.SetSimilarity(sim);
@@ -526,12 +526,12 @@ public class TestSimilarityBase : LuceneTestCase
     /// </summary>
     public virtual void TestHeartRanking()
     {
-        Query q = new TermQuery(new Term(FIELD_BODY, "heart"));
+        Query q = new TermQuery(new Term(FieldBody, "heart"));
         foreach (SimilarityBase sim in sims)
         {
             searcher.SetSimilarity(sim);
             TopDocs topDocs = searcher.Search(q, 1000);
-            AssertEquals("Failed: " + sim.ToString(), "2", reader.StoredFields().Document(topDocs.scoreDocs[0].doc)[FIELD_ID]);
+            AssertEquals("Failed: " + sim.ToString(), "2", reader.StoredFields().Document(topDocs.scoreDocs[0].doc)[FieldId]);
         }
     }
 
@@ -547,7 +547,7 @@ public class TestSimilarityBase : LuceneTestCase
     {
         BM25Similarity expected0 = new BM25Similarity(false);
         SimilarityBase actual0 = new DFRSimilarity(new BasicModelIne(), new AfterEffectB(), new NormalizationH2(), false);
-        FieldInvertState state = new FieldInvertState(Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS);
+        FieldInvertState state = new FieldInvertState(Version.Latest.major, "foo", IndexOptions.DocsAndFreqs);
         state.SetLength(5);
         state.SetNumOverlap(2);
         AssertEquals(expected0.ComputeNorm(state), actual0.ComputeNorm(state));

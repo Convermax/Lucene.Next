@@ -87,7 +87,7 @@ public abstract class CodecReader : LeafReader
         TermVectorsReader reader = GetTermVectorsReader();
         if (reader == null)
         {
-            return Index.TermVectors.EMPTY;
+            return Index.TermVectors.Empty;
         }
         else
         {
@@ -99,7 +99,7 @@ public abstract class CodecReader : LeafReader
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetIndexOptions() == IndexOptions.NONE)
+        if (fi == null || fi.GetIndexOptions() == IndexOptions.None)
         {
             // Field does not exist or does not index postings
             return null;
@@ -120,7 +120,7 @@ public abstract class CodecReader : LeafReader
             return null;
         }
 
-        if (fi.GetDocValuesType() == DocValuesType.NONE)
+        if (fi.GetDocValuesType() == DocValuesType.None)
         {
             // Field was not indexed with doc values
             return null;
@@ -138,7 +138,7 @@ public abstract class CodecReader : LeafReader
     public sealed override NumericDocValues GetNumericDocValues(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetDVField(field, DocValuesType.NUMERIC);
+        FieldInfo fi = GetDVField(field, DocValuesType.Numeric);
         if (fi == null)
         {
             return null;
@@ -150,7 +150,7 @@ public abstract class CodecReader : LeafReader
     public sealed override BinaryDocValues GetBinaryDocValues(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetDVField(field, DocValuesType.BINARY);
+        FieldInfo fi = GetDVField(field, DocValuesType.Binary);
         if (fi == null)
         {
             return null;
@@ -162,7 +162,7 @@ public abstract class CodecReader : LeafReader
     public sealed override SortedDocValues GetSortedDocValues(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetDVField(field, DocValuesType.SORTED);
+        FieldInfo fi = GetDVField(field, DocValuesType.Sorted);
         if (fi == null)
         {
             return null;
@@ -174,7 +174,7 @@ public abstract class CodecReader : LeafReader
     public sealed override SortedNumericDocValues GetSortedNumericDocValues(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetDVField(field, DocValuesType.SORTED_NUMERIC);
+        FieldInfo fi = GetDVField(field, DocValuesType.SortedNumeric);
         if (fi == null)
         {
             return null;
@@ -186,7 +186,7 @@ public abstract class CodecReader : LeafReader
     public sealed override SortedSetDocValues GetSortedSetDocValues(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetDVField(field, DocValuesType.SORTED_SET);
+        FieldInfo fi = GetDVField(field, DocValuesType.SortedSet);
         if (fi == null)
         {
             return null;
@@ -199,7 +199,7 @@ public abstract class CodecReader : LeafReader
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.DocValuesSkipIndexType() == DocValuesSkipIndexType.NONE)
+        if (fi == null || fi.DocValuesSkipIndexType() == DocValuesSkipIndexType.None)
         {
             return null;
         }
@@ -248,14 +248,14 @@ public abstract class CodecReader : LeafReader
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
         // false if the field does not exist or does not index float vectors
-        return fi != null && fi.GetVectorDimension() != 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32;
+        return fi != null && fi.GetVectorDimension() != 0 && fi.GetVectorEncoding() == VectorEncoding.Float32;
     }
 
     public sealed override ByteVectorValues GetByteVectorValues(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.BYTE)
+        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.Byte)
         {
             // Field does not exist or does not index vectors
             return null;
@@ -268,7 +268,7 @@ public abstract class CodecReader : LeafReader
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.FLOAT16)
+        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.Float16)
         {
             // Field does not exist or does not index vectors
             return null;
@@ -281,7 +281,7 @@ public abstract class CodecReader : LeafReader
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0 || (fi.GetVectorEncoding() != VectorEncoding.FLOAT32))
+        if (fi == null || fi.GetVectorDimension() == 0 || (fi.GetVectorEncoding() != VectorEncoding.Float32))
         {
             // Field does not exist or does not index vectors
             return;
@@ -294,7 +294,7 @@ public abstract class CodecReader : LeafReader
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.FLOAT16)
+        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.Float16)
         {
             // Field does not exist or does not index vectors
             return;
@@ -307,7 +307,7 @@ public abstract class CodecReader : LeafReader
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.BYTE)
+        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.Byte)
         {
             // Field does not exist or does not index vectors
             return;

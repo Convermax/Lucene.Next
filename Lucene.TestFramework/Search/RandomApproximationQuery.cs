@@ -151,7 +151,7 @@ public class RandomApproximationQuery : Query
 
         public override bool Matches()
         {
-            if (approximation.DocID() == -1 || approximation.DocID() == DocIdSetIterator.NO_MORE_DOCS)
+            if (approximation.DocID() == -1 || approximation.DocID() == DocIdSetIterator.NoMoreDocs)
             {
                 throw new InvalidOperationException("matches() should not be called on doc ID " + approximation.DocID());
             }
@@ -203,9 +203,9 @@ public class RandomApproximationQuery : Query
                 disi.Advance(target);
             }
 
-            if (disi.DocID() == NO_MORE_DOCS)
+            if (disi.DocID() == NoMoreDocs)
             {
-                return doc = NO_MORE_DOCS;
+                return doc = NoMoreDocs;
             }
 
             return doc = RandomNumbers.RandomIntBetween(random, target, disi.DocID());

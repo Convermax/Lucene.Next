@@ -20,7 +20,7 @@ namespace Lucene.Analysis.Core;
 /// <list type="bullet">
 /// <item><description>rule: either "java" for <see cref="WhitespaceTokenizer"/> or "unicode" for <see cref="UnicodeWhitespaceTokenizer"/></description></item>
 /// <item><description>maxTokenLen: max token length, should be greater than 0 and less than
-///       MAX_TOKEN_LENGTH_LIMIT (1024*1024). It is rare to need to change this else <see cref="CharTokenizer"/>::DEFAULT_MAX_TOKEN_LEN</description></item>
+///       MaxTokenLengthLimit (1024*1024). It is rare to need to change this else <see cref="CharTokenizer"/>::DEFAULT_MAX_TOKEN_LEN</description></item>
 /// </list>
 /// </summary>
 /// <remarks>
@@ -32,10 +32,10 @@ public class WhitespaceTokenizerFactory : TokenizerFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "whitespace";
-    public const string RULE_JAVA = "java";
-    public const string RULE_UNICODE = "unicode";
-    private static readonly ICollection<string> RULE_NAMES = Arrays.AsList(RULE_JAVA, RULE_UNICODE);
+    public static readonly string Name = "whitespace";
+    public const string RuleJava = "java";
+    public const string RuleUnicode = "unicode";
+    private static readonly ICollection<string> RuleNames = Arrays.AsList(RuleJava, RuleUnicode);
     private readonly string rule;
     private readonly int maxTokenLen;
     /// <summary>
@@ -43,11 +43,11 @@ public class WhitespaceTokenizerFactory : TokenizerFactory
     /// </summary>
     public WhitespaceTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
-        rule = Get(args, "rule", RULE_NAMES, RULE_JAVA);
-        maxTokenLen = GetInt(args, "maxTokenLen", CharTokenizer.DEFAULT_MAX_WORD_LEN);
-        if (maxTokenLen > MAX_TOKEN_LENGTH_LIMIT || maxTokenLen <= 0)
+        rule = Get(args, "rule", RuleNames, RuleJava);
+        maxTokenLen = GetInt(args, "maxTokenLen", CharTokenizer.DefaultMaxWordLen);
+        if (maxTokenLen > MaxTokenLengthLimit || maxTokenLen <= 0)
         {
-            throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MAX_TOKEN_LENGTH_LIMIT + " passed: " + maxTokenLen);
+            throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MaxTokenLengthLimit + " passed: " + maxTokenLen);
         }
 
         if (!args.IsEmpty())
@@ -68,9 +68,9 @@ public class WhitespaceTokenizerFactory : TokenizerFactory
     {
         switch (rule)
         {
-            case RULE_JAVA:
+            case RuleJava:
                 return new WhitespaceTokenizer(factory, maxTokenLen);
-            case RULE_UNICODE:
+            case RuleUnicode:
                 return new UnicodeWhitespaceTokenizer(factory, maxTokenLen);
             default:
                 throw new InvalidOperationException();

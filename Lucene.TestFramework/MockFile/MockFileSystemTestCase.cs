@@ -50,7 +50,7 @@ public abstract class MockFileSystemTestCase : LuceneTestCase
 
     private void ImplTestURI(string fileName)
     {
-        AssumeFalse("broken on J9: see https://issues.apache.org/jira/browse/LUCENE-6517", Constants.JAVA_VENDOR.StartsWith("IBM", StringComparison.Ordinal));
+        AssumeFalse("broken on J9: see https://issues.apache.org/jira/browse/LUCENE-6517", Constants.JavaVendor.StartsWith("IBM", StringComparison.Ordinal));
         FileSystemInfo dir = Wrap(CreateTempDir());
         FileSystemInfo f1 = null;
         try

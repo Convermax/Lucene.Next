@@ -18,7 +18,7 @@ public class RescoreTopNQuery : Query
     /// queue depth a block device needs to reach its peak read rate, small enough that the buffer does
     /// not grow with the rescoring set.
     /// </summary>
-    private static readonly int PREFETCH_WINDOW = 128;
+    private static readonly int PrefetchWindow = 128;
 
     private readonly int n;
     private readonly Query query;
@@ -48,7 +48,7 @@ public class RescoreTopNQuery : Query
         DoubleValuesSource rewrittenValueSource = valuesSource.Rewrite(indexSearcher);
         IndexReader reader = indexSearcher.GetIndexReader();
         Query rewritten = indexSearcher.Rewrite(query);
-        Weight weight = indexSearcher.CreateWeight(rewritten, ScoreMode.COMPLETE_NO_SCORES, 1.0F);
+        Weight weight = indexSearcher.CreateWeight(rewritten, ScoreMode.CompleteNoScores, 1.0F);
         HitQueue queue = new HitQueue(n, false);
         // A value source that reads the inner scorer's score must be consumed at the scorer's current
         // position, so those cannot be prefetched ahead and are scored as we go.
@@ -65,7 +65,7 @@ public class RescoreTopNQuery : Query
             scoreDocs[i++] = topDoc;
         }
 
-        TopDocs topDocs = new TopDocs(new TotalHits(originalCount, TotalHitsRelation.EQUAL_TO), scoreDocs);
+        TopDocs topDocs = new TopDocs(new TotalHits(originalCount, TotalHitsRelation.EqualTo), scoreDocs);
         return DocAndScoreQuery.CreateDocAndScoreQuery(reader, topDocs, 0);
     }
 
@@ -82,7 +82,7 @@ public class RescoreTopNQuery : Query
 
             DoubleValues rescores = rewrittenValueSource.GetValues(leaf, GetDoubleValues(innerScorer));
             DocIdSetIterator iterator = innerScorer.GetEnumerator();
-            while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
                 RescoreInto(queue, rescores, leaf.docBase, iterator.DocID());
 
@@ -102,7 +102,7 @@ public class RescoreTopNQuery : Query
     /// Candidates are held in a fixed-size ring rather than buffered in full: a rerank shortlist
     /// can be large, and its size is a function of the query rather than of the index. Each iteration
     /// issues the prefetch for one candidate and, once the ring is full, scores the oldest one, which
-    /// by then has had a whole window of candidates' worth of time to load. That keeps <see cref="PREFETCH_WINDOW"/> reads in flight from end to end instead of draining every time a batch is
+    /// by then has had a whole window of candidates' worth of time to load. That keeps <see cref="PrefetchWindow"/> reads in flight from end to end instead of draining every time a batch is
     /// scored. The ring spans segments, because a shortlist is spread over all of them and a
     /// segment-at-a-time window would go idle at every boundary.
     /// </para>
@@ -114,7 +114,7 @@ public class RescoreTopNQuery : Query
     {
         IList<LeafReaderContext> leaves = reader.Leaves();
         DoubleValues[] leafValues = new DoubleValues[leaves.Count];
-        PrefetchRing ring = new PrefetchRing(PREFETCH_WINDOW);
+        PrefetchRing ring = new PrefetchRing(PrefetchWindow);
 
         int originalCount = 0;
         for (int i = 0; i < leaves.Count; i++)
@@ -129,7 +129,7 @@ public class RescoreTopNQuery : Query
             DoubleValues rescores = rewrittenValueSource.GetValues(leaf, null);
             leafValues[i] = rescores;
             DocIdSetIterator iterator = innerScorer.GetEnumerator();
-            while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
                 int docId = iterator.DocID();
                 // Issue the load first, so that the new read is in flight while we block on the oldest one.

@@ -37,7 +37,7 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
         Directory luceneDir_2 = NewFSDirectory(dir_2);
         try
         {
-            using (IndexOutput output = luceneDir_1.CreateOutput("foo.bar", IOContext.DEFAULT))
+            using (IndexOutput output = luceneDir_1.CreateOutput("foo.bar", IOContext.Default))
             {
                 CodecUtil.WriteHeader(output, "foo", 0);
                 output.WriteString("hey man, nice shot!");
@@ -59,7 +59,7 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
             }
 
             HardlinkCopyDirectoryWrapper wrapper = new HardlinkCopyDirectoryWrapper(luceneDir_2);
-            wrapper.CopyFrom(luceneDir_1, "foo.bar", "bar.foo", IOContext.DEFAULT);
+            wrapper.CopyFrom(luceneDir_1, "foo.bar", "bar.foo", IOContext.Default);
             AssertTrue(Files.Exists(dir_2.Resolve("bar.foo")));
             BasicFileAttributes destAttr = Files.ReadAttributes(dir_2.Resolve("bar.foo"), typeof(BasicFileAttributes));
             BasicFileAttributes sourceAttr = Files.ReadAttributes(dir_1.Resolve("foo.bar"), typeof(BasicFileAttributes));
@@ -84,19 +84,19 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
         Directory dir1 = new NIOFSDirectory(provider.WrapPath(path));
         Directory dir2 = new NIOFSDirectory(provider.WrapPath(path.Resolve("link")));
-        IndexOutput target = dir1.CreateOutput("target.txt", IOContext.DEFAULT);
+        IndexOutput target = dir1.CreateOutput("target.txt", IOContext.Default);
         target.WriteInt(1);
         target.Dispose();
         HardlinkCopyDirectoryWrapper wrapper = new HardlinkCopyDirectoryWrapper(dir2);
-        wrapper.CopyFrom(dir1, "target.txt", "link.txt", IOContext.DEFAULT);
-        IndexOutput source = dir1.CreateOutput("source.txt", IOContext.DEFAULT);
+        wrapper.CopyFrom(dir1, "target.txt", "link.txt", IOContext.Default);
+        IndexOutput source = dir1.CreateOutput("source.txt", IOContext.Default);
         source.WriteInt(2);
         source.Dispose();
-        IndexInput link = dir2.OpenInput("link.txt", IOContext.DEFAULT);
+        IndexInput link = dir2.OpenInput("link.txt", IOContext.Default);
         // Rename while opening a hard-link file
         dir1.Rename("source.txt", "target.txt");
         link.Dispose();
-        IndexInput @in = dir1.OpenInput("target.txt", IOContext.DEFAULT);
+        IndexInput @in = dir1.OpenInput("target.txt", IOContext.Default);
         AssertEquals(2, @in.ReadInt());
         @in.Dispose();
         IOUtils.Dispose(dir1, dir2);

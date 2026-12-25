@@ -28,21 +28,21 @@ public sealed class ScandinavianNormalizer
     /// </summary>
     public enum Foldings
     {
-        AA,
-        AO,
-        AE,
-        OE,
-        OO
+        Aa,
+        Ao,
+        Ae,
+        Oe,
+        Oo
     }
 
     private readonly ISet<Foldings> foldings;
-    public static readonly ISet<Foldings> ALL_FOLDINGS = Collections.UnmodifiableSet(EnumSet<Foldings>.AllOf(typeof(Foldings)));
+    public static readonly ISet<Foldings> AllFoldings = Collections.UnmodifiableSet(EnumSet<Foldings>.AllOf(typeof(Foldings)));
     // Å
-    internal static readonly char AA = 'Å';
+    internal static readonly char Aa = 'Å';
     // å
     internal static readonly char aa = 'å';
     // Æ
-    internal static readonly char AE = 'Æ';
+    internal static readonly char Ae = 'Æ';
     // æ
     internal static readonly char ae = 'æ';
     // Ä
@@ -50,7 +50,7 @@ public sealed class ScandinavianNormalizer
     // ä
     internal static readonly char ae_se = 'ä';
     // Ø
-    internal static readonly char OE = 'Ø';
+    internal static readonly char Oe = 'Ø';
     // ø
     internal static readonly char oe = 'ø';
     // Ö
@@ -73,7 +73,7 @@ public sealed class ScandinavianNormalizer
             }
             else if (buffer[i] == AE_se)
             {
-                buffer[i] = AE;
+                buffer[i] = Ae;
             }
             else if (buffer[i] == oe_se)
             {
@@ -81,39 +81,39 @@ public sealed class ScandinavianNormalizer
             }
             else if (buffer[i] == OE_se)
             {
-                buffer[i] = OE;
+                buffer[i] = Oe;
             }
             else if (length - 1 > i)
             {
-                if (buffer[i] == 'a' && (foldings.Contains(Foldings.AA) && (buffer[i + 1] == 'a' || buffer[i + 1] == 'A') || foldings.Contains(Foldings.AO) && (buffer[i + 1] == 'o' || buffer[i + 1] == 'O')))
+                if (buffer[i] == 'a' && (foldings.Contains(Foldings.Aa) && (buffer[i + 1] == 'a' || buffer[i + 1] == 'A') || foldings.Contains(Foldings.Ao) && (buffer[i + 1] == 'o' || buffer[i + 1] == 'O')))
                 {
                     length = StemmerUtil.Delete(buffer, i + 1, length);
                     buffer[i] = aa;
                 }
-                else if (buffer[i] == 'A' && (foldings.Contains(Foldings.AA) && (buffer[i + 1] == 'a' || buffer[i + 1] == 'A') || foldings.Contains(Foldings.AO) && (buffer[i + 1] == 'o' || buffer[i + 1] == 'O')))
+                else if (buffer[i] == 'A' && (foldings.Contains(Foldings.Aa) && (buffer[i + 1] == 'a' || buffer[i + 1] == 'A') || foldings.Contains(Foldings.Ao) && (buffer[i + 1] == 'o' || buffer[i + 1] == 'O')))
                 {
                     length = StemmerUtil.Delete(buffer, i + 1, length);
-                    buffer[i] = AA;
+                    buffer[i] = Aa;
                 }
-                else if (buffer[i] == 'a' && foldings.Contains(Foldings.AE) && (buffer[i + 1] == 'e' || buffer[i + 1] == 'E'))
+                else if (buffer[i] == 'a' && foldings.Contains(Foldings.Ae) && (buffer[i + 1] == 'e' || buffer[i + 1] == 'E'))
                 {
                     length = StemmerUtil.Delete(buffer, i + 1, length);
                     buffer[i] = ae;
                 }
-                else if (buffer[i] == 'A' && foldings.Contains(Foldings.AE) && (buffer[i + 1] == 'e' || buffer[i + 1] == 'E'))
+                else if (buffer[i] == 'A' && foldings.Contains(Foldings.Ae) && (buffer[i + 1] == 'e' || buffer[i + 1] == 'E'))
                 {
                     length = StemmerUtil.Delete(buffer, i + 1, length);
-                    buffer[i] = AE;
+                    buffer[i] = Ae;
                 }
-                else if (buffer[i] == 'o' && (foldings.Contains(Foldings.OE) && (buffer[i + 1] == 'e' || buffer[i + 1] == 'E') || foldings.Contains(Foldings.OO) && (buffer[i + 1] == 'o' || buffer[i + 1] == 'O')))
+                else if (buffer[i] == 'o' && (foldings.Contains(Foldings.Oe) && (buffer[i + 1] == 'e' || buffer[i + 1] == 'E') || foldings.Contains(Foldings.Oo) && (buffer[i + 1] == 'o' || buffer[i + 1] == 'O')))
                 {
                     length = StemmerUtil.Delete(buffer, i + 1, length);
                     buffer[i] = oe;
                 }
-                else if (buffer[i] == 'O' && (foldings.Contains(Foldings.OE) && (buffer[i + 1] == 'e' || buffer[i + 1] == 'E') || foldings.Contains(Foldings.OO) && (buffer[i + 1] == 'o' || buffer[i + 1] == 'O')))
+                else if (buffer[i] == 'O' && (foldings.Contains(Foldings.Oe) && (buffer[i + 1] == 'e' || buffer[i + 1] == 'E') || foldings.Contains(Foldings.Oo) && (buffer[i + 1] == 'o' || buffer[i + 1] == 'O')))
                 {
                     length = StemmerUtil.Delete(buffer, i + 1, length);
-                    buffer[i] = OE;
+                    buffer[i] = Oe;
                 }
             }
         }

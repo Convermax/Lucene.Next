@@ -19,7 +19,7 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
 
     public virtual void TestAeFolding()
     {
-        Analyzer analyzer = CreateAnalyzer(Set.Of(Foldings.AE));
+        Analyzer analyzer = CreateAnalyzer(Set.Of(Foldings.Ae));
         CheckOneTerm(analyzer, "aa", "aa");
         CheckOneTerm(analyzer, "ao", "ao");
         CheckOneTerm(analyzer, "ae", "æ");
@@ -33,7 +33,7 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
 
     public virtual void TestAaFolding()
     {
-        Analyzer analyzer = CreateAnalyzer(Set.Of(Foldings.AA));
+        Analyzer analyzer = CreateAnalyzer(Set.Of(Foldings.Aa));
         CheckOneTerm(analyzer, "aa", "å");
         CheckOneTerm(analyzer, "aA", "å");
         CheckOneTerm(analyzer, "Aa", "Å");
@@ -47,7 +47,7 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
 
     public virtual void TestOeFolding()
     {
-        Analyzer analyzer = CreateAnalyzer(Set.Of(Foldings.OE));
+        Analyzer analyzer = CreateAnalyzer(Set.Of(Foldings.Oe));
         CheckOneTerm(analyzer, "aa", "aa");
         CheckOneTerm(analyzer, "ao", "ao");
         CheckOneTerm(analyzer, "ae", "ae");
@@ -61,7 +61,7 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
 
     public virtual void TestOoFolding()
     {
-        Analyzer analyzer = CreateAnalyzer(Set.Of(Foldings.OO));
+        Analyzer analyzer = CreateAnalyzer(Set.Of(Foldings.Oo));
         CheckOneTerm(analyzer, "aa", "aa");
         CheckOneTerm(analyzer, "ao", "ao");
         CheckOneTerm(analyzer, "ae", "ae");
@@ -75,7 +75,7 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
 
     public virtual void TestAoFolding()
     {
-        Analyzer analyzer = CreateAnalyzer(Set.Of(Foldings.AO));
+        Analyzer analyzer = CreateAnalyzer(Set.Of(Foldings.Ao));
         CheckOneTerm(analyzer, "aa", "aa");
         CheckOneTerm(analyzer, "ao", "å");
         CheckOneTerm(analyzer, "aO", "å");
@@ -126,7 +126,7 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
 
         public override TokenStreamComponents CreateComponents(string field)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             TokenStream stream = new AnonymousTokenFilter(tokenizer, foldings);
             return new TokenStreamComponents(tokenizer, stream);
         }

@@ -7,9 +7,9 @@ public class StackWalker
 {
     public enum Option
     {
-        RETAIN_CLASS_REFERENCE,
-        SHOW_REFLECT_FRAMES,
-        SHOW_HIDDEN_FRAMES
+        RetainClassReference,
+        ShowReflectFrames,
+        ShowHiddenFrames
     }
 
     public static StackWalker GetInstance(params Option[] options) => new StackWalker();

@@ -52,7 +52,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         }
         catch (Exception tme)
         {
-            IMessage message = new MessageImpl(QueryParserMessages.INVALID_SYNTAX_CANNOT_PARSE, query, tme.GetMessage());
+            IMessage message = new MessageImpl(QueryParserMessages.InvalidSyntaxCannotParse, query, tme.GetMessage());
             QueryNodeParseException e = new QueryNodeParseException(tme);
             e.SetQuery(query);
             e.SetNonLocalizedMessage(message);
@@ -93,17 +93,17 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
             clauses.Add(node);
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case NOT:
-                case FN_PREFIX:
-                case PLUS:
-                case MINUS:
-                case QUOTED:
-                case NUMBER:
-                case TERM:
-                case REGEXPTERM:
-                case RANGEIN_START:
-                case RANGEEX_START:
-                case LPAREN:
+                case Not:
+                case FnPrefix:
+                case Plus:
+                case Minus:
+                case Quoted:
+                case number:
+                case term:
+                case Regexpterm:
+                case RangeinStart:
+                case RangeexStart:
+                case Lparen:
                     {
                         break;
                     }
@@ -122,7 +122,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         if (clauses.Count == 1)
         {
             IQueryNode first = clauses[0];
-            if (first is ModifierQueryNode && ((ModifierQueryNode)(first)).GetModifier() == ModifierQueryNode.Modifier.MOD_NOT)
+            if (first is ModifierQueryNode && ((ModifierQueryNode)(first)).GetModifier() == ModifierQueryNode.Modifier.ModNot)
             {
                 clauses[0] = new BooleanQueryNode(Collections.SingletonList(first));
             }
@@ -146,7 +146,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case OR:
+                case or:
                     {
                         break;
                     }
@@ -156,7 +156,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                     goto breakLabel2;
             }
 
-            JjConsumeToken(OR);
+            JjConsumeToken(or);
             node = ConjQuery(field);
             clauses.Add(node);
         }
@@ -181,7 +181,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case AND:
+                case And:
                     {
                         break;
                     }
@@ -191,7 +191,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                     goto breakLabel3;
             }
 
-            JjConsumeToken(AND);
+            JjConsumeToken(And);
             node = ModClause(field);
             clauses.Add(node);
         }
@@ -209,36 +209,36 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private IQueryNode ModClause(ICharSequence field)
     {
         IQueryNode q;
-        ModifierQueryNode.Modifier modifier = ModifierQueryNode.Modifier.MOD_NONE;
+        ModifierQueryNode.Modifier modifier = ModifierQueryNode.Modifier.ModNone;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case NOT:
-            case PLUS:
-            case MINUS:
+            case Not:
+            case Plus:
+            case Minus:
                 {
                     switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
-                        case PLUS:
+                        case Plus:
                             {
-                                JjConsumeToken(PLUS);
-                                modifier = ModifierQueryNode.Modifier.MOD_REQ;
+                                JjConsumeToken(Plus);
+                                modifier = ModifierQueryNode.Modifier.ModReq;
                                 break;
                             }
 
-                        case NOT:
-                        case MINUS:
+                        case Not:
+                        case Minus:
                             {
                                 switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                                 {
-                                    case MINUS:
+                                    case Minus:
                                         {
-                                            JjConsumeToken(MINUS);
+                                            JjConsumeToken(Minus);
                                             break;
                                         }
 
-                                    case NOT:
+                                    case Not:
                                         {
-                                            JjConsumeToken(NOT);
+                                            JjConsumeToken(Not);
                                             break;
                                         }
 
@@ -249,7 +249,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                                         break;
                                 }
 
-                                modifier = ModifierQueryNode.Modifier.MOD_NOT;
+                                modifier = ModifierQueryNode.Modifier.ModNot;
                                 break;
                             }
 
@@ -269,7 +269,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         }
 
         q = Clause(field);
-        if (modifier != ModifierQueryNode.Modifier.MOD_NONE)
+        if (modifier != ModifierQueryNode.Modifier.ModNone)
         {
             q = new ModifierQueryNode(q, modifier);
         }
@@ -293,29 +293,29 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         {
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case FN_PREFIX:
-                case QUOTED:
-                case NUMBER:
-                case TERM:
-                case REGEXPTERM:
-                case RANGEIN_START:
-                case RANGEEX_START:
-                case LPAREN:
+                case FnPrefix:
+                case Quoted:
+                case number:
+                case term:
+                case Regexpterm:
+                case RangeinStart:
+                case RangeexStart:
+                case Lparen:
                     {
                         if (Jj_2_1(2))
                         {
                             field = FieldName();
                             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                             {
-                                case OP_COLON:
+                                case OpColon:
                                     {
-                                        JjConsumeToken(OP_COLON);
+                                        JjConsumeToken(OpColon);
                                         break;
                                     }
 
-                                case OP_EQUAL:
+                                case OpEqual:
                                     {
-                                        JjConsumeToken(OP_EQUAL);
+                                        JjConsumeToken(OpEqual);
                                         break;
                                     }
 
@@ -338,16 +338,16 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                         {
                             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                             {
-                                case LPAREN:
+                                case Lparen:
                                     {
                                         q = GroupingExpr(field);
                                         break;
                                     }
 
-                                case FN_PREFIX:
-                                case QUOTED:
-                                case NUMBER:
-                                case TERM:
+                                case FnPrefix:
+                                case Quoted:
+                                case number:
+                                case term:
                                     {
                                         q = IntervalExpr(field);
                                         break;
@@ -383,7 +383,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private ICharSequence FieldName()
     {
         Token name;
-        name = JjConsumeToken(TERM);
+        name = JjConsumeToken(term);
         {
             if ("" != null)
                 return DiscardEscapeChar(name.image);
@@ -396,12 +396,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IQueryNode q;
         Token boost, minShouldMatch = null;
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(Lparen);
         q = Query(field);
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case CARAT:
+            case Carat:
                 {
                     q = Boost(q);
                     break;
@@ -417,7 +417,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
             case 56:
                 {
                     JjConsumeToken(56);
-                    minShouldMatch = JjConsumeToken(NUMBER);
+                    minShouldMatch = JjConsumeToken(number);
                     break;
                 }
 
@@ -648,20 +648,20 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         IntervalFunction source;
         List<IntervalFunction> sources = new List<IntervalFunction>();
         Token minShouldMatch;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(ATLEAST);
-        JjConsumeToken(LPAREN);
-        minShouldMatch = JjConsumeToken(NUMBER);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(Atleast);
+        JjConsumeToken(Lparen);
+        minShouldMatch = JjConsumeToken(number);
         while (true)
         {
             source = IntervalFun();
             sources.Add(source);
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case FN_PREFIX:
-                case QUOTED:
-                case NUMBER:
-                case TERM:
+                case FnPrefix:
+                case Quoted:
+                case number:
+                case term:
                     {
                         break;
                     }
@@ -674,7 +674,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     breakLabel4:;
 
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new AtLeast(ParseInt(minShouldMatch), sources);
@@ -687,12 +687,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction source;
         Token maxWidth;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(MAXWIDTH);
-        JjConsumeToken(LPAREN);
-        maxWidth = JjConsumeToken(NUMBER);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(Maxwidth);
+        JjConsumeToken(Lparen);
+        maxWidth = JjConsumeToken(number);
         source = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new MaxWidth(ParseInt(maxWidth), source);
@@ -705,12 +705,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction source;
         Token maxGaps;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(MAXGAPS);
-        JjConsumeToken(LPAREN);
-        maxGaps = JjConsumeToken(NUMBER);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(Maxgaps);
+        JjConsumeToken(Lparen);
+        maxGaps = JjConsumeToken(number);
         source = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new MaxGaps(ParseInt(maxGaps), source);
@@ -723,19 +723,19 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction source;
         List<IntervalFunction> sources = new List<IntervalFunction>();
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(UNORDERED);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(unordered);
+        JjConsumeToken(Lparen);
         while (true)
         {
             source = IntervalFun();
             sources.Add(source);
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case FN_PREFIX:
-                case QUOTED:
-                case NUMBER:
-                case TERM:
+                case FnPrefix:
+                case Quoted:
+                case number:
+                case term:
                     {
                         break;
                     }
@@ -748,7 +748,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     breakLabel5:;
 
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new Unordered(sources);
@@ -760,12 +760,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private IntervalFunction IntervalUnorderedNoOverlaps()
     {
         IntervalFunction a, b;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(UNORDERED_NO_OVERLAPS);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(unorderedNoOverlaps);
+        JjConsumeToken(Lparen);
         a = IntervalFun();
         b = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new UnorderedNoOverlaps(a, b);
@@ -778,19 +778,19 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction source;
         List<IntervalFunction> sources = new List<IntervalFunction>();
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(ORDERED);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(ordered);
+        JjConsumeToken(Lparen);
         while (true)
         {
             source = IntervalFun();
             sources.Add(source);
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case FN_PREFIX:
-                case QUOTED:
-                case NUMBER:
-                case TERM:
+                case FnPrefix:
+                case Quoted:
+                case number:
+                case term:
                     {
                         break;
                     }
@@ -803,7 +803,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     breakLabel6:;
 
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new Ordered(sources);
@@ -816,19 +816,19 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction source;
         List<IntervalFunction> sources = new List<IntervalFunction>();
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(FN_OR);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(FnOr);
+        JjConsumeToken(Lparen);
         while (true)
         {
             source = IntervalFun();
             sources.Add(source);
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case FN_PREFIX:
-                case QUOTED:
-                case NUMBER:
-                case TERM:
+                case FnPrefix:
+                case Quoted:
+                case number:
+                case term:
                     {
                         break;
                     }
@@ -841,7 +841,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     breakLabel7:;
 
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new Or(sources);
@@ -854,19 +854,19 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction source;
         List<IntervalFunction> sources = new List<IntervalFunction>();
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(PHRASE);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(phrase);
+        JjConsumeToken(Lparen);
         while (true)
         {
             source = IntervalFun();
             sources.Add(source);
             switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
-                case FN_PREFIX:
-                case QUOTED:
-                case NUMBER:
-                case TERM:
+                case FnPrefix:
+                case Quoted:
+                case number:
+                case term:
                     {
                         break;
                     }
@@ -879,7 +879,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     breakLabel8:;
 
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new Phrase(sources);
@@ -892,12 +892,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction source;
         IntervalFunction reference;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(BEFORE);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(before);
+        JjConsumeToken(Lparen);
         source = IntervalFun();
         reference = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new Before(source, reference);
@@ -910,12 +910,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction source;
         IntervalFunction reference;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(AFTER);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(after);
+        JjConsumeToken(Lparen);
         source = IntervalFun();
         reference = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new After(source, reference);
@@ -928,12 +928,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction big;
         IntervalFunction small;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(CONTAINING);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(containing);
+        JjConsumeToken(Lparen);
         big = IntervalFun();
         small = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new Containing(big, small);
@@ -946,12 +946,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction minuend;
         IntervalFunction subtrahend;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(NOT_CONTAINING);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(notContaining);
+        JjConsumeToken(Lparen);
         minuend = IntervalFun();
         subtrahend = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new NotContaining(minuend, subtrahend);
@@ -964,12 +964,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction big;
         IntervalFunction small;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(CONTAINED_BY);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(containedBy);
+        JjConsumeToken(Lparen);
         small = IntervalFun();
         big = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new ContainedBy(small, big);
@@ -982,12 +982,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction big;
         IntervalFunction small;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(NOT_CONTAINED_BY);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(notContainedBy);
+        JjConsumeToken(Lparen);
         small = IntervalFun();
         big = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new NotContainedBy(small, big);
@@ -1000,13 +1000,13 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction source, reference;
         Token positions;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(WITHIN);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(within);
+        JjConsumeToken(Lparen);
         source = IntervalFun();
-        positions = JjConsumeToken(NUMBER);
+        positions = JjConsumeToken(number);
         reference = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new Within(source, ParseInt(positions), reference);
@@ -1019,13 +1019,13 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction source;
         Token before, after;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(EXTEND);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(extend);
+        JjConsumeToken(Lparen);
         source = IntervalFun();
-        before = JjConsumeToken(NUMBER);
-        after = JjConsumeToken(NUMBER);
-        JjConsumeToken(RPAREN);
+        before = JjConsumeToken(number);
+        after = JjConsumeToken(number);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new Extend(source, ParseInt(before), ParseInt(after));
@@ -1038,13 +1038,13 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IntervalFunction minuend, subtrahend;
         Token positions;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(NOT_WITHIN);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(notWithin);
+        JjConsumeToken(Lparen);
         minuend = IntervalFun();
-        positions = JjConsumeToken(NUMBER);
+        positions = JjConsumeToken(number);
         subtrahend = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new NotWithin(minuend, ParseInt(positions), subtrahend);
@@ -1056,12 +1056,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private IntervalFunction IntervalOverlapping()
     {
         IntervalFunction source, reference;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(OVERLAPPING);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(overlapping);
+        JjConsumeToken(Lparen);
         source = IntervalFun();
         reference = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new Overlapping(source, reference);
@@ -1073,12 +1073,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private IntervalFunction IntervalNonOverlapping()
     {
         IntervalFunction minuend, subtrahend;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(NON_OVERLAPPING);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(nonOverlapping);
+        JjConsumeToken(Lparen);
         minuend = IntervalFun();
         subtrahend = IntervalFun();
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new NonOverlapping(minuend, subtrahend);
@@ -1091,25 +1091,25 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         string wildcard;
         Token maxExpansions = null;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(WILDCARD);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(IStandardSyntaxParserConstants.wildcard);
+        JjConsumeToken(Lparen);
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case NUMBER:
-            case TERM:
+            case number:
+            case term:
                 {
                     switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
-                        case TERM:
+                        case term:
                             {
-                                JjConsumeToken(TERM);
+                                JjConsumeToken(term);
                                 break;
                             }
 
-                        case NUMBER:
+                        case number:
                             {
-                                JjConsumeToken(NUMBER);
+                                JjConsumeToken(number);
                                 break;
                             }
 
@@ -1124,9 +1124,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                     break;
                 }
 
-            case QUOTED:
+            case Quoted:
                 {
-                    JjConsumeToken(QUOTED);
+                    JjConsumeToken(Quoted);
                     wildcard = token.image.Substring(1, token.image.Length() - 1);
                     break;
                 }
@@ -1140,9 +1140,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case NUMBER:
+            case number:
                 {
-                    maxExpansions = JjConsumeToken(NUMBER);
+                    maxExpansions = JjConsumeToken(number);
                     break;
                 }
 
@@ -1151,7 +1151,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 break;
         }
 
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new Wildcard(wildcard, maxExpansions == null ? 0 : ParseInt(maxExpansions));
@@ -1165,25 +1165,25 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         string term;
         Token maxEdits = null;
         Token maxExpansions = null;
-        JjConsumeToken(FN_PREFIX);
-        JjConsumeToken(FUZZYTERM);
-        JjConsumeToken(LPAREN);
+        JjConsumeToken(FnPrefix);
+        JjConsumeToken(Fuzzyterm);
+        JjConsumeToken(Lparen);
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case NUMBER:
-            case TERM:
+            case number:
+            case IStandardSyntaxParserConstants.term:
                 {
                     switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
-                        case TERM:
+                        case IStandardSyntaxParserConstants.term:
                             {
-                                JjConsumeToken(TERM);
+                                JjConsumeToken(IStandardSyntaxParserConstants.term);
                                 break;
                             }
 
-                        case NUMBER:
+                        case number:
                             {
-                                JjConsumeToken(NUMBER);
+                                JjConsumeToken(number);
                                 break;
                             }
 
@@ -1198,9 +1198,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                     break;
                 }
 
-            case QUOTED:
+            case Quoted:
                 {
-                    JjConsumeToken(QUOTED);
+                    JjConsumeToken(Quoted);
                     term = token.image.Substring(1, token.image.Length() - 1);
                     break;
                 }
@@ -1214,7 +1214,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
         if (Jj_2_26(2))
         {
-            maxEdits = JjConsumeToken(NUMBER);
+            maxEdits = JjConsumeToken(number);
         }
         else
         {
@@ -1222,13 +1222,13 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
         if (Jj_2_27(2))
         {
-            maxExpansions = JjConsumeToken(NUMBER);
+            maxExpansions = JjConsumeToken(number);
         }
         else
         {
         }
 
-        JjConsumeToken(RPAREN);
+        JjConsumeToken(Rparen);
         {
             if ("" != null)
                 return new FuzzyTerm(term, maxEdits == null ? null : ParseInt(maxEdits), maxExpansions == null ? null : ParseInt(maxExpansions));
@@ -1241,9 +1241,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case QUOTED:
+            case Quoted:
                 {
-                    JjConsumeToken(QUOTED);
+                    JjConsumeToken(Quoted);
                     {
                         if ("" != null)
                             return new AnalyzedText(token.image.Substring(1, token.image.Length() - 1));
@@ -1252,20 +1252,20 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                     break;
                 }
 
-            case NUMBER:
-            case TERM:
+            case number:
+            case term:
                 {
                     switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
-                        case TERM:
+                        case term:
                             {
-                                JjConsumeToken(TERM);
+                                JjConsumeToken(term);
                                 break;
                             }
 
-                        case NUMBER:
+                        case number:
                             {
-                                JjConsumeToken(NUMBER);
+                                JjConsumeToken(number);
                                 break;
                             }
 
@@ -1297,8 +1297,8 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private IQueryNode Boost(IQueryNode node)
     {
         Token boost;
-        JjConsumeToken(CARAT);
-        boost = JjConsumeToken(NUMBER);
+        JjConsumeToken(Carat);
+        boost = JjConsumeToken(number);
         {
             if ("" != null)
                 return node == null ? node : new BoostQueryNode(node, ParseFloat(boost));
@@ -1310,10 +1310,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private IQueryNode FuzzyOp(ICharSequence field, Token term, IQueryNode node)
     {
         Token similarity = null;
-        JjConsumeToken(TILDE);
+        JjConsumeToken(Tilde);
         if (Jj_2_28(2))
         {
-            similarity = JjConsumeToken(NUMBER);
+            similarity = JjConsumeToken(number);
         }
         else
         {
@@ -1327,14 +1327,14 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
             {
                 {
                     if (true)
-                        throw new ParseException(new MessageImpl(QueryParserMessages.INVALID_SYNTAX_FUZZY_LIMITS));
+                        throw new ParseException(new MessageImpl(QueryParserMessages.InvalidSyntaxFuzzyLimits));
                 }
             }
             else if (fms >= 1.0F && fms != (int)(fms))
             {
                 {
                     if (true)
-                        throw new ParseException(new MessageImpl(QueryParserMessages.INVALID_SYNTAX_FUZZY_EDITS));
+                        throw new ParseException(new MessageImpl(QueryParserMessages.InvalidSyntaxFuzzyEdits));
                 }
             }
         }
@@ -1355,27 +1355,27 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         field = FieldName();
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case OP_LESSTHAN:
+            case OpLessthan:
                 {
-                    JjConsumeToken(OP_LESSTHAN);
+                    JjConsumeToken(OpLessthan);
                     break;
                 }
 
-            case OP_LESSTHANEQ:
+            case OpLessthaneq:
                 {
-                    JjConsumeToken(OP_LESSTHANEQ);
+                    JjConsumeToken(OpLessthaneq);
                     break;
                 }
 
-            case OP_MORETHAN:
+            case OpMorethan:
                 {
-                    JjConsumeToken(OP_MORETHAN);
+                    JjConsumeToken(OpMorethan);
                     break;
                 }
 
-            case OP_MORETHANEQ:
+            case OpMorethaneq:
                 {
-                    JjConsumeToken(OP_MORETHANEQ);
+                    JjConsumeToken(OpMorethaneq);
                     break;
                 }
 
@@ -1389,21 +1389,21 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         @operator = token;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case TERM:
+            case IStandardSyntaxParserConstants.term:
                 {
-                    JjConsumeToken(TERM);
+                    JjConsumeToken(IStandardSyntaxParserConstants.term);
                     break;
                 }
 
-            case QUOTED:
+            case Quoted:
                 {
-                    JjConsumeToken(QUOTED);
+                    JjConsumeToken(Quoted);
                     break;
                 }
 
-            case NUMBER:
+            case number:
                 {
-                    JjConsumeToken(NUMBER);
+                    JjConsumeToken(number);
                     break;
                 }
 
@@ -1415,32 +1415,32 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         }
 
         term = token;
-        if (term.kind == QUOTED)
+        if (term.kind == Quoted)
         {
             term.image = term.image.Substring(1, term.image.Length() - 1);
         }
 
         switch (@operator.kind)
         {
-            case OP_LESSTHAN:
+            case OpLessthan:
                 lowerInclusive = true;
                 upperInclusive = false;
                 qLower = new FieldQueryNode(field, "*", term.beginColumn, term.endColumn);
                 qUpper = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
                 break;
-            case OP_LESSTHANEQ:
+            case OpLessthaneq:
                 lowerInclusive = true;
                 upperInclusive = true;
                 qLower = new FieldQueryNode(field, "*", term.beginColumn, term.endColumn);
                 qUpper = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
                 break;
-            case OP_MORETHAN:
+            case OpMorethan:
                 lowerInclusive = false;
                 upperInclusive = true;
                 qLower = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
                 qUpper = new FieldQueryNode(field, "*", term.beginColumn, term.endColumn);
                 break;
-            case OP_MORETHANEQ:
+            case OpMorethaneq:
                 lowerInclusive = true;
                 upperInclusive = true;
                 qLower = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
@@ -1469,28 +1469,28 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         Token term, fuzzySlop = null;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case REGEXPTERM:
+            case Regexpterm:
                 {
-                    term = JjConsumeToken(REGEXPTERM);
+                    term = JjConsumeToken(Regexpterm);
                     string v = term.image.Substring(1, term.image.Length() - 1);
                     q = new RegexpQueryNode(field, v, 0, v.Length());
                     break;
                 }
 
-            case NUMBER:
-            case TERM:
+            case number:
+            case IStandardSyntaxParserConstants.term:
                 {
                     switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
-                        case TERM:
+                        case IStandardSyntaxParserConstants.term:
                             {
-                                term = JjConsumeToken(TERM);
+                                term = JjConsumeToken(IStandardSyntaxParserConstants.term);
                                 break;
                             }
 
-                        case NUMBER:
+                        case number:
                             {
-                                term = JjConsumeToken(NUMBER);
+                                term = JjConsumeToken(number);
                                 break;
                             }
 
@@ -1504,7 +1504,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                     q = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
                     switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
-                        case TILDE:
+                        case Tilde:
                             {
                                 q = FuzzyOp(field, term, q);
                                 break;
@@ -1518,14 +1518,14 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                     break;
                 }
 
-            case RANGEIN_START:
-            case RANGEEX_START:
+            case RangeinStart:
+            case RangeexStart:
                 {
                     q = TermRangeExpr(field);
                     break;
                 }
 
-            case QUOTED:
+            case Quoted:
                 {
                     q = QuotedTerm(field);
                     break;
@@ -1540,7 +1540,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case CARAT:
+            case Carat:
                 {
                     q = Boost(q);
                     break;
@@ -1563,15 +1563,15 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         IQueryNode q;
         Token term, slop;
-        term = JjConsumeToken(QUOTED);
+        term = JjConsumeToken(Quoted);
         string image = term.image.Substring(1, term.image.Length() - 1);
         q = new QuotedFieldQueryNode(field, DiscardEscapeChar(image), term.beginColumn + 1, term.endColumn - 1);
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case TILDE:
+            case Tilde:
                 {
-                    JjConsumeToken(TILDE);
-                    slop = JjConsumeToken(NUMBER);
+                    JjConsumeToken(Tilde);
+                    slop = JjConsumeToken(number);
                     q = new SlopQueryNode(q, ParseInt(slop));
                     break;
                 }
@@ -1596,16 +1596,16 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         bool rightInclusive = false;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case RANGEIN_START:
+            case RangeinStart:
                 {
-                    JjConsumeToken(RANGEIN_START);
+                    JjConsumeToken(RangeinStart);
                     leftInclusive = true;
                     break;
                 }
 
-            case RANGEEX_START:
+            case RangeexStart:
                 {
-                    JjConsumeToken(RANGEEX_START);
+                    JjConsumeToken(RangeexStart);
                     break;
                 }
 
@@ -1618,21 +1618,21 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case RANGE_GOOP:
+            case RangeGoop:
                 {
-                    JjConsumeToken(RANGE_GOOP);
+                    JjConsumeToken(RangeGoop);
                     break;
                 }
 
-            case RANGE_QUOTED:
+            case RangeQuoted:
                 {
-                    JjConsumeToken(RANGE_QUOTED);
+                    JjConsumeToken(RangeQuoted);
                     break;
                 }
 
-            case RANGE_TO:
+            case RangeTo:
                 {
-                    JjConsumeToken(RANGE_TO);
+                    JjConsumeToken(RangeTo);
                     break;
                 }
 
@@ -1644,24 +1644,24 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         }
 
         left = token;
-        JjConsumeToken(RANGE_TO);
+        JjConsumeToken(RangeTo);
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case RANGE_GOOP:
+            case RangeGoop:
                 {
-                    JjConsumeToken(RANGE_GOOP);
+                    JjConsumeToken(RangeGoop);
                     break;
                 }
 
-            case RANGE_QUOTED:
+            case RangeQuoted:
                 {
-                    JjConsumeToken(RANGE_QUOTED);
+                    JjConsumeToken(RangeQuoted);
                     break;
                 }
 
-            case RANGE_TO:
+            case RangeTo:
                 {
-                    JjConsumeToken(RANGE_TO);
+                    JjConsumeToken(RangeTo);
                     break;
                 }
 
@@ -1675,16 +1675,16 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         right = token;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
-            case RANGEIN_END:
+            case RangeinEnd:
                 {
-                    JjConsumeToken(RANGEIN_END);
+                    JjConsumeToken(RangeinEnd);
                     rightInclusive = true;
                     break;
                 }
 
-            case RANGEEX_END:
+            case RangeexEnd:
                 {
-                    JjConsumeToken(RANGEEX_END);
+                    JjConsumeToken(RangeexEnd);
                     break;
                 }
 
@@ -1695,12 +1695,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 break;
         }
 
-        if (left.kind == RANGE_QUOTED)
+        if (left.kind == RangeQuoted)
         {
             left.image = left.image.Substring(1, left.image.Length() - 1);
         }
 
-        if (right.kind == RANGE_QUOTED)
+        if (right.kind == RangeQuoted)
         {
             right.image = right.image.Substring(1, right.image.Length() - 1);
         }
@@ -2221,18 +2221,18 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_IntervalUnorderedNoOverlaps_464_3_17()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(UNORDERED_NO_OVERLAPS))
+        if (JjScanToken(unorderedNoOverlaps))
             return true;
         return false;
     }
 
     private bool Jj_3R_IntervalContainedBy_556_3_25()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(CONTAINED_BY))
+        if (JjScanToken(containedBy))
             return true;
         return false;
     }
@@ -2263,41 +2263,41 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_IntervalWildcard_646_3_19()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(WILDCARD))
+        if (JjScanToken(wildcard))
             return true;
         return false;
     }
 
     private bool Jj_3R_QuotedTerm_833_5_47()
     {
-        if (JjScanToken(TILDE))
+        if (JjScanToken(Tilde))
             return true;
         return false;
     }
 
     private bool Jj_3R_IntervalUnordered_453_3_16()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(UNORDERED))
+        if (JjScanToken(unordered))
             return true;
         return false;
     }
 
     private bool Jj_3R_IntervalNotContaining_545_3_24()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(NOT_CONTAINING))
+        if (JjScanToken(notContaining))
             return true;
         return false;
     }
 
     private bool Jj_3R_QuotedTerm_828_3_43()
     {
-        if (JjScanToken(QUOTED))
+        if (JjScanToken(Quoted))
             return true;
         Token xsp;
         xsp = jj_scanpos;
@@ -2308,50 +2308,50 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_IntervalNonOverlapping_635_3_30()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(NON_OVERLAPPING))
+        if (JjScanToken(nonOverlapping))
             return true;
         return false;
     }
 
     private bool Jj_3R_IntervalMaxGaps_441_3_14()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(MAXGAPS))
+        if (JjScanToken(Maxgaps))
             return true;
         return false;
     }
 
     private bool Jj_3_28()
     {
-        if (JjScanToken(NUMBER))
+        if (JjScanToken(number))
             return true;
         return false;
     }
 
     private bool Jj_3R_IntervalContaining_534_3_23()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(CONTAINING))
+        if (JjScanToken(containing))
             return true;
         return false;
     }
 
     private bool Jj_3R_FieldName_343_3_9()
     {
-        if (JjScanToken(TERM))
+        if (JjScanToken(term))
             return true;
         return false;
     }
 
     private bool Jj_3R_IntervalOverlapping_625_3_29()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(OVERLAPPING))
+        if (JjScanToken(overlapping))
             return true;
         return false;
     }
@@ -2372,7 +2372,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_FuzzyOp_716_3_45()
     {
-        if (JjScanToken(TILDE))
+        if (JjScanToken(Tilde))
             return true;
         return false;
     }
@@ -2400,9 +2400,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_IntervalMaxWidth_429_3_13()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(MAXWIDTH))
+        if (JjScanToken(Maxwidth))
             return true;
         return false;
     }
@@ -2426,9 +2426,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_IntervalAfter_523_3_20()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(AFTER))
+        if (JjScanToken(after))
             return true;
         return false;
     }
@@ -2458,25 +2458,25 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_Term_798_8_34()
     {
-        if (JjScanToken(REGEXPTERM))
+        if (JjScanToken(Regexpterm))
             return true;
         return false;
     }
 
     private bool Jj_3R_IntervalNotWithin_610_3_28()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(NOT_WITHIN))
+        if (JjScanToken(notWithin))
             return true;
         return false;
     }
 
     private bool Jj_3R_IntervalBefore_512_3_21()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(BEFORE))
+        if (JjScanToken(before))
             return true;
         return false;
     }
@@ -2508,16 +2508,16 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_IntervalAtLeast_417_3_12()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(ATLEAST))
+        if (JjScanToken(Atleast))
             return true;
         return false;
     }
 
     private bool Jj_3R_Boost_699_3_44()
     {
-        if (JjScanToken(CARAT))
+        if (JjScanToken(Carat))
             return true;
         return false;
     }
@@ -2559,9 +2559,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_IntervalPhrase_500_3_22()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(PHRASE))
+        if (JjScanToken(phrase))
             return true;
         return false;
     }
@@ -2575,9 +2575,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_IntervalExtend_594_3_31()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(EXTEND))
+        if (JjScanToken(extend))
             return true;
         return false;
     }
@@ -2619,7 +2619,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_IntervalText_684_5_39()
     {
-        if (JjScanToken(QUOTED))
+        if (JjScanToken(Quoted))
             return true;
         return false;
     }
@@ -2696,9 +2696,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_IntervalOr_488_3_18()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(FN_OR))
+        if (JjScanToken(FnOr))
             return true;
         return false;
     }
@@ -2740,48 +2740,48 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3_27()
     {
-        if (JjScanToken(NUMBER))
+        if (JjScanToken(number))
             return true;
         return false;
     }
 
     private bool Jj_3R_IntervalWithin_578_3_27()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(WITHIN))
+        if (JjScanToken(within))
             return true;
         return false;
     }
 
     private bool Jj_3_26()
     {
-        if (JjScanToken(NUMBER))
+        if (JjScanToken(number))
             return true;
         return false;
     }
 
     private bool Jj_3R_TermRangeExpr_855_6_46()
     {
-        if (JjScanToken(RANGEIN_START))
+        if (JjScanToken(RangeinStart))
             return true;
         return false;
     }
 
     private bool Jj_3R_IntervalOrdered_476_3_15()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(ORDERED))
+        if (JjScanToken(ordered))
             return true;
         return false;
     }
 
     private bool Jj_3R_IntervalFuzzyTerm_665_3_32()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(FUZZYTERM))
+        if (JjScanToken(Fuzzyterm))
             return true;
         return false;
     }
@@ -2814,9 +2814,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private bool Jj_3R_IntervalNotContainedBy_567_3_26()
     {
-        if (JjScanToken(FN_PREFIX))
+        if (JjScanToken(FnPrefix))
             return true;
-        if (JjScanToken(NOT_CONTAINED_BY))
+        if (JjScanToken(notContainedBy))
             return true;
         return false;
     }

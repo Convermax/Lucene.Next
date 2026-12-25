@@ -6,7 +6,7 @@ namespace Lucene.Tests.Analysis;
 
 public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter.Position>
 {
-    private static readonly bool DEBUG = false;
+    private static readonly bool Debug = false;
     private readonly ICharTermAttribute termAtt;
     private Random random;
     private readonly long seed;
@@ -32,7 +32,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
 
     public override bool IncrementToken()
     {
-        if (DEBUG)
+        if (Debug)
         {
             JavaSystem.Out.Println("\n" + Thread.CurrentThread.GetName() + ": MRLTF.incrToken");
         }
@@ -45,7 +45,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
                 {
                     if (!PeekToken())
                     {
-                        if (DEBUG)
+                        if (Debug)
                         {
                             JavaSystem.Out.Println("  peek; inputPos=" + inputPos + " END");
                         }
@@ -53,14 +53,14 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
                         break;
                     }
 
-                    if (DEBUG)
+                    if (Debug)
                     {
                         JavaSystem.Out.Println("  peek; inputPos=" + inputPos + " token=" + termAtt);
                     }
                 }
                 else
                 {
-                    if (DEBUG)
+                    if (Debug)
                     {
                         JavaSystem.Out.Println("  done peek");
                     }
@@ -73,14 +73,14 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
         bool result = NextToken();
         if (result)
         {
-            if (DEBUG)
+            if (Debug)
             {
                 JavaSystem.Out.Println("  return nextToken token=" + termAtt);
             }
         }
         else
         {
-            if (DEBUG)
+            if (Debug)
             {
                 JavaSystem.Out.Println("  return nextToken END");
             }

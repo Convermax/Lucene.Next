@@ -83,7 +83,7 @@ namespace Lucene.Codecs.SimpleText;
 /// </para>
 /// <code>
 ///  field myField
-///    type SORTED_SET
+///    type SortedSet
 ///    numvalues 10
 ///    maxLength 8
 ///    pattern 0

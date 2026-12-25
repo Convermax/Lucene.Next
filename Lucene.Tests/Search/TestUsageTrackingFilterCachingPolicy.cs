@@ -16,7 +16,7 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
 
     public virtual void TestNeverCacheMatchAll()
     {
-        Query q = MatchAllDocsQuery.INSTANCE;
+        Query q = MatchAllDocsQuery.Instance;
         UsageTrackingQueryCachingPolicy policy = new UsageTrackingQueryCachingPolicy();
         for (int i = 0; i < 1000; ++i)
         {
@@ -62,12 +62,12 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
         // Histories smaller than 64 use a single stripe; with the default (striped) history, bq could
         // land in q1's stripe, depending on its class hash, and push q1's earlier uses out of it.
         UsageTrackingQueryCachingPolicy policy = new UsageTrackingQueryCachingPolicy(31);
-        LRUQueryCache cache = new LRUQueryCache(10, long.MaxValue, (_) => true, Float.POSITIVE_INFINITY, 1, null);
+        LRUQueryCache cache = new LRUQueryCache(10, long.MaxValue, (_) => true, Float.PositiveInfinity, 1, null);
         searcher.SetQueryCache(cache);
         searcher.SetQueryCachingPolicy(policy);
         DummyQuery q1 = new DummyQuery(1);
         DummyQuery q2 = new DummyQuery(2);
-        BooleanQuery bq = new BooleanQuery.Builder().Add(q1, Occur.SHOULD).Add(q2, Occur.SHOULD).Build();
+        BooleanQuery bq = new BooleanQuery.Builder().Add(q1, Occur.Should).Add(q2, Occur.Should).Build();
         for (int i = 0; i < 3; ++i)
         {
             searcher.Count(bq);

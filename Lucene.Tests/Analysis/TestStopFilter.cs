@@ -7,12 +7,12 @@ namespace Lucene.Analysis;
 
 public class TestStopFilter : BaseTokenStreamTestCase
 {
-    private static readonly int MAX_NUMBER_OF_TOKENS = 50;
+    private static readonly int MaxNumberOfTokens = 50;
     public virtual void TestExactCase()
     {
         StringReader reader = new StringReader("Now is The Time");
         CharArraySet stopWords = new CharArraySet(AsSet("is", "the", "Time"), false);
-        MockTokenizer @in = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer @in = new MockTokenizer(MockTokenizer.Whitespace, false);
         @in.SetReader(reader);
         TokenStream stream = new StopFilter(@in, stopWords);
         AssertTokenStreamContents(stream, new string[] { "Now", "The" });
@@ -28,7 +28,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
             "Time"
         };
         CharArraySet stopSet = StopFilter.MakeStopSet(stopWords);
-        MockTokenizer @in = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer @in = new MockTokenizer(MockTokenizer.Whitespace, false);
         @in.SetReader(reader);
         TokenStream stream = new StopFilter(@in, stopSet);
         AssertTokenStreamContents(stream, new string[] { "Now", "The" });
@@ -36,7 +36,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
 
     private static void LogStopwords(string name, ICollection<string> stopwords)
     {
-        Log(String.Format(Locale.ROOT, "stopword list [{0}]: {1}", name, stopwords.IsEmpty() ? "Empty" : JavaText.Format(stopwords)));
+        Log(String.Format(Locale.Root, "stopword list [{0}]: {1}", name, stopwords.IsEmpty() ? "Empty" : JavaText.Format(stopwords)));
     }
 
     /// <summary>
@@ -75,7 +75,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
     public virtual void TestTokenPositionWithStopwordFilter()
     {
         // at least 1 token
-        int numberOfTokens = Random().NextInt(MAX_NUMBER_OF_TOKENS - 1) + 1;
+        int numberOfTokens = Random().NextInt(MaxNumberOfTokens - 1) + 1;
         StringBuilder sb = new StringBuilder();
         IList<string> stopwords = new List<string>(numberOfTokens);
         IList<int> stopwordPositions = new List<int>(numberOfTokens);
@@ -84,7 +84,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
         LogStopwords("All stopwords", stopwords);
         // with increments
         StringReader reader = new StringReader(sb.ToString());
-        MockTokenizer @in = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer @in = new MockTokenizer(MockTokenizer.Whitespace, false);
         @in.SetReader(reader);
         StopFilter stopfilter = new StopFilter(@in, stopSet);
         DoTestStopwordsPositions(stopfilter, stopwordPositions, numberOfTokens);
@@ -97,7 +97,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
     public virtual void TestTokenPositionsWithConcatenatedStopwordFilters()
     {
         // at least 1 token
-        int numberOfTokens = Random().NextInt(MAX_NUMBER_OF_TOKENS - 1) + 1;
+        int numberOfTokens = Random().NextInt(MaxNumberOfTokens - 1) + 1;
         StringBuilder sb = new StringBuilder();
         IList<string> stopwords = new List<string>(numberOfTokens);
         IList<int> stopwordPositions = new List<int>();
@@ -118,7 +118,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
         CharArraySet secondStopSet = StopFilter.MakeStopSet(new List<string>(stopwordsRemaining), false);
         LogStopwords("Stopwords-second", stopwordsRemaining);
         TextReader reader = new StringReader(sb.ToString());
-        MockTokenizer in1 = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer in1 = new MockTokenizer(MockTokenizer.Whitespace, false);
         in1.SetReader(reader);
         // Here we create a stopFilter with the stopwords in the first partition and then we
         // concatenate it with the stopFilter created with the stopwords in the second partition
@@ -136,7 +136,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
     public virtual void TestEndStopword()
     {
         CharArraySet stopSet = StopFilter.MakeStopSet("of");
-        MockTokenizer @in = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer @in = new MockTokenizer(MockTokenizer.Whitespace, false);
         @in.SetReader(new StringReader("test of"));
         StopFilter stopfilter = new StopFilter(@in, stopSet);
         AssertTokenStreamContents(stopfilter, new string[] { "test" }, new int[] { 0 }, new int[] { 4 }, null, new int[] { 1 }, null, 7, 1, null, true, null);
@@ -157,9 +157,9 @@ public class TestStopFilter : BaseTokenStreamTestCase
             }
 
             AssertTrue(stopfilter.IncrementToken());
-            Log(String.Format(Locale.ROOT, "token {0}: {1}", i, termAtt.ToString()));
+            Log(String.Format(Locale.Root, "token {0}: {1}", i, termAtt.ToString()));
             string token = English.IntToEnglish(i).Trim();
-            AssertEquals(String.Format(Locale.ROOT, "expecting token {0} to be {1}", i, token), token, termAtt.ToString());
+            AssertEquals(String.Format(Locale.Root, "expecting token {0} to be {1}", i, token), token, termAtt.ToString());
         }
 
         AssertFalse(stopfilter.IncrementToken());
@@ -171,7 +171,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
     // print debug info depending on VERBOSE
     private static void Log(string s)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println(s);
         }

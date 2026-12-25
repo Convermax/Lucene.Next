@@ -14,7 +14,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
     {
         using (SerialIOCountingDirectory dir = new SerialIOCountingDirectory(NewDirectory()))
         {
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default))
             {
                 for (int i = 0; i < 10; ++i)
                 {
@@ -22,7 +22,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
                 }
             }
 
-            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithHints(DataAccessHint.SEQUENTIAL)))
+            using (IndexInput @in = dir.OpenInput("test", IOContext.Default.WithHints(DataAccessHint.Sequential)))
             {
                 @in.ReadByte();
                 long count = dir.Count();
@@ -35,7 +35,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
                 AssertThat(dir.Count(), EqualTo(count));
             }
 
-            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM)))
+            using (IndexInput @in = dir.OpenInput("test", IOContext.Default.WithHints(DataAccessHint.Random)))
             {
                 @in.ReadByte();
                 long count = dir.Count();
@@ -54,7 +54,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
     {
         using (SerialIOCountingDirectory dir = new SerialIOCountingDirectory(NewDirectory()))
         {
-            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.Default))
             {
                 for (int i = 0; i < 10; ++i)
                 {
@@ -62,7 +62,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
                 }
             }
 
-            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM)))
+            using (IndexInput @in = dir.OpenInput("test", IOContext.Default.WithHints(DataAccessHint.Random)))
             {
                 long count = dir.Count();
                 // count is incremented on the first prefetch

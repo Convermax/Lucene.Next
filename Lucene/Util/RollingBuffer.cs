@@ -90,7 +90,7 @@ public abstract class RollingBuffer<T>
         {
             if (count == buffer.Length)
             {
-                T[] newBuffer = (T[])(new T[ArrayUtil.Oversize(1 + count, RamUsageEstimator.NUM_BYTES_OBJECT_REF)]);
+                T[] newBuffer = (T[])(new T[ArrayUtil.Oversize(1 + count, RamUsageEstimator.NumBytesObjectRef)]);
                 // System.out.println("  grow length=" + newBuffer.length);
                 Array.Copy(buffer, nextWrite, newBuffer, 0, buffer.Length - nextWrite);
                 Array.Copy(buffer, 0, newBuffer, buffer.Length - nextWrite, nextWrite);

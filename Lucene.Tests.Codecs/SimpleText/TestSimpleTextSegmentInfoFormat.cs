@@ -12,7 +12,7 @@ public class TestSimpleTextSegmentInfoFormat : BaseSegmentInfoFormatTestCase
     {
         return new Version[]
         {
-            Version.LATEST
+            Version.Latest
         };
     }
 
@@ -28,8 +28,8 @@ public class TestSimpleTextSegmentInfoFormat : BaseSegmentInfoFormatTestCase
         byte[] id = StringHelper.RandomId();
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        string segFileName = IndexFileNames.SegmentFileName("_123", "", SimpleTextSegmentInfoFormat.SI_EXTENSION);
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        string segFileName = IndexFileNames.SegmentFileName("_123", "", SimpleTextSegmentInfoFormat.SiExtension);
         using (ChecksumIndexInput input = dir.OpenChecksumInput(segFileName))
         {
             long length = input.Length();

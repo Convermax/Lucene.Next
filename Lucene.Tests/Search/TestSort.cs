@@ -25,18 +25,18 @@ public class TestSort : LuceneTestCase
 
     public virtual void TestEquals()
     {
-        SortField sortField1 = new SortField("foo", SortFieldType.STRING);
-        SortField sortField2 = new SortField("foo", SortFieldType.STRING);
+        SortField sortField1 = new SortField("foo", SortFieldType.String);
+        SortField sortField2 = new SortField("foo", SortFieldType.String);
         AssertEquals(new Sort(sortField1), new Sort(sortField2));
-        sortField2 = new SortField("bar", SortFieldType.STRING);
+        sortField2 = new SortField("bar", SortFieldType.String);
         AssertDifferent(new Sort(sortField1), new Sort(sortField2));
-        sortField2 = new SortField("foo", SortFieldType.LONG);
+        sortField2 = new SortField("foo", SortFieldType.Long);
         AssertDifferent(new Sort(sortField1), new Sort(sortField2));
-        sortField2 = new SortField("foo", SortFieldType.STRING, false, SortField.STRING_FIRST);
+        sortField2 = new SortField("foo", SortFieldType.String, false, SortField.StringFirst);
         AssertDifferent(new Sort(sortField1), new Sort(sortField2));
-        sortField2 = new SortField("foo", SortFieldType.STRING, false);
+        sortField2 = new SortField("foo", SortFieldType.String, false);
         AssertEquals(new Sort(sortField1), new Sort(sortField2));
-        sortField2 = new SortField("foo", SortFieldType.STRING, true);
+        sortField2 = new SortField("foo", SortFieldType.String, true);
         AssertDifferent(new Sort(sortField1), new Sort(sortField2));
     }
 
@@ -44,7 +44,7 @@ public class TestSort : LuceneTestCase
     {
         Exception e = ExpectThrows(typeof(ArgumentException), () =>
         {
-            new Sort(new SortField("foo", SortFieldType.STRING, false, "invalid value"));
+            new Sort(new SortField("foo", SortFieldType.String, false, "invalid value"));
         });
         AssertThat(e.GetMessage(), EqualTo("For Type.STRING, missing value must be either STRING_FIRST or STRING_LAST"));
     }
@@ -58,17 +58,17 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new SortedDocValuesField("value", NewBytesRef("foo")));
-        doc.Add(NewStringField("value", "foo", Field.Store.YES));
+        doc.Add(NewStringField("value", "foo", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedDocValuesField("value", NewBytesRef("bar")));
-        doc.Add(NewStringField("value", "bar", Field.Store.YES));
+        doc.Add(NewStringField("value", "bar", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.STRING));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.String));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'bar' comes before 'foo'
         AssertEquals("bar", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -86,17 +86,17 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new SortedDocValuesField("value", NewBytesRef("bar")));
-        doc.Add(NewStringField("value", "bar", Field.Store.YES));
+        doc.Add(NewStringField("value", "bar", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedDocValuesField("value", NewBytesRef("foo")));
-        doc.Add(NewStringField("value", "foo", Field.Store.YES));
+        doc.Add(NewStringField("value", "foo", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.STRING, true));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.String, true));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'foo' comes after 'bar' in reverse order
         AssertEquals("foo", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -114,17 +114,17 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new BinaryDocValuesField("value", NewBytesRef("foo")));
-        doc.Add(NewStringField("value", "foo", Field.Store.YES));
+        doc.Add(NewStringField("value", "foo", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new BinaryDocValuesField("value", NewBytesRef("bar")));
-        doc.Add(NewStringField("value", "bar", Field.Store.YES));
+        doc.Add(NewStringField("value", "bar", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.STRING_VAL));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.StringVal));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'bar' comes before 'foo'
         AssertEquals("bar", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -142,17 +142,17 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new BinaryDocValuesField("value", NewBytesRef("bar")));
-        doc.Add(NewStringField("value", "bar", Field.Store.YES));
+        doc.Add(NewStringField("value", "bar", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new BinaryDocValuesField("value", NewBytesRef("foo")));
-        doc.Add(NewStringField("value", "foo", Field.Store.YES));
+        doc.Add(NewStringField("value", "foo", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.STRING_VAL, true));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.StringVal, true));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'foo' comes after 'bar' in reverse order
         AssertEquals("foo", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -170,21 +170,21 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("value", 300000));
-        doc.Add(NewStringField("value", "300000", Field.Store.YES));
+        doc.Add(NewStringField("value", "300000", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
-        doc.Add(NewStringField("value", "-1", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
-        doc.Add(NewStringField("value", "4", Field.Store.YES));
+        doc.Add(NewStringField("value", "4", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.INT));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Int));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // numeric order
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -203,21 +203,21 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("value", 300000));
-        doc.Add(NewStringField("value", "300000", Field.Store.YES));
+        doc.Add(NewStringField("value", "300000", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
-        doc.Add(NewStringField("value", "-1", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
-        doc.Add(NewStringField("value", "4", Field.Store.YES));
+        doc.Add(NewStringField("value", "4", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.INT, true));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Int, true));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // reverse numeric order
         AssertEquals("300000", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -238,17 +238,17 @@ public class TestSort : LuceneTestCase
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
-        doc.Add(NewStringField("value", "-1", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
-        doc.Add(NewStringField("value", "4", Field.Store.YES));
+        doc.Add(NewStringField("value", "4", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.INT));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Int));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null is treated as a 0
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -269,18 +269,18 @@ public class TestSort : LuceneTestCase
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
-        doc.Add(NewStringField("value", "-1", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
-        doc.Add(NewStringField("value", "4", Field.Store.YES));
+        doc.Add(NewStringField("value", "4", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        SortField sortField = new SortField("value", SortFieldType.INT, false, int.MaxValue);
+        SortField sortField = new SortField("value", SortFieldType.Int, false, int.MaxValue);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null is treated as a int.MaxValue
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -299,21 +299,21 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("value", 3000000000L));
-        doc.Add(NewStringField("value", "3000000000", Field.Store.YES));
+        doc.Add(NewStringField("value", "3000000000", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
-        doc.Add(NewStringField("value", "-1", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
-        doc.Add(NewStringField("value", "4", Field.Store.YES));
+        doc.Add(NewStringField("value", "4", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.LONG));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Long));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // numeric order
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -332,21 +332,21 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("value", 3000000000L));
-        doc.Add(NewStringField("value", "3000000000", Field.Store.YES));
+        doc.Add(NewStringField("value", "3000000000", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
-        doc.Add(NewStringField("value", "-1", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
-        doc.Add(NewStringField("value", "4", Field.Store.YES));
+        doc.Add(NewStringField("value", "4", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.LONG, true));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Long, true));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // reverse numeric order
         AssertEquals("3000000000", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -367,17 +367,17 @@ public class TestSort : LuceneTestCase
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
-        doc.Add(NewStringField("value", "-1", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
-        doc.Add(NewStringField("value", "4", Field.Store.YES));
+        doc.Add(NewStringField("value", "4", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.LONG));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Long));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null is treated as 0
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -398,18 +398,18 @@ public class TestSort : LuceneTestCase
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
-        doc.Add(NewStringField("value", "-1", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
-        doc.Add(NewStringField("value", "4", Field.Store.YES));
+        doc.Add(NewStringField("value", "4", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        SortField sortField = new SortField("value", SortFieldType.LONG, false, long.MaxValue);
+        SortField sortField = new SortField("value", SortFieldType.Long, false, long.MaxValue);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null is treated as long.MaxValue
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -428,21 +428,21 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new FloatDocValuesField("value", 30.1F));
-        doc.Add(NewStringField("value", "30.1", Field.Store.YES));
+        doc.Add(NewStringField("value", "30.1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FloatDocValuesField("value", -1.3F));
-        doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FloatDocValuesField("value", 4.2F));
-        doc.Add(NewStringField("value", "4.2", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.FLOAT));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Float));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // numeric order
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -461,21 +461,21 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new FloatDocValuesField("value", 30.1F));
-        doc.Add(NewStringField("value", "30.1", Field.Store.YES));
+        doc.Add(NewStringField("value", "30.1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FloatDocValuesField("value", -1.3F));
-        doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FloatDocValuesField("value", 4.2F));
-        doc.Add(NewStringField("value", "4.2", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.FLOAT, true));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Float, true));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // reverse numeric order
         AssertEquals("30.1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -496,17 +496,17 @@ public class TestSort : LuceneTestCase
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FloatDocValuesField("value", -1.3F));
-        doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FloatDocValuesField("value", 4.2F));
-        doc.Add(NewStringField("value", "4.2", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.FLOAT));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Float));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null is treated as 0
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -527,18 +527,18 @@ public class TestSort : LuceneTestCase
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FloatDocValuesField("value", -1.3F));
-        doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new FloatDocValuesField("value", 4.2F));
-        doc.Add(NewStringField("value", "4.2", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        SortField sortField = new SortField("value", SortFieldType.FLOAT, false, float.MaxValue);
+        SortField sortField = new SortField("value", SortFieldType.Float, false, float.MaxValue);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null is treated as float.MaxValue
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -557,25 +557,25 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 30.1));
-        doc.Add(NewStringField("value", "30.1", Field.Store.YES));
+        doc.Add(NewStringField("value", "30.1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", -1.3));
-        doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333333));
-        doc.Add(NewStringField("value", "4.2333333333333", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2333333333333", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333332));
-        doc.Add(NewStringField("value", "4.2333333333332", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2333333333332", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.DOUBLE));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Double));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(4, td.totalHits.value);
         // numeric order
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -595,18 +595,18 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new DoubleDocValuesField("value", +0D));
-        doc.Add(NewStringField("value", "+0", Field.Store.YES));
+        doc.Add(NewStringField("value", "+0", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", -0D));
-        doc.Add(NewStringField("value", "-0", Field.Store.YES));
+        doc.Add(NewStringField("value", "-0", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.DOUBLE));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Double));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // numeric order
         AssertEquals("-0", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -624,25 +624,25 @@ public class TestSort : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 30.1));
-        doc.Add(NewStringField("value", "30.1", Field.Store.YES));
+        doc.Add(NewStringField("value", "30.1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", -1.3));
-        doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333333));
-        doc.Add(NewStringField("value", "4.2333333333333", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2333333333333", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333332));
-        doc.Add(NewStringField("value", "4.2333333333332", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2333333333332", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.DOUBLE, true));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Double, true));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(4, td.totalHits.value);
         // numeric order
         AssertEquals("30.1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -664,21 +664,21 @@ public class TestSort : LuceneTestCase
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", -1.3));
-        doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333333));
-        doc.Add(NewStringField("value", "4.2333333333333", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2333333333333", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333332));
-        doc.Add(NewStringField("value", "4.2333333333332", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2333333333332", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.DOUBLE));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Double));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(4, td.totalHits.value);
         // null treated as a 0
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -701,22 +701,22 @@ public class TestSort : LuceneTestCase
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", -1.3));
-        doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
+        doc.Add(NewStringField("value", "-1.3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333333));
-        doc.Add(NewStringField("value", "4.2333333333333", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2333333333333", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333332));
-        doc.Add(NewStringField("value", "4.2333333333332", Field.Store.YES));
+        doc.Add(NewStringField("value", "4.2333333333332", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        SortField sortField = new SortField("value", SortFieldType.DOUBLE, false, double.MaxValue);
+        SortField sortField = new SortField("value", SortFieldType.Double, false, double.MaxValue);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(4, td.totalHits.value);
         // null treated as double.MaxValue
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
@@ -737,32 +737,32 @@ public class TestSort : LuceneTestCase
         Document doc = new Document();
         doc.Add(new SortedDocValuesField("value1", NewBytesRef("foo")));
         doc.Add(new NumericDocValuesField("value2", 0));
-        doc.Add(NewStringField("value1", "foo", Field.Store.YES));
-        doc.Add(NewStringField("value2", "0", Field.Store.YES));
+        doc.Add(NewStringField("value1", "foo", Field.Store.Yes));
+        doc.Add(NewStringField("value2", "0", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedDocValuesField("value1", NewBytesRef("bar")));
         doc.Add(new NumericDocValuesField("value2", 1));
-        doc.Add(NewStringField("value1", "bar", Field.Store.YES));
-        doc.Add(NewStringField("value2", "1", Field.Store.YES));
+        doc.Add(NewStringField("value1", "bar", Field.Store.Yes));
+        doc.Add(NewStringField("value2", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedDocValuesField("value1", NewBytesRef("bar")));
         doc.Add(new NumericDocValuesField("value2", 0));
-        doc.Add(NewStringField("value1", "bar", Field.Store.YES));
-        doc.Add(NewStringField("value2", "0", Field.Store.YES));
+        doc.Add(NewStringField("value1", "bar", Field.Store.Yes));
+        doc.Add(NewStringField("value2", "0", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedDocValuesField("value1", NewBytesRef("foo")));
         doc.Add(new NumericDocValuesField("value2", 1));
-        doc.Add(NewStringField("value1", "foo", Field.Store.YES));
-        doc.Add(NewStringField("value2", "1", Field.Store.YES));
+        doc.Add(NewStringField("value1", "foo", Field.Store.Yes));
+        doc.Add(NewStringField("value2", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value1", SortFieldType.STRING), new SortField("value2", SortFieldType.LONG));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value1", SortFieldType.String), new SortField("value2", SortFieldType.Long));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(4, td.totalHits.value);
         // 'bar' comes before 'foo'
         AssertEquals("bar", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value1"]);
@@ -775,7 +775,7 @@ public class TestSort : LuceneTestCase
         AssertEquals("0", searcher.StoredFields().Document(td.scoreDocs[2].doc)["value2"]);
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[3].doc)["value2"]);
         // Now with overflow
-        td = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, sort);
+        td = searcher.Search(MatchAllDocsQuery.Instance, 1, sort);
         AssertEquals(4, td.totalHits.value);
         AssertEquals("bar", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value1"]);
         AssertEquals("0", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value2"]);
@@ -813,10 +813,10 @@ public class TestSort : LuceneTestCase
         doc.Add(new SortedDocValuesField("value", NewBytesRef("foo")));
         if (indexed)
         {
-            doc.Add(NewStringField("value", "foo", Field.Store.YES));
+            doc.Add(NewStringField("value", "foo", Field.Store.Yes));
         }
 
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         writer.AddDocument(doc);
         writer.AddDocument(new Document());
         writer.Flush();
@@ -827,8 +827,8 @@ public class TestSort : LuceneTestCase
         IndexReader ir = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.STRING));
-        TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.String));
+        TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         AssertNull(((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         AssertNull(((FieldDoc)td.scoreDocs[1]).fields.GetValue(0));
@@ -853,7 +853,7 @@ public class TestSort : LuceneTestCase
             doc.Add(new IntPoint("value", 3));
         }
 
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         writer.AddDocument(doc);
         writer.AddDocument(new Document());
         writer.Flush();
@@ -864,8 +864,8 @@ public class TestSort : LuceneTestCase
         IndexReader ir = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.INT));
-        TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Int));
+        TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         AssertEquals(0, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         AssertEquals(0, ((FieldDoc)td.scoreDocs[1]).fields.GetValue(0));
@@ -890,7 +890,7 @@ public class TestSort : LuceneTestCase
             doc.Add(new LongPoint("value", 3L));
         }
 
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         writer.AddDocument(doc);
         writer.AddDocument(new Document());
         writer.Flush();
@@ -901,8 +901,8 @@ public class TestSort : LuceneTestCase
         IndexReader ir = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.LONG));
-        TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Long));
+        TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         AssertEquals(0L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         AssertEquals(0L, ((FieldDoc)td.scoreDocs[1]).fields.GetValue(0));
@@ -927,7 +927,7 @@ public class TestSort : LuceneTestCase
             doc.Add(new DoublePoint("value", 1.25));
         }
 
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         writer.AddDocument(doc);
         writer.AddDocument(new Document());
         writer.Flush();
@@ -938,8 +938,8 @@ public class TestSort : LuceneTestCase
         IndexReader ir = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.DOUBLE));
-        TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Double));
+        TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         AssertEquals(0.0, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         AssertEquals(0.0, ((FieldDoc)td.scoreDocs[1]).fields.GetValue(0));
@@ -964,7 +964,7 @@ public class TestSort : LuceneTestCase
             doc.Add(new FloatPoint("value", 1.25F));
         }
 
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         writer.AddDocument(doc);
         writer.AddDocument(new Document());
         writer.Flush();
@@ -975,8 +975,8 @@ public class TestSort : LuceneTestCase
         IndexReader ir = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortField("value", SortFieldType.FLOAT));
-        TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortField("value", SortFieldType.Float));
+        TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         AssertEquals(0.0F, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         AssertEquals(0.0F, ((FieldDoc)td.scoreDocs[1]).fields.GetValue(0));

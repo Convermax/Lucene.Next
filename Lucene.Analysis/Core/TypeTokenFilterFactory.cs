@@ -24,7 +24,7 @@ public class TypeTokenFilterFactory : TokenFilterFactory, IResourceLoaderAware
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "type";
+    public static readonly string Name = "type";
     private readonly bool useWhitelist;
     private readonly string stopTypesFiles;
     private HashSet<string> stopTypes;

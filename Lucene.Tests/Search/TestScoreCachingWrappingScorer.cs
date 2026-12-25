@@ -43,13 +43,13 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
 
             public override int NextDoc()
             {
-                return ++this.pclass.doc < scores.Length ? this.pclass.doc : NO_MORE_DOCS;
+                return ++this.pclass.doc < scores.Length ? this.pclass.doc : NoMoreDocs;
             }
 
             public override int Advance(int target)
             {
                 this.pclass.doc = target;
-                return this.pclass.doc < scores.Length ? this.pclass.doc : NO_MORE_DOCS;
+                return this.pclass.doc < scores.Length ? this.pclass.doc : NoMoreDocs;
             }
 
             public override long Cost()
@@ -112,7 +112,7 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
 
         public ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
     }
 
@@ -145,7 +145,7 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
         lc.SetScorer(s);
         // We need to iterate on the scorer so that its doc() advances.
         int doc;
-        while ((doc = s.GetEnumerator().NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+        while ((doc = s.GetEnumerator().NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
             lc.Collect(doc);
         }

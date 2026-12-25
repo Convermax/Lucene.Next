@@ -10,7 +10,7 @@ public sealed class WhitespaceAnalyzer : Analyzer
     /// <summary>
     /// Creates a new <see cref="Lucene.Analysis.Core.WhitespaceAnalyzer"/> with a maximum token length of 255 chars
     /// </summary>
-    public WhitespaceAnalyzer() : this(WhitespaceTokenizer.DEFAULT_MAX_WORD_LEN)
+    public WhitespaceAnalyzer() : this(WhitespaceTokenizer.DefaultMaxWordLen)
     {
     }
 

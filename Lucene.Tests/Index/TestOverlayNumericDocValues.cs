@@ -37,7 +37,7 @@ public class TestOverlayNumericDocValues : LuceneTestCase
                 i++;
             }
 
-            doc = i < docs.Length ? docs[i] : DocIdSetIterator.NO_MORE_DOCS;
+            doc = i < docs.Length ? docs[i] : DocIdSetIterator.NoMoreDocs;
             return doc;
         }
 
@@ -92,7 +92,7 @@ public class TestOverlayNumericDocValues : LuceneTestCase
 
         OverlayNumericDocValues overlay = new OverlayNumericDocValues(new NumericDocValues[] { d2, d1, @base });
         IList<int> seen = new List<int>();
-        for (int doc = overlay.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = overlay.NextDoc())
+        for (int doc = overlay.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = overlay.NextDoc())
         {
             seen.Add(doc);
             AssertEquals("doc " + doc, expected[doc], overlay.LongValue());
@@ -111,7 +111,7 @@ public class TestOverlayNumericDocValues : LuceneTestCase
         OverlayNumericDocValues overlay = new OverlayNumericDocValues(new NumericDocValues[] { d1, @base });
 
         IList<int> seen = new List<int>();
-        for (int doc = overlay.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = overlay.NextDoc())
+        for (int doc = overlay.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = overlay.NextDoc())
         {
             seen.Add(doc);
         }
@@ -140,7 +140,7 @@ public class TestOverlayNumericDocValues : LuceneTestCase
         AssertEquals(106, overlay.LongValue());
         AssertEquals(9, overlay.Advance(9));
         AssertEquals(109, overlay.LongValue());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, overlay.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, overlay.NextDoc());
     }
 
     /// <summary>
@@ -192,7 +192,7 @@ public class TestOverlayNumericDocValues : LuceneTestCase
             }
 
             idx = LowerBound(target);
-            doc = idx < docs.Length ? docs[idx] : DocIdSetIterator.NO_MORE_DOCS;
+            doc = idx < docs.Length ? docs[idx] : DocIdSetIterator.NoMoreDocs;
             onValue = idx < docs.Length;
             return doc;
         }
@@ -296,7 +296,7 @@ public class TestOverlayNumericDocValues : LuceneTestCase
                 { // advance or nextDoc
                     int target = op == 2 ? doc + 1 : TestUtil.NextInt(Random(), doc + 1, maxDoc + 2);
                     int got = op == 2 ? overlay.NextDoc() : overlay.Advance(target);
-                    int want = DocIdSetIterator.NO_MORE_DOCS;
+                    int want = DocIdSetIterator.NoMoreDocs;
                     for (int d = target; d < maxDoc; d++)
                     {
                         if (expected[d] != null)
@@ -307,7 +307,7 @@ public class TestOverlayNumericDocValues : LuceneTestCase
                     }
 
                     AssertEquals("advance to " + target, want, got);
-                    if (got == DocIdSetIterator.NO_MORE_DOCS)
+                    if (got == DocIdSetIterator.NoMoreDocs)
                     {
                         break;
                     }

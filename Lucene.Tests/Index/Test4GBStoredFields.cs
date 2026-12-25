@@ -9,21 +9,21 @@ using Lucene.Util;
 namespace Lucene.Index;
 
 [SuppressCodecs("SimpleText", "Compressing")]
-[TimeoutSuite(millis: 4 * TimeUnits.HOUR)]
+[TimeoutSuite(millis: 4 * TimeUnits.Hour)]
 [Monster("consumes a lot of disk space")]
 public class Test4GBStoredFields : LuceneTestCase
 {
     public virtual void Test()
     {
         MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new MMapDirectory(CreateTempDir("4GBStoredFields")));
-        dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+        dir.SetThrottling(MockDirectoryWrapper.Throttling.Never);
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         iwc.SetRAMBufferSizeMB(256.0);
         iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
         iwc.SetMergePolicy(NewLogMergePolicy(10));
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        iwc.SetOpenMode(OpenMode.CREATE);
+        iwc.SetOpenMode(OpenMode.Create);
         // TODO: we disable "Compressing" since it likes to pick very extreme values which will be too
         // slow for this test.
         // maybe we should factor out crazy cases to ExtremeCompressing? then annotations can handle
@@ -59,7 +59,7 @@ public class Test4GBStoredFields : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             w.AddDocument(doc);
-            if (VERBOSE && i % (numDocs / 10) == 0)
+            if (Verbose && i % (numDocs / 10) == 0)
             {
                 JavaSystem.Out.Println(i + " of " + numDocs + "...");
             }
@@ -67,7 +67,7 @@ public class Test4GBStoredFields : LuceneTestCase
 
         w.ForceMerge(1);
         w.Dispose();
-        if (VERBOSE)
+        if (Verbose)
         {
             bool found = false;
             foreach (string file in dir.ListAll())

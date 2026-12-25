@@ -22,13 +22,13 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// It also boosts a query based on its field. <br/>
 /// <br/>
 /// This processor looks for every <see cref="IFieldableNode"/> contained in the query node tree. If a
-/// <see cref="IFieldableNode"/> is found, it checks if there is a <c>ConfigurationKeys.MULTI_FIELDS</c>
+/// <see cref="IFieldableNode"/> is found, it checks if there is a <c>ConfigurationKeys.MultiFields</c>
 /// defined in the <see cref="QueryConfigHandler"/>. If there is, the <see cref="IFieldableNode"/> is cloned N
 /// times and the clones are added to a <see cref="BooleanQueryNode"/> together with the original node. N
 /// is defined by the number of fields that it will be expanded to. The <see cref="BooleanQueryNode"/> is
 /// returned.
 /// </summary>
-/// <remarks>See <c>ConfigurationKeys.MULTI_FIELDS</c></remarks>
+/// <remarks>See <c>ConfigurationKeys.MultiFields</c></remarks>
 public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private bool processChildren = true;
@@ -61,7 +61,7 @@ public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
             IFieldableNode fieldNode = (IFieldableNode)(node);
             if (fieldNode.GetField() == null)
             {
-                ICharSequence[] fields = GetQueryConfigHandler()[ConfigurationKeys.MULTI_FIELDS];
+                ICharSequence[] fields = GetQueryConfigHandler()[ConfigurationKeys.MultiFields];
                 if (fields == null)
                 {
                     throw new ArgumentException("StandardQueryConfigHandler.ConfigurationKeys.MULTI_FIELDS should be set on the QueryConfigHandler");

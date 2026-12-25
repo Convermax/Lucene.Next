@@ -9,9 +9,9 @@ public class TypeAttribute : AttributeImpl, ITypeAttribute
 {
     private string type;
     /// <summary>
-    /// Initialize this attribute with <see cref="ITypeAttribute.DEFAULT_TYPE"/>
+    /// Initialize this attribute with <see cref="ITypeAttribute.DefaultType"/>
     /// </summary>
-    public TypeAttribute() : this(ITypeAttribute.DEFAULT_TYPE)
+    public TypeAttribute() : this(ITypeAttribute.DefaultType)
     {
     }
 
@@ -35,7 +35,7 @@ public class TypeAttribute : AttributeImpl, ITypeAttribute
 
     public override void Clear()
     {
-        type = ITypeAttribute.DEFAULT_TYPE;
+        type = ITypeAttribute.DefaultType;
     }
 
     public override bool Equals(object other)

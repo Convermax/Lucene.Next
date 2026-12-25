@@ -14,7 +14,7 @@ internal sealed class FrozenBufferedUpdates
      * in multiple threads, and this compression is sizable (~8.3% of the original size), so it's important
      * we run this before applying the deletes/updates. */
     /* Query we often undercount (say 24 bytes), plus int. */
-    internal static readonly int BYTES_PER_DEL_QUERY = RamUsageEstimator.NUM_BYTES_OBJECT_REF + sizeof(int) + 24;
+    internal static readonly int BytesPerDelQuery = RamUsageEstimator.NumBytesObjectRef + sizeof(int) + 24;
     // Terms, in sorted order:
     internal readonly PrefixCodedTerms deleteTerms;
     // Parallel array of deleted query, and the docIDUpto for each
@@ -65,10 +65,10 @@ internal sealed class FrozenBufferedUpdates
         updates.fieldUpdates.Values().ForEach(v => v.Finish());
         this.fieldUpdates = Map.CopyOf(updates.fieldUpdates);
         this.fieldUpdatesCount = updates.numFieldUpdates.Get();
-        bytesUsed = (int)((deleteTerms.RamBytesUsed() + deleteQueries.Length * (long)BYTES_PER_DEL_QUERY) + updates.fieldUpdatesBytesUsed.Get());
+        bytesUsed = (int)((deleteTerms.RamBytesUsed() + deleteQueries.Length * (long)BytesPerDelQuery) + updates.fieldUpdatesBytesUsed.Get());
         if (infoStream != null && infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "compressed {0} to {1} bytes ({2:F2}%) for deletes/updates; private segment {3}", updates.RamBytesUsed(), bytesUsed, 100.0 * bytesUsed / updates.RamBytesUsed(), privateSegment));
+            infoStream.Message("BD", String.Format(Locale.Root, "compressed {0} to {1} bytes ({2:F2}%) for deletes/updates; private segment {3}", updates.RamBytesUsed(), bytesUsed, 100.0 * bytesUsed / updates.RamBytesUsed(), privateSegment));
         }
     }
 
@@ -171,7 +171,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyDocValuesUpdates {0:F1} msec for {1} segments, {2} field updates; {3} new updates", (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.MILLISECONDS.ToNanos(1), segStates.Length, fieldUpdatesCount, updateCount));
+            infoStream.Message("BD", String.Format(Locale.Root, "applyDocValuesUpdates {0:F1} msec for {1} segments, {2} field updates; {3} new updates", (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.Milliseconds.ToNanos(1), segStates.Length, fieldUpdatesCount, updateCount));
         }
 
         return updateCount;
@@ -275,7 +275,7 @@ internal sealed class FrozenBufferedUpdates
                         // This segment was sorted on flush; we must apply seg-private deletes carefully in this
                         // case:
                         int doc;
-                        while ((doc = docIdSetIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                        while ((doc = docIdSetIterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                         {
                             if (acceptDocs == null || acceptDocs[doc])
                             {
@@ -291,7 +291,7 @@ internal sealed class FrozenBufferedUpdates
                     else
                     {
                         int doc;
-                        while ((doc = docIdSetIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                        while ((doc = docIdSetIterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                         {
                             if (doc >= limit)
                             {
@@ -368,7 +368,7 @@ internal sealed class FrozenBufferedUpdates
                 IndexSearcher searcher = new IndexSearcher(readerContext.Reader());
                 searcher.SetQueryCache(null);
                 query = searcher.Rewrite(query);
-                Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE_NO_SCORES, 1);
+                Weight weight = searcher.CreateWeight(query, ScoreMode.CompleteNoScores, 1);
                 Scorer scorer = weight.Scorer(readerContext);
                 if (scorer != null)
                 {
@@ -380,7 +380,7 @@ internal sealed class FrozenBufferedUpdates
                         // This segment was sorted on flush; we must apply seg-private deletes carefully in this
                         // case:
                         int docID;
-                        while ((docID = it.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                        while ((docID = it.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                         {
                             // The limit is in the pre-sorted doc space:
                             if (segState.rld.sortMap.NewToOld(docID) < limit)
@@ -409,7 +409,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyQueryDeletes took {0:F2} msec for {1} segments and {2} queries; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.MILLISECONDS.ToNanos(1), segStates.Length, deleteQueries.Length, delCount));
+            infoStream.Message("BD", String.Format(Locale.Root, "applyQueryDeletes took {0:F2} msec for {1} segments and {2} queries; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.Milliseconds.ToNanos(1), segStates.Length, deleteQueries.Length, delCount));
         }
 
         return delCount;
@@ -454,7 +454,7 @@ internal sealed class FrozenBufferedUpdates
                 if (iterator != null)
                 {
                     int docID;
-                    while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    while ((docID = iterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                     {
                         // NOTE: there is no limit check on the docID
                         // when deleting by Term (unlike by Query)
@@ -472,7 +472,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took {0:F2} msec for {1} segments and {2} del terms; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.MILLISECONDS.ToNanos(1), segStates.Length, deleteTerms.Size(), delCount));
+            infoStream.Message("BD", String.Format(Locale.Root, "applyTermDeletes took {0:F2} msec for {1} segments and {2} del terms; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.Milliseconds.ToNanos(1), segStates.Length, deleteTerms.Size(), delCount));
         }
 
         return delCount;
@@ -609,12 +609,12 @@ internal sealed class FrozenBufferedUpdates
                         TermsEnum.SeekStatus status = termsEnum.SeekCeil(term);
                         switch (status)
                         {
-                            case TermsEnum.SeekStatus.FOUND:
+                            case TermsEnum.SeekStatus.Found:
                                 return GetDocs();
-                            case TermsEnum.SeekStatus.NOT_FOUND:
+                            case TermsEnum.SeekStatus.NotFound:
                                 readerTerm = termsEnum.Term();
                                 return null;
-                            case TermsEnum.SeekStatus.END:
+                            case TermsEnum.SeekStatus.End:
                                 // no more terms in this segment
                                 termsEnum = null;
                                 return null;
@@ -646,7 +646,7 @@ internal sealed class FrozenBufferedUpdates
         {
             if (Asserts.Enabled && !(termsEnum != null))
                 throw new InvalidOperationException("termsEnum!=null");
-            return postingsEnum = termsEnum.Postings(postingsEnum, PostingsEnum.NONE);
+            return postingsEnum = termsEnum.Postings(postingsEnum, PostingsEnum.None);
         }
     }
 }

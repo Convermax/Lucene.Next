@@ -11,42 +11,42 @@ namespace Lucene.Tests.Index;
 
 public class DocHelper
 {
-    private static readonly IIndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
-    public static readonly FieldType customType = new FieldType(TextField.TYPE_STORED);
-    public static readonly string FIELD_1_TEXT = "field one text";
-    public static readonly string TEXT_FIELD_1_KEY = "textField1";
+    private static readonly IIndexWriterAccess IndexWriterAccess = TestSecrets.GetIndexWriterAccess();
+    public static readonly FieldType customType = new FieldType(TextField.TypeStored);
+    public static readonly string Field1Text = "field one text";
+    public static readonly string TextField1Key = "textField1";
     public static readonly Field textField1;
     static DocHelper()
     {
-        textField1 = new Field(TEXT_FIELD_1_KEY, FIELD_1_TEXT, customType);
-        TEXT_TYPE_STORED_WITH_TVS = new FieldType(TextField.TYPE_STORED);
-        TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectors(true);
-        TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectorPositions(true);
-        TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectorOffsets(true);
-        TEXT_TYPE_STORED_WITH_TVS.Freeze();
-        textField2 = new Field(TEXT_FIELD_2_KEY, FIELD_2_TEXT, TEXT_TYPE_STORED_WITH_TVS);
-        customType3 = new FieldType(TextField.TYPE_STORED);
+        textField1 = new Field(TextField1Key, Field1Text, customType);
+        TextTypeStoredWithTvs = new FieldType(TextField.TypeStored);
+        TextTypeStoredWithTvs.SetStoreTermVectors(true);
+        TextTypeStoredWithTvs.SetStoreTermVectorPositions(true);
+        TextTypeStoredWithTvs.SetStoreTermVectorOffsets(true);
+        TextTypeStoredWithTvs.Freeze();
+        textField2 = new Field(TextField2Key, Field2Text, TextTypeStoredWithTvs);
+        customType3 = new FieldType(TextField.TypeStored);
         customType3.SetOmitNorms(true);
-        textField3 = new Field(TEXT_FIELD_3_KEY, FIELD_3_TEXT, customType3);
-        keyField = new StringField(KEYWORD_FIELD_KEY, KEYWORD_TEXT, Field.Store.YES);
-        customType5 = new FieldType(TextField.TYPE_STORED);
+        textField3 = new Field(TextField3Key, Field3Text, customType3);
+        keyField = new StringField(KeywordFieldKey, KeywordText, Field.Store.Yes);
+        customType5 = new FieldType(TextField.TypeStored);
         customType5.SetOmitNorms(true);
         customType5.SetTokenized(false);
-        noNormsField = new Field(NO_NORMS_KEY, NO_NORMS_TEXT, customType5);
-        customType6 = new FieldType(TextField.TYPE_STORED);
-        customType6.SetIndexOptions(IndexOptions.DOCS);
-        noTFField = new Field(NO_TF_KEY, NO_TF_TEXT, customType6); customType7 = new FieldType();
+        noNormsField = new Field(NoNormsKey, NoNormsText, customType5);
+        customType6 = new FieldType(TextField.TypeStored);
+        customType6.SetIndexOptions(IndexOptions.Docs);
+        noTFField = new Field(NoTfKey, NoTfText, customType6); customType7 = new FieldType();
         customType7.SetStored(true);
-        unIndField = new Field(UNINDEXED_FIELD_KEY, UNINDEXED_FIELD_TEXT, customType7);
-        STRING_TYPE_STORED_WITH_TVS = new FieldType(StringField.TYPE_STORED);
-        STRING_TYPE_STORED_WITH_TVS.SetStoreTermVectors(true);
-        STRING_TYPE_STORED_WITH_TVS.SetStoreTermVectorPositions(true);
-        STRING_TYPE_STORED_WITH_TVS.SetStoreTermVectorOffsets(true);
-        STRING_TYPE_STORED_WITH_TVS.Freeze();
-        customType8 = new FieldType(TextField.TYPE_NOT_STORED);
+        unIndField = new Field(UnindexedFieldKey, UnindexedFieldText, customType7);
+        StringTypeStoredWithTvs = new FieldType(StringField.TypeStored);
+        StringTypeStoredWithTvs.SetStoreTermVectors(true);
+        StringTypeStoredWithTvs.SetStoreTermVectorPositions(true);
+        StringTypeStoredWithTvs.SetStoreTermVectorOffsets(true);
+        StringTypeStoredWithTvs.Freeze();
+        customType8 = new FieldType(TextField.TypeNotStored);
         customType8.SetStoreTermVectors(true);
-        textUtfField2 = new Field(TEXT_FIELD_UTF2_KEY, FIELD_UTF2_TEXT, TEXT_TYPE_STORED_WITH_TVS);
-        unStoredField2 = new Field(UNSTORED_FIELD_2_KEY, UNSTORED_2_FIELD_TEXT, customType8);
+        textUtfField2 = new Field(TextFieldUtf2Key, FieldUtf2Text, TextTypeStoredWithTvs);
+        unStoredField2 = new Field(UnstoredField2Key, Unstored2FieldText, customType8);
         fields = new Field[]
         {
             textField1,
@@ -71,120 +71,120 @@ public class DocHelper
             buffer.Append("Lazily loading lengths of language in lieu of laughing ");
         }
 
-        LAZY_FIELD_BINARY_BYTES = "These are some binary field bytes".GetBytes(Encoding.UTF8);
-        lazyFieldBinary = new StoredField(LAZY_FIELD_BINARY_KEY, LAZY_FIELD_BINARY_BYTES);
+        LazyFieldBinaryBytes = "These are some binary field bytes".GetBytes(Encoding.UTF8);
+        lazyFieldBinary = new StoredField(LazyFieldBinaryKey, LazyFieldBinaryBytes);
         fields[fields.Length - 2] = lazyFieldBinary;
-        LARGE_LAZY_FIELD_TEXT = buffer.ToString();
-        largeLazyField = new Field(LARGE_LAZY_FIELD_KEY, LARGE_LAZY_FIELD_TEXT, customType);
+        LargeLazyFieldText = buffer.ToString();
+        largeLazyField = new Field(LargeLazyFieldKey, LargeLazyFieldText, customType);
         fields[fields.Length - 1] = largeLazyField;
         for (int i = 0; i < fields.Length; i++)
         {
             IIndexableField f = fields[i];
             Add(all, f);
-            if (f.FieldType().IndexOptions != IndexOptions.NONE)
+            if (f.FieldType().IndexOptions != IndexOptions.None)
                 Add(indexed, f);
             else
                 Add(unindexed, f);
             if (f.FieldType().StoreTermVectors)
                 Add(termvector, f);
-            if (f.FieldType().IndexOptions != IndexOptions.NONE && !f.FieldType().StoreTermVectors)
+            if (f.FieldType().IndexOptions != IndexOptions.None && !f.FieldType().StoreTermVectors)
                 Add(notermvector, f);
             if (f.FieldType().IsStored)
                 Add(stored, f);
             else
                 Add(unstored, f);
-            if (f.FieldType().IndexOptions == IndexOptions.DOCS)
+            if (f.FieldType().IndexOptions == IndexOptions.Docs)
                 Add(noTf, f);
             if (f.FieldType().OmitNorms)
                 Add(noNorms, f);
-            if (f.FieldType().IndexOptions == IndexOptions.DOCS)
+            if (f.FieldType().IndexOptions == IndexOptions.Docs)
                 Add(noTf, f);
         }
         nameValues = new Dictionary<string, object>();
-        nameValues.Put(TEXT_FIELD_1_KEY, FIELD_1_TEXT);
-        nameValues.Put(TEXT_FIELD_2_KEY, FIELD_2_TEXT);
-        nameValues.Put(TEXT_FIELD_3_KEY, FIELD_3_TEXT);
-        nameValues.Put(KEYWORD_FIELD_KEY, KEYWORD_TEXT);
-        nameValues.Put(NO_NORMS_KEY, NO_NORMS_TEXT);
-        nameValues.Put(NO_TF_KEY, NO_TF_TEXT);
-        nameValues.Put(UNINDEXED_FIELD_KEY, UNINDEXED_FIELD_TEXT);
-        nameValues.Put(UNSTORED_FIELD_1_KEY, UNSTORED_1_FIELD_TEXT);
-        nameValues.Put(UNSTORED_FIELD_2_KEY, UNSTORED_2_FIELD_TEXT);
-        nameValues.Put(LAZY_FIELD_KEY, LAZY_FIELD_TEXT);
-        nameValues.Put(LAZY_FIELD_BINARY_KEY, LAZY_FIELD_BINARY_BYTES);
-        nameValues.Put(LARGE_LAZY_FIELD_KEY, LARGE_LAZY_FIELD_TEXT);
-        nameValues.Put(TEXT_FIELD_UTF1_KEY, FIELD_UTF1_TEXT);
-        nameValues.Put(TEXT_FIELD_UTF2_KEY, FIELD_UTF2_TEXT);
+        nameValues.Put(TextField1Key, Field1Text);
+        nameValues.Put(TextField2Key, Field2Text);
+        nameValues.Put(TextField3Key, Field3Text);
+        nameValues.Put(KeywordFieldKey, KeywordText);
+        nameValues.Put(NoNormsKey, NoNormsText);
+        nameValues.Put(NoTfKey, NoTfText);
+        nameValues.Put(UnindexedFieldKey, UnindexedFieldText);
+        nameValues.Put(UnstoredField1Key, Unstored1FieldText);
+        nameValues.Put(UnstoredField2Key, Unstored2FieldText);
+        nameValues.Put(LazyFieldKey, LazyFieldText);
+        nameValues.Put(LazyFieldBinaryKey, LazyFieldBinaryBytes);
+        nameValues.Put(LargeLazyFieldKey, LargeLazyFieldText);
+        nameValues.Put(TextFieldUtf1Key, FieldUtf1Text);
+        nameValues.Put(TextFieldUtf2Key, FieldUtf2Text);
     }
 
-    public static readonly FieldType TEXT_TYPE_STORED_WITH_TVS;
-    public static readonly string FIELD_2_TEXT = "field field field two text";
+    public static readonly FieldType TextTypeStoredWithTvs;
+    public static readonly string Field2Text = "field field field two text";
     // Fields will be lexicographically sorted.  So, the order is: field, text, two
-    public static readonly int[] FIELD_2_FREQS = new[]
+    public static readonly int[] Field2Freqs = new[]
     {
         3,
         1,
         1
     };
-    public static readonly string TEXT_FIELD_2_KEY = "textField2";
+    public static readonly string TextField2Key = "textField2";
     public static readonly Field textField2;
 
     public static readonly FieldType customType3;
-    public static readonly string FIELD_3_TEXT = "aaaNoNorms aaaNoNorms bbbNoNorms";
-    public static readonly string TEXT_FIELD_3_KEY = "textField3";
+    public static readonly string Field3Text = "aaaNoNorms aaaNoNorms bbbNoNorms";
+    public static readonly string TextField3Key = "textField3";
     public static readonly Field textField3;
 
-    public static readonly string KEYWORD_TEXT = "Keyword";
-    public static readonly string KEYWORD_FIELD_KEY = "keyField";
+    public static readonly string KeywordText = "Keyword";
+    public static readonly string KeywordFieldKey = "keyField";
     public static readonly Field keyField;
 
     public static readonly FieldType customType5;
-    public static readonly string NO_NORMS_TEXT = "omitNormsText";
-    public static readonly string NO_NORMS_KEY = "omitNorms";
+    public static readonly string NoNormsText = "omitNormsText";
+    public static readonly string NoNormsKey = "omitNorms";
     public static readonly Field noNormsField;
 
     public static readonly FieldType customType6;
-    public static readonly string NO_TF_TEXT = "analyzed with no tf and positions";
-    public static readonly string NO_TF_KEY = "omitTermFreqAndPositions";
+    public static readonly string NoTfText = "analyzed with no tf and positions";
+    public static readonly string NoTfKey = "omitTermFreqAndPositions";
     public static readonly Field noTFField;
 
     public static readonly FieldType customType7;
-    public static readonly string UNINDEXED_FIELD_TEXT = "unindexed field text";
-    public static readonly string UNINDEXED_FIELD_KEY = "unIndField";
+    public static readonly string UnindexedFieldText = "unindexed field text";
+    public static readonly string UnindexedFieldKey = "unIndField";
     public static readonly Field unIndField;
 
-    public static readonly FieldType STRING_TYPE_STORED_WITH_TVS;
+    public static readonly FieldType StringTypeStoredWithTvs;
 
-    public static readonly string UNSTORED_1_FIELD_TEXT = "unstored field text";
-    public static readonly string UNSTORED_FIELD_1_KEY = "unStoredField1";
-    public static readonly Field unStoredField1 = new TextField(UNSTORED_FIELD_1_KEY, UNSTORED_1_FIELD_TEXT, Field.Store.NO);
+    public static readonly string Unstored1FieldText = "unstored field text";
+    public static readonly string UnstoredField1Key = "unStoredField1";
+    public static readonly Field unStoredField1 = new TextField(UnstoredField1Key, Unstored1FieldText, Field.Store.No);
     public static readonly FieldType customType8;
-    public static readonly string UNSTORED_2_FIELD_TEXT = "unstored field text";
-    public static readonly string UNSTORED_FIELD_2_KEY = "unStoredField2";
+    public static readonly string Unstored2FieldText = "unstored field text";
+    public static readonly string UnstoredField2Key = "unStoredField2";
     public static readonly Field unStoredField2;
 
-    public static readonly string LAZY_FIELD_BINARY_KEY = "lazyFieldBinary";
-    public static byte[] LAZY_FIELD_BINARY_BYTES;
+    public static readonly string LazyFieldBinaryKey = "lazyFieldBinary";
+    public static byte[] LazyFieldBinaryBytes;
     public static Field lazyFieldBinary;
-    public static readonly string LAZY_FIELD_KEY = "lazyField";
-    public static readonly string LAZY_FIELD_TEXT = "These are some field bytes";
-    public static readonly Field lazyField = new Field(LAZY_FIELD_KEY, LAZY_FIELD_TEXT, customType);
-    public static readonly string LARGE_LAZY_FIELD_KEY = "largeLazyField";
-    public static string LARGE_LAZY_FIELD_TEXT;
+    public static readonly string LazyFieldKey = "lazyField";
+    public static readonly string LazyFieldText = "These are some field bytes";
+    public static readonly Field lazyField = new Field(LazyFieldKey, LazyFieldText, customType);
+    public static readonly string LargeLazyFieldKey = "largeLazyField";
+    public static string LargeLazyFieldText;
     public static Field largeLazyField;
     // From Issue 509
-    public static readonly string FIELD_UTF1_TEXT = "field one 一text";
-    public static readonly string TEXT_FIELD_UTF1_KEY = "textField1Utf8";
-    public static readonly Field textUtfField1 = new Field(TEXT_FIELD_UTF1_KEY, FIELD_UTF1_TEXT, customType);
-    public static readonly string FIELD_UTF2_TEXT = "field field field 一two text";
+    public static readonly string FieldUtf1Text = "field one 一text";
+    public static readonly string TextFieldUtf1Key = "textField1Utf8";
+    public static readonly Field textUtfField1 = new Field(TextFieldUtf1Key, FieldUtf1Text, customType);
+    public static readonly string FieldUtf2Text = "field field field 一two text";
     // Fields will be lexicographically sorted.  So, the order is: field, text, two
-    public static readonly int[] FIELD_UTF2_FREQS = new[]
+    public static readonly int[] FieldUtf2Freqs = new[]
     {
         3,
         1,
         1
     };
-    public static readonly string TEXT_FIELD_UTF2_KEY = "textField2Utf8";
+    public static readonly string TextFieldUtf2Key = "textField2Utf8";
     public static readonly Field textUtfField2;
     public static readonly Dictionary<string, object> nameValues;
     // ordered list of all the fields...
@@ -224,7 +224,7 @@ public class DocHelper
     /// </summary>
     public static SegmentCommitInfo WriteDoc(Random random, Directory dir, Document doc)
     {
-        return WriteDoc(dir, new MockAnalyzer(random, MockTokenizer.WHITESPACE, false), null, doc);
+        return WriteDoc(dir, new MockAnalyzer(random, MockTokenizer.Whitespace, false), null, doc);
     }
 
     /// <summary>
@@ -237,7 +237,7 @@ public class DocHelper
         // writer.setNoCFSRatio(0.0);
         writer.AddDocument(doc);
         writer.Commit();
-        SegmentCommitInfo info = INDEX_WRITER_ACCESS.NewestSegment(writer);
+        SegmentCommitInfo info = IndexWriterAccess.NewestSegment(writer);
         writer.Dispose();
         return info;
     }
@@ -251,16 +251,16 @@ public class DocHelper
     {
         StringBuilder sb = new StringBuilder();
         Document doc = new Document();
-        doc.Add(new Field("id", Convert.ToString(n), STRING_TYPE_STORED_WITH_TVS));
-        doc.Add(new Field("indexname", indexName, STRING_TYPE_STORED_WITH_TVS));
+        doc.Add(new Field("id", Convert.ToString(n), StringTypeStoredWithTvs));
+        doc.Add(new Field("indexname", indexName, StringTypeStoredWithTvs));
         sb.Append("a");
         sb.Append(n);
-        doc.Add(new Field("field1", sb.ToString(), TEXT_TYPE_STORED_WITH_TVS));
+        doc.Add(new Field("field1", sb.ToString(), TextTypeStoredWithTvs));
         sb.Append(" b");
         sb.Append(n);
         for (int i = 1; i < numFields; i++)
         {
-            doc.Add(new Field("field" + (i + 1), sb.ToString(), TEXT_TYPE_STORED_WITH_TVS));
+            doc.Add(new Field("field" + (i + 1), sb.ToString(), TextTypeStoredWithTvs));
         }
 
         return doc;

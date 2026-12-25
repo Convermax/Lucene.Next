@@ -10,7 +10,7 @@ public sealed class MatchAllDocsQuery : Query
     /// <summary>
     /// A singleton instance
     /// </summary>
-    public static readonly MatchAllDocsQuery INSTANCE = new MatchAllDocsQuery();
+    public static readonly MatchAllDocsQuery Instance = new MatchAllDocsQuery();
     private MatchAllDocsQuery() : base()
     {
     }

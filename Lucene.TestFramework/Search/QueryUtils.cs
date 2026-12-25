@@ -228,7 +228,7 @@ public class QueryUtils : JUnitAssert
 
         public override FieldInfos GetFieldInfos()
         {
-            return FieldInfos.EMPTY;
+            return FieldInfos.Empty;
         }
 
         internal readonly IBits liveDocs;
@@ -248,7 +248,7 @@ public class QueryUtils : JUnitAssert
 
         public override TermVectors TermVectors()
         {
-            return Lucene.Index.TermVectors.EMPTY;
+            return Lucene.Index.TermVectors.Empty;
         }
 
         public override int NumDocs()
@@ -272,7 +272,7 @@ public class QueryUtils : JUnitAssert
 
         public override LeafMetaData GetMetaData()
         {
-            return new LeafMetaData(Version.LATEST.major, Version.LATEST, null, false);
+            return new LeafMetaData(Version.Latest.major, Version.Latest, null, false);
         }
 
         public override ICacheHelper GetCoreCacheHelper()
@@ -358,8 +358,8 @@ public class QueryUtils : JUnitAssert
             float maxDiff = 1E-5F;
             LeafReader lastReader = null;
             Query rewritten = s.Rewrite(q);
-            Weight outerWeight = s.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
-            Weight shadowWeight = s.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+            Weight outerWeight = s.CreateWeight(rewritten, ScoreMode.Complete, 1);
+            Weight shadowWeight = s.CreateWeight(rewritten, ScoreMode.Complete, 1);
             int opidx = 0;
             foreach (LeafReaderContext leafContext in readerContextArray)
             {
@@ -381,7 +381,7 @@ public class QueryUtils : JUnitAssert
                 DocIdSetIterator outerIterator = outerScorer.GetEnumerator();
                 IBits liveDocs = leafContext.Reader().GetLiveDocs();
                 int doc;
-                while ((doc = outerIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                while ((doc = outerIterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                 {
                     if (liveDocs != null && !liveDocs.Get(doc))
                         continue;
@@ -396,7 +396,7 @@ public class QueryUtils : JUnitAssert
                     int op = order[opidx++ % order.Length];
                     // System.out.println(op==skip_op ?
                     // "skip("+(sdoc[0]+1)+")":"next()");
-                    bool more = op == skip_op ? iterator.Advance(scorer.DocID() + 1) != DocIdSetIterator.NO_MORE_DOCS : iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS;
+                    bool more = op == skip_op ? iterator.Advance(scorer.DocID() + 1) != DocIdSetIterator.NoMoreDocs : iterator.NextDoc() != DocIdSetIterator.NoMoreDocs;
                     AssertDocAndScore(doc, score, more, scorer, maxDiff, order, op, skip_op, q, s);
                 }
             }
@@ -419,8 +419,8 @@ public class QueryUtils : JUnitAssert
         LeafReader lastReader = null;
         IList<LeafReaderContext> context = s.GetTopReaderContext().Leaves();
         Query rewritten = s.Rewrite(q);
-        Weight outerWeight = s.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
-        Weight w = s.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+        Weight outerWeight = s.CreateWeight(rewritten, ScoreMode.Complete, 1);
+        Weight w = s.CreateWeight(rewritten, ScoreMode.Complete, 1);
         long intervalTimes32 = 1 * 32;
         foreach (LeafReaderContext leafContext in context)
         {
@@ -440,7 +440,7 @@ public class QueryUtils : JUnitAssert
             DocIdSetIterator outerIterator = outerScorer.GetEnumerator();
             IBits liveDocs = leafContext.Reader().GetLiveDocs();
             int doc;
-            while ((doc = outerIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((doc = outerIterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 if (liveDocs != null && !liveDocs.Get(doc))
                     continue;
@@ -472,14 +472,14 @@ public class QueryUtils : JUnitAssert
         IndexSearcher indexSearcher = LuceneTestCase.NewSearcher(previousReader, false);
         indexSearcher.SetSimilarity(s.GetSimilarity());
         Query rewritten = indexSearcher.Rewrite(q);
-        Weight w = indexSearcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+        Weight w = indexSearcher.CreateWeight(rewritten, ScoreMode.Complete, 1);
         LeafReaderContext ctx = (LeafReaderContext)indexSearcher.GetTopReaderContext();
         Scorer scorer = w.Scorer(ctx);
         if (scorer != null)
         {
             DocIdSetIterator iterator = scorer.GetEnumerator();
             bool more = false;
-            for (int d = iterator.Advance(lastDoc + 1); d != DocIdSetIterator.NO_MORE_DOCS; d = iterator.NextDoc())
+            for (int d = iterator.Advance(lastDoc + 1); d != DocIdSetIterator.NoMoreDocs; d = iterator.NextDoc())
             {
                 if (liveDocs == null || liveDocs[d])
                 {
@@ -516,7 +516,7 @@ public class QueryUtils : JUnitAssert
         {
             if (!success)
             {
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     StringBuilder sbord = new StringBuilder();
                     for (int i = 0; i < order.Length; i++)
@@ -538,7 +538,7 @@ public class QueryUtils : JUnitAssert
         ScorerSupplier supplier = w.ScorerSupplier(leafContext);
         // only checking one doc, so leadCost = 1
         Scorer scorer = supplier[1L];
-        AssertTrue("query collected " + doc + " but advance(" + i + ") says no more docs!", scorer.GetEnumerator().Advance(i) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue("query collected " + doc + " but advance(" + i + ") says no more docs!", scorer.GetEnumerator().Advance(i) != DocIdSetIterator.NoMoreDocs);
         AssertEquals("query collected " + doc + " but advance(" + i + ") got to " + scorer.DocID(), doc, scorer.DocID());
         float advanceScore = scorer.Score();
         AssertEquals("unstable advance(" + i + ") score!", advanceScore, scorer.Score(), maxDiff);
@@ -551,7 +551,7 @@ public class QueryUtils : JUnitAssert
     public static void CheckBulkScorerSkipTo(Random r, Query query, IndexSearcher searcher)
     {
         query = searcher.Rewrite(query);
-        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1);
+        Weight weight = searcher.CreateWeight(query, ScoreMode.Complete, 1);
         foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
         {
             Scorer scorer;
@@ -575,7 +575,7 @@ public class QueryUtils : JUnitAssert
             else if (bulkScorer == null)
             {
                 // ensure scorer is exhausted (it just didnt return null)
-                if (Asserts.Enabled && !(scorer.GetEnumerator().NextDoc() == DocIdSetIterator.NO_MORE_DOCS))
+                if (Asserts.Enabled && !(scorer.GetEnumerator().NextDoc() == DocIdSetIterator.NoMoreDocs))
                     throw new InvalidOperationException("scorer.GetEnumerator().NextDoc()==DocIdSetIterator.NO_MORE_DOCS");
                 continue;
             }
@@ -597,9 +597,9 @@ public class QueryUtils : JUnitAssert
                 if (Asserts.Enabled && !(next <= scorer.DocID()))
                     throw new InvalidOperationException("next<=scorer.DocID()");
                 upTo = max;
-                if (scorer.DocID() == DocIdSetIterator.NO_MORE_DOCS)
+                if (scorer.DocID() == DocIdSetIterator.NoMoreDocs)
                 {
-                    bulkScorer.Score(new AnonymousLeafCollector1(), null, upTo, DocIdSetIterator.NO_MORE_DOCS);
+                    bulkScorer.Score(new AnonymousLeafCollector1(), null, upTo, DocIdSetIterator.NoMoreDocs);
                     break;
                 }
             }
@@ -660,7 +660,7 @@ public class QueryUtils : JUnitAssert
     public static void CheckCount(Query query, IndexSearcher searcher)
     {
         query = searcher.Rewrite(query);
-        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE_NO_SCORES, 1);
+        Weight weight = searcher.CreateWeight(query, ScoreMode.CompleteNoScores, 1);
         foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
         {
             BulkScorer scorer = weight.BulkScorer(context);
@@ -677,7 +677,7 @@ public class QueryUtils : JUnitAssert
             {
                 false
             };
-            scorer.Score(new AnonymousLeafCollector2(docIdStream, expectedCount), context.Reader().GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
+            scorer.Score(new AnonymousLeafCollector2(docIdStream, expectedCount), context.Reader().GetLiveDocs(), 0, DocIdSetIterator.NoMoreDocs);
             if (docIdStream[0] == false)
             {
                 // Don't spend cycles running the query one more time, it doesn't use the DocIdStream
@@ -696,7 +696,7 @@ public class QueryUtils : JUnitAssert
             {
                 0
             };
-            scorer.Score(new AnonymousLeafCollector3(actualCount), context.Reader().GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
+            scorer.Score(new AnonymousLeafCollector3(actualCount), context.Reader().GetLiveDocs(), 0, DocIdSetIterator.NoMoreDocs);
             AssertEquals(expectedCount[0], actualCount[0]);
         }
     }

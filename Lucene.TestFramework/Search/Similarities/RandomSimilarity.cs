@@ -30,7 +30,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// The DFR basic models to test.
     /// </summary>
-    private static readonly BasicModel[] BASIC_MODELS = new BasicModel[]
+    private static readonly BasicModel[] BasicModels = new BasicModel[]
     {
         new BasicModelG(),
         new BasicModelIF(),
@@ -40,7 +40,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// The DFR aftereffects to test.
     /// </summary>
-    private static readonly AfterEffect[] AFTER_EFFECTS = new AfterEffect[]
+    private static readonly AfterEffect[] AfterEffects = new AfterEffect[]
     {
         new AfterEffectB(),
         new AfterEffectL()
@@ -48,7 +48,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// The DFR normalizations to test.
     /// </summary>
-    private static readonly Normalization[] NORMALIZATIONS = new Normalization[]
+    private static readonly Normalization[] Normalizations = new Normalization[]
     {
         new NormalizationH1(),
         new NormalizationH2(),
@@ -58,7 +58,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// The distributions for IB.
     /// </summary>
-    private static readonly Distribution[] DISTRIBUTIONS = new Distribution[]
+    private static readonly Distribution[] Distributions = new Distribution[]
     {
         new DistributionLL(),
         new DistributionSPL()
@@ -66,7 +66,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// Lambdas for IB.
     /// </summary>
-    private static readonly Lambda[] LAMBDAS = new Lambda[]
+    private static readonly Lambda[] Lambdas = new Lambda[]
     {
         new LambdaDF(),
         new LambdaTTF()
@@ -74,7 +74,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// Independence measures for DFI
     /// </summary>
-    private static readonly Independence[] INDEPENDENCE_MEASURES = new Independence[]
+    private static readonly Independence[] IndependenceMeasures = new Independence[]
     {
         new IndependenceStandardized(),
         new IndependenceSaturated(),
@@ -91,22 +91,22 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
         allSims.Add(new AxiomaticF2EXP());
         allSims.Add(new AxiomaticF2LOG());
         allSims.Add(new BooleanSimilarity());
-        foreach (BasicModel basicModel in BASIC_MODELS)
+        foreach (BasicModel basicModel in BasicModels)
         {
-            foreach (AfterEffect afterEffect in AFTER_EFFECTS)
+            foreach (AfterEffect afterEffect in AfterEffects)
             {
-                foreach (Normalization normalization in NORMALIZATIONS)
+                foreach (Normalization normalization in Normalizations)
                 {
                     allSims.Add(new DFRSimilarity(basicModel, afterEffect, normalization));
                 }
             }
         }
 
-        foreach (Distribution distribution in DISTRIBUTIONS)
+        foreach (Distribution distribution in Distributions)
         {
-            foreach (Lambda lambda in LAMBDAS)
+            foreach (Lambda lambda in Lambdas)
             {
-                foreach (Normalization normalization in NORMALIZATIONS)
+                foreach (Normalization normalization in Normalizations)
                 {
                     allSims.Add(new IBSimilarity(distribution, lambda, normalization));
                 }
@@ -116,7 +116,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
         allSims.Add(new LMDirichletSimilarity());
         allSims.Add(new LMJelinekMercerSimilarity(0.1F));
         allSims.Add(new LMJelinekMercerSimilarity(0.7F));
-        foreach (Independence independence in INDEPENDENCE_MEASURES)
+        foreach (Independence independence in IndependenceMeasures)
         {
             allSims.Add(new DFISimilarity(independence));
         }

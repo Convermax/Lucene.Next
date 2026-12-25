@@ -13,32 +13,32 @@ public abstract class PostingsEnum : DocIdSetIterator
     /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you don't require per-document
     /// postings in the returned enum.
     /// </summary>
-    public static readonly short NONE = 0;
+    public static readonly short None = 0;
     /// <summary>
     /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require term frequencies
     /// in the returned enum.
     /// </summary>
-    public static readonly short FREQS = 1 << 3;
+    public static readonly short Freqs = 1 << 3;
     /// <summary>
     /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require term positions in
     /// the returned enum.
     /// </summary>
-    public static readonly short POSITIONS = (short)(FREQS | 1 << 4);
+    public static readonly short Positions = (short)(Freqs | 1 << 4);
     /// <summary>
     /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require offsets in the
     /// returned enum.
     /// </summary>
-    public static readonly short OFFSETS = (short)(POSITIONS | 1 << 5);
+    public static readonly short Offsets = (short)(Positions | 1 << 5);
     /// <summary>
     /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require payloads in the
     /// returned enum.
     /// </summary>
-    public static readonly short PAYLOADS = (short)(POSITIONS | 1 << 6);
+    public static readonly short Payloads = (short)(Positions | 1 << 6);
     /// <summary>
     /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> to get positions, payloads and
     /// offsets in the returned enum
     /// </summary>
-    public static readonly short ALL = (short)(OFFSETS | PAYLOADS);
+    public static new readonly short All = (short)(Offsets | Payloads);
     /// <summary>
     /// Returns true if the given feature is requested in the flags, false otherwise.
     /// </summary>
@@ -56,10 +56,10 @@ public abstract class PostingsEnum : DocIdSetIterator
 
     /// <summary>
     /// <para>
-    /// Returns term frequency in the current document, or 1 if the field was indexed with <see cref="IndexOptions.DOCS"/>. Do not call this before <c>NextDoc</c> is first called, nor after <c>NextDoc</c> returns <c>DocIdSetIterator.NO_MORE_DOCS</c>.
+    /// Returns term frequency in the current document, or 1 if the field was indexed with <see cref="IndexOptions.Docs"/>. Do not call this before <c>NextDoc</c> is first called, nor after <c>NextDoc</c> returns <c>DocIdSetIterator.NoMoreDocs</c>.
     /// </para>
     /// <para>
-    /// <b>NOTE:</b> if the <see cref="PostingsEnum"/> was obtain with <see cref="NONE"/>, the result of this
+    /// <b>NOTE:</b> if the <see cref="PostingsEnum"/> was obtain with <see cref="None"/>, the result of this
     /// method is undefined.
     /// </para>
     /// </summary>

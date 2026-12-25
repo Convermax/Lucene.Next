@@ -11,40 +11,40 @@ public class TestPerThreadPKLookup : LuceneTestCase
     public virtual void TestReopen()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.Instance));
         Document doc;
         doc = new Document();
-        doc.Add(new KeywordField("PK", "1", Field.Store.NO));
+        doc.Add(new KeywordField("PK", "1", Field.Store.No));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new KeywordField("PK", "2", Field.Store.NO));
+        doc.Add(new KeywordField("PK", "2", Field.Store.No));
         writer.AddDocument(doc);
         writer.Flush();
         // Terms in PK is null.
         doc = new Document();
-        doc.Add(new KeywordField("PK2", "3", Field.Store.NO));
+        doc.Add(new KeywordField("PK2", "3", Field.Store.No));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new KeywordField("PK2", "4", Field.Store.NO));
+        doc.Add(new KeywordField("PK2", "4", Field.Store.No));
         writer.AddDocument(doc);
         writer.Flush();
         DirectoryReader reader1 = DirectoryReader.Open(writer);
         PerThreadPKLookup pkLookup1 = new PerThreadPKLookup(reader1, "PK");
         doc = new Document();
-        doc.Add(new KeywordField("PK", "5", Field.Store.NO));
+        doc.Add(new KeywordField("PK", "5", Field.Store.No));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new KeywordField("PK", "6", Field.Store.NO));
+        doc.Add(new KeywordField("PK", "6", Field.Store.No));
         writer.AddDocument(doc);
         // Update liveDocs.
         writer.DeleteDocuments(new Term("PK", "1"));
         writer.Flush();
         // Terms in PK is null.
         doc = new Document();
-        doc.Add(new KeywordField("PK2", "7", Field.Store.NO));
+        doc.Add(new KeywordField("PK2", "7", Field.Store.No));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new KeywordField("PK2", "8", Field.Store.NO));
+        doc.Add(new KeywordField("PK2", "8", Field.Store.No));
         writer.AddDocument(doc);
         writer.Flush();
         AssertEquals(0, pkLookup1.Lookup(NewBytesRef("1")));
@@ -58,10 +58,10 @@ public class TestPerThreadPKLookup : LuceneTestCase
         AssertEquals(4, pkLookup2.Lookup(NewBytesRef("5")));
         AssertEquals(-1, pkLookup2.Lookup(NewBytesRef("8")));
         doc = new Document();
-        doc.Add(new KeywordField("PK", "9", Field.Store.NO));
+        doc.Add(new KeywordField("PK", "9", Field.Store.No));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new KeywordField("PK", "10", Field.Store.NO));
+        doc.Add(new KeywordField("PK", "10", Field.Store.No));
         writer.AddDocument(doc);
         writer.Flush();
         AssertEquals(-1, pkLookup2.Lookup(NewBytesRef("9")));
@@ -80,19 +80,19 @@ public class TestPerThreadPKLookup : LuceneTestCase
     public virtual void TestPKLookupWithUpdate()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.Instance));
         Document doc;
         doc = new Document();
-        doc.Add(new KeywordField("PK", "1", Field.Store.NO));
-        doc.Add(new KeywordField("version", "1", Field.Store.NO));
+        doc.Add(new KeywordField("PK", "1", Field.Store.No));
+        doc.Add(new KeywordField("version", "1", Field.Store.No));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new KeywordField("PK", "1", Field.Store.NO));
-        doc.Add(new KeywordField("version", "2", Field.Store.NO));
+        doc.Add(new KeywordField("PK", "1", Field.Store.No));
+        doc.Add(new KeywordField("version", "2", Field.Store.No));
         writer.UpdateDocument(new Term("PK", "1"), doc);
         doc = new Document();
-        doc.Add(new KeywordField("PK", "1", Field.Store.NO));
-        doc.Add(new KeywordField("version", "3", Field.Store.NO));
+        doc.Add(new KeywordField("PK", "1", Field.Store.No));
+        doc.Add(new KeywordField("version", "3", Field.Store.No));
         // PK updates will be merged to one update.
         writer.UpdateDocument(new Term("PK", "1"), doc);
         writer.Flush();

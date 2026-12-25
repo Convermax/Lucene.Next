@@ -9,11 +9,11 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
 {
     public virtual void TestDelegatesNormalization()
     {
-        Analyzer analyzer1 = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
-        DelegatingAnalyzerWrapper w1 = new AnonymousDelegatingAnalyzerWrapper(Analyzer.GLOBAL_REUSE_STRATEGY, analyzer1);
+        Analyzer analyzer1 = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
+        DelegatingAnalyzerWrapper w1 = new AnonymousDelegatingAnalyzerWrapper(Analyzer.GlobalReuseStrategy, analyzer1);
         AssertEquals(new BytesRef("Ab C"), w1.Normalize("foo", "Ab C"));
-        Analyzer analyzer2 = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, true);
-        DelegatingAnalyzerWrapper w2 = new AnonymousDelegatingAnalyzerWrapper1(Analyzer.GLOBAL_REUSE_STRATEGY, analyzer2);
+        Analyzer analyzer2 = new MockAnalyzer(Random(), MockTokenizer.Whitespace, true);
+        DelegatingAnalyzerWrapper w2 = new AnonymousDelegatingAnalyzerWrapper1(Analyzer.GlobalReuseStrategy, analyzer2);
         AssertEquals(new BytesRef("ab c"), w2.Normalize("foo", "Ab C"));
     }
 
@@ -48,7 +48,7 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
     public virtual void TestDelegatesAttributeFactory()
     {
         Analyzer analyzer1 = new MockBytesAnalyzer();
-        DelegatingAnalyzerWrapper w1 = new AnonymousDelegatingAnalyzerWrapper2(Analyzer.GLOBAL_REUSE_STRATEGY, analyzer1);
+        DelegatingAnalyzerWrapper w1 = new AnonymousDelegatingAnalyzerWrapper2(Analyzer.GlobalReuseStrategy, analyzer1);
         AssertEquals(new BytesRef("Ab C".GetBytes(Encoding.Unicode)), w1.Normalize("foo", "Ab C"));
     }
 
@@ -69,7 +69,7 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
     public virtual void TestDelegatesCharFilter()
     {
         Analyzer analyzer1 = new AnonymousAnalyzer();
-        DelegatingAnalyzerWrapper w1 = new AnonymousDelegatingAnalyzerWrapper3(Analyzer.GLOBAL_REUSE_STRATEGY, analyzer1);
+        DelegatingAnalyzerWrapper w1 = new AnonymousDelegatingAnalyzerWrapper3(Analyzer.GlobalReuseStrategy, analyzer1);
         AssertEquals(new BytesRef("az c"), w1.Normalize("foo", "ab c"));
     }
 

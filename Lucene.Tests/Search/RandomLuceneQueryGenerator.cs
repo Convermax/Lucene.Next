@@ -11,7 +11,7 @@ namespace Lucene.Search;
 /// </summary>
 internal class RandomLuceneQueryGenerator
 {
-    internal static readonly int MAX_DEPTH = 3;
+    internal static readonly int MaxDepth = 3;
 
     private readonly Random random;
     private readonly IList<FieldSpec> fields;
@@ -39,7 +39,7 @@ internal class RandomLuceneQueryGenerator
             return RandomWideDisjunction();
         }
 
-        return Generate(MAX_DEPTH);
+        return Generate(MaxDepth);
     }
 
     private Query RandomFilterConjunction()
@@ -48,7 +48,7 @@ internal class RandomLuceneQueryGenerator
         BooleanQuery.Builder b = new BooleanQuery.Builder();
         for (int i = 0; i < numClauses; i++)
         {
-            b.Add(RandomLeaf(), Occur.FILTER);
+            b.Add(RandomLeaf(), Occur.Filter);
         }
 
         return b.Build();
@@ -60,7 +60,7 @@ internal class RandomLuceneQueryGenerator
         BooleanQuery.Builder b = new BooleanQuery.Builder();
         for (int i = 0; i < numClauses; i++)
         {
-            b.Add(RandomLeaf(), Occur.SHOULD);
+            b.Add(RandomLeaf(), Occur.Should);
         }
 
         b.SetMinimumNumberShouldMatch(random.NextInt(3));
@@ -70,7 +70,7 @@ internal class RandomLuceneQueryGenerator
     private Query Generate(int depth)
     {
         // 30% early-out below the root tapers tree depth
-        if (depth == 0 || (depth < MAX_DEPTH && random.NextInt(10) < 3))
+        if (depth == 0 || (depth < MaxDepth && random.NextInt(10) < 3))
         {
             return RandomLeaf();
         }
@@ -91,7 +91,7 @@ internal class RandomLuceneQueryGenerator
         {
             clauses.Add(Generate(depth - 1));
             occurs.Add(RandomPicks.RandomFrom(random, Enum.GetValues<Occur>()));
-            if (occurs[i] == Occur.MUST_NOT)
+            if (occurs[i] == Occur.MustNot)
             {
                 mustNotCount++;
             }
@@ -99,14 +99,14 @@ internal class RandomLuceneQueryGenerator
 
         if (mustNotCount == numClauses)
         {
-            occurs[random.NextInt(numClauses)] = Occur.FILTER;
+            occurs[random.NextInt(numClauses)] = Occur.Filter;
         }
 
         int numShould = 0;
         for (int i = 0; i < numClauses; i++)
         {
             b.Add(clauses[i], occurs[i]);
-            if (occurs[i] == Occur.SHOULD)
+            if (occurs[i] == Occur.Should)
             {
                 numShould++;
             }
@@ -124,9 +124,9 @@ internal class RandomLuceneQueryGenerator
     {
         int roll = random.NextInt(20);
         if (roll == 0)
-            return MatchAllDocsQuery.INSTANCE;
+            return MatchAllDocsQuery.Instance;
         if (roll == 1)
-            return MatchNoDocsQuery.INSTANCE;
+            return MatchNoDocsQuery.Instance;
         if (roll == 2)
             return new ConstantScoreQuery(RandomLeafFromField());
         return RandomLeafFromField();
@@ -137,10 +137,10 @@ internal class RandomLuceneQueryGenerator
         FieldSpec f = RandomPicks.RandomFrom(random, fields);
         return f.kind switch
         {
-            FieldSpec.FieldKind.INDEXED_KEYWORD => RandomIndexedKeywordLeaf(f),
-            FieldSpec.FieldKind.DV_KEYWORD => RandomDvKeywordLeaf(f),
-            FieldSpec.FieldKind.DV_NUMERIC => RandomDvNumericLeaf(f),
-            FieldSpec.FieldKind.POINT_LONG => RandomPointLongLeaf(f),
+            FieldSpec.FieldKind.IndexedKeyword => RandomIndexedKeywordLeaf(f),
+            FieldSpec.FieldKind.DvKeyword => RandomDvKeywordLeaf(f),
+            FieldSpec.FieldKind.DvNumeric => RandomDvNumericLeaf(f),
+            FieldSpec.FieldKind.PointLong => RandomPointLongLeaf(f),
             _ => throw new InvalidOperationException()
         };
     }

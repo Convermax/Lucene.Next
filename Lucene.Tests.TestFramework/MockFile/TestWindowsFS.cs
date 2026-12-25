@@ -56,7 +56,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         file.Write(5);
         file.Dispose();
         Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
-        IOException e = ExpectThrows<IOException>(typeof(IOException), () => Files.Move(dir.Resolve("stillopen"), dir.Resolve("target"), StandardCopyOption.ATOMIC_MOVE));
+        IOException e = ExpectThrows<IOException>(typeof(IOException), () => Files.Move(dir.Resolve("stillopen"), dir.Resolve("target"), StandardCopyOption.AtomicMove));
         AssertTrue(e.GetMessage().Contains("access denied"));
         @is.Dispose();
     }
@@ -167,7 +167,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         file = Files.NewOutputStream(dir.Resolve("otherFile"));
         file.Write(2);
         file.Dispose();
-        Files.Move(dir.Resolve("otherFile"), dir.Resolve("target"), StandardCopyOption.REPLACE_EXISTING);
+        Files.Move(dir.Resolve("otherFile"), dir.Resolve("target"), StandardCopyOption.ReplaceExisting);
         AssertTrue(Files.Exists(dir.Resolve("target")));
         AssertFalse(Files.Exists(dir.Resolve("otherFile")));
         using (Stream stream = Files.NewInputStream(dir.Resolve("target")))
@@ -178,8 +178,8 @@ public class TestWindowsFS : MockFileSystemTestCase
 
     public virtual void TestFileName()
     {
-        char[] reservedCharacters = WindowsPath.RESERVED_CHARACTERS.Where(c => c != '\\').OrderBy(c => c).ToArray();
-        string[] reservedNames = WindowsPath.RESERVED_NAMES.OrderBy(s => s, StringComparer.Ordinal).ToArray();
+        char[] reservedCharacters = WindowsPath.ReservedCharacters.Where(c => c != '\\').OrderBy(c => c).ToArray();
+        string[] reservedNames = WindowsPath.ReservedNames.OrderBy(s => s, StringComparer.Ordinal).ToArray();
         string fileName;
         Random r = Random();
         FileSystemInfo dir = Wrap(CreateTempDir());
@@ -202,7 +202,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         ExpectThrows(typeof(InvalidPathException), () => dir.Resolve("foo:bar:tar"));
         ExpectThrows(typeof(InvalidPathException), () => dir.Resolve("foo?bar"));
         ExpectThrows(typeof(InvalidPathException), () => dir.Resolve("foo<bar"));
-        if (!Constants.WINDOWS)
+        if (!Constants.Windows)
         {
             // we need to exclude that test on Windows, because the backslash is resolved before our code
             // checks the filename:

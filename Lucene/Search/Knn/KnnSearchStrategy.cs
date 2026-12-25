@@ -7,7 +7,7 @@ namespace Lucene.Search.Knn;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class KnnSearchStrategy
 {
-    public static readonly int DEFAULT_FILTERED_SEARCH_THRESHOLD = 60;
+    public static readonly int DefaultFilteredSearchThreshold = 60;
     /// <summary>
     /// Override and implement search strategy instance equivalence properly in a subclass.
     /// </summary>
@@ -27,7 +27,7 @@ public abstract class KnnSearchStrategy
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class Hnsw : KnnSearchStrategy
     {
-        public static readonly Hnsw DEFAULT = new Hnsw(DEFAULT_FILTERED_SEARCH_THRESHOLD);
+        public static readonly Hnsw Default = new Hnsw(DefaultFilteredSearchThreshold);
         internal readonly int filteredSearchThreshold;
         /// <summary>
         /// Create a new Hnsw strategy

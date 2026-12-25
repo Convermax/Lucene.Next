@@ -22,8 +22,8 @@ public class TestNRTReaderWithThreads : LuceneTestCase
         // start pooling readers
         IndexReader reader = DirectoryReader.Open(writer);
         reader.Dispose();
-        int numThreads = TEST_NIGHTLY ? 4 : 2;
-        int numIterations = TEST_NIGHTLY ? 2000 : 50;
+        int numThreads = TestNightly ? 4 : 2;
+        int numIterations = TestNightly ? 2000 : 50;
         RunThread[] indexThreads = new RunThread[numThreads];
         for (int x = 0; x < indexThreads.Length; x++)
         {

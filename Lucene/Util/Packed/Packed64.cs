@@ -21,11 +21,11 @@ namespace Lucene.Util.Packed;
 internal class Packed64 : PackedInts.MutableImpl
 {
     // 32 = int, 64 = long
-    internal static readonly int BLOCK_SIZE = 64;
-    // The #bits representing BLOCK_SIZE
-    internal static readonly int BLOCK_BITS = 6;
-    // x % BLOCK_SIZE
-    internal static readonly int MOD_MASK = BLOCK_SIZE - 1;
+    internal static readonly int BlockSize = 64;
+    // The #bits representing BlockSize
+    internal static readonly int BlockBits = 6;
+    // x % BlockSize
+    internal static readonly int ModMask = BlockSize - 1;
     /// <summary>
     /// Values are stores contiguously in the blocks array.
     /// </summary>
@@ -46,11 +46,11 @@ internal class Packed64 : PackedInts.MutableImpl
     /// <param name = "bitsPerValue">the number of bits available for any given value.</param>
     public Packed64(int valueCount, int bitsPerValue) : base(valueCount, bitsPerValue)
     {
-        PackedInts.Format format = PackedInts.Format.PACKED;
-        int longCount = format.LongCount(PackedInts.VERSION_CURRENT, valueCount, bitsPerValue);
+        PackedInts.Format format = PackedInts.Format.Packed;
+        int longCount = format.LongCount(PackedInts.VersionCurrent, valueCount, bitsPerValue);
         this.blocks = new long[longCount];
-        maskRight = ~0L << (BLOCK_SIZE - bitsPerValue) >>> (BLOCK_SIZE - bitsPerValue);
-        bpvMinusBlockSize = bitsPerValue - BLOCK_SIZE;
+        maskRight = ~0L << (BlockSize - bitsPerValue) >>> (BlockSize - bitsPerValue);
+        bpvMinusBlockSize = bitsPerValue - BlockSize;
     }
 
     /// <summary>
@@ -62,9 +62,9 @@ internal class Packed64 : PackedInts.MutableImpl
         // The abstract index in a bit stream
         long majorBitPos = (long)index * bitsPerValue;
         // The index in the backing long-array
-        int elementPos = (int)(majorBitPos >>> BLOCK_BITS);
+        int elementPos = (int)(majorBitPos >>> BlockBits);
         // The number of value-bits in the second long
-        long endBits = (majorBitPos & MOD_MASK) + bpvMinusBlockSize;
+        long endBits = (majorBitPos & ModMask) + bpvMinusBlockSize;
         if (endBits <= 0)
         {
             // Single block
@@ -72,7 +72,7 @@ internal class Packed64 : PackedInts.MutableImpl
         }
 
         // Two blocks
-        return ((blocks[elementPos] << (int)endBits) | (blocks[elementPos + 1] >>> (int)(BLOCK_SIZE - endBits))) & maskRight;
+        return ((blocks[elementPos] << (int)endBits) | (blocks[elementPos + 1] >>> (int)(BlockSize - endBits))) & maskRight;
     }
 
     public override int Get(int index, long[] arr, int off, int len)
@@ -85,7 +85,7 @@ internal class Packed64 : PackedInts.MutableImpl
         if (Asserts.Enabled && !(off + len <= arr.Length))
             throw new InvalidOperationException("off+len<=arr.length");
         int originalIndex = index;
-        PackedInts.IDecoder decoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
+        PackedInts.IDecoder decoder = BulkOperation.Of(PackedInts.Format.Packed, bitsPerValue);
         // go to the next block where the value does not span across two blocks
         int offsetInBlocks = index % decoder.LongValueCount();
         if (offsetInBlocks != 0)
@@ -105,8 +105,8 @@ internal class Packed64 : PackedInts.MutableImpl
         // bulk get
         if (Asserts.Enabled && !(index % decoder.LongValueCount() == 0))
             throw new InvalidOperationException("index%decoder.LongValueCount()==0");
-        int blockIndex = (int)(((long)index * bitsPerValue) >>> BLOCK_BITS);
-        if (Asserts.Enabled && !((((long)index * bitsPerValue) & MOD_MASK) == 0))
+        int blockIndex = (int)(((long)index * bitsPerValue) >>> BlockBits);
+        if (Asserts.Enabled && !((((long)index * bitsPerValue) & ModMask) == 0))
             throw new InvalidOperationException("(((long)(index)*bitsPerValue)&MOD_MASK)==0");
         int iterations = len / decoder.LongValueCount();
         decoder.Decode(blocks, blockIndex, arr, off, iterations);
@@ -134,10 +134,10 @@ internal class Packed64 : PackedInts.MutableImpl
         // The abstract index in a contiguous bit stream
         long majorBitPos = (long)index * bitsPerValue;
         // The index in the backing long-array
-        // / BLOCK_SIZE
-        int elementPos = (int)(majorBitPos >>> BLOCK_BITS);
+        // / BlockSize
+        int elementPos = (int)(majorBitPos >>> BlockBits);
         // The number of value-bits in the second long
-        long endBits = (majorBitPos & MOD_MASK) + bpvMinusBlockSize;
+        long endBits = (majorBitPos & ModMask) + bpvMinusBlockSize;
         if (endBits <= 0)
         {
             // Single block
@@ -147,7 +147,7 @@ internal class Packed64 : PackedInts.MutableImpl
 
         // Two blocks
         blocks[elementPos] = blocks[elementPos] & ~(maskRight >>> (int)endBits) | (value >>> (int)endBits);
-        blocks[elementPos + 1] = blocks[elementPos + 1] & (~0L >>> (int)endBits) | (value << (int)(BLOCK_SIZE - endBits));
+        blocks[elementPos + 1] = blocks[elementPos + 1] & (~0L >>> (int)endBits) | (value << (int)(BlockSize - endBits));
     }
 
     public override int Set(int index, long[] arr, int off, int len)
@@ -160,7 +160,7 @@ internal class Packed64 : PackedInts.MutableImpl
         if (Asserts.Enabled && !(off + len <= arr.Length))
             throw new InvalidOperationException("off+len<=arr.length");
         int originalIndex = index;
-        PackedInts.IEncoder encoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
+        PackedInts.IEncoder encoder = BulkOperation.Of(PackedInts.Format.Packed, bitsPerValue);
         // go to the next block where the value does not span across two blocks
         int offsetInBlocks = index % encoder.LongValueCount();
         if (offsetInBlocks != 0)
@@ -180,8 +180,8 @@ internal class Packed64 : PackedInts.MutableImpl
         // bulk set
         if (Asserts.Enabled && !(index % encoder.LongValueCount() == 0))
             throw new InvalidOperationException("index%encoder.LongValueCount()==0");
-        int blockIndex = (int)(((long)index * bitsPerValue) >>> BLOCK_BITS);
-        if (Asserts.Enabled && !((((long)index * bitsPerValue) & MOD_MASK) == 0))
+        int blockIndex = (int)(((long)index * bitsPerValue) >>> BlockBits);
+        if (Asserts.Enabled && !((((long)index * bitsPerValue) & ModMask) == 0))
             throw new InvalidOperationException("(((long)(index)*bitsPerValue)&MOD_MASK)==0");
         int iterations = len / encoder.LongValueCount();
         encoder.Encode(arr, off, blocks, blockIndex, iterations);
@@ -211,7 +211,7 @@ internal class Packed64 : PackedInts.MutableImpl
 
     public override long RamBytesUsed()
     {
-        return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 3 * sizeof(int) + sizeof(long) + RamUsageEstimator.NUM_BYTES_OBJECT_REF) + RamUsageEstimator.SizeOf(blocks);
+        return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NumBytesObjectHeader + 3 * sizeof(int) + sizeof(long) + RamUsageEstimator.NumBytesObjectRef) + RamUsageEstimator.SizeOf(blocks);
     }
 
     public override void Fill(int fromIndex, int toIndex, long val)

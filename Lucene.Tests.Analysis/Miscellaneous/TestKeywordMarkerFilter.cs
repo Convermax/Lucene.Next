@@ -74,7 +74,7 @@ public class TestKeywordMarkerFilter : BaseTokenStreamTestCase
             {
                 if (!keywordAttr.IsKeyword())
                 {
-                    string term = termAtt.ToString().ToLowerCase(Locale.ROOT);
+                    string term = termAtt.ToString().ToLowerCase(Locale.Root);
                     termAtt.SetEmpty().Append(term);
                 }
 

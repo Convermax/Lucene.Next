@@ -21,7 +21,7 @@ public class TeluguStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "teluguStem";
+    public static readonly string Name = "teluguStem";
     public TeluguStemFilterFactory(Dictionary<string, string> args) : base(args)
     {
         if (!args.IsEmpty())

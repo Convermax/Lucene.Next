@@ -43,15 +43,15 @@ public class SimplePatternSplitTokenizerFactory : TokenizerFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "simplePatternSplit";
-    public static readonly string PATTERN = "pattern";
+    public static readonly string Name = "simplePatternSplit";
+    public static readonly string Pattern = "pattern";
     private readonly Automaton automaton;
     /// <summary>
     /// Creates a new SimpleSplitPatternTokenizerFactory
     /// </summary>
     public SimplePatternSplitTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
-        automaton = new RegExp(Require(args, PATTERN)).ToAutomaton();
+        automaton = new RegExp(Require(args, Pattern)).ToAutomaton();
         if (args.IsEmpty() == false)
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

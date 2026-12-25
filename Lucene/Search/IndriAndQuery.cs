@@ -12,6 +12,6 @@ public class IndriAndQuery : IndriQuery
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         IndriAndQuery query = this;
-        return new IndriAndWeight(query, searcher, ScoreMode.TOP_SCORES, boost);
+        return new IndriAndWeight(query, searcher, ScoreMode.TopScores, boost);
     }
 }

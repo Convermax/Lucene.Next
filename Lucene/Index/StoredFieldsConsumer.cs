@@ -13,7 +13,7 @@ internal class StoredFieldsConsumer
     internal StoredFieldsWriter writer;
     // this accountable either holds the writer or one that returns null.
     // it's cleaner than checking if the writer is null all over the place
-    internal IAccountable accountable = IAccountable.NULL_ACCOUNTABLE;
+    internal IAccountable accountable = IAccountable.NullAccountable;
     private int lastDoc;
     internal StoredFieldsConsumer(Codec codec, Directory directory, SegmentInfo info)
     {
@@ -29,7 +29,7 @@ internal class StoredFieldsConsumer
         {
             // TODO can we allocate this in the ctor? we call start document for every doc
             // anyway
-            this.writer = codec.StoredFieldsFormat().FieldsWriter(directory, info, IOContext.DEFAULT);
+            this.writer = codec.StoredFieldsFormat().FieldsWriter(directory, info, IOContext.Default);
             accountable = writer;
         }
     }
@@ -52,25 +52,25 @@ internal class StoredFieldsConsumer
     {
         switch (value.GetType())
         {
-            case StoredValueType.INTEGER:
+            case StoredValueType.Integer:
                 writer.WriteField(info, value.GetIntValue());
                 break;
-            case StoredValueType.LONG:
+            case StoredValueType.Long:
                 writer.WriteField(info, value.GetLongValue());
                 break;
-            case StoredValueType.FLOAT:
+            case StoredValueType.Float:
                 writer.WriteField(info, value.GetFloatValue());
                 break;
-            case StoredValueType.DOUBLE:
+            case StoredValueType.Double:
                 writer.WriteField(info, value.GetDoubleValue());
                 break;
-            case StoredValueType.BINARY:
+            case StoredValueType.Binary:
                 writer.WriteField(info, value.GetBinaryValue());
                 break;
-            case StoredValueType.DATA_INPUT:
+            case StoredValueType.DataInput:
                 writer.WriteField(info, value.GetDataInputValue());
                 break;
-            case StoredValueType.STRING:
+            case StoredValueType.String:
                 writer.WriteField(info, value.GetStringValue());
                 break;
             default:

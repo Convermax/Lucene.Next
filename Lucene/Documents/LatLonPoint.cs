@@ -43,7 +43,7 @@ public class LatLonPoint : Field
     /// <summary>
     /// LatLonPoint is encoded as integer values so number of bytes is 4
     /// </summary>
-    public static readonly int BYTES = sizeof(int);
+    public static readonly int Bytes = sizeof(int);
     /// <summary>
     /// <para>
     /// Type for an indexed LatLonPoint
@@ -52,11 +52,11 @@ public class LatLonPoint : Field
     /// Each point stores two dimensions with 4 bytes per dimension.
     /// </para>
     /// </summary>
-    public static readonly FieldType TYPE = new FieldType();
+    public static readonly FieldType Type = new FieldType();
     static LatLonPoint()
     {
-        TYPE.SetDimensions(2, sizeof(int));
-        TYPE.Freeze();
+        Type.SetDimensions(2, sizeof(int));
+        Type.Freeze();
     }
 
     /// <summary>
@@ -92,7 +92,7 @@ public class LatLonPoint : Field
     /// <param name="longitude">longitude value: must be within standard +/-180 coordinate bounds.</param>
     /// <exception cref="ArgumentException">if the field name is null or latitude or longitude are out of
     ///     bounds</exception>
-    public LatLonPoint(string name, double latitude, double longitude) : base(name, TYPE)
+    public LatLonPoint(string name, double latitude, double longitude) : base(name, Type)
     {
         SetLocationValue(latitude, longitude);
     }
@@ -141,14 +141,14 @@ public class LatLonPoint : Field
     {
         // point/dv properties could be "unset", if you e.g. used only StoredField with this same name
         // in the segment.
-        if (fieldInfo.GetPointDimensionCount() != 0 && fieldInfo.GetPointDimensionCount() != TYPE.PointDimensionCount())
+        if (fieldInfo.GetPointDimensionCount() != 0 && fieldInfo.GetPointDimensionCount() != Type.PointDimensionCount())
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with numDims=" + fieldInfo.GetPointDimensionCount() + " but this point type has numDims=" + TYPE.PointDimensionCount() + ", is the field really a LatLonPoint?");
+            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with numDims=" + fieldInfo.GetPointDimensionCount() + " but this point type has numDims=" + Type.PointDimensionCount() + ", is the field really a LatLonPoint?");
         }
 
-        if (fieldInfo.GetPointNumBytes() != 0 && fieldInfo.GetPointNumBytes() != TYPE.PointNumBytes())
+        if (fieldInfo.GetPointNumBytes() != 0 && fieldInfo.GetPointNumBytes() != Type.PointNumBytes())
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with bytesPerDim=" + fieldInfo.GetPointNumBytes() + " but this point type has bytesPerDim=" + TYPE.PointNumBytes() + ", is the field really a LatLonPoint?");
+            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with bytesPerDim=" + fieldInfo.GetPointNumBytes() + " but this point type has bytesPerDim=" + Type.PointNumBytes() + ", is the field really a LatLonPoint?");
         }
     }
 
@@ -207,12 +207,12 @@ public class LatLonPoint : Field
             // leave longitude open
             NumericUtils.IntToSortableBytes(int.MinValue, leftOpen, sizeof(int));
             Query left = NewBoxInternal(field, leftOpen, upper);
-            q.Add(new BooleanClause(left, Occur.SHOULD));
+            q.Add(new BooleanClause(left, Occur.Should));
             byte[] rightOpen = (byte[])upper.Clone();
             // leave longitude open
             NumericUtils.IntToSortableBytes(int.MaxValue, rightOpen, sizeof(int));
             Query right = NewBoxInternal(field, lower, rightOpen);
-            q.Add(new BooleanClause(right, Occur.SHOULD));
+            q.Add(new BooleanClause(right, Occur.Should));
             return new ConstantScoreQuery(q.Build());
         }
         else
@@ -275,7 +275,7 @@ public class LatLonPoint : Field
     /// <seealso cref="Polygon"/>
     public static Query NewPolygonQuery(string field, params Polygon[] polygons)
     {
-        return NewGeometryQuery(field, ShapeField.QueryRelation.INTERSECTS, polygons);
+        return NewGeometryQuery(field, ShapeField.QueryRelation.Intersects, polygons);
     }
 
     /// <summary>
@@ -291,7 +291,7 @@ public class LatLonPoint : Field
     /// <seealso cref="LatLonGeometry"/>
     public static Query NewGeometryQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] latLonGeometries)
     {
-        if (queryRelation == ShapeField.QueryRelation.INTERSECTS && latLonGeometries.Length == 1)
+        if (queryRelation == ShapeField.QueryRelation.Intersects && latLonGeometries.Length == 1)
         {
             if (latLonGeometries[0] is Rectangle rect)
             {
@@ -304,7 +304,7 @@ public class LatLonPoint : Field
             }
         }
 
-        if (queryRelation == ShapeField.QueryRelation.CONTAINS)
+        if (queryRelation == ShapeField.QueryRelation.Contains)
         {
             return MakeContainsGeometryQuery(field, latLonGeometries);
         }
@@ -322,7 +322,7 @@ public class LatLonPoint : Field
                 return new MatchNoDocsQuery("Contains LatLonPoint.newGeometryQuery with non-point geometries");
             }
 
-            builder.Add(new LatLonPointQuery(field, ShapeField.QueryRelation.CONTAINS, geometry), Occur.MUST);
+            builder.Add(new LatLonPointQuery(field, ShapeField.QueryRelation.Contains, geometry), Occur.Must);
         }
 
         return new ConstantScoreQuery(builder.Build());
@@ -333,7 +333,7 @@ public class LatLonPoint : Field
     /// distance in meters to <c>(originLat, originLon)</c>: <c>score = weight * pivotDistanceMeters / (pivotDistanceMeters + distance)</c>, ie. score is in the <c>[0, weight]</c> range, is equal to <c>weight</c> when the document's value is equal to <c>(originLat, originLon)</c> and is equal to <c>weight/2</c> when the document's value is distant
     /// of <c>pivotDistanceMeters</c> from <c>(originLat, originLon)</c>. In case of multi-valued
     /// fields, only the closest point to <c>(originLat, originLon)</c> will be considered. This query
-    /// is typically useful to boost results based on distance by adding this query to a <see cref="Lucene.Search.Occur.SHOULD"/> clause of a <see cref="BooleanQuery"/>.
+    /// is typically useful to boost results based on distance by adding this query to a <see cref="Lucene.Search.Occur.Should"/> clause of a <see cref="BooleanQuery"/>.
     /// </summary>
     public static Query NewDistanceFeatureQuery(string field, float weight, double originLat, double originLon, double pivotDistanceMeters)
     {
@@ -416,6 +416,6 @@ public class LatLonPoint : Field
             scoreDocs[i] = new FieldDoc(hit.docID, 0.0F, new object[] { hitDistance });
         }
 
-        return new TopFieldDocs(new TotalHits(totalHits, TotalHitsRelation.EQUAL_TO), scoreDocs, null);
+        return new TopFieldDocs(new TotalHits(totalHits, TotalHitsRelation.EqualTo), scoreDocs, null);
     }
 }

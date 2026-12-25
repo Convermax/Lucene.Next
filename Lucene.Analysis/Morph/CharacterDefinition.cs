@@ -9,7 +9,7 @@ namespace Lucene.Analysis.Morph;
 /// </summary>
 public abstract class CharacterDefinition
 {
-    public static readonly string FILENAME_SUFFIX = ".dat";
+    public static readonly string FilenameSuffix = ".dat";
     protected readonly byte[] characterCategoryMap = new byte[0x10000];
     private readonly bool[] invokeMap;
     private readonly bool[] groupMap;

@@ -67,7 +67,7 @@ public abstract class DiversifiedTopDocsCollectorManager<C> : ICollectorManager<
             }
         }
 
-        return new TopDocs(new TotalHits(totalHits, TotalHitsRelation.EQUAL_TO), result.ToArray());
+        return new TopDocs(new TotalHits(totalHits, TotalHitsRelation.EqualTo), result.ToArray());
     }
 
     public abstract C NewCollector();

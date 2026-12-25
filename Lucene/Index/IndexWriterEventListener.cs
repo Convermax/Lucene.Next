@@ -9,7 +9,7 @@ public interface IIndexWriterEventListener
     /// <summary>
     /// A no-op listener that helps to save null checks
     /// </summary>
-    internal static IIndexWriterEventListener NO_OP_LISTENER = new AnonymousIndexWriterEventListener();
+    internal static IIndexWriterEventListener NoOpListener = new AnonymousIndexWriterEventListener();
     class AnonymousIndexWriterEventListener : IIndexWriterEventListener
     {
         public virtual void BeginMergeOnFullFlush(MergePolicy.MergeSpecification merge) { }

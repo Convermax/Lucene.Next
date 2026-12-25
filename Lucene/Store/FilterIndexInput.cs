@@ -12,10 +12,10 @@ namespace Lucene.Store;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class FilterIndexInput : IndexInput
 {
-    internal static readonly CopyOnWriteArrayList<Type> TEST_FILTER_INPUTS = new CopyOnWriteArrayList<Type>();
+    internal static readonly CopyOnWriteArrayList<Type> TestFilterInputs = new CopyOnWriteArrayList<Type>();
     static FilterIndexInput()
     {
-        TestSecrets.SetFilterInputIndexAccess(TEST_FILTER_INPUTS.Add);
+        TestSecrets.SetFilterInputIndexAccess(TestFilterInputs.Add);
     }
 
     /// <summary>
@@ -38,7 +38,7 @@ public class FilterIndexInput : IndexInput
     /// </summary>
     public static IndexInput UnwrapOnlyTest(IndexInput @in)
     {
-        while (@in is FilterIndexInput fii && TEST_FILTER_INPUTS.Contains(@in.GetType()))
+        while (@in is FilterIndexInput fii && TestFilterInputs.Contains(@in.GetType()))
         {
             @in = fii.@in;
         }

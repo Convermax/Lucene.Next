@@ -34,6 +34,6 @@ public class NotContainedBy : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:notContainedBy({0} {1})", small, big);
+        return String.Format(Locale.Root, "fn:notContainedBy({0} {1})", small, big);
     }
 }

@@ -81,7 +81,7 @@ public sealed class SpanOrQuery : SpanQuery
             return;
         }
 
-        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Should, this);
         foreach (SpanQuery q in clauses)
         {
             q.Visit(v);
@@ -368,7 +368,7 @@ public sealed class SpanOrQuery : SpanQuery
                         if (Asserts.Enabled && !(spansAtDoc.StartPosition() == -1))
                             throw new InvalidOperationException("spansAtDoc.StartPosition()==-1");
                         spansAtDoc.NextStartPosition();
-                        if (Asserts.Enabled && !(spansAtDoc.StartPosition() != NO_MORE_POSITIONS))
+                        if (Asserts.Enabled && !(spansAtDoc.StartPosition() != NoMorePositions))
                             throw new InvalidOperationException("spansAtDoc.StartPosition()!=NO_MORE_POSITIONS");
                         byPositionQueue.Add(spansAtDoc);
                     }

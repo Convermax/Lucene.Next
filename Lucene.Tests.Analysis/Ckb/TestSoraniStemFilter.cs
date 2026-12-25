@@ -129,7 +129,7 @@ public class TestSoraniStemFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, true);
             TokenStream stream = new SoraniNormalizationFilter(tokenizer);
             stream = new SoraniStemFilter(stream);
             return new TokenStreamComponents(tokenizer, stream);

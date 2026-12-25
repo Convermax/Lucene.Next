@@ -27,7 +27,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
                 for (int segment = 0; segment < 2; segment++)
                 {
                     Document document = new Document();
-                    document.Add(new StringField("id", "0", StringField.Store.NO));
+                    document.Add(new StringField("id", "0", StringField.Store.No));
                     document.Add(new NumericDocValuesField("ndv", 0));
                     writer.AddDocument(document);
                     writer.Flush();
@@ -48,7 +48,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
                 try
                 {
                     // Pause the merge until creating the pending update DV delta.
-                    AssertTrue(dir.mergeStarted.Await(60, TimeUnit.SECONDS));
+                    AssertTrue(dir.mergeStarted.Await(60, TimeUnit.Seconds));
                     // Creating the new dv delta files to the two segments with written to disk.
                     writer.UpdateNumericDocValue(new Term("id", "0"), "ndv", 100);
                     writer.Flush();
@@ -73,7 +73,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
                     AssertEquals(3, reader.NumDocs());
                     int updatedDocs = 0;
                     NumericDocValues values = MultiDocValues.GetNumericValues(reader, "ndv");
-                    while (values.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                    while (values.NextDoc() != DocIdSetIterator.NoMoreDocs)
                     {
                         AssertEquals(200, values.LongValue());
                         updatedDocs++;
@@ -129,7 +129,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
     private static Document Doc(int id, long ndv, string bdv, params long[] snv)
     {
         Document d = new Document();
-        d.Add(new StringField("id", Convert.ToString(id), StringField.Store.NO));
+        d.Add(new StringField("id", Convert.ToString(id), StringField.Store.No));
         d.Add(new NumericDocValuesField("ndv", ndv));
         d.Add(new BinaryDocValuesField("bdv", new BytesRef(bdv)));
         d.Add(new SortedNumericDocValuesField("svsnv", ndv));
@@ -226,8 +226,8 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
             BytesRef t;
             while ((t = te.Next()) != null)
             {
-                PostingsEnum pe = te.Postings(null, PostingsEnum.NONE);
-                for (int d = pe.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS; d = pe.NextDoc())
+                PostingsEnum pe = te.Postings(null, PostingsEnum.None);
+                for (int d = pe.NextDoc(); d != DocIdSetIterator.NoMoreDocs; d = pe.NextDoc())
                 {
                     idByDoc.Put(d, t.Utf8ToString());
                 }

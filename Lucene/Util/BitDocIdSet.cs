@@ -8,7 +8,7 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class BitDocIdSet : DocIdSet
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(BitDocIdSet));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(BitDocIdSet));
     private readonly BitSet set;
     private readonly long cost;
     /// <summary>
@@ -40,7 +40,7 @@ public class BitDocIdSet : DocIdSet
 
     public override long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + set.RamBytesUsed();
+        return BaseRamBytesUsed + set.RamBytesUsed();
     }
 
     public override string ToString()

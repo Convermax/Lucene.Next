@@ -8,13 +8,13 @@ namespace Lucene.Search.Comparators;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
 {
-    private static readonly string SORT_FIELD_SKIP = "sort.skip";
-    private static readonly string SORT_FIELD_NO_SKIP = "sort.noskip";
-    private static readonly string QUERY_FIELD = "match";
-    private static readonly string QUERY_VALUE = "yes";
-    private static readonly int NUM_DOCS = 200000;
-    private static readonly int NUM_HITS = 10;
-    private static readonly int TOTAL_HITS_THRESHOLD = 1;
+    private static readonly string SortFieldSkip = "sort.skip";
+    private static readonly string SortFieldNoSkip = "sort.noskip";
+    private static readonly string QueryField = "match";
+    private static readonly string QueryValue = "yes";
+    private static readonly int NumDocs = 200000;
+    private static readonly int NumHits = 10;
+    private static readonly int TotalHitsThreshold = 1;
     /// <summary>
     /// For interleaved data (alternating values uncorrelated with doc order), the adaptive logic may
     /// disable skipping. Verify that top-N results are identical to the non-skip baseline.
@@ -44,13 +44,13 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         BytesRef z = new BytesRef("z");
         using (Directory dir = NewDirectory())
         {
-            BuildIndex(dir, (i) => i < NUM_DOCS / 2 ? a : z);
+            BuildIndex(dir, (i) => i < NumDocs / 2 ? a : z);
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
                 AssertTopNMatch(searcher);
-                TopFieldDocs withSkip = SearchSort(searcher, SORT_FIELD_SKIP);
-                TopFieldDocs withoutSkip = SearchSort(searcher, SORT_FIELD_NO_SKIP);
+                TopFieldDocs withSkip = SearchSort(searcher, SortFieldSkip);
+                TopFieldDocs withoutSkip = SearchSort(searcher, SortFieldNoSkip);
                 AssertTrue("Expected skip-enabled totalHits (" + withSkip.totalHits.value + ") to be significantly lower than non-skip (" + withoutSkip.totalHits.value + "), proving skipping was not incorrectly disabled", withSkip.totalHits.value < withoutSkip.totalHits.value * 3 / 4);
             }
         }
@@ -94,7 +94,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                 AssertEquals(1, reader.Leaves().Count);
                 LeafReaderContext leafContext = reader.Leaves()[0];
                 int maxDoc = leafContext.Reader().MaxDoc();
-                TermOrdValComparator comparator = new TermOrdValComparator(1, SORT_FIELD_SKIP, false, false, Pruning.GREATER_THAN);
+                TermOrdValComparator comparator = new TermOrdValComparator(1, SortFieldSkip, false, false, Pruning.GreaterThan);
                 ILeafFieldComparator leafComp = comparator.GetLeafComparator(leafContext);
                 AssertTrue(leafComp is TermOrdValComparator.TermOrdValLeafComparator);
                 var typedLeafComp = (TermOrdValComparator.TermOrdValLeafComparator)leafComp;
@@ -109,7 +109,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                 while (doc < maxDoc)
                 {
                     int next = competitiveIter.Advance(doc);
-                    if (next == DocIdSetIterator.NO_MORE_DOCS)
+                    if (next == DocIdSetIterator.NoMoreDocs)
                         break;
                     doc = next + 1;
                 }
@@ -129,13 +129,13 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         BytesRef z = new BytesRef("z");
         using (Directory dir = NewDirectory())
         {
-            BuildIndex(dir, (i) => i < NUM_DOCS / 2 ? a : z);
+            BuildIndex(dir, (i) => i < NumDocs / 2 ? a : z);
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 AssertEquals(1, reader.Leaves().Count);
                 LeafReaderContext leafContext = reader.Leaves()[0];
                 int maxDoc = leafContext.Reader().MaxDoc();
-                TermOrdValComparator comparator = new TermOrdValComparator(1, SORT_FIELD_SKIP, false, false, Pruning.GREATER_THAN);
+                TermOrdValComparator comparator = new TermOrdValComparator(1, SortFieldSkip, false, false, Pruning.GreaterThan);
                 ILeafFieldComparator leafComp = comparator.GetLeafComparator(leafContext);
                 AssertTrue(leafComp is TermOrdValComparator.TermOrdValLeafComparator);
                 var typedLeafComp = (TermOrdValComparator.TermOrdValLeafComparator)leafComp;
@@ -149,7 +149,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                 while (doc < maxDoc)
                 {
                     int next = competitiveIter.Advance(doc);
-                    if (next == DocIdSetIterator.NO_MORE_DOCS)
+                    if (next == DocIdSetIterator.NoMoreDocs)
                         break;
                     doc = next + 1;
                 }
@@ -167,17 +167,17 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         // forceMerge, which would interleave clustered values and break test assertions.
         config.SetMergePolicy(NewLogMergePolicy());
         // A random tiny maxBufferedDocs creates tens of thousands of segments to merge
-        config.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        config.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         config.SetRAMBufferSizeMB(256);
         using (IndexWriter writer = new IndexWriter(dir, config))
         {
-            for (int i = 0; i < NUM_DOCS; i++)
+            for (int i = 0; i < NumDocs; i++)
             {
                 Document doc = new Document();
-                doc.Add(new StringField(QUERY_FIELD, QUERY_VALUE, Field.Store.NO));
+                doc.Add(new StringField(QueryField, QueryValue, Field.Store.No));
                 BytesRef value = valueSupplier(i);
-                doc.Add(new SortedDocValuesField(SORT_FIELD_NO_SKIP, value));
-                doc.Add(SortedDocValuesField.IndexedField(SORT_FIELD_SKIP, value));
+                doc.Add(new SortedDocValuesField(SortFieldNoSkip, value));
+                doc.Add(SortedDocValuesField.IndexedField(SortFieldSkip, value));
                 writer.AddDocument(doc);
             }
 
@@ -187,8 +187,8 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
 
     private void AssertTopNMatch(IndexSearcher searcher)
     {
-        TopFieldDocs withSkip = SearchSort(searcher, SORT_FIELD_SKIP);
-        TopFieldDocs withoutSkip = SearchSort(searcher, SORT_FIELD_NO_SKIP);
+        TopFieldDocs withSkip = SearchSort(searcher, SortFieldSkip);
+        TopFieldDocs withoutSkip = SearchSort(searcher, SortFieldNoSkip);
         AssertEquals("Top-N result count should match", withSkip.scoreDocs.Length, withoutSkip.scoreDocs.Length);
         for (int i = 0; i < withSkip.scoreDocs.Length; i++)
         {
@@ -200,10 +200,10 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
 
     private TopFieldDocs SearchSort(IndexSearcher searcher, string field)
     {
-        Query query = new TermQuery(new Term(QUERY_FIELD, QUERY_VALUE));
-        SortField sortField = new SortField(field, SortFieldType.STRING);
-        Sort sort = new Sort(sortField, SortField.FIELD_SCORE);
-        TopFieldCollectorManager manager = new TopFieldCollectorManager(sort, NUM_HITS, null, TOTAL_HITS_THRESHOLD);
+        Query query = new TermQuery(new Term(QueryField, QueryValue));
+        SortField sortField = new SortField(field, SortFieldType.String);
+        Sort sort = new Sort(sortField, SortField.FieldScore);
+        TopFieldCollectorManager manager = new TopFieldCollectorManager(sort, NumHits, null, TotalHitsThreshold);
         return searcher.Search(query, manager);
     }
 }

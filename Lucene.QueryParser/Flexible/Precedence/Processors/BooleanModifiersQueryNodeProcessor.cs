@@ -24,14 +24,14 @@ namespace Lucene.QueryParsers.Flexible.Precedence.Processors;
 /// This processor is used to apply the correct <see cref="ModifierQueryNode"/> to <see cref="BooleanQueryNode"/>s children.
 /// </para>
 /// <para>
-/// It walks through the query node tree looking for <see cref="BooleanQueryNode"/>s. If an <see cref="AndQueryNode"/> is found, every child, which is not a <see cref="ModifierQueryNode"/> or the <see cref="ModifierQueryNode"/> is <c>Modifier.MOD_NONE</c>, becomes a <c>Modifier.MOD_REQ</c>. For any
+/// It walks through the query node tree looking for <see cref="BooleanQueryNode"/>s. If an <see cref="AndQueryNode"/> is found, every child, which is not a <see cref="ModifierQueryNode"/> or the <see cref="ModifierQueryNode"/> is <c>Modifier.ModNone</c>, becomes a <c>Modifier.ModReq</c>. For any
 /// other <see cref="BooleanQueryNode"/> which is not an <see cref="OrQueryNode"/>, it checks the default
 /// operator is <c>Operator.AND</c>, if it is, the same operation when an <see cref="AndQueryNode"/> is
 /// found is applied to it.
 /// </para>
 /// </summary>
 /// <remarks>
-/// <para>See <c>ConfigurationKeys.DEFAULT_OPERATOR</c></para>
+/// <para>See <c>ConfigurationKeys.DefaultOperator</c></para>
 /// <para>See <c>PrecedenceQueryParser.SetDefaultOperator</c></para>
 /// </remarks>
 public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
@@ -44,13 +44,13 @@ public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
 
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        Operator op = GetQueryConfigHandler()[ConfigurationKeys.DEFAULT_OPERATOR];
+        Operator op = GetQueryConfigHandler()[ConfigurationKeys.DefaultOperator];
         if (op == null)
         {
             throw new ArgumentException("StandardQueryConfigHandler.ConfigurationKeys.DEFAULT_OPERATOR should be set on the QueryConfigHandler");
         }
 
-        this.usingAnd = StandardQueryConfigHandler.Operator.AND == op;
+        this.usingAnd = StandardQueryConfigHandler.Operator.And == op;
         return base.Process(queryTree);
     }
 
@@ -62,7 +62,7 @@ public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
             IList<IQueryNode> children = node.GetChildren();
             foreach (IQueryNode child in children)
             {
-                this.childrenBuffer.Add(ApplyModifier(child, ModifierQueryNode.Modifier.MOD_REQ));
+                this.childrenBuffer.Add(ApplyModifier(child, ModifierQueryNode.Modifier.ModReq));
             }
 
             node.Set(this.childrenBuffer);
@@ -73,7 +73,7 @@ public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
             IList<IQueryNode> children = node.GetChildren();
             foreach (IQueryNode child in children)
             {
-                this.childrenBuffer.Add(ApplyModifier(child, ModifierQueryNode.Modifier.MOD_REQ));
+                this.childrenBuffer.Add(ApplyModifier(child, ModifierQueryNode.Modifier.ModReq));
             }
 
             node.Set(this.childrenBuffer);
@@ -91,7 +91,7 @@ public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
         }
         else
         {
-            if (modNode.GetModifier() == ModifierQueryNode.Modifier.MOD_NONE)
+            if (modNode.GetModifier() == ModifierQueryNode.Modifier.ModNone)
             {
                 return new ModifierQueryNode(modNode.GetChild(), mod);
             }

@@ -55,7 +55,7 @@ public class TestCJKBigramFilter : BaseTokenStreamTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new StandardTokenizer();
-            return new TokenStreamComponents(t, new CJKBigramFilter(t, CJKBigramFilter.HAN));
+            return new TokenStreamComponents(t, new CJKBigramFilter(t, CJKBigramFilter.Han));
         }
     }
 
@@ -92,7 +92,7 @@ public class TestCJKBigramFilter : BaseTokenStreamTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new StandardTokenizer();
-            return new TokenStreamComponents(t, new CJKBigramFilter(t, CJKBigramFilter.HAN, true));
+            return new TokenStreamComponents(t, new CJKBigramFilter(t, CJKBigramFilter.Han, true));
         }
     }
 
@@ -106,7 +106,7 @@ public class TestCJKBigramFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomUnibiStrings()
     {
-        CheckRandomData(Random(), unibiAnalyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), unibiAnalyzer, 200 * RandomMultiplier);
     }
 
     /// <summary>
@@ -115,6 +115,6 @@ public class TestCJKBigramFilter : BaseTokenStreamTestCase
     public virtual void TestRandomUnibiHugeStrings()
     {
         Random random = Random();
-        CheckRandomData(random, unibiAnalyzer, 10 * RANDOM_MULTIPLIER, 8192);
+        CheckRandomData(random, unibiAnalyzer, 10 * RandomMultiplier, 8192);
     }
 }

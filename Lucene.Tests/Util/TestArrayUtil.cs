@@ -18,9 +18,9 @@ public class TestArrayUtil : LuceneTestCase
         int currentSize = 0;
         long copyCost = 0;
         // Make sure ArrayUtil hits int.MaxValue, if we insist:
-        while (currentSize != ArrayUtil.MAX_ARRAY_LENGTH)
+        while (currentSize != ArrayUtil.MaxArrayLength)
         {
-            int nextSize = ArrayUtil.Oversize(1 + currentSize, RamUsageEstimator.NUM_BYTES_OBJECT_REF);
+            int nextSize = ArrayUtil.Oversize(1 + currentSize, RamUsageEstimator.NumBytesObjectRef);
             AssertThat(nextSize, GreaterThan(currentSize));
             if (currentSize > 0)
             {
@@ -38,8 +38,8 @@ public class TestArrayUtil : LuceneTestCase
         // intentionally pass invalid elemSizes:
         for (int elemSize = 0; elemSize < 10; elemSize++)
         {
-            AssertEquals(ArrayUtil.MAX_ARRAY_LENGTH, ArrayUtil.Oversize(ArrayUtil.MAX_ARRAY_LENGTH, elemSize));
-            AssertEquals(ArrayUtil.MAX_ARRAY_LENGTH, ArrayUtil.Oversize(ArrayUtil.MAX_ARRAY_LENGTH - 1, elemSize));
+            AssertEquals(ArrayUtil.MaxArrayLength, ArrayUtil.Oversize(ArrayUtil.MaxArrayLength, elemSize));
+            AssertEquals(ArrayUtil.MaxArrayLength, ArrayUtil.Oversize(ArrayUtil.MaxArrayLength - 1, elemSize));
         }
     }
 
@@ -47,13 +47,13 @@ public class TestArrayUtil : LuceneTestCase
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            ArrayUtil.Oversize(ArrayUtil.MAX_ARRAY_LENGTH + 1, 1);
+            ArrayUtil.Oversize(ArrayUtil.MaxArrayLength + 1, 1);
         });
     }
 
     public virtual void TestExactLimit()
     {
-        AssertEquals(ArrayUtil.MAX_ARRAY_LENGTH, ArrayUtil.Oversize(ArrayUtil.MAX_ARRAY_LENGTH, 1));
+        AssertEquals(ArrayUtil.MaxArrayLength, ArrayUtil.Oversize(ArrayUtil.MaxArrayLength, 1));
     }
 
     public virtual void TestInvalidElementSizes()
@@ -62,7 +62,7 @@ public class TestArrayUtil : LuceneTestCase
         int num = AtLeast(10000);
         for (int iter = 0; iter < num; iter++)
         {
-            int minTargetSize = rnd.NextInt(ArrayUtil.MAX_ARRAY_LENGTH);
+            int minTargetSize = rnd.NextInt(ArrayUtil.MaxArrayLength);
             int elemSize = rnd.NextInt(11);
             int v = ArrayUtil.Oversize(minTargetSize, elemSize);
             AssertThat(v, GreaterThanOrEqualTo(minTargetSize));
@@ -211,11 +211,11 @@ public class TestArrayUtil : LuceneTestCase
             items[i] = new Item(equal ? (i + 1) : -1, equal ? 0 : (rnd.NextInt(1000) + 1));
         }
 
-        if (VERBOSE)
+        if (Verbose)
             JavaSystem.Out.Println("Before: " + Arrays.ToString(items));
         // if you replace this with ArrayUtil.quickSort(), test should fail:
         ArrayUtil.TimSort(items);
-        if (VERBOSE)
+        if (Verbose)
             JavaSystem.Out.Println("Sorted: " + Arrays.ToString(items));
         Item last = items[0];
         for (int i = 1; i < items.Length; i++)
@@ -246,11 +246,11 @@ public class TestArrayUtil : LuceneTestCase
             items[i] = new Item(equal ? (i + 1) : -1, equal ? 0 : (rnd.NextInt(1000) + 1));
         }
 
-        if (VERBOSE)
+        if (Verbose)
             JavaSystem.Out.Println("Before: " + Arrays.ToString(items));
         // if you replace this with ArrayUtil.quickSort(), test should fail:
         ArrayUtil.TimSort(items);
-        if (VERBOSE)
+        if (Verbose)
             JavaSystem.Out.Println("Sorted: " + Arrays.ToString(items));
         Item last = items[0];
         for (int i = 1; i < items.Length; i++)
@@ -356,7 +356,7 @@ public class TestArrayUtil : LuceneTestCase
             3
         };
         // If minLength is negative, maxLength does not matter
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(InvalidOperationException), () => GrowInRange(array, -1, 4));
             ExpectThrows(typeof(InvalidOperationException), () => GrowInRange(array, -1, 0));
@@ -388,7 +388,7 @@ public class TestArrayUtil : LuceneTestCase
             3F
         };
         // If minLength is negative, maxLength does not matter
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(InvalidOperationException), () => GrowInRange(array, -1, 4));
             ExpectThrows(typeof(InvalidOperationException), () => GrowInRange(array, -1, 0));

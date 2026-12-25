@@ -56,7 +56,7 @@ internal sealed class BufferedUpdatesStream : IAccountable
             bytesUsed.AddAndGet(packet.bytesUsed);
             if (infoStream.IsEnabled("BD"))
             {
-                infoStream.Message("BD", String.Format(Locale.ROOT, "push new packet ({0}), packetCount={1}, bytesUsed={2:F3} MB", packet, updates.Count, bytesUsed.Get() / 1024.0 / 1024.0));
+                infoStream.Message("BD", String.Format(Locale.Root, "push new packet ({0}), packetCount={1}, bytesUsed={2:F3} MB", packet, updates.Count, bytesUsed.Get() / 1024.0 / 1024.0));
             }
 
             if (Asserts.Enabled && !CheckDeleteStats())
@@ -245,7 +245,7 @@ internal sealed class BufferedUpdatesStream : IAccountable
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "waitApply: done {0} packets; totalDelCount={1}; totBytesUsed={2}; took {3:F2} msec", packetCount, totalDelCount, bytesUsed.Get(), (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.MILLISECONDS.ToNanos(1)));
+            infoStream.Message("BD", String.Format(Locale.Root, "waitApply: done {0} packets; totalDelCount={1}; totBytesUsed={2}; took {3:F2} msec", packetCount, totalDelCount, bytesUsed.Get(), (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.Milliseconds.ToNanos(1)));
         }
     }
 
@@ -273,7 +273,7 @@ internal sealed class BufferedUpdatesStream : IAccountable
         internal SegmentState(ReadersAndUpdates rld, IOConsumer<ReadersAndUpdates> onClose, SegmentCommitInfo info)
         {
             this.rld = rld;
-            reader = rld.GetReader(IOContext.DEFAULT);
+            reader = rld.GetReader(IOContext.Default);
             startDelCount = rld.GetDelCount();
             delGen = info.GetBufferedDeletesGen();
             this.onClose = onClose;

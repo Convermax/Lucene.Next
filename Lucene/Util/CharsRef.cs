@@ -2,7 +2,7 @@ namespace Lucene.Util;
 
 /// <summary>
 /// Represents char[], as a slice (offset + length) into an existing char[]. The <c>Chars</c>
-/// member should never be null; use <c>EMPTY_CHARS</c> if necessary.
+/// member should never be null; use <c>EmptyChars</c> if necessary.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
@@ -10,7 +10,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// <summary>
     /// An empty character array for convenience
     /// </summary>
-    public static readonly char[] EMPTY_CHARS = new char[0];
+    public static readonly char[] EmptyChars = new char[0];
     /// <summary>
     /// The contents of the CharsRef. Should never be <c>null</c>.
     /// </summary>
@@ -26,7 +26,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// <summary>
     /// Creates a new <see cref="Lucene.Util.CharsRef"/> initialized an empty array zero-length
     /// </summary>
-    public CharsRef() : this(EMPTY_CHARS, 0, 0)
+    public CharsRef() : this(EmptyChars, 0, 0)
     {
     }
 

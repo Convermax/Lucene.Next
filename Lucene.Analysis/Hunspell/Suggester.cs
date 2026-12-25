@@ -1,8 +1,6 @@
 using System.Text;
 using Lucene.Util;
 using static Lucene.Analysis.Hunspell.Dictionary;
-using static Lucene.Analysis.Hunspell.TimeoutPolicy;
-using static Lucene.Analysis.Hunspell.WordContext;
 
 namespace Lucene.Analysis.Hunspell;
 
@@ -28,7 +26,7 @@ public class Suggester
     private readonly IFragmentChecker.FragmentChecker fragmentChecker;
     private readonly bool proceedPastRep;
     private readonly DictionarySuggester suggester;
-    public Suggester(Dictionary dictionary) : this(dictionary, null, false, IFragmentChecker.EVERYTHING_POSSIBLE, false, (speller, entryCache, word, originalCase, prevSuggestions) => new GeneratingSuggester(speller, entryCache).Suggest(word, originalCase, prevSuggestions))
+    public Suggester(Dictionary dictionary) : this(dictionary, null, false, IFragmentChecker.EverythingPossible, false, (speller, entryCache, word, originalCase, prevSuggestions) => new GeneratingSuggester(speller, entryCache).Suggest(word, originalCase, prevSuggestions))
     {
     }
 
@@ -137,9 +135,9 @@ public class Suggester
             word = dictionary.CleanInput(CharBuffer.Wrap(word), new StringBuilder()).ToString();
         }
 
-        Hunspell suggestionSpeller = new AnonymousHunspell(dictionary, NO_TIMEOUT, checkCanceled);
+        Hunspell suggestionSpeller = new AnonymousHunspell(dictionary, TimeoutPolicy.NoTimeout, checkCanceled);
         WordCase wordCase = WordCaseUtils.CaseOf(word);
-        if (dictionary.forceUCase != FLAG_UNSET && wordCase == WordCase.LOWER)
+        if (dictionary.forceUCase != FlagUnset && wordCase == WordCase.Lower)
         {
             string title = dictionary.ToTitleCase(word);
             if (suggestionSpeller.Spell(title))
@@ -204,7 +202,7 @@ public class Suggester
 
         internal override Root<CharsRef> FindStem(char[] chars, int offset, int length, WordCase? originalCase, WordContext context)
         {
-            if (context == COMPOUND_BEGIN && originalCase == null)
+            if (context == WordContext.CompoundBegin && originalCase == null)
             {
                 return compoundCache.ComputeIfAbsent(new string(chars, offset, length), (_) => Optional<Root<CharsRef>>.OfNullable(base.FindStem(chars, offset, length, null, context))).OrElse(null);
             }
@@ -249,7 +247,7 @@ public class Suggester
         private readonly HashSet<Suggestion> suggestions;
         public AnonymousRunnable(Suggester pclass, long timeLimitMs, Runnable checkCanceled, string word, HashSet<Suggestion> suggestions)
         {
-            deadline = JavaSystem.NanoTime() + TimeUnit.MILLISECONDS.ToNanos(timeLimitMs);
+            deadline = JavaSystem.NanoTime() + TimeUnit.Milliseconds.ToNanos(timeLimitMs);
             this.pclass = pclass;
             this.timeLimitMs = timeLimitMs;
             this.checkCanceled = checkCanceled;

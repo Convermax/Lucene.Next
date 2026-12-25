@@ -7,7 +7,7 @@ namespace Lucene.Documents.Columns;
 /// <summary>
 /// <para>
 /// A <see cref="Column"/> that provides string or binary values via a pre-defined term dictionary plus
-/// per-doc ordinals into that dictionary. Used for SORTED and SORTED_SET doc values, for stored binary or
+/// per-doc ordinals into that dictionary. Used for SORTED and SortedSet doc values, for stored binary or
 /// string fields, and for term inversion (tokenized or untokenized).
 /// </para>
 /// <para>
@@ -38,7 +38,7 @@ public abstract class DictionaryColumn : Column
     /// <param name="name">the field name</param>
     /// <param name="fieldType">describes how this field should be indexed</param>
     /// <param name="density">whether every batch-local doc-id has a value</param>
-    /// <param name="dictionary">the term universe; entries must be non-null and no longer than <c>ByteBlockPool.BYTE_BLOCK_SIZE - 2</c>. Must contain at least one entry. Duplicate entries are
+    /// <param name="dictionary">the term universe; entries must be non-null and no longer than <c>ByteBlockPool.ByteBlockSize - 2</c>. Must contain at least one entry. Duplicate entries are
     ///     allowed but incur a minor per-batch cost.</param>
     protected DictionaryColumn(string name, IIndexableFieldType fieldType, DensityEnum density, IList<BytesRef> dictionary) : base(name, fieldType, density)
     {
@@ -56,9 +56,9 @@ public abstract class DictionaryColumn : Column
                 throw new ArgumentException("DictionaryColumn \"" + name + "\": dictionary entry at index " + i + " is null");
             }
 
-            if (entry.length > (BYTE_BLOCK_SIZE - 2))
+            if (entry.length > (ByteBlockSize - 2))
             {
-                throw new ArgumentException("DictionaryColumn \"" + name + "\": dictionary entry at index " + i + " is too large, must be <= " + (BYTE_BLOCK_SIZE - 2));
+                throw new ArgumentException("DictionaryColumn \"" + name + "\": dictionary entry at index " + i + " is too large, must be <= " + (ByteBlockSize - 2));
             }
         }
 
@@ -96,6 +96,6 @@ public abstract class DictionaryColumn : Column
     /// </summary>
     public virtual StoredValueType StoredType()
     {
-        return StoredValueType.BINARY;
+        return StoredValueType.Binary;
     }
 }

@@ -52,7 +52,7 @@ public class TestCharArrayIterator : LuceneTestCase
         AssertEquals('g', ci.Last());
         AssertEquals('n', ci.Previous());
         AssertEquals('t', ci.First());
-        AssertEquals(CharacterIterator.DONE, ci.Previous());
+        AssertEquals(CharacterIterator.Done, ci.Previous());
         // first()
         ci.SetText("testing".ToCharArray(), 0, "testing".Length);
         ci.Next();
@@ -61,7 +61,7 @@ public class TestCharArrayIterator : LuceneTestCase
         AssertEquals(ci.GetBeginIndex(), ci.GetIndex());
         // or DONE if the text is empty
         ci.SetText(new char[] { }, 0, 0);
-        AssertEquals(CharacterIterator.DONE, ci.First());
+        AssertEquals(CharacterIterator.Done, ci.First());
         // last()
         ci.SetText("testing".ToCharArray(), 0, "testing".Length);
         // Sets the position to getEndIndex()-1 (getEndIndex() if the text is empty)
@@ -70,7 +70,7 @@ public class TestCharArrayIterator : LuceneTestCase
         AssertEquals(ci.GetIndex(), ci.GetEndIndex() - 1);
         // or DONE if the text is empty
         ci.SetText(new char[] { }, 0, 0);
-        AssertEquals(CharacterIterator.DONE, ci.Last());
+        AssertEquals(CharacterIterator.Done, ci.Last());
         AssertEquals(ci.GetEndIndex(), ci.GetIndex());
         // current()
         // Gets the character at the current position (as returned by getIndex()).
@@ -79,14 +79,14 @@ public class TestCharArrayIterator : LuceneTestCase
         ci.Last();
         ci.Next();
         // or DONE if the current position is off the end of the text.
-        AssertEquals(CharacterIterator.DONE, ci.Current());
+        AssertEquals(CharacterIterator.Done, ci.Current());
         // next()
         ci.SetText("te".ToCharArray(), 0, 2);
         // Increments the iterator's index by one and returns the character at the new index.
         AssertEquals('e', ci.Next());
         AssertEquals(1, ci.GetIndex());
         // or DONE if the new position is off the end of the text range.
-        AssertEquals(CharacterIterator.DONE, ci.Next());
+        AssertEquals(CharacterIterator.Done, ci.Next());
         AssertEquals(ci.GetEndIndex(), ci.GetIndex());
         // setIndex()
         ci.SetText("test".ToCharArray(), 0, "test".Length);
@@ -107,7 +107,7 @@ public class TestCharArrayIterator : LuceneTestCase
     private void Consume(BreakIterator bi, CharacterIterator ci)
     {
         bi.SetText(ci);
-        while (bi.Next() != BreakIterator.DONE)
+        while (bi.Next() != BreakIterator.Done)
         {
         }
     }

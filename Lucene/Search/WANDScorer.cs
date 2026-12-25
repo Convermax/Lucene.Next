@@ -9,7 +9,7 @@ namespace Lucene.Search;
 /// This implements the WAND (Weak AND) algorithm for dynamic pruning described in "Efficient Query
 /// Evaluation using a Two-Level Retrieval Process" by Broder, Carmel, Herscovici, Soffer and Zien.
 /// Enhanced with techniques described in "Faster Top-k Document Retrieval Using Block-Max Indexes"
-/// by Ding and Suel. For scoreMode == <see cref="ScoreMode.TOP_SCORES"/>, this scorer maintains a feedback
+/// by Ding and Suel. For scoreMode == <see cref="ScoreMode.TopScores"/>, this scorer maintains a feedback
 /// loop with the collector in order to know at any time the minimum score that is required in order
 /// for a hit to be competitive.
 /// </para>
@@ -22,23 +22,23 @@ namespace Lucene.Search;
 /// quickly to the next candidate.
 /// </para>
 /// <para>
-/// When scoreMode == <see cref="ScoreMode.TOP_SCORES"/>, it leverages the <see cref="Scorer.GetMaxScore(int)">max score</see> from each scorer in order to know when it may call <see cref="DocIdSetIterator.Advance"/> rather than <see cref="DocIdSetIterator.NextDoc"/> to move to the next
-/// competitive hit. When scoreMode != <see cref="ScoreMode.TOP_SCORES"/>, block-max scoring related logic
+/// When scoreMode == <see cref="ScoreMode.TopScores"/>, it leverages the <see cref="Scorer.GetMaxScore(int)">max score</see> from each scorer in order to know when it may call <see cref="DocIdSetIterator.Advance"/> rather than <see cref="DocIdSetIterator.NextDoc"/> to move to the next
+/// competitive hit. When scoreMode != <see cref="ScoreMode.TopScores"/>, block-max scoring related logic
 /// is skipped. Finding the next match consists of first setting the desired doc ID to the least
 /// entry in 'head', and then advance 'tail' until there is a match, by meeting the configured <c>freq &gt;= minShouldMatch</c> and / or <c>∑ max_score &gt;= minCompetitiveScore</c> requirements.
 /// </para>
 /// </summary>
 internal sealed class WANDScorer : Scorer
 {
-    internal static readonly int FLOAT_MANTISSA_BITS = 24;
-    private static readonly long MAX_SCALED_SCORE = (1L << 24) - 1;
+    internal static readonly int FloatMantissaBits = 24;
+    private static readonly long MaxScaledScore = (1L << 24) - 1;
     /// <summary>
     /// Return a scaling factor for the given float so that <c>f x 2^scalingFactor</c> would be in
     /// <c>[2^23, 2^24[</c>. Special cases:
     ///
     /// <code>
-    ///    scalingFactor(0) = scalingFactor(MIN_VALUE) + 1
-    ///    scalingFactor(+Infty) = scalingFactor(MAX_VALUE) - 1
+    ///    scalingFactor(0) = scalingFactor(MinValue) + 1
+    ///    scalingFactor(+Infty) = scalingFactor(MaxValue) - 1
     /// </code>
     /// </summary>
     internal static int ScalingFactor(float f)
@@ -61,13 +61,13 @@ internal sealed class WANDScorer : Scorer
             // Since doubles have more amplitude than floats for the
             // exponent, the cast produces a normal value.
             // normal double
-            if (Asserts.Enabled && !(d == 0 || Math.Floor(Math.Log2(d)) >= DOUBLE_MIN_EXPONENT))
+            if (Asserts.Enabled && !(d == 0 || Math.Floor(Math.Log2(d)) >= DoubleMinExponent))
                 throw new InvalidOperationException("d==0||Math.GetExponent(d)>=Double.MIN_EXPONENT");
-            return FLOAT_MANTISSA_BITS - 1 - (int)Math.Floor(Math.Log2(d));//Math.GetExponent(d);
+            return FloatMantissaBits - 1 - (int)Math.Floor(Math.Log2(d));//Math.GetExponent(d);
         }
     }
 
-    public static int DOUBLE_MIN_EXPONENT = -1022;
+    public static int DoubleMinExponent = -1022;
 
     /// <summary>
     /// Scale max scores in an unsigned integer to avoid overflows (only the lower 32 bits of the long
@@ -83,11 +83,11 @@ internal sealed class WANDScorer : Scorer
         // NOTE: because doubles have more amplitude than floats for the
         // exponent, the scalb call produces an accurate value.
         double scaled = Math.ScaleB((double)maxScore, scalingFactor);
-        if (scaled > MAX_SCALED_SCORE)
+        if (scaled > MaxScaledScore)
         {
             // This happens if one scorer returns +Infty as a max score, or if the scorer returns greater
             // max scores locally than globally - which shouldn't happen with well-behaved scorers
-            return MAX_SCALED_SCORE;
+            return MaxScaledScore;
         }
 
         // round up, cast is accurate since value is < 2^24
@@ -158,7 +158,7 @@ internal sealed class WANDScorer : Scorer
         head = DisiPriorityQueue.OfMaxSize(scorers.Count);
         // there can be at most num_scorers - 1 scorers beyond the current position
         tail = new DisiWrapper[scorers.Count];
-        if (this.scoreMode == ScoreMode.TOP_SCORES)
+        if (this.scoreMode == ScoreMode.TopScores)
         {
             // To avoid accuracy issues with floating-point numbers, this scorer operates on scaled longs.
             // How do you choose the scaling factor? The thing is that we want to retain as many
@@ -172,7 +172,7 @@ internal sealed class WANDScorer : Scorer
             foreach (Scorer scorer in scorers)
             {
                 scorer.AdvanceShallow(0);
-                float maxScore = scorer.GetMaxScore(DocIdSetIterator.NO_MORE_DOCS);
+                float maxScore = scorer.GetMaxScore(DocIdSetIterator.NoMoreDocs);
                 maxScoreSumDouble += maxScore;
             }
 
@@ -186,7 +186,7 @@ internal sealed class WANDScorer : Scorer
 
         foreach (Scorer scorer in scorers)
         {
-            // Ideally we would pass true when scoreMode == TOP_SCORES and false otherwise, but this would
+            // Ideally we would pass true when scoreMode == TopScores and false otherwise, but this would
             // break the optimization as there could then be 3 different impls of DocIdSetIterator
             // (ImpactsEnum, PostingsEnum and <Else>). So we pass true to favor disjunctions sorted by
             // descending score as opposed to non-scoring disjunctions whose minShouldMatch is greater
@@ -202,7 +202,7 @@ internal sealed class WANDScorer : Scorer
     // the return value is useless: it always returns true
     private bool EnsureConsistent()
     {
-        if (scoreMode == ScoreMode.TOP_SCORES)
+        if (scoreMode == ScoreMode.TopScores)
         {
             long maxScoreSum = 0;
             for (int i = 0; i < tailSize; ++i)
@@ -261,8 +261,8 @@ internal sealed class WANDScorer : Scorer
     {
         // Let this disjunction know about the new min score so that it can skip
         // over clauses that produce low scores.
-        if (Asserts.Enabled && !(scoreMode == ScoreMode.TOP_SCORES))
-            throw new InvalidOperationException("minCompetitiveScore can only be set for ScoreMode.TOP_SCORES, but got: " + scoreMode);
+        if (Asserts.Enabled && !(scoreMode == ScoreMode.TopScores))
+            throw new InvalidOperationException("minCompetitiveScore can only be set for ScoreMode.TOP_SCORES, but got: " + scoreMode.Name());
         if (Asserts.Enabled && !(minScore >= 0))
             throw new InvalidOperationException("minScore>=0");
         long scaledMinScore = ScaleMinScore(minScore, scalingFactor);
@@ -312,7 +312,7 @@ internal sealed class WANDScorer : Scorer
             PushBackLeads(target);
             // Make sure `head` is also on or beyond `target`
             DisiWrapper headTop = this.pclass.AdvanceHead(target);
-            if (this.pclass.scoreMode == ScoreMode.TOP_SCORES && (headTop == null || headTop.doc > this.pclass.upTo))
+            if (this.pclass.scoreMode == ScoreMode.TopScores && (headTop == null || headTop.doc > this.pclass.upTo))
             {
                 this.pclass.// Update score bounds if necessary
                 MoveToNextBlock(target);
@@ -323,7 +323,7 @@ internal sealed class WANDScorer : Scorer
 
             if (headTop == null)
             {
-                return this.pclass.doc = DocIdSetIterator.NO_MORE_DOCS;
+                return this.pclass.doc = DocIdSetIterator.NoMoreDocs;
             }
             else
             {
@@ -351,9 +351,9 @@ internal sealed class WANDScorer : Scorer
                 throw new InvalidOperationException("lead==null");
             this.pclass.MoveToNextCandidate();
             long scaledLeadScore = 0;
-            if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
+            if (this.pclass.scoreMode == ScoreMode.TopScores)
             {
-                scaledLeadScore = ScaleMaxScore((float)MathUtil.SumUpperBound(this.pclass.leadScore, FLOAT_MANTISSA_BITS), this.pclass.scalingFactor);
+                scaledLeadScore = ScaleMaxScore((float)MathUtil.SumUpperBound(this.pclass.leadScore, FloatMantissaBits), this.pclass.scalingFactor);
             }
 
             while (scaledLeadScore < this.pclass.minCompetitiveScore || this.pclass.freq < this.pclass.minShouldMatch)
@@ -370,11 +370,11 @@ internal sealed class WANDScorer : Scorer
                     // advance scorers from the tail
                     DisiWrapper prevLead = this.pclass.lead;
                     this.pclass.AdvanceTail();
-                    if (this.pclass.scoreMode == ScoreMode.TOP_SCORES && this.pclass.lead != prevLead)
+                    if (this.pclass.scoreMode == ScoreMode.TopScores && this.pclass.lead != prevLead)
                     {
                         if (Asserts.Enabled && !(prevLead == this.pclass.lead.next))
                             throw new InvalidOperationException("prevLead==lead.next");
-                        scaledLeadScore = ScaleMaxScore((float)MathUtil.SumUpperBound(this.pclass.leadScore, FLOAT_MANTISSA_BITS), this.pclass.scalingFactor);
+                        scaledLeadScore = ScaleMaxScore((float)MathUtil.SumUpperBound(this.pclass.leadScore, FloatMantissaBits), this.pclass.scalingFactor);
                     }
                 }
             }
@@ -405,7 +405,7 @@ internal sealed class WANDScorer : Scorer
         lead.next = this.lead;
         this.lead = lead;
         freq += 1;
-        if (scoreMode == ScoreMode.TOP_SCORES)
+        if (scoreMode == ScoreMode.TopScores)
         {
             leadScore += lead.scorable.Score();
         }
@@ -490,7 +490,7 @@ internal sealed class WANDScorer : Scorer
 
     private void UpdateMaxScores(int target)
     {
-        int newUpTo = DocIdSetIterator.NO_MORE_DOCS;
+        int newUpTo = DocIdSetIterator.NoMoreDocs;
         // If we have entries in 'head', we treat them all as leads and take the minimum of their next
         // block boundaries as a next boundary.
         // We don't take entries in 'tail' into account on purpose: 'tail' is supposed to contain the
@@ -498,7 +498,7 @@ internal sealed class WANDScorer : Scorer
         // enough, so we'll waste CPU re-computing the next boundary all the time.
         // Likewise, we ignore clauses whose cost is greater than the lead cost to avoid recomputing
         // per-window max scores over and over again. In the event when this makes us compute upTo as
-        // NO_MORE_DOCS, this scorer will effectively implement WAND rather than block-max WAND.
+        // NoMoreDocs, this scorer will effectively implement WAND rather than block-max WAND.
         foreach (DisiWrapper w in head)
         {
             if (w.doc <= newUpTo && w.cost <= leadCost)
@@ -509,7 +509,7 @@ internal sealed class WANDScorer : Scorer
 
         // Only look at the tail if none of the `head` clauses had a block we could reuse and if its
         // cost is less than or equal to the lead cost.
-        if (newUpTo == DocIdSetIterator.NO_MORE_DOCS && tailSize > 0 && tail[0].cost <= leadCost)
+        if (newUpTo == DocIdSetIterator.NoMoreDocs && tailSize > 0 && tail[0].cost <= leadCost)
         {
             newUpTo = tail[0].scorer.AdvanceShallow(target);
             // upTo must be on or after the least `head` doc
@@ -559,7 +559,7 @@ internal sealed class WANDScorer : Scorer
     {
         if (Asserts.Enabled && !(lead == null))
             throw new InvalidOperationException("lead==null");
-        while (upTo < DocIdSetIterator.NO_MORE_DOCS)
+        while (upTo < DocIdSetIterator.NoMoreDocs)
         {
             if (head.Count() == 0)
             {
@@ -604,7 +604,7 @@ internal sealed class WANDScorer : Scorer
             throw new InvalidOperationException("doc==lead.doc");
         lead.next = null;
         freq = 1;
-        if (scoreMode == ScoreMode.TOP_SCORES)
+        if (scoreMode == ScoreMode.TopScores)
         {
             leadScore = lead.scorable.Score();
         }
@@ -641,9 +641,9 @@ internal sealed class WANDScorer : Scorer
         // we need to know about all matches
         AdvanceAllTail();
         double leadScore = this.leadScore;
-        if (scoreMode != ScoreMode.TOP_SCORES)
+        if (scoreMode != ScoreMode.TopScores)
         {
-            // With TOP_SCORES, the score was already computed on the fly.
+            // With TopScores, the score was already computed on the fly.
             for (DisiWrapper s = lead; s != null; s = s.next)
             {
                 leadScore += s.scorable.Score();
@@ -656,7 +656,7 @@ internal sealed class WANDScorer : Scorer
     public override int AdvanceShallow(int target)
     {
         // Propagate to sub-scorers. Scorers past target constrain the boundary to docID - 1.
-        int newUpTo = DocIdSetIterator.NO_MORE_DOCS;
+        int newUpTo = DocIdSetIterator.NoMoreDocs;
         foreach (Scorer scorer in allScorers)
         {
             // Use <= instead of < so we still propagate and use the block boundary when already at
@@ -665,7 +665,7 @@ internal sealed class WANDScorer : Scorer
             {
                 newUpTo = Math.Min(newUpTo, scorer.AdvanceShallow(target));
             }
-            else if (scorer.DocID() != DocIdSetIterator.NO_MORE_DOCS)
+            else if (scorer.DocID() != DocIdSetIterator.NoMoreDocs)
             {
                 newUpTo = Math.Min(newUpTo, scorer.DocID() - 1);
             }

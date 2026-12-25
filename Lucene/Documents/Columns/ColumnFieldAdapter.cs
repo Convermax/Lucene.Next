@@ -2,7 +2,6 @@ using System.Text;
 using Lucene.Analysis;
 using Lucene.Index;
 using Lucene.Util;
-using static Lucene.Documents.StoredValueType;
 
 namespace Lucene.Documents.Columns;
 
@@ -89,11 +88,11 @@ internal sealed class LongColumnAdapter : ColumnFieldAdapter
     {
         return type switch
         {
-            INTEGER => new StoredValue(0),
-            LONG => new StoredValue(0L),
-            FLOAT => new StoredValue(0.0F),
-            DOUBLE => new StoredValue(0.0),
-            STRING or BINARY or DATA_INPUT => throw new InvalidOperationException("rejected by ColumnValidation.validateLongColumn")
+            StoredValueType.Integer => new StoredValue(0),
+            StoredValueType.Long => new StoredValue(0L),
+            StoredValueType.Float => new StoredValue(0.0F),
+            StoredValueType.Double => new StoredValue(0.0),
+            StoredValueType.String or StoredValueType.Binary or StoredValueType.DataInput => throw new InvalidOperationException("rejected by ColumnValidation.validateLongColumn")
         };
     }
 
@@ -117,21 +116,21 @@ internal sealed class LongColumnAdapter : ColumnFieldAdapter
         long raw = cursor.LongValue();
         switch (storedType)
         {
-            case INTEGER:
+            case StoredValueType.Integer:
                 reusableStoredValue.SetIntValue((int)raw);
                 break;
-            case LONG:
+            case StoredValueType.Long:
                 reusableStoredValue.SetLongValue(raw);
                 break;
-            case FLOAT:
+            case StoredValueType.Float:
                 reusableStoredValue.SetFloatValue(NumericUtils.SortableIntToFloat((int)raw));
                 break;
-            case DOUBLE:
+            case StoredValueType.Double:
                 reusableStoredValue.SetDoubleValue(NumericUtils.SortableLongToDouble(raw));
                 break;
-            case STRING:
-            case BINARY:
-            case DATA_INPUT:
+            case StoredValueType.String:
+            case StoredValueType.Binary:
+            case StoredValueType.DataInput:
                 throw new ArgumentException("rejected by ColumnValidation.validateLongColumn");
         }
 
@@ -161,7 +160,7 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
         this.cursor = cursor;
         this.tokenStreamCursor = null;
         this.tokenized = fieldType.IsTokenized;
-        this.indexed = fieldType.IndexOptions != IndexOptions.NONE;
+        this.indexed = fieldType.IndexOptions != IndexOptions.None;
         this.storedType = storedType;
         this.reusableStoredValue = storedType != null ? NewReusableStoredValue(storedType.Value) : null;
     }
@@ -184,9 +183,9 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
     {
         return type switch
         {
-            STRING => new StoredValue(""),
-            BINARY => new StoredValue(new BytesRef()),
-            INTEGER or LONG or FLOAT or DOUBLE or DATA_INPUT => throw new ArgumentException("rejected by ColumnValidation")
+            StoredValueType.String => new StoredValue(""),
+            StoredValueType.Binary => new StoredValue(new BytesRef()),
+            StoredValueType.Integer or StoredValueType.Long or StoredValueType.Float or StoredValueType.Double or StoredValueType.DataInput => throw new ArgumentException("rejected by ColumnValidation")
         };
     }
 
@@ -235,17 +234,17 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
             throw new InvalidOperationException("storedValue() unreachable in token-stream mode");
         switch (storedType)
         {
-            case STRING:
+            case StoredValueType.String:
                 reusableStoredValue.SetStringValue(DecodedString());
                 break;
-            case BINARY:
+            case StoredValueType.Binary:
                 reusableStoredValue.SetBinaryValue(cursor.Value());
                 break;
-            case INTEGER:
-            case LONG:
-            case FLOAT:
-            case DOUBLE:
-            case DATA_INPUT:
+            case StoredValueType.Integer:
+            case StoredValueType.Long:
+            case StoredValueType.Float:
+            case StoredValueType.Double:
+            case StoredValueType.DataInput:
                 throw new ArgumentException("rejected by ColumnValidation");
         }
 
@@ -259,7 +258,7 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
             return null;
         }
 
-        return tokenized ? Lucene.Documents.InvertableType.TOKEN_STREAM : Lucene.Documents.InvertableType.BINARY;
+        return tokenized ? Lucene.Documents.InvertableType.TokenStream : Lucene.Documents.InvertableType.Binary;
     }
 
     public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)

@@ -32,6 +32,6 @@ public class Ordered : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:ordered({0})", sources.Stream().Map(IntervalFunction.ToString()).Collect(Collectors.Joining(" ")));
+        return String.Format(Locale.Root, "fn:ordered({0})", sources.Stream().Map(IntervalFunction.ToString()).Collect(Collectors.Joining(" ")));
     }
 }

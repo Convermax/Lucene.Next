@@ -24,7 +24,7 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class AutomatonQuery : MultiTermQuery, IAccountable
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(AutomatonQuery));
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(AutomatonQuery));
     /// <summary>
     /// the automaton to match index terms against
     /// </summary>
@@ -55,7 +55,7 @@ public class AutomatonQuery : MultiTermQuery, IAccountable
     /// <param name="automaton">Automaton to run, terms that are accepted are considered a match.</param>
     /// <param name="isBinary">if true, this automaton is already binary and will not go through the
     ///     UTF32ToUTF8 conversion</param>
-    public AutomatonQuery(Term term, Automaton automaton, bool isBinary) : this(term, automaton, isBinary, CONSTANT_SCORE_BLENDED_REWRITE)
+    public AutomatonQuery(Term term, Automaton automaton, bool isBinary) : this(term, automaton, isBinary, ConstantScoreBlendedRewrite)
     {
     }
 
@@ -77,7 +77,7 @@ public class AutomatonQuery : MultiTermQuery, IAccountable
 
         // compiled may already reference the same Automaton instance; only count its bytes once.
         long automatonBytes = compiled.SharesAutomaton(automaton) ? 0L : automaton.RamBytesUsed();
-        this.ramBytesUsed = BASE_RAM_BYTES + term.RamBytesUsed() + automatonBytes + compiled.RamBytesUsed();
+        this.ramBytesUsed = BaseRamBytes + term.RamBytesUsed() + automatonBytes + compiled.RamBytesUsed();
     }
 
     protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)

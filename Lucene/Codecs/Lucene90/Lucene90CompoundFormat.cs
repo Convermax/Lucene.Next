@@ -46,17 +46,17 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
     /// <summary>
     /// Extension of compound file
     /// </summary>
-    internal static readonly string DATA_EXTENSION = "cfs";
+    internal static readonly string DataExtension = "cfs";
     /// <summary>
     /// Extension of compound file entries
     /// </summary>
-    internal static readonly string ENTRIES_EXTENSION = "cfe";
-    internal static readonly string DATA_CODEC = "Lucene90CompoundData";
-    internal static readonly string ENTRY_CODEC = "Lucene90CompoundEntries";
-    internal static readonly int VERSION_START = 0;
-    internal static readonly int VERSION_CURRENT = VERSION_START;
+    internal static readonly string EntriesExtension = "cfe";
+    internal static readonly string DataCodec = "Lucene90CompoundData";
+    internal static readonly string EntryCodec = "Lucene90CompoundEntries";
+    internal static readonly int VersionStart = 0;
+    internal static readonly int VersionCurrent = VersionStart;
     // Align to LCM of all file alignments in code, which guarantees that they hold individually.
-    private static readonly int ALIGNMENT_BYTES = 64;
+    private static readonly int AlignmentBytes = 64;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -71,13 +71,13 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
 
     public override void Write(Directory dir, SegmentInfo si, IOContext context)
     {
-        string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
-        string entriesFile = IndexFileNames.SegmentFileName(si.name, "", ENTRIES_EXTENSION);
+        string dataFile = IndexFileNames.SegmentFileName(si.name, "", DataExtension);
+        string entriesFile = IndexFileNames.SegmentFileName(si.name, "", EntriesExtension);
         using (IndexOutput data = dir.CreateOutput(dataFile, context))
         using (IndexOutput entries = dir.CreateOutput(entriesFile, context))
         {
-            CodecUtil.WriteIndexHeader(data, DATA_CODEC, VERSION_CURRENT, si.GetId(), "");
-            CodecUtil.WriteIndexHeader(entries, ENTRY_CODEC, VERSION_CURRENT, si.GetId(), "");
+            CodecUtil.WriteIndexHeader(data, DataCodec, VersionCurrent, si.GetId(), "");
+            CodecUtil.WriteIndexHeader(entries, EntryCodec, VersionCurrent, si.GetId(), "");
             WriteCompoundFile(entries, data, dir, si);
             CodecUtil.WriteFooter(data);
             CodecUtil.WriteFooter(entries);
@@ -105,7 +105,7 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
         {
             string file = sizedFile.name;
             // align file start offset
-            long startOffset = data.AlignFilePointer(ALIGNMENT_BYTES);
+            long startOffset = data.AlignFilePointer(AlignmentBytes);
             // write bytes for file
             using (ChecksumIndexInput @in = dir.OpenChecksumInput(file))
             {
@@ -119,7 +119,7 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
                 // this is poached from CodecUtil.writeFooter, but we need to use our own checksum, not
                 // data.getChecksum(), but I think
                 // adding a public method to CodecUtil to do that is somewhat dangerous:
-                CodecUtil.WriteBEInt(data, CodecUtil.FOOTER_MAGIC);
+                CodecUtil.WriteBEInt(data, CodecUtil.FooterMagic);
                 CodecUtil.WriteBEInt(data, 0);
                 CodecUtil.WriteBELong(data, checksum);
             }

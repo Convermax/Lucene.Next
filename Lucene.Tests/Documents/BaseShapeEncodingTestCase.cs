@@ -1,6 +1,5 @@
 using Lucene.Geo;
 using Lucene.Tests.Util;
-using static Lucene.Documents.ShapeField.DecodedTriangle.TYPE;
 
 namespace Lucene.Documents;
 
@@ -30,7 +29,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int cyEnc = EncodeY(cy);
         int cxEnc = EncodeX(cx);
         VerifyEncodingPermutations(ayEnc, axEnc, byEnc, bxEnc, cyEnc, cxEnc);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -58,7 +57,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int cyEnc = EncodeY(cy);
         int cxEnc = EncodeX(cx);
         VerifyEncodingPermutations(ayEnc, axEnc, byEnc, bxEnc, cyEnc, cxEnc);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -86,7 +85,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int cyEnc = EncodeY(by);
         int cxEnc = EncodeX(blon);
         VerifyEncodingPermutations(ayEnc, axEnc, byEnc, bxEnc, cyEnc, cxEnc);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -114,7 +113,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int cyEnc = EncodeY(by);
         int cxEnc = EncodeX(blon);
         VerifyEncodingPermutations(ayEnc, axEnc, byEnc, bxEnc, cyEnc, cxEnc);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -142,7 +141,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int cyEnc = EncodeY(cy);
         int cxEnc = EncodeX(cx);
         VerifyEncodingPermutations(ayEnc, axEnc, byEnc, bxEnc, cyEnc, cxEnc);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -170,7 +169,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int cyEnc = EncodeY(cy);
         int cxEnc = EncodeX(cx);
         VerifyEncodingPermutations(ayEnc, axEnc, byEnc, bxEnc, cyEnc, cxEnc);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -198,7 +197,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int cyEnc = EncodeY(cy);
         int cxEnc = EncodeX(cx);
         VerifyEncodingPermutations(ayEnc, axEnc, byEnc, bxEnc, cyEnc, cxEnc);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -226,7 +225,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int cyEnc = EncodeY(cy);
         int cxEnc = EncodeX(cx);
         VerifyEncodingPermutations(ayEnc, axEnc, byEnc, bxEnc, cyEnc, cxEnc);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -254,7 +253,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int cyEnc = EncodeY(cy);
         int cxEnc = EncodeX(cx);
         VerifyEncodingPermutations(ayEnc, axEnc, byEnc, bxEnc, cyEnc, cxEnc);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -281,7 +280,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int bxEnc = EncodeX(bx);
         int cyEnc = EncodeY(cy);
         int cxEnc = EncodeX(cx);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -298,7 +297,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     {
         // this is only valid when points are not co-planar
         AssertTrue(GeoUtils.Orient(ayEnc, axEnc, byEnc, bxEnc, cyEnc, cxEnc) != 0);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         // [a,b,c]
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, false);
         ShapeField.DecodedTriangle encodedABC = new ShapeField.DecodedTriangle();
@@ -336,7 +335,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         double lon = 45.0;
         int latEnc = EncodeY(lat);
         int lonEnc = EncodeX(lon);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, latEnc, lonEnc, true, latEnc, lonEnc, true, latEnc, lonEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -356,7 +355,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int latEnc = EncodeY(lat);
         int axEnc = EncodeX(ax);
         int bxEnc = EncodeX(bx);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, latEnc, axEnc, true, latEnc, bxEnc, true, latEnc, axEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -392,7 +391,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int ayEnc = EncodeY(ay);
         int byEnc = EncodeY(by);
         int lonEnc = EncodeX(lon);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, lonEnc, true, byEnc, lonEnc, true, ayEnc, lonEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -430,7 +429,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int byEnc = EncodeY(by);
         int axEnc = EncodeX(ax);
         int bxEnc = EncodeX(bx);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, ayEnc, axEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -497,7 +496,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
             EncodeX(cx),
             EncodeY(cy)
         };
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, original[1], original[0], true, original[3], original[2], true, original[5], original[4], true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
@@ -523,19 +522,19 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
             bool encodedContains = false;
             switch (encoded.type)
             {
-                case POINT:
+                case ShapeField.DecodedTriangle.TYPE.Point:
                     originalIntersects = polygon2D.Contains(originalQuantize[0], originalQuantize[1]);
                     encodedIntersects = polygon2D.Contains(encodedQuantize[0], encodedQuantize[1]);
                     originalContains = polygon2D.Contains(originalQuantize[0], originalQuantize[1]);
                     encodedContains = polygon2D.Contains(encodedQuantize[0], encodedQuantize[1]);
                     break;
-                case LINE:
+                case ShapeField.DecodedTriangle.TYPE.Line:
                     originalIntersects = polygon2D.IntersectsLine(originalQuantize[0], originalQuantize[1], originalQuantize[2], originalQuantize[3]);
                     encodedIntersects = polygon2D.IntersectsLine(encodedQuantize[0], encodedQuantize[1], encodedQuantize[2], encodedQuantize[3]);
                     originalContains = polygon2D.ContainsLine(originalQuantize[0], originalQuantize[1], originalQuantize[2], originalQuantize[3]);
                     encodedContains = polygon2D.ContainsLine(encodedQuantize[0], encodedQuantize[1], encodedQuantize[2], encodedQuantize[3]);
                     break;
-                case TRIANGLE:
+                case ShapeField.DecodedTriangle.TYPE.Triangle:
                     originalIntersects = polygon2D.IntersectsTriangle(originalQuantize[0], originalQuantize[1], originalQuantize[2], originalQuantize[3], originalQuantize[4], originalQuantize[5]);
                     encodedIntersects = polygon2D.IntersectsTriangle(originalQuantize[0], originalQuantize[1], originalQuantize[2], originalQuantize[3], originalQuantize[4], originalQuantize[5]);
                     originalContains = polygon2D.ContainsTriangle(originalQuantize[0], originalQuantize[1], originalQuantize[2], originalQuantize[3], originalQuantize[4], originalQuantize[5]);
@@ -649,7 +648,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         int bxEnc = EncodeX(bx);
         int cyEnc = EncodeY(cy);
         int cxEnc = EncodeX(cx);
-        byte[] b = new byte[7 * ShapeField.BYTES];
+        byte[] b = new byte[7 * ShapeField.Bytes];
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);

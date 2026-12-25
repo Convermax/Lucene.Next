@@ -21,7 +21,7 @@ public class HyphenatedWordsFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "hyphenatedWords";
+    public static readonly string Name = "hyphenatedWords";
     /// <summary>
     /// Creates a new HyphenatedWordsFilterFactory
     /// </summary>

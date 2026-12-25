@@ -49,14 +49,14 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
         IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
         // 11 segments of increasing sizes
         for (int i = 0; i < 11; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), (i + 1) * 1000, 0, 0, IndexWriter.SOURCE_MERGE));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), (i + 1) * 1000, 0, 0, IndexWriter.SourceMerge));
         }
 
-        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.Explicit, segmentInfos, mergeContext);
         AssertNotNull(spec);
         foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
@@ -74,23 +74,23 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
         IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
         // 5 big segments
         for (int i = 0; i < 5; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 10000, 0, 0, IndexWriter.SOURCE_MERGE));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 10000, 0, 0, IndexWriter.SourceMerge));
         }
 
         // 1 segment on a lower tier
-        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 100, 0, 0, IndexWriter.SOURCE_MERGE));
+        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 100, 0, 0, IndexWriter.SourceMerge));
         // 5 big segments again
         for (int i = 0; i < 5; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 10000, 0, 0, IndexWriter.SOURCE_MERGE));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 10000, 0, 0, IndexWriter.SourceMerge));
         }
 
         // Ensure that having a small segment in the middle doesn't prevent merging
-        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.Explicit, segmentInfos, mergeContext);
         AssertNotNull(spec);
         foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
@@ -108,19 +108,19 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
         IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
         // 1 big segment
-        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 10000, 0, 0, IndexWriter.SOURCE_MERGE));
+        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 10000, 0, 0, IndexWriter.SourceMerge));
         // 9 segment on a lower tier
         for (int i = 0; i < 9; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 100, 0, 0, IndexWriter.SOURCE_MERGE));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 100, 0, 0, IndexWriter.SourceMerge));
         }
 
         // 1 big segment again
-        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 10000, 0, 0, IndexWriter.SOURCE_MERGE));
+        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 10000, 0, 0, IndexWriter.SourceMerge));
         // Ensure that having small segments in the middle doesn't prevent merging
-        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.Explicit, segmentInfos, mergeContext);
         AssertNotNull(spec);
         foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
@@ -139,21 +139,21 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
         IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
         // 1 100-docs segment
-        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 100, 0, 0, IndexWriter.SOURCE_MERGE));
+        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 100, 0, 0, IndexWriter.SourceMerge));
         // 9 1-doc segments again
         for (int i = 0; i < 9; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, 0, IndexWriter.SOURCE_FLUSH));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, 0, IndexWriter.SourceFlush));
         }
 
         // Ensure though we're below the floor size, the merge would be too unbalanced
-        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.Explicit, segmentInfos, mergeContext);
         AssertNull(spec);
         // another 1-doc segment, now we can merge 10 1-doc segments
-        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, 0, IndexWriter.SOURCE_FLUSH));
-        spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, 0, IndexWriter.SourceFlush));
+        spec = mergePolicy.FindMerges(MergeTrigger.Explicit, segmentInfos, mergeContext);
         AssertNotNull(spec);
         foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
@@ -172,14 +172,14 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         mergePolicy.SetMaxMergeDocs(10000);
         AtomicInt64 segNameGenerator = new AtomicInt64();
         IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
         // 10 segments below the max segment size, but larger than maxMergeSize/mergeFactor
         for (int i = 0; i < 10; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 3000, 0, 0, IndexWriter.SOURCE_MERGE));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 3000, 0, 0, IndexWriter.SourceMerge));
         }
 
-        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.Explicit, segmentInfos, mergeContext);
         AssertNotNull(spec);
         foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
@@ -197,18 +197,18 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         mergePolicy.SetMaxMergeDocs(10000);
         AtomicInt64 segNameGenerator = new AtomicInt64();
         IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
         // 1 segment that reached the maximum segment size
-        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 11000, 0, 0, IndexWriter.SOURCE_MERGE));
+        segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 11000, 0, 0, IndexWriter.SourceMerge));
         // and 10 segments below the max segment size, but within the same level
         for (int i = 0; i < 10; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 2000, 0, 0, IndexWriter.SOURCE_MERGE));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 2000, 0, 0, IndexWriter.SourceMerge));
         }
 
         // LogMergePolicy used to have a bug that would make it exclude the first mergeFactor segments
         // from merging if any of them was above the maximum merged size
-        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.Explicit, segmentInfos, mergeContext);
         AssertNotNull(spec);
         foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
@@ -224,16 +224,16 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         AtomicInt64 segNameGenerator = new AtomicInt64();
         IOStats stats = new IOStats();
         IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
         LogMergePolicy mp = MergePolicy();
         // Number of segments guaranteed to trigger a merge.
         int numSegmentsForMerging = mp.GetMergeFactor() + mp.GetTargetSearchConcurrency();
         for (int i = 0; i < numSegmentsForMerging; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, double.Epsilon, IndexWriter.SOURCE_FLUSH));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, double.Epsilon, IndexWriter.SourceFlush));
         }
 
-        MergePolicy.MergeSpecification spec = mp.FindFullFlushMerges(MergeTrigger.FULL_FLUSH, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mp.FindFullFlushMerges(MergeTrigger.FullFlush, segmentInfos, mergeContext);
         AssertNotNull(spec);
         foreach (MergePolicy.OneMerge merge in spec.merges)
         {
@@ -268,10 +268,10 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
     public virtual void TestFindForcedDeletesMergesRespectsMaxMergeMB()
     {
         IMergeContext mergeContext = new MockMergeContext(x => x.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
         for (int i = 0; i < 6; i++)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + i, 1000, 200, 500, IndexWriter.SOURCE_MERGE));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + i, 1000, 200, 500, IndexWriter.SourceMerge));
         }
 
         LogByteSizeMergePolicy mp = new LogByteSizeMergePolicy();
@@ -294,11 +294,11 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
     public virtual void TestFindForcedDeletesMergesOversizedSingleSegment()
     {
         IMergeContext mergeContext = new MockMergeContext(x => x.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
-        segmentInfos.Add(MakeSegmentCommitInfo("_0", 1000, 200, 375, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_1", 1000, 200, 1875, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_2", 1000, 200, 1875, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_3", 1000, 200, 375, IndexWriter.SOURCE_MERGE));
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
+        segmentInfos.Add(MakeSegmentCommitInfo("_0", 1000, 200, 375, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_1", 1000, 200, 1875, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_2", 1000, 200, 1875, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_3", 1000, 200, 375, IndexWriter.SourceMerge));
 
         LogByteSizeMergePolicy mp = new LogByteSizeMergePolicy();
         mp.SetMergeFactor(10);
@@ -310,14 +310,14 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
     public virtual void TestFindForcedDeletesMergesRespectsMaxMergeDocs()
     {
         IMergeContext mergeContext = new MockMergeContext(x => x.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
-        segmentInfos.Add(MakeSegmentCommitInfo("_0", 500, 100, 10, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_1", 500, 100, 10, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_2", 500, 100, 10, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_3", 1500, 100, 10, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_4", 500, 100, 10, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_5", 500, 0, 10, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_6", 500, 100, 10, IndexWriter.SOURCE_MERGE));
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
+        segmentInfos.Add(MakeSegmentCommitInfo("_0", 500, 100, 10, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_1", 500, 100, 10, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_2", 500, 100, 10, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_3", 1500, 100, 10, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_4", 500, 100, 10, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_5", 500, 0, 10, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_6", 500, 100, 10, IndexWriter.SourceMerge));
 
         LogDocMergePolicy mp = new LogDocMergePolicy();
         mp.SetMergeFactor(10);
@@ -329,12 +329,12 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
     public virtual void TestFindForcedDeletesMergesFullyDeletedAndZeroDeleteSegments()
     {
         IMergeContext mergeContext = new MockMergeContext(x => x.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
-        segmentInfos.Add(MakeSegmentCommitInfo("_0", 1000, 200, 750, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_1", 1000, 1000, 500, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_2", 1000, 200, 500, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_3", 1000, 0, 100, IndexWriter.SOURCE_MERGE));
-        segmentInfos.Add(MakeSegmentCommitInfo("_4", 1000, 1000, 100, IndexWriter.SOURCE_MERGE));
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
+        segmentInfos.Add(MakeSegmentCommitInfo("_0", 1000, 200, 750, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_1", 1000, 1000, 500, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_2", 1000, 200, 500, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_3", 1000, 0, 100, IndexWriter.SourceMerge));
+        segmentInfos.Add(MakeSegmentCommitInfo("_4", 1000, 1000, 100, IndexWriter.SourceMerge));
 
         LogByteSizeMergePolicy mp = new LogByteSizeMergePolicy();
         mp.SetMergeFactor(10);
@@ -352,10 +352,10 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
     public virtual void TestFindForcedDeletesMergesRespectsMergeFactor()
     {
         IMergeContext mergeContext = new MockMergeContext(x => x.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
         for (int i = 0; i < 7; i++)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + i, 100, 10, 1, IndexWriter.SOURCE_MERGE));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + i, 100, 10, 1, IndexWriter.SourceMerge));
         }
 
         LogDocMergePolicy mp = new LogDocMergePolicy();
@@ -368,10 +368,10 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
     {
         IMergeContext mergeContext = new MockMergeContext(x => x.GetDelCount());
 
-        SegmentInfos byteInfos = new SegmentInfos(Version.LATEST.major);
-        byteInfos.Add(MakeSegmentCommitInfo("_0", 100, 1, (double)(1L << 61) / (1024 * 1024), IndexWriter.SOURCE_MERGE));
-        byteInfos.Add(MakeSegmentCommitInfo("_1", 100, 1, (double)(1L << 61) / (1024 * 1024), IndexWriter.SOURCE_MERGE));
-        byteInfos.Add(MakeSegmentCommitInfo("_2", 100, 1, (double)(1L << 62) / (1024 * 1024), IndexWriter.SOURCE_MERGE));
+        SegmentInfos byteInfos = new SegmentInfos(Version.Latest.major);
+        byteInfos.Add(MakeSegmentCommitInfo("_0", 100, 1, (double)(1L << 61) / (1024 * 1024), IndexWriter.SourceMerge));
+        byteInfos.Add(MakeSegmentCommitInfo("_1", 100, 1, (double)(1L << 61) / (1024 * 1024), IndexWriter.SourceMerge));
+        byteInfos.Add(MakeSegmentCommitInfo("_2", 100, 1, (double)(1L << 62) / (1024 * 1024), IndexWriter.SourceMerge));
 
         LogByteSizeMergePolicy byteMp = new LogByteSizeMergePolicy();
         byteMp.SetMergeFactor(10);
@@ -379,10 +379,10 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         byteMp.SetCalibrateSizeByDeletes(false);
         AssertMergeNames(byteMp.FindForcedDeletesMerges(byteInfos, mergeContext), ListUtils.Of(ListUtils.Of("_0", "_1"), ListUtils.Of("_2")));
 
-        SegmentInfos docInfos = new SegmentInfos(Version.LATEST.major);
-        docInfos.Add(MakeSegmentCommitInfo("_0", 1_000_000_000, 1, 1, IndexWriter.SOURCE_MERGE));
-        docInfos.Add(MakeSegmentCommitInfo("_1", 1_100_000_000, 1, 1, IndexWriter.SOURCE_MERGE));
-        docInfos.Add(MakeSegmentCommitInfo("_2", 100_000_000, 1, 1, IndexWriter.SOURCE_MERGE));
+        SegmentInfos docInfos = new SegmentInfos(Version.Latest.major);
+        docInfos.Add(MakeSegmentCommitInfo("_0", 1_000_000_000, 1, 1, IndexWriter.SourceMerge));
+        docInfos.Add(MakeSegmentCommitInfo("_1", 1_100_000_000, 1, 1, IndexWriter.SourceMerge));
+        docInfos.Add(MakeSegmentCommitInfo("_2", 100_000_000, 1, 1, IndexWriter.SourceMerge));
 
         LogDocMergePolicy docMp = new LogDocMergePolicy();
         docMp.SetMergeFactor(10);
@@ -418,7 +418,7 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
             mp.SetCalibrateSizeByDeletes(Random().NextBoolean());
 
             int numSegments = TestUtil.NextInt(Random(), 0, 40);
-            SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+            SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
             Dictionary<string, int> indexByName = new Dictionary<string, int>();
             for (int i = 0; i < numSegments; i++)
             {
@@ -440,7 +440,7 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
 
                 double sizeMB = TestUtil.NextInt(Random(), 1, 300);
                 string name = "_" + i;
-                segmentInfos.Add(MakeSegmentCommitInfo(name, maxDoc, delCount, sizeMB, IndexWriter.SOURCE_MERGE));
+                segmentInfos.Add(MakeSegmentCommitInfo(name, maxDoc, delCount, sizeMB, IndexWriter.SourceMerge));
                 indexByName.Put(name, i);
             }
 

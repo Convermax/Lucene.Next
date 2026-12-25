@@ -17,7 +17,7 @@ public class TestPayloadExplanations : BaseExplanationTestCase
     /// </summary>
     private SpanQuery Pt(string s, PayloadFunction fn)
     {
-        return new PayloadScoreQuery(new SpanTermQuery(new Term(FIELD, s)), fn, IPayloadDecoder.FLOAT_DECODER, Random().NextBoolean());
+        return new PayloadScoreQuery(new SpanTermQuery(new Term(FieldName, s)), fn, IPayloadDecoder.FloatDecoder, Random().NextBoolean());
     }
 
     public virtual void TestPT1()
@@ -40,31 +40,31 @@ public class TestPayloadExplanations : BaseExplanationTestCase
     {
         foreach (PayloadFunction fn in functions)
         {
-            Qtest(new PayloadScoreQuery(query, fn, IPayloadDecoder.FLOAT_DECODER, Random().NextBoolean()), expected);
+            Qtest(new PayloadScoreQuery(query, fn, IPayloadDecoder.FloatDecoder, Random().NextBoolean()), expected);
         }
     }
 
     public virtual void TestSimpleTerm()
     {
-        SpanTermQuery q = new SpanTermQuery(new Term(FIELD, "w2"));
+        SpanTermQuery q = new SpanTermQuery(new Term(FieldName, "w2"));
         TestAllFunctions(q, new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestOrTerm()
     {
-        SpanOrQuery q = new SpanOrQuery(new SpanTermQuery(new Term(FIELD, "xx")), new SpanTermQuery(new Term(FIELD, "yy")));
+        SpanOrQuery q = new SpanOrQuery(new SpanTermQuery(new Term(FieldName, "xx")), new SpanTermQuery(new Term(FieldName, "yy")));
         TestAllFunctions(q, new int[] { 2, 3 });
     }
 
     public virtual void TestOrderedNearQuery()
     {
-        SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FIELD, "w3")), new SpanTermQuery(new Term(FIELD, "w2")) }, 1, true);
+        SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FieldName, "w3")), new SpanTermQuery(new Term(FieldName, "w2")) }, 1, true);
         TestAllFunctions(q, new int[] { 1, 3 });
     }
 
     public virtual void TestUnorderedNearQuery()
     {
-        SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FIELD, "w2")), new SpanTermQuery(new Term(FIELD, "w3")) }, 1, false);
+        SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FieldName, "w2")), new SpanTermQuery(new Term(FieldName, "w3")) }, 1, false);
         TestAllFunctions(q, new int[] { 0, 1, 2, 3 });
     }
 }

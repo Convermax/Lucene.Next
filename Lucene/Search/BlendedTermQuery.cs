@@ -32,7 +32,7 @@ public sealed class BlendedTermQuery : Query
         private Term[] terms = new Term[0];
         private float[] boosts = new float[0];
         private TermStates[] contexts = new TermStates[0];
-        private RewriteMethod rewriteMethod = DISJUNCTION_MAX_REWRITE;
+        private RewriteMethod rewriteMethod = DisjunctionMaxRewrite;
         /// <summary>
         /// Sole constructor.
         /// </summary>
@@ -41,7 +41,7 @@ public sealed class BlendedTermQuery : Query
         }
 
         /// <summary>
-        /// Set the <c>RewriteMethod</c>. Default is to use <see cref="BlendedTermQuery.DISJUNCTION_MAX_REWRITE"/>.
+        /// Set the <c>RewriteMethod</c>. Default is to use <see cref="BlendedTermQuery.DisjunctionMaxRewrite"/>.
         /// </summary>
         /// <remarks>See <c>RewriteMethod</c></remarks>
         public virtual Builder SetRewriteMethod(RewriteMethod rewriteMethod)
@@ -102,7 +102,7 @@ public sealed class BlendedTermQuery : Query
     /// A <see cref="RewriteMethod"/> defines how queries for individual terms should be merged.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    /// <seealso cref="BlendedTermQuery.BOOLEAN_REWRITE"/>
+    /// <seealso cref="BlendedTermQuery.BooleanRewrite"/>
     /// <seealso cref="Lucene.Search.BlendedTermQuery.DisjunctionMaxRewriteMethod"/>
     public abstract class RewriteMethod
     {
@@ -123,7 +123,7 @@ public sealed class BlendedTermQuery : Query
     /// A <see cref="RewriteMethod"/> that adds all sub queries to a <see cref="BooleanQuery"/>. This <see cref="RewriteMethod"/> is useful when matching on several fields is considered better than having a
     /// good match on a single field.
     /// </summary>
-    public static readonly RewriteMethod BOOLEAN_REWRITE = new AnonymousRewriteMethod();
+    public static readonly RewriteMethod BooleanRewrite = new AnonymousRewriteMethod();
     private sealed class AnonymousRewriteMethod : RewriteMethod
     {
         public override Query Rewrite(Query[] subQueries)
@@ -131,7 +131,7 @@ public sealed class BlendedTermQuery : Query
             BooleanQuery.Builder merged = new BooleanQuery.Builder();
             foreach (Query query in subQueries)
             {
-                merged.Add(query, Occur.SHOULD);
+                merged.Add(query, Occur.Should);
             }
 
             return merged.Build();
@@ -181,7 +181,7 @@ public sealed class BlendedTermQuery : Query
     /// <summary>
     /// <see cref="DisjunctionMaxRewriteMethod"/> instance with a tie-breaker of <c>0.01</c>.
     /// </summary>
-    public static readonly RewriteMethod DISJUNCTION_MAX_REWRITE = new DisjunctionMaxRewriteMethod(0.01F);
+    public static readonly RewriteMethod DisjunctionMaxRewrite = new DisjunctionMaxRewriteMethod(0.01F);
     private readonly Term[] terms;
     private readonly float[] boosts;
     private readonly TermStates[] contexts;
@@ -315,7 +315,7 @@ public sealed class BlendedTermQuery : Query
         Term[] termsToVisit = Arrays.Stream(terms).Filter((t) => visitor.AcceptField(t.Field())).ToArray();
         if (termsToVisit.Length > 0)
         {
-            QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
+            QueryVisitor v = visitor.GetSubVisitor(Occur.Should, this);
             v.ConsumeTerms(this, termsToVisit);
         }
     }

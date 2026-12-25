@@ -34,7 +34,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
     public void TestRandomReads()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
-        int max = LuceneTestCase.TEST_NIGHTLY ? 1000000 : 100000;
+        int max = LuceneTestCase.TestNightly ? 1000000 : 100000;
         IList<IOConsumer<DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, NonAssertingRandom(Random()), max);
         ByteBuffersDataInput src = dst.ToDataInput();
         foreach (IOConsumer<DataInput> c in reply)

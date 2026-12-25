@@ -14,10 +14,10 @@ namespace Lucene.Index;
 /// </summary>
 public class TestMultiOutputMerge : LuceneTestCase
 {
-    private static readonly int OUTPUTS = 3;
-    private static readonly int SEGMENTS = 4;
-    private static readonly int PER_SEGMENT = 120;
-    private static readonly string SOFT = "soft_deleted";
+    private static readonly int outputs = 3;
+    private static readonly int Segments = 4;
+    private static readonly int PerSegment = 120;
+    private static readonly string Soft = "soft_deleted";
 
     private Analyzer analyzer;
     private CountDownLatch mergeStarted;
@@ -39,7 +39,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     private IndexWriterConfig NoAutoFlush()
     {
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         iwc.SetRAMBufferSizeMB(64);
         return iwc;
     }
@@ -48,7 +48,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     {
         IndexWriterConfig iwc = NoAutoFlush();
         // A contiguous doc range is a contiguous key range only when sorted.
-        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.STRING)));
+        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.String)));
         iwc.SetMergePolicy(new PartitioningMergePolicy(this));
         return iwc;
     }
@@ -56,7 +56,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     private static Document Doc(string id, long val)
     {
         Document d = new Document();
-        d.Add(new StringField("id", id, Field.Store.NO));
+        d.Add(new StringField("id", id, Field.Store.No));
         d.Add(new SortedDocValuesField("sort", new BytesRef(id)));
         d.Add(new StoredField("id", id));
         d.Add(new NumericDocValuesField("val", val));
@@ -69,13 +69,13 @@ public class TestMultiOutputMerge : LuceneTestCase
     private static Document VectorDoc(string id, float[] vector)
     {
         Document d = Doc(id, 0);
-        d.Add(new KnnFloatVectorField("vec", vector, VectorSimilarityFunction.EUCLIDEAN));
+        d.Add(new KnnFloatVectorField("vec", vector, VectorSimilarityFunction.Euclidean));
         return d;
     }
 
     private static float[] VectorFor(int seg, int d)
     {
-        return new float[] { seg, d, (float)(seg * PER_SEGMENT + d) };
+        return new float[] { seg, d, (float)(seg * PerSegment + d) };
     }
 
     /// <summary>
@@ -85,13 +85,13 @@ public class TestMultiOutputMerge : LuceneTestCase
     private static Document EveryTypeDoc(string id, int ord)
     {
         Document d = new Document();
-        d.Add(new StringField("id", id, Field.Store.NO));
+        d.Add(new StringField("id", id, Field.Store.No));
         d.Add(new StoredField("id", id));
         d.Add(new SortedDocValuesField("sort", new BytesRef(id)));
 
         // postings with positions, offsets and norms, plus term vectors
-        FieldType text = new FieldType(TextField.TYPE_NOT_STORED);
-        text.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        FieldType text = new FieldType(TextField.TypeNotStored);
+        text.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         text.SetStoreTermVectors(true);
         text.SetStoreTermVectorPositions(true);
         text.SetStoreTermVectorOffsets(true);
@@ -110,8 +110,8 @@ public class TestMultiOutputMerge : LuceneTestCase
         d.Add(new IntPoint("point", ord));
         d.Add(new LongPoint("point2d", ord, -ord));
 
-        d.Add(new KnnFloatVectorField("vec", FloatVecFor(ord), VectorSimilarityFunction.EUCLIDEAN));
-        d.Add(new KnnByteVectorField("bvec", ByteVecFor(ord), VectorSimilarityFunction.EUCLIDEAN));
+        d.Add(new KnnFloatVectorField("vec", FloatVecFor(ord), VectorSimilarityFunction.Euclidean));
+        d.Add(new KnnByteVectorField("bvec", ByteVecFor(ord), VectorSimilarityFunction.Euclidean));
         return d;
     }
 
@@ -132,13 +132,13 @@ public class TestMultiOutputMerge : LuceneTestCase
         AssertEquals("vector dimension", left.Dimension(), right.Dimension());
         KnnVectorValues.DocIndexIterator l = left.GetEnumerator();
         KnnVectorValues.DocIndexIterator r = right.GetEnumerator();
-        for (int doc = l.NextDoc(); doc != KnnVectorValues.DocIndexIterator.NO_MORE_DOCS; doc = l.NextDoc())
+        for (int doc = l.NextDoc(); doc != KnnVectorValues.DocIndexIterator.NoMoreDocs; doc = l.NextDoc())
         {
             AssertEquals("vectors on different documents", doc, r.NextDoc());
             AssertArrayEquals("vector on doc " + doc, left.VectorValue(l.Index()), right.VectorValue(r.Index()), 0F);
         }
 
-        AssertEquals("the other side has more vectors", KnnVectorValues.DocIndexIterator.NO_MORE_DOCS, r.NextDoc());
+        AssertEquals("the other side has more vectors", KnnVectorValues.DocIndexIterator.NoMoreDocs, r.NextDoc());
     }
 
     /// <summary>
@@ -147,7 +147,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     private static int OrdOf(string id)
     {
         string[] parts = id.Split("-");
-        return int.Parse(parts[1]) * PER_SEGMENT + int.Parse(parts[2]);
+        return int.Parse(parts[1]) * PerSegment + int.Parse(parts[2]);
     }
 
     private static string TextFor(int ord)
@@ -157,7 +157,7 @@ public class TestMultiOutputMerge : LuceneTestCase
 
     private static string BinFor(int ord)
     {
-        return String.Format(Locale.ROOT, "bin-{0:D6}", ord);
+        return String.Format(Locale.Root, "bin-{0:D6}", ord);
     }
 
     private static float[] FloatVecFor(int ord)
@@ -172,7 +172,7 @@ public class TestMultiOutputMerge : LuceneTestCase
 
     private static string Id(int seg, int d)
     {
-        return String.Format(Locale.ROOT, "id-{0:D2}-{1:D4}", seg, d);
+        return String.Format(Locale.Root, "id-{0:D2}-{1:D4}", seg, d);
     }
 
     /// <summary>
@@ -226,9 +226,9 @@ public class TestMultiOutputMerge : LuceneTestCase
             HashSet<string> expected = new HashSet<string>();
             using (IndexWriter w = new IndexWriter(dir, Config()))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         w.AddDocument(Doc(Id(seg, d), 0));
                         expected.Add(Id(seg, d));
@@ -288,9 +288,9 @@ public class TestMultiOutputMerge : LuceneTestCase
             HashSet<string> expected = new HashSet<string>();
             using (IndexWriter w = new IndexWriter(dir, FullFlushConfig()))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         w.AddDocument(Doc(Id(seg, d), 0));
                         expected.Add(Id(seg, d));
@@ -308,7 +308,7 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                AssertEquals(OUTPUTS, r.Leaves().Count);
+                AssertEquals(outputs, r.Leaves().Count);
                 IList<string> live = LiveIds(r);
                 AssertEquals(expected.Count, live.Count);
                 AssertEquals(expected, new HashSet<string>(live));
@@ -327,9 +327,9 @@ public class TestMultiOutputMerge : LuceneTestCase
             HashSet<string> expected = new HashSet<string>();
             using (IndexWriter w = new IndexWriter(dir, FullFlushConfig()))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         w.AddDocument(Doc(Id(seg, d), 0));
                         expected.Add(Id(seg, d));
@@ -342,7 +342,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 proceed.CountDown();
                 using (DirectoryReader r = DirectoryReader.Open(w))
                 {
-                    AssertEquals(OUTPUTS, r.Leaves().Count);
+                    AssertEquals(outputs, r.Leaves().Count);
                     IList<string> live = LiveIds(r);
                     AssertEquals(expected.Count, live.Count);
                     AssertEquals(expected, new HashSet<string>(live));
@@ -364,7 +364,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         {
             using (IndexWriter w = new IndexWriter(src, NewIndexWriterConfig(analyzer)))
             {
-                for (int d = 0; d < PER_SEGMENT; d++)
+                for (int d = 0; d < PerSegment; d++)
                 {
                     w.AddDocument(Doc(Id(0, d), 0));
                 }
@@ -444,9 +444,9 @@ public class TestMultiOutputMerge : LuceneTestCase
             IList<string> doomed = new List<string>();
             using (IndexWriter w = new IndexWriter(dir, FullFlushConfig()))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         w.AddDocument(Doc(Id(seg, d), 0));
                         expected.Add(Id(seg, d));
@@ -463,7 +463,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                     {
                         StoredFields sf = ctx.Reader().StoredFields();
                         int maxDoc = ctx.Reader().MaxDoc();
-                        for (int d = maxDoc / OUTPUTS; d < 2 * maxDoc / OUTPUTS; d++)
+                        for (int d = maxDoc / outputs; d < 2 * maxDoc / outputs; d++)
                         {
                             doomed.Add(sf.Document(d).Get("id"));
                         }
@@ -523,9 +523,9 @@ public class TestMultiOutputMerge : LuceneTestCase
             IList<string> deleted = new List<string>();
             using (IndexWriter w = new IndexWriter(dir, Config()))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         w.AddDocument(Doc(Id(seg, d), 0));
                         expected.Add(Id(seg, d));
@@ -535,9 +535,9 @@ public class TestMultiOutputMerge : LuceneTestCase
                 }
 
                 w.Commit();
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 5; d < PER_SEGMENT; d += 17)
+                    for (int d = 5; d < PerSegment; d += 17)
                     {
                         deleted.Add(Id(seg, d));
                     }
@@ -593,9 +593,9 @@ public class TestMultiOutputMerge : LuceneTestCase
             Dictionary<string, long> expected = new Dictionary<string, long>();
             using (IndexWriter w = new IndexWriter(dir, Config()))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         w.AddDocument(Doc(Id(seg, d), 1));
                         expected.Put(Id(seg, d), 1L);
@@ -607,9 +607,9 @@ public class TestMultiOutputMerge : LuceneTestCase
                 w.Commit();
 
                 IList<string> updates = new List<string>();
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 7; d < PER_SEGMENT; d += 19)
+                    for (int d = 7; d < PerSegment; d += 19)
                     {
                         updates.Add(Id(seg, d));
                     }
@@ -676,14 +676,14 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = Config();
-            iwc.SetSoftDeletesField(SOFT);
-            iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(SOFT, () => MatchAllDocsQuery.INSTANCE, new PartitioningMergePolicy(this)));
+            iwc.SetSoftDeletesField(Soft);
+            iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(Soft, () => MatchAllDocsQuery.Instance, new PartitioningMergePolicy(this)));
             HashSet<string> originals = new HashSet<string>();
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         w.AddDocument(Doc(Id(seg, d), 0));
                         originals.Add(Id(seg, d));
@@ -692,13 +692,13 @@ public class TestMultiOutputMerge : LuceneTestCase
                     w.Flush();
                 }
 
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 3; d < PER_SEGMENT; d += 23)
+                    for (int d = 3; d < PerSegment; d += 23)
                     {
                         Document tomb = Doc(Id(seg, d), 0);
-                        tomb.Add(new NumericDocValuesField(SOFT, 1));
-                        w.SoftUpdateDocument(new Term("id", Id(seg, d)), tomb, new NumericDocValuesField(SOFT, 1));
+                        tomb.Add(new NumericDocValuesField(Soft, 1));
+                        w.SoftUpdateDocument(new Term("id", Id(seg, d)), tomb, new NumericDocValuesField(Soft, 1));
                     }
                 }
 
@@ -727,14 +727,14 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = Config();
-            iwc.SetSoftDeletesField(SOFT);
-            iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(SOFT, () => MatchAllDocsQuery.INSTANCE, new PartitioningMergePolicy(this)));
+            iwc.SetSoftDeletesField(Soft);
+            iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(Soft, () => MatchAllDocsQuery.Instance, new PartitioningMergePolicy(this)));
             HashSet<string> hardDeleted = new HashSet<string>();
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         w.AddDocument(Doc(Id(seg, d), 0));
                     }
@@ -743,17 +743,17 @@ public class TestMultiOutputMerge : LuceneTestCase
                 }
                 // The document has to be soft-deleted AND hard-deleted: retention keeps it for the
                 // first reason, and the merge has to drop it for the second.
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 3; d < PER_SEGMENT; d += 23)
+                    for (int d = 3; d < PerSegment; d += 23)
                     {
                         Document tomb = Doc(Id(seg, d), 0);
-                        tomb.Add(new NumericDocValuesField(SOFT, 1));
-                        w.SoftUpdateDocument(new Term("id", Id(seg, d)), tomb, new NumericDocValuesField(SOFT, 1));
+                        tomb.Add(new NumericDocValuesField(Soft, 1));
+                        w.SoftUpdateDocument(new Term("id", Id(seg, d)), tomb, new NumericDocValuesField(Soft, 1));
                     }
 
                     w.Commit();
-                    for (int d = 3; d < PER_SEGMENT; d += 46)
+                    for (int d = 3; d < PerSegment; d += 46)
                     {
                         w.DeleteDocuments(new Term("id", Id(seg, d)));
                         hardDeleted.Add(Id(seg, d));
@@ -879,9 +879,9 @@ public class TestMultiOutputMerge : LuceneTestCase
             IndexWriterConfig iwc = Config();
             iwc.SetMergeScheduler(new SerialMergeScheduler());
             IndexWriter w = new IndexWriter(dir, iwc);
-            for (int seg = 0; seg < SEGMENTS; seg++)
+            for (int seg = 0; seg < Segments; seg++)
             {
-                for (int d = 0; d < PER_SEGMENT; d++)
+                for (int d = 0; d < PerSegment; d++)
                 {
                     w.AddDocument(Doc(Id(seg, d), 0));
                     committed.Add(Id(seg, d));
@@ -961,9 +961,9 @@ public class TestMultiOutputMerge : LuceneTestCase
         {
             HashSet<string> committed = new HashSet<string>();
             IndexWriter w = new IndexWriter(dir, Config());
-            for (int seg = 0; seg < SEGMENTS; seg++)
+            for (int seg = 0; seg < Segments; seg++)
             {
-                for (int d = 0; d < PER_SEGMENT; d++)
+                for (int d = 0; d < PerSegment; d++)
                 {
                     w.AddDocument(Doc(Id(seg, d), 0));
                     committed.Add(Id(seg, d));
@@ -1102,9 +1102,9 @@ public class TestMultiOutputMerge : LuceneTestCase
             HashSet<string> expected = new HashSet<string>();
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         w.AddDocument(Doc(Id(seg, d), 0));
                         expected.Add(Id(seg, d));
@@ -1144,9 +1144,9 @@ public class TestMultiOutputMerge : LuceneTestCase
             Dictionary<string, float[]> expected = new Dictionary<string, float[]>();
             using (IndexWriter w = new IndexWriter(dir, Config()))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         float[] vector = VectorFor(seg, d);
                         w.AddDocument(VectorDoc(Id(seg, d), vector));
@@ -1174,7 +1174,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                     FloatVectorValues values = ctx.Reader().GetFloatVectorValues("vec");
                     AssertNotNull("output lost the vector field entirely", values);
                     KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
-                    for (int doc = it.NextDoc(); doc != KnnVectorValues.DocIndexIterator.NO_MORE_DOCS; doc = it.NextDoc())
+                    for (int doc = it.NextDoc(); doc != KnnVectorValues.DocIndexIterator.NoMoreDocs; doc = it.NextDoc())
                     {
                         string id = sf.Document(doc).Get("id");
                         AssertNull("vector for " + id + " appeared in two outputs", found.Put(id, null));
@@ -1189,7 +1189,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 // graph rather than anything partitioning decides. What matters here is that every output's
                 // graph can be traversed and reaches real documents.
                 IndexSearcher searcher = new IndexSearcher(r);
-                float[] target = VectorFor(SEGMENTS - 1, PER_SEGMENT - 1);
+                float[] target = VectorFor(Segments - 1, PerSegment - 1);
                 int k = 10;
                 TopDocs hits = searcher.Search(new KnnFloatVectorQuery("vec", target, k), k);
                 AssertEquals("every output's graph should contribute", k, hits.scoreDocs.Length);
@@ -1220,11 +1220,11 @@ public class TestMultiOutputMerge : LuceneTestCase
             Dictionary<string, int> expected = new Dictionary<string, int>();
             using (IndexWriter w = new IndexWriter(dir, Config()))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
-                        int ord = seg * PER_SEGMENT + d;
+                        int ord = seg * PerSegment + d;
                         w.AddDocument(EveryTypeDoc(Id(seg, d), ord));
                         expected.Put(Id(seg, d), ord);
                     }
@@ -1349,11 +1349,11 @@ public class TestMultiOutputMerge : LuceneTestCase
         {
             using (IndexWriter w = new IndexWriter(dir, Config()))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
-                        w.AddDocument(EveryTypeDoc(Id(seg, d), seg * PER_SEGMENT + d));
+                        w.AddDocument(EveryTypeDoc(Id(seg, d), seg * PerSegment + d));
                     }
 
                     w.Flush();
@@ -1383,7 +1383,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                     using (Directory reference = NewDirectory())
                     {
                         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-                        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.STRING)));
+                        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.String)));
                         using (IndexWriter rw = new IndexWriter(reference, iwc))
                         {
                             foreach (string id in ids)
@@ -1514,22 +1514,22 @@ public class TestMultiOutputMerge : LuceneTestCase
 
     private void IndexBlocks(IndexWriter w, int blockSize)
     {
-        for (int seg = 0; seg < SEGMENTS; seg++)
+        for (int seg = 0; seg < Segments; seg++)
         {
-            for (int b = 0; b < PER_SEGMENT / blockSize; b++)
+            for (int b = 0; b < PerSegment / blockSize; b++)
             {
                 IList<Document> block = new List<Document>();
                 string parentId = Id(seg, b);
                 for (int c = 0; c < blockSize - 1; c++)
                 {
                     Document child = new Document();
-                    child.Add(new StringField("kind", "child", Field.Store.NO));
+                    child.Add(new StringField("kind", "child", Field.Store.No));
                     child.Add(new StoredField("parent", parentId));
                     block.Add(child);
                 }
 
                 Document parent = new Document();
-                parent.Add(new StringField("kind", "parent", Field.Store.NO));
+                parent.Add(new StringField("kind", "parent", Field.Store.No));
                 parent.Add(new StoredField("parent", parentId));
                 parent.Add(new SortedDocValuesField("sort", new BytesRef(parentId)));
                 block.Add(parent);
@@ -1558,7 +1558,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     private IndexWriterConfig MisalignedBlockConfig()
     {
         IndexWriterConfig iwc = NoAutoFlush();
-        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.STRING)));
+        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.String)));
         iwc.SetParentField("_parent");
         iwc.SetMergePolicy(new PartitioningMergePolicy(this));
         return iwc;
@@ -1601,7 +1601,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                         }
 
                         int blockEnd = parents.Advance(b[o] - 1);
-                        b[o] = blockEnd == NumericDocValues.NO_MORE_DOCS ? reader.MaxDoc() : blockEnd + 1;
+                        b[o] = blockEnd == NumericDocValues.NoMoreDocs ? reader.MaxDoc() : blockEnd + 1;
                         if (b[o] < b[o - 1])
                         {
                             b[o] = b[o - 1];
@@ -1627,9 +1627,9 @@ public class TestMultiOutputMerge : LuceneTestCase
             HashSet<string> expected = new HashSet<string>();
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         w.AddDocument(Doc(Id(seg, d), 0));
                         expected.Add(Id(seg, d));
@@ -1745,9 +1745,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     private IndexWriterConfig OneSegmentConfig()
     {
-        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer, NoMergePolicy.INSTANCE);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        iwc.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer, NoMergePolicy.Instance);
+        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        iwc.SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb);
         return iwc;
     }
 
@@ -1763,7 +1763,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         {
             using (IndexWriter w = new IndexWriter(dir, OneSegmentConfig()))
             {
-                for (int d = 0; d < PER_SEGMENT; d++)
+                for (int d = 0; d < PerSegment; d++)
                 {
                     w.AddDocument(Doc(Id(0, d), d));
                 }
@@ -1773,19 +1773,19 @@ public class TestMultiOutputMerge : LuceneTestCase
             {
                 AssertEquals(1, reader.Leaves().Count);
                 CodecReader leaf = (CodecReader)reader.Leaves()[0].Reader();
-                int start = PER_SEGMENT / 4;
-                int end = PER_SEGMENT / 2;
+                int start = PerSegment / 4;
+                int end = PerSegment / 2;
                 DocRangeCodecReader ranged = new DocRangeCodecReader(leaf, start, end);
                 FieldInfo field = ranged.GetFieldInfos().FieldInfo("val");
 
                 NumericDocValues values = ranged.GetDocValuesReader().GetNumeric(field);
                 AssertFalse("nothing is exposed past the range", values.AdvanceExact(end + 1));
-                AssertEquals(DocValuesIterator.NO_MORE_DOCS, values.NextDoc());
+                AssertEquals(DocValuesIterator.NoMoreDocs, values.NextDoc());
 
                 // The same reader still iterates its range correctly from a fresh cursor.
                 NumericDocValues fresh = ranged.GetDocValuesReader().GetNumeric(field);
                 int seen = 0;
-                for (int doc = fresh.NextDoc(); doc != DocValuesIterator.NO_MORE_DOCS; doc = fresh.NextDoc())
+                for (int doc = fresh.NextDoc(); doc != DocValuesIterator.NoMoreDocs; doc = fresh.NextDoc())
                 {
                     AssertTrue("walked outside the range at " + doc, doc >= start && doc < end);
                     seen++;
@@ -1805,7 +1805,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         {
             using (IndexWriter w = new IndexWriter(dir, OneSegmentConfig()))
             {
-                for (int d = 0; d < PER_SEGMENT; d++)
+                for (int d = 0; d < PerSegment; d++)
                 {
                     w.AddDocument(Doc(Id(0, d), d));
                 }
@@ -1843,15 +1843,15 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-            iwc.SetIndexSort(new Sort(new SortField("tenant", SortFieldType.STRING)));
+            iwc.SetIndexSort(new Sort(new SortField("tenant", SortFieldType.String)));
             iwc.SetMergePolicy(new KeyPartitioningMergePolicy());
             Random random = Random();
             int expected = 0;
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         Document doc = Doc(Id(seg, d), 0);
                         // Tenants land in every segment, so no input holds a key range of its own.
@@ -1863,12 +1863,12 @@ public class TestMultiOutputMerge : LuceneTestCase
                     w.Commit();
                 }
 
-                w.ForceMerge(OUTPUTS, true);
+                w.ForceMerge(outputs, true);
             }
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(OUTPUTS, reader.Leaves().Count);
+                AssertEquals(outputs, reader.Leaves().Count);
                 AssertEquals(expected, reader.NumDocs());
                 string previousMax = null;
                 foreach (LeafReaderContext ctx in reader.Leaves())
@@ -1913,15 +1913,15 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-            iwc.SetIndexSort(new Sort(new SortField("tenant", SortFieldType.STRING, false, SortField.STRING_LAST)));
+            iwc.SetIndexSort(new Sort(new SortField("tenant", SortFieldType.String, false, SortField.StringLast)));
             iwc.SetMergePolicy(new KeyPartitioningMergePolicy());
             Random random = Random();
             int expected = 0;
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
-                for (int seg = 0; seg < SEGMENTS; seg++)
+                for (int seg = 0; seg < Segments; seg++)
                 {
-                    for (int d = 0; d < PER_SEGMENT; d++)
+                    for (int d = 0; d < PerSegment; d++)
                     {
                         Document doc = Doc(Id(seg, d), 0);
                         doc.Add(new SortedDocValuesField("tenant", new BytesRef(Tenant(random.NextInt(10)))));
@@ -1932,12 +1932,12 @@ public class TestMultiOutputMerge : LuceneTestCase
                     w.Commit();
                 }
 
-                w.ForceMerge(OUTPUTS, true);
+                w.ForceMerge(outputs, true);
             }
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(OUTPUTS, reader.Leaves().Count);
+                AssertEquals(outputs, reader.Leaves().Count);
                 AssertEquals(expected, reader.NumDocs());
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
@@ -1957,7 +1957,7 @@ public class TestMultiOutputMerge : LuceneTestCase
 
     private static string Tenant(int i)
     {
-        return String.Format(Locale.ROOT, "tenant-{0:D2}", i);
+        return String.Format(Locale.Root, "tenant-{0:D2}", i);
     }
 
     /// <summary>
@@ -2080,10 +2080,10 @@ public class TestMultiOutputMerge : LuceneTestCase
             for (int i = 0; i < segs.Count; i++)
             {
                 int maxDoc = segs[i].info.MaxDoc();
-                int[] b = new int[OUTPUTS + 1];
-                for (int o = 0; o <= OUTPUTS; o++)
+                int[] b = new int[outputs + 1];
+                for (int o = 0; o <= outputs; o++)
                 {
-                    b[o] = (int)((long)o * maxDoc / OUTPUTS);
+                    b[o] = (int)((long)o * maxDoc / outputs);
                 }
 
                 parts[i] = b;
@@ -2166,7 +2166,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             pclass.mergeStarted.CountDown();
             try
             {
-                pclass.proceed.Await(30, TimeUnit.SECONDS);
+                pclass.proceed.Await(30, TimeUnit.Seconds);
             }
             catch (System.Threading.ThreadInterruptedException e)
             {

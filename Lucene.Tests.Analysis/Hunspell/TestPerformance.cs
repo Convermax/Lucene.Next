@@ -81,7 +81,7 @@ public class TestPerformance : LuceneTestCase
         long start = JavaSystem.NanoTime();
         DirectoryInfo aff = FindAffFile(code);
         Dictionary dictionary = TestAllDictionaries.LoadDictionary(aff);
-        JavaSystem.Out.Println("Loaded " + aff + " in " + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - start) + "ms");
+        JavaSystem.Out.Println("Loaded " + aff + " in " + TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - start) + "ms");
         return dictionary;
     }
 
@@ -91,7 +91,7 @@ public class TestPerformance : LuceneTestCase
         IList<string> words = LoadWords(code, wordCount, dictionary);
         IList<string> halfWords = words.SubList(0, words.Count / 2);
         Stemmer stemmer = new Stemmer(dictionary);
-        Hunspell speller = new Hunspell(dictionary, TimeoutPolicy.NO_TIMEOUT, () =>
+        Hunspell speller = new Hunspell(dictionary, TimeoutPolicy.NoTimeout, () =>
         {
         });
         int cpus = Runtime.GetRuntime().AvailableProcessors();
@@ -131,7 +131,7 @@ public class TestPerformance : LuceneTestCase
         finally
         {
             executor.Shutdown();
-            AssertTrue(executor.AwaitTermination(1, TimeUnit.MINUTES));
+            AssertTrue(executor.AwaitTermination(1, TimeUnit.Minutes));
         }
 
         JavaSystem.Out.Println();
@@ -153,7 +153,7 @@ public class TestPerformance : LuceneTestCase
         };
         Suggester @base = new Suggester(dictionary);
         Suggester optimized = @base.WithSuggestibleEntryCache().WithFragmentChecker(FragmentChecker(dictionary, code));
-        Hunspell speller = new Hunspell(dictionary, TimeoutPolicy.THROW_EXCEPTION, checkCanceled);
+        Hunspell speller = new Hunspell(dictionary, TimeoutPolicy.ThrowException, checkCanceled);
         IList<string> words = LoadWords(code, wordCount, dictionary).Stream().Distinct().Filter((w) => HasQuickSuggestions(speller, @base, optimized, w)).ToList();
         JavaSystem.Out.Println("Checking " + words.Count + " misspelled words");
         Measure("Suggestions for " + code, words.Count, (blackHole) =>
@@ -172,7 +172,7 @@ public class TestPerformance : LuceneTestCase
         var trigram = NGramFragmentChecker.FromAllSimpleWords(3, dictionary, () =>
         {
         });
-        long elapsed = TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - started);
+        long elapsed = TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - started);
         JavaSystem.Out.Println("Populated " + trigram.HashCount() + " trigram hashes in " + elapsed + "ms");
         if ("de".Equals(langCode))
         {
@@ -192,7 +192,7 @@ public class TestPerformance : LuceneTestCase
         IList<string> fromOptimized;
         try
         {
-            fromOptimized = optimized.SuggestWithTimeout(word, Hunspell.SUGGEST_TIME_LIMIT, () =>
+            fromOptimized = optimized.SuggestWithTimeout(word, Hunspell.SuggestTimeLimit, () =>
             {
             });
         }
@@ -277,7 +277,7 @@ public class TestPerformance : LuceneTestCase
         {
             long start = JavaSystem.NanoTime();
             iteration(consumer);
-            times.Add(TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - start));
+            times.Add(TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - start));
         }
 
         double average = times.Stream().MapToLong(v => v).Average().OrElseThrow();

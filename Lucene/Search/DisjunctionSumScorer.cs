@@ -30,7 +30,7 @@ internal sealed class DisjunctionSumScorer : DisjunctionScorer
 
     public override int AdvanceShallow(int target)
     {
-        int min = DocIdSetIterator.NO_MORE_DOCS;
+        int min = DocIdSetIterator.NoMoreDocs;
         foreach (Scorer scorer in scorers)
         {
             if (scorer.DocID() <= target)

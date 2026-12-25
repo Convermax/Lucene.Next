@@ -17,31 +17,31 @@ namespace Lucene.Internal.Vectorization;
 /// </summary>
 internal sealed class PanamaDocValuesBulkDecodeSupport : IDocValuesBulkDecodeSupport
 {
-    internal static readonly PanamaDocValuesBulkDecodeSupport INSTANCE = new PanamaDocValuesBulkDecodeSupport();
-    private static readonly VectorSpecies<byte> BYTE_SPECIES = ByteVector.SPECIES_PREFERRED;
+    internal static readonly PanamaDocValuesBulkDecodeSupport Instance = new PanamaDocValuesBulkDecodeSupport();
+    private static readonly VectorSpecies<byte> ByteSpecies = ByteVector.SPECIES_PREFERRED;
     private PanamaDocValuesBulkDecodeSupport()
     {
     }
 
     public void DecodeByteAligned(byte[] bytes, int bytesOffset, int bitsPerValue, long[] values, int valuesOffset, int count)
     {
-        if (bitsPerValue != (sizeof(long) * 8) || ByteOrder.NativeOrder != ByteOrder.LittleEndian || BYTE_SPECIES.VectorByteSize() < 32)
+        if (bitsPerValue != (sizeof(long) * 8) || ByteOrder.NativeOrder != ByteOrder.LittleEndian || ByteSpecies.VectorByteSize() < 32)
         {
-            DefaultDocValuesBulkDecodeSupport.INSTANCE.DecodeByteAligned(bytes, bytesOffset, bitsPerValue, values, valuesOffset, count);
+            DefaultDocValuesBulkDecodeSupport.Instance.DecodeByteAligned(bytes, bytesOffset, bitsPerValue, values, valuesOffset, count);
             return;
         }
 
-        int valuesPerVector = BYTE_SPECIES.VectorByteSize() / sizeof(long);
+        int valuesPerVector = ByteSpecies.VectorByteSize() / sizeof(long);
         int loopBound = count - count % valuesPerVector;
         int i = 0;
         for (; i < loopBound; i += valuesPerVector)
         {
-            ByteVector.FromArray(BYTE_SPECIES, bytes, bytesOffset + i * sizeof(long)).ReinterpretAsLongs().IntoArray(values, valuesOffset + i);
+            ByteVector.FromArray(ByteSpecies, bytes, bytesOffset + i * sizeof(long)).ReinterpretAsLongs().IntoArray(values, valuesOffset + i);
         }
 
         if (i < count)
         {
-            DefaultDocValuesBulkDecodeSupport.INSTANCE.DecodeByteAligned(bytes, bytesOffset + i * sizeof(long), bitsPerValue, values, valuesOffset + i, count - i);
+            DefaultDocValuesBulkDecodeSupport.Instance.DecodeByteAligned(bytes, bytesOffset + i * sizeof(long), bitsPerValue, values, valuesOffset + i, count - i);
         }
     }
 }

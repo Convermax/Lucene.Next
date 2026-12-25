@@ -20,7 +20,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewTextField("field", "a b c", Field.Store.NO));
+        doc.Add(NewTextField("field", "a b c", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
@@ -61,12 +61,12 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             Document doc = new Document();
             string term = "" + (char)(97 + i);
             terms.Add(term);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("i=" + i + " term=" + term);
             }
 
-            doc.Add(NewTextField("field", term, Field.Store.NO));
+            doc.Add(NewTextField("field", term, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -75,16 +75,16 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             Document doc = new Document();
             string term = "m" + (char)(97 + i);
             terms.Add(term);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("i=" + i + " term=" + term);
             }
 
-            doc.Add(NewTextField("field", term, Field.Store.NO));
+            doc.Add(NewTextField("field", term, Field.Store.No));
             w.AddDocument(doc);
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: now forceMerge");
         }
@@ -111,7 +111,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             BytesRef term = new BytesRef(terms[ord]);
             if (Random().NextBoolean())
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: iter=" + iter + " seek to ord=" + ord + " of " + terms.Count);
                 }
@@ -120,7 +120,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             }
             else
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: iter=" + iter + " seek to term=" + terms[ord] + " ord=" + ord + " of " + terms.Count);
                 }
@@ -147,12 +147,12 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             Document doc = new Document();
             string term = "" + (char)(97 + i);
             terms.Add(term);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("i=" + i + " term=" + term);
             }
 
-            doc.Add(NewTextField("field", term, Field.Store.NO));
+            doc.Add(NewTextField("field", term, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -161,12 +161,12 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             Document doc = new Document();
             string term = "m" + (char)(97 + i);
             terms.Add(term);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("i=" + i + " term=" + term);
             }
 
-            doc.Add(NewTextField("field", term, Field.Store.NO));
+            doc.Add(NewTextField("field", term, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -175,19 +175,19 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             Document doc = new Document();
             string term = "mo" + (char)(97 + i);
             terms.Add(term);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("i=" + i + " term=" + term);
             }
 
-            doc.Add(NewTextField("field", term, Field.Store.NO));
+            doc.Add(NewTextField("field", term, Field.Store.No));
             w.AddDocument(doc);
         }
 
         w.ForceMerge(1);
         IndexReader r = w.GetReader();
         TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
-        if (VERBOSE)
+        if (Verbose)
         {
             while (te.Next() != null)
             {
@@ -210,7 +210,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         Collections.Sort(terms);
         for (int i = terms.Count - 1; i >= 0; i--)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: seek to ord=" + i);
             }
@@ -246,19 +246,19 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         {
             Document doc = new Document();
             string term = "" + (char)i;
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("i=" + i + " term=" + term + " bytes=" + new BytesRef(term));
             }
 
-            doc.Add(NewStringField("field", term, Field.Store.NO));
+            doc.Add(NewStringField("field", term, Field.Store.No));
             w.AddDocument(doc);
         }
 
         w.ForceMerge(1);
         IndexReader r = DirectoryReader.Open(w);
         TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
-        if (VERBOSE)
+        if (Verbose)
         {
             BytesRef term;
             while ((term = te.Next()) != null)
@@ -289,12 +289,12 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             Document doc = new Document();
             string firstterm = "" + (char)(97 + i);
             terms.Add(firstterm);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("i=" + i + " term=" + firstterm);
             }
 
-            doc.Add(NewStringField("field", firstterm, Field.Store.NO));
+            doc.Add(NewStringField("field", firstterm, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -303,12 +303,12 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             Document doc = new Document();
             string secondterm = "m" + (char)i;
             terms.Add(secondterm);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("i=" + i + " term=" + secondterm + " bytes=" + new BytesRef(secondterm));
             }
 
-            doc.Add(NewStringField("field", secondterm, Field.Store.NO));
+            doc.Add(NewStringField("field", secondterm, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -319,7 +319,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         int ord = 0;
         while ((term = te.Next()) != null)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: " + te.Ord() + ": " + term.Utf8ToString());
             }
@@ -347,12 +347,12 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
                 Document doc = new Document();
                 string term = "" + (char)(97 + i) + (char)(97 + j);
                 terms.Add(term);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("term=" + term);
                 }
 
-                doc.Add(NewTextField("body", term, Field.Store.NO));
+                doc.Add(NewTextField("body", term, Field.Store.No));
                 w.AddDocument(doc);
             }
         }
@@ -365,7 +365,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             for (int j = 0; j < 30; j++)
             {
                 string term = "" + (char)(97 + i) + (char)(97 + j);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: check term=" + term);
                 }
@@ -389,22 +389,22 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         // Get empty string in there!
-        doc.Add(NewStringField("field", "", Field.Store.NO));
+        doc.Add(NewStringField("field", "", Field.Store.No));
         w.AddDocument(doc);
         for (int i = 0; i < 36; i++)
         {
             doc = new Document();
             string term = "" + (char)(97 + i);
             string term2 = "a" + (char)(97 + i);
-            doc.Add(NewStringField("field", term, Field.Store.NO));
-            doc.Add(NewStringField("field", term2, Field.Store.NO));
+            doc.Add(NewStringField("field", term, Field.Store.No));
+            doc.Add(NewStringField("field", term2, Field.Store.No));
             w.AddDocument(doc);
         }
 
         w.ForceMerge(1);
         IndexReader r = w.GetReader();
         TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
-        AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef(new byte[] { 0x22 })));
+        AssertEquals(TermsEnum.SeekStatus.NotFound, te.SeekCeil(new BytesRef(new byte[] { 0x22 })));
         AssertEquals("a", te.Term().Utf8ToString());
         AssertEquals(1L, te.Ord());
         r.Dispose();

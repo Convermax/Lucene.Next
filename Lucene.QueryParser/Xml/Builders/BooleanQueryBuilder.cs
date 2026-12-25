@@ -60,19 +60,19 @@ public class BooleanQueryBuilder : IQueryBuilder
         string occs = clauseElem.GetAttribute("occurs");
         if (occs == null || "should".EqualsIgnoreCase(occs))
         {
-            return Occur.SHOULD;
+            return Occur.Should;
         }
         else if ("must".EqualsIgnoreCase(occs))
         {
-            return Occur.MUST;
+            return Occur.Must;
         }
         else if ("mustNot".EqualsIgnoreCase(occs))
         {
-            return Occur.MUST_NOT;
+            return Occur.MustNot;
         }
         else if ("filter".Equals(occs))
         {
-            return Occur.FILTER;
+            return Occur.Filter;
         }
 
         throw new ParserException("Invalid value for \"occurs\" attribute of clause:" + occs);

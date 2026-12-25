@@ -16,10 +16,10 @@ public abstract class Viterbi<T, U>
     where T : Token
     where U : Viterbi.Position
 {
-    protected static readonly bool VERBOSE = false;
+    protected static readonly bool Verbose = false;
     // For safety:
-    protected static readonly int MAX_UNKNOWN_WORD_LENGTH = 1024;
-    private static readonly int MAX_BACKTRACE_GAP = 1024;
+    protected static readonly int MaxUnknownWordLength = 1024;
+    private static readonly int MaxBacktraceGap = 1024;
     private readonly TokenInfoFST fst;
     private readonly BinaryDictionary<IMorphData> dictionary;
     private readonly IDictionary<IMorphData> userDictionary;
@@ -62,7 +62,7 @@ public abstract class Viterbi<T, U>
     /// </summary>
     public void Forward()
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nPARSE");
         }
@@ -79,7 +79,7 @@ public abstract class Viterbi<T, U>
             if (posData.count == 0)
             {
                 // No arcs arrive here; move to next position:
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("    no arcs in; skip pos=" + pos);
                 }
@@ -116,7 +116,7 @@ public abstract class Viterbi<T, U>
                 }
             }
 
-            if (pos - lastBackTracePos >= MAX_BACKTRACE_GAP)
+            if (pos - lastBackTracePos >= MaxBacktraceGap)
             {
                 // Safety: if we've buffered too much, force a
                 // backtrace now.  We find the least-cost partial
@@ -209,12 +209,12 @@ public abstract class Viterbi<T, U>
                 }
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\n  extend @ pos=" + pos + " char=" + (char)buffer[pos] + " hex=" + Integer.ToHexString(buffer[pos]));
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("    " + posData.count + " arcs in");
             }
@@ -263,7 +263,7 @@ public abstract class Viterbi<T, U>
                         if (!outputLongestUserEntryOnly)
                         {
                             // add all matched user entries.
-                            Add(userDictionary.GetMorphAttributes(), posData, pos, posAhead + 1, output + arc.NextFinalOutput().IntValue(), TokenType.USER, false);
+                            Add(userDictionary.GetMorphAttributes(), posData, pos, posAhead + 1, output + arc.NextFinalOutput().IntValue(), TokenType.User, false);
                         }
                     }
                 }
@@ -273,12 +273,12 @@ public abstract class Viterbi<T, U>
                 {
                     if (outputLongestUserEntryOnly)
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("    USER word " + new string(buffer.Get(pos, maxPosAhead + 1)) + " toPos=" + (maxPosAhead + 1));
                         }
 
-                        Add(userDictionary.GetMorphAttributes(), posData, pos, maxPosAhead + 1, outputMaxPosAhead + arcFinalOutMaxPosAhead, TokenType.USER, false);
+                        Add(userDictionary.GetMorphAttributes(), posData, pos, maxPosAhead + 1, outputMaxPosAhead + arcFinalOutMaxPosAhead, TokenType.User, false);
                     }
 
                     userWordMaxPosAhead = Math.Max(userWordMaxPosAhead, maxPosAhead);
@@ -307,14 +307,14 @@ public abstract class Viterbi<T, U>
                     if (arc.IsFinal())
                     {
                         dictionary.LookupWordIds(output + arc.NextFinalOutput().IntValue(), wordIdRef);
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("    KNOWN word " + new string(buffer.Get(pos, posAhead - pos + 1)) + " toPos=" + (posAhead + 1) + " " + wordIdRef.length + " wordIDs");
                         }
 
                         for (int ofs = 0; ofs < wordIdRef.length; ofs++)
                         {
-                            Add(dictionary.GetMorphAttributes(), posData, pos, posAhead + 1, wordIdRef.ints[wordIdRef.offset + ofs], TokenType.KNOWN, false);
+                            Add(dictionary.GetMorphAttributes(), posData, pos, posAhead + 1, wordIdRef.ints[wordIdRef.offset + ofs], TokenType.Known, false);
                             anyMatches = true;
                         }
                     }
@@ -336,7 +336,7 @@ public abstract class Viterbi<T, U>
             Position endPosData = positions[pos];
             int leastCost = int.MaxValue;
             int leastIDX = -1;
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  end: " + endPosData.count + " nodes");
             }
@@ -422,7 +422,7 @@ public abstract class Viterbi<T, U>
             // Cost is path cost so far, plus word cost (added at
             // end of loop), plus bigram cost and space penalty cost.
             int cost = fromPosData.costs[idx] + costs.Get(fromPosData.lastRightID[idx], leftID) + ComputeSpacePenalty(morphData, wordID, numSpaces);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("      fromIDX=" + idx + ": cost=" + cost + " (prevCost=" + fromPosData.costs[idx] + " wordCost=" + wordCost + " bgCost=" + costs.Get(fromPosData.lastRightID[idx], leftID) + " spacePenalty=" + ComputeSpacePenalty(morphData, wordID, numSpaces) + ") leftID=" + leftID + ")");
             }
@@ -431,7 +431,7 @@ public abstract class Viterbi<T, U>
             {
                 leastCost = cost;
                 leastIDX = idx;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("        **");
                 }
@@ -439,15 +439,15 @@ public abstract class Viterbi<T, U>
         }
 
         leastCost += wordCost;
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("      + cost=" + leastCost + " wordID=" + wordID + " leftID=" + leftID + " leastIDX=" + leastIDX + " toPos=" + endPos + " toPos.idx=" + positions[endPos].count);
         }
 
-        if (addPenalty && type != TokenType.USER)
+        if (addPenalty && type != TokenType.User)
         {
             int penalty = ComputePenalty(fromPosData.pos, endPos - fromPosData.pos);
-            if (VERBOSE)
+            if (Verbose)
             {
                 if (penalty > 0)
                 {
@@ -510,7 +510,7 @@ public abstract class Viterbi<T, U>
         lastBackTracePos = 0;
         pending.Clear();
         // Add BOS:
-        positions[0].Add(0, 0, -1, -1, -1, -1, TokenType.KNOWN);
+        positions[0].Add(0, 0, -1, -1, -1, -1, TokenType.Known);
     }
 }
 
@@ -701,8 +701,8 @@ public abstract class Viterbi
                 if (count == positions.Length)
                 {
                     // Position[] newPositions =
-                    //    new Position[ArrayUtil.oversize(1 + count, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
-                    U[] newPositions = (U[])Array.CreateInstance(clazz, ArrayUtil.Oversize(1 + count, RamUsageEstimator.NUM_BYTES_OBJECT_REF));
+                    //    new Position[ArrayUtil.oversize(1 + count, RamUsageEstimator.NumBytesObjectRef)];
+                    U[] newPositions = (U[])Array.CreateInstance(clazz, ArrayUtil.Oversize(1 + count, RamUsageEstimator.NumBytesObjectRef));
                     // System.out.println("grow positions " + newPositions.length);
                     Array.Copy(positions, nextWrite, newPositions, 0, positions.Length - nextWrite);
                     Array.Copy(positions, 0, newPositions, positions.Length - nextWrite, nextWrite);

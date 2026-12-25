@@ -8,7 +8,7 @@ using Lucene.Tests.Util;
 namespace Lucene.Index;
 
 [SuppressCodecs("SimpleText", "Direct", "Compressing")]
-[TimeoutSuite(millis: 4 * TimeUnits.HOUR)]
+[TimeoutSuite(millis: 4 * TimeUnits.Hour)]
 public class Test2BPostings : LuceneTestCase
 {
     [Nightly]
@@ -17,10 +17,10 @@ public class Test2BPostings : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BPostings"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         IndexWriter w = new IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
@@ -31,16 +31,16 @@ public class Test2BPostings : LuceneTestCase
         }
 
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetOmitNorms(true);
-        ft.SetIndexOptions(IndexOptions.DOCS);
+        ft.SetIndexOptions(IndexOptions.Docs);
         Field field = new Field("field", new MyTokenStream(), ft);
         doc.Add(field);
         int numDocs = (int.MaxValue / 26) + 1;
         for (int i = 0; i < numDocs; i++)
         {
             w.AddDocument(doc);
-            if (VERBOSE && i % 100000 == 0)
+            if (Verbose && i % 100000 == 0)
             {
                 JavaSystem.Out.Println(i + " of " + numDocs + "...");
             }

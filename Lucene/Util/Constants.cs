@@ -12,99 +12,99 @@ public sealed class Constants
     {
     }
 
-    private static readonly string UNKNOWN = "Unknown";
+    private static readonly string Unknown = "Unknown";
     /// <summary>
     /// JVM vendor info.
     /// </summary>
-    public static readonly string JVM_VENDOR = GetSysProp("java.vm.vendor", UNKNOWN);
+    public static readonly string JvmVendor = GetSysProp("java.vm.vendor", Unknown);
     /// <summary>
     /// JVM vendor name.
     /// </summary>
-    public static readonly string JVM_NAME = GetSysProp("java.vm.name", UNKNOWN);
+    public static readonly string JvmName = GetSysProp("java.vm.name", Unknown);
     /// <summary>
     /// The value of <c>System.getProperty("os.name")</c>. *
     /// </summary>
-    public static readonly string OS_NAME = Environment.OSVersion.VersionString;
+    public static readonly string OsName = Environment.OSVersion.VersionString;
     /// <summary>
     /// True iff running on Linux.
     /// </summary>
-    public static readonly bool LINUX = OperatingSystem.IsLinux();
+    public static readonly bool Linux = OperatingSystem.IsLinux();
     /// <summary>
     /// True iff running on Windows.
     /// </summary>
-    public static readonly bool WINDOWS = OperatingSystem.IsWindows();
+    public static readonly bool Windows = OperatingSystem.IsWindows();
     /// <summary>
     /// True iff running on SunOS.
     /// </summary>
-    public static readonly bool SUN_OS = OS_NAME.Contains("SunOS");
+    public static readonly bool SunOs = OsName.Contains("SunOS");
     /// <summary>
     /// True iff running on Mac OS X
     /// </summary>
-    public static readonly bool MAC_OS_X = OperatingSystem.IsMacOS();
+    public static readonly bool MacOsX = OperatingSystem.IsMacOS();
     /// <summary>
     /// True iff running on FreeBSD
     /// </summary>
-    public static readonly bool FREE_BSD = OperatingSystem.IsFreeBSD();
+    public static readonly bool FreeBsd = OperatingSystem.IsFreeBSD();
     /// <summary>
     /// The value of <c>System.getProperty("os.arch")</c>.
     /// </summary>
-    public static readonly string OS_ARCH = GetSysProp("os.arch", UNKNOWN);
+    public static readonly string OsArch = GetSysProp("os.arch", Unknown);
     /// <summary>
     /// The value of <c>System.getProperty("os.version")</c>.
     /// </summary>
-    public static readonly string OS_VERSION = GetSysProp("os.version", UNKNOWN);
+    public static readonly string OsVersion = GetSysProp("os.version", Unknown);
     /// <summary>
     /// The value of <c>System.getProperty("java.vendor")</c>.
     /// </summary>
-    public static readonly string JAVA_VENDOR = GetSysProp("java.vendor", UNKNOWN);
+    public static readonly string JavaVendor = GetSysProp("java.vendor", Unknown);
     /// <summary>
     /// True iff the Java runtime is a client runtime and C2 compiler is not enabled.
     /// </summary>
-    public static readonly bool IS_CLIENT_VM = GetSysProp("java.vm.info", "").Contains("emulated-client");
+    public static readonly bool IsClientVm = GetSysProp("java.vm.info", "").Contains("emulated-client");
     /// <summary>
     /// True iff the Java VM is based on Hotspot and has the Hotspot MX bean readable by Lucene.
     /// </summary>
-    public static readonly bool IS_HOTSPOT_VM = HotspotVMOptions.IS_HOTSPOT_VM;
+    public static readonly bool IsHotspotVm = HotspotVMOptions.IsHotspotVm;
     /// <summary>
     /// True iff running on a 64bit JVM
     /// </summary>
-    public static readonly bool JRE_IS_64BIT = Environment.Is64BitProcess;
+    public static readonly bool JreIs64bit = Environment.Is64BitProcess;
     /// <summary>
     /// true if FMA likely means a cpu instruction and not BigDecimal logic.
     /// </summary>
-    private static readonly bool HAS_FMA = (IS_CLIENT_VM == false) && HotspotVMOptions.Get("UseFMA").Map(bool.Parse).OrElse(false);
+    private static readonly bool HasFma = (IsClientVm == false) && HotspotVMOptions.Get("UseFMA").Map(bool.Parse).OrElse(false);
     /// <summary>
     /// maximum supported vectorsize.
     /// </summary>
-    private static readonly int MAX_VECTOR_SIZE = HotspotVMOptions.Get("MaxVectorSize").Map(int.Parse).OrElse(0);
+    private static readonly int MaxVectorSize = HotspotVMOptions.Get("MaxVectorSize").Map(int.Parse).OrElse(0);
     /// <summary>
     /// true for an AMD cpu with SSE4a instructions.
     /// </summary>
-    private static readonly bool HAS_SSE4A = HotspotVMOptions.Get("UseXmmI2F").Map(bool.Parse).OrElse(false);
+    private static readonly bool HasSse4a = HotspotVMOptions.Get("UseXmmI2F").Map(bool.Parse).OrElse(false);
     /// <summary>
     /// true for cpu with AVX-512 support.
     /// </summary>
-    public static readonly bool HAS_AVX512 = HotspotVMOptions.Get("UseAVX").Map(int.Parse).OrElse(0) >= 3;
+    public static readonly bool HasAvx512 = HotspotVMOptions.Get("UseAVX").Map(int.Parse).OrElse(0) >= 3;
 
     /// <summary>
     /// true for cpu with AVX support at least AVX2.
     /// </summary>
-    public static readonly bool HAS_AVX2 = HotspotVMOptions.Get("UseAVX").Map(int.Parse).OrElse(0) >= 2;
+    public static readonly bool HasAvx2 = HotspotVMOptions.Get("UseAVX").Map(int.Parse).OrElse(0) >= 2;
     /// <summary>
     /// true for arm cpu with SVE support.
     /// </summary>
-    public static readonly bool HAS_SVE = HotspotVMOptions.Get("UseSVE").Map(int.Parse).OrElse(0) >= 1;
+    public static readonly bool HasSve = HotspotVMOptions.Get("UseSVE").Map(int.Parse).OrElse(0) >= 1;
     /// <summary>
     /// true iff we know VFMA has faster throughput than separate vmul/vadd.
     /// </summary>
-    public static readonly bool HAS_FAST_VECTOR_FMA = HasFastVectorFMA();
-    public static readonly bool NATIVE_DOT_PRODUCT_ENABLED = EnableNativeDotProduct();
+    public static readonly bool HasFastVectorFma = HasFastVectorFMA();
+    public static readonly bool NativeDotProductEnabled = EnableNativeDotProduct();
     private static bool EnableNativeDotProduct()
     {
         return bool.Parse(GetSysProp("lucene.useNativeDotProduct", "false"));
     }
 
-    public static readonly bool NATIVE_STRICT_MODE = HasNativeStrictModeOn();
+    public static readonly bool NativeStrictMode = HasNativeStrictModeOn();
     private static bool HasNativeStrictModeOn()
     {
         return bool.Parse(GetSysProp("lucene.useNativeStrict", "false"));
@@ -113,34 +113,34 @@ public sealed class Constants
     /// <summary>
     /// true iff we know FMA has faster throughput than separate mul/add.
     /// </summary>
-    public static readonly bool HAS_FAST_SCALAR_FMA = HasFastScalarFMA();
+    public static readonly bool HasFastScalarFma = HasFastScalarFMA();
     /// <summary>
     /// true iff we know Compress and Cast has fast throughput.
     /// </summary>
-    public static readonly bool HAS_FAST_COMPRESS_MASK_CAST = HasFastCompressMaskCast();
+    public static readonly bool HasFastCompressMaskCast = DetectFastCompressMaskCast();
     private static bool HasFastVectorFMA()
     {
-        if (HAS_FMA)
+        if (HasFma)
         {
             string value = GetSysProp("lucene.useVectorFMA", "auto");
             if ("auto".Equals(value))
             {
                 // newer Neoverse cores have their act together
                 // the problem is just apple silicon (this is a practical heuristic)
-                if (OS_ARCH.Equals("aarch64") && MAC_OS_X == false)
+                if (OsArch.Equals("aarch64") && MacOsX == false)
                 {
                     return true;
                 }
 
                 // zen cores or newer, its a wash, turn it on as it doesn't hurt
                 // starts to yield gains for vectors only at zen4+
-                if (HAS_SSE4A && MAX_VECTOR_SIZE >= 32)
+                if (HasSse4a && MaxVectorSize >= 32)
                 {
                     return true;
                 }
 
                 // intel has their act together
-                if (OS_ARCH.Equals("amd64") && HAS_SSE4A == false)
+                if (OsArch.Equals("amd64") && HasSse4a == false)
                 {
                     return true;
                 }
@@ -157,27 +157,27 @@ public sealed class Constants
 
     private static bool HasFastScalarFMA()
     {
-        if (HAS_FMA)
+        if (HasFma)
         {
             string value = GetSysProp("lucene.useScalarFMA", "auto");
             if ("auto".Equals(value))
             {
                 // newer Neoverse cores have their act together
                 // the problem is just apple silicon (this is a practical heuristic)
-                if (OS_ARCH.Equals("aarch64") && MAC_OS_X == false)
+                if (OsArch.Equals("aarch64") && MacOsX == false)
                 {
                     return true;
                 }
 
                 // latency becomes 4 for the Zen3 (0x19h), but still a wash
                 // until the Zen4 anyway, and big drop on previous zens:
-                if (HAS_SSE4A && MAX_VECTOR_SIZE >= 64)
+                if (HasSse4a && MaxVectorSize >= 64)
                 {
                     return true;
                 }
 
                 // intel has their act together
-                if (OS_ARCH.Equals("amd64") && HAS_SSE4A == false)
+                if (OsArch.Equals("amd64") && HasSse4a == false)
                 {
                     return true;
                 }
@@ -192,14 +192,14 @@ public sealed class Constants
         return false;
     }
 
-    private static bool HasFastCompressMaskCast()
+    private static bool DetectFastCompressMaskCast()
     {
-        if (OS_ARCH.Equals("aarch64") && HAS_SVE)
+        if (OsArch.Equals("aarch64") && HasSve)
         {
             return true;
         }
 
-        if (OS_ARCH.Equals("amd64") && HAS_AVX2)
+        if (OsArch.Equals("amd64") && HasAvx2)
         {
             return true;
         }
@@ -210,7 +210,7 @@ public sealed class Constants
     /// <summary>
     /// The default <see cref="ReadAdvice"/> used for opening index files. It will be <c>ReadAdvice.NORMAL</c> by default, unless set by system property <c>Lucene.store.defaultReadAdvice</c>.
     /// </summary>
-    public static readonly ReadAdvice DEFAULT_READADVICE = Optional<ReadAdvice>.OfNullable(GetSysProp("Lucene.store.defaultReadAdvice")).Map((a) => Enum.Parse<ReadAdvice>(a.ToUpperCase(Locale.ROOT))).OrElse(ReadAdvice.NORMAL);
+    public static readonly ReadAdvice DefaultReadadvice = Optional<ReadAdvice>.OfNullable(GetSysProp("Lucene.store.defaultReadAdvice")).Map((a) => EnumUtils.ValueOf<ReadAdvice>(a.ToUpperCase(Locale.Root))).OrElse(ReadAdvice.Normal);
     private static string GetSysProp(string property)
     {
         return JavaSystem.GetProperty(property);

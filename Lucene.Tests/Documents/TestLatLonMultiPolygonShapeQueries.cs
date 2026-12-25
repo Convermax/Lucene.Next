@@ -7,7 +7,7 @@ public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
 {
     protected override ShapeType GetShapeType()
     {
-        return ShapeType.POLYGON;
+        return ShapeType.Polygon;
     }
 
     protected override Polygon[] NextShape()
@@ -74,73 +74,73 @@ public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
 
     protected override Validator GetValidator()
     {
-        return new MultiPolygonValidator(ENCODER);
+        return new MultiPolygonValidator(encoder);
     }
 
     protected class MultiPolygonValidator : Validator
     {
-        internal TestLatLonPolygonShapeQueries.PolygonValidator POLYGONVALIDATOR;
+        internal TestLatLonPolygonShapeQueries.PolygonValidator Polygonvalidator;
         internal MultiPolygonValidator(Encoder encoder) : base(encoder)
         {
-            POLYGONVALIDATOR = new TestLatLonPolygonShapeQueries.PolygonValidator(encoder);
+            Polygonvalidator = new TestLatLonPolygonShapeQueries.PolygonValidator(encoder);
         }
 
         public override Validator SetRelation(ShapeField.QueryRelation relation)
         {
             base.SetRelation(relation);
-            POLYGONVALIDATOR.queryRelation = relation;
+            Polygonvalidator.queryRelation = relation;
             return this;
         }
 
         public override bool TestComponentQuery(IComponent2D query, object shape)
         {
             Polygon[] polygons = (Polygon[])shape;
-            if (queryRelation == QueryRelation.CONTAINS)
+            if (queryRelation == QueryRelation.Contains)
             {
                 return TestWithinPolygon(query, polygons);
             }
 
             foreach (Polygon p in polygons)
             {
-                bool b = POLYGONVALIDATOR.TestComponentQuery(query, p);
-                if (b == true && queryRelation == QueryRelation.INTERSECTS)
+                bool b = Polygonvalidator.TestComponentQuery(query, p);
+                if (b == true && queryRelation == QueryRelation.Intersects)
                 {
                     return true;
                 }
-                else if (b == true && queryRelation == QueryRelation.CONTAINS)
+                else if (b == true && queryRelation == QueryRelation.Contains)
                 {
                     return true;
                 }
-                else if (b == false && queryRelation == QueryRelation.DISJOINT)
+                else if (b == false && queryRelation == QueryRelation.Disjoint)
                 {
                     return false;
                 }
-                else if (b == false && queryRelation == QueryRelation.WITHIN)
+                else if (b == false && queryRelation == QueryRelation.Within)
                 {
                     return false;
                 }
             }
 
-            return queryRelation != QueryRelation.INTERSECTS && queryRelation != QueryRelation.CONTAINS;
+            return queryRelation != QueryRelation.Intersects && queryRelation != QueryRelation.Contains;
         }
 
         private bool TestWithinPolygon(IComponent2D query, Polygon[] polygons)
         {
-            IComponent2D.WithinRelation answer = IComponent2D.WithinRelation.DISJOINT;
+            IComponent2D.WithinRelation answer = IComponent2D.WithinRelation.Disjoint;
             foreach (Polygon p in polygons)
             {
-                IComponent2D.WithinRelation relation = POLYGONVALIDATOR.TestWithinPolygon(query, p);
-                if (relation == IComponent2D.WithinRelation.NOTWITHIN)
+                IComponent2D.WithinRelation relation = Polygonvalidator.TestWithinPolygon(query, p);
+                if (relation == IComponent2D.WithinRelation.Notwithin)
                 {
                     return false;
                 }
-                else if (relation == IComponent2D.WithinRelation.CANDIDATE)
+                else if (relation == IComponent2D.WithinRelation.Candidate)
                 {
                     answer = relation;
                 }
             }
 
-            return answer == IComponent2D.WithinRelation.CANDIDATE;
+            return answer == IComponent2D.WithinRelation.Candidate;
         }
     }
 

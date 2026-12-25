@@ -18,15 +18,15 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
     /// <summary>
     /// Extension of terms index file
     /// </summary>
-    internal static readonly string TERMS_INDEX_EXTENSION = "tiv";
+    internal static readonly string TermsIndexExtension = "tiv";
     /// <summary>
     /// Extension of terms meta file
     /// </summary>
-    internal static readonly string TERMS_META_EXTENSION = "tmv";
-    internal static readonly string META_CODEC_NAME = "VariableGapTermsMeta";
-    internal static readonly string CODEC_NAME = "VariableGapTermsIndex";
-    internal static readonly int VERSION_START = 4;
-    internal static readonly int VERSION_CURRENT = VERSION_START;
+    internal static readonly string TermsMetaExtension = "tmv";
+    internal static readonly string MetaCodecName = "VariableGapTermsMeta";
+    internal static readonly string CodecName = "VariableGapTermsIndex";
+    internal static readonly int VersionStart = 4;
+    internal static readonly int VersionCurrent = VersionStart;
     private readonly FieldInfos fieldInfos; // unread
     private readonly IndexTermSelector policy;
     /// <summary>
@@ -127,14 +127,14 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
     {
         fieldInfos = state.fieldInfos;
         this.policy = policy;
-        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_META_EXTENSION);
-        string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_INDEX_EXTENSION);
+        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsMetaExtension);
+        string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsIndexExtension);
         try
         {
             metaOut = state.directory.CreateOutput(metaFileName, state.context);
             @out = state.directory.CreateOutput(indexFileName, state.context);
-            CodecUtil.WriteIndexHeader(metaOut, META_CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
-            CodecUtil.WriteIndexHeader(@out, CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(metaOut, MetaCodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(@out, CodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
         }
         catch (Exception t)
         {
@@ -187,7 +187,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             this.pclass = pclass;
             this.fieldInfo = fieldInfo;
             fstOutputs = PositiveIntOutputs.GetSingleton();
-            fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, fstOutputs).Build();
+            fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.Byte1, fstOutputs).Build();
             // System.out.println("VGW: field=" + fieldInfo.name);
             // Always put empty string in
             fstCompiler.Add(new IntsRef(), termsFilePointer);

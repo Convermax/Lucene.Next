@@ -49,9 +49,9 @@ public class PatternTokenizerFactory : TokenizerFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "pattern";
-    public static readonly string PATTERN = "pattern";
-    public static readonly string GROUP = "group";
+    public static readonly string Name = "pattern";
+    public static readonly string Pattern = "pattern";
+    public static readonly string Group = "group";
     protected readonly Regex pattern;
     protected readonly int group;
     /// <summary>
@@ -59,8 +59,8 @@ public class PatternTokenizerFactory : TokenizerFactory
     /// </summary>
     public PatternTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
-        pattern = GetPattern(args, PATTERN);
-        group = GetInt(args, GROUP, -1);
+        pattern = GetPattern(args, Pattern);
+        group = GetInt(args, Group, -1);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

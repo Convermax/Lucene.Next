@@ -15,11 +15,11 @@ public class TestLimitTokenCountFilterFactory : BaseTokenStreamFactoryTestCase
         )
         {
             TextReader reader = new StringReader("A1 B2 C3 D4 E5 F6");
-            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             tokenizer.SetReader(reader);
             tokenizer.SetEnableChecks(consumeAll);
             TokenStream stream = tokenizer;
-            stream = TokenFilterFactory("LimitTokenCount", LimitTokenCountFilterFactory.MAX_TOKEN_COUNT_KEY, "3", LimitTokenCountFilterFactory.CONSUME_ALL_TOKENS_KEY, Convert.ToString(consumeAll)).Create(stream);
+            stream = TokenFilterFactory("LimitTokenCount", LimitTokenCountFilterFactory.MaxTokenCountKey, "3", LimitTokenCountFilterFactory.ConsumeAllTokensKey, Convert.ToString(consumeAll)).Create(stream);
             AssertTokenStreamContents(stream, new string[] { "A1", "B2", "C3" });
         }
     }
@@ -31,7 +31,7 @@ public class TestLimitTokenCountFilterFactory : BaseTokenStreamFactoryTestCase
         {
             TokenFilterFactory("LimitTokenCount");
         });
-        AssertTrue("exception doesn't mention param: " + expected.GetMessage(), 0 < expected.GetMessage().IndexOf(LimitTokenCountFilterFactory.MAX_TOKEN_COUNT_KEY));
+        AssertTrue("exception doesn't mention param: " + expected.GetMessage(), 0 < expected.GetMessage().IndexOf(LimitTokenCountFilterFactory.MaxTokenCountKey));
     }
 
     /// <summary>
@@ -41,7 +41,7 @@ public class TestLimitTokenCountFilterFactory : BaseTokenStreamFactoryTestCase
     {
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            TokenFilterFactory("LimitTokenCount", LimitTokenCountFilterFactory.MAX_TOKEN_COUNT_KEY, "3", "bogusArg", "bogusValue");
+            TokenFilterFactory("LimitTokenCount", LimitTokenCountFilterFactory.MaxTokenCountKey, "3", "bogusArg", "bogusValue");
         });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }

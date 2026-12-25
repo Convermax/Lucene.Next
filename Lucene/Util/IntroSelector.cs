@@ -41,7 +41,7 @@ public abstract class IntroSelector : Selector
             int last = to - 1;
             int mid = (from + last) >>> 1;
             int pivot;
-            if (size <= IntroSorter.SINGLE_MEDIAN_THRESHOLD)
+            if (size <= IntroSorter.SingleMedianThreshold)
             {
                 // Select the pivot with a single median around the middle element.
                 // Do not take the median between [from, mid, last] because it hurts performance

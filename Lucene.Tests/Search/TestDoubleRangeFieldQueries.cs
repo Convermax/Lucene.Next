@@ -8,7 +8,7 @@ namespace Lucene.Search;
 
 public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
 {
-    private static readonly string FIELD_NAME = "doubleRangeField";
+    private static readonly string FieldName = "doubleRangeField";
     private double NextDoubleInternal()
     {
         switch (Random().NextInt(5))
@@ -47,27 +47,27 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
 
     protected override DoubleRange NewRangeField(Range r)
     {
-        return new DoubleRange(FIELD_NAME, ((DoubleTestRange)r).min, ((DoubleTestRange)r).max);
+        return new DoubleRange(FieldName, ((DoubleTestRange)r).min, ((DoubleTestRange)r).max);
     }
 
     protected override Query NewIntersectsQuery(Range r)
     {
-        return DoubleRange.NewIntersectsQuery(FIELD_NAME, ((DoubleTestRange)r).min, ((DoubleTestRange)r).max);
+        return DoubleRange.NewIntersectsQuery(FieldName, ((DoubleTestRange)r).min, ((DoubleTestRange)r).max);
     }
 
     protected override Query NewContainsQuery(Range r)
     {
-        return DoubleRange.NewContainsQuery(FIELD_NAME, ((DoubleTestRange)r).min, ((DoubleTestRange)r).max);
+        return DoubleRange.NewContainsQuery(FieldName, ((DoubleTestRange)r).min, ((DoubleTestRange)r).max);
     }
 
     protected override Query NewWithinQuery(Range r)
     {
-        return DoubleRange.NewWithinQuery(FIELD_NAME, ((DoubleTestRange)r).min, ((DoubleTestRange)r).max);
+        return DoubleRange.NewWithinQuery(FieldName, ((DoubleTestRange)r).min, ((DoubleTestRange)r).max);
     }
 
     protected override Query NewCrossesQuery(Range r)
     {
-        return DoubleRange.NewCrossesQuery(FIELD_NAME, ((DoubleTestRange)r).min, ((DoubleTestRange)r).max);
+        return DoubleRange.NewCrossesQuery(FieldName, ((DoubleTestRange)r).min, ((DoubleTestRange)r).max);
     }
 
     /// <summary>
@@ -79,43 +79,43 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // intersects (within)
         Document document = new Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { -10.0, -10.0 }, new double[] { 9.1, 10.1 }));
+        document.Add(new DoubleRange(FieldName, new double[] { -10.0, -10.0 }, new double[] { 9.1, 10.1 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { 10.0, -10.0 }, new double[] { 20.0, 10.0 }));
+        document.Add(new DoubleRange(FieldName, new double[] { 10.0, -10.0 }, new double[] { 20.0, 10.0 }));
         writer.AddDocument(document);
         // intersects (contains, crosses)
         document = new Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { -20.0, -20.0 }, new double[] { 30.0, 30.1 }));
+        document.Add(new DoubleRange(FieldName, new double[] { -20.0, -20.0 }, new double[] { 30.0, 30.1 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { -11.1, -11.2 }, new double[] { 1.23, 11.5 }));
+        document.Add(new DoubleRange(FieldName, new double[] { -11.1, -11.2 }, new double[] { 1.23, 11.5 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { 12.33, 1.2 }, new double[] { 15.1, 29.9 }));
+        document.Add(new DoubleRange(FieldName, new double[] { 12.33, 1.2 }, new double[] { 15.1, 29.9 }));
         writer.AddDocument(document);
         // disjoint
         document = new Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { -122.33, 1.2 }, new double[] { -115.1, 29.9 }));
+        document.Add(new DoubleRange(FieldName, new double[] { -122.33, 1.2 }, new double[] { -115.1, 29.9 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { double.NegativeInfinity, 1.2 }, new double[] { -11.0, 29.9 }));
+        document.Add(new DoubleRange(FieldName, new double[] { double.NegativeInfinity, 1.2 }, new double[] { -11.0, 29.9 }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
         document = new Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { -11, -15 }, new double[] { 15, 20 }));
+        document.Add(new DoubleRange(FieldName, new double[] { -11, -15 }, new double[] { 15, 20 }));
         writer.AddDocument(document);
         // search
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        AssertEquals(7, searcher.Count(DoubleRange.NewIntersectsQuery(FIELD_NAME, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
-        AssertEquals(2, searcher.Count(DoubleRange.NewWithinQuery(FIELD_NAME, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
-        AssertEquals(2, searcher.Count(DoubleRange.NewContainsQuery(FIELD_NAME, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
-        AssertEquals(5, searcher.Count(DoubleRange.NewCrossesQuery(FIELD_NAME, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
+        AssertEquals(7, searcher.Count(DoubleRange.NewIntersectsQuery(FieldName, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
+        AssertEquals(2, searcher.Count(DoubleRange.NewWithinQuery(FieldName, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
+        AssertEquals(2, searcher.Count(DoubleRange.NewContainsQuery(FieldName, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
+        AssertEquals(5, searcher.Count(DoubleRange.NewCrossesQuery(FieldName, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();

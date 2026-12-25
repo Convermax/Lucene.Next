@@ -28,7 +28,7 @@ public abstract class FloatVectorSimilarityQuery : AbstractVectorSimilarityQuery
         /// <param name="decay">decay factor for graph traversal buffer.</param>
         /// <param name="filter">a filter applied before the vector search.</param>
         /// <param name="searchStrategy">the <see cref="KnnSearchStrategy"/> to use during graph search. If <c>null</c>, this query's own default is used: an <see cref="Lucene.Search.Knn.KnnSearchStrategy.Hnsw"/> with <c>filteredSearchThreshold == 0</c>, which preserves this query's filter handling. Note this
-        ///     differs from <see cref="Lucene.Search.Knn.KnnSearchStrategy.Hnsw.DEFAULT"/>, which uses a threshold of 60. The underlying format
+        ///     differs from <see cref="Lucene.Search.Knn.KnnSearchStrategy.Hnsw.Default"/>, which uses a threshold of 60. The underlying format
         /// may     not support all strategies and is free to ignore the requested strategy.</param>
         public Adaptive(string field, float[] target, float resultSimilarity, float decay, Query filter, KnnSearchStrategy searchStrategy) : base(field, target, resultSimilarity, decay, filter, searchStrategy)
         {
@@ -44,7 +44,7 @@ public abstract class FloatVectorSimilarityQuery : AbstractVectorSimilarityQuery
         /// <param name="resultSimilarity">similarity score for result collection.</param>
         /// <param name="decay">decay factor for graph traversal buffer.</param>
         /// <param name="filter">a filter applied before the vector search.</param>
-        public Adaptive(string field, float[] target, float resultSimilarity, float decay, Query filter) : this(field, target, resultSimilarity, decay, filter, DEFAULT_STRATEGY)
+        public Adaptive(string field, float[] target, float resultSimilarity, float decay, Query filter) : this(field, target, resultSimilarity, decay, filter, DefaultStrategy)
         {
         }
 
@@ -56,7 +56,7 @@ public abstract class FloatVectorSimilarityQuery : AbstractVectorSimilarityQuery
         /// <param name="target">the target of the search.</param>
         /// <param name="resultSimilarity">similarity score for result collection.</param>
         /// <param name="filter">a filter applied before the vector search.</param>
-        public Adaptive(string field, float[] target, float resultSimilarity, Query filter) : this(field, target, resultSimilarity, DEFAULT_DECAY, filter)
+        public Adaptive(string field, float[] target, float resultSimilarity, Query filter) : this(field, target, resultSimilarity, DefaultDecay, filter)
         {
         }
 
@@ -72,7 +72,7 @@ public abstract class FloatVectorSimilarityQuery : AbstractVectorSimilarityQuery
 
         public override string ToString(string field)
         {
-            return String.Format(Locale.ROOT, "FloatVectorSimilarityQuery.Adaptive[field={0} target=[{1:F6}...] resultSimilarity={2:F6} decay={3:F6} filter={4}]", field, base.target[0], resultSimilarity, decay, filter);
+            return String.Format(Locale.Root, "FloatVectorSimilarityQuery.Adaptive[field={0} target=[{1:F6}...] resultSimilarity={2:F6} decay={3:F6} filter={4}]", field, base.target[0], resultSimilarity, decay, filter);
         }
     }
 

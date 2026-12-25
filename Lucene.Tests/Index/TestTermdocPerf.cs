@@ -57,8 +57,8 @@ public class TestTermdocPerf : LuceneTestCase
     {
         Analyzer analyzer = new AnonymousAnalyzer(val, random, percentDocs, maxTF);
         Document doc = new Document();
-        doc.Add(NewStringField(field, val, Field.Store.NO));
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(100).SetMergePolicy(NewLogMergePolicy(100)));
+        doc.Add(NewStringField(field, val, Field.Store.No));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(100).SetMergePolicy(NewLogMergePolicy(100)));
         for (int i = 0; i < ndocs; i++)
         {
             writer.AddDocument(doc);
@@ -94,8 +94,8 @@ public class TestTermdocPerf : LuceneTestCase
         long start = JavaSystem.NanoTime();
         AddDocs(Random(), dir, ndocs, "foo", "val", maxTF, percentDocs);
         long end = JavaSystem.NanoTime();
-        if (VERBOSE)
-            JavaSystem.Out.Println("milliseconds for creation of " + ndocs + " docs = " + TimeUnit.NANOSECONDS.ToMillis(end - start));
+        if (Verbose)
+            JavaSystem.Out.Println("milliseconds for creation of " + ndocs + " docs = " + TimeUnit.Nanoseconds.ToMillis(end - start));
         IndexReader reader = DirectoryReader.Open(dir);
         TermsEnum tenum = MultiTerms.GetTerms(reader, "foo").GetEnumerator();
         start = JavaSystem.NanoTime();
@@ -105,16 +105,16 @@ public class TestTermdocPerf : LuceneTestCase
         for (int i = 0; i < iter; i++)
         {
             tenum.SeekCeil(new BytesRef("val"));
-            tdocs = TestUtil.Docs(random, tenum, tdocs, PostingsEnum.NONE);
-            while (tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            tdocs = TestUtil.Docs(random, tenum, tdocs, PostingsEnum.None);
+            while (tdocs.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
                 ret += tdocs.DocID();
             }
         }
 
         end = JavaSystem.NanoTime();
-        if (VERBOSE)
-            JavaSystem.Out.Println("milliseconds for " + iter + " TermDocs iteration: " + TimeUnit.NANOSECONDS.ToMillis(end - start));
+        if (Verbose)
+            JavaSystem.Out.Println("milliseconds for " + iter + " TermDocs iteration: " + TimeUnit.Nanoseconds.ToMillis(end - start));
         return ret;
     }
 

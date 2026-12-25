@@ -12,18 +12,18 @@ public enum VectorEncoding
     /// significant storage savings and faster searches, at the cost of some possible loss of
     /// precision.
     /// </summary>
-    BYTE,
+    Byte,
 
     /// <summary>
     /// Encodes vector using 32 bits of precision per sample in IEEE floating point format.
     /// </summary>
-    FLOAT32,
+    Float32,
 
     /// <summary>
     /// Encodes vector using 16 bits of precision per sample in IEEE half-precision floating-point
     /// format.
     /// </summary>
-    FLOAT16
+    Float16
 }
 
 public static class VectorEncodingUtils
@@ -36,9 +36,9 @@ public static class VectorEncodingUtils
     {
         return encoding switch
         {
-            VectorEncoding.BYTE => 1,
-            VectorEncoding.FLOAT32 => 4,
-            VectorEncoding.FLOAT16 => 2,
+            VectorEncoding.Byte => 1,
+            VectorEncoding.Float32 => 4,
+            VectorEncoding.Float16 => 2,
         };
     }
 
@@ -47,6 +47,6 @@ public static class VectorEncodingUtils
     /// </summary>
     public static bool IsFloatingPoint(this VectorEncoding encoding)
     {
-        return encoding == VectorEncoding.FLOAT32 || encoding == VectorEncoding.FLOAT16;
+        return encoding == VectorEncoding.Float32 || encoding == VectorEncoding.Float16;
     }
 }

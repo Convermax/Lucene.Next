@@ -26,40 +26,40 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         iwConfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
         Document document = new Document();
-        document.Add(new StringField("id", "1", Field.Store.NO));
+        document.Add(new StringField("id", "1", Field.Store.No));
         document.Add(new SortedDocValuesField("id", new BytesRef("1")));
         document.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));
-        document.Add(new KnnFloatVectorField("knnFloatField2", new float[] { 2.2F, -3.2F, -3.1F }, VectorSimilarityFunction.DOT_PRODUCT));
-        document.Add(new KnnFloatVectorField("knnFloatField3", new float[] { 4.5F, 10.3F, -7.0F }, VectorSimilarityFunction.COSINE));
-        document.Add(new KnnFloatVectorField("knnFloatField4", new float[] { -1.3F, 1.0F, 1.0F }, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT));
+        document.Add(new KnnFloatVectorField("knnFloatField2", new float[] { 2.2F, -3.2F, -3.1F }, VectorSimilarityFunction.DotProduct));
+        document.Add(new KnnFloatVectorField("knnFloatField3", new float[] { 4.5F, 10.3F, -7.0F }, VectorSimilarityFunction.Cosine));
+        document.Add(new KnnFloatVectorField("knnFloatField4", new float[] { -1.3F, 1.0F, 1.0F }, VectorSimilarityFunction.MaximumInnerProduct));
         document.Add(new KnnFloatVectorField("knnFloatField5", new float[] { -6.7F, -1.0F, -0.9F }));
         document.Add(new KnnByteVectorField("knnByteField1", new byte[] { 106, 80, 127 }));
-        document.Add(new KnnByteVectorField("knnByteField2", new byte[] { 4, 2, 3 }, VectorSimilarityFunction.DOT_PRODUCT));
-        document.Add(new KnnByteVectorField("knnByteField3", new byte[] { unchecked((byte)-121), unchecked((byte)-64), unchecked((byte)-1) }, VectorSimilarityFunction.COSINE));
-        document.Add(new KnnByteVectorField("knnByteField4", new byte[] { unchecked((byte)-127), 127, 127 }, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT));
+        document.Add(new KnnByteVectorField("knnByteField2", new byte[] { 4, 2, 3 }, VectorSimilarityFunction.DotProduct));
+        document.Add(new KnnByteVectorField("knnByteField3", new byte[] { unchecked((byte)-121), unchecked((byte)-64), unchecked((byte)-1) }, VectorSimilarityFunction.Cosine));
+        document.Add(new KnnByteVectorField("knnByteField4", new byte[] { unchecked((byte)-127), 127, 127 }, VectorSimilarityFunction.MaximumInnerProduct));
         iw.AddDocument(document);
         Document document2 = new Document();
-        document2.Add(new StringField("id", "2", Field.Store.NO));
+        document2.Add(new StringField("id", "2", Field.Store.No));
         document2.Add(new SortedDocValuesField("id", new BytesRef("2")));
         document2.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));
-        document2.Add(new KnnFloatVectorField("knnFloatField2", new float[] { -5.2F, 8.7F, 3.1F }, VectorSimilarityFunction.DOT_PRODUCT));
-        document2.Add(new KnnFloatVectorField("knnFloatField3", new float[] { 0.2F, -3.2F, 3.1F }, VectorSimilarityFunction.COSINE));
+        document2.Add(new KnnFloatVectorField("knnFloatField2", new float[] { -5.2F, 8.7F, 3.1F }, VectorSimilarityFunction.DotProduct));
+        document2.Add(new KnnFloatVectorField("knnFloatField3", new float[] { 0.2F, -3.2F, 3.1F }, VectorSimilarityFunction.Cosine));
         document2.Add(new KnnFloatVectorField("knnFloatField5", new float[] { 2F, 13.2F, 9.1F }));
         document2.Add(new KnnByteVectorField("knnByteField1", new byte[] { 1, unchecked((byte)-2), unchecked((byte)-30) }));
-        document2.Add(new KnnByteVectorField("knnByteField2", new byte[] { 40, 21, 3 }, VectorSimilarityFunction.DOT_PRODUCT));
-        document2.Add(new KnnByteVectorField("knnByteField3", new byte[] { 9, 2, 3 }, VectorSimilarityFunction.COSINE));
-        document2.Add(new KnnByteVectorField("knnByteField4", new byte[] { 14, 29, 31 }, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT));
+        document2.Add(new KnnByteVectorField("knnByteField2", new byte[] { 40, 21, 3 }, VectorSimilarityFunction.DotProduct));
+        document2.Add(new KnnByteVectorField("knnByteField3", new byte[] { 9, 2, 3 }, VectorSimilarityFunction.Cosine));
+        document2.Add(new KnnByteVectorField("knnByteField4", new byte[] { 14, 29, 31 }, VectorSimilarityFunction.MaximumInnerProduct));
         iw.AddDocument(document2);
         Document document3 = new Document();
-        document3.Add(new StringField("id", "3", Field.Store.NO));
+        document3.Add(new StringField("id", "3", Field.Store.No));
         document3.Add(new SortedDocValuesField("id", new BytesRef("3")));
         document3.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));
-        document3.Add(new KnnFloatVectorField("knnFloatField2", new float[] { -8.0F, 7.0F, -6.0F }, VectorSimilarityFunction.DOT_PRODUCT));
+        document3.Add(new KnnFloatVectorField("knnFloatField2", new float[] { -8.0F, 7.0F, -6.0F }, VectorSimilarityFunction.DotProduct));
         document3.Add(new KnnFloatVectorField("knnFloatField5", new float[] { 5.2F, 3.2F, 3.1F }));
         document3.Add(new KnnByteVectorField("knnByteField1", new byte[] { unchecked((byte)-128), 0, 127 }));
-        document3.Add(new KnnByteVectorField("knnByteField2", new byte[] { unchecked((byte)-1), unchecked((byte)-2), unchecked((byte)-3) }, VectorSimilarityFunction.DOT_PRODUCT));
-        document3.Add(new KnnByteVectorField("knnByteField3", new byte[] { 4, 2, 3 }, VectorSimilarityFunction.COSINE));
-        document3.Add(new KnnByteVectorField("knnByteField4", new byte[] { unchecked((byte)-4), unchecked((byte)-2), unchecked((byte)-128) }, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT));
+        document3.Add(new KnnByteVectorField("knnByteField2", new byte[] { unchecked((byte)-1), unchecked((byte)-2), unchecked((byte)-3) }, VectorSimilarityFunction.DotProduct));
+        document3.Add(new KnnByteVectorField("knnByteField3", new byte[] { 4, 2, 3 }, VectorSimilarityFunction.Cosine));
+        document3.Add(new KnnByteVectorField("knnByteField4", new byte[] { unchecked((byte)-4), unchecked((byte)-2), unchecked((byte)-128) }, VectorSimilarityFunction.MaximumInnerProduct));
         document3.Add(new KnnByteVectorField("knnByteField5", new byte[] { unchecked((byte)-120), unchecked((byte)-2), 3 }));
         iw.AddDocument(document3);
         iw.Commit();
@@ -95,13 +95,13 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         // Checks the computed similarity score between indexed vectors and query vector
         // using DVS is correct by passing indexed and query vector in #compare
         DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField1");
-        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.EUCLIDEAN.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
-        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.EUCLIDEAN.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
-        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.EUCLIDEAN.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
+        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
+        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
+        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
         dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField5");
-        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.EUCLIDEAN.Compare(new float[] { -6.7F, -1.0F, -0.9F }, floatQueryVector));
-        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.EUCLIDEAN.Compare(new float[] { 2.0F, 13.2F, 9.1F }, floatQueryVector));
-        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.EUCLIDEAN.Compare(new float[] { 5.2F, 3.2F, 3.1F }, floatQueryVector));
+        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { -6.7F, -1.0F, -0.9F }, floatQueryVector));
+        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { 2.0F, 13.2F, 9.1F }, floatQueryVector));
+        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { 5.2F, 3.2F, 3.1F }, floatQueryVector));
         byte[] byteQueryVector = new byte[]
         {
             unchecked((byte)-128),
@@ -109,13 +109,13 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             127
         };
         dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnByteField1");
-        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.EUCLIDEAN.Compare(new byte[] { 106, 80, 127 }, byteQueryVector));
-        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.EUCLIDEAN.Compare(new byte[] { 1, unchecked((byte)-2), unchecked((byte)-30) }, byteQueryVector));
-        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.EUCLIDEAN.Compare(new byte[] { unchecked((byte)-128), 0, 127 }, byteQueryVector));
+        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new byte[] { 106, 80, 127 }, byteQueryVector));
+        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new byte[] { 1, unchecked((byte)-2), unchecked((byte)-30) }, byteQueryVector));
+        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new byte[] { unchecked((byte)-128), 0, 127 }, byteQueryVector));
         dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnByteField5");
         AssertFalse(dv.AdvanceExact(0));
         AssertFalse(dv.AdvanceExact(1));
-        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.EUCLIDEAN.Compare(new byte[] { unchecked((byte)-120), unchecked((byte)-2), 3 }, byteQueryVector));
+        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new byte[] { unchecked((byte)-120), unchecked((byte)-2), 3 }, byteQueryVector));
     }
 
     public virtual void TestDotSimilarityValuesSource()
@@ -129,9 +129,9 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         // Checks the computed similarity score between indexed vectors and query vector
         // using DVS is correct by passing indexed and query vector in #compare
         DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField2");
-        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.DOT_PRODUCT.Compare(new float[] { 2.2F, -3.2F, -3.1F }, floatQueryVector));
-        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.DOT_PRODUCT.Compare(new float[] { -5.2F, 8.7F, 3.1F }, floatQueryVector));
-        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.DOT_PRODUCT.Compare(new float[] { -8.0F, 7.0F, -6.0F }, floatQueryVector));
+        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new float[] { 2.2F, -3.2F, -3.1F }, floatQueryVector));
+        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new float[] { -5.2F, 8.7F, 3.1F }, floatQueryVector));
+        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new float[] { -8.0F, 7.0F, -6.0F }, floatQueryVector));
         byte[] byteQueryVector = new byte[]
         {
             unchecked((byte)-128),
@@ -139,9 +139,9 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             127
         };
         dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnByteField2");
-        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.DOT_PRODUCT.Compare(new byte[] { 4, 2, 3 }, byteQueryVector));
-        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.DOT_PRODUCT.Compare(new byte[] { 40, 21, 3 }, byteQueryVector));
-        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.DOT_PRODUCT.Compare(new byte[] { unchecked((byte)-1), unchecked((byte)-2), unchecked((byte)-3) }, byteQueryVector));
+        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new byte[] { 4, 2, 3 }, byteQueryVector));
+        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new byte[] { 40, 21, 3 }, byteQueryVector));
+        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new byte[] { unchecked((byte)-1), unchecked((byte)-2), unchecked((byte)-3) }, byteQueryVector));
     }
 
     public virtual void TestCosineSimilarityValuesSource()
@@ -155,8 +155,8 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         // Checks the computed similarity score between indexed vectors and query vector
         // using DVS is correct by passing indexed and query vector in #compare
         DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField3");
-        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.COSINE.Compare(new float[] { 4.5F, 10.3F, -7.0F }, floatQueryVector));
-        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.COSINE.Compare(new float[] { 0.2F, -3.2F, 3.1F }, floatQueryVector));
+        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.Cosine.Compare(new float[] { 4.5F, 10.3F, -7.0F }, floatQueryVector));
+        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.Cosine.Compare(new float[] { 0.2F, -3.2F, 3.1F }, floatQueryVector));
         AssertFalse(dv.AdvanceExact(2));
         byte[] byteQueryVector = new byte[]
         {
@@ -165,9 +165,9 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             0
         };
         dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnByteField3");
-        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.COSINE.Compare(new byte[] { unchecked((byte)-121), unchecked((byte)-64), unchecked((byte)-1) }, byteQueryVector));
-        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.COSINE.Compare(new byte[] { 9, 2, 3 }, byteQueryVector));
-        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.COSINE.Compare(new byte[] { 4, 2, 3 }, byteQueryVector));
+        AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.Cosine.Compare(new byte[] { unchecked((byte)-121), unchecked((byte)-64), unchecked((byte)-1) }, byteQueryVector));
+        AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.Cosine.Compare(new byte[] { 9, 2, 3 }, byteQueryVector));
+        AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.Cosine.Compare(new byte[] { 4, 2, 3 }, byteQueryVector));
     }
 
     public virtual void TestMaximumProductSimilarityValuesSource()
@@ -182,7 +182,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         // using DVS is correct by passing indexed and query vector in #compare
         DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField4");
         AssertTrue(dv.AdvanceExact(0));
-        AssertEquals(VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT.Compare(new float[] { -1.3F, 1.0F, 1.0F }, floatQueryVector), dv.DoubleValue(), 0.0001);
+        AssertEquals(VectorSimilarityFunction.MaximumInnerProduct.Compare(new float[] { -1.3F, 1.0F, 1.0F }, floatQueryVector), dv.DoubleValue(), 0.0001);
         AssertFalse(dv.AdvanceExact(1));
         AssertFalse(dv.AdvanceExact(2));
         byte[] byteQueryVector = new byte[]
@@ -193,11 +193,11 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         };
         dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnByteField4");
         AssertTrue(dv.AdvanceExact(0));
-        AssertEquals(VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT.Compare(new byte[] { unchecked((byte)-127), 127, 127 }, byteQueryVector), dv.DoubleValue(), 0.0001);
+        AssertEquals(VectorSimilarityFunction.MaximumInnerProduct.Compare(new byte[] { unchecked((byte)-127), 127, 127 }, byteQueryVector), dv.DoubleValue(), 0.0001);
         AssertTrue(dv.AdvanceExact(1));
-        AssertEquals(VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT.Compare(new byte[] { 14, 29, 31 }, byteQueryVector), dv.DoubleValue(), 0.0001);
+        AssertEquals(VectorSimilarityFunction.MaximumInnerProduct.Compare(new byte[] { 14, 29, 31 }, byteQueryVector), dv.DoubleValue(), 0.0001);
         AssertTrue(dv.AdvanceExact(2));
-        AssertEquals(VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT.Compare(new byte[] { unchecked((byte)-4), unchecked((byte)-2), unchecked((byte)-128) }, byteQueryVector), dv.DoubleValue(), 0.0001);
+        AssertEquals(VectorSimilarityFunction.MaximumInnerProduct.Compare(new byte[] { unchecked((byte)-4), unchecked((byte)-2), unchecked((byte)-128) }, byteQueryVector), dv.DoubleValue(), 0.0001);
     }
 
     public virtual void TestFailuresWithSimilarityValuesSource()
@@ -218,9 +218,9 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         ExpectThrows(typeof(InvalidOperationException), () => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnFloatField1"));
         DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField1");
         AssertTrue(dv.AdvanceExact(0));
-        AssertEquals(dv.DoubleValue(), VectorSimilarityFunction.EUCLIDEAN.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector), 0.0);
-        AssertNotEquals(dv.DoubleValue(), VectorSimilarityFunction.DOT_PRODUCT.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
-        AssertNotEquals(dv.DoubleValue(), VectorSimilarityFunction.COSINE.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
-        AssertNotEquals(dv.DoubleValue(), VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
+        AssertEquals(dv.DoubleValue(), VectorSimilarityFunction.Euclidean.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector), 0.0);
+        AssertNotEquals(dv.DoubleValue(), VectorSimilarityFunction.DotProduct.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
+        AssertNotEquals(dv.DoubleValue(), VectorSimilarityFunction.Cosine.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
+        AssertNotEquals(dv.DoubleValue(), VectorSimilarityFunction.MaximumInnerProduct.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
     }
 }

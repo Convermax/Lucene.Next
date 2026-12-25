@@ -8,7 +8,7 @@ namespace Lucene.Util.Fst;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class PositiveIntOutputs : Outputs<Long>
 {
-    private static readonly long NO_OUTPUT = 0L;
+    private static readonly long noOutput = 0L;
     private static readonly PositiveIntOutputs singleton = new PositiveIntOutputs();
     private PositiveIntOutputs()
     {
@@ -25,9 +25,9 @@ public sealed class PositiveIntOutputs : Outputs<Long>
             throw new InvalidOperationException("Valid(output1)");
         if (Asserts.Enabled && !Valid(output2))
             throw new InvalidOperationException("Valid(output2)");
-        if (output1 == NO_OUTPUT || output2 == NO_OUTPUT)
+        if (output1 == noOutput || output2 == noOutput)
         {
-            return NO_OUTPUT;
+            return noOutput;
         }
         else
         {
@@ -47,13 +47,13 @@ public sealed class PositiveIntOutputs : Outputs<Long>
             throw new InvalidOperationException("Valid(inc)");
         if (Asserts.Enabled && !(output >= inc))
             throw new InvalidOperationException("output>=inc");
-        if (inc == NO_OUTPUT)
+        if (inc == noOutput)
         {
             return output;
         }
         else if (output.Equals(inc))
         {
-            return NO_OUTPUT;
+            return noOutput;
         }
         else
         {
@@ -67,11 +67,11 @@ public sealed class PositiveIntOutputs : Outputs<Long>
             throw new InvalidOperationException("Valid(prefix)");
         if (Asserts.Enabled && !Valid(output))
             throw new InvalidOperationException("Valid(output)");
-        if (prefix == NO_OUTPUT)
+        if (prefix == noOutput)
         {
             return output;
         }
-        else if (output == NO_OUTPUT)
+        else if (output == noOutput)
         {
             return prefix;
         }
@@ -93,7 +93,7 @@ public sealed class PositiveIntOutputs : Outputs<Long>
         long v = @in.ReadVLong();
         if (v == 0)
         {
-            return NO_OUTPUT;
+            return noOutput;
         }
         else
         {
@@ -105,14 +105,14 @@ public sealed class PositiveIntOutputs : Outputs<Long>
     {
         if (Asserts.Enabled && !(o != null))
             throw new InvalidOperationException("o!=null");
-        if (Asserts.Enabled && !(o == NO_OUTPUT || o > 0))
+        if (Asserts.Enabled && !(o == noOutput || o > 0))
             throw new InvalidOperationException("o=" + o);
         return true;
     }
 
     public override Long GetNoOutput()
     {
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override string OutputToString(Long output)

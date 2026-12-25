@@ -7,7 +7,7 @@ public class FastCompressingCodec : CompressingCodec
     /// <summary>
     /// Constructor that allows to configure the chunk size.
     /// </summary>
-    public FastCompressingCodec(int chunkSize, int maxDocsPerChunk, bool withSegmentSuffix, int blockSize) : base("FastCompressingStoredFieldsData", withSegmentSuffix ? "FastCompressingStoredFields" : "", CompressionMode.FAST, chunkSize, maxDocsPerChunk, blockSize)
+    public FastCompressingCodec(int chunkSize, int maxDocsPerChunk, bool withSegmentSuffix, int blockSize) : base("FastCompressingStoredFieldsData", withSegmentSuffix ? "FastCompressingStoredFields" : "", CompressionMode.Fast, chunkSize, maxDocsPerChunk, blockSize)
     {
     }
 

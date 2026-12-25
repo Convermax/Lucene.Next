@@ -6,10 +6,10 @@ namespace Lucene.Analysis.Synonym.Word2Vec;
 
 public class TestDl4jModelReader : LuceneTestCase
 {
-    private static readonly string MODEL_FILE = "word2vec-model.zip";
-    private static readonly string MODEL_EMPTY_FILE = "word2vec-empty-model.zip";
-    private static readonly string CORRUPTED_VECTOR_DIMENSION_MODEL_FILE = "word2vec-corrupted-vector-dimension-model.zip";
-    internal Stream stream = typeof(TestDl4jModelReader).GetResourceAsStream(MODEL_FILE);
+    private static readonly string ModelFile = "word2vec-model.zip";
+    private static readonly string ModelEmptyFile = "word2vec-empty-model.zip";
+    private static readonly string CorruptedVectorDimensionModelFile = "word2vec-corrupted-vector-dimension-model.zip";
+    internal Stream stream = typeof(TestDl4jModelReader).GetResourceAsStream(ModelFile);
     internal Dl4jModelReader unit;
     public TestDl4jModelReader()
     {
@@ -52,7 +52,7 @@ public class TestDl4jModelReader : LuceneTestCase
     [Fact]
     public virtual void Read_EmptyZipFile_shouldThrowException()
     {
-        using (Stream stream = typeof(TestDl4jModelReader).GetResourceAsStream(MODEL_EMPTY_FILE))
+        using (Stream stream = typeof(TestDl4jModelReader).GetResourceAsStream(ModelEmptyFile))
         {
             Dl4jModelReader unit = new Dl4jModelReader(stream);
             ExpectThrows<ArgumentException>(typeof(ArgumentException), () => unit.Read());
@@ -62,7 +62,7 @@ public class TestDl4jModelReader : LuceneTestCase
     [Fact]
     public virtual void Read_corruptedVectorDimensionModelFile_shouldThrowException()
     {
-        using (Stream stream = typeof(TestDl4jModelReader).GetResourceAsStream(CORRUPTED_VECTOR_DIMENSION_MODEL_FILE))
+        using (Stream stream = typeof(TestDl4jModelReader).GetResourceAsStream(CorruptedVectorDimensionModelFile))
         {
             Dl4jModelReader unit = new Dl4jModelReader(stream);
             ExpectThrows<Exception>(typeof(Exception), () => unit.Read());

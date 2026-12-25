@@ -12,7 +12,7 @@ namespace Lucene.Tests.Index;
 
 public class RandomIndexWriter : IDisposable
 {
-    private static readonly IIndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
+    private static readonly IIndexWriterAccess IndexWriterAccess = TestSecrets.GetIndexWriterAccess();
     public readonly IndexWriter w;
     private readonly Random r;
     internal int docCount;
@@ -56,9 +56,9 @@ public class RandomIndexWriter : IDisposable
     {
         conf.SetInfoStream(new TestPointInfoStream(conf.GetInfoStream(), testPoint));
         DirectoryReader reader = null;
-        if (r.NextBoolean() && DirectoryReader.IndexExists(dir) && conf.GetOpenMode() != OpenMode.CREATE)
+        if (r.NextBoolean() && DirectoryReader.IndexExists(dir) && conf.GetOpenMode() != OpenMode.Create)
         {
-            if (LuceneTestCase.VERBOSE)
+            if (LuceneTestCase.Verbose)
             {
                 JavaSystem.Out.Println("RIW: open writer from reader");
             }
@@ -158,7 +158,7 @@ public class RandomIndexWriter : IDisposable
             analyzer = null;
         }
 
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
             JavaSystem.Out.Println("RIW dir=" + dir);
         }
@@ -258,7 +258,7 @@ public class RandomIndexWriter : IDisposable
             }
             else if (r.NextBoolean())
             {
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("RIW.add/updateDocument: now doing a flush at docCount=" + docCount);
                 }
@@ -267,7 +267,7 @@ public class RandomIndexWriter : IDisposable
             }
             else
             {
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("RIW.add/updateDocument: now doing a commit at docCount=" + docCount);
                 }
@@ -286,12 +286,12 @@ public class RandomIndexWriter : IDisposable
 
     private void FlushAllBuffersSequentially()
     {
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
             JavaSystem.Out.Println("RIW.add/updateDocument: now flushing the largest writer at docCount=" + docCount);
         }
 
-        int threadPoolSize = INDEX_WRITER_ACCESS.GetDocWriterThreadPoolSize(w);
+        int threadPoolSize = IndexWriterAccess.GetDocWriterThreadPoolSize(w);
         int numFlushes = Math.Min(1, r.NextInt(threadPoolSize + 1));
         for (int i = 0; i < numFlushes; i++)
         {
@@ -540,11 +540,11 @@ public class RandomIndexWriter : IDisposable
     {
         if (doRandomForceMerge)
         {
-            int segCount = INDEX_WRITER_ACCESS.GetSegmentCount(w);
+            int segCount = IndexWriterAccess.GetSegmentCount(w);
             if (r.NextBoolean() || segCount == 0)
             {
                 // full forceMerge
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("RIW: doRandomForceMerge(1)");
                 }
@@ -555,7 +555,7 @@ public class RandomIndexWriter : IDisposable
             {
                 // partial forceMerge
                 int limit = TestUtil.NextInt(r, 1, segCount);
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("RIW: doRandomForceMerge(" + limit + ")");
                 }
@@ -563,13 +563,13 @@ public class RandomIndexWriter : IDisposable
                 w.ForceMerge(limit);
                 if (limit == 1 || (config.GetMergePolicy() is TieredMergePolicy) == false)
                 {
-                    if (Asserts.Enabled && !(!doRandomForceMergeAssert || INDEX_WRITER_ACCESS.GetSegmentCount(w) <= limit))
-                        throw new InvalidOperationException("limit=" + limit + " actual=" + INDEX_WRITER_ACCESS.GetSegmentCount(w));
+                    if (Asserts.Enabled && !(!doRandomForceMergeAssert || IndexWriterAccess.GetSegmentCount(w) <= limit))
+                        throw new InvalidOperationException("limit=" + limit + " actual=" + IndexWriterAccess.GetSegmentCount(w));
                 }
             }
             else
             {
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("RIW: do random forceMergeDeletes()");
                 }
@@ -591,7 +591,7 @@ public class RandomIndexWriter : IDisposable
         if (!applyDeletions || r.NextBoolean())
         {
             // if we have soft deletes we can't open from a directory
-            if (LuceneTestCase.VERBOSE)
+            if (LuceneTestCase.Verbose)
             {
                 JavaSystem.Out.Println("RIW.getReader: use NRT reader");
             }
@@ -601,11 +601,11 @@ public class RandomIndexWriter : IDisposable
                 w.Commit();
             }
 
-            return INDEX_WRITER_ACCESS.GetReader(w, applyDeletions, writeAllDeletes);
+            return IndexWriterAccess.GetReader(w, applyDeletions, writeAllDeletes);
         }
         else
         {
-            if (LuceneTestCase.VERBOSE)
+            if (LuceneTestCase.Verbose)
             {
                 JavaSystem.Out.Println("RIW.getReader: open new reader");
             }
@@ -625,7 +625,7 @@ public class RandomIndexWriter : IDisposable
             }
             else
             {
-                return INDEX_WRITER_ACCESS.GetReader(w, applyDeletions, writeAllDeletes);
+                return IndexWriterAccess.GetReader(w, applyDeletions, writeAllDeletes);
             }
         }
     }
@@ -639,14 +639,14 @@ public class RandomIndexWriter : IDisposable
         bool success = false;
         try
         {
-            if (INDEX_WRITER_ACCESS.IsClosed(w) == false)
+            if (IndexWriterAccess.IsClosed(w) == false)
             {
                 LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
             }
 
             // if someone isn't using getReader() API, we want to be sure to
             // forceMerge since presumably they might open a reader on the dir.
-            if (getReaderCalled == false && r.NextInt(8) == 2 && INDEX_WRITER_ACCESS.IsClosed(w) == false)
+            if (getReaderCalled == false && r.NextInt(8) == 2 && IndexWriterAccess.IsClosed(w) == false)
             {
                 DoRandomForceMerge();
                 if (config.GetCommitOnClose() == false)

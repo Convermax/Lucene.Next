@@ -7,7 +7,7 @@ namespace Lucene.Search;
 
 public class TestPrefixInBooleanQuery : LuceneTestCase, IDisposable
 {
-    private static readonly string FIELD = "name";
+    private static readonly string FieldName = "name";
     private static Directory directory;
     private static IndexReader reader;
     private static IndexSearcher searcher;
@@ -16,7 +16,7 @@ public class TestPrefixInBooleanQuery : LuceneTestCase, IDisposable
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         Document doc = new Document();
-        Field field = NewStringField(FIELD, "meaninglessnames", Field.Store.NO);
+        Field field = NewStringField(FieldName, "meaninglessnames", Field.Store.No);
         doc.Add(field);
         for (int i = 0; i < 5137; ++i)
         {
@@ -50,29 +50,29 @@ public class TestPrefixInBooleanQuery : LuceneTestCase, IDisposable
 
     public virtual void TestPrefixQuery()
     {
-        Query query = new PrefixQuery(new Term(FIELD, "tang"));
+        Query query = new PrefixQuery(new Term(FieldName, "tang"));
         AssertEquals("Number of matched documents", 2, searcher.Search(query, 1000).totalHits.value);
     }
 
     public virtual void TestTermQuery()
     {
-        Query query = new TermQuery(new Term(FIELD, "tangfulin"));
+        Query query = new TermQuery(new Term(FieldName, "tangfulin"));
         AssertEquals("Number of matched documents", 2, searcher.Search(query, 1000).totalHits.value);
     }
 
     public virtual void TestTermBooleanQuery()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "tangfulin")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term(FIELD, "notexistnames")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(FieldName, "tangfulin")), Occur.Should);
+        query.Add(new TermQuery(new Term(FieldName, "notexistnames")), Occur.Should);
         AssertEquals("Number of matched documents", 2, searcher.Search(query.Build(), 1000).totalHits.value);
     }
 
     public virtual void TestPrefixBooleanQuery()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new PrefixQuery(new Term(FIELD, "tang")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term(FIELD, "notexistnames")), Occur.SHOULD);
+        query.Add(new PrefixQuery(new Term(FieldName, "tang")), Occur.Should);
+        query.Add(new TermQuery(new Term(FieldName, "notexistnames")), Occur.Should);
         AssertEquals("Number of matched documents", 2, searcher.Search(query.Build(), 1000).totalHits.value);
     }
 }

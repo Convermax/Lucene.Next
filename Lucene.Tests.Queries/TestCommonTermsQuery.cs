@@ -27,15 +27,15 @@ public class TestCommonTermsQuery : LuceneTestCase
         for (int i = 0; i < docs.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", "" + i, Field.Store.YES));
-            doc.Add(NewTextField("field", docs[i], Field.Store.NO));
+            doc.Add(NewStringField("id", "" + i, Field.Store.Yes));
+            doc.Add(NewTextField("field", docs[i], Field.Store.No));
             w.AddDocument(doc);
         }
 
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r);
         {
-            CommonTermsQuery query = new CommonTermsQuery(Occur.SHOULD, Occur.SHOULD, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
@@ -51,7 +51,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
         {
             // only high freq
-            CommonTermsQuery query = new CommonTermsQuery(Occur.SHOULD, Occur.SHOULD, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
@@ -63,7 +63,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
         {
             // low freq is mandatory
-            CommonTermsQuery query = new CommonTermsQuery(Occur.SHOULD, Occur.MUST, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Must, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
@@ -75,7 +75,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
         {
             // low freq is mandatory
-            CommonTermsQuery query = new CommonTermsQuery(Occur.SHOULD, Occur.MUST, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Must, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "restaurant"));
             query.Add(new Term("field", "universe"));
             TopDocs search = s.Search(query, 10);
@@ -125,7 +125,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
     private static Occur RandomOccur(Random random)
     {
-        return random.NextBoolean() ? Occur.MUST : Occur.SHOULD;
+        return random.NextBoolean() ? Occur.Must : Occur.Should;
     }
 
     public virtual void TestNullTerm()
@@ -154,15 +154,15 @@ public class TestCommonTermsQuery : LuceneTestCase
         for (int i = 0; i < docs.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", "" + i, Field.Store.YES));
-            doc.Add(NewTextField("field", docs[i], Field.Store.NO));
+            doc.Add(NewStringField("id", "" + i, Field.Store.Yes));
+            doc.Add(NewTextField("field", docs[i], Field.Store.No));
             w.AddDocument(doc);
         }
 
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r);
         {
-            CommonTermsQuery query = new CommonTermsQuery(Occur.SHOULD, Occur.SHOULD, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
@@ -176,7 +176,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         }
 
         {
-            CommonTermsQuery query = new CommonTermsQuery(Occur.SHOULD, Occur.SHOULD, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
@@ -190,7 +190,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         }
 
         {
-            CommonTermsQuery query = new CommonTermsQuery(Occur.SHOULD, Occur.SHOULD, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
@@ -206,7 +206,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         }
 
         {
-            CommonTermsQuery query = new CommonTermsQuery(Occur.SHOULD, Occur.SHOULD, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
@@ -223,7 +223,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         }
 
         {
-            CommonTermsQuery query = new CommonTermsQuery(Occur.SHOULD, Occur.SHOULD, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
@@ -242,7 +242,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
         {
             // only high freq terms around - check that min should match is applied
-            CommonTermsQuery query = new CommonTermsQuery(Occur.SHOULD, Occur.SHOULD, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "the"));
@@ -254,7 +254,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
         {
             // only high freq terms around - check that min should match is applied
-            CommonTermsQuery query = new CommonTermsQuery(Occur.MUST, Occur.SHOULD, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Must, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "the"));
@@ -269,18 +269,18 @@ public class TestCommonTermsQuery : LuceneTestCase
     }
 
     /// <summary>
-    /// MUST_NOT is not supported
+    /// MustNot is not supported
     /// </summary>
     public virtual void TestIllegalOccur()
     {
         Random random = Random();
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new CommonTermsQuery(Occur.MUST_NOT, RandomOccur(random), Random().NextFloat());
+            new CommonTermsQuery(Occur.MustNot, RandomOccur(random), Random().NextFloat());
         });
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new CommonTermsQuery(RandomOccur(random), Occur.MUST_NOT, Random().NextFloat());
+            new CommonTermsQuery(RandomOccur(random), Occur.MustNot, Random().NextFloat());
         });
     }
 
@@ -299,8 +299,8 @@ public class TestCommonTermsQuery : LuceneTestCase
         for (int i = 0; i < docs.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", "" + i, Field.Store.YES));
-            doc.Add(NewTextField("field", docs[i], Field.Store.NO));
+            doc.Add(NewStringField("id", "" + i, Field.Store.Yes));
+            doc.Add(NewTextField("field", docs[i], Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -310,7 +310,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         // so boosting them is kind of crazy
         s.SetSimilarity(new BM25Similarity());
         {
-            CommonTermsQuery query = new CommonTermsQuery(Occur.SHOULD, Occur.SHOULD, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
@@ -326,7 +326,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
         {
             // this one boosts the termQuery("field" "universe") by 10x
-            CommonTermsQuery query = new ExtendedCommonTermsQuery(Occur.SHOULD, Occur.SHOULD, Random().NextBoolean() ? 2.0F : 0.5F);
+            CommonTermsQuery query = new ExtendedCommonTermsQuery(Occur.Should, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
@@ -347,7 +347,7 @@ public class TestCommonTermsQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, analyzer);
         CreateRandomIndex(AtLeast(50), w, Random().NextInt());
         w.ForceMerge(1);

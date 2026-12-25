@@ -2,7 +2,6 @@ using System.Text;
 using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Index.PointValues;
-using static Lucene.Index.PointValues.Relation;
 
 namespace Lucene.Search;
 
@@ -204,13 +203,13 @@ public abstract class PointRangeQuery : Query
             PointValues.Relation relation = this.pclass.Relate(minPackedValue, maxPackedValue);
             switch (relation)
             {
-                case Relation.CELL_INSIDE_QUERY:
+                case Relation.CellInsideQuery:
                     // all points match, skip this subtree
-                    return Relation.CELL_OUTSIDE_QUERY;
-                case Relation.CELL_OUTSIDE_QUERY:
+                    return Relation.CellOutsideQuery;
+                case Relation.CellOutsideQuery:
                     // none of the points match, clear all documents
-                    return Relation.CELL_INSIDE_QUERY;
-                case Relation.CELL_CROSSES_QUERY:
+                    return Relation.CellInsideQuery;
+                case Relation.CellCrossesQuery:
                 default:
                     return relation;
             }
@@ -434,7 +433,7 @@ public abstract class PointRangeQuery : Query
 
             if (reader.HasDeletions() == false)
             {
-                if (this.pclass.Relate(values.GetMinPackedValue(), values.GetMaxPackedValue()) == Relation.CELL_INSIDE_QUERY)
+                if (this.pclass.Relate(values.GetMinPackedValue(), values.GetMaxPackedValue()) == Relation.CellInsideQuery)
                 {
                     return values.GetDocCount();
                 }
@@ -481,15 +480,15 @@ public abstract class PointRangeQuery : Query
             PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
             switch (r)
             {
-                case Relation.CELL_OUTSIDE_QUERY:
+                case Relation.CellOutsideQuery:
                     // This cell is fully outside the query shape: return 0 as the count of its nodes
                     return;
-                case Relation.CELL_INSIDE_QUERY:
+                case Relation.CellInsideQuery:
                     // This cell is fully inside the query shape: return the size of the entire node as the
                     // count
                     matchingNodeCount[0] += pointTree.Size();
                     return;
-                case Relation.CELL_CROSSES_QUERY:
+                case Relation.CellCrossesQuery:
                     /*
                      The cell crosses the shape boundary, or the cell fully contains the query, so we fall
                      through and do full counting.
@@ -624,16 +623,16 @@ public abstract class PointRangeQuery : Query
         byte[] globalMaxPacked = PointValues.GetMaxPackedValue(reader, GetField());
         if (globalMinPacked == null || globalMaxPacked == null)
         {
-            return MatchNoDocsQuery.INSTANCE;
+            return MatchNoDocsQuery.Instance;
         }
 
         return Relate(globalMinPacked, globalMaxPacked) switch
         {
-            CELL_INSIDE_QUERY => ((Func<Query>)(() =>
+            Relation.CellInsideQuery => ((Func<Query>)(() =>
             {
                 if (CanRewriteToMatchAllQuery(reader))
                 {
-                    return MatchAllDocsQuery.INSTANCE;
+                    return MatchAllDocsQuery.Instance;
                 }
                 else if (CanRewriteToFieldExistsQuery(reader))
                 {
@@ -644,8 +643,8 @@ public abstract class PointRangeQuery : Query
                     return base.Rewrite(searcher);
                 }
             }))(),
-            CELL_OUTSIDE_QUERY => MatchNoDocsQuery.INSTANCE,
-            CELL_CROSSES_QUERY => base.Rewrite(searcher)
+            Relation.CellOutsideQuery => MatchNoDocsQuery.Instance,
+            Relation.CellCrossesQuery => base.Rewrite(searcher)
         };
     }
 
@@ -659,7 +658,7 @@ public abstract class PointRangeQuery : Query
         foreach (LeafReaderContext leaf in reader.Leaves())
         {
             FieldInfo info = leaf.Reader().GetFieldInfos().FieldInfo(field);
-            if (info != null && info.GetDocValuesType() == DocValuesType.NONE && !info.HasNorms() && info.GetVectorDimension() == 0)
+            if (info != null && info.GetDocValuesType() == DocValuesType.None && !info.HasNorms() && info.GetVectorDimension() == 0)
             {
                 // Can't use a FieldExistsQuery on this segment, so return false
                 return false;
@@ -677,7 +676,7 @@ public abstract class PointRangeQuery : Query
         {
             if (comparator(minPackedValue, offset, upperPoint, offset) > 0 || comparator(maxPackedValue, offset, lowerPoint, offset) < 0)
             {
-                return Relation.CELL_OUTSIDE_QUERY;
+                return Relation.CellOutsideQuery;
             }
 
             // Evaluate crosses only when false. Still need to iterate through
@@ -690,11 +689,11 @@ public abstract class PointRangeQuery : Query
 
         if (crosses)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
         else
         {
-            return Relation.CELL_INSIDE_QUERY;
+            return Relation.CellInsideQuery;
         }
     }
 

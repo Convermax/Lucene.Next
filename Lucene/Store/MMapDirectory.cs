@@ -59,17 +59,17 @@ public class MMapDirectory : FSDirectory
     /// Argument for <see cref="SetPreload(BiPredicate{string, IOContext})"/> that configures all files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, IOContext> ALL_FILES = (_, _) => true;
+    public static readonly BiPredicate<string, IOContext> AllFiles = (_, _) => true;
     /// <summary>
     /// Argument for <see cref="SetPreload(BiPredicate{string, IOContext})"/> that configures no files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, IOContext> NO_FILES = (_, _) => false;
+    public static readonly BiPredicate<string, IOContext> NoFiles = (_, _) => false;
     /// <summary>
     /// Argument for <see cref="SetPreload(BiPredicate{string, IOContext})"/> that configures files to be preloaded when they
     /// are hinted to do so.
     /// </summary>
-    public static readonly BiPredicate<string, IOContext> PRELOAD_HINT = (_, c) => c.Hints().Contains(PreloadHint.INSTANCE);
+    public static readonly BiPredicate<string, IOContext> FilesWithPreloadHint = (_, c) => c.Hints().Contains(PreloadHint.Instance);
     /// <summary>
     /// This sysprop allows to control the total maximum number of mmapped files that can be associated
     /// with a single shared foreign Arena. For example, to set the max
@@ -77,17 +77,17 @@ public class MMapDirectory : FSDirectory
     /// associates one file to one shared arena.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static readonly string SHARED_ARENA_MAX_PERMITS_SYSPROP = "lucene.store.MMapDirectory.sharedArenaMaxPermits";
+    public static readonly string SharedArenaMaxPermitsSysprop = "lucene.store.MMapDirectory.sharedArenaMaxPermits";
     /// <summary>
     /// Argument for <see cref="SetGroupingFunction(Func{string, Optional{string}})"/> that configures no grouping.
     /// </summary>
-    public static readonly Func<string, Optional<string>> NO_GROUPING = (_) => Optional<string>.Empty();
+    public static readonly Func<string, Optional<string>> NoGrouping = (_) => Optional<string>.Empty();
     /// <summary>
     /// Argument for <see cref="SetGroupingFunction(Func{string, Optional{string}})"/> that configures grouping by segment.
     /// </summary>
-    public static readonly Func<string, Optional<string>> GROUP_BY_SEGMENT = (filename) =>
+    public static readonly Func<string, Optional<string>> GroupBySegment = (filename) =>
     {
-        if (!CODEC_FILE_PATTERN.Matcher(filename).Matches())
+        if (!CodecFilePattern.Matcher(filename).Matches())
         {
             return Optional<string>.Empty();
         }
@@ -116,34 +116,34 @@ public class MMapDirectory : FSDirectory
     /// Specifically, the advice is determined by evaluating the following conditions in order:
     /// </para>
     /// <list type="number">
-    /// <item><description>If the context is either of <see cref="Lucene.Store.UsageContext.MERGE"/> or <see cref="Lucene.Store.UsageContext.FLUSH"/>, then <see cref="ReadAdvice.SEQUENTIAL"/>,</description></item>
-    /// <item><description>If the context hints contains <see cref="DataAccessHint.RANDOM"/>,
-    ///       then <see cref="ReadAdvice.RANDOM"/>,</description></item>
-    /// <item><description>If the context hints contains <see cref="DataAccessHint.SEQUENTIAL"/>, then <see cref="ReadAdvice.SEQUENTIAL"/>,</description></item>
-    /// <item><description>Otherwise, <c>Constants.DEFAULT_READADVICE</c> is returned.</description></item>
+    /// <item><description>If the context is either of <see cref="Lucene.Store.UsageContext.Merge"/> or <see cref="Lucene.Store.UsageContext.Flush"/>, then <see cref="ReadAdvice.Sequential"/>,</description></item>
+    /// <item><description>If the context hints contains <see cref="DataAccessHint.Random"/>,
+    ///       then <see cref="ReadAdvice.Random"/>,</description></item>
+    /// <item><description>If the context hints contains <see cref="DataAccessHint.Sequential"/>, then <see cref="ReadAdvice.Sequential"/>,</description></item>
+    /// <item><description>Otherwise, <c>Constants.DefaultReadadvice</c> is returned.</description></item>
     /// </list>
     /// </summary>
-    public static readonly Func<string, IOContext, Optional<ReadAdvice>> ADVISE_BY_CONTEXT = (string _, IOContext context) =>
+    public static readonly Func<string, IOContext, Optional<ReadAdvice>> AdviseByContext = (string _, IOContext context) =>
     {
-        if (context.DoContext() == UsageContext.MERGE || context.DoContext() == UsageContext.FLUSH)
+        if (context.DoContext() == UsageContext.Merge || context.DoContext() == UsageContext.Flush)
         {
-            return Optional<ReadAdvice>.Of(ReadAdvice.SEQUENTIAL);
+            return Optional<ReadAdvice>.Of(ReadAdvice.Sequential);
         }
 
-        if (context.Hints().Contains(DataAccessHint.RANDOM))
+        if (context.Hints().Contains(DataAccessHint.Random))
         {
-            return Optional<ReadAdvice>.Of(ReadAdvice.RANDOM);
+            return Optional<ReadAdvice>.Of(ReadAdvice.Random);
         }
 
-        if (context.Hints().Contains(DataAccessHint.SEQUENTIAL))
+        if (context.Hints().Contains(DataAccessHint.Sequential))
         {
-            return Optional<ReadAdvice>.Of(ReadAdvice.SEQUENTIAL);
+            return Optional<ReadAdvice>.Of(ReadAdvice.Sequential);
         }
 
-        return Optional<ReadAdvice>.Of(Constants.DEFAULT_READADVICE);
+        return Optional<ReadAdvice>.Of(Constants.DefaultReadadvice);
     };
     private Func<string, IOContext, Optional<ReadAdvice>> readAdvice = (_, _) => Optional<ReadAdvice>.Empty();
-    private BiPredicate<string, IOContext> preload = NO_FILES;
+    private BiPredicate<string, IOContext> preload = NoFiles;
     /// <summary>
     /// Default max chunk size:
     ///
@@ -152,10 +152,10 @@ public class MMapDirectory : FSDirectory
     /// <item><description>256 MiBytes for 32 bit JVMs</description></item>
     /// </list>
     /// </summary>
-    public static readonly long DEFAULT_MAX_CHUNK_SIZE = Constants.JRE_IS_64BIT ? (1L << 34) : (1L << 28);
-    private static readonly Optional<NativeAccess> NATIVE_ACCESS = NativeAccess.GetImplementation();
-    private static readonly int SHARED_ARENA_PERMITS = CheckMaxPermits(GetSharedArenaMaxPermitsSysprop());
-    private Func<string, Optional<string>> groupingFunction = GROUP_BY_SEGMENT;
+    public static readonly long DefaultMaxChunkSize = Constants.JreIs64bit ? (1L << 34) : (1L << 28);
+    private static readonly Optional<NativeAccess> nativeAccess = NativeAccess.GetImplementation();
+    private static readonly int SharedArenaPermits = CheckMaxPermits(GetSharedArenaMaxPermitsSysprop());
+    private Func<string, Optional<string>> groupingFunction = GroupBySegment;
     internal readonly int chunkSizePower;
     internal readonly ConcurrentDictionary<string, RefCountedSharedArena> arenas = new ConcurrentDictionary<string, RefCountedSharedArena>();
     /// <summary>
@@ -165,7 +165,7 @@ public class MMapDirectory : FSDirectory
     /// <param name = "path">the path of the directory</param>
     /// <param name = "lockFactory">the lock factory to use</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public MMapDirectory(FileSystemInfo path, LockFactory lockFactory) : this(path, lockFactory, DEFAULT_MAX_CHUNK_SIZE)
+    public MMapDirectory(FileSystemInfo path, LockFactory lockFactory) : this(path, lockFactory, DefaultMaxChunkSize)
     {
     }
 
@@ -184,7 +184,7 @@ public class MMapDirectory : FSDirectory
     /// directory is created at the named location if it does not yet exist.
     /// </summary>
     /// <param name="path">the path of the directory</param>
-    /// <param name="maxChunkSize">maximum chunk size (for default see <see cref="DEFAULT_MAX_CHUNK_SIZE"/>) used
+    /// <param name="maxChunkSize">maximum chunk size (for default see <see cref="DefaultMaxChunkSize"/>) used
     ///     for memory mapping.</param>
     /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public MMapDirectory(FileSystemInfo path, long maxChunkSize) : this(path, FSLockFactory.GetDefault(), maxChunkSize)
@@ -211,7 +211,7 @@ public class MMapDirectory : FSDirectory
     /// </summary>
     /// <param name="path">the path of the directory</param>
     /// <param name="lockFactory">the lock factory to use, or null for the default (<see cref="NativeFSLockFactory"/>);</param>
-    /// <param name="maxChunkSize">maximum chunk size (for default see <see cref="DEFAULT_MAX_CHUNK_SIZE"/>) used
+    /// <param name="maxChunkSize">maximum chunk size (for default see <see cref="DefaultMaxChunkSize"/>) used
     ///     for memory mapping.</param>
     /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public MMapDirectory(FileSystemInfo path, LockFactory lockFactory, long maxChunkSize) : base(path, lockFactory)
@@ -234,16 +234,16 @@ public class MMapDirectory : FSDirectory
     /// </summary>
     /// <param name="preload">a <see cref="BiPredicate{T1, T2}"/> whose first argument is the file name, and second argument
     ///     is the <see cref="IOContext"/> used to open the file</param>
-    /// <seealso cref="ALL_FILES"/>
-    /// <seealso cref="PRELOAD_HINT"/>
-    /// <seealso cref="NO_FILES"/>
+    /// <seealso cref="AllFiles"/>
+    /// <seealso cref="FilesWithPreloadHint"/>
+    /// <seealso cref="NoFiles"/>
     public virtual void SetPreload(BiPredicate<string, IOContext> preload)
     {
         this.preload = preload;
     }
 
     /// <summary>
-    /// Configure <see cref="ReadAdvice"/> for certain files. The default implementation uses the <c>Constants.DEFAULT_READADVICE</c>.
+    /// Configure <see cref="ReadAdvice"/> for certain files. The default implementation uses the <c>Constants.DefaultReadadvice</c>.
     /// </summary>
     /// <param name="toReadAdvice">a <see cref="Func{TResult}"/> whose first argument is the file name, and second
     ///     argument is the <see cref="IOContext"/> used to open the file. Returns <c>Optional.of(ReadAdvice)</c> to use a specific read advice, or <c>Optional.empty()</c> if a
@@ -259,8 +259,8 @@ public class MMapDirectory : FSDirectory
     /// of files into a logical group is a hint that allows for better handling of resources.
     /// </para>
     /// <para>
-    /// By default, grouping is <see cref="GROUP_BY_SEGMENT"/>. To disable, invoke this method with
-    /// <see cref="NO_GROUPING"/>.
+    /// By default, grouping is <see cref="GroupBySegment"/>. To disable, invoke this method with
+    /// <see cref="NoGrouping"/>.
     /// </para>
     /// </summary>
     /// <param name="groupingFunction">a function that accepts a file name and returns an optional group key.
@@ -289,20 +289,20 @@ public class MMapDirectory : FSDirectory
         EnsureCanRead(name);
         FileSystemInfo path = directory.Resolve(name);
         string resourceDescription = "MemorySegmentIndexInput(path=\"" + path.ToString() + "\")";
-        bool confined = context.Hints().Contains(ReadOnceHint.INSTANCE);
+        bool confined = context.Hints().Contains(ReadOnceHint.Instance);
         // the function this input is opened with, even if setReadAdvice is called later
         var readAdviceFunction = readAdvice;
-        Func<IOContext, ReadAdvice> toReadAdvice = (c) => readAdviceFunction(name, c).OrElse(Constants.DEFAULT_READADVICE);
+        Func<IOContext, ReadAdvice> toReadAdvice = (c) => readAdviceFunction(name, c).OrElse(Constants.DefaultReadadvice);
         Arena arena = confined ? Arena.OfConfined() : GetSharedArena(name, arenas);
         try
         {
-            using (var fc = FileChannel.Open(path, OpenOption.READ))
+            using (var fc = FileChannel.Open(path, OpenOption.Read))
             {
                 long fileSize = fc.Count();
                 ReadAdvice advice = toReadAdvice(context);
                 bool preloaded = preload(name, context);
                 // preloaded or within a page, any advice reads the same
-                bool withinAPage = NATIVE_ACCESS.Filter(na => fileSize < na.GetPageSize()).IsPresent();
+                bool withinAPage = nativeAccess.Filter(na => fileSize < na.GetPageSize()).IsPresent();
                 return MemorySegmentIndexInput.NewInstance(resourceDescription, arena, Map(arena, resourceDescription, fc, advice, chunkSizePower, preloaded, fileSize), fileSize, chunkSizePower, confined, toReadAdvice, preloaded || withinAPage ? null : advice);
             }
         }
@@ -328,7 +328,7 @@ public class MMapDirectory : FSDirectory
             MemorySegment segment;
             try
             {
-                segment = fc.Map(MapMode.READ_ONLY, startOffset, segSize, arena);
+                segment = fc.Map(MapMode.ReadOnly, startOffset, segSize, arena);
             }
             catch (IOException ioe)
             {
@@ -342,10 +342,10 @@ public class MMapDirectory : FSDirectory
             {
                 segment.Load();
             }
-            else if (readAdvice != ReadAdvice.NORMAL && NATIVE_ACCESS.Filter((na) => segment.Address() % na.GetPageSize() == 0).IsPresent())
+            else if (readAdvice != ReadAdvice.Normal && nativeAccess.Filter((na) => segment.Address() % na.GetPageSize() == 0).IsPresent())
             {
                 // No need to madvise with ReadAdvice.NORMAL since it is the OS' default read advice.
-                NATIVE_ACCESS.Get().Madvise(segment, readAdvice);
+                nativeAccess.Get().Madvise(segment, readAdvice);
             }
 
             segments[segNr] = segment;
@@ -369,7 +369,7 @@ public class MMapDirectory : FSDirectory
         }
 
         string key = group.Get();
-        var refCountedArena = arenas.ComputeIfAbsent(key, s => new RefCountedSharedArena(s, a => arenas.TryRemove(KeyValuePair.Create(s, a)), SHARED_ARENA_PERMITS));
+        var refCountedArena = arenas.ComputeIfAbsent(key, s => new RefCountedSharedArena(s, a => arenas.TryRemove(KeyValuePair.Create(s, a)), SharedArenaPermits));
         if (refCountedArena.Acquire())
         {
             return refCountedArena;
@@ -384,7 +384,7 @@ public class MMapDirectory : FSDirectory
                 }
                 else
                 {
-                    v = new RefCountedSharedArena(s, a => arenas.TryRemove(KeyValuePair.Create(s, a)), SHARED_ARENA_PERMITS);
+                    v = new RefCountedSharedArena(s, a => arenas.TryRemove(KeyValuePair.Create(s, a)), SharedArenaPermits);
                     // guaranteed to succeed
                     v.Acquire();
                     return v;
@@ -410,15 +410,15 @@ public class MMapDirectory : FSDirectory
         }
 
         string moreInfo;
-        if (!Constants.JRE_IS_64BIT)
+        if (!Constants.JreIs64bit)
         {
             moreInfo = "MMapDirectory should only be used on 64bit platforms, because the address space on 32bit operating systems is too small. ";
         }
-        else if (Constants.WINDOWS)
+        else if (Constants.Windows)
         {
             moreInfo = "Windows is unfortunately very limited on virtual address space. If your index size is several hundred Gigabytes, consider changing to Linux. ";
         }
-        else if (Constants.LINUX)
+        else if (Constants.Linux)
         {
             moreInfo = "Please review 'ulimit -v', 'ulimit -m' (both should return 'unlimited'), and 'sysctl vm.max_map_count'. ";
         }
@@ -427,7 +427,7 @@ public class MMapDirectory : FSDirectory
             moreInfo = "Please review 'ulimit -v', 'ulimit -m' (both should return 'unlimited'). ";
         }
 
-        IOException newIoe = new IOException(String.Format(Locale.ENGLISH, "{0}: {1} [this may be caused by lack of enough unfragmented virtual address space " + "or too restrictive virtual memory limits enforced by the operating system, " + "preventing us to map a chunk of {2} bytes. {3}More information: " + "https://blog.thetaphi.de/2012/07/use-lucenes-mmapdirectory-on-64bit.html]", originalMessage, resourceDescription, bufSize, moreInfo), originalCause);
+        IOException newIoe = new IOException(String.Format(Locale.English, "{0}: {1} [this may be caused by lack of enough unfragmented virtual address space " + "or too restrictive virtual memory limits enforced by the operating system, " + "preventing us to map a chunk of {2} bytes. {3}More information: " + "https://blog.thetaphi.de/2012/07/use-lucenes-mmapdirectory-on-64bit.html]", originalMessage, resourceDescription, bufSize, moreInfo), originalCause);
         //newIoe.SetStackTrace(ioe.GetStackTrace());
         return newIoe;
     }
@@ -439,16 +439,16 @@ public class MMapDirectory : FSDirectory
             return maxPermits;
         }
 
-        Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Invalid value for sysprop " + MMapDirectory.SHARED_ARENA_MAX_PERMITS_SYSPROP + ", must be positive and <= 0x07FF. The default value will be used.");
-        return RefCountedSharedArena.DEFAULT_MAX_PERMITS;
+        Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Invalid value for sysprop " + MMapDirectory.SharedArenaMaxPermitsSysprop + ", must be positive and <= 0x07FF. The default value will be used.");
+        return RefCountedSharedArena.DefaultMaxPermits;
     }
 
     private static int GetSharedArenaMaxPermitsSysprop()
     {
-        int ret = RefCountedSharedArena.DEFAULT_MAX_PERMITS;
+        int ret = RefCountedSharedArena.DefaultMaxPermits;
         try
         {
-            string str = JavaSystem.GetProperty(SHARED_ARENA_MAX_PERMITS_SYSPROP);
+            string str = JavaSystem.GetProperty(SharedArenaMaxPermitsSysprop);
             if (str != null)
             {
                 ret = int.Parse(str, CultureInfo.InvariantCulture);
@@ -456,11 +456,11 @@ public class MMapDirectory : FSDirectory
         }
         catch (Exception e) when (e is FormatException or OverflowException)
         {
-            Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Cannot read sysprop " + SHARED_ARENA_MAX_PERMITS_SYSPROP + ", so the default value will be used.");
+            Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Cannot read sysprop " + SharedArenaMaxPermitsSysprop + ", so the default value will be used.");
         }
         catch (SecurityException)
         {
-            Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Cannot read sysprop " + SHARED_ARENA_MAX_PERMITS_SYSPROP + ", so the default value will be used.");
+            Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Cannot read sysprop " + SharedArenaMaxPermitsSysprop + ", so the default value will be used.");
         }
 
         return ret;
@@ -472,6 +472,6 @@ public class MMapDirectory : FSDirectory
     /// </summary>
     public static bool SupportsMadvise()
     {
-        return NATIVE_ACCESS.IsPresent();
+        return nativeAccess.IsPresent();
     }
 }

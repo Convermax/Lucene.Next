@@ -14,7 +14,7 @@ public sealed class Operations
     /// Default maximum effort that <see cref="Operations.Determinize"/> should spend before giving up and
     /// throwing <see cref="TooComplexToDeterminizeException"/>.
     /// </summary>
-    public static readonly int DEFAULT_DETERMINIZE_WORK_LIMIT = 10000;
+    public static readonly int DefaultDeterminizeWorkLimit = 10000;
     private Operations()
     {
     }
@@ -371,7 +371,7 @@ public sealed class Operations
     /// </para>
     /// </summary>
     /// <param name="determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
-    ///     allow more complex queries and lower to prevent memory exhaustion. <see cref="DEFAULT_DETERMINIZE_WORK_LIMIT"/> is a good starting default.</param>
+    ///     allow more complex queries and lower to prevent memory exhaustion. <see cref="DefaultDeterminizeWorkLimit"/> is a good starting default.</param>
     /// <remarks>Deprecated: This operation can be slow and is not recommended for production use. It will be
     ///     removed in Lucene 12.</remarks>
     [Obsolete("Obsolete")]
@@ -400,7 +400,7 @@ public sealed class Operations
     /// <param name="a1">the initial automaton</param>
     /// <param name="a2">the automaton to subtract</param>
     /// <param name="determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
-    ///     allow more complex queries and lower to prevent memory exhaustion. <see cref="DEFAULT_DETERMINIZE_WORK_LIMIT"/> is a good starting default.</param>
+    ///     allow more complex queries and lower to prevent memory exhaustion. <see cref="DefaultDeterminizeWorkLimit"/> is a good starting default.</param>
     /// <remarks>Deprecated: This operation can be slow and is not recommended for production use. For testing,
     ///     use <c>AutomatonTestUtil.minus()</c> instead. This method will be removed in Lucene 12.</remarks>
     [Obsolete("Obsolete")]
@@ -618,7 +618,7 @@ public sealed class Operations
     {
         internal int count;
         internal PointTransitions[] points = new PointTransitions[5];
-        private static readonly int HASHMAP_CUTOVER = 30;
+        private static readonly int HashmapCutover = 30;
         private readonly IntObjectHashMap<PointTransitions> map = new IntObjectHashMap<PointTransitions>();
         private bool useHash = false;
         private PointTransitions Next(int point)
@@ -626,7 +626,7 @@ public sealed class Operations
             // 1st time we are seeing this point
             if (count == points.Length)
             {
-                PointTransitions[] newArray = new PointTransitions[ArrayUtil.Oversize(1 + count, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+                PointTransitions[] newArray = new PointTransitions[ArrayUtil.Oversize(1 + count, RamUsageEstimator.NumBytesObjectRef)];
                 Array.Copy(points, 0, newArray, 0, count);
                 points = newArray;
             }
@@ -667,7 +667,7 @@ public sealed class Operations
                 }
 
                 PointTransitions p = Next(point);
-                if (count == HASHMAP_CUTOVER)
+                if (count == HashmapCutover)
                 {
                     // switch to HashMap on the fly
                     if (Asserts.Enabled && !(map.Count() == 0))
@@ -735,7 +735,7 @@ public sealed class Operations
     /// </summary>
     /// <param name="workLimit">Maximum amount of "work" that the powerset construction will spend before
     ///     throwing <see cref="TooComplexToDeterminizeException"/>. Higher numbers allow this operation to
-    ///     consume more memory and CPU but allow more complex automatons. Use <see cref="DEFAULT_DETERMINIZE_WORK_LIMIT"/> as a decent default if you don't otherwise know what to
+    ///     consume more memory and CPU but allow more complex automatons. Use <see cref="DefaultDeterminizeWorkLimit"/> as a decent default if you don't otherwise know what to
     ///     specify.</param>
     /// <exception cref="TooComplexToDeterminizeException">if determinizing requires more than <c>workLimit</c>
     ///     "effort"</exception>
@@ -1321,7 +1321,7 @@ public sealed class Operations
         {
             int label = -1;
             // do a pass, stepping all current paths forward once
-            for (int state = current.NextSetBit(0); state != DocIdSetIterator.NO_MORE_DOCS; state = state + 1 >= current.Length() ? DocIdSetIterator.NO_MORE_DOCS : current.NextSetBit(state + 1))
+            for (int state = current.NextSetBit(0); state != DocIdSetIterator.NoMoreDocs; state = state + 1 >= current.Length() ? DocIdSetIterator.NoMoreDocs : current.NextSetBit(state + 1))
             {
                 visited.Set(state);
                 // if it is an accept state, we are done

@@ -12,11 +12,11 @@ public class Test2BPagedBytes : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("test2BPagedBytes"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
         PagedBytes pb = new PagedBytes(15);
-        IndexOutput dataOutput = dir.CreateOutput("foo", IOContext.DEFAULT);
+        IndexOutput dataOutput = dir.CreateOutput("foo", IOContext.Default);
         long netBytes = 0;
         int seed = Random().NextInt();
         long lastFP = 0;
@@ -35,7 +35,7 @@ public class Test2BPagedBytes : LuceneTestCase
         }
 
         dataOutput.Dispose();
-        IndexInput input = dir.OpenInput("foo", IOContext.DEFAULT);
+        IndexInput input = dir.OpenInput("foo", IOContext.Default);
         pb.Copy(input, input.Length());
         input.Dispose();
         PagedBytes.Reader reader = pb.Freeze(true);

@@ -10,10 +10,10 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class FixedBitSet : BitSet, IBits
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FixedBitSet));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(FixedBitSet));
     // An array that is small enough to use reasonable amounts of RAM and large enough to allow
     // Arrays#mismatch to use SIMD instructions and multiple registers under the hood.
-    private static readonly long[] ZEROES = new long[32];
+    private static readonly long[] Zeroes = new long[32];
     // Array of longs holding the bits
     private readonly long[] bits;
     // The number of bits in use
@@ -214,7 +214,7 @@ public sealed class FixedBitSet : BitSet, IBits
 
     public override long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(bits);
+        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(bits);
     }
 
     /// <summary>
@@ -393,7 +393,7 @@ public sealed class FixedBitSet : BitSet, IBits
     public override int NextSetBit(int start, int upperBound)
     {
         int res = NextSetBitInRange(start, upperBound);
-        return res < upperBound ? res : DocIdSetIterator.NO_MORE_DOCS;
+        return res < upperBound ? res : DocIdSetIterator.NoMoreDocs;
     }
 
     public override int NextClearBit(int index)
@@ -401,13 +401,13 @@ public sealed class FixedBitSet : BitSet, IBits
         int res = NextClearBitInRange(index, numBits);
         // Ghost bits past {@link #length()} read as clear; cap the result like {@link
         // #nextUnsetBit(int, int)}.
-        return res < numBits ? res : DocIdSetIterator.NO_MORE_DOCS;
+        return res < numBits ? res : DocIdSetIterator.NoMoreDocs;
     }
 
     public override int NextClearBit(int start, int upperBound)
     {
         int res = NextClearBitInRange(start, upperBound);
-        return res < upperBound ? res : DocIdSetIterator.NO_MORE_DOCS;
+        return res < upperBound ? res : DocIdSetIterator.NoMoreDocs;
     }
 
     /// <summary>
@@ -441,7 +441,7 @@ public sealed class FixedBitSet : BitSet, IBits
             }
         }
 
-        return DocIdSetIterator.NO_MORE_DOCS;
+        return DocIdSetIterator.NoMoreDocs;
     }
 
     /// <summary>
@@ -476,7 +476,7 @@ public sealed class FixedBitSet : BitSet, IBits
             }
         }
 
-        return DocIdSetIterator.NO_MORE_DOCS;
+        return DocIdSetIterator.NoMoreDocs;
     }
 
     public override int PrevSetBit(int index)
@@ -510,7 +510,7 @@ public sealed class FixedBitSet : BitSet, IBits
     {
         CheckUnpositioned(iter);
         iter.NextDoc();
-        iter.IntoBitSet(DocIdSetIterator.NO_MORE_DOCS, this, 0);
+        iter.IntoBitSet(DocIdSetIterator.NoMoreDocs, this, 0);
     }
 
     /// <summary>
@@ -771,7 +771,7 @@ public sealed class FixedBitSet : BitSet, IBits
         else
         {
             CheckUnpositioned(iter);
-            for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
+            for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = iter.NextDoc())
             {
                 Clear(doc);
             }
@@ -813,10 +813,10 @@ public sealed class FixedBitSet : BitSet, IBits
         // especially for small BitSets
         // Depends on the ghost bits being clear!
         int count = numWords;
-        for (int i = 0; i < count; i += ZEROES.Length)
+        for (int i = 0; i < count; i += Zeroes.Length)
         {
-            int cmpLen = Math.Min(ZEROES.Length, bits.Length - i);
-            if (Arrays.Equals(bits, i, i + cmpLen, ZEROES, 0, cmpLen) == false)
+            int cmpLen = Math.Min(Zeroes.Length, bits.Length - i);
+            if (Arrays.Equals(bits, i, i + cmpLen, Zeroes, 0, cmpLen) == false)
             {
                 return false;
             }
@@ -1038,7 +1038,7 @@ public sealed class FixedBitSet : BitSet, IBits
             AndRange(this, offset, bitSet, 0, length);
         }
 
-        if (length < bitSet.Length() && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NO_MORE_DOCS)
+        if (length < bitSet.Length() && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NoMoreDocs)
         {
             throw new ArgumentException("Some bits are set beyond the end of live docs");
         }

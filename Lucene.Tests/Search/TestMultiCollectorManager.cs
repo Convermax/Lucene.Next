@@ -57,16 +57,16 @@ public class TestMultiCollectorManager : LuceneTestCase
         DirectoryReader reader = Reader(dir);
         LeafReaderContext ctx = reader.Leaves()[0];
         // no collector needs scores => no caching
-        ICollectorManager<ICollector, object> cm1 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
-        ICollectorManager<ICollector, object> cm2 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        ICollectorManager<ICollector, object> cm1 = CollectorManager(ScoreMode.CompleteNoScores, typeof(SimpleScorable));
+        ICollectorManager<ICollector, object> cm2 = CollectorManager(ScoreMode.CompleteNoScores, typeof(SimpleScorable));
         new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // only one collector needs scores => no caching
-        cm1 = CollectorManager(ScoreMode.COMPLETE, typeof(SimpleScorable));
-        cm2 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        cm1 = CollectorManager(ScoreMode.Complete, typeof(SimpleScorable));
+        cm2 = CollectorManager(ScoreMode.CompleteNoScores, typeof(SimpleScorable));
         new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // several collectors need scores => caching
-        cm1 = CollectorManager(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
-        cm2 = CollectorManager(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
+        cm1 = CollectorManager(ScoreMode.Complete, typeof(ScoreCachingWrappingScorer));
+        cm2 = CollectorManager(ScoreMode.Complete, typeof(ScoreCachingWrappingScorer));
         new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         reader.Dispose();
         dir.Dispose();
@@ -79,13 +79,13 @@ public class TestMultiCollectorManager : LuceneTestCase
         LeafReaderContext ctx = reader.Leaves()[0];
         // all wrapped collector managers are TOP_SCORE score mode, so they should see a
         // MinCompetitiveScoreAwareScorable passed in as their scorer:
-        ICollectorManager<ICollector, object> cm1 = CollectorManager(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
-        ICollectorManager<ICollector, object> cm2 = CollectorManager(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
+        ICollectorManager<ICollector, object> cm1 = CollectorManager(ScoreMode.TopScores, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
+        ICollectorManager<ICollector, object> cm2 = CollectorManager(ScoreMode.TopScores, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
         new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // both wrapped collector managers need scores, but one is exhaustive, so they should
         // see a ScoreCachingWrappingScorer pass in as their scorer:
-        cm1 = CollectorManager(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
-        cm2 = CollectorManager(ScoreMode.TOP_SCORES, typeof(ScoreCachingWrappingScorer));
+        cm1 = CollectorManager(ScoreMode.Complete, typeof(ScoreCachingWrappingScorer));
+        cm2 = CollectorManager(ScoreMode.TopScores, typeof(ScoreCachingWrappingScorer));
         new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         reader.Dispose();
         dir.Dispose();
@@ -233,7 +233,7 @@ public class TestMultiCollectorManager : LuceneTestCase
 
         public ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
     }
 
@@ -253,7 +253,7 @@ public class TestMultiCollectorManager : LuceneTestCase
 
             public override ScoreMode ScoreMode()
             {
-                return Lucene.Search.ScoreMode.COMPLETE;
+                return Lucene.Search.ScoreMode.Complete;
             }
         }
 

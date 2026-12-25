@@ -17,9 +17,9 @@ public class FingerprintFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "fingerprint";
-    public static readonly string MAX_OUTPUT_TOKEN_SIZE_KEY = "maxOutputTokenSize";
-    public static readonly string SEPARATOR_KEY = "separator";
+    public static readonly string Name = "fingerprint";
+    public static readonly string MaxOutputTokenSizeKey = "maxOutputTokenSize";
+    public static readonly string SeparatorKey = "separator";
     internal readonly int maxOutputTokenSize;
     internal readonly char separator;
     /// <summary>
@@ -27,8 +27,8 @@ public class FingerprintFilterFactory : TokenFilterFactory
     /// </summary>
     public FingerprintFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        maxOutputTokenSize = GetInt(args, MAX_OUTPUT_TOKEN_SIZE_KEY, FingerprintFilter.DEFAULT_MAX_OUTPUT_TOKEN_SIZE);
-        separator = GetChar(args, SEPARATOR_KEY, FingerprintFilter.DEFAULT_SEPARATOR);
+        maxOutputTokenSize = GetInt(args, MaxOutputTokenSizeKey, FingerprintFilter.DefaultMaxOutputTokenSize);
+        separator = GetChar(args, SeparatorKey, FingerprintFilter.DefaultSeparator);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

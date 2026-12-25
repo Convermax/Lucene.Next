@@ -51,7 +51,7 @@ public class DocumentStoredFieldVisitor : StoredFieldVisitor
 
     public override void StringField(FieldInfo fieldInfo, string value)
     {
-        FieldType ft = new FieldType(TextField.TYPE_STORED);
+        FieldType ft = new FieldType(TextField.TypeStored);
         ft.SetStoreTermVectors(fieldInfo.HasTermVectors());
         ft.SetOmitNorms(fieldInfo.OmitsNorms());
         ft.SetIndexOptions(fieldInfo.GetIndexOptions());
@@ -80,7 +80,7 @@ public class DocumentStoredFieldVisitor : StoredFieldVisitor
 
     public override Status NeedsField(FieldInfo fieldInfo)
     {
-        return fieldsToAdd == null || fieldsToAdd.Contains(fieldInfo.name) ? Status.YES : Status.NO;
+        return fieldsToAdd == null || fieldsToAdd.Contains(fieldInfo.name) ? Status.Yes : Status.No;
     }
 
     /// <summary>

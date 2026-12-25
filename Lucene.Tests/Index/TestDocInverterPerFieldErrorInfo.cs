@@ -9,7 +9,7 @@ namespace Lucene.Index;
 
 public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
 {
-    private static readonly FieldType storedTextType = new FieldType(TextField.TYPE_NOT_STORED);
+    private static readonly FieldType storedTextType = new FieldType(TextField.TypeNotStored);
     private class BadNews : Exception
     {
         public BadNews(string message) : base(message)

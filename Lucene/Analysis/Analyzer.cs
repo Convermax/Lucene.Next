@@ -66,7 +66,7 @@ public abstract class Analyzer : IDisposable
     /// <summary>
     /// Create a new Analyzer, reusing the same set of components per-thread across calls to <see cref="TokenStream(string, TextReader)"/>.
     /// </summary>
-    protected Analyzer() : this(GLOBAL_REUSE_STRATEGY)
+    protected Analyzer() : this(GlobalReuseStrategy)
     {
     }
 
@@ -281,11 +281,11 @@ public abstract class Analyzer : IDisposable
 
     /// <summary>
     /// Return the <see cref="Lucene.Util.AttributeFactory"/> to be used for <see cref="TokenStream(string, string)">analysis</see> and <see cref="Normalize(string, string)">normalization</see> on the given <c>FieldName</c>. The default
-    /// implementation returns <see cref="Lucene.Analysis.TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY"/>.
+    /// implementation returns <see cref="Lucene.Analysis.TokenStream.DefaultTokenAttributeFactory"/>.
     /// </summary>
     protected internal virtual AttributeFactory AttributeFactory(string fieldName)
     {
-        return Lucene.Analysis.TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY;
+        return Lucene.Analysis.TokenStream.DefaultTokenAttributeFactory;
     }
 
     /// <summary>
@@ -412,7 +412,7 @@ public abstract class Analyzer : IDisposable
     /// <summary>
     /// A predefined <see cref="ReuseStrategy"/> that reuses the same components for every field.
     /// </summary>
-    public static readonly ReuseStrategy GLOBAL_REUSE_STRATEGY = new AnonymousReuseStrategy();
+    public static readonly ReuseStrategy GlobalReuseStrategy = new AnonymousReuseStrategy();
     private sealed class AnonymousReuseStrategy : ReuseStrategy
     {
         public override TokenStreamComponents GetReusableComponents(Analyzer analyzer, string fieldName)
@@ -430,7 +430,7 @@ public abstract class Analyzer : IDisposable
     /// A predefined <see cref="ReuseStrategy"/> that reuses components per-field by maintaining a Map of
     /// TokenStreamComponent per field name.
     /// </summary>
-    public static readonly ReuseStrategy PER_FIELD_REUSE_STRATEGY = new AnonymousReuseStrategy1();
+    public static readonly ReuseStrategy PerFieldReuseStrategy = new AnonymousReuseStrategy1();
     private sealed class AnonymousReuseStrategy1 : ReuseStrategy
     {
         public override TokenStreamComponents GetReusableComponents(Analyzer analyzer, string fieldName)

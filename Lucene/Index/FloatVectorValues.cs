@@ -31,9 +31,9 @@ public abstract class FloatVectorValues : KnnVectorValues
     public static void CheckField(LeafReader @in, string field)
     {
         FieldInfo fi = @in.GetFieldInfos().FieldInfo(field);
-        if (fi != null && fi.HasVectorValues() && fi.GetVectorEncoding() != VectorEncoding.FLOAT32)
+        if (fi != null && fi.HasVectorValues() && fi.GetVectorEncoding() != VectorEncoding.Float32)
         {
-            throw new InvalidOperationException("Unexpected vector encoding (" + fi.GetVectorEncoding() + ") for field " + field + "(expected=" + VectorEncoding.FLOAT32 + ")");
+            throw new InvalidOperationException("Unexpected vector encoding (" + fi.GetVectorEncoding().Name() + ") for field " + field + "(expected=" + VectorEncoding.Float32.Name() + ")");
         }
     }
 
@@ -65,7 +65,7 @@ public abstract class FloatVectorValues : KnnVectorValues
 
     public override VectorEncoding GetEncoding()
     {
-        return VectorEncoding.FLOAT32;
+        return VectorEncoding.Float32;
     }
 
     /// <summary>

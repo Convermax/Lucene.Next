@@ -19,13 +19,13 @@ public class TestScorerUtil : LuceneTestCase
         AssertNotSame(bits2, ScorerUtil.LikelyLiveDocs(bits2));
         AssertEquals(ScorerUtil.LikelyLiveDocs(bits1).GetType(), ScorerUtil.LikelyLiveDocs(bits2).GetType());
         using (Directory dir = new ByteBuffersDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NoMergePolicy.Instance)))
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "1", Field.Store.NO));
+            doc.Add(new StringField("id", "1", Field.Store.No));
             w.AddDocument(doc);
             doc = new Document();
-            doc.Add(new StringField("id", "2", Field.Store.NO));
+            doc.Add(new StringField("id", "2", Field.Store.No));
             w.AddDocument(doc);
             w.DeleteDocuments(new Term("id", "1"));
             using (DirectoryReader reader = DirectoryReader.Open(w))
@@ -53,7 +53,7 @@ public class TestScorerUtil : LuceneTestCase
                 LeafReader leafReader = reader.Leaves()[0].Reader();
                 TermsEnum te = leafReader.Terms("field").GetEnumerator();
                 AssertTrue(te.SeekExact(new BytesRef("value")));
-                ImpactsEnum ie = te.Impacts(PostingsEnum.FREQS);
+                ImpactsEnum ie = te.Impacts(PostingsEnum.Freqs);
                 AssertSame(ie, ScorerUtil.LikelyImpactsEnum(ie));
             }
         }

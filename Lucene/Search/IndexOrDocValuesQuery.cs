@@ -97,12 +97,12 @@ public sealed class IndexOrDocValuesQuery : Query
         Query dvRewrite = dvQuery.Rewrite(indexSearcher);
         if (indexRewrite.GetType() == typeof(MatchAllDocsQuery) || dvRewrite.GetType() == typeof(MatchAllDocsQuery))
         {
-            return MatchAllDocsQuery.INSTANCE;
+            return MatchAllDocsQuery.Instance;
         }
 
         if (indexRewrite.GetType() == typeof(MatchNoDocsQuery) || dvRewrite.GetType() == typeof(MatchNoDocsQuery))
         {
-            return MatchNoDocsQuery.INSTANCE;
+            return MatchNoDocsQuery.Instance;
         }
 
         if (dvRewrite.GetType() == typeof(FieldExistsQuery))
@@ -130,7 +130,7 @@ public sealed class IndexOrDocValuesQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Must, this);
         indexQuery.Visit(v);
         dvQuery.Visit(v);
     }

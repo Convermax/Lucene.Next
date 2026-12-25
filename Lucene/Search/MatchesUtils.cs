@@ -18,7 +18,7 @@ public sealed class MatchesUtils
     /// Indicates a match with no term positions, for example on a Point or DocValues field, or a field
     /// indexed as docs and freqs only
     /// </summary>
-    public static readonly IMatches MATCH_WITH_NO_TERMS = new AnonymousMatches();
+    public static readonly IMatches MatchWithNoTerms = new AnonymousMatches();
     private sealed class AnonymousMatches : IMatches
     {
         public IMatchesIterator GetMatches(string field)
@@ -52,10 +52,10 @@ public sealed class MatchesUtils
             return null;
         }
 
-        IList<IMatches> sm = subMatches.Stream().Filter((m) => m != MATCH_WITH_NO_TERMS).ToList();
+        IList<IMatches> sm = subMatches.Stream().Filter((m) => m != MatchWithNoTerms).ToList();
         if (sm.IsEmpty())
         {
-            return MATCH_WITH_NO_TERMS;
+            return MatchWithNoTerms;
         }
 
         if (sm.Count == 1)

@@ -5,12 +5,12 @@ public class Calendar
     private readonly TimeZoneInfo tz;
     private readonly bool isUtc;
     private DateTime dt;
-    public const int DAY_OF_MONTH = 1;
-    public const int MONTH = 2;
-    public const int HOUR_OF_DAY = 3;
-    public const int MINUTE = 4;
-    public const int SECOND = 5;
-    public const int MILLISECOND = 6;
+    public const int DayOfMonth = 1;
+    public const int Month = 2;
+    public const int HourOfDay = 3;
+    public const int Minute = 4;
+    public const int Second = 5;
+    public const int Millisecond = 6;
 
     public Calendar() : this(TimeZoneInfo.Local)
     {
@@ -35,12 +35,12 @@ public class Calendar
             var old = ToWall();
             DateTime updated = kind switch
             {
-                MINUTE => new DateTime(old.Year, old.Month, old.Day, old.Hour, 0, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddMinutes(value),
-                SECOND => new DateTime(old.Year, old.Month, old.Day, old.Hour, old.Minute, 0, old.Millisecond, DateTimeKind.Unspecified).AddSeconds(value),
-                MILLISECOND => new DateTime(old.Year, old.Month, old.Day, old.Hour, old.Minute, old.Second, 0, DateTimeKind.Unspecified).AddMilliseconds(value),
-                HOUR_OF_DAY => new DateTime(old.Year, old.Month, old.Day, 0, old.Minute, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddHours(value),
-                MONTH => new DateTime(old.Year, 1, 1, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddMonths(value).AddDays(old.Day - 1),
-                DAY_OF_MONTH => new DateTime(old.Year, old.Month, 1, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddDays(value - 1),
+                Minute => new DateTime(old.Year, old.Month, old.Day, old.Hour, 0, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddMinutes(value),
+                Second => new DateTime(old.Year, old.Month, old.Day, old.Hour, old.Minute, 0, old.Millisecond, DateTimeKind.Unspecified).AddSeconds(value),
+                Millisecond => new DateTime(old.Year, old.Month, old.Day, old.Hour, old.Minute, old.Second, 0, DateTimeKind.Unspecified).AddMilliseconds(value),
+                HourOfDay => new DateTime(old.Year, old.Month, old.Day, 0, old.Minute, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddHours(value),
+                Month => new DateTime(old.Year, 1, 1, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddMonths(value).AddDays(old.Day - 1),
+                DayOfMonth => new DateTime(old.Year, old.Month, 1, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddDays(value - 1),
                 _ => old,
             };
             dt = FromWall(updated);

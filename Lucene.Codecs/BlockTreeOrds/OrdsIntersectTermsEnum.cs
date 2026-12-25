@@ -92,7 +92,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
     {
         if (ord >= stack.Length)
         {
-            OrdsIntersectTermsEnumFrame[] next = new OrdsIntersectTermsEnumFrame[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            OrdsIntersectTermsEnumFrame[] next = new OrdsIntersectTermsEnumFrame[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef)];
             Array.Copy(stack, 0, next, 0, stack.Length);
             for (int stackOrd = stack.Length; stackOrd < next.Length; stackOrd++)
             {
@@ -111,7 +111,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
     {
         if (ord >= arcs.Length)
         {
-            FST.Arc<FSTOrdsOutputs.Output>[] next = new FST.Arc<Output>[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            FST.Arc<FSTOrdsOutputs.Output>[] next = new FST.Arc<Output>[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef)];
             Array.Copy(arcs, 0, next, 0, arcs.Length);
             for (int arcOrd = arcs.Length; arcOrd < next.Length; arcOrd++)
             {
@@ -149,7 +149,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
             arc = fr.index.FindTargetArc(target, arc, GetArc(1 + idx), fstReader);
             if (Asserts.Enabled && !(arc != null))
                 throw new InvalidOperationException("arc!=null");
-            output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
+            output = OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.Output());
             idx++;
         }
 
@@ -157,7 +157,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         f.outputPrefix = output;
         if (Asserts.Enabled && !arc.IsFinal())
             throw new InvalidOperationException("arc.IsFinal()");
-        f.Load(OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()));
+        f.Load(OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.NextFinalOutput()));
         return f;
     }
 

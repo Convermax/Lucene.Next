@@ -43,7 +43,7 @@ public abstract class CharArrayIterator : CharacterIterator
 
     public override char Current()
     {
-        return (index == limit) ? DONE : JreBugWorkaround(array[index]);
+        return (index == limit) ? Done : JreBugWorkaround(array[index]);
     }
 
     protected abstract char JreBugWorkaround(char ch);
@@ -79,7 +79,7 @@ public abstract class CharArrayIterator : CharacterIterator
         if (++index >= limit)
         {
             index = limit;
-            return DONE;
+            return Done;
         }
         else
         {
@@ -92,7 +92,7 @@ public abstract class CharArrayIterator : CharacterIterator
         if (--index < start)
         {
             index = start;
-            return DONE;
+            return Done;
         }
         else
         {
@@ -126,7 +126,7 @@ public abstract class CharArrayIterator : CharacterIterator
     /// </summary>
     public static CharArrayIterator NewSentenceInstance()
     {
-        if (HAS_BUGGY_BREAKITERATORS)
+        if (HasBuggyBreakiterators)
         {
             return new AnonymousCharArrayIterator();
         }
@@ -161,7 +161,7 @@ public abstract class CharArrayIterator : CharacterIterator
     /// </summary>
     public static CharArrayIterator NewWordInstance()
     {
-        if (HAS_BUGGY_BREAKITERATORS)
+        if (HasBuggyBreakiterators)
         {
             return new AnonymousCharArrayIterator2();
         }
@@ -193,13 +193,13 @@ public abstract class CharArrayIterator : CharacterIterator
     /// <summary>
     /// True if this JRE has a buggy BreakIterator implementation
     /// </summary>
-    public static readonly bool HAS_BUGGY_BREAKITERATORS;
+    public static readonly bool HasBuggyBreakiterators;
     static CharArrayIterator()
     {
         bool v;
         try
         {
-            BreakIterator bi = BreakIterator.GetSentenceInstance(Locale.US);
+            BreakIterator bi = BreakIterator.GetSentenceInstance(Locale.Us);
             bi.SetText("󠁓");
             bi.Next();
             v = false;
@@ -209,6 +209,6 @@ public abstract class CharArrayIterator : CharacterIterator
             v = true;
         }
 
-        HAS_BUGGY_BREAKITERATORS = v;
+        HasBuggyBreakiterators = v;
     }
 }

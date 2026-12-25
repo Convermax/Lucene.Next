@@ -18,38 +18,38 @@ namespace Lucene.Codecs.SimpleText;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 {
-    internal static readonly BytesRef SI_VERSION = new BytesRef("    version ");
-    internal static readonly BytesRef SI_MIN_VERSION = new BytesRef("    min version ");
-    internal static readonly BytesRef SI_DOCCOUNT = new BytesRef("    number of documents ");
-    internal static readonly BytesRef SI_USECOMPOUND = new BytesRef("    uses compound file ");
-    internal static readonly BytesRef SI_HAS_BLOCKS = new BytesRef("    has blocks ");
-    internal static readonly BytesRef SI_NUM_DIAG = new BytesRef("    diagnostics ");
-    internal static readonly BytesRef SI_DIAG_KEY = new BytesRef("      key ");
-    internal static readonly BytesRef SI_DIAG_VALUE = new BytesRef("      value ");
-    internal static readonly BytesRef SI_NUM_ATT = new BytesRef("    attributes ");
-    internal static readonly BytesRef SI_ATT_KEY = new BytesRef("      key ");
-    internal static readonly BytesRef SI_ATT_VALUE = new BytesRef("      value ");
-    internal static readonly BytesRef SI_NUM_FILES = new BytesRef("    files ");
-    internal static readonly BytesRef SI_FILE = new BytesRef("      file ");
-    internal static readonly BytesRef SI_ID = new BytesRef("    id ");
-    internal static readonly BytesRef SI_SORT = new BytesRef("    sort ");
-    internal static readonly BytesRef SI_SORT_TYPE = new BytesRef("      type ");
-    internal static readonly BytesRef SI_SORT_NAME = new BytesRef("      name ");
-    internal static readonly BytesRef SI_SORT_BYTES = new BytesRef("      bytes ");
-    public static readonly string SI_EXTENSION = "si";
+    internal static readonly BytesRef SiVersion = new BytesRef("    version ");
+    internal static readonly BytesRef SiMinVersion = new BytesRef("    min version ");
+    internal static readonly BytesRef SiDoccount = new BytesRef("    number of documents ");
+    internal static readonly BytesRef SiUsecompound = new BytesRef("    uses compound file ");
+    internal static readonly BytesRef SiHasBlocks = new BytesRef("    has blocks ");
+    internal static readonly BytesRef SiNumDiag = new BytesRef("    diagnostics ");
+    internal static readonly BytesRef SiDiagKey = new BytesRef("      key ");
+    internal static readonly BytesRef SiDiagValue = new BytesRef("      value ");
+    internal static readonly BytesRef SiNumAtt = new BytesRef("    attributes ");
+    internal static readonly BytesRef SiAttKey = new BytesRef("      key ");
+    internal static readonly BytesRef SiAttValue = new BytesRef("      value ");
+    internal static readonly BytesRef SiNumFiles = new BytesRef("    files ");
+    internal static readonly BytesRef SiFile = new BytesRef("      file ");
+    internal static readonly BytesRef SiId = new BytesRef("    id ");
+    internal static readonly BytesRef SiSort = new BytesRef("    sort ");
+    internal static readonly BytesRef SiSortType = new BytesRef("      type ");
+    internal static readonly BytesRef SiSortName = new BytesRef("      name ");
+    internal static readonly BytesRef SiSortBytes = new BytesRef("      bytes ");
+    public static readonly string SiExtension = "si";
     public override SegmentInfo Read(Directory directory, string segmentName, byte[] segmentID, IOContext context)
     {
         BytesRefBuilder scratch = new BytesRefBuilder();
-        string segFileName = IndexFileNames.SegmentFileName(segmentName, "", SimpleTextSegmentInfoFormat.SI_EXTENSION);
+        string segFileName = IndexFileNames.SegmentFileName(segmentName, "", SimpleTextSegmentInfoFormat.SiExtension);
         using (ChecksumIndexInput input = directory.OpenChecksumInput(segFileName))
         {
             SimpleTextUtil.ReadLine(input, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_VERSION))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiVersion))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_VERSION)");
             Version version;
             try
             {
-                version = Version.Parse(ReadString(SI_VERSION.length, scratch));
+                version = Version.Parse(ReadString(SiVersion.length, scratch));
             }
             catch (ParseException pe)
             {
@@ -57,12 +57,12 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_MIN_VERSION))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiMinVersion))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_MIN_VERSION)");
             Version minVersion;
             try
             {
-                string versionString = ReadString(SI_MIN_VERSION.length, scratch);
+                string versionString = ReadString(SiMinVersion.length, scratch);
                 if (versionString.Equals("null"))
                 {
                     minVersion = null;
@@ -78,94 +78,94 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_DOCCOUNT))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiDoccount))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_DOCCOUNT)");
-            int docCount = int.Parse(ReadString(SI_DOCCOUNT.length, scratch), CultureInfo.InvariantCulture);
+            int docCount = int.Parse(ReadString(SiDoccount.length, scratch), CultureInfo.InvariantCulture);
             SimpleTextUtil.ReadLine(input, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_USECOMPOUND))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiUsecompound))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_USECOMPOUND)");
-            bool isCompoundFile = bool.Parse(ReadString(SI_USECOMPOUND.length, scratch));
+            bool isCompoundFile = bool.Parse(ReadString(SiUsecompound.length, scratch));
             SimpleTextUtil.ReadLine(input, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_HAS_BLOCKS))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiHasBlocks))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_HAS_BLOCKS)");
-            bool hasBlocks = bool.Parse(ReadString(SI_HAS_BLOCKS.length, scratch));
+            bool hasBlocks = bool.Parse(ReadString(SiHasBlocks.length, scratch));
             SimpleTextUtil.ReadLine(input, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_NUM_DIAG))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiNumDiag))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_NUM_DIAG)");
-            int numDiag = int.Parse(ReadString(SI_NUM_DIAG.length, scratch), CultureInfo.InvariantCulture);
+            int numDiag = int.Parse(ReadString(SiNumDiag.length, scratch), CultureInfo.InvariantCulture);
             Dictionary<string, string> diagnostics = new Dictionary<string, string>(numDiag);
             for (int i = 0; i < numDiag; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
-                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_DIAG_KEY))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiDiagKey))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_DIAG_KEY)");
-                string key = ReadString(SI_DIAG_KEY.length, scratch);
+                string key = ReadString(SiDiagKey.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
-                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_DIAG_VALUE))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiDiagValue))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_DIAG_VALUE)");
-                string value = ReadString(SI_DIAG_VALUE.length, scratch);
+                string value = ReadString(SiDiagValue.length, scratch);
                 diagnostics.Put(key, value);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_NUM_ATT))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiNumAtt))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_NUM_ATT)");
-            int numAtt = int.Parse(ReadString(SI_NUM_ATT.length, scratch), CultureInfo.InvariantCulture);
+            int numAtt = int.Parse(ReadString(SiNumAtt.length, scratch), CultureInfo.InvariantCulture);
             Dictionary<string, string> attributes = new Dictionary<string, string>(numAtt);
             for (int i = 0; i < numAtt; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
-                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_ATT_KEY))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiAttKey))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_ATT_KEY)");
-                string key = ReadString(SI_ATT_KEY.length, scratch);
+                string key = ReadString(SiAttKey.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
-                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_ATT_VALUE))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiAttValue))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_ATT_VALUE)");
-                string value = ReadString(SI_ATT_VALUE.length, scratch);
+                string value = ReadString(SiAttValue.length, scratch);
                 attributes.Put(key, value);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_NUM_FILES))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiNumFiles))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_NUM_FILES)");
-            int numFiles = int.Parse(ReadString(SI_NUM_FILES.length, scratch), CultureInfo.InvariantCulture);
+            int numFiles = int.Parse(ReadString(SiNumFiles.length, scratch), CultureInfo.InvariantCulture);
             HashSet<string> files = new HashSet<string>(numFiles);
             for (int i = 0; i < numFiles; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
-                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_FILE))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiFile))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_FILE)");
-                string fileName = ReadString(SI_FILE.length, scratch);
+                string fileName = ReadString(SiFile.length, scratch);
                 files.Add(fileName);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_ID))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiId))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_ID)");
-            byte[] id = SimpleTextUtil.FromBytesRefString(ReadString(SI_ID.length, scratch)).bytes;
+            byte[] id = SimpleTextUtil.FromBytesRefString(ReadString(SiId.length, scratch)).bytes;
             if (!Arrays.Equals(segmentID, id))
             {
                 throw new CorruptIndexException("file mismatch, expected: " + StringHelper.IdToString(segmentID) + ", got: " + StringHelper.IdToString(id), input);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_SORT))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiSort))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_SORT)");
-            int numSortFields = int.Parse(ReadString(SI_SORT.length, scratch), CultureInfo.InvariantCulture);
+            int numSortFields = int.Parse(ReadString(SiSort.length, scratch), CultureInfo.InvariantCulture);
             SortField[] sortField = new SortField[numSortFields];
             for (int i = 0; i < numSortFields; ++i)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
-                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_SORT_NAME))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiSortName))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_SORT_NAME)");
-                string provider = ReadString(SI_SORT_NAME.length, scratch);
+                string provider = ReadString(SiSortName.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
-                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_SORT_TYPE))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiSortType))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_SORT_TYPE)");
                 SimpleTextUtil.ReadLine(input, scratch);
-                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SI_SORT_BYTES))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SiSortBytes))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_SORT_BYTES)");
-                BytesRef serializedSort = SimpleTextUtil.FromBytesRefString(ReadString(SI_SORT_BYTES.length, scratch));
+                BytesRef serializedSort = SimpleTextUtil.FromBytesRefString(ReadString(SiSortBytes.length, scratch));
                 ByteArrayDataInput bytes = new ByteArrayDataInput(serializedSort.bytes, serializedSort.offset, serializedSort.length);
                 sortField[i] = SortFieldProvider.ForName(provider).ReadSortField(bytes);
                 if (Asserts.Enabled && !bytes.Eof())
@@ -196,16 +196,16 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 
     public override void Write(Directory dir, SegmentInfo si, IOContext ioContext)
     {
-        string segFileName = IndexFileNames.SegmentFileName(si.name, "", SimpleTextSegmentInfoFormat.SI_EXTENSION);
+        string segFileName = IndexFileNames.SegmentFileName(si.name, "", SimpleTextSegmentInfoFormat.SiExtension);
         using (IndexOutput output = dir.CreateOutput(segFileName, ioContext))
         {
             // Only add the file once we've successfully created it, else IFD assert can trip:
             si.AddFile(segFileName);
             BytesRefBuilder scratch = new BytesRefBuilder();
-            SimpleTextUtil.Write(output, SI_VERSION);
+            SimpleTextUtil.Write(output, SiVersion);
             SimpleTextUtil.Write(output, si.GetVersion().ToString(), scratch);
             SimpleTextUtil.WriteNewline(output);
-            SimpleTextUtil.Write(output, SI_MIN_VERSION);
+            SimpleTextUtil.Write(output, SiMinVersion);
             if (si.GetMinVersion() == null)
             {
                 SimpleTextUtil.Write(output, "null", scratch);
@@ -216,67 +216,67 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             }
 
             SimpleTextUtil.WriteNewline(output);
-            SimpleTextUtil.Write(output, SI_DOCCOUNT);
+            SimpleTextUtil.Write(output, SiDoccount);
             SimpleTextUtil.Write(output, Convert.ToString(si.MaxDoc(), CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(output);
-            SimpleTextUtil.Write(output, SI_USECOMPOUND);
+            SimpleTextUtil.Write(output, SiUsecompound);
             SimpleTextUtil.Write(output, JavaText.Format(si.GetUseCompoundFile()), scratch);
             SimpleTextUtil.WriteNewline(output);
-            SimpleTextUtil.Write(output, SI_HAS_BLOCKS);
+            SimpleTextUtil.Write(output, SiHasBlocks);
             SimpleTextUtil.Write(output, JavaText.Format(si.GetHasBlocks()), scratch);
             SimpleTextUtil.WriteNewline(output);
             IDictionary<string, string> diagnostics = si.GetDiagnostics();
             int numDiagnostics = diagnostics == null ? 0 : diagnostics.Count;
-            SimpleTextUtil.Write(output, SI_NUM_DIAG);
+            SimpleTextUtil.Write(output, SiNumDiag);
             SimpleTextUtil.Write(output, Convert.ToString(numDiagnostics, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(output);
             if (numDiagnostics > 0)
             {
                 foreach (KeyValuePair<string, string> diagEntry in diagnostics.EntrySet())
                 {
-                    SimpleTextUtil.Write(output, SI_DIAG_KEY);
+                    SimpleTextUtil.Write(output, SiDiagKey);
                     SimpleTextUtil.Write(output, diagEntry.GetKey(), scratch);
                     SimpleTextUtil.WriteNewline(output);
-                    SimpleTextUtil.Write(output, SI_DIAG_VALUE);
+                    SimpleTextUtil.Write(output, SiDiagValue);
                     SimpleTextUtil.Write(output, diagEntry.GetValue(), scratch);
                     SimpleTextUtil.WriteNewline(output);
                 }
             }
 
             IDictionary<string, string> attributes = si.GetAttributes();
-            SimpleTextUtil.Write(output, SI_NUM_ATT);
+            SimpleTextUtil.Write(output, SiNumAtt);
             SimpleTextUtil.Write(output, Convert.ToString(attributes.Count, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(output);
             foreach (KeyValuePair<string, string> attEntry in attributes.EntrySet())
             {
-                SimpleTextUtil.Write(output, SI_ATT_KEY);
+                SimpleTextUtil.Write(output, SiAttKey);
                 SimpleTextUtil.Write(output, attEntry.GetKey(), scratch);
                 SimpleTextUtil.WriteNewline(output);
-                SimpleTextUtil.Write(output, SI_ATT_VALUE);
+                SimpleTextUtil.Write(output, SiAttValue);
                 SimpleTextUtil.Write(output, attEntry.GetValue(), scratch);
                 SimpleTextUtil.WriteNewline(output);
             }
 
             ISet<string> files = si.Files();
             int numFiles = files == null ? 0 : files.Count;
-            SimpleTextUtil.Write(output, SI_NUM_FILES);
+            SimpleTextUtil.Write(output, SiNumFiles);
             SimpleTextUtil.Write(output, Convert.ToString(numFiles, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(output);
             if (numFiles > 0)
             {
                 foreach (string fileName in files)
                 {
-                    SimpleTextUtil.Write(output, SI_FILE);
+                    SimpleTextUtil.Write(output, SiFile);
                     SimpleTextUtil.Write(output, fileName, scratch);
                     SimpleTextUtil.WriteNewline(output);
                 }
             }
 
-            SimpleTextUtil.Write(output, SI_ID);
+            SimpleTextUtil.Write(output, SiId);
             SimpleTextUtil.Write(output, new BytesRef(si.GetId()).ToString(), scratch);
             SimpleTextUtil.WriteNewline(output);
             Sort indexSort = si.GetIndexSort();
-            SimpleTextUtil.Write(output, SI_SORT);
+            SimpleTextUtil.Write(output, SiSort);
             int numSortFields = indexSort == null ? 0 : indexSort.GetSort().Length;
             SimpleTextUtil.Write(output, Convert.ToString(numSortFields, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(output);
@@ -289,13 +289,13 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
                     throw new InvalidOperationException("Cannot serialize sort " + sortField);
                 }
 
-                SimpleTextUtil.Write(output, SI_SORT_NAME);
+                SimpleTextUtil.Write(output, SiSortName);
                 SimpleTextUtil.Write(output, sorter.GetProviderName(), scratch);
                 SimpleTextUtil.WriteNewline(output);
-                SimpleTextUtil.Write(output, SI_SORT_TYPE);
+                SimpleTextUtil.Write(output, SiSortType);
                 SimpleTextUtil.Write(output, sortField.ToString(), scratch);
                 SimpleTextUtil.WriteNewline(output);
-                SimpleTextUtil.Write(output, SI_SORT_BYTES);
+                SimpleTextUtil.Write(output, SiSortBytes);
                 BytesRefOutput b = new BytesRefOutput();
                 SortFieldProvider.Write(sortField, b);
                 SimpleTextUtil.Write(output, b.bytes.Get().ToString(), scratch);

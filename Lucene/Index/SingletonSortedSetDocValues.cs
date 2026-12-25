@@ -59,7 +59,7 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
     public override int NextDoc()
     {
         int docID = @in.NextDoc();
-        if (docID != NO_MORE_DOCS)
+        if (docID != NoMoreDocs)
         {
             ord = @in.OrdValue();
         }
@@ -70,7 +70,7 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
     public override int Advance(int target)
     {
         int docID = @in.Advance(target);
-        if (docID != NO_MORE_DOCS)
+        if (docID != NoMoreDocs)
         {
             ord = @in.OrdValue();
         }

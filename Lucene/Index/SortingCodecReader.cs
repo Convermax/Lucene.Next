@@ -219,7 +219,7 @@ public sealed class SortingCodecReader : FilterCodecReader
         // Note: docToOrd will contain zero for docids that have no vector. This is OK though
         // because the iterator cannot be positioned on such docs
         KnnVectorValues.DocIndexIterator iter = values.GetEnumerator();
-        for (int doc = iter.NextDoc(); doc != NO_MORE_DOCS; doc = iter.NextDoc())
+        for (int doc = iter.NextDoc(); doc != NoMoreDocs; doc = iter.NextDoc())
         {
             int newDocId = docMap.OldToNew(doc);
             if (newDocId != -1)
@@ -264,7 +264,7 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public override int NextDoc()
         {
-            if (doc != NO_MORE_DOCS)
+            if (doc != NoMoreDocs)
             {
                 doc = docsWithValues.NextDoc();
             }
@@ -807,7 +807,7 @@ public sealed class SortingCodecReader : FilterCodecReader
                 int[] ords = new int[this.pclass.MaxDoc()];
                 Arrays.Fill(ords, -1);
                 int docID;
-                while ((docID = oldDocValues.NextDoc()) != NO_MORE_DOCS)
+                while ((docID = oldDocValues.NextDoc()) != NoMoreDocs)
                 {
                     int newDocID = this.pclass.docMap.OldToNew(docID);
                     ords[newDocID] = oldDocValues.OrdValue();
@@ -820,13 +820,13 @@ public sealed class SortingCodecReader : FilterCodecReader
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
         {
             SortedNumericDocValues oldDocValues = @delegate.GetSortedNumeric(field);
-            return new SortedNumericDocValuesWriter.SortingSortedNumericDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, () => new SortedNumericDocValuesWriter.LongValues(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.FAST)));
+            return new SortedNumericDocValuesWriter.SortingSortedNumericDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, () => new SortedNumericDocValuesWriter.LongValues(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.Fast)));
         }
 
         public override SortedSetDocValues GetSortedSet(FieldInfo field)
         {
             SortedSetDocValues oldDocValues = @delegate.GetSortedSet(field);
-            return new SortedSetDocValuesWriter.SortingSortedSetDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, () => new SortedSetDocValuesWriter.DocOrds(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.FAST, SortedSetDocValuesWriter.DocOrds.START_BITS_PER_VALUE)));
+            return new SortedSetDocValuesWriter.SortingSortedSetDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, () => new SortedSetDocValuesWriter.DocOrds(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.Fast, SortedSetDocValuesWriter.DocOrds.StartBitsPerValue)));
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -859,7 +859,7 @@ public sealed class SortingCodecReader : FilterCodecReader
         FixedBitSet docsWithField = new FixedBitSet(MaxDoc());
         long[] values = new long[MaxDoc()];
         int docID;
-        while ((docID = oldNumerics.NextDoc()) != NO_MORE_DOCS)
+        while ((docID = oldNumerics.NextDoc()) != NoMoreDocs)
         {
             int newDocID = docMap.OldToNew(docID);
             docsWithField.Set(newDocID);

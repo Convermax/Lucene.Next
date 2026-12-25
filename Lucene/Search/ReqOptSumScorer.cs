@@ -52,7 +52,7 @@ internal class ReqOptSumScorer : Scorer
             optApproximation = optTwoPhase.approximation;
         }
 
-        if (scoreMode != ScoreMode.TOP_SCORES)
+        if (scoreMode != ScoreMode.TopScores)
         {
             approximation = reqApproximation;
             this.reqMaxScore = float.PositiveInfinity;
@@ -61,7 +61,7 @@ internal class ReqOptSumScorer : Scorer
         {
             reqScorer.AdvanceShallow(0);
             optScorer.AdvanceShallow(0);
-            this.reqMaxScore = reqScorer.GetMaxScore(NO_MORE_DOCS);
+            this.reqMaxScore = reqScorer.GetMaxScore(NoMoreDocs);
             this.approximation = new AnonymousFilterDocIdSetIterator(reqApproximation, this);
         }
 
@@ -102,9 +102,9 @@ internal class ReqOptSumScorer : Scorer
                     return target;
                 }
 
-                if (upTo == NO_MORE_DOCS)
+                if (upTo == NoMoreDocs)
                 {
-                    return NO_MORE_DOCS;
+                    return NoMoreDocs;
                 }
 
                 target = upTo + 1;
@@ -124,10 +124,10 @@ internal class ReqOptSumScorer : Scorer
 
         private int AdvanceInternal(int target)
         {
-            if (target == NO_MORE_DOCS)
+            if (target == NoMoreDocs)
             {
                 this.pclass.reqApproximation.Advance(target);
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
 
             int reqDoc = target;
@@ -143,12 +143,12 @@ internal class ReqOptSumScorer : Scorer
                     reqDoc = this.pclass.reqApproximation.Advance(reqDoc);
                 }
 
-                if (reqDoc == NO_MORE_DOCS || this.pclass.optIsRequired == false)
+                if (reqDoc == NoMoreDocs || this.pclass.optIsRequired == false)
                 {
                     return reqDoc;
                 }
 
-                int upperBound = this.pclass.reqMaxScore < this.pclass.minScore ? NO_MORE_DOCS : upTo;
+                int upperBound = this.pclass.reqMaxScore < this.pclass.minScore ? NoMoreDocs : upTo;
                 if (reqDoc > upperBound)
                 {
                     continue;
@@ -179,7 +179,7 @@ internal class ReqOptSumScorer : Scorer
                         }
                     }
 
-                    if (reqDoc == NO_MORE_DOCS || optDoc == reqDoc)
+                    if (reqDoc == NoMoreDocs || optDoc == reqDoc)
                     {
                         return reqDoc;
                     }
@@ -319,7 +319,7 @@ internal class ReqOptSumScorer : Scorer
         {
             upTo = Math.Min(upTo, optScorer.AdvanceShallow(target));
         }
-        else if (optScorer.DocID() != NO_MORE_DOCS)
+        else if (optScorer.DocID() != NoMoreDocs)
         {
             upTo = Math.Min(upTo, optScorer.DocID() - 1);
         }

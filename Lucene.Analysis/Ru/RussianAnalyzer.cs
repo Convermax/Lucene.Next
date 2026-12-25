@@ -21,15 +21,15 @@ public sealed class RussianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Russian stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "russian_stop.txt";
+    public static readonly string DefaultStopwordFile = "russian_stop.txt";
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
+                DefaultStopSet = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile));
             }
             catch (IOException ex)
             {
@@ -47,10 +47,10 @@ public sealed class RussianAnalyzer : StopwordAnalyzerBase
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
-    public RussianAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    public RussianAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {
     }
 
@@ -58,7 +58,7 @@ public sealed class RussianAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public RussianAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public RussianAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 

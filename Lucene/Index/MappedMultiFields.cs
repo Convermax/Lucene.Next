@@ -43,10 +43,10 @@ public class MappedMultiFields : FilterLeafReader.FilterFields
         public override TermsEnum GetEnumerator()
         {
             TermsEnum iterator = @in.GetEnumerator();
-            if (iterator == TermsEnum.EMPTY)
+            if (iterator == TermsEnum.Empty)
             {
                 // LUCENE-6826
-                return TermsEnum.EMPTY;
+                return TermsEnum.Empty;
             }
             else
             {

@@ -23,7 +23,7 @@ public class TestDateRecognizerFilterFactory : BaseTokenStreamTestCase
         ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             Dictionary<string, string> args = new Dictionary<string, string>();
-            args.Put(DateRecognizerFilterFactory.LOCALE, "en_US");
+            args.Put(DateRecognizerFilterFactory.Locale, "en_US");
             new DateRecognizerFilterFactory(args);
         }));
     }
@@ -31,7 +31,7 @@ public class TestDateRecognizerFilterFactory : BaseTokenStreamTestCase
     public virtual void TestGoodLocaleParsesWell()
     {
         Dictionary<string, string> args = new Dictionary<string, string>();
-        args.Put(DateRecognizerFilterFactory.LOCALE, "en-US");
+        args.Put(DateRecognizerFilterFactory.Locale, "en-US");
         new DateRecognizerFilterFactory(args);
     }
 }

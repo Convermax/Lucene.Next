@@ -33,7 +33,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Builders;
 /// </para>
 /// <para>
 /// When a builder is found for a node, it's called and the node is passed to the builder. If the
-/// returned built object is not <c>null</c>, it's tagged on the node using the tag <see cref="QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID"/>.
+/// returned built object is not <c>null</c>, it's tagged on the node using the tag <see cref="QueryTreeBuilder.QueryTreeBuilderTagid"/>.
 /// </para>
 /// <para>
 /// The children are usually built before the parent node. However, if a builder associated to a
@@ -48,7 +48,7 @@ public class QueryTreeBuilder : IQueryBuilder
     /// This tag is used to tag the nodes in a query tree with the built objects produced from their
     /// own associated builder.
     /// </summary>
-    public static readonly string QUERY_TREE_BUILDER_TAGID = typeof(QueryTreeBuilder).GetName();
+    public static readonly string QueryTreeBuilderTagid = typeof(QueryTreeBuilder).GetName();
     private Dictionary<Type, IQueryBuilder> queryNodeBuilders;
     private Dictionary<string, IQueryBuilder> fieldNameBuilders;
     /// <summary>
@@ -152,13 +152,13 @@ public class QueryTreeBuilder : IQueryBuilder
     {
         if (builder == null)
         {
-            throw new QueryNodeException(new MessageImpl(QueryParserMessages.LUCENE_QUERY_CONVERSION_ERROR, node.ToQueryString(new EscapeQuerySyntaxImpl()), node.GetType().GetName()));
+            throw new QueryNodeException(new MessageImpl(QueryParserMessages.LuceneQueryConversionError, node.ToQueryString(new EscapeQuerySyntaxImpl()), node.GetType().GetName()));
         }
 
         object obj = builder.Build(node);
         if (obj != null)
         {
-            node.SetTag(QUERY_TREE_BUILDER_TAGID, obj);
+            node.SetTag(QueryTreeBuilderTagid, obj);
         }
     }
 
@@ -183,6 +183,6 @@ public class QueryTreeBuilder : IQueryBuilder
     public virtual object Build(IQueryNode queryNode)
     {
         Process(queryNode);
-        return queryNode.GetTag(QUERY_TREE_BUILDER_TAGID);
+        return queryNode.GetTag(QueryTreeBuilderTagid);
     }
 }

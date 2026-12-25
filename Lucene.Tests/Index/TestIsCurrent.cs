@@ -16,7 +16,7 @@ public class TestIsCurrent : LuceneTestCase
         writer = new RandomIndexWriter(Random(), directory);
         // write document
         Document doc = new Document();
-        doc.Add(NewTextField("UUID", "1", Field.Store.YES));
+        doc.Add(NewTextField("UUID", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         writer.Commit();
     }

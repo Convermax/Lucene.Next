@@ -38,13 +38,13 @@ namespace Lucene.Codecs.Bloom;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class BloomFilteringPostingsFormat : PostingsFormat
 {
-    public static readonly string BLOOM_CODEC_NAME = "BloomFilter";
-    public static readonly int VERSION_START = 3;
-    public static readonly int VERSION_CURRENT = VERSION_START;
+    public static readonly string BloomCodecName = "BloomFilter";
+    public static readonly int VersionStart = 3;
+    public static readonly int VersionCurrent = VersionStart;
     /// <summary>
     /// Extension of Bloom Filters file
     /// </summary>
-    internal static readonly string BLOOM_EXTENSION = "blm";
+    internal static readonly string BloomExtension = "blm";
     private readonly BloomFilterFactory bloomFilterFactory;
     private readonly PostingsFormat delegatePostingsFormat;
     /// <summary>
@@ -56,7 +56,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
     ///     i.e. postings info.</param>
     /// <param name="bloomFilterFactory">The <see cref="BloomFilterFactory"/> responsible for sizing BloomFilters
     ///     appropriately</param>
-    public BloomFilteringPostingsFormat(PostingsFormat delegatePostingsFormat, BloomFilterFactory bloomFilterFactory) : base(BLOOM_CODEC_NAME)
+    public BloomFilteringPostingsFormat(PostingsFormat delegatePostingsFormat, BloomFilterFactory bloomFilterFactory) : base(BloomCodecName)
     {
         this.delegatePostingsFormat = delegatePostingsFormat;
         this.bloomFilterFactory = bloomFilterFactory;
@@ -103,12 +103,12 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
         internal Dictionary<string, FuzzySet> bloomsByFieldName = new Dictionary<string, FuzzySet>();
         public BloomFilteredFieldsProducer(SegmentReadState state)
         {
-            string bloomFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BLOOM_EXTENSION);
+            string bloomFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BloomExtension);
             try
             {
                 using (ChecksumIndexInput bloomIn = state.directory.OpenChecksumInput(bloomFileName))
                 {
-                    CodecUtil.CheckIndexHeader(bloomIn, BLOOM_CODEC_NAME, VERSION_START, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+                    CodecUtil.CheckIndexHeader(bloomIn, BloomCodecName, VersionStart, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
                     // // Load the hash function used in the BloomFilter
                     // hashFunction = HashFunction.forName(bloomIn.readString());
                     // Load the delegate postings format
@@ -289,7 +289,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 // structure
                 // that may occasionally give a false positive but guaranteed no false
                 // negatives
-                if (filter.Contains(text) == ContainsResult.NO)
+                if (filter.Contains(text) == ContainsResult.No)
                 {
                     return null;
                 }
@@ -300,7 +300,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             public override bool SeekExact(BytesRef text)
             {
                 // See #prepareSeekExact
-                if (filter.Contains(text) == ContainsResult.NO)
+                if (filter.Contains(text) == ContainsResult.No)
                 {
                     return false;
                 }
@@ -429,7 +429,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
 
                     // Make sure there's at least one doc for this term:
                     postingsEnum = termsEnum.Postings(postingsEnum, 0);
-                    if (postingsEnum.NextDoc() != PostingsEnum.NO_MORE_DOCS)
+                    if (postingsEnum.NextDoc() != PostingsEnum.NoMoreDocs)
                     {
                         bloomFilter.AddValue(term);
                     }
@@ -458,10 +458,10 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 }
             }
 
-            string bloomFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BLOOM_EXTENSION);
+            string bloomFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BloomExtension);
             using (IndexOutput bloomOutput = state.directory.CreateOutput(bloomFileName, state.context))
             {
-                CodecUtil.WriteIndexHeader(bloomOutput, BLOOM_CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+                CodecUtil.WriteIndexHeader(bloomOutput, BloomCodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
                 // remember the name of the postings format we will delegate to
                 bloomOutput.WriteString(this.pclass.delegatePostingsFormat.GetName());
                 // First field in the output file is the number of fields+blooms saved

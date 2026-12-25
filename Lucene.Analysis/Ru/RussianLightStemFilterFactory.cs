@@ -22,7 +22,7 @@ public class RussianLightStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "russianLightStem";
+    public static readonly string Name = "russianLightStem";
     /// <summary>
     /// Creates a new RussianLightStemFilterFactory
     /// </summary>

@@ -26,20 +26,20 @@ public class PayloadHelper
     {
         4
     };
-    public static readonly string NO_PAYLOAD_FIELD = "noPayloadField";
-    public static readonly string MULTI_FIELD = "multiField";
-    public static readonly string FIELD = "field";
+    public static readonly string NoPayloadField = "noPayloadField";
+    public static readonly string MultiField = "multiField";
+    public static readonly string FieldName = "field";
     public IndexReader reader;
     public sealed class PayloadAnalyzer : Analyzer
     {
-        public PayloadAnalyzer(PayloadHelper pclass) : base(PER_FIELD_REUSE_STRATEGY)
+        public PayloadAnalyzer(PayloadHelper pclass) : base(PerFieldReuseStrategy)
         {
             this.pclass = pclass;
         }
 
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer result = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer result = new MockTokenizer(MockTokenizer.Simple, true);
             return new TokenStreamComponents(result, new PayloadFilter(pclass, result, fieldName));
         }
 
@@ -62,11 +62,11 @@ public class PayloadHelper
         {
             if (input.IncrementToken())
             {
-                if (fieldName.Equals(FIELD))
+                if (fieldName.Equals(FieldName))
                 {
                     payloadAtt.SetPayload(new BytesRef(this.pclass.payloadField));
                 }
-                else if (fieldName.Equals(MULTI_FIELD))
+                else if (fieldName.Equals(MultiField))
                 {
                     if (numSeen % 2 == 0)
                     {
@@ -113,9 +113,9 @@ public class PayloadHelper
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new TextField(FIELD, English.IntToEnglish(i), Field.Store.YES));
-            doc.Add(new TextField(MULTI_FIELD, English.IntToEnglish(i) + "  " + English.IntToEnglish(i), Field.Store.YES));
-            doc.Add(new TextField(NO_PAYLOAD_FIELD, English.IntToEnglish(i), Field.Store.YES));
+            doc.Add(new TextField(FieldName, English.IntToEnglish(i), Field.Store.Yes));
+            doc.Add(new TextField(MultiField, English.IntToEnglish(i) + "  " + English.IntToEnglish(i), Field.Store.Yes));
+            doc.Add(new TextField(NoPayloadField, English.IntToEnglish(i), Field.Store.Yes));
             writer.AddDocument(doc);
         }
 

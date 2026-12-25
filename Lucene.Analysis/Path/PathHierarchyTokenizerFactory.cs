@@ -50,7 +50,7 @@ public class PathHierarchyTokenizerFactory : TokenizerFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "pathHierarchy";
+    public static readonly string Name = "pathHierarchy";
     private readonly char delimiter;
     private readonly char replacement;
     private readonly bool reverse;
@@ -60,10 +60,10 @@ public class PathHierarchyTokenizerFactory : TokenizerFactory
     /// </summary>
     public PathHierarchyTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
-        delimiter = GetChar(args, "delimiter", PathHierarchyTokenizer.DEFAULT_DELIMITER);
+        delimiter = GetChar(args, "delimiter", PathHierarchyTokenizer.DefaultDelimiter);
         replacement = GetChar(args, "replace", delimiter);
         reverse = GetBoolean(args, "reverse", false);
-        skip = GetInt(args, "skip", PathHierarchyTokenizer.DEFAULT_SKIP);
+        skip = GetInt(args, "skip", PathHierarchyTokenizer.DefaultSkip);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

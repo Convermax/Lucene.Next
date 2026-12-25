@@ -23,7 +23,7 @@ public class TestIntervalQuery : LuceneTestCase
         foreach (string docField in docFields)
         {
             Document doc = new Document();
-            doc.Add(NewTextField(field, docField, Field.Store.YES));
+            doc.Add(NewTextField(field, docField, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 

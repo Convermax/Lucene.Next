@@ -11,24 +11,24 @@ public class MockTokenizer : Tokenizer
     /// <summary>
     /// Acts Similar to WhitespaceTokenizer
     /// </summary>
-    public static readonly CharacterRunAutomaton WHITESPACE = new CharacterRunAutomaton(Operations.Determinize(new RegExp("[^ \t\r\n]+").ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+    public static readonly CharacterRunAutomaton Whitespace = new CharacterRunAutomaton(Operations.Determinize(new RegExp("[^ \t\r\n]+").ToAutomaton(), Operations.DefaultDeterminizeWorkLimit));
     /// <summary>
     /// Acts Similar to KeywordTokenizer. TODO: Keyword returns an "empty" token for an empty reader...
     /// </summary>
-    public static readonly CharacterRunAutomaton KEYWORD = new CharacterRunAutomaton(Operations.Determinize(new RegExp(".*").ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+    public static readonly CharacterRunAutomaton Keyword = new CharacterRunAutomaton(Operations.Determinize(new RegExp(".*").ToAutomaton(), Operations.DefaultDeterminizeWorkLimit));
     /// <summary>
     /// Acts like LetterTokenizer.
     /// </summary>
      // the ugly regex below is incomplete Unicode 5.2 [:Letter:]
-    public static readonly CharacterRunAutomaton SIMPLE = new CharacterRunAutomaton(Operations.Determinize(new RegExp("[A-Za-zªµºÀ-ÖØ-öø-ˁ一-鿌]+").ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+    public static readonly CharacterRunAutomaton Simple = new CharacterRunAutomaton(Operations.Determinize(new RegExp("[A-Za-zªµºÀ-ÖØ-öø-ˁ一-鿌]+").ToAutomaton(), Operations.DefaultDeterminizeWorkLimit));
     /// <summary>
     /// Limit the default token length to a size that doesn't cause random analyzer failures on
     /// unpredictable data like the enwiki data set.
     ///
-    /// <p>This value defaults to {@code CharTokenizer.DEFAULT_MAX_WORD_LEN} (255).
+    /// <p>This value defaults to {@code CharTokenizer.DefaultMaxWordLen} (255).
     /// </summary>
     /// <remarks>@see"https://issues.apache.org/jira/browse/LUCENE-10541"</remarks>
-    public static readonly int DEFAULT_MAX_TOKEN_LENGTH = 255;
+    public static readonly int DefaultMaxTokenLength = 255;
     private readonly CharacterRunAutomaton runAutomaton;
     private readonly bool lowerCase;
     private readonly int maxTokenLength;
@@ -47,20 +47,20 @@ public class MockTokenizer : Tokenizer
     private new enum State
     {
         // consumer set a reader input either via ctor or via reset(Reader)
-        SETREADER,
+        Setreader,
         // consumer has called reset()
-        RESET,
+        Reset,
         // consumer is consuming, has called incrementToken() == true
-        INCREMENT,
+        Increment,
         // consumer has called incrementToken() which returned false
-        INCREMENT_FALSE,
+        IncrementFalse,
         // consumer has called end() to perform end of stream operations
-        END,
+        End,
         // consumer has called close() to release any resources
-        CLOSE
+        Close
     }
 
-    private State streamState = State.CLOSE;
+    private State streamState = State.Close;
     // only for checks
     private int lastOffset = 0;
     private bool enableChecks = true;
@@ -81,7 +81,7 @@ public class MockTokenizer : Tokenizer
     {
     }
 
-    public MockTokenizer(CharacterRunAutomaton runAutomaton, bool lowerCase) : this(runAutomaton, lowerCase, DEFAULT_MAX_TOKEN_LENGTH)
+    public MockTokenizer(CharacterRunAutomaton runAutomaton, bool lowerCase) : this(runAutomaton, lowerCase, DefaultMaxTokenLength)
     {
     }
 
@@ -89,11 +89,11 @@ public class MockTokenizer : Tokenizer
     /// Calls {@link #MockTokenizer(CharacterRunAutomaton, boolean) MockTokenizer(Reader, WHITESPACE,
     /// true)}
     /// </summary>
-    public MockTokenizer() : this(WHITESPACE, true)
+    public MockTokenizer() : this(Whitespace, true)
     {
     }
 
-    public MockTokenizer(AttributeFactory factory, CharacterRunAutomaton runAutomaton, bool lowerCase) : this(factory, runAutomaton, lowerCase, DEFAULT_MAX_TOKEN_LENGTH)
+    public MockTokenizer(AttributeFactory factory, CharacterRunAutomaton runAutomaton, bool lowerCase) : this(factory, runAutomaton, lowerCase, DefaultMaxTokenLength)
     {
     }
 
@@ -101,7 +101,7 @@ public class MockTokenizer : Tokenizer
     /// Calls {@link #MockTokenizer(AttributeFactory,CharacterRunAutomaton,boolean)
     /// MockTokenizer(AttributeFactory, Reader, WHITESPACE, true)}
     /// </summary>
-    public MockTokenizer(AttributeFactory factory) : this(factory, WHITESPACE, true)
+    public MockTokenizer(AttributeFactory factory) : this(factory, Whitespace, true)
     {
     }
 
@@ -122,9 +122,9 @@ public class MockTokenizer : Tokenizer
 
     public override bool IncrementToken()
     {
-        if (streamState != State.RESET && streamState != State.INCREMENT)
+        if (streamState != State.Reset && streamState != State.Increment)
         {
-            Fail("incrementToken() called while in wrong state: " + streamState);
+            Fail("incrementToken() called while in wrong state: " + streamState.Name());
         }
 
         ClearAttributes();
@@ -208,13 +208,13 @@ public class MockTokenizer : Tokenizer
                 if (state == -1 || runAutomaton.IsAccept(state))
                 {
                     // either we hit a reject state (longest match), or end-of-text, but in an accept state
-                    streamState = State.INCREMENT;
+                    streamState = State.Increment;
                     return true;
                 }
             }
         }
 
-        streamState = State.INCREMENT_FALSE;
+        streamState = State.IncrementFalse;
         return false;
     }
 
@@ -322,14 +322,14 @@ public class MockTokenizer : Tokenizer
             state = 0;
             lastOffset = off = 0;
             bufferedCodePoint = -1;
-            if (streamState == State.RESET)
+            if (streamState == State.Reset)
             {
                 Fail("double reset()");
             }
         }
         finally
         {
-            streamState = State.RESET;
+            streamState = State.Reset;
         }
     }
 
@@ -341,14 +341,14 @@ public class MockTokenizer : Tokenizer
             // in some exceptional cases (e.g. TestIndexWriterExceptions) a test can prematurely close()
             // these tests should disable this check, by default we check the normal workflow.
             // TODO: investigate the CachingTokenFilter "double-close"... for now we ignore this
-            if (!(streamState == State.END || streamState == State.CLOSE))
+            if (!(streamState == State.End || streamState == State.Close))
             {
-                Fail("close() called in wrong state: " + streamState);
+                Fail("close() called in wrong state: " + streamState.Name());
             }
         }
         finally
         {
-            streamState = State.CLOSE;
+            streamState = State.Close;
         }
     }
 
@@ -356,14 +356,14 @@ public class MockTokenizer : Tokenizer
     {
         try
         {
-            if (streamState != State.CLOSE)
+            if (streamState != State.Close)
             {
-                Fail("setReader() called in wrong state: " + streamState);
+                Fail("setReader() called in wrong state: " + streamState.Name());
             }
         }
         finally
         {
-            streamState = State.SETREADER;
+            streamState = State.Setreader;
         }
     }
 
@@ -377,14 +377,14 @@ public class MockTokenizer : Tokenizer
             // some tokenizers, such as limiting tokenizers, call end() before incrementToken() returns
             // false.
             // these tests should disable this check (in general you should consume the entire stream)
-            if (streamState != State.INCREMENT_FALSE)
+            if (streamState != State.IncrementFalse)
             {
-                Fail("end() called in wrong state=" + streamState + "!");
+                Fail("end() called in wrong state=" + streamState.Name() + "!");
             }
         }
         finally
         {
-            streamState = State.END;
+            streamState = State.End;
         }
     }
 

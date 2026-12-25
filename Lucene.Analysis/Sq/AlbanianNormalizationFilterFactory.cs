@@ -6,7 +6,7 @@ namespace Lucene.Analysis.Sq;
 public class AlbanianNormalizationFilterFactory : TokenFilterFactory
 {
     /// <summary>SPI name</summary>
-    public static readonly string NAME = "albanianNormalization";
+    public static readonly string Name = "albanianNormalization";
 
     /// <summary>Creates a new AlbanianNormalizationFilterFactory</summary>
     public AlbanianNormalizationFilterFactory(Dictionary<string, string> args) : base(args)

@@ -18,7 +18,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestAnyString()
     {
-        RegExp re = new RegExp("@", RegExp.ANYSTRING);
+        RegExp re = new RegExp("@", RegExp.Anystring);
         AssertEquals("@", re.ToString());
         AssertEquals("REGEXP_ANYSTRING\n", re.ToStringTree());
         Automaton actual = re.ToAutomaton();
@@ -40,7 +40,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestCaseInsensitiveChar()
     {
-        RegExp re = new RegExp("c", RegExp.NONE, RegExp.CASE_INSENSITIVE);
+        RegExp re = new RegExp("c", RegExp.None, RegExp.CaseInsensitive);
         AssertEquals("c", re.ToString());
         AssertEquals("REGEXP_CHAR char=c\n", re.ToStringTree());
         Automaton actual = re.ToAutomaton();
@@ -52,7 +52,7 @@ public class TestRegExpParsing : LuceneTestCase
     // individual characters (only) inside a class are treated as case insensitive.
     public virtual void TestCaseInsensitiveClassChar()
     {
-        RegExp re = new RegExp("[c]", RegExp.NONE, RegExp.CASE_INSENSITIVE);
+        RegExp re = new RegExp("[c]", RegExp.None, RegExp.CaseInsensitive);
         AssertEquals("REGEXP_CHAR_CLASS starts=[U+0043 U+0063] ends=[U+0043 U+0063]\n", re.ToStringTree());
         AutomatonTestUtil.AssertMinimalDFA(re.ToAutomaton());
     }
@@ -60,7 +60,7 @@ public class TestRegExpParsing : LuceneTestCase
     // ranges aren't treated as case-insensitive, unless special flag is provided
     public virtual void TestCaseInsensitiveClassRangeDisabled()
     {
-        RegExp re = new RegExp("[c-d]", RegExp.NONE, RegExp.CASE_INSENSITIVE);
+        RegExp re = new RegExp("[c-d]", RegExp.None, RegExp.CaseInsensitive);
         AssertEquals("REGEXP_CHAR_RANGE from=c to=d\n", re.ToStringTree());
         AutomatonTestUtil.AssertMinimalDFA(re.ToAutomaton());
     }
@@ -68,7 +68,7 @@ public class TestRegExpParsing : LuceneTestCase
     // case insensitive range
     public virtual void TestCaseInsensitiveClassRange()
     {
-        RegExp re = new RegExp("[c-d]", RegExp.NONE, RegExp.CASE_INSENSITIVE_RANGE);
+        RegExp re = new RegExp("[c-d]", RegExp.None, RegExp.CaseInsensitiveRange);
         AssertEquals("REGEXP_CHAR_CLASS starts=[U+0043 U+0063] ends=[U+0044 U+0064]\n", re.ToStringTree());
         AutomatonTestUtil.AssertMinimalDFA(re.ToAutomaton());
     }
@@ -76,14 +76,14 @@ public class TestRegExpParsing : LuceneTestCase
     // common enough that we need to ensure this one is efficient
     public virtual void TestCaseInsensitiveClassRangeCompression()
     {
-        RegExp re = new RegExp("[a-z]", RegExp.NONE, RegExp.CASE_INSENSITIVE_RANGE);
+        RegExp re = new RegExp("[a-z]", RegExp.None, RegExp.CaseInsensitiveRange);
         AssertEquals("REGEXP_CHAR_CLASS starts=[U+0041 U+0061 U+017F U+212A] ends=[U+005A U+007A U+017F U+212A]\n", re.ToStringTree());
         AutomatonTestUtil.AssertMinimalDFA(re.ToAutomaton());
     }
 
     public virtual void TestCaseInsensitiveCharUpper()
     {
-        RegExp re = new RegExp("C", RegExp.NONE, RegExp.CASE_INSENSITIVE);
+        RegExp re = new RegExp("C", RegExp.None, RegExp.CaseInsensitive);
         AssertEquals("C", re.ToString());
         AssertEquals("REGEXP_CHAR char=C\n", re.ToStringTree());
         Automaton actual = re.ToAutomaton();
@@ -94,7 +94,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestCaseInsensitiveCharNotSensitive()
     {
-        RegExp re = new RegExp("4", RegExp.NONE, RegExp.CASE_INSENSITIVE);
+        RegExp re = new RegExp("4", RegExp.None, RegExp.CaseInsensitive);
         AssertEquals("\\4", re.ToString());
         AssertEquals("REGEXP_CHAR char=4\n", re.ToStringTree());
         Automaton actual = re.ToAutomaton();
@@ -105,7 +105,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestCaseInsensitiveCharNonAscii()
     {
-        RegExp re = new RegExp("Ж", RegExp.NONE, RegExp.CASE_INSENSITIVE);
+        RegExp re = new RegExp("Ж", RegExp.None, RegExp.CaseInsensitive);
         AssertEquals("\\Ж", re.ToString());
         AssertEquals("REGEXP_CHAR char=Ж\n", re.ToStringTree());
         Automaton actual = re.ToAutomaton();
@@ -116,7 +116,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestCaseInsensitiveCharUnicode()
     {
-        RegExp re = new RegExp("Ж", RegExp.NONE, RegExp.CASE_INSENSITIVE);
+        RegExp re = new RegExp("Ж", RegExp.None, RegExp.CaseInsensitive);
         AssertEquals("\\Ж", re.ToString());
         AssertEquals("REGEXP_CHAR char=Ж\n", re.ToStringTree());
         Automaton actual = re.ToAutomaton();
@@ -127,7 +127,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestCaseInsensitiveCharUnicodeSigma()
     {
-        RegExp re = new RegExp("σ", RegExp.NONE, RegExp.CASE_INSENSITIVE);
+        RegExp re = new RegExp("σ", RegExp.None, RegExp.CaseInsensitive);
         AssertEquals("\\σ", re.ToString());
         AssertEquals("REGEXP_CHAR char=σ\n", re.ToStringTree());
         Automaton actual = re.ToAutomaton();
@@ -204,7 +204,7 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("REGEXP_CHAR_CLASS starts=[U+0000 U+003A] ends=[U+002F U+10FFFF]\n", re.ToStringTree());
         Automaton actual = re.ToAutomaton();
         AutomatonTestUtil.AssertMinimalDFA(actual);
-        Automaton expected = AutomatonTestUtil.Minus(Automata.MakeAnyChar(), Automata.MakeCharRange('0', '9'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton expected = AutomatonTestUtil.Minus(Automata.MakeAnyChar(), Automata.MakeCharRange('0', '9'), Operations.DefaultDeterminizeWorkLimit);
         AssertSameLanguage(expected, actual);
     }
 
@@ -225,10 +225,10 @@ public class TestRegExpParsing : LuceneTestCase
         Automaton actual = re.ToAutomaton();
         AutomatonTestUtil.AssertMinimalDFA(actual);
         Automaton expected = Automata.MakeAnyChar();
-        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar(' '), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('\n'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('\r'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('\t'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar(' '), Operations.DefaultDeterminizeWorkLimit);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('\n'), Operations.DefaultDeterminizeWorkLimit);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('\r'), Operations.DefaultDeterminizeWorkLimit);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('\t'), Operations.DefaultDeterminizeWorkLimit);
         AssertSameLanguage(expected, actual);
     }
 
@@ -250,10 +250,10 @@ public class TestRegExpParsing : LuceneTestCase
         Automaton actual = re.ToAutomaton();
         AutomatonTestUtil.AssertMinimalDFA(actual);
         Automaton expected = Automata.MakeAnyChar();
-        expected = AutomatonTestUtil.Minus(expected, Automata.MakeCharRange('a', 'z'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = AutomatonTestUtil.Minus(expected, Automata.MakeCharRange('A', 'Z'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = AutomatonTestUtil.Minus(expected, Automata.MakeCharRange('0', '9'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('_'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeCharRange('a', 'z'), Operations.DefaultDeterminizeWorkLimit);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeCharRange('A', 'Z'), Operations.DefaultDeterminizeWorkLimit);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeCharRange('0', '9'), Operations.DefaultDeterminizeWorkLimit);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('_'), Operations.DefaultDeterminizeWorkLimit);
         AssertSameLanguage(expected, actual);
     }
 
@@ -316,7 +316,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestEmpty()
     {
-        RegExp re = new RegExp("#", RegExp.EMPTY);
+        RegExp re = new RegExp("#", RegExp.Empty);
         AssertEquals("#", re.ToString());
         AssertEquals("REGEXP_EMPTY\n", re.ToStringTree());
         Automaton actual = re.ToAutomaton();
@@ -490,7 +490,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestCaseInsensitiveString()
     {
-        RegExp re = new RegExp("boo", RegExp.NONE, RegExp.CASE_INSENSITIVE);
+        RegExp re = new RegExp("boo", RegExp.None, RegExp.CaseInsensitive);
         AssertEquals("\"boo\"", re.ToString());
         AssertEquals("REGEXP_STRING string=boo\n", re.ToStringTree());
         Automaton actual = re.ToAutomaton();
@@ -588,7 +588,7 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestAutomaton()
     {
         AutomatonProvider myProvider = new AnonymousAutomatonProvider().GetAutomaton;
-        RegExp re = new RegExp("<myletter>", RegExp.ALL);
+        RegExp re = new RegExp("<myletter>", RegExp.All);
         AssertEquals("<myletter>", re.ToString());
         AssertEquals("REGEXP_AUTOMATON\n", re.ToStringTree());
         AssertEquals(Set.Of("myletter"), re.GetIdentifiers());
@@ -608,7 +608,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestAutomatonMap()
     {
-        RegExp re = new RegExp("<myletter>", RegExp.ALL);
+        RegExp re = new RegExp("<myletter>", RegExp.All);
         AssertEquals("<myletter>", re.ToString());
         AssertEquals("REGEXP_AUTOMATON\n", re.ToStringTree());
         AssertEquals(Set.Of("myletter"), re.GetIdentifiers());
@@ -621,7 +621,7 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestAutomatonIOException()
     {
         AutomatonProvider myProvider = new AnonymousAutomatonProvider1().GetAutomaton;
-        RegExp re = new RegExp("<myletter>", RegExp.ALL);
+        RegExp re = new RegExp("<myletter>", RegExp.All);
         AssertEquals("<myletter>", re.ToString());
         AssertEquals("REGEXP_AUTOMATON\n", re.ToStringTree());
         AssertEquals(Set.Of("myletter"), re.GetIdentifiers());
@@ -641,7 +641,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestAutomatonNotFound()
     {
-        RegExp re = new RegExp("<bogus>", RegExp.ALL);
+        RegExp re = new RegExp("<bogus>", RegExp.All);
         AssertEquals("<bogus>", re.ToString());
         AssertEquals("REGEXP_AUTOMATON\n", re.ToStringTree());
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
@@ -662,14 +662,14 @@ public class TestRegExpParsing : LuceneTestCase
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new RegExp("bogus", RegExp.ALL, 1);
+            new RegExp("bogus", RegExp.All, 1);
         });
     }
 
     private void AssertSameLanguage(Automaton expected, Automaton actual)
     {
-        expected = Operations.Determinize(expected, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        actual = Operations.Determinize(actual, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        expected = Operations.Determinize(expected, Operations.DefaultDeterminizeWorkLimit);
+        actual = Operations.Determinize(actual, Operations.DefaultDeterminizeWorkLimit);
         bool result = AutomatonTestUtil.SameLanguage(expected, actual);
         if (result == false)
         {

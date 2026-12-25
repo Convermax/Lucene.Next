@@ -61,41 +61,41 @@ namespace Lucene.Codecs.Lucene99;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
 {
-    internal static readonly string META_CODEC_NAME = "Lucene99HnswVectorsFormatMeta";
-    internal static readonly string VECTOR_INDEX_CODEC_NAME = "Lucene99HnswVectorsFormatIndex";
-    internal static readonly string META_EXTENSION = "vem";
-    internal static readonly string VECTOR_INDEX_EXTENSION = "vex";
-    public static readonly int VERSION_START = 0;
-    public static readonly int VERSION_GROUPVARINT = 1;
-    public static readonly int VERSION_CURRENT = VERSION_GROUPVARINT;
+    internal static readonly string MetaCodecName = "Lucene99HnswVectorsFormatMeta";
+    internal static readonly string VectorIndexCodecName = "Lucene99HnswVectorsFormatIndex";
+    internal static readonly string MetaExtension = "vem";
+    internal static readonly string VectorIndexExtension = "vex";
+    public static readonly int VersionStart = 0;
+    public static readonly int VersionGroupvarint = 1;
+    public static readonly int VersionCurrent = VersionGroupvarint;
     /// <summary>
     /// <para>
     /// A maximum configurable maximum max conn.
     /// </para>
     /// <para>
-    /// NOTE: We eagerly populate `float[MAX_CONN*2]` and `int[MAX_CONN*2]`, so exceptionally large
+    /// NOTE: We eagerly populate `float[MaxConn*2]` and `int[MaxConn*2]`, so exceptionally large
     /// numbers here will use an inordinate amount of heap
     /// </para>
     /// </summary>
-    public static readonly int MAXIMUM_MAX_CONN = 512;
+    public static readonly int MaximumMaxConn = 512;
     /// <summary>
     /// Default number of maximum connections per node
     /// </summary>
-    public static readonly int DEFAULT_MAX_CONN = HnswGraphBuilder.DEFAULT_MAX_CONN;
+    public static readonly int DefaultMaxConn = HnswGraphBuilder.DefaultMaxConn;
     /// <summary>
     /// The maximum size of the queue to maintain while searching during graph construction. This
-    /// maximum value preserves the ratio of the `DEFAULT_BEAM_WIDTH`/`DEFAULT_MAX_CONN` (i.e. `6.25 *
+    /// maximum value preserves the ratio of the `DefaultBeamWidth`/`DefaultMaxConn` (i.e. `6.25 *
     /// 16 = 3200`).
     /// </summary>
-    public static readonly int MAXIMUM_BEAM_WIDTH = 3200;
+    public static readonly int MaximumBeamWidth = 3200;
     /// <summary>
     /// Default number of the size of the queue maintained while searching during a graph construction.
     /// </summary>
-    public static readonly int DEFAULT_BEAM_WIDTH = HnswGraphBuilder.DEFAULT_BEAM_WIDTH;
+    public static readonly int DefaultBeamWidth = HnswGraphBuilder.DefaultBeamWidth;
     /// <summary>
     /// Default to use single-thread merge
     /// </summary>
-    public static readonly int DEFAULT_NUM_MERGE_WORKER = 1;
+    public static readonly int DefaultNumMergeWorker = 1;
     /// <summary>
     /// <para>
     /// Minimum estimated search effort (in terms of expected visited nodes) required before building
@@ -115,16 +115,16 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// Default: <c>100</c>
     /// </para>
     /// </summary>
-    public static readonly int HNSW_GRAPH_THRESHOLD = 100;
-    internal static readonly int DIRECT_MONOTONIC_BLOCK_SHIFT = 16;
+    public static readonly int HnswGraphThreshold = 100;
+    internal static readonly int DirectMonotonicBlockShift = 16;
     /// <summary>
     /// Controls how many of the nearest neighbor candidates are connected to the new node. Defaults to
-    /// <see cref="Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN"/>. See <see cref="HnswGraph"/> for more details.
+    /// <see cref="Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat.DefaultMaxConn"/>. See <see cref="HnswGraph"/> for more details.
     /// </summary>
     private readonly int maxConn;
     /// <summary>
     /// The number of candidate neighbors to track while searching the graph for each newly inserted
-    /// node. Defaults to <see cref="Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH"/>. See <see cref="HnswGraph"/>
+    /// node. Defaults to <see cref="Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat.DefaultBeamWidth"/>. See <see cref="HnswGraph"/>
     /// for details.
     /// </summary>
     private readonly int beamWidth;
@@ -136,7 +136,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     private readonly TaskExecutor mergeExec;
     /// <summary>
     /// The threshold to use to bypass HNSW graph building for tiny segments in terms of k for a graph
-    /// i.e. number of docs to match the query (default is <see cref="Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat.HNSW_GRAPH_THRESHOLD"/>).
+    /// i.e. number of docs to match the query (default is <see cref="Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat.HnswGraphThreshold"/>).
     ///
     /// <list type="bullet">
     /// <item><description>0 indicates that the graph is always built.</description></item>
@@ -149,7 +149,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Constructs a format using default graph construction parameters
     /// </summary>
-    public Lucene99HnswVectorsFormat() : this(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, DEFAULT_NUM_MERGE_WORKER, null, HNSW_GRAPH_THRESHOLD, VERSION_CURRENT)
+    public Lucene99HnswVectorsFormat() : this(DefaultMaxConn, DefaultBeamWidth, DefaultNumMergeWorker, null, HnswGraphThreshold, VersionCurrent)
     {
     }
 
@@ -158,7 +158,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// </summary>
     /// <param name = "maxConn">the maximum number of connections to a node in the HNSW graph</param>
     /// <param name = "beamWidth">the size of the queue maintained during graph construction.</param>
-    public Lucene99HnswVectorsFormat(int maxConn, int beamWidth) : this(maxConn, beamWidth, DEFAULT_NUM_MERGE_WORKER, null, HNSW_GRAPH_THRESHOLD, VERSION_CURRENT)
+    public Lucene99HnswVectorsFormat(int maxConn, int beamWidth) : this(maxConn, beamWidth, DefaultNumMergeWorker, null, HnswGraphThreshold, VersionCurrent)
     {
     }
 
@@ -169,7 +169,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// <param name = "beamWidth">the size of the queue maintained during graph construction.</param>
     /// <param name = "tinySegmentsThreshold">the expected number of vector operations to return k nearest
     ///     neighbors of the current graph size</param>
-    public Lucene99HnswVectorsFormat(int maxConn, int beamWidth, int tinySegmentsThreshold) : this(maxConn, beamWidth, DEFAULT_NUM_MERGE_WORKER, null, tinySegmentsThreshold, VERSION_CURRENT)
+    public Lucene99HnswVectorsFormat(int maxConn, int beamWidth, int tinySegmentsThreshold) : this(maxConn, beamWidth, DefaultNumMergeWorker, null, tinySegmentsThreshold, VersionCurrent)
     {
     }
 
@@ -182,7 +182,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     ///     larger than 1, a non-null <see cref="ExecutorService"/> must be passed as mergeExec</param>
     /// <param name="mergeExec">the <see cref="ExecutorService"/> that will be used by ALL vector writers that are
     ///     generated by this format to do the merge. If null, the configured <c>MergeScheduler.GetIntraMergeExecutor(MergePolicy.OneMerge)</c> is used.</param>
-    public Lucene99HnswVectorsFormat(int maxConn, int beamWidth, int numMergeWorkers, ExecutorService mergeExec) : this(maxConn, beamWidth, numMergeWorkers, mergeExec, HNSW_GRAPH_THRESHOLD, VERSION_CURRENT)
+    public Lucene99HnswVectorsFormat(int maxConn, int beamWidth, int numMergeWorkers, ExecutorService mergeExec) : this(maxConn, beamWidth, numMergeWorkers, mergeExec, HnswGraphThreshold, VersionCurrent)
     {
     }
 
@@ -198,7 +198,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     ///     generated by this format to do the merge. If null, the configured <c>MergeScheduler.GetIntraMergeExecutor(MergePolicy.OneMerge)</c> is used.</param>
     /// <param name="tinySegmentsThreshold">the expected number of vector operations to return k nearest
     ///     neighbors of the current graph size</param>
-    public Lucene99HnswVectorsFormat(int maxConn, int beamWidth, int numMergeWorkers, ExecutorService mergeExec, int tinySegmentsThreshold) : this(maxConn, beamWidth, numMergeWorkers, mergeExec, tinySegmentsThreshold, VERSION_CURRENT)
+    public Lucene99HnswVectorsFormat(int maxConn, int beamWidth, int numMergeWorkers, ExecutorService mergeExec, int tinySegmentsThreshold) : this(maxConn, beamWidth, numMergeWorkers, mergeExec, tinySegmentsThreshold, VersionCurrent)
     {
     }
 
@@ -216,14 +216,14 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// <param name="writeVersion">the version used for the writer to encode docID's (VarInt=0, GroupVarInt=1)</param>
     internal Lucene99HnswVectorsFormat(int maxConn, int beamWidth, int numMergeWorkers, ExecutorService mergeExec, int tinySegmentsThreshold, int writeVersion) : base("Lucene99HnswVectorsFormat")
     {
-        if (maxConn <= 0 || maxConn > MAXIMUM_MAX_CONN)
+        if (maxConn <= 0 || maxConn > MaximumMaxConn)
         {
-            throw new ArgumentException("maxConn must be positive and less than or equal to " + MAXIMUM_MAX_CONN + "; maxConn=" + maxConn);
+            throw new ArgumentException("maxConn must be positive and less than or equal to " + MaximumMaxConn + "; maxConn=" + maxConn);
         }
 
-        if (beamWidth <= 0 || beamWidth > MAXIMUM_BEAM_WIDTH)
+        if (beamWidth <= 0 || beamWidth > MaximumBeamWidth)
         {
-            throw new ArgumentException("beamWidth must be positive and less than or equal to " + MAXIMUM_BEAM_WIDTH + "; beamWidth=" + beamWidth);
+            throw new ArgumentException("beamWidth must be positive and less than or equal to " + MaximumBeamWidth + "; beamWidth=" + beamWidth);
         }
 
         this.maxConn = maxConn;
@@ -253,7 +253,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
 
     public override KnnVectorsReader FieldsReader(SegmentReadState state)
     {
-        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.FieldsReader(state.WithHints(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, DataAccessHint.RANDOM)));
+        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.FieldsReader(state.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Random)));
     }
 
     public override int GetMaxDimensions(string fieldName)

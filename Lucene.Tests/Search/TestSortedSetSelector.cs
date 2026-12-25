@@ -16,18 +16,18 @@ public class TestSortedSetSelector : LuceneTestCase
         Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("foo")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MAX));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.Max));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'baz' comes before 'foo'
         AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -43,18 +43,18 @@ public class TestSortedSetSelector : LuceneTestCase
         Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("foo")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        Sort sort = new Sort(new SortedSetSortField("value", true, SortedSetSelector.Type.MAX));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedSetSortField("value", true, SortedSetSelector.Type.Max));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'baz' comes before 'foo'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -68,24 +68,24 @@ public class TestSortedSetSelector : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("foo")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
-        doc.Add(NewStringField("id", "3", Field.Store.YES));
+        doc.Add(NewStringField("id", "3", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MAX, SortField.STRING_FIRST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.Max, SortField.StringFirst);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null comes first
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -101,24 +101,24 @@ public class TestSortedSetSelector : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("foo")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
-        doc.Add(NewStringField("id", "3", Field.Store.YES));
+        doc.Add(NewStringField("id", "3", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MAX, SortField.STRING_LAST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.Max, SortField.StringLast);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // 'baz' comes before 'foo'
         AssertEquals("3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -135,18 +135,18 @@ public class TestSortedSetSelector : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MAX));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.Max));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -161,21 +161,21 @@ public class TestSortedSetSelector : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MIN));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MiddleMin));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'b' comes before 'c'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -193,18 +193,18 @@ public class TestSortedSetSelector : LuceneTestCase
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        Sort sort = new Sort(new SortedSetSortField("value", true, SortedSetSelector.Type.MIDDLE_MIN));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedSetSortField("value", true, SortedSetSelector.Type.MiddleMin));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'b' comes before 'c'
         AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -218,26 +218,26 @@ public class TestSortedSetSelector : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewStringField("id", "3", Field.Store.YES));
+        doc.Add(NewStringField("id", "3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MIN, SortField.STRING_FIRST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MiddleMin, SortField.StringFirst);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null comes first
         AssertEquals("3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -253,26 +253,26 @@ public class TestSortedSetSelector : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewStringField("id", "3", Field.Store.YES));
+        doc.Add(NewStringField("id", "3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MIN, SortField.STRING_LAST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MiddleMin, SortField.StringLast);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // 'b' comes before 'c'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -289,18 +289,18 @@ public class TestSortedSetSelector : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MIN));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MiddleMin));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -318,18 +318,18 @@ public class TestSortedSetSelector : LuceneTestCase
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MAX));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MiddleMax));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'b' comes before 'c'
         AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -344,21 +344,21 @@ public class TestSortedSetSelector : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        Sort sort = new Sort(new SortedSetSortField("value", true, SortedSetSelector.Type.MIDDLE_MAX));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedSetSortField("value", true, SortedSetSelector.Type.MiddleMax));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'b' comes before 'c'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -372,26 +372,26 @@ public class TestSortedSetSelector : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewStringField("id", "3", Field.Store.YES));
+        doc.Add(NewStringField("id", "3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MAX, SortField.STRING_FIRST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MiddleMax, SortField.StringFirst);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // null comes first
         AssertEquals("3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -407,26 +407,26 @@ public class TestSortedSetSelector : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewStringField("id", "3", Field.Store.YES));
+        doc.Add(NewStringField("id", "3", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MAX, SortField.STRING_LAST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MiddleMax, SortField.StringLast);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // 'b' comes before 'c'
         AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -443,18 +443,18 @@ public class TestSortedSetSelector : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MAX));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MiddleMax));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -465,22 +465,22 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMinIntoBitSetAtOrPastUpTo()
     {
-        DoTestIntoBitSetAtOrPastUpTo(SortedSetSelector.Type.MIN, "a", "e");
+        DoTestIntoBitSetAtOrPastUpTo(SortedSetSelector.Type.Min, "a", "e");
     }
 
     public virtual void TestMaxIntoBitSetAtOrPastUpTo()
     {
-        DoTestIntoBitSetAtOrPastUpTo(SortedSetSelector.Type.MAX, "d", "f");
+        DoTestIntoBitSetAtOrPastUpTo(SortedSetSelector.Type.Max, "d", "f");
     }
 
     public virtual void TestMiddleMinIntoBitSetAtOrPastUpTo()
     {
-        DoTestIntoBitSetAtOrPastUpTo(SortedSetSelector.Type.MIDDLE_MIN, "b", "e");
+        DoTestIntoBitSetAtOrPastUpTo(SortedSetSelector.Type.MiddleMin, "b", "e");
     }
 
     public virtual void TestMiddleMaxIntoBitSetAtOrPastUpTo()
     {
-        DoTestIntoBitSetAtOrPastUpTo(SortedSetSelector.Type.MIDDLE_MAX, "c", "f");
+        DoTestIntoBitSetAtOrPastUpTo(SortedSetSelector.Type.MiddleMax, "c", "f");
     }
 
     private void DoTestIntoBitSetAtOrPastUpTo(SortedSetSelector.Type type, string expected0, string expected1)

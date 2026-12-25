@@ -9,9 +9,9 @@ public abstract class BaseLatLonShapeDocValueTestCase : BaseLatLonSpatialTestCas
     {
         return new ShapeField.QueryRelation[]
         {
-            ShapeField.QueryRelation.INTERSECTS,
-            ShapeField.QueryRelation.WITHIN,
-            ShapeField.QueryRelation.DISJOINT
+            ShapeField.QueryRelation.Intersects,
+            ShapeField.QueryRelation.Within,
+            ShapeField.QueryRelation.Disjoint
         };
     }
 

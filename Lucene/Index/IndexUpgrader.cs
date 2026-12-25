@@ -30,7 +30,7 @@ namespace Lucene.Index;
 /// </summary>
 public sealed class IndexUpgrader
 {
-    private static readonly string LOG_PREFIX = "IndexUpgrader";
+    private static readonly string LogPrefix = "IndexUpgrader";
     [SuppressForbidden(reason: "System.out required: command line tool")]
     private static void PrintUsage()
     {
@@ -177,25 +177,25 @@ public sealed class IndexUpgrader
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             InfoStream infoStream = iwc.GetInfoStream();
-            if (infoStream.IsEnabled(LOG_PREFIX))
+            if (infoStream.IsEnabled(LogPrefix))
             {
-                infoStream.Message(LOG_PREFIX, "Upgrading all pre-" + Version.LATEST + " segments of index directory '" + dir + "' to version " + Version.LATEST + "...");
+                infoStream.Message(LogPrefix, "Upgrading all pre-" + Version.Latest + " segments of index directory '" + dir + "' to version " + Version.Latest + "...");
             }
 
             w.ForceMerge(1);
-            if (infoStream.IsEnabled(LOG_PREFIX))
+            if (infoStream.IsEnabled(LogPrefix))
             {
-                infoStream.Message(LOG_PREFIX, "All segments upgraded to version " + Version.LATEST);
-                infoStream.Message(LOG_PREFIX, "Enforcing commit to rewrite all index metadata...");
+                infoStream.Message(LogPrefix, "All segments upgraded to version " + Version.Latest);
+                infoStream.Message(LogPrefix, "Enforcing commit to rewrite all index metadata...");
             }
 
             w.SetLiveCommitData(w.GetLiveCommitData()); // fake change to enforce a commit (e.g. if index has no segments)
             if (Asserts.Enabled && !w.HasUncommittedChanges())
                 throw new InvalidOperationException("w.HasUncommittedChanges()");
             w.Commit();
-            if (infoStream.IsEnabled(LOG_PREFIX))
+            if (infoStream.IsEnabled(LogPrefix))
             {
-                infoStream.Message(LOG_PREFIX, "Committed upgraded metadata to index.");
+                infoStream.Message(LogPrefix, "Committed upgraded metadata to index.");
             }
         }
     }

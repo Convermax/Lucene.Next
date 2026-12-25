@@ -37,7 +37,7 @@ public class LongFieldSource : FieldCacheSource
 
     public override SortField GetSortField(bool reverse)
     {
-        return new SortField(field, SortFieldType.LONG, reverse);
+        return new SortField(field, SortFieldType.Long, reverse);
     }
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)

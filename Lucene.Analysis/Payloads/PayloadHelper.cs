@@ -14,7 +14,7 @@ public class PayloadHelper
 
     public static byte[] EncodeFloat(float payload, byte[] data, int offset)
     {
-        BitUtil.VH_BE_FLOAT.Set(data, offset, payload);
+        BitUtil.VhBeFloat.Set(data, offset, payload);
         return data;
     }
 
@@ -25,7 +25,7 @@ public class PayloadHelper
 
     public static byte[] EncodeInt(int payload, byte[] data, int offset)
     {
-        BitUtil.VH_BE_INT.Set(data, offset, payload);
+        BitUtil.VhBeInt.Set(data, offset, payload);
         return data;
     }
 
@@ -47,11 +47,11 @@ public class PayloadHelper
     /// <seealso cref="EncodeFloat(float)"/>
     public static float DecodeFloat(byte[] bytes, int offset)
     {
-        return (float)BitUtil.VH_BE_FLOAT.Get(bytes, offset);
+        return (float)BitUtil.VhBeFloat.Get(bytes, offset);
     }
 
     public static int DecodeInt(byte[] bytes, int offset)
     {
-        return (int)BitUtil.VH_BE_INT.Get(bytes, offset);
+        return (int)BitUtil.VhBeInt.Get(bytes, offset);
     }
 }

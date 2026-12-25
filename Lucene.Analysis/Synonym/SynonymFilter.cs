@@ -47,7 +47,7 @@ namespace Lucene.Analysis.Synonym;
 [Obsolete("Obsolete")]
 public sealed class SynonymFilter : TokenFilter
 {
-    public static readonly string TYPE_SYNONYM = "SYNONYM";
+    public static readonly string TypeSynonym = "SYNONYM";
     private readonly SynonymMap synonyms;
     private readonly bool ignoreCase;
     private readonly int rollBufferSize;
@@ -351,7 +351,7 @@ public sealed class SynonymFilter : TokenFilter
 
             // See if the FST wants to continue matching (ie, needs to
             // see the next input token):
-            if (fst.FindTargetArc(SynonymMap.WORD_SEPARATOR, scratchArc, scratchArc, fstReader) == null)
+            if (fst.FindTargetArc(SynonymMap.WordSeparator, scratchArc, scratchArc, fstReader) == null)
             {
                 // No further rules can match here; we're done
                 // searching for matching rules starting at the
@@ -418,7 +418,7 @@ public sealed class SynonymFilter : TokenFilter
             int outputUpto = nextRead;
             for (int chIDX = lastStart; chIDX <= chEnd; chIDX++)
             {
-                if (chIDX == chEnd || scratchChars.CharAt(chIDX) == SynonymMap.WORD_SEPARATOR)
+                if (chIDX == chEnd || scratchChars.CharAt(chIDX) == SynonymMap.WordSeparator)
                 {
                     int outputLen = chIDX - lastStart;
                     // Caller is not allowed to have empty string in
@@ -540,7 +540,7 @@ public sealed class SynonymFilter : TokenFilter
                     CharsRef output = outputs.PullNext();
                     ClearAttributes();
                     termAtt.CopyBuffer(output.chars, output.offset, output.length);
-                    typeAtt.SetType(TYPE_SYNONYM);
+                    typeAtt.SetType(TypeSynonym);
                     int endOffset = outputs.GetLastEndOffset();
                     if (endOffset == -1)
                     {
@@ -590,7 +590,7 @@ public sealed class SynonymFilter : TokenFilter
                     // Keep offset from last input token:
                     offsetAtt.SetOffset(lastStartOffset, lastEndOffset);
                     termAtt.CopyBuffer(output.chars, output.offset, output.length);
-                    typeAtt.SetType(TYPE_SYNONYM);
+                    typeAtt.SetType(TypeSynonym);
                     // System.out.println("  set posIncr=" + outputs.posIncr + " outputs=" + outputs);
                     posIncrAtt.SetPositionIncrement(posIncr);
                     // System.out.println("  return token=" + termAtt.toString());

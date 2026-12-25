@@ -9,19 +9,19 @@ public class TestFieldInfos : LuceneTestCase
     public virtual void DoTestFieldInfos()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
         Document d1 = new Document();
         for (int subi = 0; subi < 15; subi++)
         {
-            d1.Add(new StringField("f" + subi, "v" + subi, Field.Store.YES));
+            d1.Add(new StringField("f" + subi, "v" + subi, Field.Store.Yes));
         }
 
         writer.AddDocument(d1);
         writer.Commit();
         Document d2 = new Document();
-        d2.Add(new StringField("f0", "v0", Field.Store.YES));
-        d2.Add(new StringField("f15", "v15", Field.Store.YES));
-        d2.Add(new StringField("f16", "v16", Field.Store.YES));
+        d2.Add(new StringField("f0", "v0", Field.Store.Yes));
+        d2.Add(new StringField("f15", "v15", Field.Store.Yes));
+        d2.Add(new StringField("f16", "v16", Field.Store.Yes));
         writer.AddDocument(d2);
         writer.Commit();
         Document d3 = new Document();
@@ -72,7 +72,7 @@ public class TestFieldInfos : LuceneTestCase
     public virtual void TestFieldAttributes()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
         FieldType type1 = new FieldType();
         type1.SetStored(true);
         type1.PutAttribute("testKey1", "testValue1");
@@ -123,7 +123,7 @@ public class TestFieldInfos : LuceneTestCase
     public virtual void TestFieldAttributesSingleSegment()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
         Document d1 = new Document();
         FieldType type1 = new FieldType();
         type1.SetStored(true);
@@ -166,7 +166,7 @@ public class TestFieldInfos : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         IndexReader reader = DirectoryReader.Open(writer);
         FieldInfos actual = FieldInfos.GetMergedFieldInfos(reader);
-        AssertSame(FieldInfos.EMPTY, actual);
+        AssertSame(FieldInfos.Empty, actual);
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -177,11 +177,11 @@ public class TestFieldInfos : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document d1 = new Document();
-        d1.Add(new StringField("f1", "v1", Field.Store.YES));
+        d1.Add(new StringField("f1", "v1", Field.Store.Yes));
         writer.AddDocument(d1);
         writer.Commit();
         Document d2 = new Document();
-        d2.Add(new StringField("f2", "v2", Field.Store.YES));
+        d2.Add(new StringField("f2", "v2", Field.Store.Yes));
         writer.AddDocument(d2);
         writer.Commit();
         writer.ForceMerge(1);
@@ -200,13 +200,13 @@ public class TestFieldInfos : LuceneTestCase
         FieldInfos.FieldNumbers fieldNumbers = new FieldInfos.FieldNumbers("softDeletes", "parentDoc");
         for (int i = 0; i < 10; i++)
         {
-            fieldNumbers.AddOrGet(new FieldInfo("field" + i, -1, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+            fieldNumbers.AddOrGet(new FieldInfo("field" + i, -1, false, false, false, IndexOptions.None, DocValuesType.None, DocValuesSkipIndexType.None, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, false, false));
         }
 
-        int idx = fieldNumbers.AddOrGet(new FieldInfo("EleventhField", -1, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+        int idx = fieldNumbers.AddOrGet(new FieldInfo("EleventhField", -1, false, false, false, IndexOptions.None, DocValuesType.None, DocValuesSkipIndexType.None, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, false, false));
         AssertEquals("Field numbers 0 through 9 were allocated", 10, idx);
         fieldNumbers.Clear();
-        idx = fieldNumbers.AddOrGet(new FieldInfo("PostClearField", -1, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+        idx = fieldNumbers.AddOrGet(new FieldInfo("PostClearField", -1, false, false, false, IndexOptions.None, DocValuesType.None, DocValuesSkipIndexType.None, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, false, false));
         AssertEquals("Field numbers should reset after clear()", 0, idx);
     }
 }

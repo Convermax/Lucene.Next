@@ -13,16 +13,16 @@ namespace Lucene.Codecs.SimpleText;
 /// </summary>
 internal sealed class SimpleTextBKDWriter : IDisposable
 {
-    public static readonly string CODEC_NAME = "BKD";
-    public static readonly int VERSION_START = 0;
-    public static readonly int VERSION_COMPRESSED_DOC_IDS = 1;
-    public static readonly int VERSION_COMPRESSED_VALUES = 2;
-    public static readonly int VERSION_IMPLICIT_SPLIT_DIM_1D = 3;
-    public static readonly int VERSION_CURRENT = VERSION_IMPLICIT_SPLIT_DIM_1D;
+    public static readonly string CodecName = "BKD";
+    public static readonly int VersionStart = 0;
+    public static readonly int VersionCompressedDocIds = 1;
+    public static readonly int VersionCompressedValues = 2;
+    public static readonly int VersionImplicitSplitDim1d = 3;
+    public static readonly int VersionCurrent = VersionImplicitSplitDim1d;
     /// <summary>
     /// Default maximum heap to use, before spilling to (slower) disk
     /// </summary>
-    public static readonly float DEFAULT_MAX_MB_SORT_IN_HEAP = 16.0F;
+    public static readonly float DefaultMaxMbSortInHeap = 16.0F;
     /// <summary>
     /// How many dimensions we are storing at the leaf (data) nodes
     /// </summary>
@@ -265,7 +265,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
     }
 
@@ -481,7 +481,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
     private void CheckMaxLeafNodeCount(int numLeaves)
     {
-        if ((1 + config.bytesPerDim) * (long)numLeaves > ArrayUtil.MAX_ARRAY_LENGTH)
+        if ((1 + config.bytesPerDim) * (long)numLeaves > ArrayUtil.MaxArrayLength)
         {
             throw new InvalidOperationException("too many nodes; increase config.maxPointsInLeafNode (currently " + config.maxPointsInLeafNode + ") and reindex");
         }
@@ -565,38 +565,38 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// </summary>
     private void WriteIndex(IndexOutput @out, long[] leafBlockFPs, byte[] splitPackedValues, int maxPointsInLeafNode)
     {
-        Write(@out, NUM_DATA_DIMS);
+        Write(@out, NumDataDims);
         WriteInt(@out, config.numDims);
         Newline(@out);
-        Write(@out, NUM_INDEX_DIMS);
+        Write(@out, NumIndexDims);
         WriteInt(@out, config.numIndexDims);
         Newline(@out);
-        Write(@out, BYTES_PER_DIM);
+        Write(@out, BytesPerDim);
         WriteInt(@out, config.bytesPerDim);
         Newline(@out);
-        Write(@out, MAX_LEAF_POINTS);
+        Write(@out, MaxLeafPoints);
         WriteInt(@out, maxPointsInLeafNode);
         Newline(@out);
-        Write(@out, INDEX_COUNT);
+        Write(@out, IndexCount);
         WriteInt(@out, leafBlockFPs.Length);
         Newline(@out);
-        Write(@out, MIN_VALUE);
+        Write(@out, MinValue);
         BytesRef br = new BytesRef(minPackedValue, 0, minPackedValue.Length);
         Write(@out, br.ToString());
         Newline(@out);
-        Write(@out, MAX_VALUE);
+        Write(@out, MaxValue);
         br = new BytesRef(maxPackedValue, 0, maxPackedValue.Length);
         Write(@out, br.ToString());
         Newline(@out);
-        Write(@out, POINT_COUNT);
+        Write(@out, PointCount);
         WriteLong(@out, pointCount);
         Newline(@out);
-        Write(@out, DOC_COUNT);
+        Write(@out, DocCount);
         WriteInt(@out, docsSeen.Cardinality());
         Newline(@out);
         for (int i = 0; i < leafBlockFPs.Length; i++)
         {
-            Write(@out, BLOCK_FP);
+            Write(@out, BlockFp);
             WriteLong(@out, leafBlockFPs[i]);
             Newline(@out);
         }
@@ -606,15 +606,15 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         int count = splitPackedValues.Length / (1 + config.bytesPerDim);
         if (Asserts.Enabled && !(count == leafBlockFPs.Length))
             throw new InvalidOperationException("count==leafBlockFPs.length");
-        Write(@out, SPLIT_COUNT);
+        Write(@out, SplitCount);
         WriteInt(@out, count);
         Newline(@out);
         for (int i = 0; i < count; i++)
         {
-            Write(@out, SPLIT_DIM);
+            Write(@out, SplitDim);
             WriteInt(@out, splitPackedValues[i * (1 + config.bytesPerDim)] & 0xff);
             Newline(@out);
-            Write(@out, SPLIT_VALUE);
+            Write(@out, SplitValue);
             br = new BytesRef(splitPackedValues, 1 + (i * (1 + config.bytesPerDim)), config.bytesPerDim);
             Write(@out, br.ToString());
             Newline(@out);
@@ -623,12 +623,12 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
     internal void WriteLeafBlockDocs(IndexOutput @out, int[] docIDs, int start, int count)
     {
-        Write(@out, BLOCK_COUNT);
+        Write(@out, BlockCount);
         WriteInt(@out, count);
         Newline(@out);
         for (int i = 0; i < count; i++)
         {
-            Write(@out, BLOCK_DOC_ID);
+            Write(@out, BlockDocId);
             WriteInt(@out, docIDs[start + i]);
             Newline(@out);
         }
@@ -640,7 +640,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         {
             BytesRef packedValue = packedValues(i);
             // NOTE: we don't do prefix coding, so we ignore commonPrefixLengths
-            Write(@out, BLOCK_VALUE);
+            Write(@out, BlockValue);
             Write(@out, packedValue.ToString());
             Newline(@out);
         }

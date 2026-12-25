@@ -16,8 +16,8 @@ namespace Lucene.Codecs.Lucene99;
 /// </summary>
 public class TestVectorAccessHints : LuceneTestCase
 {
-    private static readonly int DIM = 8;
-    private static readonly string FIELD = "field";
+    private static readonly int Dim = 8;
+    private static readonly string FieldName = "field";
 
     /// <summary>
     /// The vectors the graph build scores against, reopened from the segment the merge just wrote.
@@ -28,7 +28,7 @@ public class TestVectorAccessHints : LuceneTestCase
         using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         {
             // threshold 0: always build the graph, whatever the segment size
-            using (IndexWriter w = new IndexWriter(dir, WriterConfig(new Lucene99HnswVectorsFormat(Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 0))))
+            using (IndexWriter w = new IndexWriter(dir, WriterConfig(new Lucene99HnswVectorsFormat(Lucene99HnswVectorsFormat.DefaultMaxConn, Lucene99HnswVectorsFormat.DefaultBeamWidth, 0))))
             {
                 for (int segment = 0; segment < 2; segment++)
                 {
@@ -40,7 +40,7 @@ public class TestVectorAccessHints : LuceneTestCase
                 w.ForceMerge(1);
             }
 
-            AssertVectorHints(opens.EndingWith(Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION), opens);
+            AssertVectorHints(opens.EndingWith(Lucene99FlatVectorsFormat.VectorDataExtension), opens);
         }
     }
 
@@ -54,7 +54,7 @@ public class TestVectorAccessHints : LuceneTestCase
         {
             // an asymmetric encoding quantizes the query side differently, which is what makes the merge
             // write these query vectors to a temporary file
-            using (IndexWriter w = new IndexWriter(dir, WriterConfig(new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, null, 0))))
+            using (IndexWriter w = new IndexWriter(dir, WriterConfig(new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.SingleBitQueryNibble, Lucene99HnswVectorsFormat.DefaultMaxConn, Lucene99HnswVectorsFormat.DefaultBeamWidth, 1, null, 0))))
             {
                 for (int segment = 0; segment < 2; segment++)
                 {
@@ -96,7 +96,7 @@ public class TestVectorAccessHints : LuceneTestCase
             }
 
             opens.Clear();
-            new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer()).FieldsReader(FlatReadState(dir, IOContext.DEFAULT)).Dispose();
+            new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer()).FieldsReader(FlatReadState(dir, IOContext.Default)).Dispose();
 
             foreach (Open open in VectorFileOpens(opens))
             {
@@ -120,11 +120,11 @@ public class TestVectorAccessHints : LuceneTestCase
             }
 
             opens.Clear();
-            new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer()).FieldsReader(FlatReadState(dir, IOContext.DEFAULT.WithHints(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, DataAccessHint.SEQUENTIAL))).Dispose();
+            new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer()).FieldsReader(FlatReadState(dir, IOContext.Default.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Sequential))).Dispose();
 
             foreach (Open open in VectorFileOpens(opens))
             {
-                AssertEquals("the format ignored what the caller asked for: " + open, DataAccessHint.SEQUENTIAL, open.Hint());
+                AssertEquals("the format ignored what the caller asked for: " + open, DataAccessHint.Sequential, open.Hint());
             }
         }
     }
@@ -153,15 +153,15 @@ public class TestVectorAccessHints : LuceneTestCase
             MatcherAssert.AssertThat("no quantized vectors were opened: " + opens, quantized, Not(Empty()));
             foreach (Open open in quantized)
             {
-                if (open.context.Hints().Contains(ReadOnceHint.INSTANCE) == false)
+                if (open.context.Hints().Contains(ReadOnceHint.Instance) == false)
                 {
-                    AssertEquals("the quantized vectors are scored in graph order: " + open, DataAccessHint.RANDOM, open.Hint());
+                    AssertEquals("the quantized vectors are scored in graph order: " + open, DataAccessHint.Random, open.Hint());
                 }
             }
 
             foreach (Open open in VectorFileOpens(opens))
             {
-                AssertEquals("the raw vectors are rescored at random: " + open, DataAccessHint.RANDOM, open.Hint());
+                AssertEquals("the raw vectors are rescored at random: " + open, DataAccessHint.Random, open.Hint());
             }
         }
     }
@@ -179,14 +179,14 @@ public class TestVectorAccessHints : LuceneTestCase
                 AddDocuments(w, 16);
             }
 
-            foreach (string extension in ListUtils.Of(Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION, Lucene99HnswVectorsFormat.VECTOR_INDEX_EXTENSION))
+            foreach (string extension in ListUtils.Of(Lucene99FlatVectorsFormat.VectorDataExtension, Lucene99HnswVectorsFormat.VectorIndexExtension))
             {
                 IList<Open> written = creates.EndingWith(extension);
                 MatcherAssert.AssertThat("nothing was created: " + creates, written, Not(Empty()));
                 foreach (Open create in written)
                 {
-                    MatcherAssert.AssertThat("created without saying it holds vectors: " + create, create.context.Hints(), HasItem(FileDataHint.KNN_VECTORS));
-                    MatcherAssert.AssertThat("the vectors a graph searches are worth keeping: " + create, create.context.Hints(), Not(HasItem(NoReuseHint.INSTANCE)));
+                    MatcherAssert.AssertThat("created without saying it holds vectors: " + create, create.context.Hints(), HasItem(FileDataHint.KnnVectors));
+                    MatcherAssert.AssertThat("the vectors a graph searches are worth keeping: " + create, create.context.Hints(), Not(HasItem(NoReuseHint.Instance)));
                 }
             }
         }
@@ -205,18 +205,18 @@ public class TestVectorAccessHints : LuceneTestCase
                 AddDocuments(w, 16);
             }
 
-            IList<Open> raw = creates.EndingWith(Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION);
+            IList<Open> raw = creates.EndingWith(Lucene99FlatVectorsFormat.VectorDataExtension);
             MatcherAssert.AssertThat("no raw vectors were created: " + creates, raw, Not(Empty()));
             foreach (Open create in raw)
             {
-                MatcherAssert.AssertThat("the raw vectors are only read back to rescore: " + create, create.context.Hints(), HasItem(NoReuseHint.INSTANCE));
+                MatcherAssert.AssertThat("the raw vectors are only read back to rescore: " + create, create.context.Hints(), HasItem(NoReuseHint.Instance));
             }
 
             IList<Open> quantized = creates.EndingWith("veq");
             MatcherAssert.AssertThat("no quantized vectors created: " + creates, quantized, Not(Empty()));
             foreach (Open create in quantized)
             {
-                MatcherAssert.AssertThat("the quantized vectors a graph searches are worth keeping: " + create, create.context.Hints(), Not(HasItem(NoReuseHint.INSTANCE)));
+                MatcherAssert.AssertThat("the quantized vectors a graph searches are worth keeping: " + create, create.context.Hints(), Not(HasItem(NoReuseHint.Instance)));
             }
         }
     }
@@ -227,7 +227,7 @@ public class TestVectorAccessHints : LuceneTestCase
     private static SegmentReadState FlatReadState(Directory dir, IOContext context)
     {
         SegmentInfo info = SegmentInfos.ReadLatestCommit(dir).Info(0).info;
-        FieldInfos fieldInfos = info.GetCodec().FieldInfosFormat().Read(dir, info, "", IOContext.DEFAULT);
+        FieldInfos fieldInfos = info.GetCodec().FieldInfosFormat().Read(dir, info, "", IOContext.Default);
         return new SegmentReadState(dir, info, fieldInfos, context, "Lucene99HnswVectorsFormat_0");
     }
 
@@ -236,7 +236,7 @@ public class TestVectorAccessHints : LuceneTestCase
     /// </summary>
     private static IList<Open> VectorFileOpens(Opens opens)
     {
-        IList<Open> vectorOpens = opens.EndingWith(Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION).Stream().Filter(open => open.context.Hints().Contains(ReadOnceHint.INSTANCE) == false).ToList();
+        IList<Open> vectorOpens = opens.EndingWith(Lucene99FlatVectorsFormat.VectorDataExtension).Stream().Filter(open => open.context.Hints().Contains(ReadOnceHint.Instance) == false).ToList();
         MatcherAssert.AssertThat("no vectors were opened: " + opens, vectorOpens, Not(Empty()));
         return vectorOpens;
     }
@@ -247,7 +247,7 @@ public class TestVectorAccessHints : LuceneTestCase
         foreach (Open open in allOpens)
         {
             // integrity checks read the file once, front to back, and say so with READONCE
-            if (open.context.Hints().Contains(ReadOnceHint.INSTANCE) == false)
+            if (open.context.Hints().Contains(ReadOnceHint.Instance) == false)
             {
                 vectorOpens.Add(open);
             }
@@ -256,8 +256,8 @@ public class TestVectorAccessHints : LuceneTestCase
         MatcherAssert.AssertThat("no vectors were opened: " + opens, vectorOpens, Not(Empty()));
         foreach (Open open in vectorOpens)
         {
-            MatcherAssert.AssertThat("opened without saying it holds vectors: " + open, open.context.Hints(), HasItem(FileDataHint.KNN_VECTORS));
-            MatcherAssert.AssertThat("opened without saying how it is read: " + open, open.context.Hints(), HasItem(DataAccessHint.RANDOM));
+            MatcherAssert.AssertThat("opened without saying it holds vectors: " + open, open.context.Hints(), HasItem(FileDataHint.KnnVectors));
+            MatcherAssert.AssertThat("opened without saying how it is read: " + open, open.context.Hints(), HasItem(DataAccessHint.Random));
         }
     }
 
@@ -275,7 +275,7 @@ public class TestVectorAccessHints : LuceneTestCase
         for (int i = 0; i < count; i++)
         {
             Document doc = new Document();
-            doc.Add(new KnnFloatVectorField(FIELD, BaseKnnVectorsFormatTestCase.RandomNormalizedVector(DIM), VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField(FieldName, BaseKnnVectorsFormatTestCase.RandomNormalizedVector(Dim), VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc);
         }
     }

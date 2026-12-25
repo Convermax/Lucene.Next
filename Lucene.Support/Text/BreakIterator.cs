@@ -5,7 +5,7 @@ namespace Lucene.Support;
 
 public abstract class BreakIterator : ICloneable
 {
-    public static int DONE => -1;
+    public static int Done => -1;
 
     private string text = string.Empty;
     private int[] boundaries = new[] { 0 };
@@ -33,7 +33,7 @@ public abstract class BreakIterator : ICloneable
 
     public int Current()
     {
-        return pos < 0 || pos >= boundaries.Length ? DONE : boundaries[pos];
+        return pos < 0 || pos >= boundaries.Length ? Done : boundaries[pos];
     }
 
     public bool IsBoundary(int offset)
@@ -55,7 +55,7 @@ public abstract class BreakIterator : ICloneable
         if (pos + 1 >= boundaries.Length)
         {
             pos = boundaries.Length - 1;
-            return DONE;
+            return Done;
         }
         return boundaries[++pos];
     }
@@ -75,7 +75,7 @@ public abstract class BreakIterator : ICloneable
         if (nextIdx >= boundaries.Length)
         {
             pos = boundaries.Length - 1;
-            return DONE;
+            return Done;
         }
         pos = nextIdx;
         return boundaries[pos];
@@ -99,7 +99,7 @@ public abstract class BreakIterator : ICloneable
             return;
         }
         var sb = new StringBuilder(length);
-        for (char c = newText.First(); c != CharacterIterator.DONE; c = newText.Next())
+        for (char c = newText.First(); c != CharacterIterator.Done; c = newText.Next())
             sb.Append(c);
         SetText(sb.ToString());
     }

@@ -23,11 +23,11 @@ public class TestMaxFailuresRule : WithNestedTests
 
     public class Nested : WithNestedTests.AbstractNestedTest
     {
-        public static readonly int TOTAL_ITERS = 500;
-        public static readonly int DESIRED_FAILURES = TOTAL_ITERS / 10;
+        public static readonly int TotalIters = 500;
+        public static readonly int DesiredFailures = TotalIters / 10;
         private int numFails = 0;
         private int numIters = 0;
-        [Repeat(iterations: TOTAL_ITERS)]
+        [Repeat(iterations: TotalIters)]
         public virtual void TestFailSometimes()
         {
             numIters++;
@@ -35,7 +35,7 @@ public class TestMaxFailuresRule : WithNestedTests
             if (fail)
                 numFails++;
             // some seeds are really lucky ... so cheat.
-            if (numFails < DESIRED_FAILURES && DESIRED_FAILURES <= TOTAL_ITERS - numIters)
+            if (numFails < DesiredFailures && DesiredFailures <= TotalIters - numIters)
             {
                 fail = true;
             }
@@ -100,7 +100,7 @@ public class TestMaxFailuresRule : WithNestedTests
     //[ThreadLeakLingering(linger: 500)]
     public class Nested2 : WithNestedTests.AbstractNestedTest
     {
-        public static readonly int TOTAL_ITERS = 10;
+        public static readonly int TotalIters = 10;
         public static CountDownLatch die;
         public static ThreadWrapper zombie;
         public static int testNum;
@@ -113,7 +113,7 @@ public class TestMaxFailuresRule : WithNestedTests
             testNum = 0;
         }
 
-        [Repeat(iterations: TOTAL_ITERS)]
+        [Repeat(iterations: TotalIters)]
         public virtual void TestLeaveZombie()
         {
             if (++testNum == 2)
@@ -157,7 +157,7 @@ public class TestMaxFailuresRule : WithNestedTests
         }
 
         base.prevSysOut.Println(results.ToString());
-        JUnitAssert.AssertEquals(Nested2.TOTAL_ITERS, result.GetRunCount());
+        JUnitAssert.AssertEquals(Nested2.TotalIters, result.GetRunCount());
         JUnitAssert.AssertEquals(results.ToString(), "SFAAAAAAAA", results.ToString());
     }
 

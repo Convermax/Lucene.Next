@@ -8,7 +8,7 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
 {
     protected override ShapeType GetShapeType()
     {
-        return ShapeType.POINT;
+        return ShapeType.Point;
     }
 
     protected override XYPoint[] NextShape()
@@ -38,21 +38,21 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
 
     protected override Validator GetValidator()
     {
-        return new MultiPointValidator(ENCODER);
+        return new MultiPointValidator(encoder);
     }
 
     protected class MultiPointValidator : Validator
     {
-        internal TestXYPointShapeQueries.PointValidator POINTVALIDATOR;
+        internal TestXYPointShapeQueries.PointValidator Pointvalidator;
         internal MultiPointValidator(Encoder encoder) : base(encoder)
         {
-            POINTVALIDATOR = new TestXYPointShapeQueries.PointValidator(encoder);
+            Pointvalidator = new TestXYPointShapeQueries.PointValidator(encoder);
         }
 
         public override Validator SetRelation(ShapeField.QueryRelation relation)
         {
             base.SetRelation(relation);
-            POINTVALIDATOR.queryRelation = relation;
+            Pointvalidator.queryRelation = relation;
             return this;
         }
 
@@ -61,26 +61,26 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
             XYPoint[] points = (XYPoint[])shape;
             foreach (XYPoint p in points)
             {
-                bool b = POINTVALIDATOR.TestComponentQuery(query, p);
-                if (b == true && queryRelation == QueryRelation.INTERSECTS)
+                bool b = Pointvalidator.TestComponentQuery(query, p);
+                if (b == true && queryRelation == QueryRelation.Intersects)
                 {
                     return true;
                 }
-                else if (b == true && queryRelation == QueryRelation.CONTAINS)
+                else if (b == true && queryRelation == QueryRelation.Contains)
                 {
                     return true;
                 }
-                else if (b == false && queryRelation == QueryRelation.DISJOINT)
+                else if (b == false && queryRelation == QueryRelation.Disjoint)
                 {
                     return false;
                 }
-                else if (b == false && queryRelation == QueryRelation.WITHIN)
+                else if (b == false && queryRelation == QueryRelation.Within)
                 {
                     return false;
                 }
             }
 
-            return queryRelation != QueryRelation.INTERSECTS && queryRelation != QueryRelation.CONTAINS;
+            return queryRelation != QueryRelation.Intersects && queryRelation != QueryRelation.Contains;
         }
     }
 

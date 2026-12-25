@@ -42,7 +42,7 @@ public class TestIndexManyDocuments : LuceneTestCase
             while (count.GetAndIncrement() < numDocs)
             {
                 Document doc = new Document();
-                doc.Add(NewTextField("field", "text", Field.Store.NO));
+                doc.Add(NewTextField("field", "text", Field.Store.No));
                 try
                 {
                     w.AddDocument(doc);

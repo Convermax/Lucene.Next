@@ -22,26 +22,26 @@ public class TestMatchesIterator : MatchesTestBase
 
     public virtual void TestTermQuery()
     {
-        Term t = new Term(FIELD_WITH_OFFSETS, "w1");
+        Term t = new Term(FieldWithOffsets, "w1");
         Query q = NamedMatches.WrapQuery("q", new TermQuery(t));
-        CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2 }, new[] { 1, 0, 0, 0, 2 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 4 } });
-        CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 1, 1, 1, 1, 0, 0 });
-        AssertIsLeafMatch(q, FIELD_WITH_OFFSETS);
+        CheckMatches(q, FieldWithOffsets, new int[][] { new[] { 0, 0, 0, 0, 2 }, new[] { 1, 0, 0, 0, 2 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 4 } });
+        CheckLabelCount(q, FieldWithOffsets, new int[] { 1, 1, 1, 1, 0, 0 });
+        AssertIsLeafMatch(q, FieldWithOffsets);
         CheckSubMatches(q, new string[][] { new[] { "q" }, new[] { "q" }, new[] { "q" }, new[] { "q" }, new string[] { }, new string[] { } });
     }
 
     public virtual void TestTermQueryNoStoredOffsets()
     {
-        Query q = new TermQuery(new Term(FIELD_NO_OFFSETS, "w1"));
-        CheckMatches(q, FIELD_NO_OFFSETS, new int[][] { new[] { 0, 0, 0, -1, -1 }, new[] { 1, 0, 0, -1, -1 }, new[] { 2, 0, 0, -1, -1 }, new[] { 3, 0, 0, -1, -1, 2, 2, -1, -1 }, new[] { 4 } });
+        Query q = new TermQuery(new Term(FieldNoOffsets, "w1"));
+        CheckMatches(q, FieldNoOffsets, new int[][] { new[] { 0, 0, 0, -1, -1 }, new[] { 1, 0, 0, -1, -1 }, new[] { 2, 0, 0, -1, -1 }, new[] { 3, 0, 0, -1, -1, 2, 2, -1, -1 }, new[] { 4 } });
     }
 
     public virtual void TestTermQueryNoPositions()
     {
         foreach (string field in new string[]
         {
-            FIELD_DOCS_ONLY,
-            FIELD_FREQS
+            FieldDocsOnly,
+            FieldFreqs
         }
 
         )
@@ -53,12 +53,12 @@ public class TestMatchesIterator : MatchesTestBase
 
     public virtual void TestDisjunction()
     {
-        Query w1 = NamedMatches.WrapQuery("w1", new TermQuery(new Term(FIELD_WITH_OFFSETS, "w1")));
-        Query w3 = NamedMatches.WrapQuery("w3", new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")));
-        Query q = new BooleanQuery.Builder().Add(w1, Occur.SHOULD).Add(w3, Occur.SHOULD).Build();
-        CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 1, 0, 0, 0, 2, 1, 1, 3, 5, 3, 3, 9, 11 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8, 5, 5, 15, 17 }, new[] { 4 } });
-        CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 2, 2, 1, 2, 0, 0 });
-        AssertIsLeafMatch(q, FIELD_WITH_OFFSETS);
+        Query w1 = NamedMatches.WrapQuery("w1", new TermQuery(new Term(FieldWithOffsets, "w1")));
+        Query w3 = NamedMatches.WrapQuery("w3", new TermQuery(new Term(FieldWithOffsets, "w3")));
+        Query q = new BooleanQuery.Builder().Add(w1, Occur.Should).Add(w3, Occur.Should).Build();
+        CheckMatches(q, FieldWithOffsets, new int[][] { new[] { 0, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 1, 0, 0, 0, 2, 1, 1, 3, 5, 3, 3, 9, 11 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8, 5, 5, 15, 17 }, new[] { 4 } });
+        CheckLabelCount(q, FieldWithOffsets, new int[] { 2, 2, 1, 2, 0, 0 });
+        AssertIsLeafMatch(q, FieldWithOffsets);
         CheckSubMatches(q, new string[][] { new[] { "w1", "w3" }, new[] { "w1", "w3" }, new[] { "w1" }, new[] { "w1", "w3" }, new string[] { }, new string[] { } });
     }
 
@@ -66,49 +66,49 @@ public class TestMatchesIterator : MatchesTestBase
     {
         foreach (string field in new string[]
         {
-            FIELD_DOCS_ONLY,
-            FIELD_FREQS
+            FieldDocsOnly,
+            FieldFreqs
         }
 
         )
         {
-            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), Occur.SHOULD).Add(new TermQuery(new Term(field, "w3")), Occur.SHOULD).Build();
+            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), Occur.Should).Add(new TermQuery(new Term(field, "w3")), Occur.Should).Build();
             CheckNoPositionsMatches(q, field, new bool[] { true, true, true, true, false });
         }
     }
 
     public virtual void TestReqOpt()
     {
-        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w1")), Occur.SHOULD).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), Occur.MUST).Build();
-        CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 1, 0, 0, 0, 2, 1, 1, 3, 5, 3, 3, 9, 11 }, new[] { 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8, 5, 5, 15, 17 }, new[] { 4 } });
-        CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 2, 2, 0, 2, 0, 0 });
+        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FieldWithOffsets, "w1")), Occur.Should).Add(new TermQuery(new Term(FieldWithOffsets, "w3")), Occur.Must).Build();
+        CheckMatches(q, FieldWithOffsets, new int[][] { new[] { 0, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 1, 0, 0, 0, 2, 1, 1, 3, 5, 3, 3, 9, 11 }, new[] { 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8, 5, 5, 15, 17 }, new[] { 4 } });
+        CheckLabelCount(q, FieldWithOffsets, new int[] { 2, 2, 0, 2, 0, 0 });
     }
 
     public virtual void TestReqOptNoPositions()
     {
         foreach (string field in new string[]
         {
-            FIELD_DOCS_ONLY,
-            FIELD_FREQS
+            FieldDocsOnly,
+            FieldFreqs
         }
 
         )
         {
-            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), Occur.SHOULD).Add(new TermQuery(new Term(field, "w3")), Occur.MUST).Build();
+            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), Occur.Should).Add(new TermQuery(new Term(field, "w3")), Occur.Must).Build();
             CheckNoPositionsMatches(q, field, new bool[] { true, true, false, true, false });
         }
     }
 
     public virtual void TestMinShouldMatch()
     {
-        Query w1 = NamedMatches.WrapQuery("w1", new TermQuery(new Term(FIELD_WITH_OFFSETS, "w1")));
-        Query w3 = NamedMatches.WrapQuery("w3", new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")));
-        Query w4 = new TermQuery(new Term(FIELD_WITH_OFFSETS, "w4"));
-        Query xx = NamedMatches.WrapQuery("xx", new TermQuery(new Term(FIELD_WITH_OFFSETS, "xx")));
-        Query q = new BooleanQuery.Builder().Add(w3, Occur.SHOULD).Add(new BooleanQuery.Builder().Add(w1, Occur.SHOULD).Add(w4, Occur.SHOULD).Add(xx, Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), Occur.SHOULD).Build();
-        CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2, 2, 2, 6, 8, 3, 3, 9, 11 }, new[] { 1, 1, 1, 3, 5, 3, 3, 9, 11 }, new[] { 2, 0, 0, 0, 2, 1, 1, 3, 5, 4, 4, 12, 14 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8, 3, 3, 9, 11, 5, 5, 15, 17 }, new[] { 4 } });
-        CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 3, 1, 3, 3, 0, 0 });
-        AssertIsLeafMatch(q, FIELD_WITH_OFFSETS);
+        Query w1 = NamedMatches.WrapQuery("w1", new TermQuery(new Term(FieldWithOffsets, "w1")));
+        Query w3 = NamedMatches.WrapQuery("w3", new TermQuery(new Term(FieldWithOffsets, "w3")));
+        Query w4 = new TermQuery(new Term(FieldWithOffsets, "w4"));
+        Query xx = NamedMatches.WrapQuery("xx", new TermQuery(new Term(FieldWithOffsets, "xx")));
+        Query q = new BooleanQuery.Builder().Add(w3, Occur.Should).Add(new BooleanQuery.Builder().Add(w1, Occur.Should).Add(w4, Occur.Should).Add(xx, Occur.Should).SetMinimumNumberShouldMatch(2).Build(), Occur.Should).Build();
+        CheckMatches(q, FieldWithOffsets, new int[][] { new[] { 0, 0, 0, 0, 2, 2, 2, 6, 8, 3, 3, 9, 11 }, new[] { 1, 1, 1, 3, 5, 3, 3, 9, 11 }, new[] { 2, 0, 0, 0, 2, 1, 1, 3, 5, 4, 4, 12, 14 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8, 3, 3, 9, 11, 5, 5, 15, 17 }, new[] { 4 } });
+        CheckLabelCount(q, FieldWithOffsets, new int[] { 3, 1, 3, 3, 0, 0 });
+        AssertIsLeafMatch(q, FieldWithOffsets);
         CheckSubMatches(q, new string[][] { new[] { "w1", "w3" }, new[] { "w3" }, new[] { "w1", "xx" }, new[] { "w1", "w3" }, new string[] { }, new string[] { } });
     }
 
@@ -116,73 +116,73 @@ public class TestMatchesIterator : MatchesTestBase
     {
         foreach (string field in new string[]
         {
-            FIELD_FREQS,
-            FIELD_DOCS_ONLY
+            FieldFreqs,
+            FieldDocsOnly
         }
 
         )
         {
-            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), Occur.SHOULD).Add(new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), Occur.SHOULD).Add(new TermQuery(new Term(field, "w4")), Occur.SHOULD).Add(new TermQuery(new Term(field, "xx")), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), Occur.SHOULD).Build();
+            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), Occur.Should).Add(new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), Occur.Should).Add(new TermQuery(new Term(field, "w4")), Occur.Should).Add(new TermQuery(new Term(field, "xx")), Occur.Should).SetMinimumNumberShouldMatch(2).Build(), Occur.Should).Build();
             CheckNoPositionsMatches(q, field, new bool[] { true, true, true, true, false });
         }
     }
 
     public virtual void TestExclusion()
     {
-        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), Occur.SHOULD).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "zz")), Occur.MUST_NOT).Build();
-        CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 2, 2, 6, 8 }, new[] { 1 }, new[] { 2 }, new[] { 3, 5, 5, 15, 17 }, new[] { 4 } });
+        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FieldWithOffsets, "w3")), Occur.Should).Add(new TermQuery(new Term(FieldWithOffsets, "zz")), Occur.MustNot).Build();
+        CheckMatches(q, FieldWithOffsets, new int[][] { new[] { 0, 2, 2, 6, 8 }, new[] { 1 }, new[] { 2 }, new[] { 3, 5, 5, 15, 17 }, new[] { 4 } });
     }
 
     public virtual void TestExclusionNoPositions()
     {
         foreach (string field in new string[]
         {
-            FIELD_FREQS,
-            FIELD_DOCS_ONLY
+            FieldFreqs,
+            FieldDocsOnly
         }
 
         )
         {
-            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), Occur.SHOULD).Add(new TermQuery(new Term(field, "zz")), Occur.MUST_NOT).Build();
+            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), Occur.Should).Add(new TermQuery(new Term(field, "zz")), Occur.MustNot).Build();
             CheckNoPositionsMatches(q, field, new bool[] { true, false, false, true, false });
         }
     }
 
     public virtual void TestConjunction()
     {
-        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), Occur.MUST).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w4")), Occur.MUST).Build();
-        CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 2, 2, 6, 8, 3, 3, 9, 11 }, new[] { 1 }, new[] { 2 }, new[] { 3, 3, 3, 9, 11, 5, 5, 15, 17 }, new[] { 4 } });
+        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FieldWithOffsets, "w3")), Occur.Must).Add(new TermQuery(new Term(FieldWithOffsets, "w4")), Occur.Must).Build();
+        CheckMatches(q, FieldWithOffsets, new int[][] { new[] { 0, 2, 2, 6, 8, 3, 3, 9, 11 }, new[] { 1 }, new[] { 2 }, new[] { 3, 3, 3, 9, 11, 5, 5, 15, 17 }, new[] { 4 } });
     }
 
     public virtual void TestConjunctionNoPositions()
     {
         foreach (string field in new string[]
         {
-            FIELD_FREQS,
-            FIELD_DOCS_ONLY
+            FieldFreqs,
+            FieldDocsOnly
         }
 
         )
         {
-            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), Occur.MUST).Add(new TermQuery(new Term(field, "w4")), Occur.MUST).Build();
+            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), Occur.Must).Add(new TermQuery(new Term(field, "w4")), Occur.Must).Build();
             CheckNoPositionsMatches(q, field, new bool[] { true, false, false, true, false });
         }
     }
 
     public virtual void TestWildcards()
     {
-        Query q = new PrefixQuery(new Term(FIELD_WITH_OFFSETS, "x"));
-        CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2, 1, 1, 3, 5 }, new[] { 3 }, new[] { 4 } });
-        Query rq = new RegexpQuery(new Term(FIELD_WITH_OFFSETS, "w[1-2]"));
-        CheckMatches(rq, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2, 1, 1, 3, 5 }, new[] { 1, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 2, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 3, 0, 0, 0, 2, 1, 1, 3, 5, 2, 2, 6, 8, 4, 4, 12, 14 }, new[] { 4 } });
-        CheckLabelCount(rq, FIELD_WITH_OFFSETS, new int[] { 1, 1, 1, 1, 0 });
-        AssertIsLeafMatch(rq, FIELD_WITH_OFFSETS);
+        Query q = new PrefixQuery(new Term(FieldWithOffsets, "x"));
+        CheckMatches(q, FieldWithOffsets, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2, 1, 1, 3, 5 }, new[] { 3 }, new[] { 4 } });
+        Query rq = new RegexpQuery(new Term(FieldWithOffsets, "w[1-2]"));
+        CheckMatches(rq, FieldWithOffsets, new int[][] { new[] { 0, 0, 0, 0, 2, 1, 1, 3, 5 }, new[] { 1, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 2, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 3, 0, 0, 0, 2, 1, 1, 3, 5, 2, 2, 6, 8, 4, 4, 12, 14 }, new[] { 4 } });
+        CheckLabelCount(rq, FieldWithOffsets, new int[] { 1, 1, 1, 1, 0 });
+        AssertIsLeafMatch(rq, FieldWithOffsets);
     }
 
     public virtual void TestNoMatchWildcards()
     {
-        Query nomatch = new PrefixQuery(new Term(FIELD_WITH_OFFSETS, "wibble"));
-        IMatches matches = searcher.CreateWeight(searcher.Rewrite(nomatch), ScoreMode.COMPLETE_NO_SCORES, 1).Matches(searcher.leafContexts[0], 0);
+        Query nomatch = new PrefixQuery(new Term(FieldWithOffsets, "wibble"));
+        IMatches matches = searcher.CreateWeight(searcher.Rewrite(nomatch), ScoreMode.CompleteNoScores, 1).Matches(searcher.leafContexts[0], 0);
         AssertNull(matches);
     }
 
@@ -190,8 +190,8 @@ public class TestMatchesIterator : MatchesTestBase
     {
         foreach (string field in new string[]
         {
-            FIELD_FREQS,
-            FIELD_DOCS_ONLY
+            FieldFreqs,
+            FieldDocsOnly
         }
 
         )
@@ -203,17 +203,17 @@ public class TestMatchesIterator : MatchesTestBase
 
     public virtual void TestSynonymQuery()
     {
-        Query q = new SynonymQuery.Builder(FIELD_WITH_OFFSETS).AddTerm(new Term(FIELD_WITH_OFFSETS, "w1")).AddTerm(new Term(FIELD_WITH_OFFSETS, "w2")).Build();
-        CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2, 1, 1, 3, 5 }, new[] { 1, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 2, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 3, 0, 0, 0, 2, 1, 1, 3, 5, 2, 2, 6, 8, 4, 4, 12, 14 }, new[] { 4 } });
-        AssertIsLeafMatch(q, FIELD_WITH_OFFSETS);
+        Query q = new SynonymQuery.Builder(FieldWithOffsets).AddTerm(new Term(FieldWithOffsets, "w1")).AddTerm(new Term(FieldWithOffsets, "w2")).Build();
+        CheckMatches(q, FieldWithOffsets, new int[][] { new[] { 0, 0, 0, 0, 2, 1, 1, 3, 5 }, new[] { 1, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 2, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 3, 0, 0, 0, 2, 1, 1, 3, 5, 2, 2, 6, 8, 4, 4, 12, 14 }, new[] { 4 } });
+        AssertIsLeafMatch(q, FieldWithOffsets);
     }
 
     public virtual void TestSynonymQueryNoPositions()
     {
         foreach (string field in new string[]
         {
-            FIELD_FREQS,
-            FIELD_DOCS_ONLY
+            FieldFreqs,
+            FieldDocsOnly
         }
 
         )
@@ -225,13 +225,13 @@ public class TestMatchesIterator : MatchesTestBase
 
     public virtual void TestMultipleFields()
     {
-        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term("id", "1")), Occur.SHOULD).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), Occur.MUST).Build();
-        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.COMPLETE, 1);
+        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term("id", "1")), Occur.Should).Add(new TermQuery(new Term(FieldWithOffsets, "w3")), Occur.Must).Build();
+        Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);
         LeafReaderContext ctx = searcher.leafContexts[ReaderUtil.SubIndex(1, searcher.leafContexts)];
         IMatches m = w.Matches(ctx, 1 - ctx.docBase);
         AssertNotNull(m);
         CheckFieldMatches(m.GetMatches("id"), new int[] { -1, 0, 0, -1, -1 });
-        CheckFieldMatches(m.GetMatches(FIELD_WITH_OFFSETS), new int[] { -1, 1, 1, 3, 5, 3, 3, 9, 11 });
+        CheckFieldMatches(m.GetMatches(FieldWithOffsets), new int[] { -1, 1, 1, 3, 5, 3, 3, 9, 11 });
         AssertNull(m.GetMatches("bogus"));
         HashSet<string> fields = new HashSet<string>();
         foreach (string field in m)
@@ -240,76 +240,76 @@ public class TestMatchesIterator : MatchesTestBase
         }
 
         AssertEquals(2, fields.Count);
-        AssertTrue(fields.Contains(FIELD_WITH_OFFSETS));
+        AssertTrue(fields.Contains(FieldWithOffsets));
         AssertTrue(fields.Contains("id"));
         AssertEquals(2, AssertingMatches.UnWrap(m).GetSubMatches().Count);
     }
 
     public virtual void TestSloppyPhraseQueryWithRepeats()
     {
-        PhraseQuery pq = new PhraseQuery(10, FIELD_WITH_OFFSETS, "phrase", "sentence", "sentence");
-        CheckMatches(pq, FIELD_WITH_OFFSETS, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 1, 6, 2, 43, 2, 11, 9, 75, 5, 11, 28, 75, 6, 11, 35, 75 } });
-        CheckLabelCount(pq, FIELD_WITH_OFFSETS, new int[] { 0, 0, 0, 0, 1 });
-        AssertIsLeafMatch(pq, FIELD_WITH_OFFSETS);
+        PhraseQuery pq = new PhraseQuery(10, FieldWithOffsets, "phrase", "sentence", "sentence");
+        CheckMatches(pq, FieldWithOffsets, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 1, 6, 2, 43, 2, 11, 9, 75, 5, 11, 28, 75, 6, 11, 35, 75 } });
+        CheckLabelCount(pq, FieldWithOffsets, new int[] { 0, 0, 0, 0, 1 });
+        AssertIsLeafMatch(pq, FieldWithOffsets);
     }
 
     public virtual void TestSloppyPhraseQuery()
     {
-        PhraseQuery pq = new PhraseQuery(4, FIELD_WITH_OFFSETS, "a", "sentence");
-        CheckMatches(pq, FIELD_WITH_OFFSETS, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 0, 2, 0, 17, 6, 9, 35, 59, 9, 11, 58, 75 } });
-        AssertIsLeafMatch(pq, FIELD_WITH_OFFSETS);
+        PhraseQuery pq = new PhraseQuery(4, FieldWithOffsets, "a", "sentence");
+        CheckMatches(pq, FieldWithOffsets, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 0, 2, 0, 17, 6, 9, 35, 59, 9, 11, 58, 75 } });
+        AssertIsLeafMatch(pq, FieldWithOffsets);
     }
 
     public virtual void TestExactPhraseQuery()
     {
-        PhraseQuery pq = new PhraseQuery(FIELD_WITH_OFFSETS, "phrase", "sentence");
-        CheckMatches(pq, FIELD_WITH_OFFSETS, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 1, 2, 2, 17, 5, 6, 28, 43, 10, 11, 60, 75 } });
-        Term a = new Term(FIELD_WITH_OFFSETS, "a");
-        Term s = new Term(FIELD_WITH_OFFSETS, "sentence");
+        PhraseQuery pq = new PhraseQuery(FieldWithOffsets, "phrase", "sentence");
+        CheckMatches(pq, FieldWithOffsets, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 1, 2, 2, 17, 5, 6, 28, 43, 10, 11, 60, 75 } });
+        Term a = new Term(FieldWithOffsets, "a");
+        Term s = new Term(FieldWithOffsets, "sentence");
         PhraseQuery pq2 = new PhraseQuery.Builder().Add(a).Add(s, 2).Build();
-        CheckMatches(pq2, FIELD_WITH_OFFSETS, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 0, 2, 0, 17, 9, 11, 58, 75 } });
-        AssertIsLeafMatch(pq2, FIELD_WITH_OFFSETS);
+        CheckMatches(pq2, FieldWithOffsets, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 0, 2, 0, 17, 9, 11, 58, 75 } });
+        AssertIsLeafMatch(pq2, FieldWithOffsets);
     }
 
     public virtual void TestSloppyMultiPhraseQuery()
     {
-        Term p = new Term(FIELD_WITH_OFFSETS, "phrase");
-        Term s = new Term(FIELD_WITH_OFFSETS, "sentence");
-        Term i = new Term(FIELD_WITH_OFFSETS, "iterations");
+        Term p = new Term(FieldWithOffsets, "phrase");
+        Term s = new Term(FieldWithOffsets, "sentence");
+        Term i = new Term(FieldWithOffsets, "iterations");
         MultiPhraseQuery mpq = new MultiPhraseQuery.Builder().Add(p).Add(new Term[] { s, i }).SetSlop(4).Build();
-        CheckMatches(mpq, FIELD_WITH_OFFSETS, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 1, 2, 2, 17, 5, 6, 28, 43, 5, 7, 28, 54, 10, 11, 60, 75 } });
-        AssertIsLeafMatch(mpq, FIELD_WITH_OFFSETS);
+        CheckMatches(mpq, FieldWithOffsets, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 1, 2, 2, 17, 5, 6, 28, 43, 5, 7, 28, 54, 10, 11, 60, 75 } });
+        AssertIsLeafMatch(mpq, FieldWithOffsets);
     }
 
     public virtual void TestExactMultiPhraseQuery()
     {
-        MultiPhraseQuery mpq = new MultiPhraseQuery.Builder().Add(new Term(FIELD_WITH_OFFSETS, "sentence")).Add(new Term[] { new Term(FIELD_WITH_OFFSETS, "with"), new Term(FIELD_WITH_OFFSETS, "iterations") }).Build();
-        CheckMatches(mpq, FIELD_WITH_OFFSETS, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 2, 3, 9, 22, 6, 7, 35, 54 } });
-        MultiPhraseQuery mpq2 = new MultiPhraseQuery.Builder().Add(new Term[] { new Term(FIELD_WITH_OFFSETS, "a"), new Term(FIELD_WITH_OFFSETS, "many") }).Add(new Term(FIELD_WITH_OFFSETS, "phrase")).Build();
-        CheckMatches(mpq2, FIELD_WITH_OFFSETS, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 0, 1, 0, 8, 4, 5, 23, 34, 9, 10, 58, 66 } });
-        AssertIsLeafMatch(mpq2, FIELD_WITH_OFFSETS);
+        MultiPhraseQuery mpq = new MultiPhraseQuery.Builder().Add(new Term(FieldWithOffsets, "sentence")).Add(new Term[] { new Term(FieldWithOffsets, "with"), new Term(FieldWithOffsets, "iterations") }).Build();
+        CheckMatches(mpq, FieldWithOffsets, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 2, 3, 9, 22, 6, 7, 35, 54 } });
+        MultiPhraseQuery mpq2 = new MultiPhraseQuery.Builder().Add(new Term[] { new Term(FieldWithOffsets, "a"), new Term(FieldWithOffsets, "many") }).Add(new Term(FieldWithOffsets, "phrase")).Build();
+        CheckMatches(mpq2, FieldWithOffsets, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 0, 1, 0, 8, 4, 5, 23, 34, 9, 10, 58, 66 } });
+        AssertIsLeafMatch(mpq2, FieldWithOffsets);
     }
 
     public virtual void TestPointQuery()
     {
-        IndexOrDocValuesQuery pointQuery = new IndexOrDocValuesQuery(IntPoint.NewExactQuery(FIELD_POINT, 10), NumericDocValuesField.NewSlowExactQuery(FIELD_POINT, 10));
-        Term t = new Term(FIELD_WITH_OFFSETS, "w1");
-        Query query = new BooleanQuery.Builder().Add(new TermQuery(t), Occur.MUST).Add(pointQuery, Occur.MUST).Build();
-        CheckMatches(pointQuery, FIELD_WITH_OFFSETS, new int[][] { });
-        CheckMatches(query, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2 }, new[] { 1, 0, 0, 0, 2 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 4 } });
-        pointQuery = new IndexOrDocValuesQuery(IntPoint.NewExactQuery(FIELD_POINT, 11), NumericDocValuesField.NewSlowExactQuery(FIELD_POINT, 11));
-        query = new BooleanQuery.Builder().Add(new TermQuery(t), Occur.MUST).Add(pointQuery, Occur.MUST).Build();
-        CheckMatches(query, FIELD_WITH_OFFSETS, new int[][] { });
-        query = new BooleanQuery.Builder().Add(new TermQuery(t), Occur.MUST).Add(pointQuery, Occur.SHOULD).Build();
-        CheckMatches(query, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2 }, new[] { 1, 0, 0, 0, 2 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 4 } });
+        IndexOrDocValuesQuery pointQuery = new IndexOrDocValuesQuery(IntPoint.NewExactQuery(FieldPoint, 10), NumericDocValuesField.NewSlowExactQuery(FieldPoint, 10));
+        Term t = new Term(FieldWithOffsets, "w1");
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(t), Occur.Must).Add(pointQuery, Occur.Must).Build();
+        CheckMatches(pointQuery, FieldWithOffsets, new int[][] { });
+        CheckMatches(query, FieldWithOffsets, new int[][] { new[] { 0, 0, 0, 0, 2 }, new[] { 1, 0, 0, 0, 2 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 4 } });
+        pointQuery = new IndexOrDocValuesQuery(IntPoint.NewExactQuery(FieldPoint, 11), NumericDocValuesField.NewSlowExactQuery(FieldPoint, 11));
+        query = new BooleanQuery.Builder().Add(new TermQuery(t), Occur.Must).Add(pointQuery, Occur.Must).Build();
+        CheckMatches(query, FieldWithOffsets, new int[][] { });
+        query = new BooleanQuery.Builder().Add(new TermQuery(t), Occur.Must).Add(pointQuery, Occur.Should).Build();
+        CheckMatches(query, FieldWithOffsets, new int[][] { new[] { 0, 0, 0, 0, 2 }, new[] { 1, 0, 0, 0, 2 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 4 } });
     }
 
     public virtual void TestMinimalSeekingWithWildcards()
     {
         SeekCountingLeafReader reader = new SeekCountingLeafReader(GetOnlyLeafReader(this.reader));
         this.searcher = new IndexSearcher(reader);
-        Query query = new PrefixQuery(new Term(FIELD_WITH_OFFSETS, "w"));
-        Weight w = searcher.CreateWeight(query.Rewrite(searcher), ScoreMode.COMPLETE, 1);
+        Query query = new PrefixQuery(new Term(FieldWithOffsets, "w"));
+        Weight w = searcher.CreateWeight(query.Rewrite(searcher), ScoreMode.Complete, 1);
         // docs 0-3 match several different terms here, but we only seek to the first term and
         // then short-cut return; other terms are ignored until we try and iterate over matches
         int[] expectedSeeks = new int[]

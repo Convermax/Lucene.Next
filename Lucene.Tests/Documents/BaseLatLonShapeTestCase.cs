@@ -56,25 +56,25 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
         Rectangle box = GeoTestUtil.NextBox();
-        Query q1 = LatLonShape.NewBoxQuery(FIELD_NAME, QueryRelation.INTERSECTS, box.minLat, box.maxLat, box.minLon, box.maxLon);
-        Query q2 = new LatLonShapeQuery(FIELD_NAME, QueryRelation.INTERSECTS, box);
+        Query q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Intersects, box.minLat, box.maxLat, box.minLon, box.maxLon);
+        Query q2 = new LatLonShapeQuery(FieldName, QueryRelation.Intersects, box);
         AssertEquals(searcher.Count(q1), searcher.Count(q2));
-        q1 = LatLonShape.NewBoxQuery(FIELD_NAME, QueryRelation.WITHIN, box.minLat, box.maxLat, box.minLon, box.maxLon);
-        q2 = new LatLonShapeQuery(FIELD_NAME, QueryRelation.WITHIN, box);
+        q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Within, box.minLat, box.maxLat, box.minLon, box.maxLon);
+        q2 = new LatLonShapeQuery(FieldName, QueryRelation.Within, box);
         AssertEquals(searcher.Count(q1), searcher.Count(q2));
-        q1 = LatLonShape.NewBoxQuery(FIELD_NAME, QueryRelation.CONTAINS, box.minLat, box.maxLat, box.minLon, box.maxLon);
+        q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Contains, box.minLat, box.maxLat, box.minLon, box.maxLon);
         if (box.CrossesDateline())
         {
-            q2 = LatLonShape.NewGeometryQuery(FIELD_NAME, QueryRelation.CONTAINS, box);
+            q2 = LatLonShape.NewGeometryQuery(FieldName, QueryRelation.Contains, box);
         }
         else
         {
-            q2 = new LatLonShapeQuery(FIELD_NAME, QueryRelation.CONTAINS, box);
+            q2 = new LatLonShapeQuery(FieldName, QueryRelation.Contains, box);
         }
 
         AssertEquals(searcher.Count(q1), searcher.Count(q2));
-        q1 = LatLonShape.NewBoxQuery(FIELD_NAME, QueryRelation.DISJOINT, box.minLat, box.maxLat, box.minLon, box.maxLon);
-        q2 = new LatLonShapeQuery(FIELD_NAME, QueryRelation.DISJOINT, box);
+        q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Disjoint, box.minLat, box.maxLat, box.minLon, box.maxLon);
+        q2 = new LatLonShapeQuery(FieldName, QueryRelation.Disjoint, box);
         AssertEquals(searcher.Count(q1), searcher.Count(q2));
         IOUtils.Dispose(w, reader, dir);
     }
@@ -118,7 +118,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
     public virtual void TestLineQueryEqualsAndHashcode()
     {
         Line line = NextLine();
-        ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
+        ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), PointLineRelations);
         string fieldName = "foo";
         Query q1 = NewLineQuery(fieldName, queryRelation, line);
         Query q2 = NewLineQuery(fieldName, queryRelation, line);
@@ -127,7 +127,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         Query q3 = NewLineQuery("bar", queryRelation, line);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
-        ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
+        ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), PointLineRelations);
         Query q4 = NewLineQuery(fieldName, newQueryRelation, line);
         if (queryRelation == newQueryRelation)
         {

@@ -10,16 +10,16 @@ public sealed class NoLockFactory : LockFactory
     /// <summary>
     /// The singleton
     /// </summary>
-    public static readonly NoLockFactory INSTANCE = new NoLockFactory();
+    public static readonly NoLockFactory Instance = new NoLockFactory();
     // visible for AssertingLock!
-    private static readonly NoLock SINGLETON_LOCK = new NoLock();
+    private static readonly NoLock SingletonLock = new NoLock();
     private NoLockFactory()
     {
     }
 
     public override Lock ObtainLock(Directory dir, string lockName)
     {
-        return SINGLETON_LOCK;
+        return SingletonLock;
     }
 
     private class NoLock : Lock

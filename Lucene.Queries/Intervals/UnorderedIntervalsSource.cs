@@ -75,7 +75,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
         int limit = Math.Min(maxGaps, this.maxGaps);
-        return Disjunctions.PullUp(subSources, maxGaps != Disjunctions.UNLIMITED_GAPS, (s) => new UnorderedIntervalsSource(s, limit));
+        return Disjunctions.PullUp(subSources, maxGaps != Disjunctions.UnlimitedGaps, (s) => new UnorderedIntervalsSource(s, limit));
     }
 
     public override int GetHashCode()
@@ -145,7 +145,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 while (this.queue.Count() == subIterators.Length && queue.Top().Start() == start)
                 {
                     IntervalIterator it = queue.Pop();
-                    if (it != null && it.NextInterval() != IntervalIterator.NO_MORE_INTERVALS)
+                    if (it != null && it.NextInterval() != IntervalIterator.NoMoreIntervals)
                     {
                         queue.Add(it);
                         UpdateRightExtreme(it);
@@ -153,7 +153,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 }
 
                 if (this.queue.Count() < subIterators.Length)
-                    return start = end = IntervalIterator.NO_MORE_INTERVALS;
+                    return start = end = IntervalIterator.NoMoreIntervals;
                 // then, minimize it
                 bool accepted = false;
                 int candidateStart, candidateEnd;
@@ -181,7 +181,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
                     }
 
                     IntervalIterator it = queue.Pop();
-                    if (it != null && it.NextInterval() != IntervalIterator.NO_MORE_INTERVALS)
+                    if (it != null && it.NextInterval() != IntervalIterator.NoMoreIntervals)
                     {
                         queue.Add(it);
                         UpdateRightExtreme(it);
@@ -209,7 +209,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
             this.queue.Clear();
             foreach (IntervalIterator it in subIterators)
             {
-                if (it.NextInterval() == NO_MORE_INTERVALS)
+                if (it.NextInterval() == NoMoreIntervals)
                 {
                     break;
                 }

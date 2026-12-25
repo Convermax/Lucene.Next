@@ -20,13 +20,13 @@ public class TestBagOfPostings : LuceneTestCase
         int maxTermsPerDoc = TestUtil.NextInt(Random(), 10, 20);
         bool isSimpleText = "SimpleText".Equals(TestUtil.GetPostingsFormat("field"));
         IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
-        if ((isSimpleText || iwc.GetMergePolicy() is MockRandomMergePolicy) && (TEST_NIGHTLY || RANDOM_MULTIPLIER > 1))
+        if ((isSimpleText || iwc.GetMergePolicy() is MockRandomMergePolicy) && (TestNightly || RandomMultiplier > 1))
         {
             // Otherwise test can take way too long (> 2 hours)
             numTerms /= 2;
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("maxTermsPerDoc=" + maxTermsPerDoc);
             JavaSystem.Out.Println("numTerms=" + numTerms);
@@ -46,7 +46,7 @@ public class TestBagOfPostings : LuceneTestCase
         Directory dir = NewFSDirectory(CreateTempDir("bagofpostings"));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("config: " + iw.w.GetConfig());
             JavaSystem.Out.Println("threadCount=" + threadCount);
@@ -95,7 +95,7 @@ public class TestBagOfPostings : LuceneTestCase
             try
             {
                 Document document = new Document();
-                Field field = NewTextField("field", "", Field.Store.NO);
+                Field field = NewTextField("field", "", Field.Store.No);
                 document.Add(field);
                 startingGun.Await();
                 while (!postings.IsEmpty())

@@ -24,7 +24,7 @@ public sealed class ToStringUtils
         }
     }
 
-    private static readonly char[] HEX = "0123456789abcdef".ToCharArray();
+    private static readonly char[] Hex = "0123456789abcdef".ToCharArray();
     /// <summary>
     /// Unlike <c>long.ToHexString(long)</c> returns a String with a "0x" prefix and all the leading
     /// zeros.
@@ -34,7 +34,7 @@ public sealed class ToStringUtils
         char[] asHex = new char[16];
         for (int i = 16; --i >= 0; x >>>= 4)
         {
-            asHex[i] = HEX[(int)x & 0x0F];
+            asHex[i] = Hex[(int)x & 0x0F];
         }
 
         return "0x" + new string(asHex);

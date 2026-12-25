@@ -83,17 +83,17 @@ public sealed class FieldReader : Terms
 
     public override bool HasFreqs()
     {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
+        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
     }
 
     public override bool HasOffsets()
     {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
     }
 
     public override bool HasPositions()
     {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
     }
 
     public override bool HasPayloads()
@@ -138,7 +138,7 @@ public sealed class FieldReader : Terms
         // System.out.println("intersect: " + compiled.type + " a=" + compiled.automaton);
         // TODO: we could push "it's a range" or "it's a prefix" down into IntersectTermsEnum?
         // can we optimize knowing that...?
-        if (compiled.type != CompiledAutomaton.AutomatonType.NORMAL)
+        if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }

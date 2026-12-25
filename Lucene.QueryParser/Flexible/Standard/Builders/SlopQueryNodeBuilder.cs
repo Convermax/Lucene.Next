@@ -18,7 +18,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
 /// <summary>
 /// This builder basically reads the <see cref="Query"/> object set on the <see cref="SlopQueryNode"/> child
-/// using <c>QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID</c> and applies the slop value defined in the
+/// using <c>QueryTreeBuilder.QueryTreeBuilderTagid</c> and applies the slop value defined in the
 /// <see cref="SlopQueryNode"/>.
 /// </summary>
 public class SlopQueryNodeBuilder : IStandardQueryBuilder
@@ -30,7 +30,7 @@ public class SlopQueryNodeBuilder : IStandardQueryBuilder
     public virtual Query Build(IQueryNode queryNode)
     {
         SlopQueryNode phraseSlopNode = (SlopQueryNode)(queryNode);
-        Query query = (Query)(phraseSlopNode.GetChild().GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID));
+        Query query = (Query)(phraseSlopNode.GetChild().GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
         if (query is PhraseQuery pq)
         {
             PhraseQuery.Builder builder = new PhraseQuery.Builder();

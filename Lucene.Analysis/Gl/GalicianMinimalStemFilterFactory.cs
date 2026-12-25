@@ -22,7 +22,7 @@ public class GalicianMinimalStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "galicianMinimalStem";
+    public static readonly string Name = "galicianMinimalStem";
     /// <summary>
     /// Creates a new GalicianMinimalStemFilterFactory
     /// </summary>

@@ -24,9 +24,9 @@ public class KeywordMarkerFilterFactory : TokenFilterFactory, IResourceLoaderAwa
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "keywordMarker";
-    public static readonly string PROTECTED_TOKENS = "protected";
-    public static readonly string PATTERN = "pattern";
+    public static readonly string Name = "keywordMarker";
+    public static readonly string ProtectedTokens = "protected";
+    public static readonly string Pattern = "pattern";
     private readonly string wordFiles;
     private readonly string stringPattern;
     private readonly bool ignoreCase;
@@ -37,8 +37,8 @@ public class KeywordMarkerFilterFactory : TokenFilterFactory, IResourceLoaderAwa
     /// </summary>
     public KeywordMarkerFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        wordFiles = Get(args, PROTECTED_TOKENS);
-        stringPattern = Get(args, PATTERN);
+        wordFiles = Get(args, ProtectedTokens);
+        stringPattern = Get(args, Pattern);
         ignoreCase = GetBoolean(args, "ignoreCase", false);
         if (!args.IsEmpty())
         {

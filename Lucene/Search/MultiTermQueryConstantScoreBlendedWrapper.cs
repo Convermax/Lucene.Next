@@ -4,14 +4,14 @@ using Lucene.Util;
 namespace Lucene.Search;
 
 /// <summary>
-/// This class provides the functionality behind <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/>. It maintains a boolean query-like approach over a
+/// This class provides the functionality behind <see cref="MultiTermQuery.ConstantScoreBlendedRewrite"/>. It maintains a boolean query-like approach over a
 /// limited number of the most costly terms while rewriting the remaining terms into a filter bitset.
 /// </summary>
 internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMultiTermQueryConstantScoreWrapper<Q>
     where Q : MultiTermQuery
 {
     // postings lists under this threshold will always be "pre-processed" into a bitset
-    private static readonly int POSTINGS_PRE_PROCESS_THRESHOLD = 512;
+    private static readonly int PostingsPreProcessThreshold = 512;
     internal MultiTermQueryConstantScoreBlendedWrapper(Q query) : base(query)
     {
     }
@@ -35,8 +35,8 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
                 foreach (TermAndState t in collectedTerms)
                 {
                     termsEnum2.SeekExact(t.term, t.state);
-                    reuse = termsEnum2.Postings(reuse, PostingsEnum.NONE);
-                    if (t.docFreq <= POSTINGS_PRE_PROCESS_THRESHOLD)
+                    reuse = termsEnum2.Postings(reuse, PostingsEnum.None);
+                    if (t.docFreq <= PostingsPreProcessThreshold)
                     {
                         otherTerms.Add(reuse);
                     }
@@ -52,7 +52,7 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
             // Then collect remaining terms:
             do
             {
-                reuse = termsEnum.Postings(reuse, PostingsEnum.NONE);
+                reuse = termsEnum.Postings(reuse, PostingsEnum.None);
                 // If a term contains all docs with a value for the specified field, we can discard the
                 // other terms and just use the dense term's postings:
                 int docFreq = termsEnum.DocFreq();
@@ -65,7 +65,7 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
                     return new WeightOrDocIdSetIterator(weight);
                 }
 
-                if (docFreq <= POSTINGS_PRE_PROCESS_THRESHOLD)
+                if (docFreq <= PostingsPreProcessThreshold)
                 {
                     otherTerms.Add(reuse);
                 }
@@ -114,8 +114,8 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
     /// </summary>
     private static Scorer WrapWithDummyScorer(Weight weight, DocIdSetIterator disi)
     {
-        // The score and score mode do not actually matter here, except that using TOP_SCORES results
+        // The score and score mode do not actually matter here, except that using TopScores results
         // in another wrapper object getting created around the disi, so we try to avoid that:
-        return new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, disi);
+        return new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, disi);
     }
 }

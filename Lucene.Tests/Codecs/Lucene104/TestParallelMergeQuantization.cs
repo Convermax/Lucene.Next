@@ -27,7 +27,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
     public override void TearDown()
     {
         executor.Shutdown();
-        AssertTrue(executor.AwaitTermination(1, TimeUnit.MINUTES));
+        AssertTrue(executor.AwaitTermination(1, TimeUnit.Minutes));
         base.TearDown();
     }
 
@@ -79,8 +79,8 @@ public class TestParallelMergeQuantization : LuceneTestCase
             bool queries = encoding.IsAsymmetric() && Random().NextBoolean();
             using (Directory dir = NewDirectory())
             {
-                using (IndexOutput index = dir.CreateOutput("serial.index", IOContext.DEFAULT))
-                using (IndexOutput queryFile = dir.CreateOutput("serial.query", IOContext.DEFAULT))
+                using (IndexOutput index = dir.CreateOutput("serial.index", IOContext.Default))
+                using (IndexOutput queryFile = dir.CreateOutput("serial.query", IOContext.Default))
                 {
                     // the records of the vectors in merged order, one at a time
                     IndexOutput query = queries ? queryFile : null;
@@ -90,8 +90,8 @@ public class TestParallelMergeQuantization : LuceneTestCase
                     }
                 }
 
-                using (IndexOutput vectorData = dir.CreateOutput("parallel.index", IOContext.DEFAULT))
-                using (IndexOutput queryFile = dir.CreateOutput("parallel.query", IOContext.DEFAULT))
+                using (IndexOutput vectorData = dir.CreateOutput("parallel.index", IOContext.Default))
+                using (IndexOutput queryFile = dir.CreateOutput("parallel.query", IOContext.Default))
                 {
                     IndexOutput queryData = queries ? queryFile : null;
                     // a merger consumes its sources, so each writer gets its own
@@ -113,10 +113,10 @@ public class TestParallelMergeQuantization : LuceneTestCase
                         AssertEquals(doc, written.NextDoc());
                     }
 
-                    AssertEquals(DocIdSetIterator.NO_MORE_DOCS, written.NextDoc());
+                    AssertEquals(DocIdSetIterator.NoMoreDocs, written.NextDoc());
                 }
 
-                string message = encoding + " queries=" + JavaText.Format(queries) + " sorted=" + JavaText.Format(sorted) + " workers=" + workers;
+                string message = encoding.Name() + " queries=" + JavaText.Format(queries) + " sorted=" + JavaText.Format(sorted) + " workers=" + workers;
                 AssertArrayEquals(message, ReadAll(dir, "serial.index"), ReadAll(dir, "parallel.index"));
                 AssertArrayEquals(message, ReadAll(dir, "serial.query"), ReadAll(dir, "parallel.query"));
             }
@@ -132,7 +132,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
     {
         int dim = 1 + Random().NextInt(16);
         // more than one block of live vectors, so that the merge quantizes in parallel
-        int numDocs = 2 * Lucene104ScalarQuantizedVectorsWriter.QUANTIZE_BLOCK_SIZE + Random().NextInt(500);
+        int numDocs = 2 * Lucene104ScalarQuantizedVectorsWriter.QuantizeBlockSize + Random().NextInt(500);
         VectorSimilarityFunction sim = RandomSimilarity();
         IList<float[]> vectors = RandomVectors(numDocs, dim, sim);
         ScalarEncoding encoding = RandomPicks.RandomFrom(Random(), Enum.GetValues<ScalarEncoding>());
@@ -173,8 +173,8 @@ public class TestParallelMergeQuantization : LuceneTestCase
     public virtual void TestSumVectorsSkipsDeletedAcrossChunks()
     {
         int dim = 1 + Random().NextInt(32);
-        int count = 3 * Lucene104ScalarQuantizedVectorsWriter.CENTROID_CHUNK_SIZE + Random().NextInt(100);
-        IList<float[]> vectors = RandomVectors(count, dim, VectorSimilarityFunction.EUCLIDEAN);
+        int count = 3 * Lucene104ScalarQuantizedVectorsWriter.CentroidChunkSize + Random().NextInt(100);
+        IList<float[]> vectors = RandomVectors(count, dim, VectorSimilarityFunction.Euclidean);
         FixedBitSet liveDocs = new FixedBitSet(count);
         double[] expected = new double[dim];
         int live = 0;
@@ -216,7 +216,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
             {
                 Document doc = new Document();
                 doc.Add(VectorField(vectors[i], sim, float16));
-                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.No));
                 w.AddDocument(doc);
             }
             // deleted documents: the merge must skip their vectors and recompute the centroid
@@ -248,7 +248,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
             vector[0] = 1;
             Document doc = new Document();
             doc.Add(VectorField(vector, sim, float16));
-            doc.Add(new StringField("id", "gone", Field.Store.NO));
+            doc.Add(new StringField("id", "gone", Field.Store.No));
             w.AddDocument(doc);
             w.AddDocument(new Document());
             w.DeleteDocuments(new Term("id", "gone"));
@@ -283,8 +283,8 @@ public class TestParallelMergeQuantization : LuceneTestCase
 
         byte[] indexPacked = encoding switch
         {
-            ScalarEncoding.UNSIGNED_BYTE or ScalarEncoding.SEVEN_BIT => indexQuantized,
-            ScalarEncoding.PACKED_NIBBLE or ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE or ScalarEncoding.DIBIT_QUERY_NIBBLE => new byte[encoding.GetDocPackedLength(dims)]
+            ScalarEncoding.UnsignedByte or ScalarEncoding.SevenBit => indexQuantized,
+            ScalarEncoding.PackedNibble or ScalarEncoding.SingleBitQueryNibble or ScalarEncoding.DibitQueryNibble => new byte[encoding.GetDocPackedLength(dims)]
         };
         Lucene104ScalarQuantizedVectorsWriter.PackIndexRecord(encoding, indexQuantized, indexPacked);
         index.WriteBytes(indexPacked, indexPacked.Length);
@@ -372,7 +372,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
                 v[d] = Random().NextFloat() * 2 - 1;
             }
 
-            if (sim == VectorSimilarityFunction.COSINE)
+            if (sim == VectorSimilarityFunction.Cosine)
             {
                 VectorUtil.L2normalize(v);
             }
@@ -385,7 +385,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
 
     private static byte[] ReadAll(Directory dir, string name)
     {
-        using (IndexInput @in = dir.OpenInput(name, IOContext.DEFAULT))
+        using (IndexInput @in = dir.OpenInput(name, IOContext.Default))
         {
             byte[] b = new byte[(int)@in.Length()];
             @in.ReadBytes(b, 0, b.Length);

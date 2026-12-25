@@ -25,7 +25,7 @@ internal class TermVectorsConsumer : TermsHash
     private TermVectorsConsumerPerField[] perFields = new TermVectorsConsumerPerField[1];
     // this accountable either holds the writer or one that returns null.
     // it's cleaner than checking if the writer is null all over the place
-    internal IAccountable accountable = IAccountable.NULL_ACCOUNTABLE;
+    internal IAccountable accountable = IAccountable.NullAccountable;
     internal TermVectorsConsumer(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Directory directory, SegmentInfo info, Codec codec) : base(intBlockAllocator, byteBlockAllocator, Counter.NewCounter(), null)
     {
         this.directory = directory;
@@ -141,7 +141,7 @@ internal class TermVectorsConsumer : TermsHash
     {
         if (numVectorFields == perFields.Length)
         {
-            int newSize = ArrayUtil.Oversize(numVectorFields + 1, RamUsageEstimator.NUM_BYTES_OBJECT_REF);
+            int newSize = ArrayUtil.Oversize(numVectorFields + 1, RamUsageEstimator.NumBytesObjectRef);
             TermVectorsConsumerPerField[] newArray = new TermVectorsConsumerPerField[newSize];
             Array.Copy(perFields, 0, newArray, 0, numVectorFields);
             perFields = newArray;

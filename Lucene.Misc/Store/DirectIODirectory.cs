@@ -44,11 +44,11 @@ public class DirectIODirectory : FilterDirectory
     /// Default buffer size before writing to disk (256 KB); larger means less IO load but more RAM and
     /// direct buffer storage space consumed during merging.
     /// </summary>
-    public static readonly int DEFAULT_MERGE_BUFFER_SIZE = 256 * 1024;
+    public static readonly int DefaultMergeBufferSize = 256 * 1024;
     /// <summary>
     /// Default min expected merge size before direct IO is used (10 MB):
     /// </summary>
-    public static readonly long DEFAULT_MIN_BYTES_DIRECT = 10 * 1024 * 1024;
+    public static readonly long DefaultMinBytesDirect = 10 * 1024 * 1024;
     private readonly int blockSize, mergeBufferSize;
     private readonly long minBytesDirect;
     internal volatile bool isOpen = true;
@@ -95,7 +95,7 @@ public class DirectIODirectory : FilterDirectory
     /// <param name="delegate">Directory for non-merges, also used as reference to file system path.</param>
     /// <param name="mergeBufferSize">Size of buffer to use for merging.</param>
     /// <param name="minBytesDirect">Merges, or files to be opened for reading, smaller than this will not use
-    ///     direct IO. See <see cref="DEFAULT_MIN_BYTES_DIRECT"/> and <see cref="UseDirectIO"/>.</param>
+    ///     direct IO. See <see cref="DefaultMinBytesDirect"/> and <see cref="UseDirectIO"/>.</param>
     /// <exception cref="IOException">If there is a low-level I/O error</exception>
     public DirectIODirectory(FSDirectory @delegate, int mergeBufferSize, long minBytesDirect) : base(@delegate)
     {
@@ -109,7 +109,7 @@ public class DirectIODirectory : FilterDirectory
     /// </summary>
     /// <param name = "delegate">Directory for non-merges, also used as reference to file system path.</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public DirectIODirectory(FSDirectory @delegate) : this(@delegate, DEFAULT_MERGE_BUFFER_SIZE, DEFAULT_MIN_BYTES_DIRECT)
+    public DirectIODirectory(FSDirectory @delegate) : this(@delegate, DefaultMergeBufferSize, DefaultMinBytesDirect)
     {
     }
 
@@ -132,7 +132,7 @@ public class DirectIODirectory : FilterDirectory
     /// <summary>
     /// Determines if direct IO should be used for a file. By default this tests if it is a merge
     /// context and if the merge, when its size is known, or the file length exceeds the minimum size
-    /// (see <see cref="DEFAULT_MIN_BYTES_DIRECT"/>). Subclasses may override method to enforce direct IO
+    /// (see <see cref="DefaultMinBytesDirect"/>). Subclasses may override method to enforce direct IO
     /// for specific file types.
     /// </summary>
     /// <param name="name">file name (unused by default implementation)</param>
@@ -142,7 +142,7 @@ public class DirectIODirectory : FilterDirectory
     ///     requested from delegate directory.</returns>
     protected virtual bool UseDirectIO(string name, Lucene.Store.IOContext context, OptionalLong fileLength)
     {
-        return context.context == UsageContext.MERGE && (context.MergeInfo() == null || context.mergeInfo.estimatedMergeBytes >= minBytesDirect) && fileLength.OrElse(minBytesDirect) >= minBytesDirect;
+        return context.context == UsageContext.Merge && (context.MergeInfo() == null || context.mergeInfo.estimatedMergeBytes >= minBytesDirect) && fileLength.OrElse(minBytesDirect) >= minBytesDirect;
     }
 
     public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
@@ -203,7 +203,7 @@ public class DirectIODirectory : FilterDirectory
         ///     sufficient equivalent.</exception>
         public DirectIOIndexOutput(System.IO.DirectoryInfo path, string name, int blockSize, int bufferSize) : base("DirectIOIndexOutput(path=\"" + path.ToString() + "\")", name)
         {
-            channel = FileChannel.Open(path, OpenOption.WRITE, OpenOption.CREATE_NEW, GetDirectOpenOption());
+            channel = FileChannel.Open(path, OpenOption.Write, OpenOption.CreateNew, GetDirectOpenOption());
             buffer = ByteBuffer.Allocate(bufferSize + blockSize - 1).AlignedSlice(blockSize);
             digest = new BufferedChecksum(new CRC32());
             isOpen = true;

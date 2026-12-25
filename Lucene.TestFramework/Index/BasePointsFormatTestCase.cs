@@ -15,7 +15,7 @@ namespace Lucene.Tests.Index;
 
 public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 {
-    private static readonly ConcurrentMergeSchedulerAccess CONCURRENT_MERGE_SCHEDULER_ACCESS = TestSecrets.GetConcurrentMergeSchedulerAccess();
+    private static readonly ConcurrentMergeSchedulerAccess concurrentMergeSchedulerAccess = TestSecrets.GetConcurrentMergeSchedulerAccess();
     protected override void AddRandomFields(Document doc)
     {
         int numValues = Random().NextInt(3);
@@ -63,7 +63,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
 
         public override void Visit(int docID)
@@ -120,7 +120,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
 
         public override void Visit(int docID)
@@ -147,7 +147,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             NumericUtils.IntToSortableBytes(i, point, 0);
             doc.Add(new BinaryPoint("dim", point));
             doc.Add(new NumericDocValuesField("id", i));
-            doc.Add(NewStringField("x", "x", Field.Store.NO));
+            doc.Add(NewStringField("x", "x", Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -177,7 +177,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
             int[] docIDToID = new int[ctx.Reader().MaxDoc()];
             int docID;
-            while ((docID = idValues.NextDoc()) != NO_MORE_DOCS)
+            while ((docID = idValues.NextDoc()) != NoMoreDocs)
             {
                 docIDToID[docID] = (int)idValues.LongValue();
             }
@@ -208,7 +208,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
 
         public override void Visit(int docID)
@@ -233,9 +233,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestWithExceptions()
     {
         int numDocs = AtLeast(1000);
-        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MAX_NUM_BYTES);
-        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MAX_DIMENSIONS);
-        int numIndexDims = TestUtil.NextInt(Random(), 1, Math.Min(numDims, PointValues.MAX_INDEX_DIMENSIONS));
+        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MaxNumBytes);
+        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MaxDimensions);
+        int numIndexDims = TestUtil.NextInt(Random(), 1, Math.Min(numDims, PointValues.MaxIndexDimensions));
         byte[][][] docValues = new byte[numDocs][][];
         for (int docID = 0; docID < numDocs; docID++)
         {
@@ -313,10 +313,10 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestMultiValued()
     {
-        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MAX_NUM_BYTES);
-        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MAX_DIMENSIONS);
-        int numIndexDims = TestUtil.NextInt(Random(), 1, Math.Min(PointValues.MAX_INDEX_DIMENSIONS, numDims));
-        int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(100);
+        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MaxNumBytes);
+        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MaxDimensions);
+        int numIndexDims = TestUtil.NextInt(Random(), 1, Math.Min(PointValues.MaxIndexDimensions, numDims));
+        int numDocs = TestNightly ? AtLeast(1000) : AtLeast(100);
         List<byte[][]> docValues = new List<byte[][]>();
         IList<int> docIDs = new List<int>();
         for (int docID = 0; docID < numDocs; docID++)
@@ -348,8 +348,8 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestAllEqual()
     {
-        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MAX_NUM_BYTES);
-        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MAX_INDEX_DIMENSIONS);
+        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MaxNumBytes);
+        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MaxIndexDimensions);
         int numDocs = AtLeast(1000);
         byte[][][] docValues = new byte[numDocs][][];
         for (int docID = 0; docID < numDocs; docID++)
@@ -376,8 +376,8 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestOneDimEqual()
     {
-        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MAX_NUM_BYTES);
-        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MAX_INDEX_DIMENSIONS);
+        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MaxNumBytes);
+        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MaxIndexDimensions);
         int numDocs = AtLeast(1000);
         int theEqualDim = Random().NextInt(numDims);
         byte[][][] docValues = new byte[numDocs][][];
@@ -403,8 +403,8 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     // this should trigger run-length compression with lengths that are greater than 255
     public virtual void TestOneDimTwoValues()
     {
-        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MAX_NUM_BYTES);
-        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MAX_INDEX_DIMENSIONS);
+        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MaxNumBytes);
+        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MaxIndexDimensions);
         int numDocs = AtLeast(1000);
         int theDim = Random().NextInt(numDims);
         byte[] value1 = new byte[numBytesPerDim];
@@ -440,8 +440,8 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         int numDocs = AtLeast(200);
         using (Directory dir = GetDirectory(numDocs))
         {
-            int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MAX_NUM_BYTES);
-            int numDims = TestUtil.NextInt(Random(), 1, PointValues.MAX_INDEX_DIMENSIONS);
+            int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MaxNumBytes);
+            int numDims = TestUtil.NextInt(Random(), 1, PointValues.MaxIndexDimensions);
             IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             // We rely on docIDs not changing:
             iwc.SetMergePolicy(NewLogMergePolicy());
@@ -450,7 +450,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             for (int docID = 0; docID < numDocs; docID++)
             {
                 BigInteger[] values = new BigInteger[numDims];
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  docID=" + docID);
                 }
@@ -461,7 +461,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     values[dim] = RandomBigInt(numBytesPerDim);
                     bytes[dim] = new byte[numBytesPerDim];
                     NumericUtils.BigIntToSortableBytes(values[dim], numBytesPerDim, bytes[dim], 0);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("    " + dim + " -> " + values[dim]);
                     }
@@ -478,7 +478,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             int iters = AtLeast(100);
             for (int iter = 0; iter < iters; iter++)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: iter=" + iter);
                 }
@@ -497,7 +497,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                         queryMax[dim] = x;
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  " + dim + "\n    min=" + queryMin[dim] + "\n    max=" + queryMax[dim]);
                     }
@@ -591,7 +591,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     throw new InvalidOperationException("max.CompareTo(min)>=0");
                 if (max.CompareTo(queryMin[dim]) < 0 || min.CompareTo(queryMax[dim]) > 0)
                 {
-                    return Relation.CELL_OUTSIDE_QUERY;
+                    return Relation.CellOutsideQuery;
                 }
                 else if (min.CompareTo(queryMin[dim]) < 0 || max.CompareTo(queryMax[dim]) > 0)
                 {
@@ -601,11 +601,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
             if (crosses)
             {
-                return Relation.CELL_CROSSES_QUERY;
+                return Relation.CellCrossesQuery;
             }
             else
             {
-                return Relation.CELL_INSIDE_QUERY;
+                return Relation.CellInsideQuery;
             }
         }
     }
@@ -630,8 +630,8 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     private void DoTestRandomBinary(int count)
     {
         int numDocs = TestUtil.NextInt(Random(), count, count * 2);
-        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MAX_NUM_BYTES);
-        int numDataDims = TestUtil.NextInt(Random(), 1, PointValues.MAX_INDEX_DIMENSIONS);
+        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MaxNumBytes);
+        int numDataDims = TestUtil.NextInt(Random(), 1, PointValues.MaxIndexDimensions);
         int numIndexDims = TestUtil.NextInt(Random(), 1, numDataDims);
         byte[][][] docValues = new byte[numDocs][][];
         for (int docID = 0; docID < numDocs; docID++)
@@ -698,7 +698,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     private void Verify(Directory dir, byte[][][] docValues, int[] ids, int numDims, int numIndexDims, int numBytesPerDim, bool expectExceptions)
     {
         int numValues = docValues.Length;
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numIndexDims=" + numIndexDims + " numBytesPerDim=" + numBytesPerDim);
         }
@@ -720,7 +720,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             MergeScheduler ms = iwc.GetMergeScheduler();
             if (ms is ConcurrentMergeScheduler)
             {
-                CONCURRENT_MERGE_SCHEDULER_ACCESS((ConcurrentMergeScheduler)ms);
+                concurrentMergeSchedulerAccess((ConcurrentMergeScheduler)ms);
             }
         }
 
@@ -780,7 +780,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 MergeScheduler ms = iwc.GetMergeScheduler();
                 if (ms is ConcurrentMergeScheduler)
                 {
-                    CONCURRENT_MERGE_SCHEDULER_ACCESS((ConcurrentMergeScheduler)ms);
+                    concurrentMergeSchedulerAccess((ConcurrentMergeScheduler)ms);
                 }
             }
 
@@ -847,7 +847,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                         w.AddDocument(new Document());
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("add empty doc");
                     }
@@ -859,7 +859,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     Document xdoc = new Document();
                     val = FlattenBinaryPoint(docValues[ord], numDims, numBytesPerDim);
                     xdoc.Add(new BinaryPoint("field", val, fieldType));
-                    xdoc.Add(new StringField("nukeme", "yes", Field.Store.NO));
+                    xdoc.Add(new StringField("nukeme", "yes", Field.Store.No));
                     if (useRealWriter)
                     {
                         w.w.AddDocument(xdoc);
@@ -869,7 +869,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                         w.AddDocument(xdoc);
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("add doc doc-to-delete");
                     }
@@ -887,7 +887,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     }
                 }
 
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  ord=" + ord + " id=" + id);
                     for (int dim = 0; dim < numDims; dim++)
@@ -910,7 +910,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             w.DeleteDocuments(new Term("nukeme", "yes"));
             if (Random().NextBoolean())
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: now force merge");
                 }
@@ -920,7 +920,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
             r = w.GetReader();
             w.Dispose();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: reader=" + r);
             }
@@ -929,7 +929,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             int[] docIDToID = new int[r.MaxDoc()];
             {
                 int docID;
-                while ((docID = idValues.NextDoc()) != NO_MORE_DOCS)
+                while ((docID = idValues.NextDoc()) != NoMoreDocs)
                 {
                     docIDToID[docID] = (int)idValues.LongValue();
                 }
@@ -981,7 +981,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             int iters = AtLeast(100);
             for (int iter = 0; iter < iters; iter++)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: iter=" + iter);
                 }
@@ -1003,7 +1003,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     }
                 }
 
-                if (VERBOSE)
+                if (Verbose)
                 {
                     for (int dim = 0; dim < numIndexDims; dim++)
                     {
@@ -1149,7 +1149,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 if (Arrays.CompareUnsigned(maxPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || Arrays.CompareUnsigned(minPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                 {
                     // System.out.println("  query_outside_cell");
-                    return Relation.CELL_OUTSIDE_QUERY;
+                    return Relation.CellOutsideQuery;
                 }
                 else if (Arrays.CompareUnsigned(minPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || Arrays.CompareUnsigned(maxPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                 {
@@ -1160,12 +1160,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             if (crosses)
             {
                 // System.out.println("  query_crosses_cell");
-                return Relation.CELL_CROSSES_QUERY;
+                return Relation.CellCrossesQuery;
             }
             else
             {
                 // System.out.println("  cell_inside_query");
-                return Relation.CELL_INSIDE_QUERY;
+                return Relation.CellInsideQuery;
             }
         }
     }
@@ -1224,7 +1224,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
 
         private readonly long[] visitDocIDSize;
@@ -1310,7 +1310,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                         subs.Add((CodecReader)context.Reader());
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: now use addIndexes(CodecReader[]) to switch writers");
                     }
@@ -1319,7 +1319,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 }
                 else
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: now use TestUtil.addIndexesSlowly(DirectoryReader[]) to switch writers");
                     }
@@ -1331,7 +1331,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         else
         {
             // Add via directory:
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: now use addIndexes(Directory[]) to switch writers");
             }
@@ -1433,7 +1433,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_INSIDE_QUERY;
+            return Relation.CellInsideQuery;
         }
     }
 
@@ -1465,7 +1465,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_INSIDE_QUERY;
+            return Relation.CellInsideQuery;
         }
     }
 
@@ -1634,7 +1634,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
     }
 
@@ -1654,7 +1654,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
     }
 }

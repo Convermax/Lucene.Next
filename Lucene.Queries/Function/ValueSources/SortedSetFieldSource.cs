@@ -17,7 +17,7 @@ namespace Lucene.Queries.Function.ValueSources;
 public class SortedSetFieldSource : FieldCacheSource
 {
     protected readonly SortedSetSelector.Type selector;
-    public SortedSetFieldSource(string field) : this(field, SortedSetSelector.Type.MIN)
+    public SortedSetFieldSource(string field) : this(field, SortedSetSelector.Type.Min)
     {
     }
 
@@ -57,7 +57,7 @@ public class SortedSetFieldSource : FieldCacheSource
 
     public override string Description()
     {
-        return "sortedset(" + field + ",selector=" + selector + ')';
+        return "sortedset(" + field + ",selector=" + selector.Name() + ')';
     }
 
     public override int GetHashCode()

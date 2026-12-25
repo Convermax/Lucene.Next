@@ -22,7 +22,7 @@ public class ArabicStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "arabicStem";
+    public static readonly string Name = "arabicStem";
     /// <summary>
     /// Creates a new ArabicStemFilterFactory
     /// </summary>

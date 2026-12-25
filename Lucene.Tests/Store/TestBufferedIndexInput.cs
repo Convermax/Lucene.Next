@@ -5,7 +5,7 @@ namespace Lucene.Store;
 
 public class TestBufferedIndexInput : LuceneTestCase
 {
-    private static readonly long TEST_FILE_LENGTH = 100 * 1024;
+    private static readonly long TestFileLength = 100 * 1024;
     // Call readByte() repeatedly, past the buffer boundary, and see that it
     // is working as expected.
     // Our input comes from a dynamically generated/ "file" - see
@@ -13,7 +13,7 @@ public class TestBufferedIndexInput : LuceneTestCase
     public virtual void TestReadByte()
     {
         MyBufferedIndexInput input = new MyBufferedIndexInput();
-        for (int i = 0; i < BufferedIndexInput.BUFFER_SIZE * 10; i++)
+        for (int i = 0; i < BufferedIndexInput.DefaultBufferSize * 10; i++)
         {
             AssertEquals(input.ReadByte(), Byten(i));
         }
@@ -26,7 +26,7 @@ public class TestBufferedIndexInput : LuceneTestCase
     public virtual void TestReadBytes()
     {
         MyBufferedIndexInput input = new MyBufferedIndexInput();
-        RunReadBytes(input, BufferedIndexInput.BUFFER_SIZE, Random());
+        RunReadBytes(input, BufferedIndexInput.DefaultBufferSize, Random());
     }
 
     private void RunReadBytes(IndexInput input, int bufferSize, Random r)
@@ -37,7 +37,7 @@ public class TestBufferedIndexInput : LuceneTestCase
         {
             CheckReadBytes(input, size, pos);
             pos += size;
-            if (pos >= TEST_FILE_LENGTH)
+            if (pos >= TestFileLength)
             {
                 // wrap
                 pos = 0;
@@ -51,7 +51,7 @@ public class TestBufferedIndexInput : LuceneTestCase
             int size = r.NextInt(10000);
             CheckReadBytes(input, 1 + size, pos);
             pos += 1 + size;
-            if (pos >= TEST_FILE_LENGTH)
+            if (pos >= TestFileLength)
             {
                 // wrap
                 pos = 0;
@@ -64,7 +64,7 @@ public class TestBufferedIndexInput : LuceneTestCase
         {
             CheckReadBytes(input, 7, pos);
             pos += 7;
-            if (pos >= TEST_FILE_LENGTH)
+            if (pos >= TestFileLength)
             {
                 // wrap
                 pos = 0;
@@ -82,7 +82,7 @@ public class TestBufferedIndexInput : LuceneTestCase
         int offset = size % 10;
         buffer = ArrayUtil.Grow(buffer, offset + size);
         AssertEquals(pos, input.GetFilePointer());
-        long left = TEST_FILE_LENGTH - input.GetFilePointer();
+        long left = TestFileLength - input.GetFilePointer();
         if (left <= 0)
         {
             return;
@@ -137,8 +137,8 @@ public class TestBufferedIndexInput : LuceneTestCase
     // on every call
     public virtual void TestBackwardsByteReads()
     {
-        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.BUFFER_SIZE * 8);
-        for (int i = 2 * BufferedIndexInput.BUFFER_SIZE; i > 0; i -= Random().NextInt(16))
+        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.DefaultBufferSize * 8);
+        for (int i = 2 * BufferedIndexInput.DefaultBufferSize; i > 0; i -= Random().NextInt(16))
         {
             AssertEquals(Byten(i), input.ReadByte(i));
         }
@@ -148,10 +148,10 @@ public class TestBufferedIndexInput : LuceneTestCase
 
     public virtual void TestBackwardsShortReads()
     {
-        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.BUFFER_SIZE * 8);
+        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.DefaultBufferSize * 8);
         ByteBuffer bb = ByteBuffer.Allocate(2);
         bb.Order(ByteOrder.LittleEndian);
-        for (int i = 2 * BufferedIndexInput.BUFFER_SIZE; i > 0; i -= (Random().NextInt(16) + 1))
+        for (int i = 2 * BufferedIndexInput.DefaultBufferSize; i > 0; i -= (Random().NextInt(16) + 1))
         {
             bb.Clear();
             bb.Put(Byten(i));
@@ -166,10 +166,10 @@ public class TestBufferedIndexInput : LuceneTestCase
 
     public virtual void TestBackwardsIntReads()
     {
-        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.BUFFER_SIZE * 8);
+        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.DefaultBufferSize * 8);
         ByteBuffer bb = ByteBuffer.Allocate(4);
         bb.Order(ByteOrder.LittleEndian);
-        for (int i = 2 * BufferedIndexInput.BUFFER_SIZE; i > 0; i -= (Random().NextInt(16) + 3))
+        for (int i = 2 * BufferedIndexInput.DefaultBufferSize; i > 0; i -= (Random().NextInt(16) + 3))
         {
             bb.Clear();
             bb.Put(Byten(i));
@@ -186,10 +186,10 @@ public class TestBufferedIndexInput : LuceneTestCase
 
     public virtual void TestBackwardsLongReads()
     {
-        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.BUFFER_SIZE * 8);
+        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.DefaultBufferSize * 8);
         ByteBuffer bb = ByteBuffer.Allocate(8);
         bb.Order(ByteOrder.LittleEndian);
-        for (int i = 2 * BufferedIndexInput.BUFFER_SIZE; i > 0; i -= (Random().NextInt(16) + 7))
+        for (int i = 2 * BufferedIndexInput.DefaultBufferSize; i > 0; i -= (Random().NextInt(16) + 7))
         {
             bb.Clear();
             bb.Put(Byten(i));
@@ -316,7 +316,7 @@ public class TestBufferedIndexInput : LuceneTestCase
         private long pos;
         private readonly long len;
         internal long readCount = 0;
-        public MyBufferedIndexInput(long len) : base("MyBufferedIndexInput(len=" + len + ")", BufferedIndexInput.BUFFER_SIZE)
+        public MyBufferedIndexInput(long len) : base("MyBufferedIndexInput(len=" + len + ")", BufferedIndexInput.DefaultBufferSize)
         {
             this.len = len;
             this.pos = 0;

@@ -154,8 +154,8 @@ public class SmallFloat
         return decoded;
     }
 
-    private static readonly int MAX_INT4 = LongToInt4(int.MaxValue);
-    private static readonly int NUM_FREE_VALUES = 255 - MAX_INT4;
+    private static readonly int MaxInt4 = LongToInt4(int.MaxValue);
+    private static readonly int NumFreeValues = 255 - MaxInt4;
     /// <summary>
     /// Encode an integer to a byte. It is built upon <see cref="LongToInt4(long)"/> and leverages the fact
     /// that <c>longToInt4(int.MaxValue)</c> is less than 255 to encode low values more
@@ -168,13 +168,13 @@ public class SmallFloat
             throw new ArgumentException("Only supports positive values, got " + i);
         }
 
-        if (i < NUM_FREE_VALUES)
+        if (i < NumFreeValues)
         {
             return (byte)i;
         }
         else
         {
-            return (byte)(NUM_FREE_VALUES + LongToInt4(i - NUM_FREE_VALUES));
+            return (byte)(NumFreeValues + LongToInt4(i - NumFreeValues));
         }
     }
 
@@ -184,13 +184,13 @@ public class SmallFloat
     public static int Byte4ToInt(byte b)
     {
         int i = (int)(uint)b;
-        if (i < NUM_FREE_VALUES)
+        if (i < NumFreeValues)
         {
             return i;
         }
         else
         {
-            long decoded = NUM_FREE_VALUES + Int4ToLong(i - NUM_FREE_VALUES);
+            long decoded = NumFreeValues + Int4ToLong(i - NumFreeValues);
             return checked((int)decoded);
         }
     }

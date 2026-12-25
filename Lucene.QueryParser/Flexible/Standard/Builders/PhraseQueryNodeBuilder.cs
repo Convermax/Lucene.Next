@@ -34,7 +34,7 @@ public class PhraseQueryNodeBuilder : IStandardQueryBuilder
         {
             foreach (IQueryNode child in children)
             {
-                TermQuery termQuery = (TermQuery)(child.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID));
+                TermQuery termQuery = (TermQuery)(child.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
                 FieldQueryNode termNode = (FieldQueryNode)(child);
                 builder.Add(termQuery.GetTerm(), termNode.GetPositionIncrement());
             }

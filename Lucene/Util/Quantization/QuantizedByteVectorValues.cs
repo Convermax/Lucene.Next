@@ -1,5 +1,3 @@
-using static Lucene.Util.Quantization.ScalarEncoding;
-
 namespace Lucene.Util.Quantization;
 
 /// <summary>
@@ -61,11 +59,11 @@ public static class ScalarEncodingUtils
     }
     static Dictionary<ScalarEncoding, ScalarEncodingInfo> Map = new()
     {
-        { UNSIGNED_BYTE, new ScalarEncodingInfo(0, (byte) 8, 8) },
-        { PACKED_NIBBLE, new ScalarEncodingInfo(1, (byte) 4, 4) },
-        { SEVEN_BIT, new ScalarEncodingInfo(2, (byte) 7, 8) },
-        { SINGLE_BIT_QUERY_NIBBLE, new ScalarEncodingInfo(3, (byte) 1, 1, (byte) 4, 4) },
-        { DIBIT_QUERY_NIBBLE, new ScalarEncodingInfo(4, (byte) 2, 2, (byte) 4, 4) }
+        { ScalarEncoding.UnsignedByte, new ScalarEncodingInfo(0, (byte) 8, 8) },
+        { ScalarEncoding.PackedNibble, new ScalarEncodingInfo(1, (byte) 4, 4) },
+        { ScalarEncoding.SevenBit, new ScalarEncodingInfo(2, (byte) 7, 8) },
+        { ScalarEncoding.SingleBitQueryNibble, new ScalarEncodingInfo(3, (byte) 1, 1, (byte) 4, 4) },
+        { ScalarEncoding.DibitQueryNibble, new ScalarEncodingInfo(4, (byte) 2, 2, (byte) 4, 4) }
     };
 
     public static byte GetBits(this ScalarEncoding enc)
@@ -90,7 +88,7 @@ public static class ScalarEncodingUtils
 
     public static int GetDiscreteDimensions(this ScalarEncoding enc, int dimensions)
     {
-        if (enc == ScalarEncoding.DIBIT_QUERY_NIBBLE)
+        if (enc == ScalarEncoding.DibitQueryNibble)
         {
             int queryDiscretized = (dimensions * 4 + 7) / 8 * 8 / 4;
             // we want to force dibit packing to byte boundaries assuming single bit striping
@@ -131,7 +129,7 @@ public static class ScalarEncodingUtils
 
     public static int GetDocPackedLength(this ScalarEncoding enc, int dimensions)
     {
-        if (enc == ScalarEncoding.DIBIT_QUERY_NIBBLE)
+        if (enc == ScalarEncoding.DibitQueryNibble)
         {
             int discretized = enc.GetDiscreteDimensions(dimensions);
             // dibit should be stored as two single bits striped
@@ -188,19 +186,19 @@ public enum ScalarEncoding
     /// <summary>
     /// Each dimension is quantized to 8 bits and treated as an unsigned value.
     /// </summary>
-    UNSIGNED_BYTE,
+    UnsignedByte,
     // /**
     //  * Each dimension is quantized to 4 bits two values are packed into each output byte.
     //  */
     /// <summary>
     /// Each dimension is quantized to 4 bits two values are packed into each output byte.
     /// </summary>
-    PACKED_NIBBLE,
+    PackedNibble,
     // /**
     //  * Each dimension is quantized to 7 bits and treated as a signed value.
     //  *
     //  * <p>This is intended for backwards compatibility with older iterations of scalar quantization.
-    //  * This setting will produce an index the same size as {@link #UNSIGNED_BYTE} but will produce
+    //  * This setting will produce an index the same size as {@link #UnsignedByte} but will produce
     //  * less accurate vector comparisons.
     //  */
     /// <summary>
@@ -209,17 +207,17 @@ public enum ScalarEncoding
     /// </para>
     /// <para>
     /// This is intended for backwards compatibility with older iterations of scalar quantization.
-    /// This setting will produce an index the same size as <see cref="UNSIGNED_BYTE"/> but will produce
+    /// This setting will produce an index the same size as <see cref="UnsignedByte"/> but will produce
     /// less accurate vector comparisons.
     /// </para>
     /// </summary>
-    SEVEN_BIT,
+    SevenBit,
     // /**
     //  * Each dimension is quantized to a single bit and packed into bytes. During query time, the
     //  * query vector is quantized to 4 bits per dimension.
     //  *
     //  * <p>This is the most space efficient encoding, and will produce an index 8x smaller than
-    //  * {@link #UNSIGNED_BYTE}. However, this comes at the cost of accuracy.
+    //  * {@link #UnsignedByte}. However, this comes at the cost of accuracy.
     //  */
     /// <summary>
     /// <para>
@@ -228,17 +226,17 @@ public enum ScalarEncoding
     /// </para>
     /// <para>
     /// This is the most space efficient encoding, and will produce an index 8x smaller than
-    /// <see cref="UNSIGNED_BYTE"/>. However, this comes at the cost of accuracy.
+    /// <see cref="UnsignedByte"/>. However, this comes at the cost of accuracy.
     /// </para>
     /// </summary>
-    SINGLE_BIT_QUERY_NIBBLE,
+    SingleBitQueryNibble,
     // /**
     //  * Each dimension is quantized to 2 bits (dibit) and packed into bytes. During query time, the
     //  * query vector is quantized to 4 bits per dimension.
     //  *
-    //  * <p>This encoding produces an index 4x smaller than {@link #UNSIGNED_BYTE}, offering a balance
-    //  * between the compression of {@link #SINGLE_BIT_QUERY_NIBBLE} and the accuracy of {@link
-    //  * #PACKED_NIBBLE}.
+    //  * <p>This encoding produces an index 4x smaller than {@link #UnsignedByte}, offering a balance
+    //  * between the compression of {@link #SingleBitQueryNibble} and the accuracy of {@link
+    //  * #PackedNibble}.
     //  */
     /// <summary>
     /// <para>
@@ -246,11 +244,11 @@ public enum ScalarEncoding
     /// query vector is quantized to 4 bits per dimension.
     /// </para>
     /// <para>
-    /// This encoding produces an index 4x smaller than <see cref="UNSIGNED_BYTE"/>, offering a balance
-    /// between the compression of <see cref="SINGLE_BIT_QUERY_NIBBLE"/> and the accuracy of <see cref="PACKED_NIBBLE"/>.
+    /// This encoding produces an index 4x smaller than <see cref="UnsignedByte"/>, offering a balance
+    /// between the compression of <see cref="SingleBitQueryNibble"/> and the accuracy of <see cref="PackedNibble"/>.
     /// </para>
     /// </summary>
-    DIBIT_QUERY_NIBBLE
+    DibitQueryNibble
     // --------------------
     // TODO enum body members
     // public static ScalarEncoding fromNumBits(int bits) {

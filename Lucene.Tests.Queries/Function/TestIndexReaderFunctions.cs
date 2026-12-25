@@ -27,11 +27,11 @@ public class TestIndexReaderFunctions : LuceneTestCase
         foreach (string[] doc in documents)
         {
             Document document = new Document();
-            document.Add(new StringField("id", doc[0], Field.Store.NO));
+            document.Add(new StringField("id", doc[0], Field.Store.No));
             document.Add(new SortedDocValuesField("id", new BytesRef(doc[0])));
-            document.Add(new StringField("string", doc[5], Field.Store.NO));
+            document.Add(new StringField("string", doc[5], Field.Store.No));
             document.Add(new SortedDocValuesField("string", new BytesRef(doc[5])));
-            document.Add(new TextField("text", doc[6], Field.Store.NO));
+            document.Add(new TextField("text", doc[6], Field.Store.No));
             iw.AddDocument(document);
         }
 
@@ -125,23 +125,23 @@ public class TestIndexReaderFunctions : LuceneTestCase
 
     internal virtual void AssertCacheable(DoubleValuesSource vs, bool expected)
     {
-        Query q = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, vs);
-        Weight w = searcher.CreateWeight(q, ScoreMode.COMPLETE, 1);
+        Query q = new FunctionScoreQuery(MatchAllDocsQuery.Instance, vs);
+        Weight w = searcher.CreateWeight(q, ScoreMode.Complete, 1);
         LeafReaderContext ctx = reader.Leaves()[0];
         AssertEquals(expected, w.IsCacheable(ctx));
     }
 
     internal virtual void AssertCacheable(LongValuesSource vs, bool expected)
     {
-        Query q = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, vs.ToDoubleValuesSource());
-        Weight w = searcher.CreateWeight(q, ScoreMode.COMPLETE, 1);
+        Query q = new FunctionScoreQuery(MatchAllDocsQuery.Instance, vs.ToDoubleValuesSource());
+        Weight w = searcher.CreateWeight(q, ScoreMode.Complete, 1);
         LeafReaderContext ctx = reader.Leaves()[0];
         AssertEquals(expected, w.IsCacheable(ctx));
     }
 
     internal virtual void AssertHits(DoubleValuesSource vs, float[] scores)
     {
-        Query q = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, vs);
+        Query q = new FunctionScoreQuery(MatchAllDocsQuery.Instance, vs);
         ScoreDoc[] expected = new ScoreDoc[scores.Length];
         int[] expectedDocs = new int[scores.Length];
         for (int i = 0; i < expected.Length; i++)
@@ -150,7 +150,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
             expected[i] = new ScoreDoc(i, scores[i]);
         }
 
-        TopDocs docs = searcher.Search(q, documents.Count, new Sort(new SortField("id", SortFieldType.STRING)), true);
+        TopDocs docs = searcher.Search(q, documents.Count, new Sort(new SortField("id", SortFieldType.String)), true);
         CheckHits.DoCheckHits(Random(), q, "", searcher, expectedDocs);
         CheckHits.CheckHitsQuery(q, expected, docs.scoreDocs, expectedDocs);
         CheckHits.CheckExplanations(q, "", searcher);
@@ -167,7 +167,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
             expectedDocs[i] = expected[i].doc;
         }
 
-        TopDocs docs = searcher.Search(MatchAllDocsQuery.INSTANCE, expected.Length, new Sort(vs.GetSortField(reversed)));
-        CheckHits.CheckHitsQuery(MatchAllDocsQuery.INSTANCE, expected, docs.scoreDocs, expectedDocs);
+        TopDocs docs = searcher.Search(MatchAllDocsQuery.Instance, expected.Length, new Sort(vs.GetSortField(reversed)));
+        CheckHits.CheckHitsQuery(MatchAllDocsQuery.Instance, expected, docs.scoreDocs, expectedDocs);
     }
 }

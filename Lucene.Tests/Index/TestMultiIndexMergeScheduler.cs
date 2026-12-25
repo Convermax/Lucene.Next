@@ -20,7 +20,7 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
         for (int i = 0; i < 5; i++)
         {
             Document doc = new Document();
-            Field idField = NewStringField("id", "", Field.Store.YES);
+            Field idField = NewStringField("id", "", Field.Store.Yes);
             doc.Add(idField);
             writer.AddDocument(doc);
         }
@@ -194,7 +194,7 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
 
                         // write a doc
                         Document doc = new Document();
-                        Field idField = NewStringField("id", "", Field.Store.NO);
+                        Field idField = NewStringField("id", "", Field.Store.No);
                         doc.Add(idField);
                         writer.AddDocument(doc);
                         --documentCounts[threadID];

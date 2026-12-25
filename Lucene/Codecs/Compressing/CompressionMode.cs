@@ -18,7 +18,7 @@ public abstract class CompressionMode
     /// might remain high, compression and decompression are very fast. Use this mode with indices that
     /// have a high update rate but should be able to load documents from disk quickly.
     /// </summary>
-    public static readonly CompressionMode FAST = new AnonymousCompressionMode();
+    public static readonly CompressionMode Fast = new AnonymousCompressionMode();
     private sealed class AnonymousCompressionMode : CompressionMode
     {
         public override Compressor NewCompressor()
@@ -28,7 +28,7 @@ public abstract class CompressionMode
 
         public override Decompressor NewDecompressor()
         {
-            return LZ4_DECOMPRESSOR;
+            return Lz4Decompressor;
         }
 
         public override string ToString()
@@ -42,7 +42,7 @@ public abstract class CompressionMode
     /// decompression might be slow, this compression mode should provide a good compression ratio.
     /// This mode might be interesting if/when your index size is much bigger than your OS cache.
     /// </summary>
-    public static readonly CompressionMode HIGH_COMPRESSION = new AnonymousCompressionMode1();
+    public static readonly CompressionMode HighCompression = new AnonymousCompressionMode1();
     private sealed class AnonymousCompressionMode1 : CompressionMode
     {
         public override Compressor NewCompressor()
@@ -65,11 +65,11 @@ public abstract class CompressionMode
     }
 
     /// <summary>
-    /// This compression mode is similar to <see cref="FAST"/> but it spends more time compressing in order
+    /// This compression mode is similar to <see cref="Fast"/> but it spends more time compressing in order
     /// to improve the compression ratio. This compression mode is best used with indices that have a
     /// low update rate but should be able to load documents from disk quickly.
     /// </summary>
-    public static readonly CompressionMode FAST_DECOMPRESSION = new AnonymousCompressionMode2();
+    public static readonly CompressionMode FastDecompression = new AnonymousCompressionMode2();
     private sealed class AnonymousCompressionMode2 : CompressionMode
     {
         public override Compressor NewCompressor()
@@ -79,7 +79,7 @@ public abstract class CompressionMode
 
         public override Decompressor NewDecompressor()
         {
-            return LZ4_DECOMPRESSOR;
+            return Lz4Decompressor;
         }
 
         public override string ToString()
@@ -103,7 +103,7 @@ public abstract class CompressionMode
     /// Create a new <see cref="Decompressor"/> instance.
     /// </summary>
     public abstract Decompressor NewDecompressor();
-    private static readonly Decompressor LZ4_DECOMPRESSOR = new AnonymousDecompressor();
+    private static readonly Decompressor Lz4Decompressor = new AnonymousDecompressor();
     private sealed class AnonymousDecompressor : Decompressor
     {
         public override void Decompress(DataInput @in, int originalLength, int offset, int length, BytesRef bytes)

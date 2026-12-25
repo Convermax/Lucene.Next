@@ -10,7 +10,7 @@ public class TestApostropheFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestApostrophes()
     {
         TextReader reader = new StringReader("Türkiye'de 2003'te Van Gölü'nü gördüm");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("Apostrophe").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Türkiye", "2003", "Van", "Gölü", "gördüm" });

@@ -81,7 +81,7 @@ public abstract class LZ4TestCase : LuceneTestCase
             if (off == compressed.Length)
             {
                 AssertEquals(length, decompressedOff);
-                AssertTrue("lastLiterals=" + literalLen + ", bytes=" + length, literalLen >= LZ4.LAST_LITERALS || literalLen == length);
+                AssertTrue("lastLiterals=" + literalLen + ", bytes=" + length, literalLen >= LZ4.LastLiterals || literalLen == length);
                 break;
             }
 
@@ -100,10 +100,10 @@ public abstract class LZ4TestCase : LuceneTestCase
                 matchLen += compressed[off++] & 0xFF;
             }
 
-            matchLen += LZ4.MIN_MATCH;
+            matchLen += LZ4.MinMatch;
             // if the match ends prematurely, the next sequence should not have
             // literals or this means we are wasting space
-            if (decompressedOff + matchLen < length - LZ4.LAST_LITERALS)
+            if (decompressedOff + matchLen < length - LZ4.LastLiterals)
             {
                 bool moreCommonBytes = data[offset + decompressedOff + matchLen] == data[offset + decompressedOff - matchDec + matchLen];
                 bool nextSequenceHasLiterals = ((compressed[off] & 0xFF) >>> 4) != 0;
@@ -138,10 +138,10 @@ public abstract class LZ4TestCase : LuceneTestCase
         copy.WriteBytes(new byte[dictOff]);
         // Create a dictionary from substrings of the input to compress
         int dictLen = 0;
-        for (int i = TestUtil.NextInt(Random(), 0, data.Length); i < data.Length && dictLen < LZ4.MAX_DISTANCE;)
+        for (int i = TestUtil.NextInt(Random(), 0, data.Length); i < data.Length && dictLen < LZ4.MaxDistance;)
         {
             int l = Math.Min(data.Length - i, TestUtil.NextInt(Random(), 1, 32));
-            l = Math.Min(l, LZ4.MAX_DISTANCE - dictLen);
+            l = Math.Min(l, LZ4.MaxDistance - dictLen);
             copy.WriteBytes(data, i, l);
             dictLen += l;
             i += l;

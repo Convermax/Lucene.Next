@@ -10,6 +10,6 @@ public class TestSimpleExplanationsOfNonMatches : TestSimpleExplanations
     /// <remarks>@seeCheckHits#checkNoMatchExplanations</remarks>
     public override void Qtest(Query q, int[] expDocNrs)
     {
-        CheckHits.CheckNoMatchExplanations(q, FIELD, searcher, expDocNrs);
+        CheckHits.CheckNoMatchExplanations(q, FieldName, searcher, expDocNrs);
     }
 }

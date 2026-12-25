@@ -9,11 +9,11 @@ namespace Lucene;
 
 public class TestSearchForDuplicates : LuceneTestCase
 {
-    internal static readonly string PRIORITY_FIELD = "priority";
-    internal static readonly string ID_FIELD = "id";
-    internal static readonly string HIGH_PRIORITY = "high";
-    internal static readonly string MED_PRIORITY = "medium";
-    internal static readonly string LOW_PRIORITY = "low";
+    internal static readonly string PriorityField = "priority";
+    internal static readonly string IdField = "id";
+    internal static readonly string HighPriority = "high";
+    internal static readonly string MedPriority = "medium";
+    internal static readonly string LowPriority = "low";
     /// <summary>
     /// This test compares search results when using and not using compound files.
     ///
@@ -42,7 +42,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFiles);
         IndexWriter writer = new IndexWriter(directory, conf);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: now build index MAX_DOCS=" + MAX_DOCS);
         }
@@ -50,9 +50,9 @@ public class TestSearchForDuplicates : LuceneTestCase
         for (int j = 0; j < MAX_DOCS; j++)
         {
             Document d = new Document();
-            d.Add(NewTextField(PRIORITY_FIELD, HIGH_PRIORITY, Field.Store.YES));
-            d.Add(new StoredField(ID_FIELD, j));
-            d.Add(new NumericDocValuesField(ID_FIELD, j));
+            d.Add(NewTextField(PriorityField, HighPriority, Field.Store.Yes));
+            d.Add(new StoredField(IdField, j));
+            d.Add(new NumericDocValuesField(IdField, j));
             writer.AddDocument(d);
         }
 
@@ -60,14 +60,14 @@ public class TestSearchForDuplicates : LuceneTestCase
         // try a search without OR
         IndexReader reader = DirectoryReader.Open(directory);
         IndexSearcher searcher = NewSearcher(reader);
-        Query query = new TermQuery(new Term(PRIORITY_FIELD, HIGH_PRIORITY));
-        @out.Println("Query: " + query.ToString(PRIORITY_FIELD));
-        if (VERBOSE)
+        Query query = new TermQuery(new Term(PriorityField, HighPriority));
+        @out.Println("Query: " + query.ToString(PriorityField));
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: search query=" + query);
         }
 
-        Sort sort = new Sort(SortField.FIELD_SCORE, new SortField(ID_FIELD, SortFieldType.INT));
+        Sort sort = new Sort(SortField.FieldScore, new SortField(IdField, SortFieldType.Int));
         ScoreDoc[] hits = searcher.Search(query, MAX_DOCS, sort).scoreDocs;
         PrintHits(@out, hits, searcher);
         CheckHits(hits, MAX_DOCS, searcher);
@@ -75,9 +75,9 @@ public class TestSearchForDuplicates : LuceneTestCase
         searcher = NewSearcher(reader);
         hits = null;
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(new TermQuery(new Term(PRIORITY_FIELD, HIGH_PRIORITY)), Occur.SHOULD);
-        booleanQuery.Add(new TermQuery(new Term(PRIORITY_FIELD, MED_PRIORITY)), Occur.SHOULD);
-        @out.Println("Query: " + booleanQuery.Build().ToString(PRIORITY_FIELD));
+        booleanQuery.Add(new TermQuery(new Term(PriorityField, HighPriority)), Occur.Should);
+        booleanQuery.Add(new TermQuery(new Term(PriorityField, MedPriority)), Occur.Should);
+        @out.Println("Query: " + booleanQuery.Build().ToString(PriorityField));
         hits = searcher.Search(booleanQuery.Build(), MAX_DOCS, sort).scoreDocs;
         PrintHits(@out, hits, searcher);
         CheckHits(hits, MAX_DOCS, searcher);
@@ -94,7 +94,7 @@ public class TestSearchForDuplicates : LuceneTestCase
             if (i < 10 || (i > 94 && i < 105))
             {
                 Document d = storedFields.Document(hits[i].doc);
-                @out.Println(i + " " + d[ID_FIELD]);
+                @out.Println(i + " " + d[IdField]);
             }
         }
     }
@@ -108,7 +108,7 @@ public class TestSearchForDuplicates : LuceneTestCase
             if (i < 10 || (i > 94 && i < 105))
             {
                 Document d = storedFields.Document(hits[i].doc);
-                AssertEquals("check " + i, Convert.ToString(i), d[ID_FIELD]);
+                AssertEquals("check " + i, Convert.ToString(i), d[IdField]);
             }
         }
     }

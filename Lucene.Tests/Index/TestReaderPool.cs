@@ -84,18 +84,18 @@ public class TestReaderPool : LuceneTestCase
         foreach (SegmentCommitInfo commitInfo in segmentInfos)
         {
             ReadersAndUpdates readersAndUpdates = pool.Get(commitInfo, true);
-            SegmentReader readOnlyClone = readersAndUpdates.GetReadOnlyClone(IOContext.DEFAULT);
+            SegmentReader readOnlyClone = readersAndUpdates.GetReadOnlyClone(IOContext.Default);
             PostingsEnum postings = readOnlyClone.Postings(new Term("id", "" + id));
             bool expectUpdate = false;
             int doc = -1;
-            if (postings != null && postings.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            if (postings != null && postings.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
                 NumericDocValuesFieldUpdates number = new NumericDocValuesFieldUpdates(0, "number", commitInfo.info.MaxDoc());
                 number.Add(doc = postings.DocID(), 1000L);
                 number.Finish();
                 readersAndUpdates.AddDVUpdate(number);
                 expectUpdate = true;
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
+                AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
                 AssertTrue(pool.AnyDocValuesChanges());
             }
             else
@@ -140,7 +140,7 @@ public class TestReaderPool : LuceneTestCase
             if (expectUpdate)
             {
                 readersAndUpdates = pool.Get(commitInfo, true);
-                SegmentReader updatedReader = readersAndUpdates.GetReadOnlyClone(IOContext.DEFAULT);
+                SegmentReader updatedReader = readersAndUpdates.GetReadOnlyClone(IOContext.Default);
                 AssertNotSame(-1, doc);
                 NumericDocValues number = updatedReader.GetNumericDocValues("number");
                 AssertEquals(doc, number.Advance(doc));
@@ -169,15 +169,15 @@ public class TestReaderPool : LuceneTestCase
         foreach (SegmentCommitInfo commitInfo in segmentInfos)
         {
             ReadersAndUpdates readersAndUpdates = pool.Get(commitInfo, true);
-            SegmentReader readOnlyClone = readersAndUpdates.GetReadOnlyClone(IOContext.DEFAULT);
+            SegmentReader readOnlyClone = readersAndUpdates.GetReadOnlyClone(IOContext.Default);
             PostingsEnum postings = readOnlyClone.Postings(new Term("id", "" + id));
             bool expectUpdate = false;
             int doc = -1;
-            if (postings != null && postings.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            if (postings != null && postings.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
                 AssertTrue(readersAndUpdates.Delete(doc = postings.DocID()));
                 expectUpdate = true;
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
+                AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
             }
 
             // deletes are not accounted here
@@ -199,7 +199,7 @@ public class TestReaderPool : LuceneTestCase
             if (expectUpdate)
             {
                 readersAndUpdates = pool.Get(commitInfo, true);
-                SegmentReader updatedReader = readersAndUpdates.GetReadOnlyClone(IOContext.DEFAULT);
+                SegmentReader updatedReader = readersAndUpdates.GetReadOnlyClone(IOContext.Default);
                 AssertNotSame(-1, doc);
                 AssertFalse(updatedReader.GetLiveDocs()[doc]);
                 readersAndUpdates.Release(updatedReader);
@@ -234,7 +234,7 @@ public class TestReaderPool : LuceneTestCase
                     foreach (SegmentCommitInfo commitInfo in segmentInfos)
                     {
                         ReadersAndUpdates readersAndUpdates = pool.Get(commitInfo, true);
-                        SegmentReader segmentReader = readersAndUpdates.GetReader(IOContext.DEFAULT);
+                        SegmentReader segmentReader = readersAndUpdates.GetReader(IOContext.Default);
                         readersAndUpdates.Release(segmentReader);
                         pool.Release(readersAndUpdates, Random().NextBoolean());
                     }
@@ -253,12 +253,12 @@ public class TestReaderPool : LuceneTestCase
             foreach (SegmentCommitInfo commitInfo in segmentInfos)
             {
                 ReadersAndUpdates readersAndUpdates = pool.Get(commitInfo, true);
-                SegmentReader sr = readersAndUpdates.GetReadOnlyClone(IOContext.DEFAULT);
+                SegmentReader sr = readersAndUpdates.GetReadOnlyClone(IOContext.Default);
                 PostingsEnum postings = sr.Postings(new Term("id", "" + i));
                 sr.DecRef();
                 if (postings != null)
                 {
-                    for (int docId = postings.NextDoc(); docId != DocIdSetIterator.NO_MORE_DOCS; docId = postings.NextDoc())
+                    for (int docId = postings.NextDoc(); docId != DocIdSetIterator.NoMoreDocs; docId = postings.NextDoc())
                     {
                         readersAndUpdates.Delete(docId);
                         AssertTrue(readersAndUpdates.KeepFullyDeletedSegment(mergePolicy));
@@ -297,7 +297,7 @@ public class TestReaderPool : LuceneTestCase
         for (int i = 0; i < 10; i++)
         {
             Document document = new Document();
-            document.Add(new StringField("id", "" + i, Field.Store.YES));
+            document.Add(new StringField("id", "" + i, Field.Store.Yes));
             document.Add(new NumericDocValuesField("number", i));
             writer.AddDocument(document);
             if (Random().NextBoolean())

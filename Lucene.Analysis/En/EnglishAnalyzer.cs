@@ -13,7 +13,7 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
     /// An unmodifiable set containing some common English words that are not usually useful for
     /// searching.
     /// </summary>
-    public static readonly CharArraySet ENGLISH_STOP_WORDS_SET;
+    public static readonly CharArraySet EnglishStopWordsSet;
     /// <summary>
     /// Builds an analyzer with the default stop words: <see cref="GetDefaultStopSet"/>.
     /// </summary>
@@ -21,7 +21,7 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
     {
         List<string> stopWords = Arrays.AsList("a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "if", "in", "into", "is", "it", "no", "not", "of", "on", "or", "such", "that", "the", "their", "then", "there", "these", "they", "this", "to", "was", "will", "with");
         CharArraySet stopSet = new CharArraySet(stopWords, false);
-        ENGLISH_STOP_WORDS_SET = CharArraySet.UnmodifiableSet(stopSet);
+        EnglishStopWordsSet = CharArraySet.UnmodifiableSet(stopSet);
     }
 
     private readonly CharArraySet stemExclusionSet;
@@ -31,13 +31,13 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
     /// <returns>default stop words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return ENGLISH_STOP_WORDS_SET;
+        return EnglishStopWordsSet;
     }
 
     /// <summary>
     /// Builds an analyzer with the default stop words: <see cref="GetDefaultStopSet"/>.
     /// </summary>
-    public EnglishAnalyzer() : this(ENGLISH_STOP_WORDS_SET)
+    public EnglishAnalyzer() : this(EnglishStopWordsSet)
     {
     }
 
@@ -45,7 +45,7 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words.
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public EnglishAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public EnglishAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 

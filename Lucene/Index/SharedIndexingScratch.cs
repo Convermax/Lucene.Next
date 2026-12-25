@@ -19,11 +19,11 @@ internal sealed class SharedIndexingScratch
     /// <summary>
     /// Size in bytes of the shared byte scratch buffer.
     /// </summary>
-    internal static readonly int BYTES_SCRATCH_SIZE = 4 * 1024;
+    internal static readonly int BytesScratchSize = 4 * 1024;
     /// <summary>
     /// Number of ints in the shared int scratch buffer (4 KB).
     /// </summary>
-    internal static readonly int INTS_SCRATCH_SIZE = 1024;
+    internal static readonly int IntsScratchSize = 1024;
     private readonly Counter bytesUsed;
     private byte[] bytesScratchBuffer;
     private int[] intsScratchBuffer;
@@ -45,8 +45,8 @@ internal sealed class SharedIndexingScratch
     {
         if (bytesScratchBuffer == null)
         {
-            bytesScratchBuffer = new byte[BYTES_SCRATCH_SIZE];
-            bytesUsed.AddAndGet(BYTES_SCRATCH_SIZE);
+            bytesScratchBuffer = new byte[BytesScratchSize];
+            bytesUsed.AddAndGet(BytesScratchSize);
         }
 
         return bytesScratchBuffer;
@@ -65,8 +65,8 @@ internal sealed class SharedIndexingScratch
     {
         if (intsScratchBuffer == null)
         {
-            intsScratchBuffer = new int[INTS_SCRATCH_SIZE];
-            bytesUsed.AddAndGet((long)INTS_SCRATCH_SIZE * sizeof(int));
+            intsScratchBuffer = new int[IntsScratchSize];
+            bytesUsed.AddAndGet((long)IntsScratchSize * sizeof(int));
         }
 
         return intsScratchBuffer;

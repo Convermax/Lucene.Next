@@ -82,7 +82,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
         ThreadWrapper stdoutPumper = ThreadPumper.Start(p.StandardInput.BaseStream, childOut);
         try
         {
-            if (VERBOSE)
+            if (Verbose)
                 childOut.Println(">>> Begin subprocess output");
             if (p.WaitForExit(crashDelayMs))
             {
@@ -99,7 +99,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
         }
 
         stdoutPumper.Join();
-        if (VERBOSE)
+        if (Verbose)
             childOut.Println("<<< End subprocess output");
     }
 
@@ -125,7 +125,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
                     int len;
                     while ((len = from.Read(buffer)) != -1)
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             to.Write(buffer, 0, len);
                         }
@@ -181,7 +181,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
                     dir.SetCheckIndexOnClose(false);
                     if (DirectoryReader.IndexExists(dir))
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Err.Println("Checking index: " + dirPath);
                         }
@@ -199,7 +199,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
                     }
                 }
 
-                return FileVisitResult.CONTINUE;
+                return FileVisitResult.Continue;
             }
         }
     }

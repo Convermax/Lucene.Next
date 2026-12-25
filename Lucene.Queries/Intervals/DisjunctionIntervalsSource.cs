@@ -112,7 +112,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
     public override void Visit(string field, QueryVisitor visitor)
     {
         Query parent = new IntervalQuery(field, this);
-        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, parent);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Should, parent);
         foreach (IntervalsSource source in subSources)
         {
             source.Visit(field, v);
@@ -165,7 +165,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         internal readonly DisiPriorityQueue disiQueue;
         internal readonly IList<IntervalIterator> iterators;
         internal readonly float matchCost;
-        internal IntervalIterator current = EMPTY;
+        internal IntervalIterator current = DisjunctionIntervalsSource.Empty;
         internal DisjunctionIntervalIterator(IList<IntervalIterator> iterators)
         {
             this.disiQueue = new DisiPriorityQueue(iterators.Count);
@@ -215,12 +215,12 @@ internal class DisjunctionIntervalsSource : IntervalsSource
                 intervalQueue.Add(dw.intervals);
             }
 
-            current = EMPTY;
+            current = DisjunctionIntervalsSource.Empty;
         }
 
         internal virtual int CurrentOrd()
         {
-            if (Asserts.Enabled && !(current != EMPTY && current != EXHAUSTED))
+            if (Asserts.Enabled && !(current != DisjunctionIntervalsSource.Empty && current != Exhausted))
                 throw new InvalidOperationException("current!=EMPTY&&current!=EXHAUSTED");
             for (int i = 0; i < iterators.Count; i++)
             {
@@ -235,7 +235,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
         public override int NextInterval()
         {
-            if (current == EMPTY || current == EXHAUSTED)
+            if (current == DisjunctionIntervalsSource.Empty || current == Exhausted)
             {
                 if (intervalQueue.Count() > 0)
                 {
@@ -249,7 +249,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
             while (intervalQueue.Count() > 0 && Contains(intervalQueue.Top(), start, end))
             {
                 IntervalIterator it = intervalQueue.Pop();
-                if (it != null && it.NextInterval() != NO_MORE_INTERVALS)
+                if (it != null && it.NextInterval() != NoMoreIntervals)
                 {
                     intervalQueue.Add(it);
                 }
@@ -257,8 +257,8 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
             if (intervalQueue.Count() == 0)
             {
-                current = EXHAUSTED;
-                return NO_MORE_INTERVALS;
+                current = Exhausted;
+                return NoMoreIntervals;
             }
 
             current = intervalQueue.Top();
@@ -295,7 +295,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         }
     }
 
-    private static readonly IntervalIterator EMPTY = new AnonymousIntervalIterator();
+    private static readonly IntervalIterator Empty = new AnonymousIntervalIterator();
     private sealed class AnonymousIntervalIterator : IntervalIterator
     {
         public override int DocID()
@@ -335,7 +335,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
         public override int NextInterval()
         {
-            return NO_MORE_INTERVALS;
+            return NoMoreIntervals;
         }
 
         public override float MatchCost()
@@ -344,7 +344,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         }
     }
 
-    private static readonly IntervalIterator EXHAUSTED = new AnonymousIntervalIterator1();
+    private static readonly IntervalIterator Exhausted = new AnonymousIntervalIterator1();
     private sealed class AnonymousIntervalIterator1 : IntervalIterator
     {
         public override int DocID()
@@ -369,12 +369,12 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
         public override int Start()
         {
-            return NO_MORE_INTERVALS;
+            return NoMoreIntervals;
         }
 
         public override int End()
         {
-            return NO_MORE_INTERVALS;
+            return NoMoreIntervals;
         }
 
         public override int Gaps()
@@ -384,7 +384,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
         public override int NextInterval()
         {
-            return NO_MORE_INTERVALS;
+            return NoMoreIntervals;
         }
 
         public override float MatchCost()
@@ -397,7 +397,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
     {
         public virtual bool Next()
         {
-            return it.NextInterval() != IntervalIterator.NO_MORE_INTERVALS;
+            return it.NextInterval() != IntervalIterator.NoMoreIntervals;
         }
 
         public virtual int StartPosition()

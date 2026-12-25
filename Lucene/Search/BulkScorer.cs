@@ -18,7 +18,7 @@ public abstract class BulkScorer
     /// </para>
     /// <list type="bullet">
     /// <item><description>&gt;= <c>max</c>,</description></item>
-    /// <item><description><see cref="DocIdSetIterator.NO_MORE_DOCS"/> if there are no more matches,</description></item>
+    /// <item><description><see cref="DocIdSetIterator.NoMoreDocs"/> if there are no more matches,</description></item>
     /// <item><description>&lt;= the first matching document that is &gt;= <c>max</c> otherwise.</description></item>
     /// </list>
     /// <para>

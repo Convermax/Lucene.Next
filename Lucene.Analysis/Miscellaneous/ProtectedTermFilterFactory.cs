@@ -58,17 +58,17 @@ namespace Lucene.Analysis.Miscellaneous;
 /// </remarks>
 public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
 {
-    public new static readonly string NAME = "protectedTerm";
-    public static readonly string PROTECTED_TERMS = "protected";
-    public static readonly char FILTER_ARG_SEPARATOR = '.';
-    public static readonly char FILTER_NAME_ID_SEPARATOR = '-';
+    public new static readonly string Name = "protectedTerm";
+    public static readonly string ProtectedTermsParam = "protected";
+    public static readonly char FilterArgSeparator = '.';
+    public static readonly char FilterNameIdSeparator = '-';
     private readonly string termFiles;
     private readonly bool ignoreCase;
     private readonly string wrappedFilters;
     private CharArraySet protectedTerms;
     public ProtectedTermFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        termFiles = Require(args, PROTECTED_TERMS);
+        termFiles = Require(args, ProtectedTermsParam);
         ignoreCase = GetBoolean(args, "ignoreCase", false);
         wrappedFilters = Get(args, "wrappedFilters");
         if (wrappedFilters != null)
@@ -97,7 +97,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
         {
             // Format: SPIname[-id]
             // Treat case-insensitively
-            filterName = filterName.Trim().ToLowerCase(Locale.ROOT);
+            filterName = filterName.Trim().ToLowerCase(Locale.Root);
             if (wrappedFilterArgs.ContainsKey(filterName))
             {
                 throw new ArgumentException("wrappedFilters contains duplicate '" + filterName + "'. Add unique '-id' suffixes (stripped prior to SPI lookup).");
@@ -111,11 +111,11 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
             KeyValuePair<string, string> entry = iterator.Current;
             string filterArgKey = entry.GetKey();
             string argValue = entry.GetValue();
-            IList<string> splitKey = SplitAt(FILTER_ARG_SEPARATOR, filterArgKey); // Format: filterName.argKey
+            IList<string> splitKey = SplitAt(FilterArgSeparator, filterArgKey); // Format: filterName.argKey
             if (splitKey.Count == 2)
             {
                 // Skip if no slash
-                string filterName = splitKey[0].ToLowerCase(Locale.ROOT);
+                string filterName = splitKey[0].ToLowerCase(Locale.Root);
                 if (wrappedFilterArgs.ContainsKey(filterName))
                 {
                     // Skip if not in "wrappedFilter" arg
@@ -144,7 +144,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
         wrappedFilterArgs.ForEach((filterName, filterArgs) =>
         {
             // Format: SPIname[-id]
-            int idSuffixPos = filterName.IndexOf(FILTER_NAME_ID_SEPARATOR);
+            int idSuffixPos = filterName.IndexOf(FilterNameIdSeparator);
             if (idSuffixPos != -1)
             {
                 // Strip '-id' suffix, if any, prior to SPI lookup

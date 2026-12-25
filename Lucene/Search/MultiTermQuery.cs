@@ -13,19 +13,19 @@ namespace Lucene.Search;
 /// through the terms to be matched.
 /// </para>
 /// <para>
-/// <b>NOTE</b>: if <c>RewriteMethod</c> is either <c>CONSTANT_SCORE_BOOLEAN_REWRITE</c> or
-/// <c>SCORING_BOOLEAN_REWRITE</c>, you may encounter a <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/>
-/// exception during searching, which happens when the number of terms to be searched exceeds <see cref="IndexSearcher.GetMaxClauseCount()"/>. Setting <c>RewriteMethod</c> to <c>CONSTANT_SCORE_BLENDED_REWRITE</c> or <c>CONSTANT_SCORE_REWRITE</c> prevents this.
+/// <b>NOTE</b>: if <c>RewriteMethod</c> is either <c>ConstantScoreBooleanRewrite</c> or
+/// <c>ScoringBooleanRewrite</c>, you may encounter a <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/>
+/// exception during searching, which happens when the number of terms to be searched exceeds <see cref="IndexSearcher.GetMaxClauseCount()"/>. Setting <c>RewriteMethod</c> to <c>ConstantScoreBlendedRewrite</c> or <c>ConstantScoreRewrite</c> prevents this.
 /// </para>
 /// <para>
-/// The recommended rewrite method is <c>CONSTANT_SCORE_BLENDED_REWRITE</c>: it doesn't spend
+/// The recommended rewrite method is <c>ConstantScoreBlendedRewrite</c>: it doesn't spend
 /// CPU computing unhelpful scores, and is the most performant rewrite method given the query. If you
 /// need scoring (like <see cref="FuzzyQuery"/>, use <see cref="Lucene.Search.MultiTermQuery.TopTermsScoringBooleanQueryRewrite"/> which uses
 /// a priority queue to only collect competitive terms and not hit this limitation.
 /// </para>
 /// <para>
 /// Note that org.apache.lucene.queryparser.classic.QueryParser produces MultiTermQueries using
-/// <c>CONSTANT_SCORE_REWRITE</c> by default.
+/// <c>ConstantScoreRewrite</c> by default.
 /// </para>
 /// </summary>
 public abstract class MultiTermQuery : Query
@@ -41,15 +41,15 @@ public abstract class MultiTermQuery : Query
     /// allowed in the boolean query-like implementation.
     /// </para>
     /// <para>
-    /// This method aims to balance the benefits of both <see cref="CONSTANT_SCORE_BOOLEAN_REWRITE"/> and
-    /// <see cref="CONSTANT_SCORE_REWRITE"/> by enabling skipping and early termination over costly terms
+    /// This method aims to balance the benefits of both <see cref="ConstantScoreBooleanRewrite"/> and
+    /// <see cref="ConstantScoreRewrite"/> by enabling skipping and early termination over costly terms
     /// while limiting the overhead of a BooleanQuery with many terms. It also ensures you cannot hit
     /// <c>lucene.search.IndexSearcher.TooManyClauses</c>. For some use-cases with all low
-    /// cost terms, <see cref="CONSTANT_SCORE_REWRITE"/> may be more performant. While for some use-cases
-    /// with all high cost terms, <see cref="CONSTANT_SCORE_BOOLEAN_REWRITE"/> may be better.
+    /// cost terms, <see cref="ConstantScoreRewrite"/> may be more performant. While for some use-cases
+    /// with all high cost terms, <see cref="ConstantScoreBooleanRewrite"/> may be better.
     /// </para>
     /// </summary>
-    public static readonly RewriteMethod CONSTANT_SCORE_BLENDED_REWRITE = new AnonymousRewriteMethod();
+    public static readonly RewriteMethod ConstantScoreBlendedRewrite = new AnonymousRewriteMethod();
     private sealed class AnonymousRewriteMethod : RewriteMethod
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
@@ -69,7 +69,7 @@ public abstract class MultiTermQuery : Query
     /// or matched documents is non-trivial. Also, it will never hit an errant <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/> exception.
     /// </para>
     /// </summary>
-    public static readonly RewriteMethod CONSTANT_SCORE_REWRITE = new AnonymousRewriteMethod1();
+    public static readonly RewriteMethod ConstantScoreRewrite = new AnonymousRewriteMethod1();
     private sealed class AnonymousRewriteMethod1 : RewriteMethod
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
@@ -80,34 +80,34 @@ public abstract class MultiTermQuery : Query
 
     /// <summary>
     /// <para>
-    /// A rewrite method that uses <c>lucene.index.DocValuesType.SORTED</c> / <c>lucene.index.DocValuesType.SORTED_SET</c> doc values to find matching docs through a
+    /// A rewrite method that uses <c>lucene.index.DocValuesType.SORTED</c> / <c>lucene.index.DocValuesType.SortedSet</c> doc values to find matching docs through a
     /// post-filtering type approach. This will be very slow if used in isolation, but will likely be
     /// the most performant option when combined with a sparse query clause. All matching docs are
     /// assigned a constant score equal to the query's boost.
     /// </para>
     /// <para>
     /// If you don't have doc values indexed, see the other rewrite methods that rely on postings
-    /// alone (e.g., <see cref="CONSTANT_SCORE_BLENDED_REWRITE"/>, <see cref="SCORING_BOOLEAN_REWRITE"/>, etc.
+    /// alone (e.g., <see cref="ConstantScoreBlendedRewrite"/>, <see cref="ScoringBooleanRewrite"/>, etc.
     /// depending on scoring needs).
     /// </para>
     /// </summary>
-    public static readonly RewriteMethod DOC_VALUES_REWRITE = new DocValuesRewriteMethod();
+    public static readonly RewriteMethod DocValuesRewrite = new DocValuesRewriteMethod();
     /// <summary>
     /// <para>
-    /// A rewrite method that first translates each term into <see cref="Lucene.Search.Occur.SHOULD"/> clause
+    /// A rewrite method that first translates each term into <see cref="Lucene.Search.Occur.Should"/> clause
     /// in a BooleanQuery, and keeps the scores as computed by the query. Note that typically such
     /// scores are meaningless to the user, and require non-trivial CPU to compute, so it's almost
-    /// always better to use <see cref="CONSTANT_SCORE_REWRITE"/> instead.
+    /// always better to use <see cref="ConstantScoreRewrite"/> instead.
     /// </para>
     /// <para>
     /// <b>NOTE</b>: This rewrite method will hit <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/> if the number
     /// of terms exceeds <see cref="IndexSearcher.GetMaxClauseCount"/>.
     /// </para>
     /// </summary>
-    public static readonly RewriteMethod SCORING_BOOLEAN_REWRITE = ScoringRewrite<object>.SCORING_BOOLEAN_REWRITE;
+    public static readonly RewriteMethod ScoringBooleanRewrite = ScoringRewrite<object>.ScoringBooleanRewrite;
     /// <summary>
     /// <para>
-    /// Like <see cref="SCORING_BOOLEAN_REWRITE"/> except scores are not computed. Instead, each matching
+    /// Like <see cref="ScoringBooleanRewrite"/> except scores are not computed. Instead, each matching
     /// document receives a constant score equal to the query's boost.
     /// </para>
     /// <para>
@@ -115,10 +115,10 @@ public abstract class MultiTermQuery : Query
     /// of terms exceeds <see cref="IndexSearcher.GetMaxClauseCount"/>.
     /// </para>
     /// </summary>
-    public static readonly RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = ScoringRewrite<object>.CONSTANT_SCORE_BOOLEAN_REWRITE;
+    public static readonly RewriteMethod ConstantScoreBooleanRewrite = ScoringRewrite<object>.ConstantScoreBooleanRewrite;
     /// <summary>
     /// <para>
-    /// A rewrite method that first translates each term into <see cref="Lucene.Search.Occur.SHOULD"/> clause
+    /// A rewrite method that first translates each term into <see cref="Lucene.Search.Occur.Should"/> clause
     /// in a BooleanQuery, and keeps the scores as computed by the query.
     /// </para>
     /// <para>
@@ -159,13 +159,13 @@ public abstract class MultiTermQuery : Query
         protected override void AddClause(BooleanQuery.Builder topLevel, Term term, int docCount, float boost, TermStates states)
         {
             TermQuery tq = new TermQuery(term, states);
-            topLevel.Add(new BoostQuery(tq, boost), Occur.SHOULD);
+            topLevel.Add(new BoostQuery(tq, boost), Occur.Should);
         }
     }
 
     /// <summary>
     /// <para>
-    /// A rewrite method that first translates each term into <see cref="Lucene.Search.Occur.SHOULD"/> clause
+    /// A rewrite method that first translates each term into <see cref="Lucene.Search.Occur.Should"/> clause
     /// in a BooleanQuery, but adjusts the frequencies used for scoring to be blended across the terms,
     /// otherwise the rarest term typically ranks highest (often not useful eg in the set of expanded
     /// terms in a FuzzyQuery).
@@ -198,7 +198,7 @@ public abstract class MultiTermQuery : Query
         protected override BlendedTermQuery.Builder GetTopLevelBuilder()
         {
             BlendedTermQuery.Builder builder = new BlendedTermQuery.Builder();
-            builder.SetRewriteMethod(BlendedTermQuery.BOOLEAN_REWRITE);
+            builder.SetRewriteMethod(BlendedTermQuery.BooleanRewrite);
             return builder;
         }
 
@@ -215,7 +215,7 @@ public abstract class MultiTermQuery : Query
 
     /// <summary>
     /// <para>
-    /// A rewrite method that first translates each term into <see cref="Lucene.Search.Occur.SHOULD"/> clause
+    /// A rewrite method that first translates each term into <see cref="Lucene.Search.Occur.Should"/> clause
     /// in a BooleanQuery, but the scores are only computed as the boost.
     /// </para>
     /// <para>
@@ -256,7 +256,7 @@ public abstract class MultiTermQuery : Query
         protected override void AddClause(BooleanQuery.Builder topLevel, Term term, int docFreq, float boost, TermStates states)
         {
             Query q = new ConstantScoreQuery(new TermQuery(term, states));
-            topLevel.Add(new BoostQuery(q, boost), Occur.SHOULD);
+            topLevel.Add(new BoostQuery(q, boost), Occur.Should);
         }
     }
 

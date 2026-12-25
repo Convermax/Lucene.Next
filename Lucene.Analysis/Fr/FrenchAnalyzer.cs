@@ -26,11 +26,11 @@ public sealed class FrenchAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default French stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "french_stop.txt";
+    public static readonly string DefaultStopwordFile = "french_stop.txt";
     /// <summary>
     /// Default set of articles for ElisionFilter
     /// </summary>
-    public static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("l", "m", "t", "qu", "n", "s", "j", "d", "c", "jusqu", "quoiqu", "lorsqu", "puisqu"), true));
+    public static readonly CharArraySet DefaultArticles = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("l", "m", "t", "qu", "n", "s", "j", "d", "c", "jusqu", "quoiqu", "lorsqu", "puisqu"), true));
     /// <summary>
     /// Contains words that should be indexed but not stemmed.
     /// </summary>
@@ -41,17 +41,17 @@ public sealed class FrenchAnalyzer : StopwordAnalyzerBase
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
+                DefaultStopSet = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile));
             }
             catch (IOException ex)
             {
@@ -65,7 +65,7 @@ public sealed class FrenchAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the default stop words (<see cref="GetDefaultStopSet"/>).
     /// </summary>
-    public FrenchAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    public FrenchAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {
     }
 
@@ -73,7 +73,7 @@ public sealed class FrenchAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public FrenchAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public FrenchAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 
@@ -95,7 +95,7 @@ public sealed class FrenchAnalyzer : StopwordAnalyzerBase
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
-        TokenStream result = new ElisionFilter(source, DEFAULT_ARTICLES);
+        TokenStream result = new ElisionFilter(source, DefaultArticles);
         result = new LowerCaseFilter(result);
         result = new StopFilter(result, stopwords);
         if (!excltable.IsEmpty())
@@ -106,7 +106,7 @@ public sealed class FrenchAnalyzer : StopwordAnalyzerBase
 
     public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
-        TokenStream result = new ElisionFilter(@in, DEFAULT_ARTICLES);
+        TokenStream result = new ElisionFilter(@in, DefaultArticles);
         result = new LowerCaseFilter(result);
         return result;
     }

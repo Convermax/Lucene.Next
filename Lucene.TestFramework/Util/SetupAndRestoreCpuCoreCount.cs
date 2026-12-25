@@ -13,11 +13,11 @@ internal sealed class SetupAndRestoreCpuCoreCount : IBeforeAfterCallback
     public void Before()
     {
         int numCores = TestUtil.NextInt(LuceneTestCaseParent.Random(), 1, 4);
-        JavaSystem.SetProperty(ConcurrentMergeScheduler.DEFAULT_CPU_CORE_COUNT_PROPERTY, numCores.ToString(CultureInfo.InvariantCulture));
+        JavaSystem.SetProperty(ConcurrentMergeScheduler.DefaultCpuCoreCountProperty, numCores.ToString(CultureInfo.InvariantCulture));
     }
 
     public void After()
     {
-        JavaSystem.ClearProperty(ConcurrentMergeScheduler.DEFAULT_CPU_CORE_COUNT_PROPERTY);
+        JavaSystem.ClearProperty(ConcurrentMergeScheduler.DefaultCpuCoreCountProperty);
     }
 }

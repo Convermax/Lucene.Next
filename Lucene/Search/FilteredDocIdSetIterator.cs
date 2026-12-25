@@ -39,7 +39,7 @@ public abstract class FilteredDocIdSetIterator : AbstractDocIdSetIterator
     protected abstract bool Match(int doc);
     public override int NextDoc()
     {
-        while ((doc = _innerIter.NextDoc()) != NO_MORE_DOCS)
+        while ((doc = _innerIter.NextDoc()) != NoMoreDocs)
         {
             if (Match(doc))
             {
@@ -53,7 +53,7 @@ public abstract class FilteredDocIdSetIterator : AbstractDocIdSetIterator
     public override int Advance(int target)
     {
         doc = _innerIter.Advance(target);
-        if (doc != NO_MORE_DOCS)
+        if (doc != NoMoreDocs)
         {
             if (Match(doc))
             {
@@ -61,7 +61,7 @@ public abstract class FilteredDocIdSetIterator : AbstractDocIdSetIterator
             }
             else
             {
-                while ((doc = _innerIter.NextDoc()) != NO_MORE_DOCS)
+                while ((doc = _innerIter.NextDoc()) != NoMoreDocs)
                 {
                     if (Match(doc))
                     {

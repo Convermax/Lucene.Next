@@ -19,13 +19,13 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
     /// Set to true if any token had a payload in the current segment.
     /// </summary>
     internal bool sawPayloads;
-    internal FreqProxTermsWriterPerField(FieldInvertState invertState, TermsHash termsHash, FieldInfo fieldInfo, TermsHashPerField nextPerField) : base(fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) ? 2 : 1, termsHash.intPool, termsHash.bytePool, termsHash.termBytePool, termsHash.bytesUsed, nextPerField, fieldInfo.name, fieldInfo.GetIndexOptions())
+    internal FreqProxTermsWriterPerField(FieldInvertState invertState, TermsHash termsHash, FieldInfo fieldInfo, TermsHashPerField nextPerField) : base(fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions) ? 2 : 1, termsHash.intPool, termsHash.bytePool, termsHash.termBytePool, termsHash.bytesUsed, nextPerField, fieldInfo.name, fieldInfo.GetIndexOptions())
     {
         this.fieldState = invertState;
         this.fieldInfo = fieldInfo;
-        hasFreq = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
-        hasProx = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        hasOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        hasFreq = indexOptions.Subsumes(IndexOptions.DocsAndFreqs);
+        hasProx = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+        hasOffsets = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         isTermDoc = fieldInfo.IsTermDocField();
     }
 
@@ -228,9 +228,9 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
     internal override ParallelPostingsArray CreatePostingsArray(int size)
     {
-        bool hasFreq = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
-        bool hasProx = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        bool hasOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        bool hasFreq = indexOptions.Subsumes(IndexOptions.DocsAndFreqs);
+        bool hasProx = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+        bool hasOffsets = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         return new FreqProxTermsWriterPerField.FreqProxPostingsArray(size, hasFreq, hasProx, hasOffsets);
     }
 
@@ -308,7 +308,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
         internal override int BytesPerPosting()
         {
-            int bytes = ParallelPostingsArray.BYTES_PER_POSTING + 2 * sizeof(int);
+            int bytes = ParallelPostingsArray.bytesPerPosting + 2 * sizeof(int);
             if (lastPositions != null)
             {
                 bytes += sizeof(int);

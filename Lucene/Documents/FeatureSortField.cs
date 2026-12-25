@@ -16,7 +16,7 @@ internal sealed class FeatureSortField : SortField
     /// feature in a <see cref="FeatureField"/>.
     /// </summary>
     /// <param name="featureName">The name of the feature to use for the sort value</param>
-    public FeatureSortField(string field, string featureName) : base(Objects.RequireNonNull(field), SortFieldType.CUSTOM, true)
+    public FeatureSortField(string field, string featureName) : base(Objects.RequireNonNull(field), SortFieldType.Custom, true)
     {
         this.featureName = Objects.RequireNonNull(featureName);
     }
@@ -86,7 +86,7 @@ internal sealed class FeatureSortField : SortField
             TermsEnum termsEnum = terms.GetEnumerator();
             if (termsEnum.SeekExact(featureName))
             {
-                currentReaderPostingsValues = termsEnum.Postings(currentReaderPostingsValues, PostingsEnum.FREQS);
+                currentReaderPostingsValues = termsEnum.Postings(currentReaderPostingsValues, PostingsEnum.Freqs);
             }
             else
             {

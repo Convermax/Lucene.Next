@@ -29,11 +29,11 @@ public class BayesianScoreEstimator
     {
     }
 
-    private static readonly int DEFAULT_N_SAMPLES = 50;
-    private static readonly int DEFAULT_TOKENS_PER_QUERY = 5;
-    private static readonly double PERCENTILE_THRESHOLD = 0.95;
-    private static readonly float BASE_RATE_MIN = 1E-6F;
-    private static readonly float BASE_RATE_MAX = 0.5F;
+    private static readonly int DefaultNSamples = 50;
+    private static readonly int DefaultTokensPerQuery = 5;
+    private static readonly double PercentileThreshold = 0.95;
+    private static readonly float BaseRateMin = 1E-6F;
+    private static readonly float BaseRateMax = 0.5F;
     private BayesianScoreEstimator()
     {
     }
@@ -83,7 +83,7 @@ public class BayesianScoreEstimator
             int end = Math.Min(loopoffset + tokensPerQuery, sampledTerms.Count);
             for (int i = loopoffset; i < end; i++)
             {
-                builder.Add(new TermQuery(new Term(field, sampledTerms[i])), Occur.SHOULD);
+                builder.Add(new TermQuery(new Term(field, sampledTerms[i])), Occur.Should);
             }
 
             Query pseudoQuery = builder.Build();
@@ -98,7 +98,7 @@ public class BayesianScoreEstimator
             // Base rate: fraction of docs above 95th percentile
             float[] sorted = (float[])scores.Clone();
             Arrays.Sort(sorted);
-            int pIdx = (int)(sorted.Length * PERCENTILE_THRESHOLD);
+            int pIdx = (int)(sorted.Length * PercentileThreshold);
             pIdx = Math.Min(pIdx, sorted.Length - 1);
             float threshold = sorted[pIdx];
             int highCount = 0;
@@ -162,7 +162,7 @@ public class BayesianScoreEstimator
         }
 
         baseRate /= baseRateFractions.Count;
-        baseRate = Math.Clamp(baseRate, BASE_RATE_MIN, BASE_RATE_MAX);
+        baseRate = Math.Clamp(baseRate, BaseRateMin, BaseRateMax);
         return new Parameters(alpha, beta, baseRate);
     }
 
@@ -175,7 +175,7 @@ public class BayesianScoreEstimator
     /// <exception cref = "IOException">if an I/O error occurs</exception>
     public static Parameters Estimate(IndexSearcher searcher, string field)
     {
-        return Estimate(searcher, field, DEFAULT_N_SAMPLES, DEFAULT_TOKENS_PER_QUERY, 42);
+        return Estimate(searcher, field, DefaultNSamples, DefaultTokensPerQuery, 42);
     }
 
     internal static IList<BytesRef> SampleVocabularyTerms(IndexReader reader, string field, int sampleSize, Random rng)

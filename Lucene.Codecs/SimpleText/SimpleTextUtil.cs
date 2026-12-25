@@ -6,9 +6,9 @@ namespace Lucene.Codecs.SimpleText;
 
 internal class SimpleTextUtil
 {
-    public static readonly byte NEWLINE = 10;
-    public static readonly byte ESCAPE = 92;
-    internal static readonly BytesRef CHECKSUM = new BytesRef("checksum ");
+    public static readonly byte Newline = 10;
+    public static readonly byte Escape = 92;
+    internal static readonly BytesRef checksum = new BytesRef("checksum ");
     public static void Write(DataOutput @out, string s, BytesRefBuilder scratch)
     {
         scratch.CopyChars(CharBuffer.Wrap(s), 0, s.Length);
@@ -20,9 +20,9 @@ internal class SimpleTextUtil
         for (int i = 0; i < b.length; i++)
         {
             byte bx = b.bytes[b.offset + i];
-            if (bx == NEWLINE || bx == ESCAPE)
+            if (bx == Newline || bx == Escape)
             {
-                @out.WriteByte(ESCAPE);
+                @out.WriteByte(Escape);
             }
 
             @out.WriteByte(bx);
@@ -31,7 +31,7 @@ internal class SimpleTextUtil
 
     public static void WriteNewline(DataOutput @out)
     {
-        @out.WriteByte(NEWLINE);
+        @out.WriteByte(Newline);
     }
 
     public static void ReadLine(DataInput @in, BytesRefBuilder scratch)
@@ -41,13 +41,13 @@ internal class SimpleTextUtil
         {
             byte b = @in.ReadByte();
             scratch.Grow(1 + upto);
-            if (b == ESCAPE)
+            if (b == Escape)
             {
                 scratch.SetByteAt(upto++, @in.ReadByte());
             }
             else
             {
-                if (b == NEWLINE)
+                if (b == Newline)
                 {
                     break;
                 }
@@ -66,8 +66,8 @@ internal class SimpleTextUtil
         // Pad with zeros so different checksum values use the
         // same number of bytes
         // (BaseIndexFileFormatTestCase.testMergeStability cares):
-        string checksum = String.Format(Locale.ROOT, "{0:D20}", @out.GetChecksum());
-        Write(@out, CHECKSUM);
+        string checksum = String.Format(Locale.Root, "{0:D20}", @out.GetChecksum());
+        Write(@out, SimpleTextUtil.checksum);
         Write(@out, checksum, scratch);
         WriteNewline(@out);
     }
@@ -75,14 +75,14 @@ internal class SimpleTextUtil
     public static void CheckFooter(ChecksumIndexInput input)
     {
         BytesRefBuilder scratch = new BytesRefBuilder();
-        string expectedChecksum = String.Format(Locale.ROOT, "{0:D20}", input.GetChecksum());
+        string expectedChecksum = String.Format(Locale.Root, "{0:D20}", input.GetChecksum());
         ReadLine(input, scratch);
-        if (StringHelper.StartsWith(scratch.Get(), CHECKSUM) == false)
+        if (StringHelper.StartsWith(scratch.Get(), checksum) == false)
         {
             throw new CorruptIndexException("SimpleText failure: expected checksum line but got " + scratch.Get().Utf8ToString(), input);
         }
 
-        string actualChecksum = new BytesRef(scratch.Bytes(), CHECKSUM.length, scratch.Length() - CHECKSUM.length).Utf8ToString();
+        string actualChecksum = new BytesRef(scratch.Bytes(), checksum.length, scratch.Length() - checksum.length).Utf8ToString();
         if (!expectedChecksum.Equals(actualChecksum))
         {
             throw new CorruptIndexException("SimpleText checksum failure: " + actualChecksum + " != " + expectedChecksum, input);
@@ -111,7 +111,7 @@ internal class SimpleTextUtil
 
         if (s.Length == 2)
         {
-            return new BytesRef(BytesRef.EMPTY_BYTES);
+            return new BytesRef(BytesRef.EmptyBytes);
         }
 
         string[] parts = s.SubstringFromTo(1, s.Length - 1).Split(" ");

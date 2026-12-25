@@ -7,7 +7,7 @@ public class IsSystemThread
     internal static readonly bool isJ9;
     static IsSystemThread()
     {
-        isJ9 = Constants.JAVA_VENDOR.StartsWith("IBM", StringComparison.Ordinal);
+        isJ9 = Constants.JavaVendor.StartsWith("IBM", StringComparison.Ordinal);
     }
 
     public virtual bool Test(ThreadWrapper t)

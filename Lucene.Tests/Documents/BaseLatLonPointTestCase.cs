@@ -63,8 +63,8 @@ public abstract class BaseLatLonPointTestCase : BaseLatLonSpatialTestCase
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
         Rectangle box = GeoTestUtil.NextBox();
-        Query q1 = LatLonPoint.NewBoxQuery(FIELD_NAME, box.minLat, box.maxLat, box.minLon, box.maxLon);
-        Query q2 = new LatLonPointQuery(FIELD_NAME, QueryRelation.INTERSECTS, box);
+        Query q1 = LatLonPoint.NewBoxQuery(FieldName, box.minLat, box.maxLat, box.minLon, box.maxLon);
+        Query q2 = new LatLonPointQuery(FieldName, QueryRelation.Intersects, box);
         AssertEquals(searcher.Count(q1), searcher.Count(q2));
         IOUtils.Dispose(w, reader, dir);
     }
@@ -72,7 +72,7 @@ public abstract class BaseLatLonPointTestCase : BaseLatLonSpatialTestCase
     public virtual void TestQueryEqualsAndHashcode()
     {
         Polygon polygon = GeoTestUtil.NextPolygon();
-        ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), new ShapeField.QueryRelation[] { QueryRelation.INTERSECTS, QueryRelation.DISJOINT });
+        ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), new ShapeField.QueryRelation[] { QueryRelation.Intersects, QueryRelation.Disjoint });
         string fieldName = "foo";
         Query q1 = NewPolygonQuery(fieldName, queryRelation, polygon);
         Query q2 = NewPolygonQuery(fieldName, queryRelation, polygon);
@@ -81,7 +81,7 @@ public abstract class BaseLatLonPointTestCase : BaseLatLonSpatialTestCase
         Query q3 = NewPolygonQuery("bar", queryRelation, polygon);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
-        ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), new ShapeField.QueryRelation[] { QueryRelation.INTERSECTS, QueryRelation.DISJOINT });
+        ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), new ShapeField.QueryRelation[] { QueryRelation.Intersects, QueryRelation.Disjoint });
         Query q4 = NewPolygonQuery(fieldName, newQueryRelation, polygon);
         if (queryRelation == newQueryRelation)
         {

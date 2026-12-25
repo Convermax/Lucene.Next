@@ -42,7 +42,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
 
     internal override Field GetKnnVectorField(string name, float[] vector)
     {
-        return new KnnByteVectorField(name, FloatToBytes(vector), VectorSimilarityFunction.EUCLIDEAN);
+        return new KnnByteVectorField(name, FloatToBytes(vector), VectorSimilarityFunction.Euclidean);
     }
 
     internal static byte[] FloatToBytes(float[] query)
@@ -89,7 +89,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             Query filter = null;
             if (Random().NextBoolean())
             {
-                filter = MatchAllDocsQuery.INSTANCE;
+                filter = MatchAllDocsQuery.Instance;
             }
 
             AbstractKnnVectorQuery query = new KnnFloatVectorQuery("field", new float[] { 0, 1 }, 10, filter);
@@ -129,7 +129,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             long results = Math.Min(topDocs.totalHits.value, maxResults);
             ScoreDoc[] scoreDocs = new ScoreDoc[(int)results];
             Array.Copy(topDocs.scoreDocs, 0, scoreDocs, 0, scoreDocs.Length);
-            return new TopDocs(new TotalHits(results, TotalHitsRelation.EQUAL_TO), scoreDocs);
+            return new TopDocs(new TotalHits(results, TotalHitsRelation.EqualTo), scoreDocs);
         }
     }
 }

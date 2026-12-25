@@ -10,13 +10,13 @@ public class TestTrie : LuceneTestCase
     public virtual void TestStrategyChoose()
     {
         // bits use 32 bytes while reverse_array use 31 bytes, choose reverse_array
-        AssertSame(ChildSaveStrategy.REVERSE_ARRAY, ChildSaveStrategyUtils.Choose(0, 255, 226));
+        AssertSame(ChildSaveStrategy.ReverseArray, ChildSaveStrategyUtils.Choose(0, 255, 226));
         // bits use 32 bytes while array use 31 bytes, choose array
-        AssertSame(ChildSaveStrategy.ARRAY, ChildSaveStrategyUtils.Choose(0, 255, 32));
+        AssertSame(ChildSaveStrategy.Array, ChildSaveStrategyUtils.Choose(0, 255, 32));
         // array and bits both use 32 position bytes, we choose bits.
-        AssertSame(ChildSaveStrategy.BITS, ChildSaveStrategyUtils.Choose(0, 255, 33));
+        AssertSame(ChildSaveStrategy.Bits, ChildSaveStrategyUtils.Choose(0, 255, 33));
         // reverse_array and bits both use 32 position bytes, we choose bits.
-        AssertSame(ChildSaveStrategy.BITS, ChildSaveStrategyUtils.Choose(0, 255, 225));
+        AssertSame(ChildSaveStrategy.Bits, ChildSaveStrategyUtils.Choose(0, 255, 225));
     }
 
     public virtual void TestRandomTerms()
@@ -115,14 +115,14 @@ public class TestTrie : LuceneTestCase
 
             using (Directory directory = NewDirectory())
             {
-                using (IndexOutput index = directory.CreateOutput("index", IOContext.DEFAULT))
-                using (IndexOutput meta = directory.CreateOutput("meta", IOContext.DEFAULT))
+                using (IndexOutput index = directory.CreateOutput("index", IOContext.Default))
+                using (IndexOutput meta = directory.CreateOutput("meta", IOContext.Default))
                 {
                     trieBuilder.Save(meta, index);
                 }
 
-                using (IndexInput indexIn = directory.OpenInput("index", IOContext.DEFAULT))
-                using (IndexInput metaIn = directory.OpenInput("meta", IOContext.DEFAULT))
+                using (IndexInput indexIn = directory.OpenInput("index", IOContext.Default))
+                using (IndexInput metaIn = directory.OpenInput("meta", IOContext.Default))
                 {
                     long start = metaIn.ReadVLong();
                     long rootFP = metaIn.ReadVLong();

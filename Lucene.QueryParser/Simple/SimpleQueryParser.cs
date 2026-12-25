@@ -94,44 +94,44 @@ public class SimpleQueryParser : QueryBuilder
     /// <summary>
     /// Enables <c>AND</c> operator (+)
     /// </summary>
-    public static readonly int AND_OPERATOR = 1 << 0;
+    public static readonly int AndOperator = 1 << 0;
     /// <summary>
     /// Enables <c>NOT</c> operator (-)
     /// </summary>
-    public static readonly int NOT_OPERATOR = 1 << 1;
+    public static readonly int NotOperator = 1 << 1;
     /// <summary>
     /// Enables <c>OR</c> operator (|)
     /// </summary>
-    public static readonly int OR_OPERATOR = 1 << 2;
+    public static readonly int OrOperator = 1 << 2;
     /// <summary>
     /// Enables <c>PREFIX</c> operator (*)
     /// </summary>
-    public static readonly int PREFIX_OPERATOR = 1 << 3;
+    public static readonly int PrefixOperator = 1 << 3;
     /// <summary>
     /// Enables <c>PHRASE</c> operator (")
     /// </summary>
-    public static readonly int PHRASE_OPERATOR = 1 << 4;
+    public static readonly int PhraseOperator = 1 << 4;
     /// <summary>
     /// Enables <c>PRECEDENCE</c> operators: <c>(</c> and <c>)</c>
     /// </summary>
-    public static readonly int PRECEDENCE_OPERATORS = 1 << 5;
+    public static readonly int PrecedenceOperators = 1 << 5;
     /// <summary>
     /// Enables <c>ESCAPE</c> operator (\)
     /// </summary>
-    public static readonly int ESCAPE_OPERATOR = 1 << 6;
+    public static readonly int EscapeOperator = 1 << 6;
     /// <summary>
     /// Enables <c>WHITESPACE</c> operators: ' ' '\n' '\r' '\t'
     /// </summary>
-    public static readonly int WHITESPACE_OPERATOR = 1 << 7;
+    public static readonly int WhitespaceOperator = 1 << 7;
     /// <summary>
     /// Enables <c>FUZZY</c> operators: (~) on single terms
     /// </summary>
-    public static readonly int FUZZY_OPERATOR = 1 << 8;
+    public static readonly int FuzzyOperator = 1 << 8;
     /// <summary>
     /// Enables <c>NEAR</c> operators: (~) on phrases
     /// </summary>
-    public static readonly int NEAR_OPERATOR = 1 << 9;
-    private Occur defaultOperator = Occur.SHOULD;
+    public static readonly int NearOperator = 1 << 9;
+    private Occur defaultOperator = Occur.Should;
     /// <summary>
     /// Creates a new parser searching over a single field.
     /// </summary>
@@ -162,7 +162,7 @@ public class SimpleQueryParser : QueryBuilder
     {
         if ("*".Equals(queryText.Trim()))
         {
-            return MatchAllDocsQuery.INSTANCE;
+            return MatchAllDocsQuery.Instance;
         }
 
         char[] data = queryText.ToCharArray();
@@ -183,22 +183,22 @@ public class SimpleQueryParser : QueryBuilder
     {
         while (state.index < state.length)
         {
-            if (state.data[state.index] == '(' && (flags & PRECEDENCE_OPERATORS) != 0)
+            if (state.data[state.index] == '(' && (flags & PrecedenceOperators) != 0)
             {
                 // the beginning of a subquery has been found
                 ConsumeSubQuery(state);
             }
-            else if (state.data[state.index] == ')' && (flags & PRECEDENCE_OPERATORS) != 0)
+            else if (state.data[state.index] == ')' && (flags & PrecedenceOperators) != 0)
             {
                 // this is an extraneous character so it is ignored
                 ++state.index;
             }
-            else if (state.data[state.index] == '"' && (flags & PHRASE_OPERATOR) != 0)
+            else if (state.data[state.index] == '"' && (flags & PhraseOperator) != 0)
             {
                 // the beginning of a phrase has been found
                 ConsumePhrase(state);
             }
-            else if (state.data[state.index] == '+' && (flags & AND_OPERATOR) != 0)
+            else if (state.data[state.index] == '+' && (flags & AndOperator) != 0)
             {
                 // an and operation has been explicitly set
                 // if an operation has already been set this one is ignored
@@ -207,12 +207,12 @@ public class SimpleQueryParser : QueryBuilder
                 // term (or phrase or subquery) to and with
                 if (state.currentOperation == null && state.top != null)
                 {
-                    state.currentOperation = Occur.MUST;
+                    state.currentOperation = Occur.Must;
                 }
 
                 ++state.index;
             }
-            else if (state.data[state.index] == '|' && (flags & OR_OPERATOR) != 0)
+            else if (state.data[state.index] == '|' && (flags & OrOperator) != 0)
             {
                 // an or operation has been explicitly set
                 // if an operation has already been set this one is ignored
@@ -221,12 +221,12 @@ public class SimpleQueryParser : QueryBuilder
                 // term (or phrase or subquery) to or with
                 if (state.currentOperation == null && state.top != null)
                 {
-                    state.currentOperation = Occur.SHOULD;
+                    state.currentOperation = Occur.Should;
                 }
 
                 ++state.index;
             }
-            else if (state.data[state.index] == '-' && (flags & NOT_OPERATOR) != 0)
+            else if (state.data[state.index] == '-' && (flags & NotOperator) != 0)
             {
                 // a not operator has been found, so increase the not count
                 // two not operators in a row negate each other
@@ -236,7 +236,7 @@ public class SimpleQueryParser : QueryBuilder
                 // before the next character is determined
                 continue;
             }
-            else if ((state.data[state.index] == ' ' || state.data[state.index] == '\t' || state.data[state.index] == '\n' || state.data[state.index] == '\r') && (flags & WHITESPACE_OPERATOR) != 0)
+            else if ((state.data[state.index] == ' ' || state.data[state.index] == '\t' || state.data[state.index] == '\n' || state.data[state.index] == '\r') && (flags & WhitespaceOperator) != 0)
             {
                 // ignore any whitespace found as it may have already been
                 // used a delimiter across a term (or phrase or subquery)
@@ -257,7 +257,7 @@ public class SimpleQueryParser : QueryBuilder
 
     private void ConsumeSubQuery(State state)
     {
-        if (Asserts.Enabled && !((flags & PRECEDENCE_OPERATORS) != 0))
+        if (Asserts.Enabled && !((flags & PrecedenceOperators) != 0))
             throw new InvalidOperationException("(flags&PRECEDENCE_OPERATORS)!=0");
         int start = ++state.index;
         int precedence = 1;
@@ -266,7 +266,7 @@ public class SimpleQueryParser : QueryBuilder
         {
             if (!escaped)
             {
-                if (state.data[state.index] == '\\' && (flags & ESCAPE_OPERATOR) != 0)
+                if (state.data[state.index] == '\\' && (flags & EscapeOperator) != 0)
                 {
                     // an escape character has been found so
                     // whatever character is next will become
@@ -326,7 +326,7 @@ public class SimpleQueryParser : QueryBuilder
 
     private void ConsumePhrase(State state)
     {
-        if (Asserts.Enabled && !((flags & PHRASE_OPERATOR) != 0))
+        if (Asserts.Enabled && !((flags & PhraseOperator) != 0))
             throw new InvalidOperationException("(flags&PHRASE_OPERATOR)!=0");
         int start = ++state.index;
         int copied = 0;
@@ -336,7 +336,7 @@ public class SimpleQueryParser : QueryBuilder
         {
             if (!escaped)
             {
-                if (state.data[state.index] == '\\' && (flags & ESCAPE_OPERATOR) != 0)
+                if (state.data[state.index] == '\\' && (flags & EscapeOperator) != 0)
                 {
                     // an escape character has been found so
                     // whatever character is next will become
@@ -350,7 +350,7 @@ public class SimpleQueryParser : QueryBuilder
                 {
                     // if there are still characters after the closing ", check for a
                     // tilde
-                    if (state.length > (state.index + 1) && state.data[state.index + 1] == '~' && (flags & NEAR_OPERATOR) != 0)
+                    if (state.length > (state.index + 1) && state.data[state.index + 1] == '~' && (flags & NearOperator) != 0)
                     {
                         state.index++;
                         // check for characters after the tilde
@@ -419,7 +419,7 @@ public class SimpleQueryParser : QueryBuilder
         {
             if (!escaped)
             {
-                if (state.data[state.index] == '\\' && (flags & ESCAPE_OPERATOR) != 0)
+                if (state.data[state.index] == '\\' && (flags & EscapeOperator) != 0)
                 {
                     // an escape character has been found so
                     // whatever character is next will become
@@ -437,7 +437,7 @@ public class SimpleQueryParser : QueryBuilder
                     // creating the term query
                     break;
                 }
-                else if (copied > 0 && state.data[state.index] == '~' && (flags & FUZZY_OPERATOR) != 0)
+                else if (copied > 0 && state.data[state.index] == '~' && (flags & FuzzyOperator) != 0)
                 {
                     fuzzy = true;
                     break;
@@ -447,7 +447,7 @@ public class SimpleQueryParser : QueryBuilder
                 // was a '*' operator that hasn't been escaped
                 // there must be at least one valid character before
                 // searching for a prefixed set of terms
-                prefix = copied > 0 && state.data[state.index] == '*' && (flags & PREFIX_OPERATOR) != 0;
+                prefix = copied > 0 && state.data[state.index] == '*' && (flags & PrefixOperator) != 0;
             }
 
             escaped = false;
@@ -457,12 +457,12 @@ public class SimpleQueryParser : QueryBuilder
         if (copied > 0)
         {
             Query branch;
-            if (fuzzy && (flags & FUZZY_OPERATOR) != 0)
+            if (fuzzy && (flags & FuzzyOperator) != 0)
             {
                 string token = new string(state.buffer, 0, copied);
                 int fuzziness = ParseFuzziness(state);
                 // edit distance has a maximum, limit to the maximum supported
-                fuzziness = Math.Min(fuzziness, LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
+                fuzziness = Math.Min(fuzziness, LevenshteinAutomata.MaximumSupportedDistance);
                 if (fuzziness == 0)
                 {
                     branch = NewDefaultQuery(token);
@@ -516,8 +516,8 @@ public class SimpleQueryParser : QueryBuilder
             if (state.not % 2 == 1)
             {
                 BooleanQuery.Builder nq = new BooleanQuery.Builder();
-                nq.Add(branch, Occur.MUST_NOT);
-                nq.Add(MatchAllDocsQuery.INSTANCE, Occur.SHOULD);
+                nq.Add(branch, Occur.MustNot);
+                nq.Add(MatchAllDocsQuery.Instance, Occur.Should);
                 branch = nq.Build();
             }
 
@@ -620,7 +620,7 @@ public class SimpleQueryParser : QueryBuilder
     /// </summary>
     private bool TokenFinished(State state)
     {
-        if ((state.data[state.index] == '"' && (flags & PHRASE_OPERATOR) != 0) || (state.data[state.index] == '|' && (flags & OR_OPERATOR) != 0) || (state.data[state.index] == '+' && (flags & AND_OPERATOR) != 0) || (state.data[state.index] == '(' && (flags & PRECEDENCE_OPERATORS) != 0) || (state.data[state.index] == ')' && (flags & PRECEDENCE_OPERATORS) != 0) || ((state.data[state.index] == ' ' || state.data[state.index] == '\t' || state.data[state.index] == '\n' || state.data[state.index] == '\r') && (flags & WHITESPACE_OPERATOR) != 0))
+        if ((state.data[state.index] == '"' && (flags & PhraseOperator) != 0) || (state.data[state.index] == '|' && (flags & OrOperator) != 0) || (state.data[state.index] == '+' && (flags & AndOperator) != 0) || (state.data[state.index] == '(' && (flags & PrecedenceOperators) != 0) || (state.data[state.index] == ')' && (flags & PrecedenceOperators) != 0) || ((state.data[state.index] == ' ' || state.data[state.index] == '\t' || state.data[state.index] == '\n' || state.data[state.index] == '\r') && (flags & WhitespaceOperator) != 0))
         {
             return true;
         }
@@ -645,7 +645,7 @@ public class SimpleQueryParser : QueryBuilder
                     q = new BoostQuery(q, boost);
                 }
 
-                bq.Add(q, Occur.SHOULD);
+                bq.Add(q, Occur.Should);
             }
         }
 
@@ -669,7 +669,7 @@ public class SimpleQueryParser : QueryBuilder
                 q = new BoostQuery(q, boost);
             }
 
-            bq.Add(q, Occur.SHOULD);
+            bq.Add(q, Occur.Should);
         }
 
         return Simplify(bq.Build());
@@ -692,7 +692,7 @@ public class SimpleQueryParser : QueryBuilder
                     q = new BoostQuery(q, boost);
                 }
 
-                bq.Add(q, Occur.SHOULD);
+                bq.Add(q, Occur.Should);
             }
         }
 
@@ -716,7 +716,7 @@ public class SimpleQueryParser : QueryBuilder
                 q = new BoostQuery(q, boost);
             }
 
-            bq.Add(q, Occur.SHOULD);
+            bq.Add(q, Occur.Should);
         }
 
         return Simplify(bq.Build());
@@ -754,7 +754,7 @@ public class SimpleQueryParser : QueryBuilder
     /// </summary>
     public virtual void SetDefaultOperator(Occur @operator)
     {
-        if (@operator != Occur.SHOULD && @operator != Occur.MUST)
+        if (@operator != Occur.Should && @operator != Occur.Must)
         {
             throw new ArgumentException("invalid operator: only SHOULD or MUST are allowed");
         }

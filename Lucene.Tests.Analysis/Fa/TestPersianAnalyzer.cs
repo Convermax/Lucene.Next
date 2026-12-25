@@ -220,7 +220,7 @@ public class TestPersianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         PersianAnalyzer a = new PersianAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 }

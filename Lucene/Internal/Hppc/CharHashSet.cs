@@ -18,8 +18,8 @@ namespace Lucene.Internal.Hppc;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(CharHashSet));
-    private static readonly char EMPTY_KEY = (char)0;
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(CharHashSet));
+    private static readonly char EmptyKey = (char)0;
     /// <summary>
     /// The hash array holding keys.
     /// </summary>
@@ -53,7 +53,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
     /// <summary>
     /// New instance with sane defaults.
     /// </summary>
-    public CharHashSet() : this(HashContainers.DEFAULT_EXPECTED_ELEMENTS)
+    public CharHashSet() : this(HashContainers.DefaultExpectedElements)
     {
     }
 
@@ -62,7 +62,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
     /// </summary>
     /// <param name = "expectedElements">The expected number of elements guaranteed not to cause a rehash
     ///     (inclusive).</param>
-    public CharHashSet(int expectedElements) : this(expectedElements, HashContainers.DEFAULT_LOAD_FACTOR)
+    public CharHashSet(int expectedElements) : this(expectedElements, HashContainers.DefaultLoadFactor)
     {
     }
 
@@ -76,7 +76,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
     public CharHashSet(int expectedElements, double loadFactor)
     {
         this.loadFactor = VerifyLoadFactor(loadFactor);
-        iterationSeed = HashContainers.ITERATION_SEED.IncrementAndGet();
+        iterationSeed = HashContainers.IterationSeed.IncrementAndGet();
         EnsureCapacity(expectedElements);
     }
 
@@ -184,7 +184,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
         int j = 0;
         if (hasEmptyKey)
         {
-            cloned[j++] = EMPTY_KEY;
+            cloned[j++] = EmptyKey;
         }
 
         char[] keys = this.keys;
@@ -243,7 +243,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
         int before = Size();
         if (other.Count() >= Size())
         {
-            if (hasEmptyKey && other.Contains(EMPTY_KEY))
+            if (hasEmptyKey && other.Contains(EmptyKey))
             {
                 hasEmptyKey = false;
             }
@@ -304,7 +304,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, EMPTY_KEY);
+        Arrays.Fill(keys, EmptyKey);
     }
 
     public virtual void Release()
@@ -312,7 +312,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
         assigned = 0;
         hasEmptyKey = false;
         keys = null;
-        EnsureCapacity(HashContainers.DEFAULT_EXPECTED_ELEMENTS);
+        EnsureCapacity(HashContainers.DefaultExpectedElements);
     }
 
     public virtual bool IsEmpty()
@@ -393,7 +393,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
             CharHashSet cloned = (CharHashSet)base.MemberwiseClone();
             cloned.keys = (char[])keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
-            cloned.iterationSeed = HashContainers.ITERATION_SEED.IncrementAndGet();
+            cloned.iterationSeed = HashContainers.IterationSeed.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
@@ -409,7 +409,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(keys);
+        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys);
     }
 
     /// <summary>
@@ -459,7 +459,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
             if (index == mask + 1 && this.pclass.hasEmptyKey)
             {
                 cursor.index = index++;
-                cursor.value = EMPTY_KEY;
+                cursor.value = EmptyKey;
                 return cursor;
             }
 
@@ -667,7 +667,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
     /// </summary>
     protected virtual double VerifyLoadFactor(double loadFactor)
     {
-        HashContainers.CheckLoadFactor(loadFactor, HashContainers.MIN_LOAD_FACTOR, HashContainers.MAX_LOAD_FACTOR);
+        HashContainers.CheckLoadFactor(loadFactor, HashContainers.MinLoadFactor, HashContainers.MaxLoadFactor);
         return loadFactor;
     }
 
@@ -782,7 +782,7 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
         }
 
         // Mark the last found gap slot without a conflict as empty.
-        keys[gapSlot] = EMPTY_KEY;
+        keys[gapSlot] = EmptyKey;
         assigned--;
     }
 

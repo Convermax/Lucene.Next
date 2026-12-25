@@ -8,7 +8,7 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class LongBitSet : IAccountable
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongBitSet));
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongBitSet));
     // Array of longs holding the bits
     private readonly long[] bits;
     // The number of bits in use
@@ -49,15 +49,15 @@ public sealed class LongBitSet : IAccountable
     /// <summary>
     /// The maximum <c>numBits</c> supported.
     /// </summary>
-    public static readonly long MAX_NUM_BITS = 64 * (long)ArrayUtil.MAX_ARRAY_LENGTH;
+    public static readonly long MaxNumBits = 64 * (long)ArrayUtil.MaxArrayLength;
     /// <summary>
     /// Returns the number of 64 bit words it would take to hold numBits
     /// </summary>
     public static int Bits2words(long numBits)
     {
-        if (numBits < 0 || numBits > MAX_NUM_BITS)
+        if (numBits < 0 || numBits > MaxNumBits)
         {
-            throw new ArgumentException("numBits must be 0 .. " + MAX_NUM_BITS + "; got: " + numBits);
+            throw new ArgumentException("numBits must be 0 .. " + MaxNumBits + "; got: " + numBits);
         }
 
         // I.e.: get the word-offset of the last bit and add one (make sure to use >> so 0
@@ -523,7 +523,7 @@ public sealed class LongBitSet : IAccountable
 
     public long RamBytesUsed()
     {
-        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(bits);
+        return BaseRamBytes + RamUsageEstimator.SizeOfObject(bits);
     }
 
     public bool this[long index]

@@ -8,7 +8,7 @@ namespace Lucene.Search;
 internal sealed class DisjunctionMaxBulkScorer : BulkScorer
 {
     // Same window size as BooleanScorer
-    private static readonly int WINDOW_SIZE = 4096;
+    private static readonly int WindowSize = 4096;
     private class BulkScorerAndNext
     {
         public readonly BulkScorer scorer;
@@ -19,9 +19,9 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
         }
     }
 
-    // WINDOW_SIZE + 1 to ease iteration on the bit set
-    private readonly FixedBitSet windowMatches = new FixedBitSet(WINDOW_SIZE + 1);
-    private readonly float[] windowScores = new float[WINDOW_SIZE];
+    // WindowSize + 1 to ease iteration on the bit set
+    private readonly FixedBitSet windowMatches = new FixedBitSet(WindowSize + 1);
+    private readonly float[] windowScores = new float[WindowSize];
     private readonly PriorityQueue<BulkScorerAndNext> scorers;
     private readonly SimpleScorable topLevelScorable = new SimpleScorable();
     private int windowMin;
@@ -73,7 +73,7 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
         while (top.next < max)
         {
             windowMin = Math.Max(top.next, min);
-            int windowMax = MathUtil.UnsignedMin(max, windowMin + WINDOW_SIZE);
+            int windowMax = MathUtil.UnsignedMin(max, windowMin + WindowSize);
             // First compute matches / scores in the window
             do
             {
@@ -83,7 +83,7 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
             while (top.next < windowMax);
             // Then replay, resetting windowScores entries inline to avoid a full Arrays.fill
             collector.SetScorer(topLevelScorable);
-            for (int windowDoc = windowMatches.NextSetBit(0); windowDoc != DocIdSetIterator.NO_MORE_DOCS; windowDoc = windowMatches.NextSetBit(windowDoc + 1))
+            for (int windowDoc = windowMatches.NextSetBit(0); windowDoc != DocIdSetIterator.NoMoreDocs; windowDoc = windowMatches.NextSetBit(windowDoc + 1))
             {
                 topLevelScorable.score = windowScores[windowDoc];
                 windowScores[windowDoc] = 0F;

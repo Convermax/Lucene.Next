@@ -36,7 +36,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     public virtual void TestDefaultBudgetHeavyStackingAndFolding()
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
-        IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(IndexWriterConfig.DEFAULT_MAX_DOC_VALUES_OVERLAYS);
+        IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(IndexWriterConfig.DefaultMaxDocValuesOverlays);
         using (Directory dir = NewDirectory())
         using (IndexWriter w = new IndexWriter(dir, conf))
         {
@@ -46,7 +46,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 Document d = new Document();
-                d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                d.Add(new StringField("id", "d" + i, StringField.Store.No));
                 d.Add(new NumericDocValuesField("a", i));
                 d.Add(new NumericDocValuesField("b", -i));
                 expectedA.Put("d" + i, (long)i);
@@ -125,7 +125,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 Document d = new Document();
-                d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                d.Add(new StringField("id", "d" + i, StringField.Store.No));
                 d.Add(new NumericDocValuesField("val", i));
                 expected.Put("d" + i, (long)i);
                 w.AddDocument(d);
@@ -171,7 +171,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < 20; i++)
             {
                 Document d = new Document();
-                d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                d.Add(new StringField("id", "d" + i, StringField.Store.No));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
             }
@@ -205,7 +205,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
         {
             Document d = new Document();
-            d.Add(new StringField("id", "d0", StringField.Store.NO));
+            d.Add(new StringField("id", "d0", StringField.Store.No));
             d.Add(new NumericDocValuesField("val", 5));
             w.AddDocument(d);
             w.UpdateNumericDocValue(new Term("id", "d0"), "val", 7);
@@ -231,7 +231,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 for (int i = 0; i < 10; i++)
                 {
                     Document d = new Document();
-                    d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                    d.Add(new StringField("id", "d" + i, StringField.Store.No));
                     d.Add(new NumericDocValuesField("val", i));
                     w.AddDocument(d);
                 }
@@ -276,7 +276,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 Document d = new Document();
-                d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                d.Add(new StringField("id", "d" + i, StringField.Store.No));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
             }
@@ -325,7 +325,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 Document d = new Document();
-                d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                d.Add(new StringField("id", "d" + i, StringField.Store.No));
                 for (int f = 0; f < numFields; f++)
                 {
                     long v = i * 10L + f;
@@ -383,7 +383,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 Document d = new Document();
-                d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                d.Add(new StringField("id", "d" + i, StringField.Store.No));
                 d.Add(new NumericDocValuesField("val", i));
                 expected.Put("d" + i, (long)i);
                 w.AddDocument(d);
@@ -430,7 +430,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         RandomLongValues randomValues = RandomLongValues.Random(Random());
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig conf = IncrementalConfig().SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.LONG)));
+            IndexWriterConfig conf = IncrementalConfig().SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Long)));
             using (IndexWriter w = new IndexWriter(dir, conf))
             {
                 int numDocs = AtLeast(40);
@@ -438,7 +438,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 for (int i = 0; i < numDocs; i++)
                 {
                     Document d = new Document();
-                    d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                    d.Add(new StringField("id", "d" + i, StringField.Store.No));
                     d.Add(new NumericDocValuesField("sortkey", Random().NextInt(1000)));
                     d.Add(new NumericDocValuesField("val", i));
                     expected.Put("d" + i, (long)i);
@@ -485,7 +485,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 for (int i = 0; i < numDocs; i++)
                 {
                     Document d = new Document();
-                    d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                    d.Add(new StringField("id", "d" + i, StringField.Store.No));
                     d.Add(new NumericDocValuesField("val", i));
                     expected.Put("d" + i, (long)i);
                     w.AddDocument(d);
@@ -533,7 +533,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 Document d = new Document();
-                d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                d.Add(new StringField("id", "d" + i, StringField.Store.No));
                 d.Add(new BinaryDocValuesField("val", new BytesRef("v" + i)));
                 expected.Put("d" + i, "v" + i);
                 w.AddDocument(d);
@@ -589,7 +589,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
         {
             Document d = new Document();
-            d.Add(new StringField("id", "0", StringField.Store.NO));
+            d.Add(new StringField("id", "0", StringField.Store.No));
             d.Add(NumericDocValuesField.IndexedField("val", 1L));
             w.AddDocument(d);
             w.Commit();
@@ -608,15 +608,15 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
         {
             Document d = new Document();
-            d.Add(new StringField("id", "0", StringField.Store.NO));
+            d.Add(new StringField("id", "0", StringField.Store.No));
             d.Add(new NumericDocValuesField("val", 1L));
             w.AddDocument(d);
             w.Commit();
             w.UpdateNumericDocValue(new Term("id", "0"), "val", 2L); // writes a sparse overlay generation
             w.Commit();
         }
-        // The commit records overlay generations, so its segments file is written at VERSION_10_6; a
-        // reader that only understands up to VERSION_86 rejects it with IndexFormatTooNewException.
+        // The commit records overlay generations, so its segments file is written at Version10_6; a
+        // reader that only understands up to Version86 rejects it with IndexFormatTooNewException.
         AssertOldReaderRejects(dir);
         // And the current reader sees the overlay round-tripped through the segments file.
         AssertTrue(SegmentInfos.ReadLatestCommit(dir).AsList().Stream().AnyMatch(x => x.HasDocValuesOverlays()));
@@ -631,12 +631,12 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     {
         int numDocs = 10;
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.Instance)))
         {
             for (int i = 0; i < numDocs; i++)
             {
                 Document d = new Document();
-                d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                d.Add(new StringField("id", "d" + i, StringField.Store.No));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
             }
@@ -692,12 +692,12 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         string softField = "__soft_deletes";
         int numDocs = 20;
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetSoftDeletesField(softField).SetMaxDocValuesOverlays(2).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetSoftDeletesField(softField).SetMaxDocValuesOverlays(2).SetMergePolicy(NoMergePolicy.Instance)))
         {
             for (int i = 0; i < numDocs; i++)
             {
                 Document d = new Document();
-                d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                d.Add(new StringField("id", "d" + i, StringField.Store.No));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
             }
@@ -734,12 +734,12 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         using (Directory dst = NewDirectory())
         {
             int numDocs = 10;
-            using (IndexWriter w = new IndexWriter(src, IncrementalConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (IndexWriter w = new IndexWriter(src, IncrementalConfig().SetMergePolicy(NoMergePolicy.Instance)))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
                     Document d = new Document();
-                    d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                    d.Add(new StringField("id", "d" + i, StringField.Store.No));
                     d.Add(new NumericDocValuesField("val", i));
                     w.AddDocument(d);
                 }
@@ -754,7 +754,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 AssertTrue("source segment should carry an overlay", HasOverlay(src));
             }
 
-            using (IndexWriter w = new IndexWriter(dst, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (IndexWriter w = new IndexWriter(dst, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.Instance)))
             {
                 w.AddIndexes(src);
                 w.Commit();
@@ -790,8 +790,8 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         string segmentsFile = SegmentInfos.GetLastCommitSegmentsFileName(dir);
         using (ChecksumIndexInput @in = dir.OpenChecksumInput(segmentsFile))
         {
-            AssertEquals(CodecUtil.CODEC_MAGIC, CodecUtil.ReadBEInt(@in));
-            ExpectThrows<IndexFormatTooNewException>(typeof(IndexFormatTooNewException), () => CodecUtil.CheckHeaderNoMagic(@in, "segments", SegmentInfos.VERSION_74, SegmentInfos.VERSION_86));
+            AssertEquals(CodecUtil.CodecMagic, CodecUtil.ReadBEInt(@in));
+            ExpectThrows<IndexFormatTooNewException>(typeof(IndexFormatTooNewException), () => CodecUtil.CheckHeaderNoMagic(@in, "segments", SegmentInfos.Version74, SegmentInfos.Version86));
         }
     }
 }

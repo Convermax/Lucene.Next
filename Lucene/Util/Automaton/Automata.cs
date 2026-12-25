@@ -14,7 +14,7 @@ public sealed class Automata
     /// <see cref="MakeStringUnion(IBytesRefIterator)"/> limits terms of this max length to ensure the stack doesn't
     /// overflow while building, since our algorithm currently relies on recursion.
     /// </summary>
-    public static readonly int MAX_STRING_UNION_TERM_LENGTH = 1000;
+    public static readonly int MaxStringUnionTermLength = 1000;
     private Automata()
     {
     }
@@ -801,7 +801,7 @@ public sealed class Automata
     /// This function handles uses the Unicode spec for generating case-insensitive alternates.
     /// </para>
     /// <para>
-    /// See the <see cref="RegExp.CASE_INSENSITIVE"/> flag for details on case folding within the Unicode
+    /// See the <see cref="RegExp.CaseInsensitive"/> flag for details on case folding within the Unicode
     /// spec.
     /// </para>
     /// </summary>

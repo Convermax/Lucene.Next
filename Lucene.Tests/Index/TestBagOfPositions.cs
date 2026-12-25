@@ -18,13 +18,13 @@ public class TestBagOfPositions : LuceneTestCase
         int maxTermsPerDoc = TestUtil.NextInt(Random(), 10, 20);
         bool isSimpleText = "SimpleText".Equals(TestUtil.GetPostingsFormat("field"));
         IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
-        if ((isSimpleText || iwc.GetMergePolicy() is MockRandomMergePolicy) && (TEST_NIGHTLY || RANDOM_MULTIPLIER > 1))
+        if ((isSimpleText || iwc.GetMergePolicy() is MockRandomMergePolicy) && (TestNightly || RandomMultiplier > 1))
         {
             // Otherwise test can take way too long (> 2 hours)
             numTerms /= 2;
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("maxTermsPerDoc=" + maxTermsPerDoc);
             JavaSystem.Out.Println("numTerms=" + numTerms);
@@ -44,13 +44,13 @@ public class TestBagOfPositions : LuceneTestCase
         Directory dir = NewFSDirectory(CreateTempDir("bagofpositions"));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("config: " + iw.w.GetConfig());
             JavaSystem.Out.Println("threadCount=" + threadCount);
         }
 
-        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType fieldType = new FieldType(TextField.TypeNotStored);
         if (Random().NextBoolean())
         {
             fieldType.SetOmitNorms(true);
@@ -60,12 +60,12 @@ public class TestBagOfPositions : LuceneTestCase
         if (options == 0)
         {
             // we dont actually need positions
-            fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+            fieldType.SetIndexOptions(IndexOptions.DocsAndFreqs);
             fieldType.SetStoreTermVectors(true); // but enforce term vectors when we do this so we check SOMETHING
         }
         else if (options == 1)
         {
-            fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            fieldType.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         }
 
         ThreadWrapper[] threads = new ThreadWrapper[threadCount];

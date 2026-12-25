@@ -1,7 +1,6 @@
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Util;
-using static Lucene.Search.SkipBlockRangeIterator.Match;
 
 namespace Lucene.Search;
 
@@ -289,7 +288,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     }
 
     /// <summary>
-    /// Base class for the block-aware variants: a whole YES run is set in one shot, a YES_IF_PRESENT
+    /// Base class for the block-aware variants: a whole YES run is set in one shot, a YesIfPresent
     /// run's present docs are marked via <see cref="DocIdSetIterator.IntoBitSet"/>, and only MAYBE runs need
     /// per-block confirmation. Subclasses supply the MAYBE handling in <c>IntoMaybeBlock</c>, which
     /// is the only piece that depends on the underlying doc-values type.
@@ -304,9 +303,9 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         {
             return blockIterator.GetMatch() switch
             {
-                YES => true,
-                YES_IF_PRESENT => AdvanceDisi(blockIterator.DocID()),
-                MAYBE => AdvanceDisi(blockIterator.DocID()) && predicate.Get()
+                SkipBlockRangeIterator.Match.Yes => true,
+                SkipBlockRangeIterator.Match.YesIfPresent => AdvanceDisi(blockIterator.DocID()),
+                SkipBlockRangeIterator.Match.Maybe => AdvanceDisi(blockIterator.DocID()) && predicate.Get()
             };
         }
 
@@ -316,8 +315,8 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             // rest of the run are actual matches.
             return blockIterator.GetMatch() switch
             {
-                YES => blockIterator.DocIDRunEnd(),
-                YES_IF_PRESENT or MAYBE => blockIterator.DocID()
+                SkipBlockRangeIterator.Match.Yes => blockIterator.DocIDRunEnd(),
+                SkipBlockRangeIterator.Match.YesIfPresent or SkipBlockRangeIterator.Match.Maybe => blockIterator.DocID()
             };
         }
 
@@ -330,15 +329,15 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
                 int blockEnd = BlockEnd(upTo);
                 switch (match)
                 {
-                    case YES:
+                    case SkipBlockRangeIterator.Match.Yes:
                         bitSet.Set(blockStart - offset, blockEnd - offset);
                         break;
-                    case YES_IF_PRESENT:
+                    case SkipBlockRangeIterator.Match.YesIfPresent:
                         {
                             // All present values are in range, so mark every doc that has a value. Delegate to
                             // intoBitSet so dense codecs can bulk-set the run rather than probing one doc at a
                             // time. Only advance forward; a preceding YES block leaves disi behind blockStart,
-                            // while MAYBE/YES_IF_PRESENT blocks leave it at or past it.
+                            // while MAYBE/YesIfPresent blocks leave it at or past it.
                             if (disi.DocID() < blockStart)
                             {
                                 disi.Advance(blockStart);
@@ -348,7 +347,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
                             break;
                         }
 
-                    case MAYBE:
+                    case SkipBlockRangeIterator.Match.Maybe:
                         IntoMaybeBlock(blockStart, blockEnd, bitSet, offset);
                         break;
                 }
@@ -362,7 +361,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         /// </summary>
         internal abstract void IntoMaybeBlock(int blockStart, int blockEnd, FixedBitSet bitSet, int offset);
 
-        // For MAYBE/YES_IF_PRESENT blocks this is the block boundary; for YES blocks it may extend
+        // For MAYBE/YesIfPresent blocks this is the block boundary; for YES blocks it may extend
         // further via multi-level run expansion.
         private int BlockEnd(int upTo)
         {
@@ -385,7 +384,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
 
                 SkipBlockRangeIterator.Match match = blockIterator.GetMatch();
                 int blockEnd = BlockEnd(upTo);
-                if (match != SkipBlockRangeIterator.Match.YES && bitSet.NextSetBit(blockStart - offset, blockEnd - offset) != DocIdSetIterator.NO_MORE_DOCS)
+                if (match != SkipBlockRangeIterator.Match.Yes && bitSet.NextSetBit(blockStart - offset, blockEnd - offset) != DocIdSetIterator.NoMoreDocs)
                 {
                     int blockLength = blockEnd - blockStart;
                     if (scratch == null || scratch.Length() < blockLength)
@@ -393,7 +392,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
                         scratch = new FixedBitSet(blockLength);
                     }
 
-                    if (match == SkipBlockRangeIterator.Match.YES_IF_PRESENT)
+                    if (match == SkipBlockRangeIterator.Match.YesIfPresent)
                     {
                         if (disi.DocID() < blockStart)
                         {

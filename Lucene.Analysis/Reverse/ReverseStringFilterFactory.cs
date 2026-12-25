@@ -21,7 +21,7 @@ public class ReverseStringFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "reverseString";
+    public static readonly string Name = "reverseString";
     /// <summary>
     /// Creates a new ReverseStringFilterFactory
     /// </summary>

@@ -10,7 +10,6 @@ using Lucene.Util;
 using Lucene.Util.Quantization;
 using static Lucene.Codecs.Lucene104.Lucene104ScalarQuantizedVectorsFormat;
 using static Lucene.Search.DocIdSetIterator;
-using static Lucene.Util.Quantization.ScalarEncoding;
 
 using static Lucene.Support.MatcherAssert.Matchers;
 
@@ -64,7 +63,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     Query q = new KnnFloatVectorQuery(fieldName, queryVector, k);
                     TopDocs collectedDocs = searcher.Search(q, k);
                     AssertEquals(k, collectedDocs.totalHits.value);
-                    AssertEquals(TotalHitsRelation.EQUAL_TO, collectedDocs.totalHits.relation);
+                    AssertEquals(TotalHitsRelation.EqualTo, collectedDocs.totalHits.relation);
                 }
             }
         }
@@ -101,7 +100,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     Query q = new KnnFloat16VectorQuery(fieldName, queryVector, k);
                     TopDocs collectedDocs = searcher.Search(q, k);
                     AssertEquals(k, collectedDocs.totalHits.value);
-                    AssertEquals(TotalHitsRelation.EQUAL_TO, collectedDocs.totalHits.relation);
+                    AssertEquals(TotalHitsRelation.EqualTo, collectedDocs.totalHits.relation);
                 }
             }
         }
@@ -111,8 +110,8 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     {
         FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.GetDefault());
         string expectedPattern = "Lucene104ScalarQuantizedVectorsFormat(" + "name=Lucene104ScalarQuantizedVectorsFormat, " + "encoding=UNSIGNED_BYTE, " + "flatVectorScorer=Lucene104ScalarQuantizedVectorScorer(nonQuantizedDelegate={0}()), " + "rawVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer={1}()))";
-        var defaultScorer = String.Format(Locale.ROOT, expectedPattern, "DefaultFlatVectorScorer", "DefaultFlatVectorScorer");
-        var memSegScorer = String.Format(Locale.ROOT, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer", "Lucene99MemorySegmentFlatVectorsScorer");
+        var defaultScorer = String.Format(Locale.Root, expectedPattern, "DefaultFlatVectorScorer", "DefaultFlatVectorScorer");
+        var memSegScorer = String.Format(Locale.Root, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer", "Lucene99MemorySegmentFlatVectorsScorer");
         AssertThat(customCodec.KnnVectorsFormat().ToString(), Is(OneOf(defaultScorer, memSegScorer)));
     }
 
@@ -146,7 +145,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         string fieldName = "field";
         int dims = 8;
         // Use a non-normalizing similarity so the stored centroid is the plain mean of live vectors.
-        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.Euclidean;
 
         // Two groups of vectors: "keep" vectors all equal to 1.0, "delete" vectors all equal to 100.0.
         // After deleting every "delete" doc, the merged centroid must equal the all-ones vector.
@@ -223,7 +222,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     private static Document CentroidDoc(string fieldName, string id, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         Document doc = new Document();
-        doc.Add(new StringField("id", id, Field.Store.NO));
+        doc.Add(new StringField("id", id, Field.Store.No));
         doc.Add(new KnnFloatVectorField(fieldName, vector, similarityFunction));
         return doc;
     }
@@ -272,28 +271,28 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(similarityFunction);
                     byte[] scratch = new byte[encoding.GetDiscreteDimensions(dims)];
                     byte[] expectedVector = new byte[encoding.GetDocPackedLength(scratch.Length)];
-                    if (similarityFunction == VectorSimilarityFunction.COSINE)
+                    if (similarityFunction == VectorSimilarityFunction.Cosine)
                     {
                         vectorValues = new NormalizedFloatVectorValues(vectorValues);
                     }
 
                     KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetEnumerator();
-                    while (docIndexIterator.NextDoc() != NO_MORE_DOCS)
+                    while (docIndexIterator.NextDoc() != NoMoreDocs)
                     {
                         OptimizedScalarQuantizer.QuantizationResult corrections = quantizer.ScalarQuantize(vectorValues.VectorValue(docIndexIterator.Index()), scratch, encoding.GetBits(), centroid);
                         switch (encoding)
                         {
-                            case ScalarEncoding.UNSIGNED_BYTE:
-                            case ScalarEncoding.SEVEN_BIT:
+                            case ScalarEncoding.UnsignedByte:
+                            case ScalarEncoding.SevenBit:
                                 Array.Copy(scratch, 0, expectedVector, 0, dims);
                                 break;
-                            case ScalarEncoding.PACKED_NIBBLE:
+                            case ScalarEncoding.PackedNibble:
                                 OffHeapScalarQuantizedVectorValues.PackNibbles(scratch, expectedVector);
                                 break;
-                            case ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE:
+                            case ScalarEncoding.SingleBitQueryNibble:
                                 OptimizedScalarQuantizer.PackAsBinary(scratch, expectedVector);
                                 break;
-                            case ScalarEncoding.DIBIT_QUERY_NIBBLE:
+                            case ScalarEncoding.DibitQueryNibble:
                                 OptimizedScalarQuantizer.TransposeDibit(scratch, expectedVector);
                                 break;
                         }
@@ -320,7 +319,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                 for (int i = 0; i < 2; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new KnnFloatVectorField("field", RandomVector(dims), VectorSimilarityFunction.EUCLIDEAN));
+                    doc.Add(new KnnFloatVectorField("field", RandomVector(dims), VectorSimilarityFunction.Euclidean));
                     w.AddDocument(doc);
                 }
 
@@ -385,7 +384,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     float[] inflated = new float[dims];
 
                     KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetEnumerator();
-                    while (docIndexIterator.NextDoc() != NO_MORE_DOCS)
+                    while (docIndexIterator.NextDoc() != NoMoreDocs)
                     {
                         // Reproduce the writer's fp16 reference: inflate to fp32, normalize for COSINE.
                         short[] raw = vectorValues.VectorValue(docIndexIterator.Index());
@@ -394,7 +393,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                             inflated[i] = FloatUtils.Float16ToFloat(raw[i]);
                         }
 
-                        if (similarityFunction == VectorSimilarityFunction.COSINE)
+                        if (similarityFunction == VectorSimilarityFunction.Cosine)
                         {
                             VectorUtil.L2normalize(inflated);
                         }
@@ -402,17 +401,17 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                         OptimizedScalarQuantizer.QuantizationResult corrections = quantizer.ScalarQuantize(inflated, scratch, encoding.GetBits(), centroid);
                         switch (encoding)
                         {
-                            case UNSIGNED_BYTE:
-                            case SEVEN_BIT:
+                            case ScalarEncoding.UnsignedByte:
+                            case ScalarEncoding.SevenBit:
                                 Array.Copy(scratch, 0, expectedVector, 0, dims);
                                 break;
-                            case PACKED_NIBBLE:
+                            case ScalarEncoding.PackedNibble:
                                 OffHeapScalarQuantizedVectorValues.PackNibbles(scratch, expectedVector);
                                 break;
-                            case SINGLE_BIT_QUERY_NIBBLE:
+                            case ScalarEncoding.SingleBitQueryNibble:
                                 OptimizedScalarQuantizer.PackAsBinary(scratch, expectedVector);
                                 break;
-                            case DIBIT_QUERY_NIBBLE:
+                            case ScalarEncoding.DibitQueryNibble:
                                 OptimizedScalarQuantizer.TransposeDibit(scratch, expectedVector);
                                 break;
                         }
@@ -455,7 +454,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         {
             dir.SetCheckIndexOnClose(false); // raw .vec is deliberately emptied below
 
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NoMergePolicy.Instance).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
@@ -480,7 +479,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     if (float16VectorValues.Size() > 0)
                     {
                         KnnVectorValues.DocIndexIterator iter = float16VectorValues.GetEnumerator();
-                        for (int docId = iter.NextDoc(); docId != NO_MORE_DOCS; docId = iter.NextDoc())
+                        for (int docId = iter.NextDoc(); docId != NoMoreDocs; docId = iter.NextDoc())
                         {
                             short[] dequantizedVector = float16VectorValues.VectorValue(iter.Index());
                             short[] originalVector = vectors[docId];
@@ -525,7 +524,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         {
             dir.SetCheckIndexOnClose(false); // raw .vec is deliberately emptied below
 
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NoMergePolicy.Instance).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
@@ -571,7 +570,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                 IVectorScorer scorer = float16VectorValues.Scorer(query);
                 AssertNotNull(scorer);
                 DocIdSetIterator iterator = scorer.GetEnumerator();
-                for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())
+                for (int doc = iterator.NextDoc(); doc != NoMoreDocs; doc = iterator.NextDoc())
                 {
                     scores.Put(doc, scorer.Score());
                 }
@@ -622,13 +621,13 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     private void ReplaceWithEmptyVectorFile(Directory dir, string fileName)
     {
         byte[] indexHeader;
-        using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
+        using (IndexInput @in = dir.OpenInput(fileName, IOContext.Default))
         {
             indexHeader = CodecUtil.ReadIndexHeader(@in);
         }
 
         dir.DeleteFile(fileName);
-        using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.Default))
         {
             // Write header
             @out.WriteBytes(indexHeader, 0, indexHeader.Length);
@@ -646,7 +645,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         byte[] indexHeader;
         int fieldNumber, vectorEncoding, vectorSimilarityFunction, dimension;
         long vectorStartPos;
-        using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
+        using (IndexInput @in = dir.OpenInput(fileName, IOContext.Default))
         {
             indexHeader = CodecUtil.ReadIndexHeader(@in);
             fieldNumber = @in.ReadInt();
@@ -660,7 +659,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
 
         // Create updated metadata file
         dir.DeleteFile(fileName);
-        using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.Default))
         {
             // Write header
             @out.WriteBytes(indexHeader, 0, indexHeader.Length);
@@ -674,7 +673,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
             @out.WriteVInt(dimension);
             @out.WriteInt(0);
             // Write configuration
-            OrdToDocDISIReaderConfiguration.WriteStoredMeta(DIRECT_MONOTONIC_BLOCK_SHIFT, @out, null, 0, 0, null);
+            OrdToDocDISIReaderConfiguration.WriteStoredMeta(DirectMonotonicBlockShift, @out, null, 0, 0, null);
             // Mark end of fields and write footer
             @out.WriteInt(-1);
             CodecUtil.WriteFooter(@out);

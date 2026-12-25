@@ -9,7 +9,7 @@ public class TestThaiTokenizerFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestWordBreak()
     {
-        AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DBBI_AVAILABLE);
+        AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DbbiAvailable);
         Tokenizer tokenizer = TokenizerFactory("Thai").Create(NewAttributeFactory());
         tokenizer.SetReader(new StringReader("การที่ได้ต้องแสดงว่างานดี"));
         AssertTokenStreamContents(tokenizer, new string[] { "การ", "ที่", "ได้", "ต้อง", "แสดง", "ว่า", "งาน", "ดี" });
@@ -17,7 +17,7 @@ public class TestThaiTokenizerFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestCustomDictionary()
     {
-        AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DBBI_AVAILABLE);
+        AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DbbiAvailable);
         Tokenizer tokenizer = TokenizerFactory("Thai", "dictionary", "customThaiDictionary.txt").Create(NewAttributeFactory());
         tokenizer.SetReader(new StringReader("ไปพารากอน"));
         AssertTokenStreamContents(tokenizer, new string[] { "ไป", "พารากอน" });
@@ -28,7 +28,7 @@ public class TestThaiTokenizerFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DBBI_AVAILABLE);
+        AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DbbiAvailable);
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenizerFactory("Thai", "bogusArg", "bogusValue");

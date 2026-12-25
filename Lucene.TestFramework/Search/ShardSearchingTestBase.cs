@@ -52,7 +52,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     // field stats to all other nodes:
     internal virtual void BroadcastNodeReopen(int nodeID, long version, IndexSearcher newSearcher)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
         }
@@ -456,10 +456,10 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             dir = NewFSDirectory(CreateTempDir("ShardSearchingTestBase"));
             // TODO: set warmer
             MockAnalyzer analyzer = new MockAnalyzer(Random());
-            analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+            analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
             IndexWriterConfig iwc = new IndexWriterConfig(analyzer);
-            iwc.SetOpenMode(OpenMode.CREATE);
-            if (VERBOSE)
+            iwc.SetOpenMode(OpenMode.Create);
+            if (Verbose)
             {
                 iwc.SetInfoStream(new PrintStreamInfoStream(JavaSystem.Out));
             }

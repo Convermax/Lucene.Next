@@ -6,9 +6,9 @@ public class TestStringSorter : LuceneTestCase
 {
     private void Test(BytesRef[] refs, int len)
     {
-        Test(ArrayUtil.CopyOfSubArray(refs, 0, len), len, BytesRefComparator.NATURAL);
+        Test(ArrayUtil.CopyOfSubArray(refs, 0, len), len, BytesRefComparator.Natural);
         Test(ArrayUtil.CopyOfSubArray(refs, 0, len), len, Comparator.NaturalOrder<BytesRef>());
-        TestStable(ArrayUtil.CopyOfSubArray(refs, 0, len), len, BytesRefComparator.NATURAL);
+        TestStable(ArrayUtil.CopyOfSubArray(refs, 0, len), len, BytesRefComparator.Natural);
         TestStable(ArrayUtil.CopyOfSubArray(refs, 0, len), len, Comparator.NaturalOrder<BytesRef>());
     }
 

@@ -22,7 +22,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
 /// <summary>
 /// Builds a <see cref="BooleanQuery"/> object from a <see cref="BooleanQueryNode"/> object. Every children in
-/// the <see cref="BooleanQueryNode"/> object must be already tagged using <c>QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID</c> with a <see cref="Query"/> object. <br/>
+/// the <see cref="BooleanQueryNode"/> object must be already tagged using <c>QueryTreeBuilder.QueryTreeBuilderTagid</c> with a <see cref="Query"/> object. <br/>
 /// <br/>
 /// It takes in consideration if the children is a <see cref="ModifierQueryNode"/> to define the <see cref="BooleanClause"/>.
 /// </summary>
@@ -41,7 +41,7 @@ public class BooleanQueryNodeBuilder : IStandardQueryBuilder
         {
             foreach (IQueryNode child in children)
             {
-                object obj = child.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID);
+                object obj = child.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid);
                 if (obj != null)
                 {
                     Query query = (Query)(obj);
@@ -51,7 +51,7 @@ public class BooleanQueryNodeBuilder : IStandardQueryBuilder
                     }
                     catch (TooManyClauses ex)
                     {
-                        throw new QueryNodeException(new MessageImpl(QueryParserMessages.TOO_MANY_BOOLEAN_CLAUSES, IndexSearcher.GetMaxClauseCount(), queryNode.ToQueryString(new EscapeQuerySyntaxImpl())), ex);
+                        throw new QueryNodeException(new MessageImpl(QueryParserMessages.TooManyBooleanClauses, IndexSearcher.GetMaxClauseCount(), queryNode.ToQueryString(new EscapeQuerySyntaxImpl())), ex);
                     }
                 }
             }
@@ -67,15 +67,15 @@ public class BooleanQueryNodeBuilder : IStandardQueryBuilder
             switch (mNode.GetModifier())
             {
                 case MOD_REQ:
-                    return Occur.MUST;
+                    return Occur.Must;
                 case MOD_NOT:
-                    return Occur.MUST_NOT;
+                    return Occur.MustNot;
                 case MOD_NONE:
-                    return Occur.SHOULD;
+                    return Occur.Should;
             }
         }
 
-        return Occur.SHOULD;
+        return Occur.Should;
     }
 
     Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

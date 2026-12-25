@@ -22,7 +22,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         {
             if (Random().NextBoolean())
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: now reopen r=" + r);
                 }
@@ -36,7 +36,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
             }
             else
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: now close reader=" + r);
                 }
@@ -51,7 +51,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 
                 anyOpenDelFiles |= subopenDeletedFiles.Count > 0;
                 // assertEquals("open but deleted: " + openDeletedFiles, 0, openDeletedFiles.size());
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: now open");
                 }
@@ -59,7 +59,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
                 r = DirectoryReader.Open(writer);
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: got new reader=" + r);
             }

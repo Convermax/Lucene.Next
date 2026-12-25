@@ -22,25 +22,25 @@ namespace Lucene.Codecs.Lucene104;
 /// </summary>
 public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
 {
-    private static readonly int DIM = 64;
+    private static readonly int Dim = 64;
 
-    private static readonly int DOCS_PER_SEGMENT = 50;
+    private static readonly int DocsPerSegment = 50;
 
     /// <summary>
     /// Segment size that stays below the default HNSW graph threshold when two segments merge.
     /// </summary>
-    private static readonly int TINY_SEGMENT_DOCS = 200;
+    private static readonly int TinySegmentDocs = 200;
 
-    private static readonly int MAX_CONN = 16;
-    private static readonly int BEAM_WIDTH = 32;
+    private static readonly int MaxConn = 16;
+    private static readonly int BeamWidth = 32;
 
     /// <summary>
     /// A threshold of 0 makes every merge build a graph, so the merge scorer is always requested.
     /// </summary>
-    private static readonly int ALWAYS_GRAPH = 0;
+    private static readonly int AlwaysGraph = 0;
 
-    private static readonly FlatVectorsFormat RAW_FORMAT = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
-    private static readonly Lucene104ScalarQuantizedVectorScorer QUANTIZED_SCORER = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
+    private static readonly FlatVectorsFormat RawFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
+    private static readonly Lucene104ScalarQuantizedVectorScorer QuantizedScorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
 
     private static IList<ScalarEncoding> AsymmetricEncodings()
     {
@@ -62,7 +62,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     /// </summary>
     private static KnnVectorsFormat WriterPathFormat(ScalarEncoding encoding, int threshold)
     {
-        return new Lucene104HnswScalarQuantizedVectorsFormat(encoding, MAX_CONN, BEAM_WIDTH, 1, null, threshold);
+        return new Lucene104HnswScalarQuantizedVectorsFormat(encoding, MaxConn, BeamWidth, 1, null, threshold);
     }
 
     /// <summary>
@@ -86,14 +86,14 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     {
         foreach (ScalarEncoding encoding in AsymmetricEncodings())
         {
-            foreach (VectorSimilarityFunction similarity in new VectorSimilarityFunction[] { VectorSimilarityFunction.EUCLIDEAN, VectorSimilarityFunction.COSINE })
+            foreach (VectorSimilarityFunction similarity in new VectorSimilarityFunction[] { VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.Cosine })
             {
-                MergeCounts counts = RunMerge(WriterPathFormat(encoding, ALWAYS_GRAPH), similarity, true, true);
-                AssertTrue("the merge read the merged vectors back: " + counts.mergedRawBytesRead + " bytes of " + encoding + "/" + similarity, counts.mergedRawBytesRead < (long)DIM * sizeof(float));
+                MergeCounts counts = RunMerge(WriterPathFormat(encoding, AlwaysGraph), similarity, true, true);
+                AssertTrue("the merge read the merged vectors back: " + counts.mergedRawBytesRead + " bytes of " + encoding.Name() + "/" + similarity.Name(), counts.mergedRawBytesRead < (long)Dim * sizeof(float));
             }
 
-            MergeCounts fallback = RunMerge(ReaderPathFormat(encoding, ALWAYS_GRAPH), VectorSimilarityFunction.EUCLIDEAN, true, true);
-            AssertTrue("the reader fallback did not stream the merged vectors back: " + fallback.mergedRawBytesRead + " bytes for " + encoding, fallback.mergedRawBytesRead >= (long)DIM * sizeof(float) * 2 * DOCS_PER_SEGMENT);
+            MergeCounts fallback = RunMerge(ReaderPathFormat(encoding, AlwaysGraph), VectorSimilarityFunction.Euclidean, true, true);
+            AssertTrue("the reader fallback did not stream the merged vectors back: " + fallback.mergedRawBytesRead + " bytes for " + encoding.Name(), fallback.mergedRawBytesRead >= (long)Dim * sizeof(float) * 2 * DocsPerSegment);
         }
     }
 
@@ -104,8 +104,8 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     public virtual void TestHandOffServesAWrappingReader()
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
-        MergeCounts counts = RunMerge(new HnswOverFlatFormat(new WrappingFlatFormat(encoding), ALWAYS_GRAPH), VectorSimilarityFunction.EUCLIDEAN, true, true);
-        AssertTrue("the merge read the merged vectors back through the wrapper: " + counts.mergedRawBytesRead + " bytes for " + encoding, counts.mergedRawBytesRead < (long)DIM * sizeof(float));
+        MergeCounts counts = RunMerge(new HnswOverFlatFormat(new WrappingFlatFormat(encoding), AlwaysGraph), VectorSimilarityFunction.Euclidean, true, true);
+        AssertTrue("the merge read the merged vectors back through the wrapper: " + counts.mergedRawBytesRead + " bytes for " + encoding.Name(), counts.mergedRawBytesRead < (long)Dim * sizeof(float));
     }
 
     /// <summary>
@@ -119,10 +119,10 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     {
         foreach (ScalarEncoding encoding in AsymmetricEncodings())
         {
-            MergeCounts belowThreshold = RunMerge(WriterPathFormat(encoding, Lucene99HnswVectorsFormat.HNSW_GRAPH_THRESHOLD), VectorSimilarityFunction.EUCLIDEAN, false, true, TINY_SEGMENT_DOCS);
+            MergeCounts belowThreshold = RunMerge(WriterPathFormat(encoding, Lucene99HnswVectorsFormat.HnswGraphThreshold), VectorSimilarityFunction.Euclidean, false, true, TinySegmentDocs);
             AssertEquals("a hand-off file was created for a merge that builds no graph: " + JavaText.Format(belowThreshold.handOffs), ListUtils.Of<string>(), belowThreshold.handOffs);
 
-            MergeCounts flatOnly = RunMerge(new Lucene104ScalarQuantizedVectorsFormat(encoding), VectorSimilarityFunction.EUCLIDEAN, false, false);
+            MergeCounts flatOnly = RunMerge(new Lucene104ScalarQuantizedVectorsFormat(encoding), VectorSimilarityFunction.Euclidean, false, false);
             AssertEquals("the flat format prepared merge scorer data nobody can ask for: " + JavaText.Format(flatOnly.handOffs), ListUtils.Of<string>(), flatOnly.handOffs);
         }
     }
@@ -134,12 +134,12 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     public virtual void TestMergeOfRenumberedCodecReaders()
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, ALWAYS_GRAPH))).SetUseCompoundFile(false);
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, AlwaysGraph))).SetUseCompoundFile(false);
         config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         using (Directory source = NewDirectory())
         using (Directory target = NewDirectory())
         {
-            float[][] vectors = RandomVectors(2 * DOCS_PER_SEGMENT, VectorSimilarityFunction.EUCLIDEAN);
+            float[][] vectors = RandomVectors(2 * DocsPerSegment, VectorSimilarityFunction.Euclidean);
             using (IndexWriter writer = new IndexWriter(source, config))
             {
                 for (int i = 0; i < vectors.Length; i++)
@@ -147,12 +147,12 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
                     Document doc = new Document();
                     for (int f = 0; f < 5; f++)
                     {
-                        doc.Add(new StringField("s" + f, Convert.ToString(i % 7), Field.Store.NO));
+                        doc.Add(new StringField("s" + f, Convert.ToString(i % 7), Field.Store.No));
                     }
 
-                    doc.Add(new KnnFloatVectorField("v", vectors[i], VectorSimilarityFunction.EUCLIDEAN));
+                    doc.Add(new KnnFloatVectorField("v", vectors[i], VectorSimilarityFunction.Euclidean));
                     writer.AddDocument(doc);
-                    if (i == DOCS_PER_SEGMENT - 1)
+                    if (i == DocsPerSegment - 1)
                     {
                         writer.Commit();
                     }
@@ -195,7 +195,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
         IList<IMergeScorerData> handles = new List<IMergeScorerData>();
-        RunMerge(new HnswOverFlatFormat(new CapturingFlatFormat(encoding, handles), ALWAYS_GRAPH), VectorSimilarityFunction.EUCLIDEAN, true, true);
+        RunMerge(new HnswOverFlatFormat(new CapturingFlatFormat(encoding, handles), AlwaysGraph), VectorSimilarityFunction.Euclidean, true, true);
         AssertEquals("the merge prepared no hand-off to test", 1, handles.Count);
         IMergeScorerData handle = handles[0];
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => handle.ScorerSupplier(null));
@@ -264,7 +264,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         {
             // the merged quantized vectors are opened when the graph build reopens the segment,
             // which is before the handle is asked for anything
-            if (handedOff.Get() && name.EndsWith("." + Lucene104ScalarQuantizedVectorsFormat.VECTOR_DATA_EXTENSION))
+            if (handedOff.Get() && name.EndsWith("." + Lucene104ScalarQuantizedVectorsFormat.VectorDataExtension))
             {
                 throw new IOException("simulated failure reopening the merged quantized vectors");
             }
@@ -331,7 +331,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         public override IndexOutput CreateOutput(string name, IOContext context)
         {
             IndexOutput @out = base.CreateOutput(name, context);
-            if (name.EndsWith("." + Lucene104ScalarQuantizedVectorsFormat.META_EXTENSION) == false)
+            if (name.EndsWith("." + Lucene104ScalarQuantizedVectorsFormat.MetaExtension) == false)
             {
                 return @out;
             }
@@ -369,23 +369,23 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     /// </summary>
     private void AssertMergeFailsWithoutLeftovers(Directory dir, ScalarEncoding encoding, bool singleField)
     {
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, ALWAYS_GRAPH))).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false);
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, AlwaysGraph))).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false);
         config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         IndexWriter writer = new IndexWriter(dir, config);
         try
         {
-            float[][] vectors = RandomVectors(2 * DOCS_PER_SEGMENT, VectorSimilarityFunction.EUCLIDEAN);
+            float[][] vectors = RandomVectors(2 * DocsPerSegment, VectorSimilarityFunction.Euclidean);
             for (int i = 0; i < vectors.Length; i++)
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("v", vectors[i], VectorSimilarityFunction.EUCLIDEAN));
+                doc.Add(new KnnFloatVectorField("v", vectors[i], VectorSimilarityFunction.Euclidean));
                 if (singleField == false)
                 {
-                    doc.Add(new KnnFloatVectorField("w", vectors[vectors.Length - 1 - i], VectorSimilarityFunction.EUCLIDEAN));
+                    doc.Add(new KnnFloatVectorField("w", vectors[vectors.Length - 1 - i], VectorSimilarityFunction.Euclidean));
                 }
 
                 writer.AddDocument(doc);
-                if (i == DOCS_PER_SEGMENT - 1)
+                if (i == DocsPerSegment - 1)
                 {
                     writer.Commit();
                 }
@@ -464,7 +464,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
 
     private MergeCounts RunMerge(KnnVectorsFormat format, VectorSimilarityFunction similarity, bool expectGraph, bool hnsw)
     {
-        return RunMerge(format, similarity, expectGraph, hnsw, DOCS_PER_SEGMENT);
+        return RunMerge(format, similarity, expectGraph, hnsw, DocsPerSegment);
     }
 
     /// <summary>
@@ -563,20 +563,20 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         float[][] vectors = new float[count][];
         for (int i = 0; i < count; i++)
         {
-            float[] vector = new float[DIM];
-            for (int j = 0; j < DIM; j++)
+            float[] vector = new float[Dim];
+            for (int j = 0; j < Dim; j++)
             {
                 vector[j] = Random().NextFloat() * 2 - 1;
             }
 
-            if (similarity == VectorSimilarityFunction.DOT_PRODUCT)
+            if (similarity == VectorSimilarityFunction.DotProduct)
             {
-                // DOT_PRODUCT requires unit vectors; leave COSINE non-unit to exercise normalization.
+                // DotProduct requires unit vectors; leave COSINE non-unit to exercise normalization.
                 VectorUtil.L2normalize(vector);
             }
-            else if (similarity == VectorSimilarityFunction.COSINE)
+            else if (similarity == VectorSimilarityFunction.Cosine)
             {
-                for (int j = 0; j < DIM; j++)
+                for (int j = 0; j < Dim; j++)
                 {
                     vector[j] *= 5F;
                 }
@@ -679,12 +679,12 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     /// </summary>
     private sealed class HnswOverFlatFormat : KnnVectorsFormat
     {
-        private static readonly KnnVectorsFormat READ_FORMAT = new Lucene104HnswScalarQuantizedVectorsFormat();
+        private static readonly KnnVectorsFormat ReadFormat = new Lucene104HnswScalarQuantizedVectorsFormat();
 
         private readonly FlatVectorsFormat flatVectorsFormat;
         private readonly int tinySegmentsThreshold;
 
-        internal HnswOverFlatFormat(FlatVectorsFormat flatVectorsFormat, int tinySegmentsThreshold) : base(Lucene104HnswScalarQuantizedVectorsFormat.NAME)
+        internal HnswOverFlatFormat(FlatVectorsFormat flatVectorsFormat, int tinySegmentsThreshold) : base(Lucene104HnswScalarQuantizedVectorsFormat.FormatName)
         {
             this.flatVectorsFormat = flatVectorsFormat;
             this.tinySegmentsThreshold = tinySegmentsThreshold;
@@ -692,12 +692,12 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
 
         public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
         {
-            return new Lucene99HnswVectorsWriter(state, MAX_CONN, BEAM_WIDTH, flatVectorsFormat, flatVectorsFormat.FieldsWriter(state), 1, null, tinySegmentsThreshold);
+            return new Lucene99HnswVectorsWriter(state, MaxConn, BeamWidth, flatVectorsFormat, flatVectorsFormat.FieldsWriter(state), 1, null, tinySegmentsThreshold);
         }
 
         public override KnnVectorsReader FieldsReader(SegmentReadState state)
         {
-            return READ_FORMAT.FieldsReader(state);
+            return ReadFormat.FieldsReader(state);
         }
 
         public override int GetMaxDimensions(string fieldName)
@@ -723,7 +723,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             return new AnonymousLucene104ScalarQuantizedVectorsWriter(this, state);
         }
 
-        private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter(NoPrepareFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RAW_FORMAT.FieldsWriter(state), QUANTIZED_SCORER)
+        private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter(NoPrepareFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RawFormat.FieldsWriter(state), QuantizedScorer)
         {
             public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
             {
@@ -752,7 +752,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             return new AnonymousLucene104ScalarQuantizedVectorsWriter1(this, state);
         }
 
-        private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter1(CapturingFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RAW_FORMAT.FieldsWriter(state), QUANTIZED_SCORER)
+        private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter1(CapturingFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RawFormat.FieldsWriter(state), QuantizedScorer)
         {
             public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
             {

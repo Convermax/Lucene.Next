@@ -14,8 +14,8 @@ namespace Lucene.Analysis.Miscellaneous;
 /// </summary>
 public sealed class CapitalizationFilter : TokenFilter
 {
-    public static readonly int DEFAULT_MAX_WORD_COUNT = int.MaxValue;
-    public static readonly int DEFAULT_MAX_TOKEN_LENGTH = int.MaxValue;
+    public static readonly int DefaultMaxWordCount = int.MaxValue;
+    public static readonly int DefaultMaxTokenLength = int.MaxValue;
     private readonly bool onlyFirstWord;
     private readonly CharArraySet keep;
     private readonly bool forceFirstLetter;
@@ -29,10 +29,10 @@ public sealed class CapitalizationFilter : TokenFilter
     /// Creates a CapitalizationFilter with the default parameters.
     /// </para>
     /// <para>
-    /// Calls <see cref="CapitalizationFilter(TokenStream, bool, CharArraySet, bool, ICollection{char[]}, int, int, int)">CapitalizationFilter(in, true, null, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH)</see>
+    /// Calls <see cref="CapitalizationFilter(TokenStream, bool, CharArraySet, bool, ICollection{char[]}, int, int, int)">CapitalizationFilter(in, true, null, true, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength)</see>
     /// </para>
     /// </summary>
-    public CapitalizationFilter(TokenStream @in) : this(@in, true, null, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH)
+    public CapitalizationFilter(TokenStream @in) : this(@in, true, null, true, null, 0, DefaultMaxWordCount, DefaultMaxTokenLength)
     {
     }
 
@@ -84,7 +84,7 @@ public sealed class CapitalizationFilter : TokenFilter
         char[] termBuffer = termAtt.Buffer;
         int termBufferLength = termAtt.Length;
         char[] backup = null;
-        if (maxWordCount < DEFAULT_MAX_WORD_COUNT)
+        if (maxWordCount < DefaultMaxWordCount)
         {
             // make a backup in case we exceed the word count
             backup = new char[termBufferLength];

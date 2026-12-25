@@ -4,12 +4,12 @@ namespace Lucene.Util;
 
 public sealed class IntArrayDocIdSet : DocIdSet
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntArrayDocIdSet));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntArrayDocIdSet));
     private readonly int[] docs;
     private readonly int length;
     internal IntArrayDocIdSet(int[] docs, int length)
     {
-        if (docs[length] != DocIdSetIterator.NO_MORE_DOCS)
+        if (docs[length] != DocIdSetIterator.NoMoreDocs)
         {
             throw new ArgumentException();
         }
@@ -35,7 +35,7 @@ public sealed class IntArrayDocIdSet : DocIdSet
 
     public override long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(docs);
+        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(docs);
     }
 
     public override DocIdSetIterator GetEnumerator()

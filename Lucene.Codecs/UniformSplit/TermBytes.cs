@@ -35,7 +35,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class TermBytes : IAccountable
 {
-    private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermBytes));
+    private static readonly long BaseRamUsage = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermBytes));
     protected int mdpLength;
     protected BytesRef term;
     public TermBytes(int mdpLength, BytesRef term)
@@ -104,6 +104,6 @@ public class TermBytes : IAccountable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_USAGE + RamUsageUtil.RamBytesUsed(term);
+        return BaseRamUsage + RamUsageUtil.RamBytesUsed(term);
     }
 }

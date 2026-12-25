@@ -9,33 +9,33 @@ public class TestFunctionScoreExplanations : BaseExplanationTestCase
 {
     public virtual void TestOneTerm()
     {
-        Query q = new TermQuery(new Term(FIELD, "w1"));
+        Query q = new TermQuery(new Term(FieldName, "w1"));
         FunctionScoreQuery fsq = new FunctionScoreQuery(q, DoubleValuesSource.Constant(5));
         Qtest(fsq, new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBoost()
     {
-        Query q = new TermQuery(new Term(FIELD, "w1"));
+        Query q = new TermQuery(new Term(FieldName, "w1"));
         FunctionScoreQuery csq = new FunctionScoreQuery(q, DoubleValuesSource.Constant(5));
         Qtest(new BoostQuery(csq, 4), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestTopLevelBoost()
     {
-        Query q = new TermQuery(new Term(FIELD, "w1"));
+        Query q = new TermQuery(new Term(FieldName, "w1"));
         FunctionScoreQuery csq = new FunctionScoreQuery(q, DoubleValuesSource.Constant(5));
         BooleanQuery.Builder bqB = new BooleanQuery.Builder();
-        bqB.Add(MatchAllDocsQuery.INSTANCE, Occur.MUST);
-        bqB.Add(csq, Occur.MUST);
+        bqB.Add(MatchAllDocsQuery.Instance, Occur.Must);
+        bqB.Add(csq, Occur.Must);
         BooleanQuery bq = bqB.Build();
         Qtest(new BoostQuery(bq, 6), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestExplanationsIncludingScore()
     {
-        Query q = new TermQuery(new Term(FIELD, "w1"));
-        FunctionScoreQuery fsq = new FunctionScoreQuery(q, DoubleValuesSource.SCORES);
+        Query q = new TermQuery(new Term(FieldName, "w1"));
+        FunctionScoreQuery fsq = new FunctionScoreQuery(q, DoubleValuesSource.Scores);
         Qtest(fsq, new int[] { 0, 1, 2, 3 });
         Explanation e1 = searcher.Explain(q, 0);
         Explanation e = searcher.Explain(fsq, 0);
@@ -45,7 +45,7 @@ public class TestFunctionScoreExplanations : BaseExplanationTestCase
 
     public virtual void TestSubExplanations()
     {
-        Query query = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, DoubleValuesSource.Constant(5));
+        Query query = new FunctionScoreQuery(MatchAllDocsQuery.Instance, DoubleValuesSource.Constant(5));
         IndexSearcher searcher = NewSearcher(BaseExplanationTestCase.searcher.GetIndexReader());
         searcher.SetSimilarity(new BM25Similarity());
         Explanation expl = searcher.Explain(query, 0);

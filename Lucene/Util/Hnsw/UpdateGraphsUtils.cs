@@ -46,7 +46,7 @@ public class UpdateGraphsUtils
             int degree = graph.NeighborCount();
             int[] ns = new int[degree];
             int i = 0;
-            for (int u = graph.NextNeighbor(); u != NO_MORE_DOCS; u = graph.NextNeighbor())
+            for (int u = graph.NextNeighbor(); u != NoMoreDocs; u = graph.NextNeighbor())
             {
                 ns[i++] = u;
             }
@@ -86,7 +86,7 @@ public class UpdateGraphsUtils
                     {
                         // make neighbours of u stale
                         graph.Seek(0, u);
-                        for (int uu = graph.NextNeighbor(); uu != NO_MORE_DOCS; uu = graph.NextNeighbor())
+                        for (int uu = graph.NextNeighbor(); uu != NoMoreDocs; uu = graph.NextNeighbor())
                         {
                             stale[uu] = true;
                         }

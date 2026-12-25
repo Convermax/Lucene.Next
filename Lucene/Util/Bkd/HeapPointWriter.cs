@@ -56,7 +56,7 @@ public sealed class HeapPointWriter : IPointWriter
             throw new InvalidOperationException("nextWrite=" + (nextWrite + 1) + " vs size=" + size);
         int position = nextWrite * config.BytesPerDoc();
         Array.Copy(packedValue, 0, block, position, config.PackedBytesLength());
-        BitUtil.VH_BE_INT.Set(block, position + config.PackedBytesLength(), docID);
+        BitUtil.VhBeInt.Set(block, position + config.PackedBytesLength(), docID);
         nextWrite++;
     }
 
@@ -254,7 +254,7 @@ public sealed class HeapPointWriter : IPointWriter
         public virtual int DocID()
         {
             int position = packedValueDocID.offset + packedValueLength;
-            return (int)BitUtil.VH_BE_INT.Get(packedValueDocID.bytes, position);
+            return (int)BitUtil.VhBeInt.Get(packedValueDocID.bytes, position);
         }
 
         public virtual BytesRef PackedValueDocIDBytes()

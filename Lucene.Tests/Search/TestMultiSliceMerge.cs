@@ -23,8 +23,8 @@ public class TestMultiSliceMerge : LuceneTestCase
         for (int i = 0; i < 100; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
-            doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
+            doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.No));
+            doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.No));
             doc.Add(new SortedDocValuesField("field2", new BytesRef(Convert.ToString(i % 2 == 0))));
             iw1.AddDocument(doc);
             if (random.NextBoolean())
@@ -39,8 +39,8 @@ public class TestMultiSliceMerge : LuceneTestCase
         for (int i = 0; i < 100; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
-            doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
+            doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.No));
+            doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.No));
             doc.Add(new SortedDocValuesField("field2", new BytesRef(Convert.ToString(i % 2 == 0))));
             iw2.AddDocument(doc);
             if (random.NextBoolean())
@@ -71,7 +71,7 @@ public class TestMultiSliceMerge : LuceneTestCase
             new IndexSearcher(reader1, executor1),
             new IndexSearcher(reader2, executor2)
         };
-        Query query = MatchAllDocsQuery.INSTANCE;
+        Query query = MatchAllDocsQuery.Instance;
         TopDocs topDocs1 = searchers[0].Search(query, int.MaxValue);
         TopDocs topDocs2 = searchers[1].Search(query, int.MaxValue);
         CheckHits.CheckEqual(query, topDocs1.scoreDocs, topDocs2.scoreDocs);
@@ -86,7 +86,7 @@ public class TestMultiSliceMerge : LuceneTestCase
             new IndexSearcher(reader1, executor1),
             new IndexSearcher(reader2, executor2)
         };
-        Query query = MatchAllDocsQuery.INSTANCE;
+        Query query = MatchAllDocsQuery.Instance;
         TopDocs topDocs1 = searchers[0].Search(query, int.MaxValue);
         TopDocs topDocs2 = searchers[1].Search(query, int.MaxValue);
         AssertEquals(topDocs1.scoreDocs.Length, topDocs2.scoreDocs.Length);

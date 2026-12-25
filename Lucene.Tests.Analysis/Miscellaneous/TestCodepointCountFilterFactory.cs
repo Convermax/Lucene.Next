@@ -7,7 +7,7 @@ public class TestCodepointCountFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestPositionIncrements()
     {
         TextReader reader = new StringReader("foo foobar super-duper-trooper");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("CodepointCount", "min", "4", "max", "10").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "foobar" }, new int[] { 2 });
@@ -33,9 +33,9 @@ public class TestCodepointCountFilterFactory : BaseTokenStreamFactoryTestCase
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TextReader reader = new StringReader("foo foobar super-duper-trooper");
-            TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
             ((Tokenizer)stream).SetReader(reader);
-            TokenFilterFactory("CodepointCount", CodepointCountFilterFactory.MIN_KEY, "5", CodepointCountFilterFactory.MAX_KEY, "4").Create(stream);
+            TokenFilterFactory("CodepointCount", CodepointCountFilterFactory.MinKey, "5", CodepointCountFilterFactory.MaxKey, "4").Create(stream);
         });
         AssertTrue(expected.GetMessage().Contains("maximum length must not be greater than minimum length"));
     }

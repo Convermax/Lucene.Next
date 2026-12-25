@@ -40,7 +40,7 @@ public class TestAnalyzers : BaseTokenStreamTestCase
 
     public virtual void TestStop()
     {
-        Analyzer a = new StopAnalyzer(EnglishAnalyzer.ENGLISH_STOP_WORDS_SET);
+        Analyzer a = new StopAnalyzer(EnglishAnalyzer.EnglishStopWordsSet);
         AssertAnalyzesTo(a, "foo bar FOO BAR", new string[] { "foo", "bar", "foo", "bar" });
         AssertAnalyzesTo(a, "foo a bar such FOO THESE BAR", new string[] { "foo", "bar", "foo", "bar" });
         AssertEquals(new BytesRef("\"\\à3[]()! cz@"), a.Normalize("dummy", "\"\\À3[]()! Cz@"));
@@ -82,14 +82,14 @@ public class TestAnalyzers : BaseTokenStreamTestCase
     // StandardAnalyzer constants remain publicly accessible
     public virtual void _testStandardConstants()
     {
-        int x = StandardTokenizer.ALPHANUM;
-        x = StandardTokenizer.NUM;
-        x = StandardTokenizer.SOUTHEAST_ASIAN;
-        x = StandardTokenizer.IDEOGRAPHIC;
-        x = StandardTokenizer.HIRAGANA;
-        x = StandardTokenizer.KATAKANA;
-        x = StandardTokenizer.HANGUL;
-        string[] y = StandardTokenizer.TOKEN_TYPES;
+        int x = StandardTokenizer.Alphanum;
+        x = StandardTokenizer.Num;
+        x = StandardTokenizer.SoutheastAsian;
+        x = StandardTokenizer.Ideographic;
+        x = StandardTokenizer.Hiragana;
+        x = StandardTokenizer.Katakana;
+        x = StandardTokenizer.Hangul;
+        string[] y = StandardTokenizer.TokenTypes;
     }
 
     private class LowerCaseWhitespaceAnalyzer : Analyzer
@@ -187,12 +187,12 @@ public class TestAnalyzers : BaseTokenStreamTestCase
         {
             new WhitespaceAnalyzer(),
             new SimpleAnalyzer(),
-            new StopAnalyzer(EnglishAnalyzer.ENGLISH_STOP_WORDS_SET),
+            new StopAnalyzer(EnglishAnalyzer.EnglishStopWordsSet),
             new UnicodeWhitespaceAnalyzer()
         };
         foreach (Analyzer analyzer in analyzers)
         {
-            CheckRandomData(Random(), analyzer, 100 * RANDOM_MULTIPLIER);
+            CheckRandomData(Random(), analyzer, 100 * RandomMultiplier);
         }
 
         IOUtils.Dispose(analyzers);
@@ -207,12 +207,12 @@ public class TestAnalyzers : BaseTokenStreamTestCase
         {
             new WhitespaceAnalyzer(),
             new SimpleAnalyzer(),
-            new StopAnalyzer(EnglishAnalyzer.ENGLISH_STOP_WORDS_SET),
+            new StopAnalyzer(EnglishAnalyzer.EnglishStopWordsSet),
             new UnicodeWhitespaceAnalyzer()
         };
         foreach (Analyzer analyzer in analyzers)
         {
-            CheckRandomData(Random(), analyzer, 10 * RANDOM_MULTIPLIER, 8192);
+            CheckRandomData(Random(), analyzer, 10 * RandomMultiplier, 8192);
         }
 
         IOUtils.Dispose(analyzers);

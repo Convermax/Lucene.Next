@@ -19,7 +19,7 @@ namespace Lucene.Internal.Vectorization;
 
 public class Lucene99MemorySegmentFlatVectorsScorer : IFlatVectorsScorer
 {
-    public static readonly Lucene99MemorySegmentFlatVectorsScorer INSTANCE = new Lucene99MemorySegmentFlatVectorsScorer(DefaultFlatVectorScorer.INSTANCE);
+    public static readonly Lucene99MemorySegmentFlatVectorsScorer Instance = new Lucene99MemorySegmentFlatVectorsScorer(DefaultFlatVectorScorer.Instance);
     private readonly IFlatVectorsScorer @delegate;
     private Lucene99MemorySegmentFlatVectorsScorer(IFlatVectorsScorer @delegate)
     {

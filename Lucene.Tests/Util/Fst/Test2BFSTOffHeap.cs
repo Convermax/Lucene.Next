@@ -5,10 +5,10 @@ namespace Lucene.Util.Fst;
 
 [SkippableFact("Will take long time to run (~4.5 hours)")]
 [SuppressSysoutChecks(bugUrl: "test prints helpful progress reports with time")]
-[TimeoutSuite(millis: 100 * TimeUnits.HOUR)]
+[TimeoutSuite(millis: 100 * TimeUnits.Hour)]
 public class Test2BFSTOffHeap : LuceneTestCase
 {
-    private static readonly long LIMIT = 3L * 1024 * 1024 * 1024;
+    private static readonly long Limit = 3L * 1024 * 1024 * 1024;
     public virtual void Test()
     {
         int[] ints = new int[7];
@@ -20,8 +20,8 @@ public class Test2BFSTOffHeap : LuceneTestCase
             JavaSystem.Out.Println("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
             Outputs<object> outputs = NoOutputs.GetSingleton();
             object NO_OUTPUT = outputs.GetNoOutput();
-            IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
-            FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.InputType.BYTE1, outputs).DataOutput(indexOutput).Build();
+            IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.Default);
+            FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.InputType.Byte1, outputs).DataOutput(indexOutput).Build();
             int count = 0;
             Random r = new Random(seed);
             int[] ints2 = new int[200];
@@ -54,7 +54,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             indexOutput.Dispose();
             try
             {
-                using (IndexInput indexInput = dir.OpenInput("fst", IOContext.DEFAULT))
+                using (IndexInput indexInput = dir.OpenInput("fst", IOContext.Default))
                 {
                     FST<object> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore<object>(indexInput, indexInput.GetFilePointer(), fstMetadata));
                     for (int verify = 0; verify < 2; verify++)
@@ -117,9 +117,9 @@ public class Test2BFSTOffHeap : LuceneTestCase
         // size = 3GB
         {
             JavaSystem.Out.Println("\nTEST: 3 GB size; outputs=bytes");
-            IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
+            IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.Default);
             Outputs<BytesRef> outputs = ByteSequenceOutputs.GetSingleton();
-            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.BYTE1, outputs).DataOutput(indexOutput).Build();
+            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.Byte1, outputs).DataOutput(indexOutput).Build();
             byte[] outputBytes = new byte[20];
             BytesRef output = new BytesRef(outputBytes);
             Arrays.Fill(ints, 0);
@@ -139,7 +139,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
                         JavaSystem.Out.Println(count + "...: " + size + " bytes");
                     }
 
-                    if (size > LIMIT)
+                    if (size > Limit)
                     {
                         break;
                     }
@@ -152,7 +152,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             indexOutput.Dispose();
             try
             {
-                using (IndexInput indexInput = dir.OpenInput("fst", IOContext.DEFAULT))
+                using (IndexInput indexInput = dir.OpenInput("fst", IOContext.Default))
                 {
                     FST<BytesRef> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore<BytesRef>(indexInput, indexInput.GetFilePointer(), fstMetadata));
                     for (int verify = 0; verify < 2; verify++)
@@ -206,10 +206,10 @@ public class Test2BFSTOffHeap : LuceneTestCase
         // Build FST w/ PositiveIntOutputs and stop when FST
         // size = 3GB
         {
-            IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
+            IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.Default);
             JavaSystem.Out.Println("\nTEST: 3 GB size; outputs=long");
             Outputs<Long> outputs = PositiveIntOutputs.GetSingleton();
-            FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).DataOutput(indexOutput).Build();
+            FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.Byte1, outputs).DataOutput(indexOutput).Build();
             Long output = 1;
             Arrays.Fill(ints, 0);
             int count = 0;
@@ -228,7 +228,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
                         JavaSystem.Out.Println(count + "...: " + size + " bytes");
                     }
 
-                    if (size > LIMIT)
+                    if (size > Limit)
                     {
                         break;
                     }
@@ -241,7 +241,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             indexOutput.Dispose();
             try
             {
-                using (IndexInput indexInput = dir.OpenInput("fst", IOContext.DEFAULT))
+                using (IndexInput indexInput = dir.OpenInput("fst", IOContext.Default))
                 {
                     FST<Long> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore<Long>(indexInput, indexInput.GetFilePointer(), fstMetadata));
                     for (int verify = 0; verify < 2; verify++)

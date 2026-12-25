@@ -22,24 +22,24 @@ public sealed class GreekAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Greek stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.El.stopwords.txt";
+    public static readonly string DefaultStopwordFile = "Lucene.Analysis.El.stopwords.txt";
     /// <summary>
     /// Returns a set of default Greek-stopwords
     /// </summary>
     /// <returns>a set of default Greek-stopwords</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_SET;
+        return DefaultSetHolder.DefaultSet;
     }
 
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_SET;
+        internal static readonly CharArraySet DefaultSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(GreekAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE), "#");
+                DefaultSet = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(GreekAnalyzer).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile), "#");
             }
             catch (IOException ex)
             {
@@ -53,7 +53,7 @@ public sealed class GreekAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the default stop words.
     /// </summary>
-    public GreekAnalyzer() : this(DefaultSetHolder.DEFAULT_SET)
+    public GreekAnalyzer() : this(DefaultSetHolder.DefaultSet)
     {
     }
 

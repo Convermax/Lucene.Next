@@ -1,8 +1,6 @@
 using System.Text;
 using Lucene.Util;
 using static Lucene.Analysis.Hunspell.Dictionary;
-using static Lucene.Analysis.Hunspell.TimeoutPolicy;
-using static Lucene.Analysis.Hunspell.WordContext;
 
 namespace Lucene.Analysis.Hunspell;
 
@@ -24,12 +22,12 @@ namespace Lucene.Analysis.Hunspell;
 /// </summary>
 public class Hunspell
 {
-    internal static readonly long SUGGEST_TIME_LIMIT = 250;
+    internal static readonly long SuggestTimeLimit = 250;
     internal readonly Dictionary dictionary;
     internal readonly Stemmer stemmer;
     private readonly TimeoutPolicy policy;
     internal readonly Runnable checkCanceled;
-    public Hunspell(Dictionary dictionary) : this(dictionary, RETURN_PARTIAL_RESULT, () =>
+    public Hunspell(Dictionary dictionary) : this(dictionary, TimeoutPolicy.ReturnPartialResult, () =>
     {
     })
     {
@@ -89,7 +87,7 @@ public class Hunspell
         }
 
         WordCase wc = stemmer.CaseOf(wordChars, wordChars.Length);
-        if (wc == WordCase.UPPER || wc == WordCase.TITLE)
+        if (wc == WordCase.Upper || wc == WordCase.Title)
         {
             Stemmer.CaseVariationProcessor variationProcessor = (variant, varLength, originalCase) => !CheckWord(variant, varLength, originalCase);
             if (!stemmer.VaryCase(wordChars, wordChars.Length, wc, variationProcessor))
@@ -124,7 +122,7 @@ public class Hunspell
 
     internal virtual bool? CheckSimpleWord(char[] wordChars, int length, WordCase? originalCase)
     {
-        Root<CharsRef> entry = FindStem(wordChars, 0, length, originalCase, SIMPLE_WORD);
+        Root<CharsRef> entry = FindStem(wordChars, 0, length, originalCase, WordContext.SimpleWord);
         if (entry != null)
         {
             return !dictionary.HasFlag(entry.entryId, dictionary.forbiddenword);
@@ -151,7 +149,7 @@ public class Hunspell
             return true;
         }
 
-        if (dictionary.compoundBegin != FLAG_UNSET || dictionary.compoundFlag != FLAG_UNSET)
+        if (dictionary.compoundBegin != FlagUnset || dictionary.compoundFlag != FlagUnset)
         {
             return CheckCompounds(new CharsRef(wordChars, 0, length), originalCase, null);
         }
@@ -162,13 +160,13 @@ public class Hunspell
     internal virtual Root<CharsRef> FindStem(char[] wordChars, int offset, int length, WordCase? originalCase, WordContext context)
     {
         checkCanceled();
-        WordCase? toCheck = context != COMPOUND_MIDDLE && context != COMPOUND_END ? originalCase : null;
+        WordCase? toCheck = context != WordContext.CompoundMiddle && context != WordContext.CompoundEnd ? originalCase : null;
         Root<CharsRef>[] result = new Root<CharsRef>[1];
         stemmer.DoStem(wordChars, offset, length, context, (stem, formID, _, _, _, _, _) =>
         {
             if (!AcceptCase(toCheck, formID, stem))
             {
-                return dictionary.HasFlag(formID, Dictionary.HIDDEN_FLAG);
+                return dictionary.HasFlag(formID, Dictionary.HiddenFlag);
             }
 
             if (AcceptsStem(formID))
@@ -186,7 +184,7 @@ public class Hunspell
         bool keepCase = dictionary.HasFlag(entryId, dictionary.keepcase);
         if (originalCase != null)
         {
-            if (keepCase && dictionary.checkSharpS && originalCase == WordCase.TITLE && ContainsSharpS(root.chars, root.offset, root.length))
+            if (keepCase && dictionary.checkSharpS && originalCase == WordCase.Title && ContainsSharpS(root.chars, root.offset, root.length))
             {
                 return true;
             }
@@ -194,7 +192,7 @@ public class Hunspell
             return !keepCase;
         }
 
-        return !dictionary.HasFlag(entryId, Dictionary.HIDDEN_FLAG);
+        return !dictionary.HasFlag(entryId, Dictionary.HiddenFlag);
     }
 
     private bool ContainsSharpS(char[] word, int offset, int length)
@@ -228,7 +226,7 @@ public class Hunspell
         int limit = word.length - dictionary.compoundMin + 1;
         for (int breakPos = dictionary.compoundMin; breakPos < limit; breakPos++)
         {
-            WordContext context = prev == null ? COMPOUND_BEGIN : COMPOUND_MIDDLE;
+            WordContext context = prev == null ? WordContext.CompoundBegin : WordContext.CompoundMiddle;
             int breakOffset = word.offset + breakPos;
             if (MayBreakIntoCompounds(word.chars, word.offset, word.length, breakOffset))
             {
@@ -264,7 +262,7 @@ public class Hunspell
             CharsRef expanded = pattern.ExpandReplacement(word, pos);
             if (expanded != null)
             {
-                WordContext context = prev == null ? COMPOUND_BEGIN : COMPOUND_MIDDLE;
+                WordContext context = prev == null ? WordContext.CompoundBegin : WordContext.CompoundMiddle;
                 int breakPos = pos + pattern.EndLength();
                 Root<CharsRef> stem = FindStem(expanded.chars, expanded.offset, breakPos, originalCase, context);
                 if (stem != null)
@@ -287,7 +285,7 @@ public class Hunspell
         int breakPos = prev.length;
         int remainingLength = word.length - breakPos;
         int breakOffset = word.offset + breakPos;
-        Root<CharsRef> lastRoot = FindStem(word.chars, breakOffset, remainingLength, originalCase, COMPOUND_END);
+        Root<CharsRef> lastRoot = FindStem(word.chars, breakOffset, remainingLength, originalCase, WordContext.CompoundEnd);
         if (lastRoot != null && !dictionary.HasFlag(lastRoot.entryId, dictionary.forbiddenword) && !(dictionary.checkCompoundDup && prev.root.Equals(lastRoot)) && !HasForceUCaseProblem(lastRoot, originalCase, word.chars) && prev.MayCompound(lastRoot, remainingLength, originalCase))
         {
             return true;
@@ -299,7 +297,7 @@ public class Hunspell
 
     private bool HasForceUCaseProblem(Root<CharsRef> root, WordCase? originalCase, char[] wordChars)
     {
-        if (originalCase == WordCase.TITLE || originalCase == WordCase.UPPER)
+        if (originalCase == WordCase.Title || originalCase == WordCase.Upper)
             return false;
         if (originalCase == null && Char.IsUpper(wordChars[0]))
             return false;
@@ -425,7 +423,7 @@ public class Hunspell
                 {
                     foreach (string sug in entry.Substitute(word))
                     {
-                        if (this.pclass.FindStem(sug.ToCharArray(), 0, sug.Length, originalCase, SIMPLE_WORD) != null)
+                        if (this.pclass.FindStem(sug.ToCharArray(), 0, sug.Length, originalCase, WordContext.SimpleWord) != null)
                         {
                             return true;
                         }
@@ -525,7 +523,7 @@ public class Hunspell
 
             return true;
         };
-        bool found = !stemmer.DoStem(wordChars, start, length, COMPOUND_RULE_END, stopOnMatching);
+        bool found = !stemmer.DoStem(wordChars, start, length, WordContext.CompoundRuleEnd, stopOnMatching);
         words.Remove(words.Count - 1);
         return found;
     }
@@ -629,21 +627,21 @@ public class Hunspell
     }
 
     /// <returns>suggestions for the given misspelled word</returns>
-    /// <exception cref="SuggestionTimeoutException">if the computation takes too long and <see cref="TimeoutPolicy.THROW_EXCEPTION"/> was specified in the constructor</exception>
+    /// <exception cref="SuggestionTimeoutException">if the computation takes too long and <see cref="TimeoutPolicy.ThrowException"/> was specified in the constructor</exception>
     /// <seealso cref="Suggester">for finer-grained APIs and performance optimizations</seealso>
     public virtual IList<string> Suggest(string word)
     {
-        return Suggest(word, SUGGEST_TIME_LIMIT);
+        return Suggest(word, SuggestTimeLimit);
     }
 
     /// <param name="word">the misspelled word to calculate suggestions for</param>
     /// <param name="timeLimitMs">the duration limit in milliseconds, after which the associated <see cref="TimeoutPolicy"/>'s effects (exception or partial result) may kick in</param>
-    /// <exception cref="SuggestionTimeoutException">if the computation takes too long and <see cref="TimeoutPolicy.THROW_EXCEPTION"/> was specified in the constructor</exception>
+    /// <exception cref="SuggestionTimeoutException">if the computation takes too long and <see cref="TimeoutPolicy.ThrowException"/> was specified in the constructor</exception>
     /// <seealso cref="Suggester">for finer-grained APIs and performance optimizations</seealso>
     public virtual IList<string> Suggest(string word, long timeLimitMs)
     {
         Suggester suggester = new Suggester(dictionary);
-        if (policy == NO_TIMEOUT)
+        if (policy == TimeoutPolicy.NoTimeout)
             return suggester.SuggestNoTimeout(word, checkCanceled);
         try
         {
@@ -651,7 +649,7 @@ public class Hunspell
         }
         catch (SuggestionTimeoutException e)
         {
-            if (policy == RETURN_PARTIAL_RESULT)
+            if (policy == TimeoutPolicy.ReturnPartialResult)
             {
                 return e.GetPartialResult();
             }

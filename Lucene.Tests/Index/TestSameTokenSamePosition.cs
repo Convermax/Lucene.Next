@@ -47,7 +47,7 @@ internal sealed class BugReproTokenStream : TokenStream
     private readonly ICharTermAttribute termAtt;
     private readonly IOffsetAttribute offsetAtt;
     private readonly IPositionIncrementAttribute posIncAtt;
-    private static readonly int TOKEN_COUNT = 4;
+    private static readonly int TokenCount = 4;
     private int nextTokenIndex = 0;
     private readonly string[] terms = new string[]
     {
@@ -87,7 +87,7 @@ internal sealed class BugReproTokenStream : TokenStream
 
     public override bool IncrementToken()
     {
-        if (nextTokenIndex < TOKEN_COUNT)
+        if (nextTokenIndex < TokenCount)
         {
             termAtt.SetEmpty().Append(terms[nextTokenIndex]);
             offsetAtt.SetOffset(starts[nextTokenIndex], ends[nextTokenIndex]);

@@ -24,7 +24,7 @@ public class LateInteractionRescorer : DoubleValuesSourceRescorer
     /// </summary>
     public static LateInteractionRescorer Create(string fieldName, float[][] queryVector)
     {
-        return Create(fieldName, queryVector, VectorSimilarityFunction.COSINE);
+        return Create(fieldName, queryVector, VectorSimilarityFunction.Cosine);
     }
 
     /// <summary>

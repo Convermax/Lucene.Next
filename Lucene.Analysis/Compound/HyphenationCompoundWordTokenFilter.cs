@@ -25,7 +25,7 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
     /// <param name="input">the <c>Lucene.Analysis.TokenStream</c> to process</param>
     /// <param name="hyphenator">the hyphenation pattern tree to use for hyphenation</param>
     /// <param name="dictionary">the word dictionary to match against.</param>
-    public HyphenationCompoundWordTokenFilter(TokenStream input, HyphenationTree hyphenator, CharArraySet dictionary) : this(input, hyphenator, dictionary, DEFAULT_MIN_WORD_SIZE, DEFAULT_MIN_SUBWORD_SIZE, DEFAULT_MAX_SUBWORD_SIZE, false, false, false)
+    public HyphenationCompoundWordTokenFilter(TokenStream input, HyphenationTree hyphenator, CharArraySet dictionary) : this(input, hyphenator, dictionary, DefaultMinWordSize, DefaultMinSubwordSize, DefaultMaxSubwordSize, false, false, false)
     {
     }
 
@@ -80,10 +80,10 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
     /// Create a HyphenationCompoundWordTokenFilter with no dictionary.
     /// </para>
     /// <para>
-    /// Calls <see cref="HyphenationCompoundWordTokenFilter(TokenStream, HyphenationTree, int, int, int)">HyphenationCompoundWordTokenFilter(matchVersion, input, hyphenator, DEFAULT_MIN_WORD_SIZE, DEFAULT_MIN_SUBWORD_SIZE, DEFAULT_MAX_SUBWORD_SIZE</see>
+    /// Calls <see cref="HyphenationCompoundWordTokenFilter(TokenStream, HyphenationTree, int, int, int)">HyphenationCompoundWordTokenFilter(matchVersion, input, hyphenator, DefaultMinWordSize, DefaultMinSubwordSize, DefaultMaxSubwordSize</see>
     /// </para>
     /// </summary>
-    public HyphenationCompoundWordTokenFilter(TokenStream input, HyphenationTree hyphenator) : this(input, hyphenator, DEFAULT_MIN_WORD_SIZE, DEFAULT_MIN_SUBWORD_SIZE, DEFAULT_MAX_SUBWORD_SIZE)
+    public HyphenationCompoundWordTokenFilter(TokenStream input, HyphenationTree hyphenator) : this(input, hyphenator, DefaultMinWordSize, DefaultMinSubwordSize, DefaultMaxSubwordSize)
     {
     }
 

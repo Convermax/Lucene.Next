@@ -2,7 +2,7 @@ namespace Lucene.Analysis;
 
 public class FakeCharFilterFactory : CharFilterFactory
 {
-    public static readonly string NAME = "fake";
+    public static readonly string Name = "fake";
     /// <summary>
     /// Create a FakeCharFilterFactory
     /// </summary>

@@ -22,8 +22,8 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     /// <summary>
     /// An empty <c>CharArraySet</c>.
     /// </summary>
-    public static readonly CharArraySet EMPTY_SET = new CharArraySet(CharArrayMap<object>.EmptyMap<object>());
-    private static readonly object PLACEHOLDER = new object();
+    public static readonly CharArraySet EmptySet = new CharArraySet(CharArrayMap<object>.EmptyMap<object>());
+    private static readonly object Placeholder = new object();
     private readonly CharArrayMap<object> map;
     /// <summary>
     /// Create set with enough capacity to hold startSize terms
@@ -96,7 +96,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
 
     public override bool Add(object o)
     {
-        return map.Put(o, PLACEHOLDER) == null;
+        return map.Put(o, Placeholder) == null;
     }
 
     /// <summary>
@@ -104,7 +104,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     /// </summary>
     public virtual bool Add(ICharSequence text)
     {
-        return map.Put(text, PLACEHOLDER) == null;
+        return map.Put(text, Placeholder) == null;
     }
 
     /// <summary>
@@ -112,7 +112,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     /// </summary>
     public virtual bool Add(string text)
     {
-        return map.Put(text, PLACEHOLDER) == null;
+        return map.Put(text, Placeholder) == null;
     }
 
     /// <summary>
@@ -121,7 +121,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     /// </summary>
     public virtual bool Add(char[] text)
     {
-        return map.Put(text, PLACEHOLDER) == null;
+        return map.Put(text, Placeholder) == null;
     }
 
     public override int Size()
@@ -140,8 +140,8 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     {
         if (set == null)
             throw new NullReferenceException("Given set is null");
-        if (set == EMPTY_SET)
-            return EMPTY_SET;
+        if (set == EmptySet)
+            return EmptySet;
         if (set.map is CharArrayMap<object>.UnmodifiableCharArrayMap<object>)
             return set;
         return new CharArraySet(CharArrayMap<object>.UnmodifiableMap(set.map));
@@ -155,8 +155,8 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     ///     will be preserved.</returns>
     public static CharArraySet Copy(IEnumerable<object> en)
     {
-        if (en == EMPTY_SET)
-            return EMPTY_SET;
+        if (en == EmptySet)
+            return EmptySet;
         switch (en)
         {
             case CharArraySet csa:

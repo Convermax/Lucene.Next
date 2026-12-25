@@ -58,13 +58,13 @@ public class DocBaseBitSetIterator : AbstractDocIdSetIterator
     {
         if (target >= length)
         {
-            return doc = NO_MORE_DOCS;
+            return doc = NoMoreDocs;
         }
 
         int next = bits.NextSetBit(Math.Max(0, target - docBase));
-        if (next == NO_MORE_DOCS)
+        if (next == NoMoreDocs)
         {
-            return doc = NO_MORE_DOCS;
+            return doc = NoMoreDocs;
         }
         else
         {

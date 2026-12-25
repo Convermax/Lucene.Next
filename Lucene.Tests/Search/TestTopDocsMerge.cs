@@ -21,13 +21,13 @@ public class TestTopDocsMerge : LuceneTestCase
 
         public virtual void Search(Weight weight, ICollector collector)
         {
-            SearchLeaf(ctx, 0, DocIdSetIterator.NO_MORE_DOCS, weight, collector);
+            SearchLeaf(ctx, 0, DocIdSetIterator.NoMoreDocs, weight, collector);
         }
 
         public virtual TopDocs Search(Weight weight, int topN)
         {
             TopScoreDocCollector collector = new TopScoreDocCollectorManager(topN, null, int.MaxValue).NewCollector();
-            SearchLeaf(ctx, 0, DocIdSetIterator.NO_MORE_DOCS, weight, collector);
+            SearchLeaf(ctx, 0, DocIdSetIterator.NoMoreDocs, weight, collector);
             return collector.TopDocs();
         }
 
@@ -51,8 +51,8 @@ public class TestTopDocsMerge : LuceneTestCase
     {
         TopDocs[] topDocs = new TopDocs[]
         {
-            new TopDocs(new TotalHits(1, TotalHitsRelation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(1, 1.0F, 5) }),
-            new TopDocs(new TotalHits(1, TotalHitsRelation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(1, 1.0F, -1) })
+            new TopDocs(new TotalHits(1, TotalHitsRelation.EqualTo), new ScoreDoc[] { new ScoreDoc(1, 1.0F, 5) }),
+            new TopDocs(new TotalHits(1, TotalHitsRelation.EqualTo), new ScoreDoc[] { new ScoreDoc(1, 1.0F, -1) })
         };
         if (Random().NextBoolean())
         {
@@ -84,7 +84,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 scoreDocs[j] = new ScoreDoc((100 * i) + j, score, i);
             }
 
-            topDocs.Add(new TopDocs(new TotalHits(numHits, TotalHitsRelation.EQUAL_TO), scoreDocs));
+            topDocs.Add(new TopDocs(new TotalHits(numHits, TotalHitsRelation.EqualTo), scoreDocs));
             shardResultMapping.Put(i, topDocs[i]);
         }
 
@@ -126,7 +126,7 @@ public class TestTopDocsMerge : LuceneTestCase
     {
         IndexReader reader = null;
         Directory dir = null;
-        int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(100);
+        int numDocs = TestNightly ? AtLeast(1000) : AtLeast(100);
         string[] tokens = new string[]
         {
             "a",
@@ -135,7 +135,7 @@ public class TestTopDocsMerge : LuceneTestCase
             "d",
             "e"
         };
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: make index");
         }
@@ -160,7 +160,7 @@ public class TestTopDocsMerge : LuceneTestCase
             {
                 Document doc = new Document();
                 doc.Add(new SortedDocValuesField("string", new BytesRef(TestUtil.RandomRealisticUnicodeString(Random()))));
-                doc.Add(NewTextField("text", content[Random().NextInt(content.Length)], Field.Store.NO));
+                doc.Add(NewTextField("text", content[Random().NextInt(content.Length)], Field.Store.No));
                 doc.Add(new FloatDocValuesField("float", Random().NextFloat()));
                 int intValue;
                 if (Random().NextInt(100) == 17)
@@ -177,7 +177,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 }
 
                 doc.Add(new NumericDocValuesField("int", intValue));
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + doc);
                 }
@@ -219,16 +219,16 @@ public class TestTopDocsMerge : LuceneTestCase
         }
 
         IList<SortField> sortFields = new List<SortField>();
-        sortFields.Add(new SortField("string", SortFieldType.STRING, true));
-        sortFields.Add(new SortField("string", SortFieldType.STRING, false));
-        sortFields.Add(new SortField("int", SortFieldType.INT, true));
-        sortFields.Add(new SortField("int", SortFieldType.INT, false));
-        sortFields.Add(new SortField("float", SortFieldType.FLOAT, true));
-        sortFields.Add(new SortField("float", SortFieldType.FLOAT, false));
-        sortFields.Add(new SortField(null, SortFieldType.SCORE, true));
-        sortFields.Add(new SortField(null, SortFieldType.SCORE, false));
-        sortFields.Add(new SortField(null, SortFieldType.DOC, true));
-        sortFields.Add(new SortField(null, SortFieldType.DOC, false));
+        sortFields.Add(new SortField("string", SortFieldType.String, true));
+        sortFields.Add(new SortField("string", SortFieldType.String, false));
+        sortFields.Add(new SortField("int", SortFieldType.Int, true));
+        sortFields.Add(new SortField("int", SortFieldType.Int, false));
+        sortFields.Add(new SortField("float", SortFieldType.Float, true));
+        sortFields.Add(new SortField("float", SortFieldType.Float, false));
+        sortFields.Add(new SortField(null, SortFieldType.Score, true));
+        sortFields.Add(new SortField(null, SortFieldType.Score, false));
+        sortFields.Add(new SortField(null, SortFieldType.Doc, true));
+        sortFields.Add(new SortField(null, SortFieldType.Doc, false));
         int numIters = AtLeast(300);
         for (int iter = 0; iter < numIters; iter++)
         {
@@ -252,7 +252,7 @@ public class TestTopDocsMerge : LuceneTestCase
             }
 
             int numHits = TestUtil.NextInt(Random(), 1, numDocs + 5);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: search query=" + query + " sort=" + sort + " numHits=" + numHits);
             }
@@ -316,7 +316,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 }
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 if (useFrom)
                 {
@@ -335,7 +335,7 @@ public class TestTopDocsMerge : LuceneTestCase
             }
 
             // ... then all shards:
-            Weight w = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
+            Weight w = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.Complete, 1);
             TopDocs[] shardHits;
             if (sort == null)
             {
@@ -367,7 +367,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 }
 
                 shardHits[shardIDX] = subHits;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  shard=" + shardIDX + " " + subHits.totalHits.value + " totalHits hits=" + (subHits.scoreDocs == null ? "null" : subHits.scoreDocs.Length));
                     if (subHits.scoreDocs != null)
@@ -424,17 +424,17 @@ public class TestTopDocsMerge : LuceneTestCase
 
     public virtual void TestMergeTotalHitsRelation()
     {
-        TopDocs topDocs1 = new TopDocs(new TotalHits(2, TotalHitsRelation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 0) });
-        TopDocs topDocs2 = new TopDocs(new TotalHits(1, TotalHitsRelation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 1) });
-        TopDocs topDocs3 = new TopDocs(new TotalHits(1, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 2) });
-        TopDocs topDocs4 = new TopDocs(new TotalHits(3, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 3) });
+        TopDocs topDocs1 = new TopDocs(new TotalHits(2, TotalHitsRelation.EqualTo), new ScoreDoc[] { new ScoreDoc(42, 2F, 0) });
+        TopDocs topDocs2 = new TopDocs(new TotalHits(1, TotalHitsRelation.EqualTo), new ScoreDoc[] { new ScoreDoc(42, 2F, 1) });
+        TopDocs topDocs3 = new TopDocs(new TotalHits(1, TotalHitsRelation.GreaterThanOrEqualTo), new ScoreDoc[] { new ScoreDoc(42, 2F, 2) });
+        TopDocs topDocs4 = new TopDocs(new TotalHits(3, TotalHitsRelation.GreaterThanOrEqualTo), new ScoreDoc[] { new ScoreDoc(42, 2F, 3) });
         TopDocs merged1 = TopDocs.Merge(1, new TopDocs[] { topDocs1, topDocs2 });
-        AssertEquals(new TotalHits(3, TotalHitsRelation.EQUAL_TO), merged1.totalHits);
+        AssertEquals(new TotalHits(3, TotalHitsRelation.EqualTo), merged1.totalHits);
         TopDocs merged2 = TopDocs.Merge(1, new TopDocs[] { topDocs1, topDocs3 });
-        AssertEquals(new TotalHits(3, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), merged2.totalHits);
+        AssertEquals(new TotalHits(3, TotalHitsRelation.GreaterThanOrEqualTo), merged2.totalHits);
         TopDocs merged3 = TopDocs.Merge(1, new TopDocs[] { topDocs3, topDocs4 });
-        AssertEquals(new TotalHits(4, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), merged3.totalHits);
+        AssertEquals(new TotalHits(4, TotalHitsRelation.GreaterThanOrEqualTo), merged3.totalHits);
         TopDocs merged4 = TopDocs.Merge(1, new TopDocs[] { topDocs4, topDocs2 });
-        AssertEquals(new TotalHits(4, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), merged4.totalHits);
+        AssertEquals(new TotalHits(4, TotalHitsRelation.GreaterThanOrEqualTo), merged4.totalHits);
     }
 }

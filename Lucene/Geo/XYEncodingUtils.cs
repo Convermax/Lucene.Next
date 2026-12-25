@@ -8,8 +8,8 @@ namespace Lucene.Geo;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class XYEncodingUtils
 {
-    public static readonly double MIN_VAL_INCL = -float.MaxValue;
-    public static readonly double MAX_VAL_INCL = float.MaxValue;
+    public static readonly double MinValIncl = -float.MaxValue;
+    public static readonly double MaxValIncl = float.MaxValue;
     // No instance:
     private XYEncodingUtils()
     {
@@ -22,7 +22,7 @@ public sealed class XYEncodingUtils
     {
         if (float.IsFinite(x) == false)
         {
-            throw new ArgumentException("invalid value " + JavaText.Format(x) + "; must be between " + JavaText.Format(MIN_VAL_INCL) + " and " + JavaText.Format(MAX_VAL_INCL));
+            throw new ArgumentException("invalid value " + JavaText.Format(x) + "; must be between " + JavaText.Format(MinValIncl) + " and " + JavaText.Format(MaxValIncl));
         }
 
         return x;
@@ -47,7 +47,7 @@ public sealed class XYEncodingUtils
     public static float Decode(int encoded)
     {
         float result = NumericUtils.SortableIntToFloat(encoded);
-        if (Asserts.Enabled && !(result >= MIN_VAL_INCL && result <= MAX_VAL_INCL))
+        if (Asserts.Enabled && !(result >= MinValIncl && result <= MaxValIncl))
             throw new InvalidOperationException("result>=MIN_VAL_INCL&&result<=MAX_VAL_INCL");
         return result;
     }

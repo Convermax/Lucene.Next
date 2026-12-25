@@ -15,7 +15,7 @@ public sealed class MockAnalyzer : Analyzer
     private readonly Random random;
     private Dictionary<string, int> previousMappings = new Dictionary<string, int>();
     private bool enableChecks = true;
-    private int maxTokenLength = MockTokenizer.DEFAULT_MAX_TOKEN_LENGTH;
+    private int maxTokenLength = MockTokenizer.DefaultMaxTokenLength;
     /// <summary>
     /// Creates a new MockAnalyzer.
     /// </summary>
@@ -23,7 +23,7 @@ public sealed class MockAnalyzer : Analyzer
     /// <param name = "runAutomaton">DFA describing how tokenization should happen (e.g. [a-zA-Z]+)</param>
     /// <param name = "lowerCase">true if the tokenizer should lowercase terms</param>
     /// <param name = "filter">DFA describing how terms should be filtered (set of stopwords, etc)</param>
-    public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase, CharacterRunAutomaton filter, Func<ICharSequence, int> customTermFreq) : base(PER_FIELD_REUSE_STRATEGY)
+    public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase, CharacterRunAutomaton filter, Func<ICharSequence, int> customTermFreq) : base(PerFieldReuseStrategy)
     {
         // TODO: this should be solved in a different way; Random should not be shared (!).
         this.random = new Random((int)random.NextLong());
@@ -35,7 +35,7 @@ public sealed class MockAnalyzer : Analyzer
 
     /// <summary>
     /// Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton,
-    /// Function) MockAnalyzer(random, runAutomaton, lowerCase, MockTokenFilter.EMPTY_STOPSET, null}).
+    /// Function) MockAnalyzer(random, runAutomaton, lowerCase, MockTokenFilter.EmptyStopset, null}).
     /// </summary>
     public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase, CharacterRunAutomaton filter) : this(random, runAutomaton, lowerCase, filter, null)
     {
@@ -43,9 +43,9 @@ public sealed class MockAnalyzer : Analyzer
 
     /// <summary>
     /// Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton,
-    /// Function) MockAnalyzer(random, runAutomaton, lowerCase, MockTokenFilter.EMPTY_STOPSET, null}).
+    /// Function) MockAnalyzer(random, runAutomaton, lowerCase, MockTokenFilter.EmptyStopset, null}).
     /// </summary>
-    public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase) : this(random, runAutomaton, lowerCase, MockTokenFilter.EMPTY_STOPSET, null)
+    public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase) : this(random, runAutomaton, lowerCase, MockTokenFilter.EmptyStopset, null)
     {
     }
 
@@ -53,10 +53,10 @@ public sealed class MockAnalyzer : Analyzer
     /// Create a Whitespace-lowercasing analyzer with no stopwords removal and custom term frequencies.
     ///
     /// <p>Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton,
-    /// Function) MockAnalyzer(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET,
+    /// Function) MockAnalyzer(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EmptyStopset,
     /// customTermFreq}).
     /// </summary>
-    public MockAnalyzer(Random random, Func<ICharSequence, int> customTermFreq) : this(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET, customTermFreq)
+    public MockAnalyzer(Random random, Func<ICharSequence, int> customTermFreq) : this(random, MockTokenizer.Whitespace, true, MockTokenFilter.EmptyStopset, customTermFreq)
     {
     }
 
@@ -64,10 +64,10 @@ public sealed class MockAnalyzer : Analyzer
     /// Create a Whitespace-lowercasing analyzer with no stopwords removal.
     ///
     /// <p>Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton,
-    /// Function) MockAnalyzer(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET,
+    /// Function) MockAnalyzer(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EmptyStopset,
     /// null}).
     /// </summary>
-    public MockAnalyzer(Random random) : this(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET, null)
+    public MockAnalyzer(Random random) : this(random, MockTokenizer.Whitespace, true, MockTokenFilter.EmptyStopset, null)
     {
     }
 
@@ -119,7 +119,7 @@ public sealed class MockAnalyzer : Analyzer
                     }
                 }
 
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     if (val == int.MaxValue)
                     {

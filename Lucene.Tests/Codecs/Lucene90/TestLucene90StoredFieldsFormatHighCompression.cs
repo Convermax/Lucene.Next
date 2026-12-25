@@ -9,7 +9,7 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
 {
     protected override Codec GetCodec()
     {
-        return new Lucene104Codec(Lucene104Codec.Mode.BEST_COMPRESSION);
+        return new Lucene104Codec(Lucene104Codec.Mode.BestCompression);
     }
 
     /// <summary>

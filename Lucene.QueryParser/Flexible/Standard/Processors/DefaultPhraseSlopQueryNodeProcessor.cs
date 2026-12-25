@@ -19,11 +19,11 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
-/// This processor verifies if <c>ConfigurationKeys.PHRASE_SLOP</c> is defined in the <see cref="QueryConfigHandler"/>. If it is, it looks for every <see cref="TokenizedPhraseQueryNode"/> and <see cref="MultiPhraseQueryNode"/> that does not have any <see cref="SlopQueryNode"/> applied to it and creates an
+/// This processor verifies if <c>ConfigurationKeys.PhraseSlop</c> is defined in the <see cref="QueryConfigHandler"/>. If it is, it looks for every <see cref="TokenizedPhraseQueryNode"/> and <see cref="MultiPhraseQueryNode"/> that does not have any <see cref="SlopQueryNode"/> applied to it and creates an
 /// <see cref="SlopQueryNode"/> and apply to it. The new <see cref="SlopQueryNode"/> has the same slop value
 /// defined in the configuration.
 /// </summary>
-/// <remarks>See <c>ConfigurationKeys.PHRASE_SLOP</c></remarks>
+/// <remarks>See <c>ConfigurationKeys.PhraseSlop</c></remarks>
 /// <seealso cref="SlopQueryNode"/>
 public class DefaultPhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
 {
@@ -38,7 +38,7 @@ public class DefaultPhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
         QueryConfigHandler queryConfig = GetQueryConfigHandler();
         if (queryConfig != null)
         {
-            int defaultPhraseSlop = queryConfig[ConfigurationKeys.PHRASE_SLOP];
+            int defaultPhraseSlop = queryConfig[ConfigurationKeys.PhraseSlop];
             if (defaultPhraseSlop != null)
             {
                 this.defaultPhraseSlop = defaultPhraseSlop;

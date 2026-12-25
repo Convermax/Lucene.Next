@@ -22,9 +22,9 @@ public class IntersectBlockReader : BlockReader
     /// </summary>
     protected enum BlockIteration
     {
-        NEXT,
-        SEEK,
-        END
+        Next,
+        Seek,
+        End
     }
 
     /// <summary>
@@ -44,7 +44,7 @@ public class IntersectBlockReader : BlockReader
     /// 4 seems to be a good balance.
     /// </para>
     /// </summary>
-    protected readonly int NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD = 4;
+    protected readonly int NumConsecutivelyRejectedTermsThreshold = 4;
     protected readonly ITransitionAccessor transitionAccessor;
     protected readonly IByteRunnable byteRunnable;
     protected readonly bool finite;
@@ -70,7 +70,7 @@ public class IntersectBlockReader : BlockReader
     /// </summary>
     protected BlockIteration blockIteration;
     /// <summary>
-    /// Counter of the number of consecutively rejected terms. Depending on <see cref="NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD"/>, this may trigger a jump to a block away.
+    /// Counter of the number of consecutively rejected terms. Depending on <see cref="NumConsecutivelyRejectedTermsThreshold"/>, this may trigger a jump to a block away.
     /// </summary>
     protected int numConsecutivelyRejectedTerms;
     protected internal IntersectBlockReader(CompiledAutomaton compiled, BytesRef startTerm, IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder) : base(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder)
@@ -149,7 +149,7 @@ public class IntersectBlockReader : BlockReader
             }
 
             states = new int[32];
-            blockIteration = BlockIteration.NEXT;
+            blockIteration = BlockIteration.Next;
         }
 
         termState = null;
@@ -205,7 +205,7 @@ public class IntersectBlockReader : BlockReader
         {
             TermsEnum.SeekStatus seekStatus = SeekInBlock(seekTerm);
             seekTerm = null;
-            if (seekStatus == SeekStatus.END)
+            if (seekStatus == SeekStatus.End)
             {
                 return null;
             }
@@ -252,7 +252,7 @@ public class IntersectBlockReader : BlockReader
                                 numConsecutivelyRejectedTerms = 0;
                             }
 
-                            if (Asserts.Enabled && !(blockIteration == BlockIteration.NEXT))
+                            if (Asserts.Enabled && !(blockIteration == BlockIteration.Next))
                                 throw new InvalidOperationException("blockIteration==BlockIteration.NEXT");
                             return lineTerm;
                         }
@@ -279,12 +279,12 @@ public class IntersectBlockReader : BlockReader
             numMatchedBytes = index;
             // If the number of consecutively rejected terms reaches the threshold,
             // then determine whether it is worthwhile to jump to a block away.
-            if (++numConsecutivelyRejectedTerms >= NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD && lineIndexInBlock < blockHeader.GetLinesCount() - 1 && !nextStringCalculator.IsLinearState(lineTerm))
+            if (++numConsecutivelyRejectedTerms >= NumConsecutivelyRejectedTermsThreshold && lineIndexInBlock < blockHeader.GetLinesCount() - 1 && !nextStringCalculator.IsLinearState(lineTerm))
             {
                 // Compute the next term accepted by the automaton after the current term.
                 if ((seekTerm = nextStringCalculator.NextSeekTerm(lineTerm)) == null)
                 {
-                    blockIteration = BlockIteration.END;
+                    blockIteration = BlockIteration.End;
                     return null;
                 }
 
@@ -296,7 +296,7 @@ public class IntersectBlockReader : BlockReader
                 {
                     // Stop scanning this block terms and set the iteration order to jump to a block away by
                     // seeking seekTerm.
-                    blockIteration = BlockIteration.SEEK;
+                    blockIteration = BlockIteration.Seek;
                     return null;
                 }
 
@@ -308,7 +308,7 @@ public class IntersectBlockReader : BlockReader
             else if (ReadLineInBlock() == null)
             {
                 // No more terms in the block. The iteration order is to open the very next block.
-                if (Asserts.Enabled && !(blockIteration == BlockIteration.NEXT))
+                if (Asserts.Enabled && !(blockIteration == BlockIteration.Next))
                     throw new InvalidOperationException("blockIteration==BlockIteration.NEXT");
                 return null;
             }
@@ -349,12 +349,12 @@ public class IntersectBlockReader : BlockReader
         long blockStartFP;
         switch (blockIteration)
         {
-            case BlockIteration.NEXT:
+            case BlockIteration.Next:
                 if (Asserts.Enabled && !(seekTerm == null))
                     throw new InvalidOperationException("seekTerm==null");
                 blockStartFP = blockInput.GetFilePointer();
                 break;
-            case BlockIteration.SEEK:
+            case BlockIteration.Seek:
                 if (Asserts.Enabled && !(seekTerm != null))
                     throw new InvalidOperationException("seekTerm!=null");
                 blockStartFP = GetOrCreateDictionaryBrowser().SeekBlock(seekTerm);
@@ -363,9 +363,9 @@ public class IntersectBlockReader : BlockReader
                     return false;
                 }
 
-                blockIteration = BlockIteration.NEXT;
+                blockIteration = BlockIteration.Next;
                 break;
-            case BlockIteration.END:
+            case BlockIteration.End:
                 return false;
             default:
                 throw new NotSupportedException("Unsupported " + typeof(BlockIteration).GetSimpleName());

@@ -35,12 +35,12 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <c>maxThreadCount</c> is set to <c>max(1, min(4, cpuCoreCount/2))</c>. <c>maxMergeCount</c>
     /// is set to <c>maxThreadCount + 5</c>.
     /// </summary>
-    public static readonly int AUTO_DETECT_MERGES_AND_THREADS = -1;
+    public static readonly int AutoDetectMergesAndThreads = -1;
     /// <summary>
     /// Used for testing.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static readonly string DEFAULT_CPU_CORE_COUNT_PROPERTY = "lucene.cms.override_core_count";
+    public static readonly string DefaultCpuCoreCountProperty = "lucene.cms.override_core_count";
     /// <summary>
     /// List of currently active <see cref="MergeThread"/>s.
     /// </summary>
@@ -51,10 +51,10 @@ public class ConcurrentMergeScheduler : MergeScheduler
     // ones run, up until maxMergeCount merges at which point
     // we forcefully pause incoming threads (that presumably
     // are the ones causing so much merging).
-    private int maxThreadCount = AUTO_DETECT_MERGES_AND_THREADS;
+    private int maxThreadCount = AutoDetectMergesAndThreads;
     // Max number of merges we accept before forcefully
     // throttling the incoming threads
-    private int maxMergeCount = AUTO_DETECT_MERGES_AND_THREADS;
+    private int maxMergeCount = AutoDetectMergesAndThreads;
     /// <summary>
     /// How many <see cref="MergeThread"/>s have kicked off (this is use to name them).
     /// </summary>
@@ -62,24 +62,24 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Floor for IO write rate limit (we will never go any lower than this)
     /// </summary>
-    private static readonly double MIN_MERGE_MB_PER_SEC = 5.0;
+    private static readonly double MinMergeMbPerSec = 5.0;
     /// <summary>
     /// Ceiling for IO write rate limit (we will never go any higher than this)
     /// </summary>
-    private static readonly double MAX_MERGE_MB_PER_SEC = 10240.0;
+    private static readonly double MaxMergeMbPerSec = 10240.0;
     /// <summary>
     /// Initial value for IO write rate limit when doAutoIOThrottle is true
     /// </summary>
-    private static readonly double START_MB_PER_SEC = 20.0;
+    private static readonly double StartMbPerSec = 20.0;
     /// <summary>
     /// Merges below this size are not counted in the maxThreadCount, i.e. they can freely run in their
     /// own thread (up until maxMergeCount).
     /// </summary>
-    private static readonly double MIN_BIG_MERGE_MB = 50.0;
+    private static readonly double MinBigMergeMb = 50.0;
     /// <summary>
     /// Current IO writes throttle rate
     /// </summary>
-    protected double targetMBPerSec = START_MB_PER_SEC;
+    protected double targetMBPerSec = StartMbPerSec;
     /// <summary>
     /// true if we should rate-limit writes for each merge
     /// </summary>
@@ -109,17 +109,17 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
-            if (maxMergeCount == AUTO_DETECT_MERGES_AND_THREADS && maxThreadCount == AUTO_DETECT_MERGES_AND_THREADS)
+            if (maxMergeCount == AutoDetectMergesAndThreads && maxThreadCount == AutoDetectMergesAndThreads)
             {
                 // OK
-                this.maxMergeCount = AUTO_DETECT_MERGES_AND_THREADS;
-                this.maxThreadCount = AUTO_DETECT_MERGES_AND_THREADS;
+                this.maxMergeCount = AutoDetectMergesAndThreads;
+                this.maxThreadCount = AutoDetectMergesAndThreads;
             }
-            else if (maxMergeCount == AUTO_DETECT_MERGES_AND_THREADS)
+            else if (maxMergeCount == AutoDetectMergesAndThreads)
             {
                 throw new ArgumentException("both maxMergeCount and maxThreadCount must be AUTO_DETECT_MERGES_AND_THREADS");
             }
-            else if (maxThreadCount == AUTO_DETECT_MERGES_AND_THREADS)
+            else if (maxThreadCount == AutoDetectMergesAndThreads)
             {
                 throw new ArgumentException("both maxMergeCount and maxThreadCount must be AUTO_DETECT_MERGES_AND_THREADS");
             }
@@ -167,7 +167,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 // core count than the one where the test originally failed:
                 try
                 {
-                    string value = JavaSystem.GetProperty(DEFAULT_CPU_CORE_COUNT_PROPERTY);
+                    string value = JavaSystem.GetProperty(DefaultCpuCoreCountProperty);
                     if (value != null)
                     {
                         coreCount = int.Parse(value, CultureInfo.InvariantCulture);
@@ -216,7 +216,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         lock (this)
         {
             doAutoIOThrottle = true;
-            targetMBPerSec = START_MB_PER_SEC;
+            targetMBPerSec = StartMbPerSec;
             UpdateMergeThreads();
         }
     }
@@ -315,7 +315,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         if (Asserts.Enabled && !(intraMergeExecutor != null))
             throw new InvalidOperationException("scaledExecutor is not initialized");
         // don't do multithreaded merges for small merges
-        if (merge.estimatedMergeBytes < MIN_BIG_MERGE_MB * 1024 * 1024)
+        if (merge.estimatedMergeBytes < MinBigMergeMb * 1024 * 1024)
         {
             return base.GetIntraMergeExecutor(merge);
         }
@@ -347,8 +347,8 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // This Directory is only supposed to be used during merging,
             // so all writes should have MERGE context, else there is a bug
             // somewhere that is failing to pass down the right IOContext:
-            if (Asserts.Enabled && !(context.DoContext() == UsageContext.MERGE))
-                throw new InvalidOperationException("got context=" + context.DoContext());
+            if (Asserts.Enabled && !(context.DoContext() == UsageContext.Merge))
+                throw new InvalidOperationException("got context=" + context.DoContext().Name());
             return new RateLimitedIndexOutput(rateLimiter, @in.CreateOutput(name, context));
         }
 
@@ -403,7 +403,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             for (threadIdx = activeMergeCount - 1; threadIdx >= 0; threadIdx--)
             {
                 MergeThread mergeThread = activeMerges[threadIdx];
-                if (mergeThread.merge.estimatedMergeBytes > MIN_BIG_MERGE_MB * 1024 * 1024)
+                if (mergeThread.merge.estimatedMergeBytes > MinBigMergeMb * 1024 * 1024)
                 {
                     bigMergeCount = 1 + threadIdx;
                     break;
@@ -415,7 +415,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             if (Verbose())
             {
                 message = new StringBuilder();
-                message.Append(String.Format(Locale.ROOT, "updateMergeThreads ioThrottle={0} targetMBPerSec={1:F1} MB/sec", doAutoIOThrottle, targetMBPerSec));
+                message.Append(String.Format(Locale.Root, "updateMergeThreads ioThrottle={0} targetMBPerSec={1:F1} MB/sec", doAutoIOThrottle, targetMBPerSec));
             }
             else
             {
@@ -441,7 +441,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 {
                     newMBPerSec = double.PositiveInfinity;
                 }
-                else if (merge.estimatedMergeBytes < MIN_BIG_MERGE_MB * 1024 * 1024)
+                else if (merge.estimatedMergeBytes < MinBigMergeMb * 1024 * 1024)
                 {
                     // Don't rate limit small merges:
                     newMBPerSec = double.PositiveInfinity;
@@ -463,7 +463,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     }
 
                     message.Append('\n');
-                    message.Append(String.Format(Locale.ROOT, "merge thread {0} estSize={1:f1} MB (written={2:f1} MB) runTime={3:f1}s (stopped={4:f1}s, paused={5:f1}s) rate={6}\n", mergeThread.GetName(), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(now - mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
+                    message.Append(String.Format(Locale.Root, "merge thread {0} estSize={1:f1} MB (written={2:f1} MB) runTime={3:f1}s (stopped={4:f1}s, paused={5:f1}s) rate={6}\n", mergeThread.GetName(), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(now - mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
                     if (newMBPerSec != curMBPerSec)
                     {
                         if (newMBPerSec == 0.0)
@@ -478,12 +478,12 @@ public class ConcurrentMergeScheduler : MergeScheduler
                             }
                             else
                             {
-                                message.Append(String.Format(Locale.ROOT, "  now resume to {0:F1} MB/sec", newMBPerSec));
+                                message.Append(String.Format(Locale.Root, "  now resume to {0:F1} MB/sec", newMBPerSec));
                             }
                         }
                         else
                         {
-                            message.Append(String.Format(Locale.ROOT, "  now change from {0:F1} MB/sec to {1:F1} MB/sec", curMBPerSec, newMBPerSec));
+                            message.Append(String.Format(Locale.Root, "  now change from {0:F1} MB/sec to {1:F1} MB/sec", curMBPerSec, newMBPerSec));
                         }
                     }
                     else if (curMBPerSec == 0.0)
@@ -492,7 +492,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     }
                     else
                     {
-                        message.Append(String.Format(Locale.ROOT, "  leave running at {0:F1} MB/sec", curMBPerSec));
+                        message.Append(String.Format(Locale.Root, "  leave running at {0:F1} MB/sec", curMBPerSec));
                     }
                 }
 
@@ -510,7 +510,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
-            if (maxThreadCount == AUTO_DETECT_MERGES_AND_THREADS)
+            if (maxThreadCount == AutoDetectMergesAndThreads)
             {
                 SetDefaultMaxMergesAndThreads(false);
                 if (Verbose())
@@ -533,7 +533,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         }
         else
         {
-            return String.Format(Locale.ROOT, "{0:F1} MB/sec", mbPerSec);
+            return String.Format(Locale.Root, "{0:F1} MB/sec", mbPerSec);
         }
     }
 
@@ -641,10 +641,10 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
-            if (trigger == MergeTrigger.CLOSING)
+            if (trigger == MergeTrigger.Closing)
             {
                 // Disable throttling on close:
-                targetMBPerSec = MAX_MERGE_MB_PER_SEC;
+                targetMBPerSec = MaxMergeMbPerSec;
                 UpdateMergeThreads();
             }
 
@@ -805,7 +805,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // Let CMS run new merges if necessary:
             try
             {
-                Merge(mergeSource, MergeTrigger.MERGE_FINISHED);
+                Merge(mergeSource, MergeTrigger.MergeFinished);
             }
             catch (ObjectDisposedException)
             {
@@ -856,19 +856,19 @@ public class ConcurrentMergeScheduler : MergeScheduler
             {
                 if (this.pclass.Verbose())
                 {
-                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread {0} start", this.GetName()));
+                    this.pclass.Message(String.Format(Locale.Root, "merge thread {0} start", this.GetName()));
                 }
 
                 this.pclass.DoMerge(mergeSource, merge);
                 if (this.pclass.Verbose())
                 {
-                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread {0} merge segment [{1}] done estSize={2:f1} MB (written={3:f1} MB) runTime={4:f1}s (stopped={5:f1}s, paused={6:f1}s) rate={7}", this.GetName(), GetSegmentName(merge), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(JavaSystem.NanoTime() - merge.mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
+                    this.pclass.Message(String.Format(Locale.Root, "merge thread {0} merge segment [{1}] done estSize={2:f1} MB (written={3:f1} MB) runTime={4:f1}s (stopped={5:f1}s, paused={6:f1}s) rate={7}", this.GetName(), GetSegmentName(merge), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(JavaSystem.NanoTime() - merge.mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
                 }
 
                 this.pclass.RunOnMergeFinished(mergeSource, merge, rateLimiter);
                 if (this.pclass.Verbose())
                 {
-                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread {0} end", this.GetName()));
+                    this.pclass.Message(String.Format(Locale.Root, "merge thread {0} end", this.GetName()));
                 }
             }
             catch (Exception exc)
@@ -934,7 +934,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         foreach (MergeThread mergeThread in mergeThreads)
         {
             long mergeStartNS = Interlocked.Read(ref mergeThread.merge.mergeStartNS);
-            if (mergeThread.IsAlive() && mergeThread.merge != merge && mergeStartNS != -1 && mergeThread.merge.estimatedMergeBytes >= MIN_BIG_MERGE_MB * 1024 * 1024 && NsToSec(now - mergeStartNS) > 3.0)
+            if (mergeThread.IsAlive() && mergeThread.merge != merge && mergeStartNS != -1 && mergeThread.merge.estimatedMergeBytes >= MinBigMergeMb * 1024 * 1024 && NsToSec(now - mergeStartNS) > 3.0)
             {
                 double otherMergeMB = BytesToMB(mergeThread.merge.estimatedMergeBytes);
                 double ratio = otherMergeMB / mergeMB;
@@ -961,7 +961,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             }
 
             double mergeMB = BytesToMB(newMerge.estimatedMergeBytes);
-            if (mergeMB < MIN_BIG_MERGE_MB)
+            if (mergeMB < MinBigMergeMb)
             {
                 // Only watch non-trivial merges for throttling; this is safe because the MP must eventually
                 // have to do larger merges:
@@ -1000,20 +1000,20 @@ public class ConcurrentMergeScheduler : MergeScheduler
             {
                 // This new merge adds to the backlog: increase IO throttle by 20%
                 targetMBPerSec *= 1.20;
-                if (targetMBPerSec > MAX_MERGE_MB_PER_SEC)
+                if (targetMBPerSec > MaxMergeMbPerSec)
                 {
-                    targetMBPerSec = MAX_MERGE_MB_PER_SEC;
+                    targetMBPerSec = MaxMergeMbPerSec;
                 }
 
                 if (Verbose())
                 {
                     if (curMBPerSec == targetMBPerSec)
                     {
-                        Message(String.Format(Locale.ROOT, "io throttle: new merge backlog; leave IO rate at ceiling {0:F1} MB/sec", targetMBPerSec));
+                        Message(String.Format(Locale.Root, "io throttle: new merge backlog; leave IO rate at ceiling {0:F1} MB/sec", targetMBPerSec));
                     }
                     else
                     {
-                        Message(String.Format(Locale.ROOT, "io throttle: new merge backlog; increase IO rate to {0:F1} MB/sec", targetMBPerSec));
+                        Message(String.Format(Locale.Root, "io throttle: new merge backlog; increase IO rate to {0:F1} MB/sec", targetMBPerSec));
                     }
                 }
             }
@@ -1022,27 +1022,27 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 // We still have an existing backlog; leave the rate as is:
                 if (Verbose())
                 {
-                    Message(String.Format(Locale.ROOT, "io throttle: current merge backlog; leave IO rate at {0:F1} MB/sec", targetMBPerSec));
+                    Message(String.Format(Locale.Root, "io throttle: current merge backlog; leave IO rate at {0:F1} MB/sec", targetMBPerSec));
                 }
             }
             else
             {
                 // We are not falling behind: decrease IO throttle by 10%
                 targetMBPerSec /= 1.10;
-                if (targetMBPerSec < MIN_MERGE_MB_PER_SEC)
+                if (targetMBPerSec < MinMergeMbPerSec)
                 {
-                    targetMBPerSec = MIN_MERGE_MB_PER_SEC;
+                    targetMBPerSec = MinMergeMbPerSec;
                 }
 
                 if (Verbose())
                 {
                     if (curMBPerSec == targetMBPerSec)
                     {
-                        Message(String.Format(Locale.ROOT, "io throttle: no merge backlog; leave IO rate at floor {0:F1} MB/sec", targetMBPerSec));
+                        Message(String.Format(Locale.Root, "io throttle: no merge backlog; leave IO rate at floor {0:F1} MB/sec", targetMBPerSec));
                     }
                     else
                     {
-                        Message(String.Format(Locale.ROOT, "io throttle: no merge backlog; decrease IO rate to {0:F1} MB/sec", targetMBPerSec));
+                        Message(String.Format(Locale.Root, "io throttle: no merge backlog; decrease IO rate to {0:F1} MB/sec", targetMBPerSec));
                     }
                 }
             }
@@ -1071,7 +1071,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     private static double NsToSec(long ns)
     {
-        return ns / (double)TimeUnit.SECONDS.ToNanos(1);
+        return ns / (double)TimeUnit.Seconds.ToNanos(1);
     }
 
     private static double BytesToMB(long bytes)
@@ -1105,7 +1105,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         public CachedExecutor(ConcurrentMergeScheduler pclass)
         {
             this.pclass = pclass;
-            this.executor = new ThreadPoolExecutor(0, 1024, 1L, TimeUnit.MINUTES, new SynchronousQueue(), new NamedThreadFactory("CachedExecutor"));
+            this.executor = new ThreadPoolExecutor(0, 1024, 1L, TimeUnit.Minutes, new SynchronousQueue(), new NamedThreadFactory("CachedExecutor"));
         }
 
         internal void Shutdown()

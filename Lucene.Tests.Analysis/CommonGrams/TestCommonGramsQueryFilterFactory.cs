@@ -10,17 +10,17 @@ public class TestCommonGramsQueryFilterFactory : BaseTokenStreamFactoryTestCase
     {
         IResourceLoader loader = new ClasspathResourceLoader(typeof(TestStopFilterFactory));
         AssertTrue("loader is null and it shouldn't be", loader != null);
-        CommonGramsQueryFilterFactory factory = (CommonGramsQueryFilterFactory)TokenFilterFactory("CommonGramsQuery", Version.LATEST, loader, "words", "stop-1.txt", "ignoreCase", "true");
+        CommonGramsQueryFilterFactory factory = (CommonGramsQueryFilterFactory)TokenFilterFactory("CommonGramsQuery", Version.Latest, loader, "words", "stop-1.txt", "ignoreCase", "true");
         CharArraySet words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue("words Size: " + words.Count() + " is not: " + 2, words.Count() == 2);
         AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
-        factory = (CommonGramsQueryFilterFactory)TokenFilterFactory("CommonGramsQuery", Version.LATEST, loader, "words", "stop-1.txt, stop-2.txt", "ignoreCase", "true");
+        factory = (CommonGramsQueryFilterFactory)TokenFilterFactory("CommonGramsQuery", Version.Latest, loader, "words", "stop-1.txt, stop-2.txt", "ignoreCase", "true");
         words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue("words Size: " + words.Count() + " is not: " + 4, words.Count() == 4);
         AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
-        factory = (CommonGramsQueryFilterFactory)TokenFilterFactory("CommonGramsQuery", Version.LATEST, loader, "words", "stop-snowball.txt", "format", "snowball", "ignoreCase", "true");
+        factory = (CommonGramsQueryFilterFactory)TokenFilterFactory("CommonGramsQuery", Version.Latest, loader, "words", "stop-snowball.txt", "format", "snowball", "ignoreCase", "true");
         words = factory.GetCommonWords();
         AssertEquals(8, words.Count);
         AssertTrue(words.Contains("he"));

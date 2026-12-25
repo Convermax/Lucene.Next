@@ -2,7 +2,7 @@ namespace Lucene.Support;
 
 public abstract class CharacterIterator : ICloneable
 {
-    public static char DONE => '\uFFFF';
+    public static char Done => '\uFFFF';
     public abstract char Current();
     public abstract char First();
     public abstract int GetBeginIndex();

@@ -13,7 +13,7 @@ namespace Lucene.Util.Automaton;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class CompiledAutomaton : IAccountable
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(CompiledAutomaton));
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(CompiledAutomaton));
     /// <summary>
     /// Automata are compiled into different internal forms for the most efficient execution depending
     /// upon the language they accept.
@@ -23,19 +23,19 @@ public class CompiledAutomaton : IAccountable
         /// <summary>
         /// Automaton that accepts no strings.
         /// </summary>
-        NONE,
+        None,
         /// <summary>
         /// Automaton that accepts all possible strings.
         /// </summary>
-        ALL,
+        All,
         /// <summary>
         /// Automaton that accepts only a single fixed string.
         /// </summary>
-        SINGLE,
+        Single,
         /// <summary>
         /// Catch-all for any other automata.
         /// </summary>
-        NORMAL
+        Normal
     }
 
     /// <summary>
@@ -43,16 +43,16 @@ public class CompiledAutomaton : IAccountable
     /// </summary>
     public readonly AutomatonType type;
     /// <summary>
-    /// For <see cref="AutomatonType.SINGLE"/> this is the singleton term.
+    /// For <see cref="AutomatonType.Single"/> this is the singleton term.
     /// </summary>
     public readonly BytesRef term;
     /// <summary>
-    /// Matcher for quickly determining if a byte[] is accepted. only valid for <see cref="AutomatonType.NORMAL"/>.
+    /// Matcher for quickly determining if a byte[] is accepted. only valid for <see cref="AutomatonType.Normal"/>.
     /// </summary>
     public readonly ByteRunAutomaton runAutomaton;
     /// <summary>
     /// Two dimensional array of transitions, indexed by state number for traversal. The state
-    /// numbering is consistent with <c>RunAutomaton</c>. Only valid for <see cref="AutomatonType.NORMAL"/>.
+    /// numbering is consistent with <c>RunAutomaton</c>. Only valid for <see cref="AutomatonType.Normal"/>.
     /// </summary>
     public readonly Automaton automaton;
     /// <summary>
@@ -66,13 +66,13 @@ public class CompiledAutomaton : IAccountable
     /// </summary>
     internal readonly NFARunAutomaton nfaRunAutomaton;
     /// <summary>
-    /// Shared common suffix accepted by the automaton. Only valid for <see cref="AutomatonType.NORMAL"/>,
+    /// Shared common suffix accepted by the automaton. Only valid for <see cref="AutomatonType.Normal"/>,
     /// and only when the automaton accepts an infinite language. This will be null if the common
     /// prefix is length 0.
     /// </summary>
     public readonly BytesRef commonSuffixRef;
     /// <summary>
-    /// Indicates if the automaton accepts a finite set of strings. Only valid for <see cref="AutomatonType.NORMAL"/>.
+    /// Indicates if the automaton accepts a finite set of strings. Only valid for <see cref="AutomatonType.Normal"/>.
     /// </summary>
     public readonly bool finite;
     /// <summary>
@@ -149,7 +149,7 @@ public class CompiledAutomaton : IAccountable
             if (Operations.IsEmpty(automaton))
             {
                 // matches nothing
-                type = AutomatonType.NONE;
+                type = AutomatonType.None;
                 term = null;
                 commonSuffixRef = null;
                 runAutomaton = null;
@@ -174,7 +174,7 @@ public class CompiledAutomaton : IAccountable
             if (isTotal)
             {
                 // matches all possible strings
-                type = AutomatonType.ALL;
+                type = AutomatonType.All;
                 term = null;
                 commonSuffixRef = null;
                 runAutomaton = null;
@@ -189,7 +189,7 @@ public class CompiledAutomaton : IAccountable
             if (singleton != null)
             {
                 // matches a fixed string
-                type = AutomatonType.SINGLE;
+                type = AutomatonType.Single;
                 commonSuffixRef = null;
                 runAutomaton = null;
                 this.automaton = null;
@@ -209,7 +209,7 @@ public class CompiledAutomaton : IAccountable
             }
         }
 
-        type = AutomatonType.NORMAL;
+        type = AutomatonType.Normal;
         term = null;
         this.finite = finite;
         Automaton binary;
@@ -352,13 +352,13 @@ public class CompiledAutomaton : IAccountable
     {
         switch (type)
         {
-            case AutomatonType.NONE:
-                return TermsEnum.EMPTY;
-            case AutomatonType.ALL:
+            case AutomatonType.None:
+                return TermsEnum.Empty;
+            case AutomatonType.All:
                 return terms.GetEnumerator();
-            case AutomatonType.SINGLE:
+            case AutomatonType.Single:
                 return new SingleTermsEnum(terms.GetEnumerator(), term);
-            case AutomatonType.NORMAL:
+            case AutomatonType.Normal:
                 return terms.Intersect(this, null);
             default:
                 // unreachable
@@ -375,15 +375,15 @@ public class CompiledAutomaton : IAccountable
         {
             switch (type)
             {
-                case AutomatonType.NORMAL:
+                case AutomatonType.Normal:
                     visitor.ConsumeTermsMatching(parent, field, this.GetByteRunnable);
                     break;
-                case AutomatonType.NONE:
+                case AutomatonType.None:
                     break;
-                case AutomatonType.ALL:
+                case AutomatonType.All:
                     visitor.ConsumeTermsMatching(parent, field, () => new ByteRunAutomaton(Automata.MakeAnyString()));
                     break;
-                case AutomatonType.SINGLE:
+                case AutomatonType.Single:
                     visitor.ConsumeTerms(parent, new Term(field, term));
                     break;
             }
@@ -520,10 +520,10 @@ public class CompiledAutomaton : IAccountable
 
     /// <summary>
     /// <para>
-    /// Returns <c>true</c> if this <see cref="Lucene.Util.Automaton.CompiledAutomaton"/> internally holds the given <see cref="Automaton"/> instance. This is only the case on the <see cref="AutomatonType.NORMAL"/> paths built
+    /// Returns <c>true</c> if this <see cref="Lucene.Util.Automaton.CompiledAutomaton"/> internally holds the given <see cref="Automaton"/> instance. This is only the case on the <see cref="AutomatonType.Normal"/> paths built
     /// without a UTF-8 conversion (typically <c>isBinary=true</c> construction): the DFA path retains
     /// it as <c>Automaton</c>, and the NFA path retains it inside the internal NFA runner. Returns
-    /// <c>false</c> for <see cref="AutomatonType.NONE"/>, <see cref="AutomatonType.ALL"/> and <see cref="AutomatonType.SINGLE"/> -- those short-circuit and keep no reference -- and for <c>isBinary=false</c> construction, where the internal automaton is a distinct UTF-8 conversion of
+    /// <c>false</c> for <see cref="AutomatonType.None"/>, <see cref="AutomatonType.All"/> and <see cref="AutomatonType.Single"/> -- those short-circuit and keep no reference -- and for <c>isBinary=false</c> construction, where the internal automaton is a distinct UTF-8 conversion of
     /// the input.
     /// </para>
     /// <para>
@@ -575,12 +575,12 @@ public class CompiledAutomaton : IAccountable
         CompiledAutomaton other = (CompiledAutomaton)obj;
         if (type != other.type)
             return false;
-        if (type == AutomatonType.SINGLE)
+        if (type == AutomatonType.Single)
         {
             if (!term.Equals(other.term))
                 return false;
         }
-        else if (type == AutomatonType.NORMAL)
+        else if (type == AutomatonType.Normal)
         {
             return Objects.Equals(runAutomaton, other.runAutomaton) && Objects.Equals(nfaRunAutomaton, other.nfaRunAutomaton);
         }
@@ -591,6 +591,6 @@ public class CompiledAutomaton : IAccountable
     public virtual long RamBytesUsed()
     {
         // this.automaton is accounted via runAutomaton.ramBytesUsed()
-        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(commonSuffixRef) + RamUsageEstimator.SizeOfObject(runAutomaton) + RamUsageEstimator.SizeOfObject(nfaRunAutomaton) + RamUsageEstimator.SizeOfObject(term) + RamUsageEstimator.SizeOfObject(transition);
+        return BaseRamBytes + RamUsageEstimator.SizeOfObject(commonSuffixRef) + RamUsageEstimator.SizeOfObject(runAutomaton) + RamUsageEstimator.SizeOfObject(nfaRunAutomaton) + RamUsageEstimator.SizeOfObject(term) + RamUsageEstimator.SizeOfObject(transition);
     }
 }

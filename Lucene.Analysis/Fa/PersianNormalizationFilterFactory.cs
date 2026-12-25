@@ -22,7 +22,7 @@ public class PersianNormalizationFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "persianNormalization";
+    public static readonly string Name = "persianNormalization";
     /// <summary>
     /// Creates a new PersianNormalizationFilterFactory
     /// </summary>

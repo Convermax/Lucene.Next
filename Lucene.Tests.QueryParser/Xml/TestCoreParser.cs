@@ -31,7 +31,7 @@ public class TestCoreParser : LuceneTestCase
     {
         // TODO: rewrite test (this needs to set QueryParser.enablePositionIncrements, too, for work
         // with CURRENT):
-        return new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, true, MockTokenFilter.ENGLISH_STOPSET);
+        return new MockAnalyzer(Random(), MockTokenizer.Whitespace, true, MockTokenFilter.EnglishStopset);
     }
 
     protected virtual CoreParser NewCoreParser(string defaultField, Analyzer analyzer)
@@ -190,7 +190,7 @@ public class TestCoreParser : LuceneTestCase
     public virtual void TestSpanBoosts()
     {
         string topLevel = "<SpanTerm fieldName=\"field\" boost=\"2\">value</SpanTerm>";
-        using (System.IO.MemoryStream @is = new System.IO.MemoryStream(topLevel.GetBytes(StandardCharsets.UTF_8)))
+        using (System.IO.MemoryStream @is = new System.IO.MemoryStream(topLevel.GetBytes(StandardCharsets.Utf8)))
         {
             Query actual = CoreParser().Parse(@is);
             Query expected = new BoostQuery(new SpanTermQuery(new Term("field", "value")), 2);
@@ -198,7 +198,7 @@ public class TestCoreParser : LuceneTestCase
         }
 
         string nested = "<SpanNear fieldName=\"field\" boost=\"2\" slop=\"8\" inOrder=\"false\">" + " <SpanTerm boost=\"4\">value1</SpanTerm>" + " <SpanTerm>value2</SpanTerm>" + "</SpanNear>";
-        using (System.IO.MemoryStream @is = new System.IO.MemoryStream(nested.GetBytes(StandardCharsets.UTF_8)))
+        using (System.IO.MemoryStream @is = new System.IO.MemoryStream(nested.GetBytes(StandardCharsets.Utf8)))
         {
             Query actual = CoreParser().Parse(@is);
             Query expected = new BoostQuery(new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term("field", "value1")), new SpanTermQuery(new Term("field", "value2")) }, 8, false), 2);
@@ -309,7 +309,7 @@ public class TestCoreParser : LuceneTestCase
 
     protected virtual void DumpResults(string qType, Query q, int numDocs)
     {
-        if (VERBOSE)
+        if (Verbose)
         {
             System.@out.Println("TEST: qType=" + qType + " numDocs=" + numDocs + " " + q.GetType().GetCanonicalName() + " query=" + q);
         }
@@ -322,7 +322,7 @@ public class TestCoreParser : LuceneTestCase
             System.@out.Println("TEST: qType=" + qType + " numDocs=" + numDocs + " " + q.GetType().GetCanonicalName() + " query=" + q);
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             ScoreDoc[] scoreDocs = hits.scoreDocs;
             StoredFields storedFields = searcher.StoredFields();

@@ -7,20 +7,20 @@ public class TestXYPointShapeDVQueries : BaseXYShapeDocValueTestCase
 {
     protected override ShapeType GetShapeType()
     {
-        return ShapeType.POINT;
+        return ShapeType.Point;
     }
 
     protected override Field[] CreateIndexableFields(string field, object shape)
     {
         XYPoint point = (XYPoint)shape;
         Field[] fields = new Field[1];
-        fields[0] = XYShape.CreateDocValueField(FIELD_NAME, point.GetX(), point.GetY());
+        fields[0] = XYShape.CreateDocValueField(FieldName, point.GetX(), point.GetY());
         return fields;
     }
 
     protected override Validator GetValidator()
     {
-        return new TestXYPointShapeQueries.PointValidator(this.ENCODER);
+        return new TestXYPointShapeQueries.PointValidator(this.encoder);
     }
 
     /// <summary>

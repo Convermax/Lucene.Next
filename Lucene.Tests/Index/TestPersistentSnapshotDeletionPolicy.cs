@@ -17,7 +17,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
 
     private SnapshotDeletionPolicy GetDeletionPolicy(Directory dir)
     {
-        return new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CREATE);
+        return new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.Create);
     }
 
     public virtual void TestExistingSnapshots()
@@ -34,7 +34,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         int count = 0;
         foreach (string file in dir.ListAll())
         {
-            if (file.StartsWith(PersistentSnapshotDeletionPolicy.SNAPSHOTS_PREFIX))
+            if (file.StartsWith(PersistentSnapshotDeletionPolicy.SnapshotsPrefix))
             {
                 count++;
             }
@@ -45,7 +45,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         dir.Crash();
         dir.ClearCrash();
         // Re-initialize and verify snapshots were persisted
-        psdp = new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.APPEND);
+        psdp = new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.Append);
         writer = new IndexWriter(dir, GetConfig(Random(), psdp));
         psdp = (PersistentSnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
         AssertEquals(numSnapshots, psdp.GetSnapshots().Count);
@@ -64,7 +64,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
     public virtual void TestNoSnapshotInfos()
     {
         Directory dir = NewDirectory();
-        new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CREATE);
+        new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.Create);
         dir.Dispose();
     }
 
@@ -73,7 +73,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         Directory dir = NewDirectory();
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
-            new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.APPEND);
+            new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.Append);
         });
         dir.Dispose();
     }
@@ -82,7 +82,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(new AnonymousFailure());
-        IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CREATE_OR_APPEND)));
+        IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CreateOrAppend)));
         writer.AddDocument(new Document());
         writer.Commit();
         PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
@@ -126,7 +126,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         PrepareIndexAndSnapshots(psdp, writer, 1);
         writer.Dispose();
         psdp.Release(snapshots[0]);
-        psdp = new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.APPEND);
+        psdp = new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.Append);
         AssertEquals("Should have no snapshots !", 0, psdp.GetSnapshotCount());
         dir.Dispose();
     }
@@ -139,7 +139,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         PrepareIndexAndSnapshots(psdp, writer, 1);
         writer.Dispose();
         psdp.Release(snapshots[0].GetGeneration());
-        psdp = new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.APPEND);
+        psdp = new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.Append);
         AssertEquals("Should have no snapshots !", 0, psdp.GetSnapshotCount());
         dir.Dispose();
     }

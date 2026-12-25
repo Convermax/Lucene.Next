@@ -50,7 +50,7 @@ public interface IKnnCollector
     /// </para>
     /// <para>
     /// Consequently, if this results collector wants to collect `k` results, this should return
-    /// <c>float.NEGATIVE_INFINITY</c> when not full.
+    /// <c>float.NegativeInfinity</c> when not full.
     /// </para>
     /// <para>
     /// When full, the minimum score should be returned.

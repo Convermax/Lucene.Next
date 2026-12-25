@@ -382,7 +382,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
         {
             private readonly LongValuesComparatorSource pclass;
 
-            public AnonymousLongComparator(int numHits, string fieldname, long missingValue, bool reversed, LongValuesComparatorSource pclass) : base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
+            public AnonymousLongComparator(int numHits, string fieldname, long missingValue, bool reversed, LongValuesComparatorSource pclass) : base(numHits, fieldname, missingValue, reversed, Pruning.None)
             {
                 this.pclass = pclass;
             }

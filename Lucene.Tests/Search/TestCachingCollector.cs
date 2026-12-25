@@ -5,7 +5,7 @@ namespace Lucene.Search;
 public class TestCachingCollector : LuceneTestCase
 {
     // 1 byte out of MB
-    private static readonly double ONE_BYTE = 1.0 / (1024 * 1024);
+    private static readonly double OneByte = 1.0 / (1024 * 1024);
     private class MockScorable : Scorable
     {
         public override float Score()
@@ -22,7 +22,7 @@ public class TestCachingCollector : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.CompleteNoScores;
         }
     }
 
@@ -62,13 +62,13 @@ public class TestCachingCollector : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.CompleteNoScores;
         }
     }
 
     public virtual void TestIllegalStateOnReplay()
     {
-        CachingCollector cc = CachingCollector.Create(new NoOpCollector(), true, 50 * ONE_BYTE);
+        CachingCollector cc = CachingCollector.Create(new NoOpCollector(), true, 50 * OneByte);
         ILeafCollector acc = cc.GetLeafCollector(null);
         acc.SetScorer(new MockScorable());
         // collect 130 docs, this should be enough for triggering cache abort.
@@ -99,7 +99,7 @@ public class TestCachingCollector : LuceneTestCase
         )
         {
             int bytesPerDoc = cacheScores ? 8 : 4;
-            CachingCollector cc = CachingCollector.Create(new NoOpCollector(), cacheScores, bytesPerDoc * ONE_BYTE * numDocs);
+            CachingCollector cc = CachingCollector.Create(new NoOpCollector(), cacheScores, bytesPerDoc * OneByte * numDocs);
             ILeafCollector acc = cc.GetLeafCollector(null);
             acc.SetScorer(new MockScorable());
             for (int i = 0; i < numDocs; i++)
@@ -122,7 +122,7 @@ public class TestCachingCollector : LuceneTestCase
         )
         {
             // create w/ null wrapped collector, and test that the methods work
-            CachingCollector cc = CachingCollector.Create(cacheScores, 50 * ONE_BYTE);
+            CachingCollector cc = CachingCollector.Create(cacheScores, 50 * OneByte);
             ILeafCollector acc = cc.GetLeafCollector(null);
             acc.SetScorer(new MockScorable());
             acc.Collect(0);

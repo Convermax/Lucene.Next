@@ -89,15 +89,15 @@ internal sealed class IndexFileDeleter : IDisposable
         CommitPoint currentCommitPoint = null;
         if (currentSegmentsFile != null)
         {
-            Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
+            Matcher m = IndexFileNames.CodecFilePattern.Matcher("");
             foreach (string fileName in files)
             {
                 m.Reset(fileName);
-                if (!fileName.EndsWith("write.lock", StringComparison.Ordinal) && (m.Matches() || fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) || fileName.StartsWith(IndexFileNames.PENDING_SEGMENTS, StringComparison.Ordinal)))
+                if (!fileName.EndsWith("write.lock", StringComparison.Ordinal) && (m.Matches() || fileName.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal) || fileName.StartsWith(IndexFileNames.PendingSegments, StringComparison.Ordinal)))
                 {
                     // Add this file to refCounts with initial count 0:
                     fileDeleter.InitRefCount(fileName);
-                    if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal))
+                    if (fileName.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal))
                     {
                         // This is a commit (segments or segments_N), and
                         // it's valid (<= the max gen).  Load it, then
@@ -178,7 +178,7 @@ internal sealed class IndexFileDeleter : IDisposable
         HashSet<string> toDelete = fileDeleter.GetUnrefedFiles();
         foreach (string fileName in toDelete)
         {
-            if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal))
+            if (fileName.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal))
             {
                 throw new InvalidOperationException("file \"" + fileName + "\" has refCount=0, which should never happen on init");
             }
@@ -225,10 +225,10 @@ internal sealed class IndexFileDeleter : IDisposable
         Dictionary<string, long> maxPerSegmentGen = new Dictionary<string, long>();
         foreach (string fileName in files)
         {
-            if (fileName.Equals(IndexWriter.WRITE_LOCK_NAME))
+            if (fileName.Equals(IndexWriter.WriteLockName))
             {
             }
-            else if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal))
+            else if (fileName.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal))
             {
                 try
                 {
@@ -238,7 +238,7 @@ internal sealed class IndexFileDeleter : IDisposable
                 {
                 }
             }
-            else if (fileName.StartsWith(IndexFileNames.PENDING_SEGMENTS, StringComparison.Ordinal))
+            else if (fileName.StartsWith(IndexFileNames.PendingSegments, StringComparison.Ordinal))
             {
                 try
                 {
@@ -253,7 +253,7 @@ internal sealed class IndexFileDeleter : IDisposable
                 string segmentName = IndexFileNames.ParseSegmentName(fileName);
                 if (Asserts.Enabled && !segmentName.StartsWith("_", StringComparison.Ordinal))
                     throw new InvalidOperationException("wtf? file=" + fileName);
-                if (fileName.ToLowerCase(Locale.ROOT).EndsWith(".tmp", StringComparison.Ordinal))
+                if (fileName.ToLowerCase(Locale.Root).EndsWith(".tmp", StringComparison.Ordinal))
                 {
                     // A temp file: don't try to look at its gen
                     continue;
@@ -426,12 +426,12 @@ internal sealed class IndexFileDeleter : IDisposable
             throw new InvalidOperationException("Locked()");
         HashSet<string> toDelete = new HashSet<string>();
         string[] files = directory.ListAll();
-        Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
+        Matcher m = IndexFileNames.CodecFilePattern.Matcher("");
         for (int i = 0; i < files.Length; i++)
         {
             string fileName = files[i];
             m.Reset(fileName);
-            if (!fileName.EndsWith("write.lock", StringComparison.Ordinal) && fileDeleter.Exists(fileName) == false && (m.Matches() || fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) || fileName.StartsWith(IndexFileNames.PENDING_SEGMENTS, StringComparison.Ordinal)))
+            if (!fileName.EndsWith("write.lock", StringComparison.Ordinal) && fileDeleter.Exists(fileName) == false && (m.Matches() || fileName.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal) || fileName.StartsWith(IndexFileNames.PendingSegments, StringComparison.Ordinal)))
             {
                 // Unreferenced file, so remove it
                 if (infoStream.IsEnabled("IFD"))
@@ -563,13 +563,13 @@ internal sealed class IndexFileDeleter : IDisposable
         if (infoStream.IsEnabled("IFD"))
         {
             long t1 = JavaSystem.NanoTime();
-            infoStream.Message("IFD", TimeUnit.NANOSECONDS.ToMillis(t1 - t0) + " ms to checkpoint");
+            infoStream.Message("IFD", TimeUnit.Nanoseconds.ToMillis(t1 - t0) + " ms to checkpoint");
         }
     }
 
     private void LogInfo(FileDeleter.MsgType msgType, string msg)
     {
-        if (msgType == FileDeleter.MsgType.REF)
+        if (msgType == FileDeleter.MsgType.Ref)
         {
         }
         else

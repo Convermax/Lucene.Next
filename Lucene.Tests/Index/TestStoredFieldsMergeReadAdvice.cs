@@ -50,8 +50,8 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         AssertEquals("two flushes and a merge: " + JavaText.Format(dataWrites), 3, dataWrites.Count);
         foreach (IOContext context in dataWrites)
         {
-            AssertTrue(context.ToString(), context.Hints().Contains(DataAccessHint.SEQUENTIAL));
-            AssertTrue(context.ToString(), context.Hints().Contains(NoReuseHint.INSTANCE));
+            AssertTrue(context.ToString(), context.Hints().Contains(DataAccessHint.Sequential));
+            AssertTrue(context.ToString(), context.Hints().Contains(NoReuseHint.Instance));
         }
     }
 
@@ -133,7 +133,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     {
         public override IndexInput OpenInput(string name, IOContext context)
         {
-            if (fail.Get() && name.EndsWith(".fdt") && context.Hints().Contains(DataAccessHint.SEQUENTIAL))
+            if (fail.Get() && name.EndsWith(".fdt") && context.Hints().Contains(DataAccessHint.Sequential))
             {
                 throw new IOException("injected");
             }
@@ -183,11 +183,11 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     /// </summary>
     private static IList<Open> SequentialOpens(IList<Open> opens)
     {
-        IList<Open> sequential = opens.Stream().Filter(o => o.name.EndsWith(".fdt")).Filter(o => o.context.Hints().Contains(DataAccessHint.SEQUENTIAL)).Filter(o => o.context.Hints().Contains(ReadOnceHint.INSTANCE) == false).ToList();
+        IList<Open> sequential = opens.Stream().Filter(o => o.name.EndsWith(".fdt")).Filter(o => o.context.Hints().Contains(DataAccessHint.Sequential)).Filter(o => o.context.Hints().Contains(ReadOnceHint.Instance) == false).ToList();
         foreach (Open open in sequential)
         {
-            AssertTrue(open.ToString(), open.context.Hints().Contains(NoReuseHint.INSTANCE));
-            AssertEquals(open.ToString(), UsageContext.MERGE, open.context.DoContext());
+            AssertTrue(open.ToString(), open.context.Hints().Contains(NoReuseHint.Instance));
+            AssertEquals(open.ToString(), UsageContext.Merge, open.context.DoContext());
         }
 
         return sequential;
@@ -216,7 +216,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
 
     /// <summary>
     /// Records opens. Its inputs are efficient for a context like memory-mapped inputs using {@link
-    /// MMapDirectory#ADVISE_BY_CONTEXT}, or for every context.
+    /// MMapDirectory#AdviseByContext}, or for every context.
     /// </summary>
     private class RecordingDirectory : FilterDirectory
     {
@@ -262,9 +262,9 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
                 return true;
             }
 
-            ReadAdvice advice = MMapDirectory.ADVISE_BY_CONTEXT.Apply(open.name, context).OrElseThrow();
-            ReadAdvice otherAdvice = MMapDirectory.ADVISE_BY_CONTEXT.Apply(open.name, other).OrElseThrow();
-            return advice == ReadAdvice.NORMAL || otherAdvice == ReadAdvice.NORMAL || advice == otherAdvice;
+            ReadAdvice advice = MMapDirectory.AdviseByContext.Apply(open.name, context).OrElseThrow();
+            ReadAdvice otherAdvice = MMapDirectory.AdviseByContext.Apply(open.name, other).OrElseThrow();
+            return advice == ReadAdvice.Normal || otherAdvice == ReadAdvice.Normal || advice == otherAdvice;
         }
 
         public override void Dispose()

@@ -29,7 +29,7 @@ public sealed class ScandinavianNormalizationFilter : TokenFilter
     public ScandinavianNormalizationFilter(TokenStream input) : base(input)
     {
         charTermAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        this.normalizer = new ScandinavianNormalizer(ALL_FOLDINGS);
+        this.normalizer = new ScandinavianNormalizer(AllFoldings);
     }
 
     private readonly ICharTermAttribute charTermAttribute;

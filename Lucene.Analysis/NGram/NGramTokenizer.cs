@@ -77,8 +77,8 @@ namespace Lucene.Analysis.NGram;
 /// </summary>
 public class NGramTokenizer : Tokenizer
 {
-    public static readonly int DEFAULT_MIN_NGRAM_SIZE = 1;
-    public static readonly int DEFAULT_MAX_NGRAM_SIZE = 2;
+    public static readonly int DefaultMinNgramSize = 1;
+    public static readonly int DefaultMaxNgramSize = 2;
     private CharacterUtils.CharacterBuffer charBuffer;
     // like charBuffer, but converted to code points
     private int[] buffer;
@@ -138,7 +138,7 @@ public class NGramTokenizer : Tokenizer
     /// <summary>
     /// Creates NGramTokenizer with default min and max n-grams.
     /// </summary>
-    public NGramTokenizer() : this(DEFAULT_MIN_NGRAM_SIZE, DEFAULT_MAX_NGRAM_SIZE)
+    public NGramTokenizer() : this(DefaultMinNgramSize, DefaultMaxNgramSize)
     {
     }
 

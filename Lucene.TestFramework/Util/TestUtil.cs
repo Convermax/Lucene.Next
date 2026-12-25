@@ -34,7 +34,7 @@ public sealed class TestUtil
     /// <p><b>Warning:</b> This comparator is rather inefficient, because it converts the strings to a
     /// {@code int[]} array on each invocation.
     /// </summary>
-    public static readonly IComparer<string> STRING_CODEPOINT_COMPARATOR = WrapperUtils.Create<string>((a, b) =>
+    public static readonly IComparer<string> StringCodepointComparator = WrapperUtils.Create<string>((a, b) =>
     {
         int[] aCodePoints = a.CodePoints().ToArray();
         int[] bCodePoints = b.CodePoints().ToArray();
@@ -218,7 +218,7 @@ public sealed class TestUtil
     /// </summary>
     public static CheckIndex.Status CheckIndex(Directory dir)
     {
-        return CheckIndex(dir, Lucene.Index.CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS);
+        return CheckIndex(dir, Lucene.Index.CheckIndexLevel.MinLevelForSlowChecks);
     }
 
     public static CheckIndex.Status CheckIndex(Directory dir, int level)
@@ -239,7 +239,7 @@ public sealed class TestUtil
 
         // TODO: actually use the dir's locking, unless test uses a special method?
         // some tests e.g. exception tests become much more complicated if they have to close the writer
-        using (CheckIndex checker = new CheckIndex(dir, NoLockFactory.INSTANCE.ObtainLock(dir, "bogus")))
+        using (CheckIndex checker = new CheckIndex(dir, NoLockFactory.Instance.ObtainLock(dir, "bogus")))
         {
             checker.SetLevel(level);
             checker.SetFailFast(failFast);
@@ -262,7 +262,7 @@ public sealed class TestUtil
             }
             else
             {
-                if (LuceneTestCase.INFOSTREAM)
+                if (LuceneTestCase.Infostream)
                 {
                     JavaSystem.Out.Println(output.ToString(Encoding.UTF8));
                 }
@@ -280,7 +280,7 @@ public sealed class TestUtil
     {
         foreach (LeafReaderContext context in reader.Leaves())
         {
-            CheckReader(context.Reader(), Lucene.Index.CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS);
+            CheckReader(context.Reader(), Lucene.Index.CheckIndexLevel.MinLevelForSlowChecks);
         }
     }
 
@@ -309,7 +309,7 @@ public sealed class TestUtil
         Lucene.Index.CheckIndex.TestPoints(codecReader, infoStream, true);
         // some checks really against the reader API
         CheckReaderSanity(reader);
-        if (LuceneTestCase.INFOSTREAM)
+        if (LuceneTestCase.Infostream)
         {
             JavaSystem.Out.Println(bos.ToString(Encoding.UTF8));
         }
@@ -340,42 +340,42 @@ public sealed class TestUtil
             // reader shouldn't return multiple docvalues types for the same field.
             switch (info.GetDocValuesType())
             {
-                case DocValuesType.NONE:
+                case DocValuesType.None:
                     if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
                     {
                         throw new Exception("field: " + info.name + " has docvalues but should omit them!");
                     }
 
                     break;
-                case DocValuesType.SORTED:
+                case DocValuesType.Sorted:
                     if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
                     {
                         throw new Exception(info.name + " returns multiple docvalues types!");
                     }
 
                     break;
-                case DocValuesType.SORTED_NUMERIC:
+                case DocValuesType.SortedNumeric:
                     if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null)
                     {
                         throw new Exception(info.name + " returns multiple docvalues types!");
                     }
 
                     break;
-                case DocValuesType.SORTED_SET:
+                case DocValuesType.SortedSet:
                     if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null)
                     {
                         throw new Exception(info.name + " returns multiple docvalues types!");
                     }
 
                     break;
-                case DocValuesType.BINARY:
+                case DocValuesType.Binary:
                     if (reader.GetNumericDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
                     {
                         throw new Exception(info.name + " returns multiple docvalues types!");
                     }
 
                     break;
-                case DocValuesType.NUMERIC:
+                case DocValuesType.Numeric:
                     if (reader.GetBinaryDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
                     {
                         throw new Exception(info.name + " returns multiple docvalues types!");
@@ -665,7 +665,7 @@ public sealed class TestUtil
         return regexp.ToString();
     }
 
-    private static readonly string[] HTML_CHAR_ENTITIES = new[]
+    private static readonly string[] HtmlCharEntities = new[]
     {
         "AElig",
         "Aacute",
@@ -1026,7 +1026,7 @@ public sealed class TestUtil
                                 sb.Append(RandomSimpleString(random));
                                 break;
                             case 1:
-                                sb.Append(HTML_CHAR_ENTITIES[random.NextInt(HTML_CHAR_ENTITIES.Length)]);
+                                sb.Append(HtmlCharEntities[random.NextInt(HtmlCharEntities.Length)]);
                                 break;
                         }
 
@@ -1658,7 +1658,7 @@ public sealed class TestUtil
         // TODO: we really need for postings impls etc to announce themselves
         // (and maybe their params, too) to infostream on flush and merge.
         // otherwise in a real debugging situation we won't know whats going on!
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
             JavaSystem.Out.Println("forcing postings format to:" + format);
         }
@@ -1689,7 +1689,7 @@ public sealed class TestUtil
         // TODO: we really need for docvalues impls etc to announce themselves
         // (and maybe their params, too) to infostream on flush and merge.
         // otherwise in a real debugging situation we won't know whats going on!
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
             JavaSystem.Out.Println("TestUtil: forcing docvalues format to:" + format);
         }
@@ -1720,7 +1720,7 @@ public sealed class TestUtil
         // TODO: we really need for knn vectors impls etc to announce themselves
         // (and maybe their params, too) to infostream on flush and merge.
         // otherwise in a real debugging situation we won't know whats going on!
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
             JavaSystem.Out.Println("TestUtil: forcing knn vectors format to:" + format);
         }
@@ -1862,7 +1862,7 @@ public sealed class TestUtil
     /// </summary>
     public static KnnVectorsFormat GetDefaultKnnVectorsFormat()
     {
-        return new Lucene99HnswVectorsFormat(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, 0);
+        return new Lucene99HnswVectorsFormat(DefaultMaxConn, DefaultBeamWidth, 0);
     }
 
     public static bool AnyFilesExceptWriteLock(Directory dir)
@@ -1945,9 +1945,9 @@ public sealed class TestUtil
     public static void AssertConsistent(TopDocs expected, TopDocs actual)
     {
         JUnitAssert.AssertEquals("wrong total hits", expected.totalHits.value == 0, actual.totalHits.value == 0);
-        if (expected.totalHits.relation == TotalHitsRelation.EQUAL_TO)
+        if (expected.totalHits.relation == TotalHitsRelation.EqualTo)
         {
-            if (actual.totalHits.relation == TotalHitsRelation.EQUAL_TO)
+            if (actual.totalHits.relation == TotalHitsRelation.EqualTo)
             {
                 AssertThat("wrong total hits", actual.totalHits.value, EqualTo(expected.totalHits.value));
             }
@@ -1956,7 +1956,7 @@ public sealed class TestUtil
                 AssertThat("wrong total hits", actual.totalHits.value, LessThanOrEqualTo(expected.totalHits.value));
             }
         }
-        else if (actual.totalHits.relation == TotalHitsRelation.EQUAL_TO)
+        else if (actual.totalHits.relation == TotalHitsRelation.EqualTo)
         {
             AssertThat("wrong total hits", actual.totalHits.value, GreaterThanOrEqualTo(expected.totalHits.value));
         }
@@ -1994,30 +1994,30 @@ public sealed class TestUtil
             int dimCount = field1.FieldType().PointDimensionCount();
             if (f is KeywordField)
             {
-                field2 = new KeywordField(f.Name(), f.StringValue(), f.FieldType().IsStored ? Field.Store.YES : Field.Store.NO);
+                field2 = new KeywordField(f.Name(), f.StringValue(), f.FieldType().IsStored ? Field.Store.Yes : Field.Store.No);
             }
             else if (f is IntField)
             {
-                field2 = new IntField(f.Name(), f.NumericValue().IntValue(), f.FieldType().IsStored ? Field.Store.YES : Field.Store.NO);
+                field2 = new IntField(f.Name(), f.NumericValue().IntValue(), f.FieldType().IsStored ? Field.Store.Yes : Field.Store.No);
             }
-            else if (dvType != DocValuesType.NONE)
+            else if (dvType != DocValuesType.None)
             {
                 switch (dvType)
                 {
-                    case DocValuesType.NUMERIC:
+                    case DocValuesType.Numeric:
                         field2 = new NumericDocValuesField(field1.Name(), field1.NumericValue().LongValue());
                         break;
-                    case DocValuesType.BINARY:
+                    case DocValuesType.Binary:
                         field2 = new BinaryDocValuesField(field1.Name(), field1.BinaryValue());
                         break;
-                    case DocValuesType.SORTED:
+                    case DocValuesType.Sorted:
                         field2 = new SortedDocValuesField(field1.Name(), field1.BinaryValue());
                         break;
-                    case DocValuesType.NONE:
-                    case DocValuesType.SORTED_SET:
-                    case DocValuesType.SORTED_NUMERIC:
+                    case DocValuesType.None:
+                    case DocValuesType.SortedSet:
+                    case DocValuesType.SortedNumeric:
                     default:
-                        throw new InvalidOperationException("unknown Type: " + dvType);
+                        throw new InvalidOperationException("unknown Type: " + dvType.Name());
                 }
             }
             else if (dimCount != 0)
@@ -2072,23 +2072,23 @@ public sealed class TestUtil
                 switch (random.NextInt(4))
                 {
                     case 0:
-                        posFlags = PostingsEnum.POSITIONS;
+                        posFlags = PostingsEnum.Positions;
                         break;
                     case 1:
-                        posFlags = PostingsEnum.OFFSETS;
+                        posFlags = PostingsEnum.Offsets;
                         break;
                     case 2:
-                        posFlags = PostingsEnum.PAYLOADS;
+                        posFlags = PostingsEnum.Payloads;
                         break;
                     default:
-                        posFlags = PostingsEnum.ALL;
+                        posFlags = PostingsEnum.All;
                         break;
                 }
 
                 return termsEnum.Postings(null, posFlags);
             }
 
-            flags |= PostingsEnum.FREQS;
+            flags |= PostingsEnum.Freqs;
         }
 
         return termsEnum.Postings(reuse, flags);
@@ -2124,7 +2124,7 @@ public sealed class TestUtil
             try
             {
                 ex.Shutdown();
-                ex.AwaitTermination(1, TimeUnit.SECONDS);
+                ex.AwaitTermination(1, TimeUnit.Seconds);
             }
             catch (System.Threading.ThreadInterruptedException e)
             {
@@ -2317,9 +2317,9 @@ public sealed class TestUtil
         Directory ram = new ByteBuffersDirectory();
         foreach (string file in dir.ListAll())
         {
-            if (file.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
+            if (file.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal) || IndexFileNames.CodecFilePattern.Matcher(file).Matches())
             {
-                ram.CopyFrom(dir, file, file, IOContext.DEFAULT);
+                ram.CopyFrom(dir, file, file, IOContext.Default);
             }
         }
 

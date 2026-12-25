@@ -52,7 +52,7 @@ public sealed class Util
     public static T Get<T>(FST<T> fst, BytesRef input)
         where T : class
     {
-        if (Asserts.Enabled && !(fst.metadata.inputType == FST.InputType.BYTE1))
+        if (Asserts.Enabled && !(fst.metadata.inputType == FST.InputType.Byte1))
             throw new InvalidOperationException("fst.metadata.inputType==FST.INPUT_TYPE.BYTE1");
         FST.BytesReader fstReader = fst.GetBytesReader();
         // TODO: would be nice not to alloc this on every lookup
@@ -237,7 +237,7 @@ public sealed class Util
         /// </summary>
         public virtual void AddStartPaths(FST.Arc<T> node, T startOutput, bool allowEmptyString, IntsRefBuilder input, float boost, ICharSequence context, int payload)
         {
-            // De-dup NO_OUTPUT since it must be a singleton:
+            // De-dup noOutput since it must be a singleton:
             if (startOutput.Equals(fst.outputs.GetNoOutput()))
             {
                 startOutput = fst.outputs.GetNoOutput();
@@ -248,7 +248,7 @@ public sealed class Util
             // Bootstrap: find the min starting arc
             while (true)
             {
-                if (allowEmptyString || path.arc.Label() != FST.END_LABEL)
+                if (allowEmptyString || path.arc.Label() != FST.EndLabel)
                 {
                     AddIfCompetitive(path);
                 }
@@ -297,7 +297,7 @@ public sealed class Util
                     continue;
                 }
 
-                if (path.arc.Label() == FST.END_LABEL)
+                if (path.arc.Label() == FST.EndLabel)
                 {
                     // Empty string!
                     path.input.SetLength(path.input.Length() - 1);
@@ -313,7 +313,7 @@ public sealed class Util
 
                 // We take path and find its "0 output completion",
                 // ie, just keep traversing the first arc with
-                // NO_OUTPUT that we can find, since this must lead
+                // noOutput that we can find, since this must lead
                 // to the minimum path that completes from
                 // path.arc.
                 // For each input letter:
@@ -370,7 +370,7 @@ public sealed class Util
                         path.arc.CopyFrom(scratchArc);
                     }
 
-                    if (path.arc.Label() == FST.END_LABEL)
+                    if (path.arc.Label() == FST.EndLabel)
                     {
                         // Add final output:
                         path.output = fst.outputs.Add(path.output, path.arc.Output());
@@ -588,7 +588,7 @@ public sealed class Util
                              if (scratchArc.isFinal() && FST<T>.targetHasArcs(scratchArc)) {
                              // target is final
                              isFinal = true;
-                             finalOutput = scratchArc.output == NO_OUTPUT ? null : scratchArc.output;
+                             finalOutput = scratchArc.output == noOutput ? null : scratchArc.output;
                              System.out.println("dot hit final label=" + (char) scratchArc.label);
                              }
                              */
@@ -643,7 +643,7 @@ public sealed class Util
                         }
 
                         string arcColor;
-                        if (arc.Flag(FST.BIT_TARGET_NEXT))
+                        if (arc.Flag(FST.BitTargetNext))
                         {
                             arcColor = "red";
                         }
@@ -652,7 +652,7 @@ public sealed class Util
                             arcColor = "black";
                         }
 
-                        if (Asserts.Enabled && !(arc.Label() != FST.END_LABEL))
+                        if (Asserts.Enabled && !(arc.Label() != FST.EndLabel))
                             throw new InvalidOperationException("arc.Label()!=FST.END_LABEL");
                         @out.Write("  " + node + " -> " + arc.Target() + " [label=\"" + PrintableLabel(arc.Label()) + outs + "\"" + (arc.IsFinal() ? " style=\"bold\"" : "") + " color=\"" + arcColor + "\"]\n");
                         // Break the loop if we're on the last arc of this state.
@@ -827,7 +827,7 @@ public sealed class Util
     public static FST.Arc<T> ReadCeilArc<T>(int label, FST<T> fst, FST.Arc<T> follow, FST.Arc<T> arc, FST.BytesReader @in)
         where T : class
     {
-        if (label == FST.END_LABEL)
+        if (label == FST.EndLabel)
         {
             return FST<T>.ReadEndArc(follow, arc);
         }
@@ -838,9 +838,9 @@ public sealed class Util
         }
 
         fst.ReadFirstTargetArc(follow, arc, @in);
-        if (arc.BytesPerArc() != 0 && arc.Label() != FST.END_LABEL)
+        if (arc.BytesPerArc() != 0 && arc.Label() != FST.EndLabel)
         {
-            if (arc.NodeFlags() == FST.ARCS_FOR_DIRECT_ADDRESSING)
+            if (arc.NodeFlags() == FST.ArcsForDirectAddressing)
             {
                 // Fixed length arcs in a direct addressing node.
                 int targetIndex = label - arc.Label();
@@ -873,7 +873,7 @@ public sealed class Util
                     return arc;
                 }
             }
-            else if (arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS)
+            else if (arc.NodeFlags() == FST.ArcsForContinuous)
             {
                 int targetIndex = label - arc.Label();
                 if (targetIndex >= arc.NumArcs())
@@ -911,7 +911,7 @@ public sealed class Util
         }
 
         // Variable length arcs in a linear scan list,
-        // or special arc with label == FST<T>.END_LABEL.
+        // or special arc with label == FST<T>.EndLabel.
         fst.ReadFirstRealTargetArc(follow.Target(), arc, @in);
         while (true)
         {
@@ -947,7 +947,7 @@ public sealed class Util
     internal static int BinarySearch<T>(FST<T> fst, FST.Arc<T> arc, int targetLabel)
         where T : class
     {
-        if (Asserts.Enabled && !(arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH))
+        if (Asserts.Enabled && !(arc.NodeFlags() == FST.ArcsForBinarySearch))
             throw new InvalidOperationException("Arc is not encoded as packed array for binary search (nodeFlags=" + arc.NodeFlags() + ")");
         FST.BytesReader @in = fst.GetBytesReader();
         int low = arc.ArcIdx();

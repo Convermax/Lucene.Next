@@ -25,7 +25,7 @@ public class CJKBigramFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "cjkBigram";
+    public static readonly string Name = "cjkBigram";
     internal readonly int flags;
     internal readonly bool outputUnigrams;
     /// <summary>
@@ -36,22 +36,22 @@ public class CJKBigramFilterFactory : TokenFilterFactory
         int flags = 0;
         if (GetBoolean(args, "han", true))
         {
-            flags |= CJKBigramFilter.HAN;
+            flags |= CJKBigramFilter.Han;
         }
 
         if (GetBoolean(args, "hiragana", true))
         {
-            flags |= CJKBigramFilter.HIRAGANA;
+            flags |= CJKBigramFilter.Hiragana;
         }
 
         if (GetBoolean(args, "katakana", true))
         {
-            flags |= CJKBigramFilter.KATAKANA;
+            flags |= CJKBigramFilter.Katakana;
         }
 
         if (GetBoolean(args, "hangul", true))
         {
-            flags |= CJKBigramFilter.HANGUL;
+            flags |= CJKBigramFilter.Hangul;
         }
 
         this.flags = flags;

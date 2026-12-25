@@ -16,7 +16,7 @@ public class TestSearchAfter : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        allSortFields = new List<SortField>(Arrays.AsList(new SortField[] { new SortField("int", SortFieldType.INT, false), new SortField("long", SortFieldType.LONG, false), new SortField("float", SortFieldType.FLOAT, false), new SortField("double", SortFieldType.DOUBLE, false), new SortField("bytes", SortFieldType.STRING, false), new SortField("bytesval", SortFieldType.STRING_VAL, false), new SortField("int", SortFieldType.INT, true), new SortField("long", SortFieldType.LONG, true), new SortField("float", SortFieldType.FLOAT, true), new SortField("double", SortFieldType.DOUBLE, true), new SortField("bytes", SortFieldType.STRING, true), new SortField("bytesval", SortFieldType.STRING_VAL, true), SortField.FIELD_SCORE, SortField.FIELD_DOC }));
+        allSortFields = new List<SortField>(Arrays.AsList(new SortField[] { new SortField("int", SortFieldType.Int, false), new SortField("long", SortFieldType.Long, false), new SortField("float", SortFieldType.Float, false), new SortField("double", SortFieldType.Double, false), new SortField("bytes", SortFieldType.String, false), new SortField("bytesval", SortFieldType.StringVal, false), new SortField("int", SortFieldType.Int, true), new SortField("long", SortFieldType.Long, true), new SortField("float", SortFieldType.Float, true), new SortField("double", SortFieldType.Double, true), new SortField("bytes", SortFieldType.String, true), new SortField("bytesval", SortFieldType.StringVal, true), SortField.FieldScore, SortField.FieldDoc }));
         // Also test missing first / last for the "string" sorts:
         foreach (string field in new string[]
         {
@@ -29,9 +29,9 @@ public class TestSearchAfter : LuceneTestCase
             for (int rev = 0; rev < 2; rev++)
             {
                 bool reversed = rev == 0;
-                SortField sf = new SortField(field, SortFieldType.STRING, reversed, SortField.STRING_FIRST);
+                SortField sf = new SortField(field, SortFieldType.String, reversed, SortField.StringFirst);
                 allSortFields.Add(sf);
-                sf = new SortField(field, SortFieldType.STRING, reversed, SortField.STRING_LAST);
+                sf = new SortField(field, SortFieldType.String, reversed, SortField.StringLast);
                 allSortFields.Add(sf);
             }
         }
@@ -48,9 +48,9 @@ public class TestSearchAfter : LuceneTestCase
             for (int rev = 0; rev < 2; rev++)
             {
                 bool reversed = rev == 0;
-                SortField sf = new SortField(field, SortFieldType.STRING_VAL, reversed, SortField.STRING_FIRST);
+                SortField sf = new SortField(field, SortFieldType.StringVal, reversed, SortField.StringFirst);
                 allSortFields.Add(sf);
-                sf = new SortField(field, SortFieldType.STRING_VAL, reversed, SortField.STRING_LAST);
+                sf = new SortField(field, SortFieldType.StringVal, reversed, SortField.StringLast);
                 allSortFields.Add(sf);
             }
         }
@@ -59,24 +59,24 @@ public class TestSearchAfter : LuceneTestCase
         for (int i = 0; i < limit; i++)
         {
             SortField sf = allSortFields[i];
-            if (sf.GetType() == SortFieldType.INT)
+            if (sf.GetType() == SortFieldType.Int)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortFieldType.INT, sf.GetReverse(), Random().NextInt());
+                SortField sf2 = new SortField(sf.GetField(), SortFieldType.Int, sf.GetReverse(), Random().NextInt());
                 allSortFields.Add(sf2);
             }
-            else if (sf.GetType() == SortFieldType.LONG)
+            else if (sf.GetType() == SortFieldType.Long)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortFieldType.LONG, sf.GetReverse(), Random().NextLong());
+                SortField sf2 = new SortField(sf.GetField(), SortFieldType.Long, sf.GetReverse(), Random().NextLong());
                 allSortFields.Add(sf2);
             }
-            else if (sf.GetType() == SortFieldType.FLOAT)
+            else if (sf.GetType() == SortFieldType.Float)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortFieldType.FLOAT, sf.GetReverse(), Random().NextFloat());
+                SortField sf2 = new SortField(sf.GetField(), SortFieldType.Float, sf.GetReverse(), Random().NextFloat());
                 allSortFields.Add(sf2);
             }
-            else if (sf.GetType() == SortFieldType.DOUBLE)
+            else if (sf.GetType() == SortFieldType.Double)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortFieldType.DOUBLE, sf.GetReverse(), Random().NextDouble());
+                SortField sf2 = new SortField(sf.GetField(), SortFieldType.Double, sf.GetReverse(), Random().NextDouble());
                 allSortFields.Add(sf2);
             }
         }
@@ -88,8 +88,8 @@ public class TestSearchAfter : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             IList<Field> fields = new List<Field>();
-            fields.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
-            fields.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
+            fields.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.No));
+            fields.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.No));
             fields.Add(new NumericDocValuesField("byte", (byte)r.NextInt()));
             fields.Add(new NumericDocValuesField("short", (short)r.NextInt()));
             fields.Add(new NumericDocValuesField("int", r.NextInt()));
@@ -100,7 +100,7 @@ public class TestSearchAfter : LuceneTestCase
             fields.Add(new BinaryDocValuesField("bytesval", new BytesRef(TestUtil.RandomRealisticUnicodeString(Random()))));
             Document document = new Document();
             document.Add(new StoredField("id", "" + i));
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  add doc id=" + i);
             }
@@ -111,7 +111,7 @@ public class TestSearchAfter : LuceneTestCase
                 if (Random().NextInt(5) != 4)
                 {
                     document.Add(field);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("    " + field);
                     }
@@ -128,7 +128,7 @@ public class TestSearchAfter : LuceneTestCase
         reader = iw.GetReader();
         iw.Dispose();
         searcher = NewSearcher(reader);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("  searcher=" + searcher);
         }
@@ -149,11 +149,11 @@ public class TestSearchAfter : LuceneTestCase
         int n = AtLeast(20);
         for (int i = 0; i < n; i++)
         {
-            AssertQuery(MatchAllDocsQuery.INSTANCE, null);
+            AssertQuery(MatchAllDocsQuery.Instance, null);
             AssertQuery(new TermQuery(new Term("english", "one")), null);
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
-            bq.Add(new TermQuery(new Term("english", "one")), Occur.SHOULD);
-            bq.Add(new TermQuery(new Term("oddeven", "even")), Occur.SHOULD);
+            bq.Add(new TermQuery(new Term("english", "one")), Occur.Should);
+            bq.Add(new TermQuery(new Term("oddeven", "even")), Occur.Should);
             AssertQuery(bq.Build(), null);
         }
     }
@@ -161,8 +161,8 @@ public class TestSearchAfter : LuceneTestCase
     internal virtual void AssertQuery(Query query)
     {
         AssertQuery(query, null);
-        AssertQuery(query, Sort.RELEVANCE);
-        AssertQuery(query, Sort.INDEXORDER);
+        AssertQuery(query, Sort.Relevance);
+        AssertQuery(query, Sort.Indexorder);
         foreach (SortField sortField in allSortFields)
         {
             AssertQuery(query, new Sort(new SortField[] { sortField }));
@@ -190,7 +190,7 @@ public class TestSearchAfter : LuceneTestCase
         int maxDoc = searcher.GetIndexReader().MaxDoc();
         TopDocs all;
         int pageSize = TestUtil.NextInt(Random(), 1, maxDoc * 2);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nassertQuery " + iter++ + ": query=" + query + " sort=" + sort + " pageSize=" + pageSize);
         }
@@ -202,7 +202,7 @@ public class TestSearchAfter : LuceneTestCase
             doScores = false;
             all = searcher.Search(query, manager);
         }
-        else if (sort == Sort.RELEVANCE)
+        else if (sort == Sort.Relevance)
         {
             var allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue);
             doScores = true;
@@ -220,7 +220,7 @@ public class TestSearchAfter : LuceneTestCase
             TopFieldCollector.PopulateScores(all.scoreDocs, searcher, query);
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("  all.totalHits.value()=" + all.totalHits.value);
             int upto = 0;
@@ -238,7 +238,7 @@ public class TestSearchAfter : LuceneTestCase
             TopDocs paged;
             if (sort == null)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  iter lastBottom=" + lastBottom);
                 }
@@ -248,7 +248,7 @@ public class TestSearchAfter : LuceneTestCase
             }
             else
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  iter lastBottom=" + lastBottom);
                 }
@@ -261,7 +261,7 @@ public class TestSearchAfter : LuceneTestCase
                 TopFieldCollector.PopulateScores(paged.scoreDocs, searcher, query);
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("    " + paged.scoreDocs.Length + " hits on page");
             }
@@ -287,7 +287,7 @@ public class TestSearchAfter : LuceneTestCase
         {
             ScoreDoc sd1 = all.scoreDocs[pageStart + i];
             ScoreDoc sd2 = paged.scoreDocs[i];
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("    hit " + (pageStart + i));
                 JavaSystem.Out.Println("      expected id=" + storedFields.Document(sd1.doc)["id"] + " " + sd1);

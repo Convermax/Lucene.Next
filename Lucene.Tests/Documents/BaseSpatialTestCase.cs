@@ -6,7 +6,6 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using static Lucene.Documents.ShapeField;
-using static Lucene.Documents.ShapeField.DecodedTriangle.TYPE;
 
 namespace Lucene.Documents;
 
@@ -15,25 +14,25 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     /// <summary>
     /// name of the LatLonShape indexed field
     /// </summary>
-    protected static readonly string FIELD_NAME = "shape";
-    public readonly Encoder ENCODER;
-    public readonly Validator VALIDATOR;
-    protected static readonly ShapeField.QueryRelation[] POINT_LINE_RELATIONS = new[]
+    protected static readonly string FieldName = "shape";
+    public readonly Encoder encoder;
+    public readonly Validator validator;
+    protected static readonly ShapeField.QueryRelation[] PointLineRelations = new[]
     {
-        QueryRelation.INTERSECTS,
-        QueryRelation.DISJOINT,
-        QueryRelation.CONTAINS
+        QueryRelation.Intersects,
+        QueryRelation.Disjoint,
+        QueryRelation.Contains
     };
     public BaseSpatialTestCase()
     {
-        ENCODER = GetEncoder();
-        VALIDATOR = GetValidator();
+        encoder = GetEncoder();
+        validator = GetValidator();
     }
 
     // A particularly tricky adversary for BKD tree:
     public virtual void TestSameShapeManyTimes()
     {
-        int numShapes = TEST_NIGHTLY ? AtLeast(50) : AtLeast(3);
+        int numShapes = TestNightly ? AtLeast(50) : AtLeast(3);
         // Every doc has 2 points:
         object theShape = NextShape();
         object[] shapes = new object[numShapes];
@@ -81,7 +80,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     protected virtual void DoTestRandom(int count)
     {
         int numShapes = AtLeast(count);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: number of " + GetShapeType() + " shapes=" + numShapes);
         }
@@ -93,7 +92,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             if (x == 17)
             {
                 shapes[id] = null;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  id=" + id + " is missing");
                 }
@@ -226,11 +225,11 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         for (int id = 0; id < shapes.Length; ++id)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "" + id, Field.Store.NO));
+            doc.Add(new StringField("id", "" + id, Field.Store.No));
             doc.Add(new NumericDocValuesField("id", id));
             if (shapes[id] != null)
             {
-                AddShapeToDoc(FIELD_NAME, doc, shapes[id]);
+                AddShapeToDoc(FieldName, doc, shapes[id]);
             }
 
             w.AddDocument(doc);
@@ -239,7 +238,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 int idToDelete = Random().NextInt(id);
                 w.DeleteDocuments(new Term("id", "" + idToDelete));
                 deleted.Add(idToDelete);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("   delete id=" + idToDelete);
                 }
@@ -277,7 +276,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
             }
@@ -285,10 +284,10 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             // BBox
             object rect = RandomQueryBox();
             ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), GetSupportedQueryRelations());
-            Query query = NewRectQuery(FIELD_NAME, queryRelation, RectMinX(rect), RectMaxX(rect), RectMinY(rect), RectMaxY(rect));
-            if (VERBOSE)
+            Query query = NewRectQuery(FieldName, queryRelation, RectMinX(rect), RectMaxX(rect), RectMinY(rect), RectMaxY(rect));
+            if (Verbose)
             {
-                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation);
+                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation.Name());
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -314,18 +313,18 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 }
                 else
                 {
-                    if (queryRelation == QueryRelation.CONTAINS && RectCrossesDateline(rect))
+                    if (queryRelation == QueryRelation.Contains && RectCrossesDateline(rect))
                     {
                         // For contains we need to call the validator for each section.
                         // It is only expected if both sides are contained.
-                        IComponent2D left = ToRectangle2D(minX, GeoUtils.MAX_LON_INCL, minY, maxY);
-                        IComponent2D right = ToRectangle2D(GeoUtils.MIN_LON_INCL, maxX, minY, maxY);
-                        expected = VALIDATOR.SetRelation(queryRelation).TestComponentQuery(left, shapes[id]) && VALIDATOR.SetRelation(queryRelation).TestComponentQuery(right, shapes[id]);
+                        IComponent2D left = ToRectangle2D(minX, GeoUtils.MaxLonIncl, minY, maxY);
+                        IComponent2D right = ToRectangle2D(GeoUtils.MinLonIncl, maxX, minY, maxY);
+                        expected = validator.SetRelation(queryRelation).TestComponentQuery(left, shapes[id]) && validator.SetRelation(queryRelation).TestComponentQuery(right, shapes[id]);
                     }
                     else
                     {
                         IComponent2D component2D = ToRectangle2D(minX, maxX, minY, maxY);
-                        expected = VALIDATOR.SetRelation(queryRelation).TestComponentQuery(component2D, shapes[id]);
+                        expected = validator.SetRelation(queryRelation).TestComponentQuery(component2D, shapes[id]);
                     }
                 }
 
@@ -341,7 +340,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                         b.Append("FAIL: id=" + id + " should not match but did\n");
                     }
 
-                    b.Append("  relation=" + queryRelation + "\n");
+                    b.Append("  relation=" + queryRelation.Name() + "\n");
                     b.Append("  query=" + query + " docID=" + docID + "\n");
                     if (shapes[id] is object[])
                     {
@@ -353,7 +352,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     }
 
                     b.Append("  deleted?=" + (liveDocs != null && liveDocs[docID] == false));
-                    b.Append("  rect=Rectangle(lat=" + ENCODER.QuantizeYCeil(RectMinY(rect)) + " TO " + ENCODER.QuantizeY(RectMaxY(rect)) + " lon=" + minX + " TO " + ENCODER.QuantizeX(RectMaxX(rect)) + ")\n");
+                    b.Append("  rect=Rectangle(lat=" + encoder.QuantizeYCeil(RectMinY(rect)) + " TO " + encoder.QuantizeY(RectMaxY(rect)) + " lon=" + minX + " TO " + encoder.QuantizeX(RectMaxX(rect)) + ")\n");
                     if (true)
                     {
                         Fail("wrong hit (first of possibly more):\n\n" + b);
@@ -384,7 +383,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
             }
@@ -392,11 +391,11 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             // line
             object queryLine = RandomQueryLine(shapes);
             IComponent2D queryLine2D = ToLine2D(queryLine);
-            ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
-            Query query = NewLineQuery(FIELD_NAME, queryRelation, queryLine);
-            if (VERBOSE)
+            ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), PointLineRelations);
+            Query query = NewLineQuery(FieldName, queryRelation, queryLine);
+            if (Verbose)
             {
-                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation);
+                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation.Name());
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -418,7 +417,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 }
                 else
                 {
-                    expected = VALIDATOR.SetRelation(queryRelation).TestComponentQuery(queryLine2D, shapes[id]);
+                    expected = validator.SetRelation(queryRelation).TestComponentQuery(queryLine2D, shapes[id]);
                 }
 
                 if (hits[docID] != expected)
@@ -433,7 +432,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                         b.Append("FAIL: id=" + id + " should not match but did\n");
                     }
 
-                    b.Append("  relation=" + queryRelation + "\n");
+                    b.Append("  relation=" + queryRelation.Name() + "\n");
                     b.Append("  query=" + query + " docID=" + docID + "\n");
                     if (shapes[id] is object[])
                     {
@@ -476,7 +475,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
             }
@@ -485,10 +484,10 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             object queryPolygon = RandomQueryPolygon();
             IComponent2D queryPoly2D = ToPolygon2D(queryPolygon);
             ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
-            Query query = NewPolygonQuery(FIELD_NAME, queryRelation, queryPolygon);
-            if (VERBOSE)
+            Query query = NewPolygonQuery(FieldName, queryRelation, queryPolygon);
+            if (Verbose)
             {
-                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation);
+                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation.Name());
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -510,7 +509,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 }
                 else
                 {
-                    expected = VALIDATOR.SetRelation(queryRelation).TestComponentQuery(queryPoly2D, shapes[id]);
+                    expected = validator.SetRelation(queryRelation).TestComponentQuery(queryPoly2D, shapes[id]);
                 }
 
                 if (hits[docID] != expected)
@@ -525,7 +524,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                         b.Append("FAIL: id=" + id + " should not match but did\n");
                     }
 
-                    b.Append("  relation=" + queryRelation + "\n");
+                    b.Append("  relation=" + queryRelation.Name() + "\n");
                     b.Append("  query=" + query + " docID=" + docID + "\n");
                     if (shapes[id] is object[])
                     {
@@ -568,7 +567,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
             }
@@ -577,20 +576,20 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
             IComponent2D queryPoly2D;
             Query query;
-            if (queryRelation == QueryRelation.CONTAINS)
+            if (queryRelation == QueryRelation.Contains)
             {
                 queryPoly2D = ToPoint2D(queryPoints[0]);
-                query = NewPointsQuery(FIELD_NAME, queryRelation, queryPoints[0]);
+                query = NewPointsQuery(FieldName, queryRelation, queryPoints[0]);
             }
             else
             {
                 queryPoly2D = ToPoint2D(queryPoints);
-                query = NewPointsQuery(FIELD_NAME, queryRelation, queryPoints);
+                query = NewPointsQuery(FieldName, queryRelation, queryPoints);
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
-                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation);
+                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation.Name());
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -612,7 +611,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 }
                 else
                 {
-                    expected = VALIDATOR.SetRelation(queryRelation).TestComponentQuery(queryPoly2D, shapes[id]);
+                    expected = validator.SetRelation(queryRelation).TestComponentQuery(queryPoly2D, shapes[id]);
                 }
 
                 if (hits[docID] != expected)
@@ -627,7 +626,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                         b.Append("FAIL: id=" + id + " should not match but did\n");
                     }
 
-                    b.Append("  relation=" + queryRelation + "\n");
+                    b.Append("  relation=" + queryRelation.Name() + "\n");
                     b.Append("  query=" + query + " docID=" + docID + "\n");
                     if (shapes[id] is object[])
                     {
@@ -670,7 +669,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
             }
@@ -679,10 +678,10 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             object queryCircle = RandomQueryCircle();
             IComponent2D queryCircle2D = ToCircle2D(queryCircle);
             ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
-            Query query = NewDistanceQuery(FIELD_NAME, queryRelation, queryCircle);
-            if (VERBOSE)
+            Query query = NewDistanceQuery(FieldName, queryRelation, queryCircle);
+            if (Verbose)
             {
-                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation);
+                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation.Name());
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -704,7 +703,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 }
                 else
                 {
-                    expected = VALIDATOR.SetRelation(queryRelation).TestComponentQuery(queryCircle2D, shapes[id]);
+                    expected = validator.SetRelation(queryRelation).TestComponentQuery(queryCircle2D, shapes[id]);
                 }
 
                 if (hits[docID] != expected)
@@ -719,7 +718,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                         b.Append("FAIL: id=" + id + " should not match but did\n");
                     }
 
-                    b.Append("  relation=" + queryRelation + "\n");
+                    b.Append("  relation=" + queryRelation.Name() + "\n");
                     b.Append("  query=" + query + " docID=" + docID + "\n");
                     if (shapes[id] is object[])
                     {
@@ -798,7 +797,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             this.encoder = encoder;
         }
 
-        internal ShapeField.QueryRelation queryRelation = QueryRelation.INTERSECTS;
+        internal ShapeField.QueryRelation queryRelation = QueryRelation.Intersects;
         public abstract bool TestComponentQuery(IComponent2D line2d, object shape);
         public virtual Validator SetRelation(ShapeField.QueryRelation relation)
         {
@@ -816,7 +815,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 ShapeField.DecodeTriangle(field.BinaryValue().bytes, decodedTriangle);
                 switch (decodedTriangle.type)
                 {
-                    case POINT:
+                    case DecodedTriangle.TYPE.Point:
                         {
                             double y = encoder.DecodeY(decodedTriangle.aY);
                             double x = encoder.DecodeX(decodedTriangle.aX);
@@ -825,7 +824,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                             break;
                         }
 
-                    case LINE:
+                    case DecodedTriangle.TYPE.Line:
                         {
                             double aY = encoder.DecodeY(decodedTriangle.aY);
                             double aX = encoder.DecodeX(decodedTriangle.aX);
@@ -836,7 +835,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                             break;
                         }
 
-                    case TRIANGLE:
+                    case DecodedTriangle.TYPE.Triangle:
                         {
                             double aY = encoder.DecodeY(decodedTriangle.aY);
                             double aX = encoder.DecodeX(decodedTriangle.aX);
@@ -850,30 +849,30 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.type + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.type.Name() + "]");
                 }
 
                 AssertTrue((contains == intersects) || (contains == false && intersects == true));
-                if (queryRelation == QueryRelation.DISJOINT && intersects)
+                if (queryRelation == QueryRelation.Disjoint && intersects)
                 {
                     return false;
                 }
-                else if (queryRelation == QueryRelation.WITHIN && contains == false)
+                else if (queryRelation == QueryRelation.Within && contains == false)
                 {
                     return false;
                 }
-                else if (queryRelation == QueryRelation.INTERSECTS && intersects)
+                else if (queryRelation == QueryRelation.Intersects && intersects)
                 {
                     return true;
                 }
             }
 
-            return queryRelation == QueryRelation.INTERSECTS ? false : true;
+            return queryRelation == QueryRelation.Intersects ? false : true;
         }
 
         public virtual IComponent2D.WithinRelation TestWithinQuery(IComponent2D query, Field[] fields)
         {
-            IComponent2D.WithinRelation answer = IComponent2D.WithinRelation.DISJOINT;
+            IComponent2D.WithinRelation answer = IComponent2D.WithinRelation.Disjoint;
             ShapeField.DecodedTriangle decodedTriangle = new ShapeField.DecodedTriangle();
             foreach (Field field in fields)
             {
@@ -881,7 +880,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 IComponent2D.WithinRelation relation;
                 switch (decodedTriangle.type)
                 {
-                    case POINT:
+                    case DecodedTriangle.TYPE.Point:
                         {
                             double y = encoder.DecodeY(decodedTriangle.aY);
                             double x = encoder.DecodeX(decodedTriangle.aX);
@@ -889,7 +888,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                             break;
                         }
 
-                    case LINE:
+                    case DecodedTriangle.TYPE.Line:
                         {
                             double aY = encoder.DecodeY(decodedTriangle.aY);
                             double aX = encoder.DecodeX(decodedTriangle.aX);
@@ -899,7 +898,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                             break;
                         }
 
-                    case TRIANGLE:
+                    case DecodedTriangle.TYPE.Triangle:
                         {
                             double aY = encoder.DecodeY(decodedTriangle.aY);
                             double aX = encoder.DecodeX(decodedTriangle.aX);
@@ -912,16 +911,16 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.type + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.type.Name() + "]");
                 }
 
-                if (relation == IComponent2D.WithinRelation.NOTWITHIN)
+                if (relation == IComponent2D.WithinRelation.Notwithin)
                 {
                     return relation;
                 }
-                else if (relation == IComponent2D.WithinRelation.CANDIDATE)
+                else if (relation == IComponent2D.WithinRelation.Candidate)
                 {
-                    answer = IComponent2D.WithinRelation.CANDIDATE;
+                    answer = IComponent2D.WithinRelation.Candidate;
                 }
             }
 

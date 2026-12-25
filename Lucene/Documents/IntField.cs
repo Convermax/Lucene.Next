@@ -23,16 +23,16 @@ namespace Lucene.Documents;
 /// <seealso cref="PointValues"/>
 public sealed class IntField : Field
 {
-    private static readonly FieldType FIELD_TYPE = new FieldType();
-    private static readonly FieldType FIELD_TYPE_STORED;
+    private static readonly FieldType fieldType = new FieldType();
+    private static readonly FieldType FieldTypeStored;
     static IntField()
     {
-        FIELD_TYPE.SetDimensions(1, sizeof(int));
-        FIELD_TYPE.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
-        FIELD_TYPE.Freeze();
-        FIELD_TYPE_STORED = new FieldType(FIELD_TYPE);
-        FIELD_TYPE_STORED.SetStored(true);
-        FIELD_TYPE_STORED.Freeze();
+        fieldType.SetDimensions(1, sizeof(int));
+        fieldType.SetDocValuesType(DocValuesType.SortedNumeric);
+        fieldType.Freeze();
+        FieldTypeStored = new FieldType(fieldType);
+        FieldTypeStored.SetStored(true);
+        FieldTypeStored.Freeze();
     }
 
     private readonly StoredValue storedValue;
@@ -44,10 +44,10 @@ public sealed class IntField : Field
     /// <param name="value">the int value</param>
     /// <param name="stored">whether to store the field</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public IntField(string name, int value, Field.Store stored) : base(name, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public IntField(string name, int value, Field.Store stored) : base(name, stored == Field.Store.Yes ? FieldTypeStored : fieldType)
     {
         fieldsData = value;
-        if (stored == Field.Store.YES)
+        if (stored == Field.Store.Yes)
         {
             storedValue = new StoredValue(value);
         }
@@ -151,7 +151,7 @@ public sealed class IntField : Field
     /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector)
     {
-        return new SortedNumericSortField(field, SortFieldType.INT, reverse, selector, null);
+        return new SortedNumericSortField(field, SortFieldType.Int, reverse, selector, null);
     }
 
     /// <summary>
@@ -163,6 +163,6 @@ public sealed class IntField : Field
     /// <param name="missingValue">a sort value to use for documents with no value in the field</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector, int missingValue)
     {
-        return new SortedNumericSortField(field, SortFieldType.INT, reverse, selector, missingValue);
+        return new SortedNumericSortField(field, SortFieldType.Int, reverse, selector, missingValue);
     }
 }

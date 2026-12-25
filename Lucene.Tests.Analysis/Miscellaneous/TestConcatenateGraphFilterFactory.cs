@@ -16,12 +16,12 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
         {
             string input = "A1 B2 A1 D4 C3";
             TextReader reader = new StringReader(input);
-            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             tokenizer.SetReader(reader);
             tokenizer.SetEnableChecks(consumeAll);
             TokenStream stream = tokenizer;
             stream = TokenFilterFactory("ConcatenateGraph", "tokenSeparator", "\u001f").Create(stream);
-            AssertTokenStreamContents(stream, new string[] { input.Replace(' ', (char)ConcatenateGraphFilter.SEP_LABEL) });
+            AssertTokenStreamContents(stream, new string[] { input.Replace(' ', (char)ConcatenateGraphFilter.SepLabel) });
         }
     }
 
@@ -30,7 +30,7 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
         string input = "A1 B2 A1 D4 C3";
         string output = "A1A1D4C3";
         TextReader reader = new StringReader(input);
-        MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(reader);
         TokenStream stream = tokenizer;
         stream = new StopFilter(stream, StopFilter.MakeStopSet("B2"));
@@ -43,12 +43,12 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
         string input = "A1 B2 A1 D4 C3";
         string output = "A1 A1 D4 C3";
         TextReader reader = new StringReader(input);
-        MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(reader);
         TokenStream stream = tokenizer;
         stream = new StopFilter(stream, StopFilter.MakeStopSet("B2"));
         stream = TokenFilterFactory("ConcatenateGraph", "tokenSeparator", "\u001f", "preservePositionIncrements", "false").Create(stream);
-        AssertTokenStreamContents(stream, new string[] { output.Replace(' ', (char)ConcatenateGraphFilter.SEP_LABEL) });
+        AssertTokenStreamContents(stream, new string[] { output.Replace(' ', (char)ConcatenateGraphFilter.SepLabel) });
     }
 
     public virtual void TestRequired()
@@ -71,7 +71,7 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
         string input = "A B C D E F J H";
         string output = "B-C-F-H";
         TextReader reader = new StringReader(input);
-        MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(reader);
         TokenStream stream = tokenizer;
         stream = new StopFilter(stream, StopFilter.MakeStopSet("A", "D", "E", "J"));

@@ -4,7 +4,7 @@ namespace Lucene.Util;
 
 /// <summary>
 /// Class to encode java's UTF16 char[] into UTF8 byte[] without always allocating a new byte[] as
-/// String.getBytes(StandardCharsets.UTF_8) does.
+/// String.getBytes(StandardCharsets.Utf8) does.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class UnicodeUtil
@@ -18,30 +18,30 @@ public sealed class UnicodeUtil
     /// WARNING: This is not a valid UTF8 Term
     /// </para>
     /// </summary>
-    public static readonly BytesRef BIG_TERM = new BytesRef(Enumerable.Repeat(byte.MaxValue, 10).ToArray());
+    public static readonly BytesRef BigTerm = new BytesRef(Enumerable.Repeat(byte.MaxValue, 10).ToArray());
     // TODO this is unrelated here find a better place for it
     // no instance
     private UnicodeUtil()
     {
     }
 
-    public static readonly int UNI_SUR_HIGH_START = 0xD800;
-    public static readonly int UNI_SUR_HIGH_END = 0xDBFF;
-    public static readonly int UNI_SUR_LOW_START = 0xDC00;
-    public static readonly int UNI_SUR_LOW_END = 0xDFFF;
-    public static readonly int UNI_REPLACEMENT_CHAR = 0xFFFD;
-    private static readonly long UNI_MAX_BMP = 0x0000FFFF;
-    private static readonly byte HALF_SHIFT = 10;
-    private static readonly long HALF_MASK = 0x3FFL;
-    private static readonly int SURROGATE_OFFSET = Character.MinSupplementaryCodePoint - (UNI_SUR_HIGH_START << HALF_SHIFT) - UNI_SUR_LOW_START;
+    public static readonly int UniSurHighStart = 0xD800;
+    public static readonly int UniSurHighEnd = 0xDBFF;
+    public static readonly int UniSurLowStart = 0xDC00;
+    public static readonly int UniSurLowEnd = 0xDFFF;
+    public static readonly int UniReplacementChar = 0xFFFD;
+    private static readonly long UniMaxBmp = 0x0000FFFF;
+    private static readonly byte HalfShift = 10;
+    private static readonly long HalfMask = 0x3FFL;
+    private static readonly int SurrogateOffset = Character.MinSupplementaryCodePoint - (UniSurHighStart << HalfShift) - UniSurLowStart;
     /// <summary>
     /// Maximum number of UTF8 bytes per UTF16 character.
     /// </summary>
-    public static readonly int MAX_UTF8_BYTES_PER_CHAR = 3;
+    public static readonly int MaxUtf8BytesPerChar = 3;
     /// <summary>
     /// Max charCount where the string's UTF-8 byte count is guaranteed to need only a 1-byte VInt
     /// </summary>
-    public static readonly int MAX_CHARS_FOR_1_BYTE_VINT = 127 / MAX_UTF8_BYTES_PER_CHAR;
+    public static readonly int MaxCharsFor1ByteVint = 127 / MaxUtf8BytesPerChar;
     /// <summary>
     /// Encode characters from a char[] source, starting at offset for length chars. It is the
     /// responsibility of the caller to make sure that the destination array is large enough.
@@ -77,7 +77,7 @@ public sealed class UnicodeUtil
                     // confirm valid low surrogate and write pair
                     if (utf32 >= 0xDC00 && utf32 <= 0xDFFF)
                     {
-                        utf32 = (code << 10) + utf32 + SURROGATE_OFFSET;
+                        utf32 = (code << 10) + utf32 + SurrogateOffset;
                         i++;
                         @out[upto++] = (byte)(0xF0 | (utf32 >> 18));
                         @out[upto++] = (byte)(0x80 | ((utf32 >> 12) & 0x3F));
@@ -139,7 +139,7 @@ public sealed class UnicodeUtil
      private static boolean matches(char[] source, int offset, int length, byte[] result, int upto) {
      try {
      String s1 = new String(source, offset, length);
-     String s2 = new String(result, 0, upto, StandardCharsets.UTF_8);
+     String s2 = new String(result, 0, upto, StandardCharsets.Utf8);
      if (!s1.equals(s2)) {
      //System.out.println("DIFF: s1 len=" + s1.length());
      //for(int i=0;i<s1.length();i++)
@@ -165,7 +165,7 @@ public sealed class UnicodeUtil
      private static boolean matches(String source, int offset, int length, byte[] result, int upto) {
      try {
      String s1 = source.substring(offset, offset+length);
-     String s2 = new String(result, 0, upto, StandardCharsets.UTF_8);
+     String s2 = new String(result, 0, upto, StandardCharsets.Utf8);
      if (!s1.equals(s2)) {
      // Allow a difference if s1 is not valid UTF-16
 
@@ -195,13 +195,13 @@ public sealed class UnicodeUtil
         for (int i = 0; i < size; i++)
         {
             char ch = s.CharAt(i);
-            if (ch >= UNI_SUR_HIGH_START && ch <= UNI_SUR_HIGH_END)
+            if (ch >= UniSurHighStart && ch <= UniSurHighEnd)
             {
                 if (i < size - 1)
                 {
                     i++;
                     char nextCH = s.CharAt(i);
-                    if (nextCH >= UNI_SUR_LOW_START && nextCH <= UNI_SUR_LOW_END)
+                    if (nextCH >= UniSurLowStart && nextCH <= UniSurLowEnd)
                     {
                     }
                     else
@@ -212,7 +212,7 @@ public sealed class UnicodeUtil
                     // Unmatched high surrogate
                     return false;
             }
-            else if (ch >= UNI_SUR_LOW_START && ch <= UNI_SUR_LOW_END)
+            else if (ch >= UniSurLowStart && ch <= UniSurLowEnd)
                 // Unmatched low surrogate
                 return false;
         }
@@ -225,13 +225,13 @@ public sealed class UnicodeUtil
         for (int i = 0; i < size; i++)
         {
             char ch = s[i];
-            if (ch >= UNI_SUR_HIGH_START && ch <= UNI_SUR_HIGH_END)
+            if (ch >= UniSurHighStart && ch <= UniSurHighEnd)
             {
                 if (i < size - 1)
                 {
                     i++;
                     char nextCH = s[i];
-                    if (nextCH >= UNI_SUR_LOW_START && nextCH <= UNI_SUR_LOW_END)
+                    if (nextCH >= UniSurLowStart && nextCH <= UniSurLowEnd)
                     {
                     }
                     else
@@ -244,7 +244,7 @@ public sealed class UnicodeUtil
                     return false;
                 }
             }
-            else if (ch >= UNI_SUR_LOW_START && ch <= UNI_SUR_LOW_END)
+            else if (ch >= UniSurLowStart && ch <= UniSurLowEnd)
                 // Unmatched low surrogate
                 return false;
         }
@@ -417,27 +417,27 @@ public sealed class UnicodeUtil
     /// <summary>
     /// Shift value for lead surrogate to form a supplementary character.
     /// </summary>
-    private static readonly int LEAD_SURROGATE_SHIFT_ = 10;
+    private static readonly int LeadSurrogateShift = 10;
     /// <summary>
     /// Mask to retrieve the significant value from a trail surrogate.
     /// </summary>
-    private static readonly int TRAIL_SURROGATE_MASK_ = 0x3FF;
+    private static readonly int TrailSurrogateMask = 0x3FF;
     /// <summary>
     /// Trail surrogate minimum value
     /// </summary>
-    private static readonly int TRAIL_SURROGATE_MIN_VALUE = 0xDC00;
+    private static readonly int TrailSurrogateMinValue = 0xDC00;
     /// <summary>
     /// Lead surrogate minimum value
     /// </summary>
-    private static readonly int LEAD_SURROGATE_MIN_VALUE = 0xD800;
+    private static readonly int LeadSurrogateMinValue = 0xD800;
     /// <summary>
     /// The minimum value for Supplementary code points
     /// </summary>
-    private static readonly int SUPPLEMENTARY_MIN_VALUE = 0x10000;
+    private static readonly int SupplementaryMinValue = 0x10000;
     /// <summary>
     /// Value that all lead surrogate starts with
     /// </summary>
-    private static readonly int LEAD_SURROGATE_OFFSET_ = LEAD_SURROGATE_MIN_VALUE - (SUPPLEMENTARY_MIN_VALUE >> LEAD_SURROGATE_SHIFT_);
+    private static readonly int LeadSurrogateOffset = LeadSurrogateMinValue - (SupplementaryMinValue >> LeadSurrogateShift);
     /// <summary>
     /// Cover JDK 1.5 API. Create a String from an array of codePoints.
     /// </summary>
@@ -475,8 +475,8 @@ public sealed class UnicodeUtil
                     }
                     else
                     {
-                        chars[w] = (char)(LEAD_SURROGATE_OFFSET_ + (cp >> LEAD_SURROGATE_SHIFT_));
-                        chars[w + 1] = (char)(TRAIL_SURROGATE_MIN_VALUE + (cp & TRAIL_SURROGATE_MASK_));
+                        chars[w] = (char)(LeadSurrogateOffset + (cp >> LeadSurrogateShift));
+                        chars[w + 1] = (char)(TrailSurrogateMinValue + (cp & TrailSurrogateMask));
                         w += 2;
                     }
 
@@ -513,15 +513,15 @@ public sealed class UnicodeUtil
             }
             else
             {
-                if (ch >= UNI_SUR_HIGH_START && ch <= UNI_SUR_HIGH_END)
+                if (ch >= UniSurHighStart && ch <= UniSurHighEnd)
                 {
                     sb.Append("H:");
                 }
-                else if (ch >= UNI_SUR_LOW_START && ch <= UNI_SUR_LOW_END)
+                else if (ch >= UniSurLowStart && ch <= UniSurLowEnd)
                 {
                     sb.Append("L:");
                 }
-                else if (ch > UNI_SUR_LOW_END)
+                else if (ch > UniSurLowEnd)
                 {
                     if (ch == 0xffff)
                     {
@@ -580,7 +580,7 @@ public sealed class UnicodeUtil
                     throw new InvalidOperationException("b = 0x" + Integer.ToHexString(b));
                 int ch = ((b & 0x7) << 18) + ((utf8[offset] & 0x3f) << 12) + ((utf8[offset + 1] & 0x3f) << 6) + (utf8[offset + 2] & 0x3f);
                 offset += 3;
-                if (ch < UNI_MAX_BMP)
+                if (ch < UniMaxBmp)
                 {
                     @out[out_offset++] = (char)ch;
                 }
@@ -588,7 +588,7 @@ public sealed class UnicodeUtil
                 {
                     int chHalf = ch - 0x0010000;
                     @out[out_offset++] = (char)((chHalf >> 10) + 0xD800);
-                    @out[out_offset++] = (char)((chHalf & HALF_MASK) + 0xDC00);
+                    @out[out_offset++] = (char)((chHalf & HalfMask) + 0xDC00);
                 }
             }
         }
@@ -601,7 +601,7 @@ public sealed class UnicodeUtil
     /// </summary>
     public static int MaxUTF8Length(int utf16Length)
     {
-        return checked(utf16Length * MAX_UTF8_BYTES_PER_CHAR);
+        return checked(utf16Length * MaxUtf8BytesPerChar);
     }
 
     /// <summary>

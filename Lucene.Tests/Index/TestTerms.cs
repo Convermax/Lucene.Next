@@ -13,7 +13,7 @@ public class TestTerms : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewTextField("field", "a b c cc ddd", Field.Store.NO));
+        doc.Add(NewTextField("field", "a b c cc ddd", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         Terms terms = MultiTerms.GetTerms(r, "field");
@@ -57,7 +57,7 @@ public class TestTerms : LuceneTestCase
                 tokens[j] = new CannedBinaryTokenStream.BinaryToken(tokenBytes);
             }
 
-            Field field = new Field("field", new CannedBinaryTokenStream(tokens), TextField.TYPE_NOT_STORED);
+            Field field = new Field("field", new CannedBinaryTokenStream(tokens), TextField.TypeNotStored);
             doc.Add(field);
             w.AddDocument(doc);
         }

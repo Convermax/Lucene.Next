@@ -13,17 +13,17 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
 {
     /// <summary>
     /// <para>
-    /// A rewrite method that first translates each term into <see cref="Lucene.Search.Occur.SHOULD"/> clause
+    /// A rewrite method that first translates each term into <see cref="Lucene.Search.Occur.Should"/> clause
     /// in a BooleanQuery, and keeps the scores as computed by the query. Note that typically such
     /// scores are meaningless to the user, and require non-trivial CPU to compute, so it's almost
-    /// always better to use <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/> or <see cref="MultiTermQuery.CONSTANT_SCORE_REWRITE"/> instead.
+    /// always better to use <see cref="MultiTermQuery.ConstantScoreBlendedRewrite"/> or <see cref="MultiTermQuery.ConstantScoreRewrite"/> instead.
     /// </para>
     /// <para>
     /// <b>NOTE</b>: This rewrite method will hit <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/> if the number
     /// of terms exceeds <see cref="IndexSearcher.GetMaxClauseCount"/>.
     /// </para>
     /// </summary>
-    public static readonly ScoringRewrite<BooleanQuery.Builder> SCORING_BOOLEAN_REWRITE = new AnonymousScoringRewrite();
+    public static readonly ScoringRewrite<BooleanQuery.Builder> ScoringBooleanRewrite = new AnonymousScoringRewrite();
     private sealed class AnonymousScoringRewrite : ScoringRewrite<BooleanQuery.Builder>
     {
         protected override BooleanQuery.Builder GetTopLevelBuilder()
@@ -39,7 +39,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
         protected override void AddClause(BooleanQuery.Builder topLevel, Term term, int docCount, float boost, TermStates states)
         {
             TermQuery tq = new TermQuery(term, states);
-            topLevel.Add(new BoostQuery(tq, boost), Occur.SHOULD);
+            topLevel.Add(new BoostQuery(tq, boost), Occur.Should);
         }
 
         // Kept in the stack trace of the exception, as in Java, whose traces show inlined methods too.
@@ -53,7 +53,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
 
     /// <summary>
     /// <para>
-    /// Like <see cref="SCORING_BOOLEAN_REWRITE"/> except scores are not computed. Instead, each matching
+    /// Like <see cref="ScoringBooleanRewrite"/> except scores are not computed. Instead, each matching
     /// document receives a constant score equal to the query's boost.
     /// </para>
     /// <para>
@@ -61,12 +61,12 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// of terms exceeds <see cref="IndexSearcher.GetMaxClauseCount"/>.
     /// </para>
     /// </summary>
-    public static readonly RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = new AnonymousRewriteMethod();
+    public static readonly RewriteMethod ConstantScoreBooleanRewrite = new AnonymousRewriteMethod();
     private sealed class AnonymousRewriteMethod : RewriteMethod
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
-            Query bq = SCORING_BOOLEAN_REWRITE.Rewrite(indexSearcher, query);
+            Query bq = ScoringBooleanRewrite.Rewrite(indexSearcher, query);
             // strip the scores off
             return new ConstantScoreQuery(bq);
         }
@@ -163,7 +163,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
         {
             int[] ord = base.Init();
             boost = new float[ArrayUtil.Oversize(ord.Length, sizeof(float))];
-            termState = new TermStates[ArrayUtil.Oversize(ord.Length, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            termState = new TermStates[ArrayUtil.Oversize(ord.Length, RamUsageEstimator.NumBytesObjectRef)];
             if (Asserts.Enabled && !(termState.Length >= ord.Length && boost.Length >= ord.Length))
                 throw new InvalidOperationException("termState.length>=ord.length&&boost.length>=ord.length");
             return ord;
@@ -175,7 +175,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
             boost = ArrayUtil.Grow(boost, ord.Length);
             if (termState.Length < ord.Length)
             {
-                TermStates[] tmpTermState = new TermStates[ArrayUtil.Oversize(ord.Length, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+                TermStates[] tmpTermState = new TermStates[ArrayUtil.Oversize(ord.Length, RamUsageEstimator.NumBytesObjectRef)];
                 Array.Copy(termState, 0, tmpTermState, 0, termState.Length);
                 termState = tmpTermState;
             }

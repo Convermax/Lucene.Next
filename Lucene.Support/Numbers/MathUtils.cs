@@ -202,11 +202,11 @@ public class MathUtils
         return (Math.PI / 180d) * degrees;
     }
 
-    public static int SIGNIFICAND_WIDTH = 24;
-    public static int EXP_BIAS = 127;
-    public static int EXP_BIT_MASK = 0x7F800000;
-    public static int MAX_EXPONENT = 127;
-    public static int MIN_EXPONENT = -126;
+    public static int SignificandWidth = 24;
+    public static int ExpBias = 127;
+    public static int ExpBitMask = 0x7F800000;
+    public static int MaxExponent = 127;
+    public static int MinExponent = -126;
     public static int GetExponent(float f)
     {
         /*
@@ -214,8 +214,8 @@ public class MathUtils
          * to the right and then subtract out float's bias adjust to
          * get true exponent value
          */
-        return ((FloatUtils.FloatToRawIntBits(f) & EXP_BIT_MASK) >>
-                (SIGNIFICAND_WIDTH - 1)) - EXP_BIAS;
+        return ((FloatUtils.FloatToRawIntBits(f) & ExpBitMask) >>
+                (SignificandWidth - 1)) - ExpBias;
     }
 
     public static float Ulp(float f)
@@ -228,15 +228,15 @@ public class MathUtils
             case -127: return float.Epsilon;
             default:
                 {
-                    exp = exp - (SIGNIFICAND_WIDTH - 1);
-                    if (exp >= MIN_EXPONENT)
+                    exp = exp - (SignificandWidth - 1);
+                    if (exp >= MinExponent)
                     {
                         return PowerOfTwoF(exp);
                     }
                     else
                     {
                         return FloatUtils.IntBitsToFloat(1 <<
-                                (exp - (MIN_EXPONENT - (SIGNIFICAND_WIDTH - 1))));
+                                (exp - (MinExponent - (SignificandWidth - 1))));
                     }
                 }
         }
@@ -244,9 +244,9 @@ public class MathUtils
     }
     static float PowerOfTwoF(int n)
     {
-        return FloatUtils.IntBitsToFloat(((n + EXP_BIAS) <<
-                                     (SIGNIFICAND_WIDTH - 1))
-                                    & EXP_BIT_MASK);
+        return FloatUtils.IntBitsToFloat(((n + ExpBias) <<
+                                     (SignificandWidth - 1))
+                                    & ExpBitMask);
     }
 
     public static int GetExponent(double d)
@@ -256,38 +256,38 @@ public class MathUtils
          * to the right and then subtract out double's bias adjust to
          * get true exponent value.
          */
-        return (int)(((DoubleUtils.DoubleToRawInt64Bits(d) & D_EXP_BIT_MASK) >>
-                      (D_SIGNIFICAND_WIDTH - 1)) - D_EXP_BIAS);
+        return (int)(((DoubleUtils.DoubleToRawInt64Bits(d) & DExpBitMask) >>
+                      (DSignificandWidth - 1)) - DExpBias);
     }
 
-    public const int D_MAX_EXPONENT = 1023;
-    public const int D_MIN_EXPONENT = -1022;
-    public static int D_SIGNIFICAND_WIDTH = 53;
-    public static int D_EXP_BIAS = 1023;
-    public static long D_EXP_BIT_MASK = 0x7FF0000000000000L;
+    public const int DMaxExponent = 1023;
+    public const int DMinExponent = -1022;
+    public static int DSignificandWidth = 53;
+    public static int DExpBias = 1023;
+    public static long DExpBitMask = 0x7FF0000000000000L;
     public static double Ulp(double d)
     {
         int exp = GetExponent(d);
 
         switch (exp)
         {
-            case D_MAX_EXPONENT + 1: return Math.Abs(d);      // NaN or infinity
-            case D_MIN_EXPONENT - 1: return Double.Epsilon; // zero or subnormal
+            case DMaxExponent + 1: return Math.Abs(d);      // NaN or infinity
+            case DMinExponent - 1: return Double.Epsilon; // zero or subnormal
             default:
                 {
-                    // ulp(x) is usually 2^(SIGNIFICAND_WIDTH-1)*(2^ilogb(x))
-                    exp = exp - (D_SIGNIFICAND_WIDTH - 1);
-                    if (exp >= D_MIN_EXPONENT)
+                    // ulp(x) is usually 2^(SignificandWidth-1)*(2^ilogb(x))
+                    exp = exp - (DSignificandWidth - 1);
+                    if (exp >= DMinExponent)
                     {
                         return PowerOfTwoD(exp);
                     }
                     else
                     {
                         // return a subnormal result; left shift integer
-                        // representation of Double.MIN_VALUE appropriate
+                        // representation of Double.MinValue appropriate
                         // number of positions
                         return DoubleUtils.LongBitsToDouble(1L <<
-                                (exp - (D_MIN_EXPONENT - (D_SIGNIFICAND_WIDTH - 1))));
+                                (exp - (DMinExponent - (DSignificandWidth - 1))));
                     }
                 }
         }
@@ -295,7 +295,7 @@ public class MathUtils
     }
     static double PowerOfTwoD(int n)
     {
-        return DoubleUtils.LongBitsToDouble(((long)(n + D_EXP_BIAS) << (D_SIGNIFICAND_WIDTH - 1)) & D_EXP_BIT_MASK);
+        return DoubleUtils.LongBitsToDouble(((long)(n + DExpBias) << (DSignificandWidth - 1)) & DExpBitMask);
     }
 
     public static float Scalb(float f, int scaleFactor) => MathF.ScaleB(f, scaleFactor);

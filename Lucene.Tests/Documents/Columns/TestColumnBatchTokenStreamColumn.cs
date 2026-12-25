@@ -13,7 +13,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     private static FieldType InvertedType()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        type.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
         type.SetTokenized(true);
         type.Freeze();
         return type;
@@ -48,9 +48,9 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
             return all;
         }
 
-        PostingsEnum pe = te.Postings(null, PostingsEnum.POSITIONS);
+        PostingsEnum pe = te.Postings(null, PostingsEnum.Positions);
         int doc;
-        while ((doc = pe.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+        while ((doc = pe.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
             int freq = pe.Freq();
             for (int i = 0; i < freq; i++)
@@ -181,10 +181,10 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
         // "brown" appears once in each of doc 0's two values → freq 2 in doc 0.
         TermsEnum te = leaf.Terms("body").GetEnumerator();
         AssertTrue(te.SeekExact(new BytesRef("brown")));
-        PostingsEnum pe = te.Postings(null, PostingsEnum.FREQS);
+        PostingsEnum pe = te.Postings(null, PostingsEnum.Freqs);
         AssertEquals(0, pe.NextDoc());
         AssertEquals(2, pe.Freq());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, pe.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, pe.NextDoc());
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(1, s.Count(new TermQuery(new Term("body", "fox"))));
         AssertEquals(1, s.Count(new TermQuery(new Term("body", "cat"))));
@@ -202,7 +202,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
             Canned("hello", "world"),
             Canned("goodbye", "world")
         };
-        w.AddBatch(SimpleBatch(2, new ArrayTokenStreamColumn("body", InvertedType(), new int[] { 0, 1 }, streams), new ArrayLongColumn("num", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 10, 20 })));
+        w.AddBatch(SimpleBatch(2, new ArrayTokenStreamColumn("body", InvertedType(), new int[] { 0, 1 }, streams), new ArrayLongColumn("num", NumericDocValuesField.Type, new int[] { 0, 1 }, new long[] { 10, 20 })));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
@@ -228,7 +228,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     public virtual void TestConstructorRejectsNonTokenized()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        type.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
         type.SetTokenized(false);
         type.Freeze();
         ExpectThrows(typeof(ArgumentException), () => new ArrayTokenStreamColumn("body", type, new int[] { 0 }, new TokenStream[] { Canned("x") }));
@@ -237,7 +237,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     public virtual void TestRejectsStored()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        type.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
         type.SetTokenized(true);
         type.SetStored(true);
         type.Freeze();
@@ -247,9 +247,9 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     public virtual void TestRejectsDocValues()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        type.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
         type.SetTokenized(true);
-        type.SetDocValuesType(DocValuesType.SORTED);
+        type.SetDocValuesType(DocValuesType.Sorted);
         type.Freeze();
         AssertAddBatchRejected(type);
     }
@@ -257,7 +257,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     public virtual void TestRejectsPoints()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        type.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
         type.SetTokenized(true);
         type.SetDimensions(1, sizeof(int));
         type.Freeze();

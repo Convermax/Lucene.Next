@@ -14,7 +14,7 @@ namespace Lucene.Analysis.Hunspell;
 
 internal sealed class ISO8859_14Decoder : CharsetDecoder
 {
-    internal static readonly char[] TABLE = new char[]
+    internal static readonly char[] table = new char[]
     {
         0x00A0,
         0x1E02,
@@ -113,7 +113,7 @@ internal sealed class ISO8859_14Decoder : CharsetDecoder
         0x0177,
         0x00FF
     };
-    internal ISO8859_14Decoder() : base(StandardCharsets.ISO_8859_1, 1F, 1F)
+    internal ISO8859_14Decoder() : base(StandardCharsets.Iso8859_1, 1F, 1F)
     {
     }
 
@@ -124,7 +124,7 @@ internal sealed class ISO8859_14Decoder : CharsetDecoder
             char ch = (char)((@in.Get() & 0xff));
             if (ch >= 0xA0)
             {
-                ch = TABLE[ch - 0xA0];
+                ch = table[ch - 0xA0];
             }
 
             @out.Put(ch);

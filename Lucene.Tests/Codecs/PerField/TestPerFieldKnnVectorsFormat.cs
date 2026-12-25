@@ -34,7 +34,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             using (IndexWriter iwriter = new IndexWriter(directory, iwc))
             {
                 Document doc = new Document();
-                doc.Add(NewTextField("id", "1", Field.Store.YES));
+                doc.Add(NewTextField("id", "1", Field.Store.Yes));
                 iwriter.AddDocument(doc);
             }
 
@@ -69,11 +69,11 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             using (IndexWriter iwriter = new IndexWriter(directory, iwc))
             {
                 Document doc = new Document();
-                doc.Add(NewTextField("id", "1", Field.Store.YES));
+                doc.Add(NewTextField("id", "1", Field.Store.Yes));
                 doc.Add(new KnnFloatVectorField("field1", new float[] { 1, 2, 3 }));
                 iwriter.AddDocument(doc);
                 doc.Clear();
-                doc.Add(NewTextField("id", "2", Field.Store.YES));
+                doc.Add(NewTextField("id", "2", Field.Store.Yes));
                 doc.Add(new KnnFloatVectorField("field2", new float[] { 4, 5, 6 }));
                 iwriter.AddDocument(doc);
             }
@@ -121,13 +121,13 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
     {
         using (Directory directory = NewDirectory())
         {
-            IndexWriterConfig initialConfig = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+            IndexWriterConfig initialConfig = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
             using (IndexWriter iw = new IndexWriter(directory, initialConfig))
             {
                 for (int i = 0; i < 3; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(NewTextField("id", "1", Field.Store.YES));
+                    doc.Add(NewTextField("id", "1", Field.Store.Yes));
                     doc.Add(new KnnFloatVectorField("field1", new float[] { 1, 2, 3 }));
                     doc.Add(new KnnFloatVectorField("field2", new float[] { 1, 2, 3 }));
                     iw.AddDocument(doc);
@@ -298,7 +298,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
         public override int GetMaxDimensions(string fieldName)
         {
-            return KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS;
+            return KnnVectorsFormat.DefaultMaxDimensions;
         }
     }
 

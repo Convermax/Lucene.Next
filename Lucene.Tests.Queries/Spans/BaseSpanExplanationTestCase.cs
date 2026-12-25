@@ -10,7 +10,7 @@ public abstract class BaseSpanExplanationTestCase : BaseExplanationTestCase
     /// </summary>
     public virtual SpanQuery St(string s)
     {
-        return SpanTermQuery(FIELD, s);
+        return SpanTermQuery(FieldName, s);
     }
 
     /// <summary>
@@ -26,7 +26,7 @@ public abstract class BaseSpanExplanationTestCase : BaseExplanationTestCase
     /// </summary>
     public virtual SpanQuery Sor(string s, string e)
     {
-        return SpanOrQuery(FIELD, s, e);
+        return SpanOrQuery(FieldName, s, e);
     }
 
     /// <summary>
@@ -42,7 +42,7 @@ public abstract class BaseSpanExplanationTestCase : BaseExplanationTestCase
     /// </summary>
     public virtual SpanQuery Sor(string s, string m, string e)
     {
-        return SpanOrQuery(FIELD, s, m, e);
+        return SpanOrQuery(FieldName, s, m, e);
     }
 
     /// <summary>

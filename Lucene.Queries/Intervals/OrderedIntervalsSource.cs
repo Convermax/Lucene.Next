@@ -77,7 +77,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
         int limit = Math.Min(maxGaps, this.maxGaps);
-        return Disjunctions.PullUp(subSources, maxGaps != Disjunctions.UNLIMITED_GAPS, (s) => new OrderedIntervalsSource(s, limit));
+        return Disjunctions.PullUp(subSources, maxGaps != Disjunctions.UnlimitedGaps, (s) => new OrderedIntervalsSource(s, limit));
     }
 
     public override int GetHashCode()
@@ -125,7 +125,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
         // returned, so a candidate that is rejected cannot hide a wider one that is not.
         public override int NextInterval()
         {
-            start = end = slop = IntervalIterator.NO_MORE_INTERVALS;
+            start = end = slop = IntervalIterator.NoMoreIntervals;
             int lastStart = int.MaxValue;
             var subIterators = this.subIterators;
             int currentIndex = i;
@@ -163,7 +163,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                     int currentStart;
                     do
                     {
-                        if (current.End() >= lastStart || (currentStart = current.NextInterval()) == IntervalIterator.NO_MORE_INTERVALS)
+                        if (current.End() >= lastStart || (currentStart = current.NextInterval()) == IntervalIterator.NoMoreIntervals)
                         {
                             if (Finished(lastStart))
                             {
@@ -182,11 +182,11 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
 
                 var first = subIterators[0];
                 int candidateStart = first.Start();
-                if (candidateStart == NO_MORE_INTERVALS)
+                if (candidateStart == NoMoreIntervals)
                 {
                     start = candidateStart;
                     i = currentIndex;
-                    return end = NO_MORE_INTERVALS;
+                    return end = NoMoreIntervals;
                 }
 
                 var last = subIterators[subIterators.Count - 1];
@@ -207,7 +207,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 }
 
                 currentIndex = 1;
-                if (first.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
+                if (first.NextInterval() == IntervalIterator.NoMoreIntervals)
                 {
                     i = currentIndex;
                     return start;
@@ -221,7 +221,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
         // find anything more. Otherwise every candidate was rejected, so carry on to the next round
         private bool Finished(int lastStart)
         {
-            return start != NO_MORE_INTERVALS || lastStart == int.MaxValue;
+            return start != NoMoreIntervals || lastStart == int.MaxValue;
         }
 
         public override int Gaps()

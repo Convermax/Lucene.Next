@@ -18,16 +18,16 @@ public class DelimitedBoostTokenFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "delimitedBoost";
-    public static readonly string DELIMITER_ATTR = "delimiter";
-    public static readonly char DEFAULT_DELIMITER = '|';
+    public static readonly string Name = "delimitedBoost";
+    public static readonly string DelimiterAttr = "delimiter";
+    public static readonly char DefaultDelimiter = '|';
     private readonly char delimiter;
     /// <summary>
     /// Creates a new DelimitedPayloadTokenFilterFactory
     /// </summary>
     public DelimitedBoostTokenFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        delimiter = GetChar(args, DELIMITER_ATTR, DEFAULT_DELIMITER);
+        delimiter = GetChar(args, DelimiterAttr, DefaultDelimiter);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

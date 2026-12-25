@@ -13,7 +13,7 @@ public class OrQuery : ComposedQuery, IDistanceSubQuery
 
     public override Lucene.Search.Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
     {
-        return SrndBooleanQuery.MakeBooleanQuery(MakeLuceneSubQueriesField(fieldName, qf), Occur.SHOULD);
+        return SrndBooleanQuery.MakeBooleanQuery(MakeLuceneSubQueriesField(fieldName, qf), Occur.Should);
     }
 
     public virtual string DistanceSubQueryNotAllowed()

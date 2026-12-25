@@ -29,20 +29,20 @@ internal sealed class StringsToAutomaton
         /// <summary>
         /// An empty set of labels.
         /// </summary>
-        private static readonly int[] NO_LABELS = new int[0];
+        private static readonly int[] NoLabels = new int[0];
         /// <summary>
         /// An empty set of states.
         /// </summary>
-        private static readonly State[] NO_STATES = new State[0];
+        private static readonly State[] NoStates = new State[0];
         /// <summary>
         /// Labels of outgoing transitions. Indexed identically to <c>States</c>. Labels must be sorted
         /// lexicographically.
         /// </summary>
-        internal int[] labels = NO_LABELS;
+        internal int[] labels = NoLabels;
         /// <summary>
         /// States reachable from outgoing transitions. Indexed identically to <c>Labels</c>.
         /// </summary>
-        internal State[] states = NO_STATES;
+        internal State[] states = NoStates;
         /// <summary>
         /// <c>true</c> if this state corresponds to the end of at least one input sequence.
         /// </summary>
@@ -276,9 +276,9 @@ internal sealed class StringsToAutomaton
 
     private void Add(BytesRef current, bool asBinary)
     {
-        if (current.length > Automata.MAX_STRING_UNION_TERM_LENGTH)
+        if (current.length > Automata.MaxStringUnionTermLength)
         {
-            throw new ArgumentException("This builder doesn't allow terms that are larger than " + Automata.MAX_STRING_UNION_TERM_LENGTH + " UTF-8 bytes, got " + current);
+            throw new ArgumentException("This builder doesn't allow terms that are larger than " + Automata.MaxStringUnionTermLength + " UTF-8 bytes, got " + current);
         }
 
         if (Asserts.Enabled && !(stateRegistry != null))

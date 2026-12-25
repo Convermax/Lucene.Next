@@ -7,7 +7,7 @@ namespace Lucene.Queries.Intervals;
 /// A <see cref="DocIdSetIterator"/> that also allows iteration over matching intervals in a document.
 /// </para>
 /// <para>
-/// Once the iterator is positioned on a document by calling <c>Advance(int)</c> or <c>NextDoc()</c>, intervals may be retrieved by calling <c>NextInterval()</c> until <c>NO_MORE_INTERVALS</c> is returned.
+/// Once the iterator is positioned on a document by calling <c>Advance(int)</c> or <c>NextDoc()</c>, intervals may be retrieved by calling <c>NextInterval()</c> until <c>NoMoreIntervals</c> is returned.
 /// </para>
 /// <para>
 /// The limits of the current interval are returned by <c>Start()</c> and <c>End()</c>. When
@@ -15,7 +15,7 @@ namespace Lucene.Queries.Intervals;
 /// called, both these methods return <c>-1</c>.
 /// </para>
 /// <para>
-/// Note that it is possible for a document to return <c>NO_MORE_INTERVALS</c> on the first call
+/// Note that it is possible for a document to return <c>NoMoreIntervals</c> on the first call
 /// to <c>NextInterval()</c>
 /// </para>
 /// </summary>
@@ -25,13 +25,13 @@ public abstract class IntervalIterator : DocIdSetIterator
     /// When returned from <see cref="NextInterval()"/>, indicates that there are no more matching intervals
     /// on the current document
     /// </summary>
-    public static readonly int NO_MORE_INTERVALS = int.MaxValue;
+    public static readonly int NoMoreIntervals = int.MaxValue;
     /// <summary>
     /// <para>
     /// The start of the current interval
     /// </para>
     /// <para>
-    /// Returns -1 if <see cref="NextInterval()"/> has not yet been called and <see cref="NO_MORE_INTERVALS"/>
+    /// Returns -1 if <see cref="NextInterval()"/> has not yet been called and <see cref="NoMoreIntervals"/>
     /// once the iterator is exhausted.
     /// </para>
     /// </summary>
@@ -41,7 +41,7 @@ public abstract class IntervalIterator : DocIdSetIterator
     /// The end of the current interval
     /// </para>
     /// <para>
-    /// Returns -1 if <see cref="NextInterval()"/> has not yet been called and <see cref="NO_MORE_INTERVALS"/>
+    /// Returns -1 if <see cref="NextInterval()"/> has not yet been called and <see cref="NoMoreIntervals"/>
     /// once the iterator is exhausted.
     /// </para>
     /// </summary>
@@ -55,7 +55,7 @@ public abstract class IntervalIterator : DocIdSetIterator
     /// interval, and does not include the gaps inside those sub-intervals.
     /// </para>
     /// <para>
-    /// Should not be called before <see cref="NextInterval()"/>, or after it has returned <see cref="NO_MORE_INTERVALS"/>
+    /// Should not be called before <see cref="NextInterval()"/>, or after it has returned <see cref="NoMoreIntervals"/>
     /// </para>
     /// </summary>
     public abstract int Gaps();
@@ -72,11 +72,11 @@ public abstract class IntervalIterator : DocIdSetIterator
     /// Advance the iterator to the next interval
     /// </para>
     /// <para>
-    /// Should not be called after <c>DocIdSetIterator.NO_MORE_DOCS</c> is returned by <c>DocIdSetIterator.NextDoc()</c> or <c>DocIdSetIterator.Advance(int)</c>. If that's the case in
-    /// some existing code, please consider opening an issue. However, after <see cref="IntervalIterator.NO_MORE_INTERVALS"/> is returned by this method, it might be called again.
+    /// Should not be called after <c>DocIdSetIterator.NoMoreDocs</c> is returned by <c>DocIdSetIterator.NextDoc()</c> or <c>DocIdSetIterator.Advance(int)</c>. If that's the case in
+    /// some existing code, please consider opening an issue. However, after <see cref="IntervalIterator.NoMoreIntervals"/> is returned by this method, it might be called again.
     /// </para>
     /// </summary>
-    /// <returns>the start of the next interval, or <see cref="IntervalIterator.NO_MORE_INTERVALS"/> if there
+    /// <returns>the start of the next interval, or <see cref="IntervalIterator.NoMoreIntervals"/> if there
     ///     are no more intervals on the current document</returns>
     public abstract int NextInterval();
     /// <summary>

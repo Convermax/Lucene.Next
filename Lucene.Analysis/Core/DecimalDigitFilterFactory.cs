@@ -21,7 +21,7 @@ public class DecimalDigitFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "decimalDigit";
+    public static readonly string Name = "decimalDigit";
     /// <summary>
     /// Creates a new DecimalDigitFilterFactory
     /// </summary>

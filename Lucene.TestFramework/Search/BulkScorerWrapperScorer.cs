@@ -24,7 +24,7 @@ public class BulkScorerWrapperScorer : Scorer
     private void Refill(int target)
     {
         bufferLength = 0;
-        while (next != DocIdSetIterator.NO_MORE_DOCS && bufferLength == 0)
+        while (next != DocIdSetIterator.NoMoreDocs && bufferLength == 0)
         {
             int min = Math.Max(target, next);
             int max = min + docs.Length;
@@ -103,7 +103,7 @@ public class BulkScorerWrapperScorer : Scorer
 
             if (this.pclass.i == this.pclass.bufferLength)
             {
-                return this.pclass.doc = DocIdSetIterator.NO_MORE_DOCS;
+                return this.pclass.doc = DocIdSetIterator.NoMoreDocs;
             }
 
             return this.pclass.doc = this.pclass.docs[this.pclass.i];

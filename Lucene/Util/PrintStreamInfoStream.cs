@@ -7,10 +7,10 @@ namespace Lucene.Util;
 public class PrintStreamInfoStream : InfoStream
 {
     // Used for printing messages
-    private static readonly AtomicInt32 MESSAGE_ID = new AtomicInt32();
+    private static readonly AtomicInt32 MessageId = new AtomicInt32();
     protected readonly int messageID;
     protected readonly TextWriter stream;
-    public PrintStreamInfoStream(TextWriter stream) : this(stream, MESSAGE_ID.GetAndIncrement())
+    public PrintStreamInfoStream(TextWriter stream) : this(stream, MessageId.GetAndIncrement())
     {
     }
 

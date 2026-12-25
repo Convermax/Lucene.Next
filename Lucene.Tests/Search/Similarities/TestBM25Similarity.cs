@@ -27,12 +27,12 @@ public class TestBM25Similarity : BaseSimilarityTestCase
     {
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new BM25Similarity(1.2F, 0.75F, true, Float.POSITIVE_INFINITY);
+            new BM25Similarity(1.2F, 0.75F, true, Float.PositiveInfinity);
         });
         AssertTrue(expected.GetMessage().Contains("illegal k3 value"));
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new BM25Similarity(1.2F, 0.75F, true, Float.NEGATIVE_INFINITY);
+            new BM25Similarity(1.2F, 0.75F, true, Float.NegativeInfinity);
         });
         AssertTrue(expected.GetMessage().Contains("illegal k3 value"));
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>

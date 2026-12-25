@@ -15,7 +15,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
         StringBuilder builder = new StringBuilder();
         // create random input
         int num = 1024 + Random().NextInt(1024);
-        num *= RANDOM_MULTIPLIER;
+        num *= RandomMultiplier;
         for (int i = 1; i < num; i++)
         {
             builder.Append("𐐜abc");
@@ -27,7 +27,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
         builder.Insert(1023, "𐐜");
         Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
         tokenizer.SetReader(new StringReader(builder.ToString()));
-        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), builder.ToString().ToLowerCase(Locale.ROOT).SplitJava(" "));
+        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), builder.ToString().ToLowerCase(Locale.Root).SplitJava(" "));
     }
 
     /*
@@ -49,7 +49,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
             builder.Append("𐐜abc");
             Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
             tokenizer.SetReader(new StringReader(builder.ToString()));
-            AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.ROOT) });
+            AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.Root) });
         }
     }
 
@@ -66,7 +66,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
 
         Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
         tokenizer.SetReader(new StringReader(builder.ToString() + builder.ToString()));
-        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.ROOT), builder.ToString().ToLowerCase(Locale.ROOT) });
+        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.Root), builder.ToString().ToLowerCase(Locale.Root) });
     }
 
     /*
@@ -83,7 +83,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
         Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory(), 100);
         // Tricky, passing two copies of the string to the reader....
         tokenizer.SetReader(new StringReader(builder.ToString() + builder.ToString()));
-        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.ROOT), builder.ToString().ToLowerCase(Locale.ROOT) });
+        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.Root), builder.ToString().ToLowerCase(Locale.Root) });
         Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new LetterTokenizer(NewAttributeFactory(), -1));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: -1", e.GetMessage());
         tokenizer = new LetterTokenizer(NewAttributeFactory(), 100);
@@ -114,7 +114,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: 10000000", e.GetMessage());
         tokenizer = new LetterTokenizer(NewAttributeFactory(), 4800);
         tokenizer.SetReader(new StringReader(builder.ToString()));
-        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.ROOT) });
+        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.Root) });
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KeywordTokenizer(NewAttributeFactory(), 0));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: 0", e.GetMessage());
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KeywordTokenizer(NewAttributeFactory(), 10000000));
@@ -152,7 +152,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
         builder.Append("𐐜");
         Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
         tokenizer.SetReader(new StringReader(builder.ToString() + builder.ToString()));
-        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.ROOT), builder.ToString().ToLowerCase(Locale.ROOT) });
+        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.Root), builder.ToString().ToLowerCase(Locale.Root) });
     }
 
     public virtual void TestDefinitionUsingMethodReference1()

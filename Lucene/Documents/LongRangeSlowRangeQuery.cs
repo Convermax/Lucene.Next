@@ -8,7 +8,7 @@ internal class LongRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
     private readonly string field;
     private readonly long[] min;
     private readonly long[] max;
-    internal LongRangeSlowRangeQuery(string field, long[] min, long[] max, RangeFieldQuery.QueryType queryType) : base(field, EncodeRanges(min, max), LongRange.BYTES, min.Length, queryType)
+    internal LongRangeSlowRangeQuery(string field, long[] min, long[] max, RangeFieldQuery.QueryType queryType) : base(field, EncodeRanges(min, max), LongRange.Bytes, min.Length, queryType)
     {
         this.field = field;
         this.min = min;
@@ -61,7 +61,7 @@ internal class LongRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
 
     private static byte[] EncodeRanges(long[] min, long[] max)
     {
-        byte[] result = new byte[2 * LongRange.BYTES * min.Length];
+        byte[] result = new byte[2 * LongRange.Bytes * min.Length];
         LongRange.VerifyAndEncode(min, max, result);
         return result;
     }

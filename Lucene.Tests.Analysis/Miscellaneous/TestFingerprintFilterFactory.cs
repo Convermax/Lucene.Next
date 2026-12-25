@@ -15,11 +15,11 @@ public class TestFingerprintFilterFactory : BaseTokenStreamFactoryTestCase
         )
         {
             TextReader reader = new StringReader("A1 B2 A1 D4 C3");
-            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             tokenizer.SetReader(reader);
             tokenizer.SetEnableChecks(consumeAll);
             TokenStream stream = tokenizer;
-            stream = TokenFilterFactory("Fingerprint", FingerprintFilterFactory.MAX_OUTPUT_TOKEN_SIZE_KEY, "256", FingerprintFilterFactory.SEPARATOR_KEY, "_").Create(stream);
+            stream = TokenFilterFactory("Fingerprint", FingerprintFilterFactory.MaxOutputTokenSizeKey, "256", FingerprintFilterFactory.SeparatorKey, "_").Create(stream);
             AssertTokenStreamContents(stream, new string[] { "A1_B2_C3_D4" });
         }
     }
@@ -37,7 +37,7 @@ public class TestFingerprintFilterFactory : BaseTokenStreamFactoryTestCase
     {
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            TokenFilterFactory("Fingerprint", FingerprintFilterFactory.MAX_OUTPUT_TOKEN_SIZE_KEY, "3", "bogusArg", "bogusValue");
+            TokenFilterFactory("Fingerprint", FingerprintFilterFactory.MaxOutputTokenSizeKey, "3", "bogusArg", "bogusValue");
         });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }

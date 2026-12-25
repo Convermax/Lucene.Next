@@ -154,7 +154,7 @@ public class NGramFragmentChecker : IFragmentChecker
             consumer.ProcessNGrams(this.n, CharBuffer.Wrap(word));
             if (ShouldVaryCase(aw.GetDictEntry()))
             {
-                consumer.ProcessNGrams(this.n, CharBuffer.Wrap(word.ToUpperCase(Locale.ROOT)));
+                consumer.ProcessNGrams(this.n, CharBuffer.Wrap(word.ToUpperCase(Locale.Root)));
                 if (word.Length > 1)
                 {
                     string capitalized = CharUtils.ToUpper(word.CharAt(0)) + word.Substring(1, Math.Min(this.n, word.Length) - 1);
@@ -171,7 +171,7 @@ public class NGramFragmentChecker : IFragmentChecker
                 lastEntryCase = WordCaseUtils.CaseOf(entry.GetStem());
             }
 
-            return lastEntryCase != WordCase.MIXED && lastEntryCase != WordCase.NEUTRAL;
+            return lastEntryCase != WordCase.Mixed && lastEntryCase != WordCase.Neutral;
         }
     }
 

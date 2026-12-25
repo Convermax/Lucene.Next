@@ -10,10 +10,10 @@ namespace Lucene.Analysis.Sq;
 public class AlbanianNormalizer
 {
     /// <summary>The words that keep their c: cwords.txt, next to this class.</summary>
-    public static readonly string KEEP_C_FILE = "cwords.txt";
+    public static readonly string KeepCFile = "cwords.txt";
 
-    private static readonly CharArraySet KEEP_C_WORDS;
-    private static readonly CharArraySet KEEP_C_PREFIXES;
+    private static readonly CharArraySet KeepCWords;
+    private static readonly CharArraySet KeepCPrefixes;
 
     static AlbanianNormalizer()
     {
@@ -23,8 +23,8 @@ public class AlbanianNormalizer
         {
             using StreamReader reader = new StreamReader(
                 IOUtils.RequireResourceNonNull(
-                    typeof(AlbanianNormalizer).GetResourceAsStream(KEEP_C_FILE),
-                    KEEP_C_FILE),
+                    typeof(AlbanianNormalizer).GetResourceAsStream(KeepCFile),
+                    KeepCFile),
                 Encoding.UTF8);
             string? line;
             while ((line = reader.ReadLine()) != null)
@@ -46,15 +46,15 @@ public class AlbanianNormalizer
         }
         catch (IOException e)
         {
-            throw new IOException("Unable to load " + KEEP_C_FILE, e);
+            throw new IOException("Unable to load " + KeepCFile, e);
         }
-        KEEP_C_WORDS = CharArraySet.UnmodifiableSet(words);
-        KEEP_C_PREFIXES = CharArraySet.UnmodifiableSet(prefixes);
+        KeepCWords = CharArraySet.UnmodifiableSet(words);
+        KeepCPrefixes = CharArraySet.UnmodifiableSet(prefixes);
     }
 
     /// <summary>
     /// Whether the word really has a c (cili, caktuar, kec) and keeps it: it is, lowercased and with ë
-    /// read as e, one of the words in <see cref="KEEP_C_FILE"/> or starts with one of its prefixes.
+    /// read as e, one of the words in <see cref="KeepCFile"/> or starts with one of its prefixes.
     /// </summary>
     internal static bool KeepsC(char[] s, int len)
     {
@@ -77,13 +77,13 @@ public class AlbanianNormalizer
             char ch = CharUtils.ToLower(s[i]);
             key[i] = ch == 'ë' ? 'e' : ch;
         }
-        if (KEEP_C_WORDS.Contains(key, 0, len))
+        if (KeepCWords.Contains(key, 0, len))
         {
             return true;
         }
         for (int k = first + 1; k <= len; k++)
         {
-            if (KEEP_C_PREFIXES.Contains(key, 0, k))
+            if (KeepCPrefixes.Contains(key, 0, k))
             {
                 return true;
             }

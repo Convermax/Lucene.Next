@@ -7,7 +7,7 @@ namespace Lucene.Internal.Vectorization;
 /// </summary>
 internal sealed class DefaultDocValuesRangeSupport : IDocValuesRangeSupport
 {
-    internal static readonly DefaultDocValuesRangeSupport INSTANCE = new DefaultDocValuesRangeSupport();
+    internal static readonly DefaultDocValuesRangeSupport Instance = new DefaultDocValuesRangeSupport();
     private DefaultDocValuesRangeSupport()
     {
     }

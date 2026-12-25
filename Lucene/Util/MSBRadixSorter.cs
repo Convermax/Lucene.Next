@@ -18,20 +18,20 @@ public abstract class MSBRadixSorter : Sorter
     // this is used as a protection against the fact that radix sort performs
     // worse when there are long common prefixes (probably because of cache
     // locality)
-    protected static readonly int LEVEL_THRESHOLD = 8;
+    protected static readonly int LevelThreshold = 8;
     // size of histograms: 256 + 1 to indicate that the string is finished
-    protected static readonly int HISTOGRAM_SIZE = 257;
+    protected static readonly int HistogramSize = 257;
     // buckets below this size will be sorted with fallback sorter
-    protected static readonly int LENGTH_THRESHOLD = 100;
+    protected static readonly int LengthThreshold = 100;
     // we store one histogram per recursion level
-    private readonly int[][] histograms = new int[LEVEL_THRESHOLD][];
-    private readonly int[] endOffsets = new int[HISTOGRAM_SIZE];
+    private readonly int[][] histograms = new int[LevelThreshold][];
+    private readonly int[] endOffsets = new int[HistogramSize];
     private readonly int[] commonPrefix;
     protected readonly int maxLength;
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name="maxLength">the maximum length of keys, pass <c>int.MAX_VALUE</c> if unknown.</param>
+    /// <param name="maxLength">the maximum length of keys, pass <c>int.MaxValue</c> if unknown.</param>
     protected MSBRadixSorter(int maxLength)
     {
         this.maxLength = maxLength;
@@ -149,7 +149,7 @@ public abstract class MSBRadixSorter : Sorter
 
     protected virtual bool ShouldFallback(int from, int to, int l)
     {
-        return to - from <= LENGTH_THRESHOLD || l >= LEVEL_THRESHOLD;
+        return to - from <= LengthThreshold || l >= LevelThreshold;
     }
 
     /// <summary>
@@ -161,7 +161,7 @@ public abstract class MSBRadixSorter : Sorter
         int[] histogram = histograms[l];
         if (histogram == null)
         {
-            histogram = histograms[l] = new int[HISTOGRAM_SIZE];
+            histogram = histograms[l] = new int[HistogramSize];
         }
         else
         {
@@ -193,7 +193,7 @@ public abstract class MSBRadixSorter : Sorter
         {
             // recurse on all but the first bucket since all keys are equals in this
             // bucket (we already compared all bytes)
-            for (int prev = endOffsets[0], i = 1; i < HISTOGRAM_SIZE; ++i)
+            for (int prev = endOffsets[0], i = 1; i < HistogramSize; ++i)
             {
                 int h = endOffsets[i];
                 int bucketLen = h - prev;
@@ -234,7 +234,7 @@ public abstract class MSBRadixSorter : Sorter
     }
 
     /// <summary>
-    /// Return a number for the k-th character between 0 and <see cref="HISTOGRAM_SIZE"/>.
+    /// Return a number for the k-th character between 0 and <see cref="HistogramSize"/>.
     /// </summary>
     protected virtual int GetBucket(int i, int k)
     {
@@ -340,7 +340,7 @@ public abstract class MSBRadixSorter : Sorter
     private static void SumHistogram(int[] histogram, int[] endOffsets)
     {
         int accum = 0;
-        for (int i = 0; i < HISTOGRAM_SIZE; ++i)
+        for (int i = 0; i < HistogramSize; ++i)
         {
             int count = histogram[i];
             histogram[i] = accum;
@@ -358,7 +358,7 @@ public abstract class MSBRadixSorter : Sorter
     protected virtual void Reorder(int from, int to, int[] startOffsets, int[] endOffsets, int k)
     {
         // reorder in place, like the dutch flag problem
-        for (int i = 0; i < HISTOGRAM_SIZE; ++i)
+        for (int i = 0; i < HistogramSize; ++i)
         {
             int limit = endOffsets[i];
             for (int h1 = startOffsets[i]; h1 < limit; h1 = startOffsets[i])

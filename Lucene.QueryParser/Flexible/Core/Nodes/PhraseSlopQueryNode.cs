@@ -31,7 +31,7 @@ public class PhraseSlopQueryNode : QueryNodeImpl, IFieldableNode
     {
         if (query == null)
         {
-            throw new QueryNodeError(new MessageImpl(QueryParserMessages.NODE_ACTION_NOT_SUPPORTED, "query", "null"));
+            throw new QueryNodeError(new MessageImpl(QueryParserMessages.NodeActionNotSupported, "query", "null"));
         }
 
         this.value = value;

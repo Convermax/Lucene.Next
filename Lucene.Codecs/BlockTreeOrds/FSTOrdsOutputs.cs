@@ -10,8 +10,8 @@ namespace Lucene.Codecs.BlockTreeOrds;
 /// </summary>
 internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 {
-    public static readonly FSTOrdsOutputs.Output NO_OUTPUT = new FSTOrdsOutputs.Output(new BytesRef(), 0, 0);
-    private static readonly BytesRef NO_BYTES = new BytesRef();
+    public static readonly FSTOrdsOutputs.Output noOutput = new FSTOrdsOutputs.Output(new BytesRef(), 0, 0);
+    private static readonly BytesRef NoBytes = new BytesRef();
     /// <summary>
     /// </summary>
     /// <param name = "startOrd">Inclusive:</param>
@@ -70,7 +70,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         if (pos1 == bytes1.offset)
         {
             // no common prefix
-            prefixBytes = NO_BYTES;
+            prefixBytes = NoBytes;
         }
         else if (pos1 == bytes1.offset + bytes1.length)
         {
@@ -96,7 +96,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
             throw new InvalidOperationException("output!=null");
         if (Asserts.Enabled && !(inc != null))
             throw new InvalidOperationException("inc!=null");
-        if (inc == NO_OUTPUT)
+        if (inc == noOutput)
         {
             // no prefix removed
             return output;
@@ -109,7 +109,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
             if (inc.bytes.length == output.bytes.length)
             {
                 // entire output removed
-                suffix = NO_BYTES;
+                suffix = NoBytes;
             }
             else if (inc.bytes.length == 0)
             {
@@ -138,11 +138,11 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
             throw new InvalidOperationException("prefix!=null");
         if (Asserts.Enabled && !(output != null))
             throw new InvalidOperationException("output!=null");
-        if (prefix == NO_OUTPUT)
+        if (prefix == noOutput)
         {
             return output;
         }
-        else if (output == NO_OUTPUT)
+        else if (output == noOutput)
         {
             return prefix;
         }
@@ -170,7 +170,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         BytesRef bytes;
         if (len == 0)
         {
-            bytes = NO_BYTES;
+            bytes = NoBytes;
         }
         else
         {
@@ -200,7 +200,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 
     public override FSTOrdsOutputs.Output GetNoOutput()
     {
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override string OutputToString(FSTOrdsOutputs.Output output)
@@ -219,7 +219,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
     {
         if (bytes.length == 0 && startOrd == 0 && endOrd == 0)
         {
-            return NO_OUTPUT;
+            return noOutput;
         }
         else
         {
@@ -229,6 +229,6 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 
     public override long RamBytesUsed(FSTOrdsOutputs.Output output)
     {
-        return 2 * RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(long) + 2 * RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER + 2 * sizeof(int) + output.bytes.length;
+        return 2 * RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(long) + 2 * RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.NumBytesArrayHeader + 2 * sizeof(int) + output.bytes.length;
     }
 }

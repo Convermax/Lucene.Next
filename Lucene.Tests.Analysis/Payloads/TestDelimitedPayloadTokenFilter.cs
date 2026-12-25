@@ -10,7 +10,7 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     public virtual void TestPayloads()
     {
         string test = "The quick|JJ red|JJ fox|NN jumped|VB over the lazy|JJ brown|JJ dogs|NN";
-        DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), DelimitedPayloadTokenFilter.DEFAULT_DELIMITER, new IdentityEncoder());
+        DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), DelimitedPayloadTokenFilter.DefaultDelimiter, new IdentityEncoder());
         ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         IPayloadAttribute payAtt = filter.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         filter.Reset();
@@ -32,7 +32,7 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     public virtual void TestNext()
     {
         string test = "The quick|JJ red|JJ fox|NN jumped|VB over the lazy|JJ brown|JJ dogs|NN";
-        DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), DelimitedPayloadTokenFilter.DEFAULT_DELIMITER, new IdentityEncoder());
+        DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), DelimitedPayloadTokenFilter.DefaultDelimiter, new IdentityEncoder());
         filter.Reset();
         AssertTermEquals("The", filter, null);
         AssertTermEquals("quick", filter, "JJ".GetBytes(Encoding.UTF8));

@@ -33,7 +33,7 @@ public class TestMergePolicy : LuceneTestCase
                 }
             });
             t.Start();
-            AssertTrue(ms.Await(100, TimeUnit.HOURS));
+            AssertTrue(ms.Await(100, TimeUnit.Hours));
             foreach (MergePolicy.OneMerge m in ms.merges)
             {
                 AssertTrue(m.HasCompletedSuccessfully().Get());
@@ -67,7 +67,7 @@ public class TestMergePolicy : LuceneTestCase
                 }
             });
             t.Start();
-            AssertFalse(ms.Await(10, TimeUnit.MILLISECONDS));
+            AssertFalse(ms.Await(10, TimeUnit.Milliseconds));
             AssertFalse(ms.merges[1].HasCompletedSuccessfully().IsPresent());
             t.Join();
         }
@@ -108,7 +108,7 @@ public class TestMergePolicy : LuceneTestCase
                 }
             });
             t.Start();
-            AssertFalse(ms.Await(10, TimeUnit.MILLISECONDS));
+            AssertFalse(ms.Await(10, TimeUnit.Milliseconds));
             stop.Set(true);
             t.Join();
             for (int j = 0; j < ms.merges.Count; j++)
@@ -161,7 +161,7 @@ public class TestMergePolicy : LuceneTestCase
         MergePolicy.MergeSpecification ms = new MergePolicy.MergeSpecification();
         for (int ii = 0; ii < numMerges; ++ii)
         {
-            SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(1000), Random().NextBoolean(), false, null, Collections.EmptyMap<string, string>(), Encoding.ASCII.GetBytes(TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH)), Collections.EmptyMap<string, string>(), null);
+            SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, TestUtil.RandomSimpleString(Random()), Random().NextInt(1000), Random().NextBoolean(), false, null, Collections.EmptyMap<string, string>(), Encoding.ASCII.GetBytes(TestUtil.RandomSimpleString(Random(), StringHelper.IdLength, StringHelper.IdLength)), Collections.EmptyMap<string, string>(), null);
             IList<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
             segments.Add(new SegmentCommitInfo(si, 0, 0, 0, 0, 0, StringHelper.RandomId()));
             ms.Add(new MergePolicy.OneMerge(segments));

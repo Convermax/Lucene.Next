@@ -32,7 +32,7 @@ internal sealed class PrefetchBackoff
     // On a long-lived input, every SKIPth call probes when the file looks warm, so an eviction costs
     // at most SKIP - 1 unprefetched reads before a sample notices it. On fully cached files, this is
     // assumed to be noise. Must be a power of two.
-    internal static readonly int SKIP = 256;
+    internal static readonly int Skip = 256;
 
     private readonly AtomicInt32 consecutiveHits;
     private readonly AtomicInt32 inputs;
@@ -53,7 +53,7 @@ internal sealed class PrefetchBackoff
     {
         // Multiplication by the fractional golden ratio distributes successive inputs across the
         // counter range instead of giving neighboring clones nearly identical probe schedules.
-        return (inputs.IncrementAndGet() * unchecked((int)0x9E3779B9)) >>> Integer.NumberOfLeadingZeros(SKIP - 1);
+        return (inputs.IncrementAndGet() * unchecked((int)0x9E3779B9)) >>> Integer.NumberOfLeadingZeros(Skip - 1);
     }
 
     /// <summary>
@@ -61,7 +61,7 @@ internal sealed class PrefetchBackoff
     /// </summary>
     internal bool ShouldProbe(int calls)
     {
-        return consecutiveHits.Get() < N || (calls & (SKIP - 1)) == 0;
+        return consecutiveHits.Get() < N || (calls & (Skip - 1)) == 0;
     }
 
     // Both updates are racy on purpose. A lost increment or a repeated reset is harmless, and the

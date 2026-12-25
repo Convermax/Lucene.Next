@@ -10,9 +10,9 @@ namespace Lucene.Search;
 public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
 {
     // Doc ID window that a single #intoArray call loads at a time. It matches
-    // MaxScoreBulkScorer#INNER_WINDOW_SIZE and DenseConjunctionBulkScorer#WINDOW_SIZE so that a
+    // MaxScoreBulkScorer#InnerWindowSize and DenseConjunctionBulkScorer#WindowSize so that a
     // single window covers a full scoring window, with a bit set that stays cache-resident.
-    private static readonly int WINDOW_SIZE = 4096;
+    private static readonly int WindowSize = 4096;
 
     public static DisjunctionDISIApproximation Of(ICollection<DisiWrapper> subIterators, long leadCost)
     {
@@ -161,12 +161,12 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
         // The current doc always falls into the first window, so the loop below normally runs a single
         // iteration. It only guards against a window that yields no doc, which callers would read as
         // "no doc left below upTo".
-        int windowSize = Math.Min(docs.Length, WINDOW_SIZE);
+        int windowSize = Math.Min(docs.Length, WindowSize);
         while (doc < upTo)
         {
             if (window == null)
             {
-                window = new FixedBitSet(WINDOW_SIZE);
+                window = new FixedBitSet(WindowSize);
             }
             else
             {

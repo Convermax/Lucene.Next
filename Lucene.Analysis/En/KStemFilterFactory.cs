@@ -22,7 +22,7 @@ public class KStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "kStem";
+    public static readonly string Name = "kStem";
     /// <summary>
     /// Creates a new KStemFilterFactory
     /// </summary>

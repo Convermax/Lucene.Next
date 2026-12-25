@@ -13,7 +13,7 @@ namespace Lucene.Index;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class TermStates
 {
-    private static readonly TermState EMPTY_TERMSTATE = new AnonymousTermState();
+    private static readonly TermState EmptyTermstate = new AnonymousTermState();
     private sealed class AnonymousTermState : TermState
     {
         public override void CopyFrom(TermState other)
@@ -205,7 +205,7 @@ public sealed class TermStates
             Terms terms = ctx.Reader().Terms(term.Field());
             if (terms == null)
             {
-                this.states[ctx.ord] = EMPTY_TERMSTATE;
+                this.states[ctx.ord] = EmptyTermstate;
                 return null;
             }
 
@@ -213,7 +213,7 @@ public sealed class TermStates
             IOBooleanSupplier termExistsSupplier = termsEnum.PrepareSeekExact(term.Bytes());
             if (termExistsSupplier == null)
             {
-                this.states[ctx.ord] = EMPTY_TERMSTATE;
+                this.states[ctx.ord] = EmptyTermstate;
                 return null;
             }
 
@@ -227,12 +227,12 @@ public sealed class TermStates
                     }
                     else
                     {
-                        this.states[ctx.ord] = EMPTY_TERMSTATE;
+                        this.states[ctx.ord] = EmptyTermstate;
                     }
                 }
 
                 TermState termState = this.states[ctx.ord];
-                return termState == EMPTY_TERMSTATE ? null : termState;
+                return termState == EmptyTermstate ? null : termState;
             };
             if (termExistsSupplier.DoDefer())
             {
@@ -242,12 +242,12 @@ public sealed class TermStates
             {
                 stateSupplier();
                 TermState etermState = this.states[ctx.ord];
-                return etermState == EMPTY_TERMSTATE ? null : (() => etermState);
+                return etermState == EmptyTermstate ? null : (() => etermState);
             }
         }
 
         TermState termState = this.states[ctx.ord];
-        return termState == EMPTY_TERMSTATE ? null : (() => termState);
+        return termState == EmptyTermstate ? null : (() => termState);
     }
 
     /// <summary>

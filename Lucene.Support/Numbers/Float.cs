@@ -2,10 +2,10 @@ namespace Lucene.Support;
 
 public class Float
 {
-    public const float POSITIVE_INFINITY = float.PositiveInfinity;
-    public const float NEGATIVE_INFINITY = float.NegativeInfinity;
+    public const float PositiveInfinity = float.PositiveInfinity;
+    public const float NegativeInfinity = float.NegativeInfinity;
     public const float NaN = float.NaN;
-    public const float MIN_NORMAL = 1.17549435E-38f;
+    public const float MinNormal = 1.17549435E-38f;
 
     public static bool IsFinite(float f) => float.IsFinite(f);
     public static bool IsNaN(float f) => float.IsNaN(f);

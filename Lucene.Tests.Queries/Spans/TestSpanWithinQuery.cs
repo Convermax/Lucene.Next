@@ -49,7 +49,7 @@ public class TestSpanWithinQuery : LuceneTestCase
     private static void AddDoc(RandomIndexWriter writer, string content)
     {
         Document doc = new Document();
-        doc.Add(NewTextField("field", content, Field.Store.YES));
+        doc.Add(NewTextField("field", content, Field.Store.Yes));
         writer.AddDocument(doc);
     }
 

@@ -22,8 +22,8 @@ namespace Lucene.Internal.Vectorization;
 
 internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsScorer
 {
-    internal static readonly Lucene99MemorySegmentScalarQuantizedVectorScorer INSTANCE = new Lucene99MemorySegmentScalarQuantizedVectorScorer();
-    private static readonly IFlatVectorsScorer DELEGATE = new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.INSTANCE);
+    internal static readonly Lucene99MemorySegmentScalarQuantizedVectorScorer Instance = new Lucene99MemorySegmentScalarQuantizedVectorScorer();
+    private static readonly IFlatVectorsScorer Delegate = new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.Instance);
     private Lucene99MemorySegmentScalarQuantizedVectorScorer()
     {
     }
@@ -35,14 +35,14 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
             return new RandomVectorScorerSupplierImpl(similarityFunction, quantized, input);
         }
 
-        return DELEGATE.GetRandomVectorScorerSupplier(similarityFunction, vectorValues);
+        return Delegate.GetRandomVectorScorerSupplier(similarityFunction, vectorValues);
     }
 
     public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
         if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.GetSlice() is IMemorySegmentAccessInput input)
         {
-            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+            if (Constants.NativeDotProductEnabled)
             {
                 return new NativeRandomVectorScorerImpl(similarityFunction, quantized, input, target);
             }
@@ -50,12 +50,12 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
             return new RandomVectorScorerImpl(similarityFunction, quantized, input, target);
         }
 
-        return DELEGATE.GetRandomVectorScorer(similarityFunction, vectorValues, target);
+        return Delegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
     }
 
     public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
-        return DELEGATE.GetRandomVectorScorer(similarityFunction, vectorValues, target);
+        return Delegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
     }
 
     public override string ToString()
@@ -141,7 +141,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
             return quantizer;
         }
 
-        private static readonly ValueLayout.OfInt INT_UNALIGNED_LE = JAVA_INT_UNALIGNED.WithOrder(ByteOrder.LittleEndian);
+        private static readonly ValueLayout.OfInt IntUnalignedLe = JAVA_INT_UNALIGNED.WithOrder(ByteOrder.LittleEndian);
         internal virtual Node GetNode(int ord)
         {
             CheckOrdinal(ord);
@@ -158,7 +158,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
                 node = MemorySegment.OfArray(scratch);
             }
 
-            return new Node(node.Reinterpret(vectorByteSize), Float.IntBitsToFloat(node.Get(INT_UNALIGNED_LE, vectorByteSize)));
+            return new Node(node.Reinterpret(vectorByteSize), Float.IntBitsToFloat(node.Get(IntUnalignedLe, vectorByteSize)));
         }
 
         internal virtual float ScoreBody(int ord, float queryOffset)
@@ -271,7 +271,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
     {
         public virtual IUpdateableRandomVectorScorer Scorer()
         {
-            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+            if (Constants.NativeDotProductEnabled)
             {
                 return new NativeUpdateableRandomVectorScorerImpl(similarityFunction, values, input);
             }

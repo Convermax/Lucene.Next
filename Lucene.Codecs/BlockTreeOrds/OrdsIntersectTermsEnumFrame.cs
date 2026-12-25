@@ -117,7 +117,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
             Array.Copy(frameIndexData.bytes, frameIndexData.offset, floorData, 0, frameIndexData.length);
             floorDataReader.Reset(floorData, 0, frameIndexData.length);
             long vcode = floorDataReader.ReadVLong();
-            if ((vcode & OrdsBlockTreeTermsWriter.OUTPUT_FLAG_IS_FLOOR) != 0)
+            if ((vcode & OrdsBlockTreeTermsWriter.OutputFlagIsFloor) != 0)
             {
                 numFollowFloorBlocks = floorDataReader.ReadVInt();
                 nextFloorLabel = floorDataReader.ReadByte() & 0xff;
@@ -276,7 +276,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
             // stats
             termState.docFreq = statsReader.ReadVInt();
             // if (DEBUG) System.out.println("    dF=" + state.docFreq);
-            if (ite.fr.fieldInfo.GetIndexOptions() == IndexOptions.DOCS)
+            if (ite.fr.fieldInfo.GetIndexOptions() == IndexOptions.Docs)
             {
                 // all tf values are 1
                 termState.totalTermFreq = termState.docFreq;

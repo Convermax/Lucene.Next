@@ -13,7 +13,7 @@ using AlreadySetException = Lucene.Util.SetOnce.AlreadySetException;
 
 public class TestCustomAnalyzer : BaseTokenStreamTestCase
 {
-    private static readonly Version LUCENE_10_0_0 = Version.LUCENE_10_0_0;
+    private static readonly Version Lucene10_0_0 = Version.Lucene10_0_0;
     public virtual void TestWhitespaceFactoryWithFolding()
     {
         CustomAnalyzer a = CustomAnalyzer.Builder().WithTokenizer(typeof(WhitespaceTokenizerFactory)).AddTokenFilter(typeof(ASCIIFoldingFilterFactory), "preserveOriginal", "true").AddTokenFilter(typeof(LowerCaseFilterFactory)).Build();
@@ -48,7 +48,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestVersionAwareFilter()
     {
-        CustomAnalyzer a = CustomAnalyzer.Builder().WithDefaultMatchVersion(LUCENE_10_0_0).WithTokenizer(typeof(StandardTokenizerFactory)).AddTokenFilter(typeof(DummyVersionAwareTokenFilterFactory)).Build();
+        CustomAnalyzer a = CustomAnalyzer.Builder().WithDefaultMatchVersion(Lucene10_0_0).WithTokenizer(typeof(StandardTokenizerFactory)).AddTokenFilter(typeof(DummyVersionAwareTokenFilterFactory)).Build();
         AssertAnalyzesTo(a, "HELLO WORLD", new string[] { "HELLO", "WORLD" });
         CustomAnalyzer b = CustomAnalyzer.Builder().WithTokenizer(typeof(StandardTokenizerFactory)).AddTokenFilter(typeof(DummyVersionAwareTokenFilterFactory)).Build();
         AssertAnalyzesTo(b, "HELLO WORLD", new string[] { "hello", "world" });
@@ -56,7 +56,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestFactoryHtmlStripClassicFolding()
     {
-        CustomAnalyzer a = CustomAnalyzer.Builder().WithDefaultMatchVersion(LUCENE_10_0_0).AddCharFilter(typeof(HTMLStripCharFilterFactory)).WithTokenizer(typeof(ClassicTokenizerFactory)).AddTokenFilter(typeof(ASCIIFoldingFilterFactory), "preserveOriginal", "true").AddTokenFilter(typeof(LowerCaseFilterFactory)).WithPositionIncrementGap(100).WithOffsetGap(1000).Build();
+        CustomAnalyzer a = CustomAnalyzer.Builder().WithDefaultMatchVersion(Lucene10_0_0).AddCharFilter(typeof(HTMLStripCharFilterFactory)).WithTokenizer(typeof(ClassicTokenizerFactory)).AddTokenFilter(typeof(ASCIIFoldingFilterFactory), "preserveOriginal", "true").AddTokenFilter(typeof(LowerCaseFilterFactory)).WithPositionIncrementGap(100).WithOffsetGap(1000).Build();
         AssertSame(typeof(ClassicTokenizerFactory), a.GetTokenizerFactory().GetType());
         IList<CharFilterFactory> charFilters = a.GetCharFilterFactories();
         AssertEquals(1, charFilters.Count);
@@ -74,7 +74,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestHtmlStripClassicFolding()
     {
-        CustomAnalyzer a = CustomAnalyzer.Builder().WithDefaultMatchVersion(LUCENE_10_0_0).AddCharFilter("htmlstrip").WithTokenizer("classic").AddTokenFilter("asciifolding", "preserveOriginal", "true").AddTokenFilter("lowercase").WithPositionIncrementGap(100).WithOffsetGap(1000).Build();
+        CustomAnalyzer a = CustomAnalyzer.Builder().WithDefaultMatchVersion(Lucene10_0_0).AddCharFilter("htmlstrip").WithTokenizer("classic").AddTokenFilter("asciifolding", "preserveOriginal", "true").AddTokenFilter("lowercase").WithPositionIncrementGap(100).WithOffsetGap(1000).Build();
         AssertSame(typeof(ClassicTokenizerFactory), a.GetTokenizerFactory().GetType());
         IList<CharFilterFactory> charFilters = a.GetCharFilterFactories();
         AssertEquals(1, charFilters.Count);
@@ -144,7 +144,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
-            CustomAnalyzer.Builder().AddCharFilter("htmlstrip").WithDefaultMatchVersion(Version.LATEST).WithTokenizer("whitespace").Build();
+            CustomAnalyzer.Builder().AddCharFilter("htmlstrip").WithDefaultMatchVersion(Version.Latest).WithTokenizer("whitespace").Build();
         });
     }
 
@@ -170,7 +170,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<AlreadySetException>(typeof(AlreadySetException), () =>
         {
-            CustomAnalyzer.Builder().WithDefaultMatchVersion(Version.LATEST).WithDefaultMatchVersion(Version.LATEST).WithTokenizer("standard").Build();
+            CustomAnalyzer.Builder().WithDefaultMatchVersion(Version.Latest).WithDefaultMatchVersion(Version.Latest).WithTokenizer("standard").Build();
         });
     }
 
@@ -334,7 +334,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
         public override TokenStream Create(TokenStream input)
         {
-            if (luceneMatchVersion.Equals(LUCENE_10_0_0))
+            if (luceneMatchVersion.Equals(Lucene10_0_0))
             {
                 return input;
             }

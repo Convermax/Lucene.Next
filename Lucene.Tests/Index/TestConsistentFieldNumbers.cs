@@ -11,15 +11,15 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             Directory dir = NewDirectory();
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
             Document d1 = new Document();
-            d1.Add(new TextField("f1", "first field", Field.Store.YES));
-            d1.Add(new TextField("f2", "second field", Field.Store.YES));
+            d1.Add(new TextField("f1", "first field", Field.Store.Yes));
+            d1.Add(new TextField("f2", "second field", Field.Store.Yes));
             writer.AddDocument(d1);
             if (i == 1)
             {
                 writer.Dispose();
-                writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+                writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
             }
             else
             {
@@ -27,10 +27,10 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
 
             Document d2 = new Document();
-            d2.Add(new TextField("f2", "second field", Field.Store.NO));
-            d2.Add(new TextField("f1", "first field", Field.Store.YES));
-            d2.Add(new TextField("f3", "third field", Field.Store.NO));
-            d2.Add(new TextField("f4", "fourth field", Field.Store.NO));
+            d2.Add(new TextField("f2", "second field", Field.Store.No));
+            d2.Add(new TextField("f1", "first field", Field.Store.Yes));
+            d2.Add(new TextField("f3", "third field", Field.Store.No));
+            d2.Add(new TextField("f4", "fourth field", Field.Store.No));
             writer.AddDocument(d2);
             writer.Dispose();
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
@@ -61,21 +61,21 @@ public class TestConsistentFieldNumbers : LuceneTestCase
     {
         Directory dir1 = NewDirectory();
         Directory dir2 = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
         Document d1 = new Document();
-        d1.Add(new TextField("f1", "first field", Field.Store.YES));
-        d1.Add(new TextField("f2", "second field", Field.Store.YES));
+        d1.Add(new TextField("f1", "first field", Field.Store.Yes));
+        d1.Add(new TextField("f2", "second field", Field.Store.Yes));
         writer.AddDocument(d1);
         writer.Dispose();
-        writer = new IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        writer = new IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
         Document d2 = new Document();
-        d2.Add(new TextField("f2", "second field", Field.Store.YES));
-        d2.Add(new TextField("f1", "first field", Field.Store.YES));
-        d2.Add(new TextField("f3", "third field", Field.Store.YES));
-        d2.Add(new TextField("f4", "fourth field", Field.Store.YES));
+        d2.Add(new TextField("f2", "second field", Field.Store.Yes));
+        d2.Add(new TextField("f1", "first field", Field.Store.Yes));
+        d2.Add(new TextField("f3", "third field", Field.Store.Yes));
+        d2.Add(new TextField("f4", "fourth field", Field.Store.Yes));
         writer.AddDocument(d2);
         writer.Dispose();
-        writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
         writer.AddIndexes(dir2);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir1);
@@ -100,10 +100,10 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         {
             Directory dir = NewDirectory();
             {
-                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
                 Document d = new Document();
-                d.Add(new TextField("f1", "d1 first field", Field.Store.YES));
-                d.Add(new TextField("f2", "d1 second field", Field.Store.YES));
+                d.Add(new TextField("f1", "d1 first field", Field.Store.Yes));
+                d.Add(new TextField("f2", "d1 second field", Field.Store.Yes));
                 subwriter.AddDocument(d);
                 subwriter.Dispose();
                 SegmentInfos subsis = SegmentInfos.ReadLatestCommit(dir);
@@ -114,9 +114,9 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
 
             {
-                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
                 Document d = new Document();
-                d.Add(new TextField("f1", "d2 first field", Field.Store.YES));
+                d.Add(new TextField("f1", "d2 first field", Field.Store.Yes));
                 d.Add(new StoredField("f3", new byte[] { 1, 2, 3 }));
                 subwriter.AddDocument(d);
                 subwriter.Dispose();
@@ -132,10 +132,10 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
 
             {
-                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
                 Document d = new Document();
-                d.Add(new TextField("f1", "d3 first field", Field.Store.YES));
-                d.Add(new TextField("f2", "d3 second field", Field.Store.YES));
+                d.Add(new TextField("f1", "d3 first field", Field.Store.Yes));
+                d.Add(new TextField("f2", "d3 second field", Field.Store.Yes));
                 d.Add(new StoredField("f3", new byte[] { 1, 2, 3, 4, 5 }));
                 subwriter.AddDocument(d);
                 subwriter.Dispose();
@@ -155,7 +155,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
 
             {
-                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
                 subwriter.DeleteDocuments(new Term("f1", "d1"));
                 // nuke the first segment entirely so that the segment with gaps is
                 // loaded first!
@@ -224,55 +224,55 @@ public class TestConsistentFieldNumbers : LuceneTestCase
     {
         int mode = number % 16;
         string fieldName = "" + number;
-        FieldType customType = new FieldType(TextField.TYPE_STORED);
-        FieldType customType2 = new FieldType(TextField.TYPE_STORED);
+        FieldType customType = new FieldType(TextField.TypeStored);
+        FieldType customType2 = new FieldType(TextField.TypeStored);
         customType2.SetTokenized(false);
-        FieldType customType3 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType3 = new FieldType(TextField.TypeNotStored);
         customType3.SetTokenized(false);
-        FieldType customType4 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType4 = new FieldType(TextField.TypeNotStored);
         customType4.SetTokenized(false);
         customType4.SetStoreTermVectors(true);
         customType4.SetStoreTermVectorOffsets(true);
-        FieldType customType5 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType5 = new FieldType(TextField.TypeNotStored);
         customType5.SetStoreTermVectors(true);
         customType5.SetStoreTermVectorOffsets(true);
-        FieldType customType6 = new FieldType(TextField.TYPE_STORED);
+        FieldType customType6 = new FieldType(TextField.TypeStored);
         customType6.SetTokenized(false);
         customType6.SetStoreTermVectors(true);
         customType6.SetStoreTermVectorOffsets(true);
-        FieldType customType7 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType7 = new FieldType(TextField.TypeNotStored);
         customType7.SetTokenized(false);
         customType7.SetStoreTermVectors(true);
         customType7.SetStoreTermVectorOffsets(true);
-        FieldType customType8 = new FieldType(TextField.TYPE_STORED);
+        FieldType customType8 = new FieldType(TextField.TypeStored);
         customType8.SetTokenized(false);
         customType8.SetStoreTermVectors(true);
         customType8.SetStoreTermVectorPositions(true);
-        FieldType customType9 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType9 = new FieldType(TextField.TypeNotStored);
         customType9.SetStoreTermVectors(true);
         customType9.SetStoreTermVectorPositions(true);
-        FieldType customType10 = new FieldType(TextField.TYPE_STORED);
+        FieldType customType10 = new FieldType(TextField.TypeStored);
         customType10.SetTokenized(false);
         customType10.SetStoreTermVectors(true);
         customType10.SetStoreTermVectorPositions(true);
-        FieldType customType11 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType11 = new FieldType(TextField.TypeNotStored);
         customType11.SetTokenized(false);
         customType11.SetStoreTermVectors(true);
         customType11.SetStoreTermVectorPositions(true);
-        FieldType customType12 = new FieldType(TextField.TYPE_STORED);
+        FieldType customType12 = new FieldType(TextField.TypeStored);
         customType12.SetStoreTermVectors(true);
         customType12.SetStoreTermVectorOffsets(true);
         customType12.SetStoreTermVectorPositions(true);
-        FieldType customType13 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType13 = new FieldType(TextField.TypeNotStored);
         customType13.SetStoreTermVectors(true);
         customType13.SetStoreTermVectorOffsets(true);
         customType13.SetStoreTermVectorPositions(true);
-        FieldType customType14 = new FieldType(TextField.TYPE_STORED);
+        FieldType customType14 = new FieldType(TextField.TypeStored);
         customType14.SetTokenized(false);
         customType14.SetStoreTermVectors(true);
         customType14.SetStoreTermVectorOffsets(true);
         customType14.SetStoreTermVectorPositions(true);
-        FieldType customType15 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType15 = new FieldType(TextField.TypeNotStored);
         customType15.SetTokenized(false);
         customType15.SetStoreTermVectors(true);
         customType15.SetStoreTermVectorOffsets(true);
@@ -282,7 +282,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             case 0:
                 return new Field(fieldName, "some text", customType);
             case 1:
-                return new TextField(fieldName, "some text", Field.Store.NO);
+                return new TextField(fieldName, "some text", Field.Store.No);
             case 2:
                 return new Field(fieldName, "some text", customType2);
             case 3:

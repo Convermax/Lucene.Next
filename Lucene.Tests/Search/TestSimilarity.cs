@@ -37,9 +37,9 @@ public class TestSimilarity : LuceneTestCase
         Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
         Document d1 = new Document();
-        d1.Add(NewTextField("field", "a c", Field.Store.YES));
+        d1.Add(NewTextField("field", "a c", Field.Store.Yes));
         Document d2 = new Document();
-        d2.Add(NewTextField("field", "a c b", Field.Store.YES));
+        d2.Add(NewTextField("field", "a c b", Field.Store.Yes));
         writer.AddDocument(d1);
         writer.AddDocument(d2);
         IndexReader reader = writer.GetReader();
@@ -51,8 +51,8 @@ public class TestSimilarity : LuceneTestCase
         Term c = new Term("field", "c");
         AssertScore(searcher, new TermQuery(b), 1.0F);
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(a), Occur.SHOULD);
-        bq.Add(new TermQuery(b), Occur.SHOULD);
+        bq.Add(new TermQuery(a), Occur.Should);
+        bq.Add(new TermQuery(b), Occur.Should);
         // System.out.println(bq.toString("field"));
         searcher.Search(bq.Build(), new AnonymousCollectorManager());
         PhraseQuery pq = new PhraseQuery(a.Field(), a.Bytes(), c.Bytes());
@@ -97,8 +97,8 @@ public class TestSimilarity : LuceneTestCase
     {
         Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
-        FieldType fieldType = new FieldType(TextField.TYPE_STORED);
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
+        FieldType fieldType = new FieldType(TextField.TypeStored);
+        fieldType.SetIndexOptions(IndexOptions.DocsAndCustomFreqs);
         Document d1 = new Document();
         d1.Add(new Field("field", "a c", fieldType));
         Document d2 = new Document();
@@ -117,8 +117,8 @@ public class TestSimilarity : LuceneTestCase
         AssertScore(searcher, new TermQuery(b), 1F);
         AssertScore(searcher, new TermQuery(c), 1F);
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(a), Occur.SHOULD);
-        bq.Add(new TermQuery(b), Occur.SHOULD);
+        bq.Add(new TermQuery(a), Occur.Should);
+        bq.Add(new TermQuery(b), Occur.Should);
         // System.out.println(bq.toString("field"));
         searcher.Search(bq.Build(), new AnonymousCollectorManager1());
         reader.Dispose();
@@ -179,8 +179,8 @@ public class TestSimilarity : LuceneTestCase
                 _ => 1
             };
             RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random(), termFreq)).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
-            FieldType type = new FieldType(TextField.TYPE_STORED);
-            type.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
+            FieldType type = new FieldType(TextField.TypeStored);
+            type.SetIndexOptions(IndexOptions.DocsAndCustomFreqs);
             Document d1 = new Document();
             d1.Add(new Field("field", "a c", type));
             Document d2 = new Document();
@@ -200,14 +200,14 @@ public class TestSimilarity : LuceneTestCase
                 AssertScore(searcher, new TermQuery(b), int.MaxValue);
                 AssertScore(searcher, new TermQuery(c), 1F);
                 BooleanQuery.Builder bq = new BooleanQuery.Builder();
-                bq.Add(new TermQuery(a), Occur.SHOULD);
-                bq.Add(new TermQuery(b), Occur.SHOULD);
+                bq.Add(new TermQuery(a), Occur.Should);
+                bq.Add(new TermQuery(b), Occur.Should);
                 // BooleanScorer takes the sum of scores of disjunctive terms
-                // but loss of floating precision means MAX_VALUE + 17 == MAX_VALUE.
+                // but loss of floating precision means MaxValue + 17 == MaxValue.
                 AssertResults(searcher, bq.Build(), new float[] { 17F, (float)int.MaxValue });
                 bq = new BooleanQuery.Builder();
-                bq.Add(new TermQuery(b), Occur.SHOULD);
-                bq.Add(new TermQuery(d), Occur.SHOULD);
+                bq.Add(new TermQuery(b), Occur.Should);
+                bq.Add(new TermQuery(d), Occur.Should);
                 // here we see we can sum max int value twice; there are no problems with overflow
                 AssertResults(searcher, bq.Build(), new float[] { -1, 2 * (float)int.MaxValue });
             }
@@ -325,7 +325,7 @@ public class TestSimilarity : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
     }
 }

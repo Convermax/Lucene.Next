@@ -18,7 +18,7 @@ public sealed class BitMixer
     // Don't bother mixing very small key domains much.
     public static int Mix(byte key)
     {
-        return key * PHI_C32;
+        return key * PhiC32;
     }
 
     public static int Mix(short key)
@@ -85,53 +85,53 @@ public sealed class BitMixer
         return z ^ (z >>> 32);
     }
 
-    private static readonly int PHI_C32 = unchecked((int)0x9e3779b9);
-    private static readonly long PHI_C64 = unchecked((long)0x9e3779b97f4a7c15);
+    private static readonly int PhiC32 = unchecked((int)0x9e3779b9);
+    private static readonly long PhiC64 = unchecked((long)0x9e3779b97f4a7c15);
     public static int MixPhi(byte k)
     {
-        int h = k * PHI_C32;
+        int h = k * PhiC32;
         return h ^ (h >>> 16);
     }
 
     public static int MixPhi(char k)
     {
-        int h = k * PHI_C32;
+        int h = k * PhiC32;
         return h ^ (h >>> 16);
     }
 
     public static int MixPhi(short k)
     {
-        int h = k * PHI_C32;
+        int h = k * PhiC32;
         return h ^ (h >>> 16);
     }
 
     public static int MixPhi(int k)
     {
-        int h = k * PHI_C32;
+        int h = k * PhiC32;
         return h ^ (h >>> 16);
     }
 
     public static int MixPhi(float k)
     {
-        int h = FloatUtils.FloatToIntBits(k) * PHI_C32;
+        int h = FloatUtils.FloatToIntBits(k) * PhiC32;
         return h ^ (h >>> 16);
     }
 
     public static int MixPhi(double k)
     {
-        long h = DoubleUtils.DoubleToInt64Bits(k) * PHI_C64;
+        long h = DoubleUtils.DoubleToInt64Bits(k) * PhiC64;
         return (int)(h ^ (h >>> 32));
     }
 
     public static int MixPhi(long k)
     {
-        long h = k * PHI_C64;
+        long h = k * PhiC64;
         return (int)(h ^ (h >>> 32));
     }
 
     public static int MixPhi(object k)
     {
-        int h = (k == null ? 0 : k.GetHashCode() * PHI_C32);
+        int h = (k == null ? 0 : k.GetHashCode() * PhiC32);
         return h ^ (h >>> 16);
     }
 }

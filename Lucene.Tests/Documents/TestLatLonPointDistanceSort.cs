@@ -31,7 +31,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         iw.Dispose();
         Sort sort = new Sort(LatLonDocValuesField.NewDistanceSort("location", 40.7143528, -74.0059731));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 3, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 3, sort);
         FieldDoc d = (FieldDoc)td.scoreDocs[0];
         AssertEquals(462.1028401330431, (double)d.fields.GetValue(0), 0D);
         d = (FieldDoc)td.scoreDocs[1];
@@ -62,7 +62,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         iw.Dispose();
         Sort sort = new Sort(LatLonDocValuesField.NewDistanceSort("location", 40.7143528, -74.0059731));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 3, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 3, sort);
         FieldDoc d = (FieldDoc)td.scoreDocs[0];
         AssertEquals(462.1028401330431D, (double)d.fields.GetValue(0), 0D);
         d = (FieldDoc)td.scoreDocs[1];
@@ -215,8 +215,8 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
             int topN = TestUtil.NextInt(Random(), 1, reader.MaxDoc());
             // sort by distance, then ID
             SortField distanceSort = LatLonDocValuesField.NewDistanceSort("field", lat, lon);
-            Sort sort = new Sort(distanceSort, new SortField("id", SortFieldType.INT));
-            TopDocs topDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, topN, sort);
+            Sort sort = new Sort(distanceSort, new SortField("id", SortFieldType.Int));
+            TopDocs topDocs = searcher.Search(MatchAllDocsQuery.Instance, topN, sort);
             for (int resultNumber = 0; resultNumber < topN; resultNumber++)
             {
                 FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[resultNumber];
@@ -228,7 +228,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
             if (topN < reader.MaxDoc())
             {
                 int page2 = TestUtil.NextInt(Random(), 1, reader.MaxDoc() - topN);
-                TopDocs topDocs2 = searcher.SearchAfter(topDocs.scoreDocs[topN - 1], MatchAllDocsQuery.INSTANCE, page2, sort);
+                TopDocs topDocs2 = searcher.SearchAfter(topDocs.scoreDocs[topN - 1], MatchAllDocsQuery.Instance, page2, sort);
                 for (int resultNumber = 0; resultNumber < page2; resultNumber++)
                 {
                     FieldDoc fieldDoc = (FieldDoc)topDocs2.scoreDocs[resultNumber];

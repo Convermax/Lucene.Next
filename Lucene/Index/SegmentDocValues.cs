@@ -24,7 +24,7 @@ internal sealed class SegmentDocValues
         }
 
         // set SegmentReadState to list only the fields that are relevant to that gen
-        SegmentReadState srs = new SegmentReadState(dvDir, si.info, infos, IOContext.DEFAULT, segmentSuffix);
+        SegmentReadState srs = new SegmentReadState(dvDir, si.info, infos, IOContext.Default, segmentSuffix);
         DocValuesFormat dvFormat = si.info.GetCodec().DocValuesFormat();
         return new AnonymousRefCount(dvFormat.FieldsProducer(srs), this, gen);
     }

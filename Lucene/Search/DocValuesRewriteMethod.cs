@@ -58,7 +58,7 @@ public sealed class DocValuesRewriteMethod : RewriteMethod
             if (visitor.AcceptField(query.GetField()))
             {
                 // Ahead of Java: #13140, which asks for the visitor and does not send it anywhere
-                query.Visit(visitor.GetSubVisitor(Occur.FILTER, this));
+                query.Visit(visitor.GetSubVisitor(Occur.Filter, this));
             }
         }
 

@@ -10,11 +10,11 @@ namespace Lucene.Search;
 /// SortField for <see cref="BinaryDocValues"/>, usable as an <b>index sort</b>.
 /// </para>
 /// <para>
-/// Unlike a <see cref="Lucene.Search.SortFieldType.STRING"/> sort (backed by SortedDocValues), values are compared directly rather
+/// Unlike a <see cref="Lucene.Search.SortFieldType.String"/> sort (backed by SortedDocValues), values are compared directly rather
 /// than through a term dictionary, making this a good fit for high-cardinality fields where a
 /// dictionary would be pure overhead. Documents are ordered by the unsigned byte order of their sort
 /// key (<c>BytesRef.CompareTo</c>), optionally reversed, with missing values sorted first or last
-/// via <see cref="SortField.STRING_FIRST"/> / <see cref="SortField.STRING_LAST"/> (first by default).
+/// via <see cref="SortField.StringFirst"/> / <see cref="SortField.StringLast"/> (first by default).
 /// </para>
 /// <para>
 /// By default the sort key is the stored value. A subclass may override <c>GetSortKeyDocValues(LeafReader)</c> to derive an order-preserving key from the stored bytes and/or
@@ -46,8 +46,8 @@ public class BinarySortField : SortField
     /// </summary>
     /// <param name="field">Name of field to sort by. Must not be null.</param>
     /// <param name="reverse">True if natural order should be reversed.</param>
-    /// <param name="missingValue"><see cref="Lucene.Search.SortField.STRING_FIRST"/>, <see cref="Lucene.Search.SortField.STRING_LAST"/>, or <c>null</c> (missing first).</param>
-    public BinarySortField(string field, bool reverse, object missingValue) : this(field, reverse, missingValue, Provider.NAME)
+    /// <param name="missingValue"><see cref="Lucene.Search.SortField.StringFirst"/>, <see cref="Lucene.Search.SortField.StringLast"/>, or <c>null</c> (missing first).</param>
+    public BinarySortField(string field, bool reverse, object missingValue) : this(field, reverse, missingValue, Provider.ProviderName)
     {
     }
 
@@ -63,11 +63,11 @@ public class BinarySortField : SortField
     /// </summary>
     /// <param name="field">Name of field to sort by. Must not be null.</param>
     /// <param name="reverse">True if natural order should be reversed.</param>
-    /// <param name="missingValue"><see cref="Lucene.Search.SortField.STRING_FIRST"/>, <see cref="Lucene.Search.SortField.STRING_LAST"/>, or <c>null</c>.</param>
+    /// <param name="missingValue"><see cref="Lucene.Search.SortField.StringFirst"/>, <see cref="Lucene.Search.SortField.StringLast"/>, or <c>null</c>.</param>
     /// <param name="providerName">the SPI name of the companion <see cref="SortFieldProvider"/>.</param>
-    protected BinarySortField(string field, bool reverse, object missingValue, string providerName) : base(field, SortFieldType.CUSTOM, reverse, missingValue)
+    protected BinarySortField(string field, bool reverse, object missingValue, string providerName) : base(field, SortFieldType.Custom, reverse, missingValue)
     {
-        if (missingValue != null && missingValue != STRING_FIRST && missingValue != STRING_LAST)
+        if (missingValue != null && missingValue != StringFirst && missingValue != StringLast)
         {
             throw new ArgumentException("missing value for BinarySortField must be null, STRING_FIRST or STRING_LAST");
         }
@@ -88,11 +88,11 @@ public class BinarySortField : SortField
         /// <summary>
         /// The name this provider is registered under
         /// </summary>
-        public static readonly string NAME = "BinarySortField";
+        public static readonly string ProviderName = "BinarySortField";
         /// <summary>
         /// Creates a new Provider
         /// </summary>
-        public Provider() : base(NAME)
+        public Provider() : base(ProviderName)
         {
         }
 
@@ -103,11 +103,11 @@ public class BinarySortField : SortField
             int missingValue = @in.ReadInt();
             if (missingValue == 1)
             {
-                return new BinarySortField(field, reverse, SortField.STRING_FIRST);
+                return new BinarySortField(field, reverse, SortField.StringFirst);
             }
             else if (missingValue == 2)
             {
-                return new BinarySortField(field, reverse, SortField.STRING_LAST);
+                return new BinarySortField(field, reverse, SortField.StringLast);
             }
 
             return new BinarySortField(field, reverse);
@@ -125,11 +125,11 @@ public class BinarySortField : SortField
     {
         @out.WriteString(GetField());
         @out.WriteInt(reverse ? 1 : 0);
-        if (missingValue == SortField.STRING_FIRST)
+        if (missingValue == SortField.StringFirst)
         {
             @out.WriteInt(1);
         }
-        else if (missingValue == SortField.STRING_LAST)
+        else if (missingValue == SortField.StringLast)
         {
             @out.WriteInt(2);
         }
@@ -160,7 +160,7 @@ public class BinarySortField : SortField
     /// </summary>
     private IComparer<BytesRef> Comparator()
     {
-        bool missingLast = missingValue == SortField.STRING_LAST;
+        bool missingLast = missingValue == SortField.StringLast;
         return WrapperUtils.Create<BytesRef>((a, b) =>
         {
             if (a == null || b == null)
@@ -185,7 +185,7 @@ public class BinarySortField : SortField
 
     public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
-        return new AnonymousTermValComparator(numHits, GetField(), missingValue == SortField.STRING_LAST, this);
+        return new AnonymousTermValComparator(numHits, GetField(), missingValue == SortField.StringLast, this);
     }
 
     private sealed class AnonymousTermValComparator : FieldComparator.TermValComparator

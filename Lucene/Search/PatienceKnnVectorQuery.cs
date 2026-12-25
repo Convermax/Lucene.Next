@@ -17,7 +17,7 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
 {
-    private static readonly double DEFAULT_SATURATION_THRESHOLD = 0.995D;
+    private static readonly double DefaultSaturationThreshold = 0.995D;
     private readonly int patience;
     private readonly double saturationThreshold;
     private AbstractKnnVectorQuery @delegate;
@@ -42,7 +42,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromFloatQuery(KnnFloatVectorQuery knnQuery)
     {
-        return new PatienceKnnVectorQuery(knnQuery, DEFAULT_SATURATION_THRESHOLD, DefaultPatience(knnQuery));
+        return new PatienceKnnVectorQuery(knnQuery, DefaultSaturationThreshold, DefaultPatience(knnQuery));
     }
 
     /// <summary>
@@ -66,7 +66,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromByteQuery(KnnByteVectorQuery knnQuery)
     {
-        return new PatienceKnnVectorQuery(knnQuery, DEFAULT_SATURATION_THRESHOLD, DefaultPatience(knnQuery));
+        return new PatienceKnnVectorQuery(knnQuery, DefaultSaturationThreshold, DefaultPatience(knnQuery));
     }
 
     /// <summary>
@@ -90,7 +90,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromSeededQuery(SeededKnnVectorQuery knnQuery)
     {
-        return new PatienceKnnVectorQuery(knnQuery, DEFAULT_SATURATION_THRESHOLD, DefaultPatience(knnQuery));
+        return new PatienceKnnVectorQuery(knnQuery, DefaultSaturationThreshold, DefaultPatience(knnQuery));
     }
 
     internal PatienceKnnVectorQuery(AbstractKnnVectorQuery knnQuery, string field, int k, Query filter, KnnSearchStrategy searchStrategy, double saturationThreshold, int patience) : base(field, k, filter, searchStrategy)

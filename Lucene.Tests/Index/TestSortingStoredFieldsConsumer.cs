@@ -22,7 +22,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
         {
             IndexWriterConfig iwc = new IndexWriterConfig();
             Codec codec = iwc.GetCodec();
-            SegmentInfo si = new SegmentInfo(dir, Version.LATEST, null, "_0", -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+            SegmentInfo si = new SegmentInfo(dir, Version.Latest, null, "_0", -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
             AtomicInt32 numSeeks = new AtomicInt32();
             Directory trackingDir = new AnonymousFilterDirectory(dir, numSeeks);
             SortingStoredFieldsConsumer consumer = new SortingStoredFieldsConsumer(codec, trackingDir, si);
@@ -39,7 +39,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
             // Identity mapping: doc order is unchanged
             Sorter.DocMap identityMap = new AnonymousDocMap(numDocs);
             consumer.Flush(state, identityMap);
-            using (StoredFieldsReader reader = codec.StoredFieldsFormat().FieldsReader(dir, si, state.fieldInfos, IOContext.READONCE))
+            using (StoredFieldsReader reader = codec.StoredFieldsFormat().FieldsReader(dir, si, state.fieldInfos, IOContext.Readonce))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
@@ -80,7 +80,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
 
         public override IndexInput OpenInput(string name, IOContext context)
         {
-            if (name.Contains(Lucene90CompressingStoredFieldsWriter.FIELDS_EXTENSION))
+            if (name.Contains(Lucene90CompressingStoredFieldsWriter.FieldsExtension))
             {
                 return new AnonymousFilterIndexInput(name, base.OpenInput(name, context), numSeeks);
             }
@@ -122,7 +122,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
         IList<IOContext> tempIndexOpens = new List<IOContext>();
         using (Directory dir = new AnonymousFilterDirectory1(tempIndexOpens))
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetIndexSort(new Sort(new SortField("sort", SortFieldType.LONG)));
+            IndexWriterConfig iwc = new IndexWriterConfig().SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long)));
             using (IndexWriter writer = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < 10; i++)
@@ -130,7 +130,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
                     Document doc = new Document();
                     doc.Add(new NumericDocValuesField("sort", 10 - i));
                     doc.Add(new StoredField("stored", i));
-                    FieldType withVectors = new FieldType(TextField.TYPE_NOT_STORED);
+                    FieldType withVectors = new FieldType(TextField.TypeNotStored);
                     withVectors.SetStoreTermVectors(true);
                     doc.Add(new Field("vectors", "a b c", withVectors));
                     writer.AddDocument(doc);
@@ -143,7 +143,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
         AssertEquals(4, tempIndexOpens.Count); // fdx, fdt, tvx and tvd
         foreach (IOContext context in tempIndexOpens)
         {
-            AssertThat(context.Hints(), HasItems<object>(ReadOnceHint.INSTANCE, DataAccessHint.RANDOM));
+            AssertThat(context.Hints(), HasItems<object>(ReadOnceHint.Instance, DataAccessHint.Random));
         }
     }
 

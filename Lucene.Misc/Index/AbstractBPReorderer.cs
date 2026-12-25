@@ -11,14 +11,14 @@ public abstract class AbstractBPReorderer : IIndexReorderer
     /// Minimum size of partitions. The algorithm will stop recursing when reaching partitions below
     /// this number of documents: 32.
     /// </summary>
-    public static readonly int DEFAULT_MIN_PARTITION_SIZE = 32;
+    public static readonly int DefaultMinPartitionSize = 32;
     /// <summary>
     /// Default maximum number of iterations per recursion level: 20. Higher numbers of iterations
     /// typically don't help significantly.
     /// </summary>
-    public static readonly int DEFAULT_MAX_ITERS = 20;
-    protected int minPartitionSize = DEFAULT_MIN_PARTITION_SIZE;
-    protected int maxIters = DEFAULT_MAX_ITERS;
+    public static readonly int DefaultMaxIters = 20;
+    protected int minPartitionSize = DefaultMinPartitionSize;
+    protected int maxIters = DefaultMaxIters;
     protected double ramBudgetMB;
     public AbstractBPReorderer()
     {

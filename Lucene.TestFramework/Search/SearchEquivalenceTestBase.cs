@@ -25,15 +25,15 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
         directory = NewDirectory();
         stopword = "" + RandomChar();
         CharacterRunAutomaton stopset = new CharacterRunAutomaton(Automata.MakeString(stopword));
-        analyzer = new MockAnalyzer(random, MockTokenizer.WHITESPACE, false, stopset);
+        analyzer = new MockAnalyzer(random, MockTokenizer.Whitespace, false, stopset);
         RandomIndexWriter iw = new RandomIndexWriter(random, directory, analyzer);
         Document doc = new Document();
-        Field id = new StringField("id", "", Field.Store.NO);
-        Field field = new TextField("field", "", Field.Store.NO);
+        Field id = new StringField("id", "", Field.Store.No);
+        Field field = new TextField("field", "", Field.Store.No);
         doc.Add(id);
         doc.Add(field);
         // index some docs
-        int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(100);
+        int numDocs = TestNightly ? AtLeast(1000) : AtLeast(100);
         for (int i = 0; i < numDocs; i++)
         {
             id.SetStringValue(Convert.ToString(i));
@@ -163,7 +163,7 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
         // test without a filter
         AssertSubsetOf(q1, q2, null);
         // test with some filters (this will sometimes cause advance'ing enough to test it)
-        int numFilters = TEST_NIGHTLY ? AtLeast(10) : AtLeast(3);
+        int numFilters = TestNightly ? AtLeast(10) : AtLeast(3);
         for (int i = 0; i < numFilters; i++)
         {
             Query filter = RandomFilter();
@@ -185,15 +185,15 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
         QueryUtils.Check(q2);
         if (filter != null)
         {
-            q1 = new BooleanQuery.Builder().Add(q1, Occur.MUST).Add(filter, Occur.FILTER).Build();
-            q2 = new BooleanQuery.Builder().Add(q2, Occur.MUST).Add(filter, Occur.FILTER).Build();
+            q1 = new BooleanQuery.Builder().Add(q1, Occur.Must).Add(filter, Occur.Filter).Build();
+            q2 = new BooleanQuery.Builder().Add(q2, Occur.Must).Add(filter, Occur.Filter).Build();
         }
 
         // we test both INDEXORDER and RELEVANCE because we want to test needsScores=true/false
         foreach (Sort sort in new Sort[]
         {
-            Sort.INDEXORDER,
-            Sort.RELEVANCE
+            Sort.Indexorder,
+            Sort.Relevance
         }
 
         )
@@ -225,7 +225,7 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
         AssertSameSet(q1, q2);
         AssertSameScores(q1, q2, null);
         // also test with some filters to test advancing
-        int numFilters = TEST_NIGHTLY ? AtLeast(10) : AtLeast(3);
+        int numFilters = TestNightly ? AtLeast(10) : AtLeast(3);
         for (int i = 0; i < numFilters; i++)
         {
             Query filter = RandomFilter();
@@ -240,8 +240,8 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
         // not efficient, but simple!
         if (filter != null)
         {
-            q1 = new BooleanQuery.Builder().Add(q1, Occur.MUST).Add(filter, Occur.FILTER).Build();
-            q2 = new BooleanQuery.Builder().Add(q2, Occur.MUST).Add(filter, Occur.FILTER).Build();
+            q1 = new BooleanQuery.Builder().Add(q1, Occur.Must).Add(filter, Occur.Filter).Build();
+            q2 = new BooleanQuery.Builder().Add(q2, Occur.Must).Add(filter, Occur.Filter).Build();
         }
 
         TopDocs td1 = s1.Search(q1, reader.MaxDoc());
@@ -256,6 +256,6 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
 
     protected virtual Query FilteredQuery(Query query, Query filter)
     {
-        return new BooleanQuery.Builder().Add(query, Occur.MUST).Add(filter, Occur.FILTER).Build();
+        return new BooleanQuery.Builder().Add(query, Occur.Must).Add(filter, Occur.Filter).Build();
     }
 }

@@ -14,8 +14,6 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Quantization;
-using static Lucene.Index.VectorEncoding;
-using static Lucene.Index.VectorSimilarityFunction;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Tests.Index;
@@ -50,13 +48,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         switch (vectorEncoding)
         {
-            case BYTE:
+            case VectorEncoding.Byte:
                 doc.Add(new KnnByteVectorField("v2", RandomVector8(30), similarityFunction));
                 break;
-            case FLOAT16:
+            case VectorEncoding.Float16:
                 doc.Add(new KnnFloat16VectorField("v2", RandomNormalizedFloat16Vector(30), similarityFunction));
                 break;
-            case FLOAT32:
+            case VectorEncoding.Float32:
                 doc.Add(new KnnFloatVectorField("v2", RandomNormalizedVector(30), similarityFunction));
                 break;
         }
@@ -72,7 +70,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         float[] v = new float[1];
         KnnFloatVectorField field = new KnnFloatVectorField("f", v);
         AssertEquals(1, field.FieldType().VectorDimension());
-        AssertEquals(VectorSimilarityFunction.EUCLIDEAN, field.FieldType().VectorSimilarityFunction());
+        AssertEquals(VectorSimilarityFunction.Euclidean, field.FieldType().VectorSimilarityFunction());
         AssertSame(v, field.VectorValue());
     }
 
@@ -102,10 +100,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc);
             Document doc2 = new Document();
-            doc2.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
+            doc2.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DotProduct));
             ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
             string errMsg = "Inconsistency of field data structures across documents for field [f] of doc [1]." + " vector dimension: expected '4', but it has '6'.";
             AssertEquals(errMsg, expected.GetMessage());
@@ -116,11 +114,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc);
             w.Commit();
             Document doc2 = new Document();
-            doc2.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
+            doc2.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DotProduct));
             ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
             string errMsg = "cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT";
             AssertEquals(errMsg, expected.GetMessage());
@@ -134,10 +132,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc);
             Document doc2 = new Document();
-            doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
+            doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.Euclidean));
             ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
             string errMsg = "Inconsistency of field data structures across documents for field [f] of doc [1]." + " vector similarity function: expected 'DOT_PRODUCT', but it has 'EUCLIDEAN'.";
             AssertEquals(errMsg, expected.GetMessage());
@@ -148,11 +146,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc);
             w.Commit();
             Document doc2 = new Document();
-            doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
+            doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.Euclidean));
             ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
             string errMsg = "cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN";
             AssertEquals(errMsg, expected.GetMessage());
@@ -166,14 +164,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
             }
 
             using (IndexWriter w2 = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc2 = new Document();
-                doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.DOT_PRODUCT));
+                doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.DotProduct));
                 ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddDocument(doc2));
                 AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=2, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
             }
@@ -328,7 +326,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[0]);
         Directory dir = NewDirectory();
         Codec codec = Codec.GetDefault();
-        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "0", 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "0", 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
         KnnVectorsFormat format = codec.KnnVectorsFormat();
         using (KnnVectorsWriter writer = format.FieldsWriter(state))
@@ -341,7 +339,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             int numDocs = AtLeast(100);
-            KnnFieldVectorsWriter<float[]> fieldWriter = (KnnFieldVectorsWriter<float[]>)writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Map.Of<string, string>(), 0, 0, 0, dim, VectorEncoding.FLOAT32, VectorSimilarityFunction.DOT_PRODUCT, false, false));
+            KnnFieldVectorsWriter<float[]> fieldWriter = (KnnFieldVectorsWriter<float[]>)writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.None, DocValuesType.None, DocValuesSkipIndexType.None, -1, Map.Of<string, string>(), 0, 0, 0, dim, VectorEncoding.Float32, VectorSimilarityFunction.DotProduct, false, false));
             for (int i = 0; i < numDocs; i++)
             {
                 fieldWriter.AddValue(i, RandomVector(dim));
@@ -360,7 +358,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[0]);
         Directory dir = NewDirectory();
         Codec codec = Codec.GetDefault();
-        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "0", 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "0", 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
         KnnVectorsFormat format = codec.KnnVectorsFormat();
         using (KnnVectorsWriter writer = format.FieldsWriter(state))
@@ -372,7 +370,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             int numDocs = AtLeast(100);
-            KnnFieldVectorsWriter<byte[]> fieldWriter = (KnnFieldVectorsWriter<byte[]>)writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Map.Of<string, string>(), 0, 0, 0, dim, VectorEncoding.BYTE, VectorSimilarityFunction.DOT_PRODUCT, false, false));
+            KnnFieldVectorsWriter<byte[]> fieldWriter = (KnnFieldVectorsWriter<byte[]>)writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.None, DocValuesType.None, DocValuesSkipIndexType.None, -1, Map.Of<string, string>(), 0, 0, 0, dim, VectorEncoding.Byte, VectorSimilarityFunction.DotProduct, false, false));
             for (int i = 0; i < numDocs; i++)
             {
                 fieldWriter.AddValue(i, RandomVector8(dim));
@@ -395,14 +393,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
             }
 
             using (IndexWriter w2 = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc2 = new Document();
-                doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
+                doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.Euclidean));
                 ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddDocument(doc2));
                 AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN", expected.GetMessage());
             }
@@ -413,7 +411,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         string fieldName = "field";
         Document doc = new Document();
-        doc.Add(new KnnFloatVectorField(fieldName, new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+        doc.Add(new KnnFloatVectorField(fieldName, new float[4], VectorSimilarityFunction.DotProduct));
         using (Directory dir = NewDirectory())
         using (Directory dir2 = NewDirectory())
         {
@@ -433,7 +431,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
                     AssertEquals(0, iterator.NextDoc());
                     AssertEquals(0, vectorValues.VectorValue(0)[0], 0);
-                    AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
+                    AssertEquals(NoMoreDocs, iterator.NextDoc());
                     AssertOffHeapByteSize(r, fieldName);
                 }
             }
@@ -452,7 +450,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 w.AddDocument(doc);
             }
 
-            doc.Add(new KnnFloatVectorField(fieldName, new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField(fieldName, new float[4], VectorSimilarityFunction.DotProduct));
             using (IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig()))
             {
                 w2.AddDocument(doc);
@@ -463,9 +461,9 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     LeafReader r = GetOnlyLeafReader(reader);
                     FloatVectorValues vectorValues = r.GetFloatVectorValues(fieldName);
                     KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
-                    AssertNotEquals(NO_MORE_DOCS, iterator.NextDoc());
+                    AssertNotEquals(NoMoreDocs, iterator.NextDoc());
                     AssertEquals(0, vectorValues.VectorValue(iterator.Index())[0], 0);
-                    AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
+                    AssertEquals(NoMoreDocs, iterator.NextDoc());
                 }
             }
         }
@@ -476,7 +474,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         string fieldName = "field";
         float[] vector = new float[2];
         Document doc = new Document();
-        doc.Add(new KnnFloatVectorField(fieldName, vector, VectorSimilarityFunction.DOT_PRODUCT));
+        doc.Add(new KnnFloatVectorField(fieldName, vector, VectorSimilarityFunction.DotProduct));
         using (Directory dir = NewDirectory())
         using (Directory dir2 = NewDirectory())
         {
@@ -517,14 +515,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
             }
 
             using (IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DotProduct));
                 w2.AddDocument(doc);
                 ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddIndexes(new Directory[] { dir }));
                 AssertEquals("cannot change field \"f\" from vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
@@ -540,14 +538,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
             }
 
             using (IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.Euclidean));
                 w2.AddDocument(doc);
                 ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddIndexes(dir));
                 AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
@@ -563,14 +561,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
             }
 
             using (IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DotProduct));
                 w2.AddDocument(doc);
                 using (DirectoryReader r = DirectoryReader.Open(dir))
                 {
@@ -589,14 +587,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
             }
 
             using (IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.Euclidean));
                 w2.AddDocument(doc);
                 using (DirectoryReader r = DirectoryReader.Open(dir))
                 {
@@ -615,14 +613,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
             }
 
             using (IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DotProduct));
                 w2.AddDocument(doc);
                 using (DirectoryReader r = DirectoryReader.Open(dir))
                 {
@@ -641,14 +639,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
             }
 
             using (IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.Euclidean));
                 w2.AddDocument(doc);
                 using (DirectoryReader r = DirectoryReader.Open(dir))
                 {
@@ -665,8 +663,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
-            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
+            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
             ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
             AssertEquals("VectorValuesField \"f\" appears more than once in this document (only one value is allowed per field)", expected.GetMessage());
         }
@@ -678,19 +676,19 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            doc.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DotProduct));
             Exception exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
             AssertTrue(exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
             Document doc2 = new Document();
-            doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.DOT_PRODUCT));
+            doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc2);
             Document doc3 = new Document();
-            doc3.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
+            doc3.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DotProduct));
             exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc3));
             AssertTrue(exc.GetMessage().Contains("Inconsistency of field data structures across documents for field [f]") || exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
             w.Flush();
             Document doc4 = new Document();
-            doc4.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
+            doc4.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DotProduct));
             exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc4));
             AssertTrue(exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
         }
@@ -702,10 +700,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => doc.Add(new KnnFloatVectorField("f", new float[0], VectorSimilarityFunction.EUCLIDEAN)));
+            Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => doc.Add(new KnnFloatVectorField("f", new float[0], VectorSimilarityFunction.Euclidean)));
             AssertEquals("cannot index an empty vector", e.GetMessage());
             Document doc2 = new Document();
-            doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.EUCLIDEAN));
+            doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.Euclidean));
             w.AddDocument(doc2);
         }
     }
@@ -718,7 +716,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
             }
 
@@ -727,7 +725,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
                 w.ForceMerge(1);
             }
@@ -744,14 +742,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
             }
 
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
                 w.ForceMerge(1);
             }
@@ -760,7 +758,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestInvalidKnnVectorFieldUsage()
     {
-        KnnFloatVectorField field = new KnnFloatVectorField("field", new float[2], VectorSimilarityFunction.EUCLIDEAN);
+        KnnFloatVectorField field = new KnnFloatVectorField("field", new float[2], VectorSimilarityFunction.Euclidean);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetIntValue(14));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetVectorValue(new float[1]));
         AssertNull(field.NumericValue());
@@ -772,8 +770,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "0", Field.Store.NO));
-            doc.Add(new KnnFloatVectorField("v", new float[] { 2, 3, 5, 6 }, VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new StringField("id", "0", Field.Store.No));
+            doc.Add(new KnnFloatVectorField("v", new float[] { 2, 3, 5, 6 }, VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc);
             w.AddDocument(new Document());
             w.Commit();
@@ -805,12 +803,12 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "0", Field.Store.NO));
-            doc.Add(new KnnFloatVectorField("v0", new float[] { 2, 3, 5, 6 }, VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new StringField("id", "0", Field.Store.No));
+            doc.Add(new KnnFloatVectorField("v0", new float[] { 2, 3, 5, 6 }, VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc);
             w.Commit();
             doc = new Document();
-            doc.Add(new KnnFloatVectorField("v1", new float[] { 2, 3, 5, 6 }, VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField("v1", new float[] { 2, 3, 5, 6 }, VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc);
             w.ForceMerge(1);
         }
@@ -850,7 +848,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     {
                         switch (fieldVectorEncodings[field])
                         {
-                            case BYTE:
+                            case VectorEncoding.Byte:
                                 {
                                     byte[] b = RandomVector8(fieldDims[field]);
                                     doc.Add(new KnnByteVectorField(fieldName, b, fieldSimilarityFunctions[field]));
@@ -858,7 +856,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                     break;
                                 }
 
-                            case FLOAT16:
+                            case VectorEncoding.Float16:
                                 {
                                     short[] v = RandomNormalizedFloat16Vector(fieldDims[field]);
                                     doc.Add(new KnnFloat16VectorField(fieldName, v, fieldSimilarityFunctions[field]));
@@ -866,7 +864,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                 }
 
                                 break;
-                            case FLOAT32:
+                            case VectorEncoding.Float32:
                                 {
                                     float[] v = RandomNormalizedVector(fieldDims[field]);
                                     doc.Add(new KnnFloatVectorField(fieldName, v, fieldSimilarityFunctions[field]));
@@ -891,7 +889,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     string fieldName = "int" + field;
                     switch (fieldVectorEncodings[field])
                     {
-                        case BYTE:
+                        case VectorEncoding.Byte:
                             {
                                 foreach (LeafReaderContext ctx in r.Leaves())
                                 {
@@ -902,7 +900,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                         KnnVectorValues.DocIndexIterator iterator = byteVectorValues.GetEnumerator();
                                         while (true)
                                         {
-                                            if (!(iterator.NextDoc() != NO_MORE_DOCS))
+                                            if (!(iterator.NextDoc() != NoMoreDocs))
                                                 break;
                                             checksum += byteVectorValues.VectorValue(iterator.Index())[0];
                                         }
@@ -911,7 +909,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                             }
 
                             break;
-                        case FLOAT16:
+                        case VectorEncoding.Float16:
                             {
                                 foreach (LeafReaderContext ctx in r.Leaves())
                                 {
@@ -922,7 +920,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                         KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
                                         while (true)
                                         {
-                                            if (!(iterator.NextDoc() != NO_MORE_DOCS))
+                                            if (!(iterator.NextDoc() != NoMoreDocs))
                                                 break;
                                             checksum += vectorValues.VectorValue(iterator.Index())[0];
                                         }
@@ -931,7 +929,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                 break;
                             }
 
-                        case FLOAT32:
+                        case VectorEncoding.Float32:
                             {
                                 foreach (LeafReaderContext ctx in r.Leaves())
                                 {
@@ -942,7 +940,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                         KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
                                         while (true)
                                         {
-                                            if (!(iterator.NextDoc() != NO_MORE_DOCS))
+                                            if (!(iterator.NextDoc() != NoMoreDocs))
                                                 break;
                                             checksum += vectorValues.VectorValue(iterator.Index())[0];
                                         }
@@ -954,7 +952,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
                     AssertEquals(fieldDocCounts[field], docCount);
                     // Account for quantization done when indexing fields w/BYTE encoding
-                    double delta = fieldVectorEncodings[field] == VectorEncoding.BYTE ? numDocs * 0.01 : 1E-5;
+                    double delta = fieldVectorEncodings[field] == VectorEncoding.Byte ? numDocs * 0.01 : 1E-5;
                     AssertEquals(fieldTotals[field], checksum, delta);
                 }
             }
@@ -1032,7 +1030,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
             using (IndexReader reader = w.GetReader())
             {
-                Sort sort = new Sort(new SortField("sortkey", SortFieldType.INT));
+                Sort sort = new Sort(new SortField("sortkey", SortFieldType.Int));
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
                     CodecReader codecReader = (CodecReader)ctx.Reader();
@@ -1053,7 +1051,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            doc.Add(new StringField("text", "value", Field.Store.NO));
+            doc.Add(new StringField("text", "value", Field.Store.No));
             int dimension = AtLeast(2);
             if (dimension % 2 != 0)
             {
@@ -1076,13 +1074,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         switch (encoding)
         {
-            case BYTE:
+            case VectorEncoding.Byte:
                 doc.Add(new KnnByteVectorField(fieldName, RandomVector8(dimension), similarityFunction));
                 break;
-            case FLOAT16:
+            case VectorEncoding.Float16:
                 doc.Add(new KnnFloat16VectorField(fieldName, RandomNormalizedFloat16Vector(dimension), similarityFunction));
                 break;
-            case FLOAT32:
+            case VectorEncoding.Float32:
                 doc.Add(new KnnFloatVectorField(fieldName, RandomNormalizedVector(dimension), similarityFunction));
                 break;
         }
@@ -1127,9 +1125,9 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 LeafReader leaf = GetOnlyLeafReader(r);
                 KnnVectorValues values = encoding switch
                 {
-                    BYTE => leaf.GetByteVectorValues("v"),
-                    FLOAT16 => leaf.GetFloat16VectorValues("v"),
-                    FLOAT32 => leaf.GetFloatVectorValues("v")
+                    VectorEncoding.Byte => leaf.GetByteVectorValues("v"),
+                    VectorEncoding.Float16 => leaf.GetFloat16VectorValues("v"),
+                    VectorEncoding.Float32 => leaf.GetFloatVectorValues("v")
                 };
                 KnnVectorValues.DocIndexIterator first = values.GetEnumerator();
                 AssertEquals(docsWithVector[0], first.NextDoc());
@@ -1142,7 +1140,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     AssertEquals(expected, second.NextDoc());
                 }
 
-                AssertEquals(NO_MORE_DOCS, second.NextDoc());
+                AssertEquals(NoMoreDocs, second.NextDoc());
                 // advancing the second iterator did not move the first one
                 AssertEquals(docsWithVector[1], first.DocID());
             }
@@ -1154,7 +1152,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
+            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
         }
 
         string fieldName = "field";
@@ -1213,9 +1211,9 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     AssertNotSame<object>(iterator, scorer);
                     // verify scorer iteration scores are valid & iteration with vectorValues is consistent
                     KnnVectorValues.DocIndexIterator valuesIterator = vectorValues.GetEnumerator();
-                    while (iterator.NextDoc() != NO_MORE_DOCS)
+                    while (iterator.NextDoc() != NoMoreDocs)
                     {
-                        if (!(valuesIterator.NextDoc() != NO_MORE_DOCS))
+                        if (!(valuesIterator.NextDoc() != NoMoreDocs))
                             break;
                         float score = scorer.Score();
                         AssertTrue(score >= 0F);
@@ -1237,7 +1235,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
+            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
         }
 
         string fieldName = "field";
@@ -1296,9 +1294,9 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     AssertNotSame<object>(iterator, scorer);
                     // verify scorer iteration scores are valid & iteration with vectorValues is consistent
                     KnnVectorValues.DocIndexIterator valuesIterator = vectorValues.GetEnumerator();
-                    while (iterator.NextDoc() != NO_MORE_DOCS)
+                    while (iterator.NextDoc() != NoMoreDocs)
                     {
-                        if (!(valuesIterator.NextDoc() != NO_MORE_DOCS))
+                        if (!(valuesIterator.NextDoc() != NoMoreDocs))
                             break;
                         float score = scorer.Score();
                         AssertTrue(score >= 0F);
@@ -1321,11 +1319,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             var doc1 = new Document();
-            doc1.Add(new StringField("id", "0", Field.Store.NO));
-            doc1.Add(new KnnFloatVectorField("v", new float[] { 2, 3, 5, 6 }, DOT_PRODUCT));
+            doc1.Add(new StringField("id", "0", Field.Store.No));
+            doc1.Add(new KnnFloatVectorField("v", new float[] { 2, 3, 5, 6 }, VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc1);
             var doc2 = new Document();
-            doc2.Add(new StringField("id", "1", Field.Store.NO));
+            doc2.Add(new StringField("id", "1", Field.Store.No));
             w.AddDocument(doc2);
             w.DeleteDocuments(new Term("id", Convert.ToString(0)));
             w.Commit();
@@ -1348,11 +1346,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             var doc1 = new Document();
-            doc1.Add(new StringField("id", "0", Field.Store.NO));
-            doc1.Add(new KnnByteVectorField("v", new byte[] { 2, 3, 5, 6 }, DOT_PRODUCT));
+            doc1.Add(new StringField("id", "0", Field.Store.No));
+            doc1.Add(new KnnByteVectorField("v", new byte[] { 2, 3, 5, 6 }, VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc1);
             var doc2 = new Document();
-            doc2.Add(new StringField("id", "1", Field.Store.NO));
+            doc2.Add(new StringField("id", "1", Field.Store.No));
             w.AddDocument(doc2);
             w.DeleteDocuments(new Term("id", Convert.ToString(0)));
             w.Commit();
@@ -1394,18 +1392,18 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             0f
         };
         using (Directory dir = NewDirectory())
-        using (IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(3).SetRAMBufferSizeMB(-1)))
+        using (IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance).SetMaxBufferedDocs(3).SetRAMBufferSizeMB(-1)))
         {
             Document doc1 = new Document();
-            doc1.Add(new KnnFloatVectorField(fieldName, v, VectorSimilarityFunction.EUCLIDEAN));
+            doc1.Add(new KnnFloatVectorField(fieldName, v, VectorSimilarityFunction.Euclidean));
             v[0] = 1;
             Document doc2 = new Document();
-            doc2.Add(new KnnFloatVectorField(fieldName, v, VectorSimilarityFunction.EUCLIDEAN));
+            doc2.Add(new KnnFloatVectorField(fieldName, v, VectorSimilarityFunction.Euclidean));
             iw.AddDocument(doc1);
             iw.AddDocument(doc2);
             v[0] = 2;
             Document doc3 = new Document();
-            doc3.Add(new KnnFloatVectorField(fieldName, v, VectorSimilarityFunction.EUCLIDEAN));
+            doc3.Add(new KnnFloatVectorField(fieldName, v, VectorSimilarityFunction.Euclidean));
             iw.AddDocument(doc3);
             iw.ForceMerge(1);
             using (IndexReader reader = DirectoryReader.Open(iw))
@@ -1430,7 +1428,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestSortedIndex()
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
+        iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
         string fieldName = "field";
         using (Directory dir = NewDirectory())
         using (IndexWriter iw = new IndexWriter(dir, iwc))
@@ -1454,7 +1452,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 AssertEquals(1, vectorValues.VectorValue(1)[0], 0);
                 AssertEquals("4", storedFields.Document(iterator.NextDoc())["id"]);
                 AssertEquals(0, vectorValues.VectorValue(2)[0], 0);
-                AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
+                AssertEquals(NoMoreDocs, iterator.NextDoc());
             }
         }
     }
@@ -1462,7 +1460,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestSortedIndexBytes()
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
+        iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
         string fieldName = "field";
         using (Directory dir = NewDirectory())
         using (IndexWriter iw = new IndexWriter(dir, iwc))
@@ -1486,7 +1484,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 AssertEquals(1, vectorValues.VectorValue(1)[0], 0);
                 AssertEquals("4", storedFields.Document(iterator.NextDoc())["id"]);
                 AssertEquals(0, vectorValues.VectorValue(2)[0], 0);
-                AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
+                AssertEquals(NoMoreDocs, iterator.NextDoc());
             }
         }
     }
@@ -1502,13 +1500,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 1,
                 2
             };
-            doc.Add(new KnnFloatVectorField("field1", v, VectorSimilarityFunction.EUCLIDEAN));
-            doc.Add(new KnnFloatVectorField("field2", new float[] { 1, 2, 3, 4 }, VectorSimilarityFunction.EUCLIDEAN));
+            doc.Add(new KnnFloatVectorField("field1", v, VectorSimilarityFunction.Euclidean));
+            doc.Add(new KnnFloatVectorField("field2", new float[] { 1, 2, 3, 4 }, VectorSimilarityFunction.Euclidean));
             iw.AddDocument(doc);
             v[0] = 2;
             iw.AddDocument(doc);
             doc = new Document();
-            doc.Add(new KnnFloatVectorField("field3", new float[] { 1, 2, 3, 4 }, VectorSimilarityFunction.DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField("field3", new float[] { 1, 2, 3, 4 }, VectorSimilarityFunction.DotProduct));
             iw.AddDocument(doc);
             iw.ForceMerge(1);
             using (IndexReader reader = DirectoryReader.Open(iw))
@@ -1522,7 +1520,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 AssertEquals(1F, vectorValues.VectorValue(0)[0], 0);
                 iterator.NextDoc();
                 AssertEquals(2F, vectorValues.VectorValue(1)[0], 0);
-                AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
+                AssertEquals(NoMoreDocs, iterator.NextDoc());
                 FloatVectorValues vectorValues2 = leaf.GetFloatVectorValues("field2");
                 KnnVectorValues.DocIndexIterator it2 = vectorValues2.GetEnumerator();
                 AssertEquals(4, vectorValues2.Dimension());
@@ -1531,14 +1529,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 AssertEquals(2F, vectorValues2.VectorValue(0)[1], 0);
                 it2.NextDoc();
                 AssertEquals(2F, vectorValues2.VectorValue(1)[1], 0);
-                AssertEquals(NO_MORE_DOCS, it2.NextDoc());
+                AssertEquals(NoMoreDocs, it2.NextDoc());
                 FloatVectorValues vectorValues3 = leaf.GetFloatVectorValues("field3");
                 AssertEquals(4, vectorValues3.Dimension());
                 AssertEquals(1, vectorValues3.Size());
                 KnnVectorValues.DocIndexIterator it3 = vectorValues3.GetEnumerator();
                 it3.NextDoc();
                 AssertEquals(1F, vectorValues3.VectorValue(0)[0], 0.1);
-                AssertEquals(NO_MORE_DOCS, it3.NextDoc());
+                AssertEquals(NoMoreDocs, it3.NextDoc());
             }
         }
     }
@@ -1553,10 +1551,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
+            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
         }
         // float32, or float16 when the format supports it
-        bool float16 = RandomVectorEncoding() == VectorEncoding.FLOAT16;
+        bool float16 = RandomVectorEncoding() == VectorEncoding.Float16;
 
         string fieldName = "field";
         using (Directory dir = NewDirectory())
@@ -1645,7 +1643,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
                     while (true)
                     {
-                        if (!((docId = iterator.NextDoc()) != NO_MORE_DOCS))
+                        if (!((docId = iterator.NextDoc()) != NoMoreDocs))
                             break;
                         string idString = storedFields.Document(docId).GetField("id").StringValue();
                         int id = int.Parse(idString);
@@ -1698,7 +1696,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
+            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
         }
 
         string fieldName = "field";
@@ -1773,7 +1771,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
                     while (true)
                     {
-                        if (!((docId = iterator.NextDoc()) != NO_MORE_DOCS))
+                        if (!((docId = iterator.NextDoc()) != NoMoreDocs))
                             break;
                         byte[] v = vectorValues.VectorValue(iterator.Index());
                         AssertEquals(dimension, v.Length);
@@ -1825,7 +1823,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     value = null;
                 }
 
-                Add(iw, fieldName, i, value, VectorSimilarityFunction.EUCLIDEAN);
+                Add(iw, fieldName, i, value, VectorSimilarityFunction.Euclidean);
             }
 
             iw.ForceMerge(1);
@@ -1851,8 +1849,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     int k = 5 + Random().NextInt(45);
                     int visitedLimit = k + Random().NextInt(5);
                     TopDocs results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, AcceptDocs.FromLiveDocs(liveDocs, ctx.Reader().MaxDoc()), visitedLimit);
-                    AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, results.totalHits.relation);
-                    int size = Lucene99HnswVectorsReader.EXHAUSTIVE_BULK_SCORE_ORDS;
+                    AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, results.totalHits.relation);
+                    int size = Lucene99HnswVectorsReader.ExhaustiveBulkScoreOrds;
                     // visit limit is a "best effort" limit given our bulk scoring logic; assert that we are
                     // within
                     // reasonable bounds
@@ -1861,7 +1859,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     k = vectorValues.Size();
                     visitedLimit = k + 30;
                     results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, AcceptDocs.FromLiveDocs(liveDocs, ctx.Reader().MaxDoc()), visitedLimit);
-                    AssertEquals(TotalHitsRelation.EQUAL_TO, results.totalHits.relation);
+                    AssertEquals(TotalHitsRelation.EqualTo, results.totalHits.relation);
                     AssertTrue(results.totalHits.value <= visitedLimit);
                     AssertOffHeapByteSize(ctx.Reader(), fieldName);
                 }
@@ -1904,7 +1902,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 }
 
                 id2value[id] = value;
-                Add(iw, fieldName, id, value, VectorSimilarityFunction.EUCLIDEAN);
+                Add(iw, fieldName, id, value, VectorSimilarityFunction.Euclidean);
             }
 
             using (IndexReader reader = DirectoryReader.Open(iw))
@@ -1924,7 +1922,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
                     while (true)
                     {
-                        if (!((docId = iterator.NextDoc()) != NO_MORE_DOCS))
+                        if (!((docId = iterator.NextDoc()) != NoMoreDocs))
                             break;
                         float[] v = vectorValues.VectorValue(iterator.Index());
                         AssertEquals(dimension, v.Length);
@@ -1991,13 +1989,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
         doc.Add(new NumericDocValuesField("sortkey", Random().NextInt(100)));
         string idString = Convert.ToString(id);
-        doc.Add(new StringField("id", idString, Field.Store.YES));
+        doc.Add(new StringField("id", idString, Field.Store.Yes));
         iw.UpdateDocument(new Term("id", idString), doc);
     }
 
     private void Add(IndexWriter iw, string field, int id, int sortKey, byte[] vector)
     {
-        Add(iw, field, id, sortKey, vector, VectorSimilarityFunction.EUCLIDEAN);
+        Add(iw, field, id, sortKey, vector, VectorSimilarityFunction.Euclidean);
     }
 
     private void Add(IndexWriter iw, string field, int id, int sortKey, byte[] vector, VectorSimilarityFunction similarityFunction)
@@ -2010,14 +2008,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
         doc.Add(new NumericDocValuesField("sortkey", sortKey));
         string idString = Convert.ToString(id);
-        doc.Add(new StringField("id", idString, Field.Store.YES));
+        doc.Add(new StringField("id", idString, Field.Store.Yes));
         Term idTerm = new Term("id", idString);
         iw.UpdateDocument(idTerm, doc);
     }
 
     private void Add(IndexWriter iw, string field, int id, int sortkey, float[] vector)
     {
-        Add(iw, field, id, sortkey, vector, VectorSimilarityFunction.EUCLIDEAN);
+        Add(iw, field, id, sortkey, vector, VectorSimilarityFunction.Euclidean);
     }
 
     private void Add(IndexWriter iw, string field, int id, int sortkey, float[] vector, VectorSimilarityFunction similarityFunction)
@@ -2030,7 +2028,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
         doc.Add(new NumericDocValuesField("sortkey", sortkey));
         string idString = Convert.ToString(id);
-        doc.Add(new StringField("id", idString, Field.Store.YES));
+        doc.Add(new StringField("id", idString, Field.Store.Yes));
         Term idTerm = new Term("id", idString);
         iw.UpdateDocument(idTerm, doc);
     }
@@ -2101,14 +2099,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("v1", RandomNormalizedVector(4), VectorSimilarityFunction.EUCLIDEAN));
+                doc.Add(new KnnFloatVectorField("v1", RandomNormalizedVector(4), VectorSimilarityFunction.Euclidean));
                 w.AddDocument(doc);
-                doc.Add(new KnnFloatVectorField("v2", RandomNormalizedVector(4), VectorSimilarityFunction.EUCLIDEAN));
+                doc.Add(new KnnFloatVectorField("v2", RandomNormalizedVector(4), VectorSimilarityFunction.Euclidean));
                 w.AddDocument(doc);
             }
 
             MemoryStream output = new MemoryStream();
-            CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
+            CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndexLevel.MinLevelForIntegrityChecks, true, true, output);
             AssertEquals(1, status.segmentInfos.Count);
             CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
             // total 3 vector values were indexed:
@@ -2124,10 +2122,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         // make sure we don't accidentally mess up similarity function identifiers by re-ordering their
         // enumerators
-        AssertEquals(0, VectorSimilarityFunction.EUCLIDEAN.Ordinal());
-        AssertEquals(1, VectorSimilarityFunction.DOT_PRODUCT.Ordinal());
-        AssertEquals(2, VectorSimilarityFunction.COSINE.Ordinal());
-        AssertEquals(3, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT.Ordinal());
+        AssertEquals(0, VectorSimilarityFunction.Euclidean.Ordinal());
+        AssertEquals(1, VectorSimilarityFunction.DotProduct.Ordinal());
+        AssertEquals(2, VectorSimilarityFunction.Cosine.Ordinal());
+        AssertEquals(3, VectorSimilarityFunction.MaximumInnerProduct.Ordinal());
         AssertEquals(4, Enum.GetValues<VectorSimilarityFunction>().Length);
     }
 
@@ -2135,9 +2133,9 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         // make sure we don't accidentally mess up vector encoding identifiers by re-ordering their
         // enumerators
-        AssertEquals(0, VectorEncoding.BYTE.Ordinal());
-        AssertEquals(1, VectorEncoding.FLOAT32.Ordinal());
-        AssertEquals(2, VectorEncoding.FLOAT16.Ordinal());
+        AssertEquals(0, VectorEncoding.Byte.Ordinal());
+        AssertEquals(1, VectorEncoding.Float32.Ordinal());
+        AssertEquals(2, VectorEncoding.Float16.Ordinal());
         AssertEquals(3, Enum.GetValues<VectorEncoding>().Length);
     }
 
@@ -2155,7 +2153,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     // randomly add a vector field
                     if (Random().NextInt(4) == 3)
                     {
-                        doc.Add(new KnnFloatVectorField(fieldName, new float[4], VectorSimilarityFunction.EUCLIDEAN));
+                        doc.Add(new KnnFloatVectorField(fieldName, new float[4], VectorSimilarityFunction.Euclidean));
                     }
 
                     w.AddDocument(doc);
@@ -2192,7 +2190,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
                             AssertEquals(vectorDocs[cur], iter.Advance(i));
                             AssertEquals(vectorDocs[cur], iter.DocID());
-                            if (iter.DocID() == NO_MORE_DOCS)
+                            if (iter.DocID() == NoMoreDocs)
                             {
                                 break;
                             }
@@ -2232,7 +2230,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     switch (vectorEncoding)
                     {
-                        case BYTE:
+                        case VectorEncoding.Byte:
                             {
                                 byte[] b = RandomVector8(dim);
                                 fieldValuesCheckSum += b[0];
@@ -2240,7 +2238,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                 break;
                             }
 
-                        case FLOAT16:
+                        case VectorEncoding.Float16:
                             {
                                 short[] v = RandomNormalizedFloat16Vector(dim);
                                 fieldValuesCheckSum += v[0];
@@ -2248,7 +2246,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                             }
 
                             break;
-                        case FLOAT32:
+                        case VectorEncoding.Float32:
                             {
                                 float[] v = RandomNormalizedVector(dim);
                                 fieldValuesCheckSum += v[0];
@@ -2277,7 +2275,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 long sumOrdToDocIds = 0;
                 switch (vectorEncoding)
                 {
-                    case BYTE:
+                    case VectorEncoding.Byte:
                         {
                             foreach (LeafReaderContext ctx in r.Leaves())
                             {
@@ -2287,7 +2285,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                     docCount += byteVectorValues.Size();
                                     StoredFields storedFields = ctx.Reader().StoredFields();
                                     KnnVectorValues.DocIndexIterator iter = byteVectorValues.GetEnumerator();
-                                    for (iter.NextDoc(); iter.DocID() != NO_MORE_DOCS; iter.NextDoc())
+                                    for (iter.NextDoc(); iter.DocID() != NoMoreDocs; iter.NextDoc())
                                     {
                                         int ord = iter.Index();
                                         checksum += byteVectorValues.VectorValue(ord)[0];
@@ -2307,7 +2305,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         }
 
                         break;
-                    case FLOAT16:
+                    case VectorEncoding.Float16:
                         {
                             foreach (LeafReaderContext ctx in r.Leaves())
                             {
@@ -2317,7 +2315,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                     docCount += vectorValues.Size();
                                     StoredFields storedFields = ctx.Reader().StoredFields();
                                     KnnVectorValues.DocIndexIterator iter = vectorValues.GetEnumerator();
-                                    for (iter.NextDoc(); iter.DocID() != NO_MORE_DOCS; iter.NextDoc())
+                                    for (iter.NextDoc(); iter.DocID() != NoMoreDocs; iter.NextDoc())
                                     {
                                         int ord = iter.Index();
                                         checksum += vectorValues.VectorValue(ord)[0];
@@ -2337,7 +2335,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                             break;
                         }
 
-                    case FLOAT32:
+                    case VectorEncoding.Float32:
                         {
                             foreach (LeafReaderContext ctx in r.Leaves())
                             {
@@ -2347,7 +2345,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                     docCount += vectorValues.Size();
                                     StoredFields storedFields = ctx.Reader().StoredFields();
                                     KnnVectorValues.DocIndexIterator iter = vectorValues.GetEnumerator();
-                                    for (iter.NextDoc(); iter.DocID() != NO_MORE_DOCS; iter.NextDoc())
+                                    for (iter.NextDoc(); iter.DocID() != NoMoreDocs; iter.NextDoc())
                                     {
                                         int ord = iter.Index();
                                         checksum += vectorValues.VectorValue(ord)[0];
@@ -2368,7 +2366,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         }
                 }
 
-                AssertEquals("encoding=" + vectorEncoding, fieldValuesCheckSum, checksum, vectorEncoding == VectorEncoding.BYTE ? numDocs * 0.2 : 1E-5);
+                AssertEquals("encoding=" + vectorEncoding.Name(), fieldValuesCheckSum, checksum, vectorEncoding == VectorEncoding.Byte ? numDocs * 0.2 : 1E-5);
                 AssertEquals(fieldDocCount, docCount);
                 AssertEquals(fieldSumDocIDs, sumDocIds);
                 AssertEquals(fieldSumDocIDs, sumOrdToDocIds);
@@ -2411,11 +2409,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
         float eps = (1F / (float)(1 << GetQuantizationBits()));
         VectorSimilarityFunction similarityFunction = RandomSimilarity();
-        IList<float[]> vectors = GetRandomFloatVector(numVectors, dim, similarityFunction == VectorSimilarityFunction.COSINE);
+        IList<float[]> vectors = GetRandomFloatVector(numVectors, dim, similarityFunction == VectorSimilarityFunction.Cosine);
         using (BaseDirectoryWrapper dir = NewDirectory())
         {
             dir.SetCheckIndexOnClose(false);
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NoMergePolicy.Instance).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
@@ -2437,7 +2435,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     if (floatVectorValues.Size() > 0)
                     {
                         KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
-                        for (int docId = iter.NextDoc(); docId != NO_MORE_DOCS; docId = iter.NextDoc())
+                        for (int docId = iter.NextDoc(); docId != NoMoreDocs; docId = iter.NextDoc())
                         {
                             float[] dequantizedVector = floatVectorValues.VectorValue(iter.Index());
                             float mae = 0;
@@ -2490,7 +2488,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             // The raw vector file is emptied below, which CheckIndex rightly rejects.
             dir.SetCheckIndexOnClose(false);
 
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NoMergePolicy.Instance).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
@@ -2536,7 +2534,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 IVectorScorer scorer = floatVectorValues.Scorer(query);
                 AssertNotNull(scorer);
                 DocIdSetIterator iterator = scorer.GetEnumerator();
-                for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())
+                for (int doc = iterator.NextDoc(); doc != NoMoreDocs; doc = iterator.NextDoc())
                 {
                     scores.Put(doc, scorer.Score());
                 }
@@ -2586,7 +2584,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         AssertArrayEquals(new byte[] { 42 }, byteVectors.VectorValue(0));
         AssertEquals(1, iter.NextDoc());
         AssertArrayEquals(new byte[] { 42 }, byteVectors.VectorValue(1));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iter.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, iter.NextDoc());
         FloatVectorValues floatVectors = leafReader.GetFloatVectorValues("float");
         AssertNotNull(floatVectors);
         iter = floatVectors.GetEnumerator();
@@ -2600,7 +2598,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(2, vector.Length);
         AssertEquals(1F, vector[0], 0F);
         AssertEquals(2F, vector[1], 0F);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iter.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, iter.NextDoc());
         IOUtils.Dispose(reader, w2, dir1, dir2);
     }
 
@@ -2615,10 +2613,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         VectorSimilarityFunction[] functions = new[]
         {
-            VectorSimilarityFunction.EUCLIDEAN,
-            VectorSimilarityFunction.COSINE,
-            VectorSimilarityFunction.DOT_PRODUCT,
-            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT
+            VectorSimilarityFunction.Euclidean,
+            VectorSimilarityFunction.Cosine,
+            VectorSimilarityFunction.DotProduct,
+            VectorSimilarityFunction.MaximumInnerProduct
         };
         foreach (VectorSimilarityFunction similarity in functions)
         {
@@ -2666,7 +2664,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 int i = 0;
                 foreach (ScoreDoc scoreDoc in results.scoreDocs)
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("result " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
                     }
@@ -2678,7 +2676,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 i = 0;
                 foreach (ScoreDoc scoreDoc in expected.scoreDocs)
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("expected " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
                     }
@@ -2691,8 +2689,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             int totalResults = testQueries.Length * topK;
-            AssertTrue("codec: " + GetCodec() + "Average recall for " + similarity + " should be at least " + (totalResults * min) + " / " + totalResults + ", got " + recalled, recalled >= (int)(totalResults * min));
-            AssertTrue("Average recall for " + similarity + " should be no more than " + (totalResults * max) + " / " + totalResults + ", got " + recalled, recalled <= (int)(totalResults * max));
+            AssertTrue("codec: " + GetCodec() + "Average recall for " + similarity.Name() + " should be at least " + (totalResults * min) + " / " + totalResults + ", got " + recalled, recalled >= (int)(totalResults * min));
+            AssertTrue("Average recall for " + similarity.Name() + " should be no more than " + (totalResults * max) + " / " + totalResults + ", got " + recalled, recalled <= (int)(totalResults * max));
         }
     }
 
@@ -2729,7 +2727,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     Document doc = new Document();
                     doc.Add(new KnnFloatVectorField(field, ComputeLineEmbedding(line, scratch), vectorSimilarityFunction));
                     doc.Add(new StoredField("text", line));
-                    doc.Add(new StringField("id", file + "." + lineNo, Field.Store.YES));
+                    doc.Add(new StringField("id", file + "." + lineNo, Field.Store.Yes));
                     writer.AddDocument(doc);
                     if (Random().NextBoolean())
                     {
@@ -2772,10 +2770,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         for (int i = 0; i < count; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("other", "value", Field.Store.NO));
+            doc.Add(new StringField("other", "value", Field.Store.No));
             if (idBase != null)
             {
-                doc.Add(new StringField("id", idBase + i, Field.Store.YES));
+                doc.Add(new StringField("id", idBase + i, Field.Store.Yes));
             }
 
             writer.AddDocument(doc);
@@ -2865,19 +2863,19 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         switch (fieldInfo.GetVectorEncoding())
         {
-            case BYTE:
+            case VectorEncoding.Byte:
                 {
                     ByteVectorValues values = leafReader.GetByteVectorValues(fieldInfo.name);
                     return values != null ? values.Size() : 0;
                 }
 
-            case FLOAT16:
+            case VectorEncoding.Float16:
                 {
                     Float16VectorValues values = leafReader.GetFloat16VectorValues(fieldInfo.name);
                     return values != null ? values.Size() : 0;
                 }
 
-            case FLOAT32:
+            case VectorEncoding.Float32:
                 {
                     FloatVectorValues values = leafReader.GetFloatVectorValues(fieldInfo.name);
                     return values != null ? values.Size() : 0;
@@ -2890,7 +2888,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     internal static bool HasQuantized(KnnVectorsReader knnVectorsReader, FieldInfo fieldInfo)
     {
-        if (fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE)
+        if (fieldInfo.GetVectorEncoding() == VectorEncoding.Byte)
         {
             // byte vectors are never auto-quantized
             return false;
@@ -2906,7 +2904,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             return quantReader.GetQuantizedVectorValues(fieldInfo.name) != null;
         }
 
-        string name = knnVectorsReader.GetType().GetSimpleName().ToLowerCase(Locale.ROOT);
+        string name = knnVectorsReader.GetType().GetSimpleName().ToLowerCase(Locale.Root);
         return name.Contains("quantized");
     }
 
@@ -2922,7 +2920,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             return graphProvider.GetGraph(fieldInfo.name) != null && graphProvider.GetGraph(fieldInfo.name).Size() > 0;
         }
 
-        string name = knnVectorsReader.GetType().GetSimpleName().ToLowerCase(Locale.ROOT);
+        string name = knnVectorsReader.GetType().GetSimpleName().ToLowerCase(Locale.Root);
         return name.Contains("hnsw");
     }
 

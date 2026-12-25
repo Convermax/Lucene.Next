@@ -13,7 +13,7 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// The DFR basic models to test.
     /// </summary>
-    private static readonly BasicModel[] BASIC_MODELS = new BasicModel[]
+    private static readonly BasicModel[] BasicModels = new BasicModel[]
     {
         new BasicModelG(),
         new BasicModelIF(),
@@ -23,12 +23,12 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// The DFR aftereffects to test.
     /// </summary>
-    private static readonly AfterEffect[] AFTER_EFFECTS = new AfterEffect[]
+    private static readonly AfterEffect[] AfterEffects = new AfterEffect[]
     {
         new AfterEffectB(),
         new AfterEffectL()
     };
-    private static readonly Normalization[] NORMALIZATIONS = new Normalization[]
+    private static readonly Normalization[] Normalizations = new Normalization[]
     {
         new NormalizationH1(),
         new NormalizationH2(),
@@ -39,7 +39,7 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// The distributions for IB.
     /// </summary>
-    private static readonly Distribution[] DISTRIBUTIONS = new Distribution[]
+    private static readonly Distribution[] Distributions = new Distribution[]
     {
         new DistributionLL(),
         new DistributionSPL()
@@ -47,7 +47,7 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// Lambdas for IB.
     /// </summary>
-    private static readonly Lambda[] LAMBDAS = new Lambda[]
+    private static readonly Lambda[] Lambdas = new Lambda[]
     {
         new LambdaDF(),
         new LambdaTTF()
@@ -55,7 +55,7 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// Independence measures for DFI
     /// </summary>
-    private static readonly Independence[] INDEPENDENCE_MEASURES = new Independence[]
+    private static readonly Independence[] IndependenceMeasures = new Independence[]
     {
         new IndependenceStandardized(),
         new IndependenceSaturated(),
@@ -75,22 +75,22 @@ public class TestSpanSimilarity : LuceneTestCase
         sims.Add(new AxiomaticF3EXP(0.25F, 3));
         sims.Add(new AxiomaticF3LOG(0.25F, 3));
         // TODO: not great that we dup this all with TestSimilarityBase
-        foreach (BasicModel basicModel in BASIC_MODELS)
+        foreach (BasicModel basicModel in BasicModels)
         {
-            foreach (AfterEffect afterEffect in AFTER_EFFECTS)
+            foreach (AfterEffect afterEffect in AfterEffects)
             {
-                foreach (Normalization normalization in NORMALIZATIONS)
+                foreach (Normalization normalization in Normalizations)
                 {
                     sims.Add(new DFRSimilarity(basicModel, afterEffect, normalization));
                 }
             }
         }
 
-        foreach (Distribution distribution in DISTRIBUTIONS)
+        foreach (Distribution distribution in Distributions)
         {
-            foreach (Lambda lambda in LAMBDAS)
+            foreach (Lambda lambda in Lambdas)
             {
-                foreach (Normalization normalization in NORMALIZATIONS)
+                foreach (Normalization normalization in Normalizations)
                 {
                     sims.Add(new IBSimilarity(distribution, lambda, normalization));
                 }
@@ -100,7 +100,7 @@ public class TestSpanSimilarity : LuceneTestCase
         sims.Add(new LMDirichletSimilarity());
         sims.Add(new LMJelinekMercerSimilarity(0.1F));
         sims.Add(new LMJelinekMercerSimilarity(0.7F));
-        foreach (Independence independence in INDEPENDENCE_MEASURES)
+        foreach (Independence independence in IndependenceMeasures)
         {
             sims.Add(new DFISimilarity(independence));
         }
@@ -115,7 +115,7 @@ public class TestSpanSimilarity : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         doc.Add(NewField("foo", "bar", ft));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();

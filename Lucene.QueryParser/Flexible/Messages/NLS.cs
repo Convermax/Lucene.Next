@@ -59,7 +59,7 @@ public class NLS
         string str = GetLocalizedMessage(key, locale);
         if (args.Length > 0)
         {
-            str = new MessageFormat(str, Locale.ROOT).Format(args);
+            str = new MessageFormat(str, Locale.Root).Format(args);
         }
 
         return str;

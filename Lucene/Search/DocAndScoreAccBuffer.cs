@@ -8,15 +8,15 @@ namespace Lucene.Search;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class DocAndScoreAccBuffer
 {
-    private static readonly double[] EMPTY_DOUBLES = new double[0];
+    private static readonly double[] EmptyDoubles = new double[0];
     /// <summary>
     /// Doc IDs
     /// </summary>
-    public int[] docs = IntsRef.EMPTY_INTS;
+    public int[] docs = IntsRef.EmptyInts;
     /// <summary>
     /// Scores
     /// </summary>
-    public double[] scores = EMPTY_DOUBLES;
+    public double[] scores = EmptyDoubles;
     /// <summary>
     /// Number of valid entries in the doc ID and score arrays.
     /// </summary>

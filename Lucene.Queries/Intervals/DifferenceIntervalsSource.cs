@@ -52,8 +52,8 @@ internal abstract class DifferenceIntervalsSource : IntervalsSource
     public override void Visit(string field, QueryVisitor visitor)
     {
         IntervalQuery q = new IntervalQuery(field, this);
-        minuend.Visit(field, visitor.GetSubVisitor(Occur.MUST, q));
-        subtrahend.Visit(field, visitor.GetSubVisitor(Occur.MUST_NOT, q));
+        minuend.Visit(field, visitor.GetSubVisitor(Occur.Must, q));
+        subtrahend.Visit(field, visitor.GetSubVisitor(Occur.MustNot, q));
     }
 
     public override int MinExtent()

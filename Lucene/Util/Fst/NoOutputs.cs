@@ -8,7 +8,7 @@ namespace Lucene.Util.Fst;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class NoOutputs : Outputs<object>
 {
-    internal static readonly object NO_OUTPUT = new Anonymousobject();
+    internal static readonly object noOutput = new Anonymousobject();
     private sealed class Anonymousobject : object
     {
         // NodeHash calls hashCode for this output; we fix this
@@ -36,38 +36,38 @@ public sealed class NoOutputs : Outputs<object>
 
     public override object Common(object output1, object output2)
     {
-        if (Asserts.Enabled && !(output1 == NO_OUTPUT))
+        if (Asserts.Enabled && !(output1 == noOutput))
             throw new InvalidOperationException("output1==NO_OUTPUT");
-        if (Asserts.Enabled && !(output2 == NO_OUTPUT))
+        if (Asserts.Enabled && !(output2 == noOutput))
             throw new InvalidOperationException("output2==NO_OUTPUT");
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override object Subtract(object output, object inc)
     {
-        if (Asserts.Enabled && !(output == NO_OUTPUT))
+        if (Asserts.Enabled && !(output == noOutput))
             throw new InvalidOperationException("output==NO_OUTPUT");
-        if (Asserts.Enabled && !(inc == NO_OUTPUT))
+        if (Asserts.Enabled && !(inc == noOutput))
             throw new InvalidOperationException("inc==NO_OUTPUT");
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override object Add(object prefix, object output)
     {
-        if (Asserts.Enabled && !(prefix == NO_OUTPUT))
+        if (Asserts.Enabled && !(prefix == noOutput))
             throw new InvalidOperationException("got " + prefix);
-        if (Asserts.Enabled && !(output == NO_OUTPUT))
+        if (Asserts.Enabled && !(output == noOutput))
             throw new InvalidOperationException("output==NO_OUTPUT");
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override object Merge(object first, object second)
     {
-        if (Asserts.Enabled && !(first == NO_OUTPUT))
+        if (Asserts.Enabled && !(first == noOutput))
             throw new InvalidOperationException("first==NO_OUTPUT");
-        if (Asserts.Enabled && !(second == NO_OUTPUT))
+        if (Asserts.Enabled && !(second == noOutput))
             throw new InvalidOperationException("second==NO_OUTPUT");
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override void Write(object prefix, DataOutput @out)
@@ -78,12 +78,12 @@ public sealed class NoOutputs : Outputs<object>
     {
         // assert false;
         // return null;
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override object GetNoOutput()
     {
-        return NO_OUTPUT;
+        return noOutput;
     }
 
     public override string OutputToString(object output)

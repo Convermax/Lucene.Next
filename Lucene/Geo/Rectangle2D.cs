@@ -51,15 +51,15 @@ internal sealed class Rectangle2D : IComponent2D
     {
         if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
-            return PointValues.Relation.CELL_OUTSIDE_QUERY;
+            return PointValues.Relation.CellOutsideQuery;
         }
 
         if (IComponent2D.Within(minX, maxX, minY, maxY, this.minX, this.maxX, this.minY, this.maxY))
         {
-            return PointValues.Relation.CELL_INSIDE_QUERY;
+            return PointValues.Relation.CellInsideQuery;
         }
 
-        return PointValues.Relation.CELL_CROSSES_QUERY;
+        return PointValues.Relation.CellCrossesQuery;
     }
 
     public bool IntersectsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
@@ -94,27 +94,27 @@ internal sealed class Rectangle2D : IComponent2D
 
     public WithinRelation WithinPoint(double x, double y)
     {
-        return Contains(x, y) ? WithinRelation.NOTWITHIN : WithinRelation.DISJOINT;
+        return Contains(x, y) ? WithinRelation.Notwithin : WithinRelation.Disjoint;
     }
 
     public WithinRelation WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
-            return WithinRelation.DISJOINT;
+            return WithinRelation.Disjoint;
         }
 
         if (Contains(aX, aY) || Contains(bX, bY))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
         if (ab == true && EdgesIntersect(aX, aY, bX, bY))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
-        return WithinRelation.DISJOINT;
+        return WithinRelation.Disjoint;
     }
 
     public WithinRelation WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
@@ -122,26 +122,26 @@ internal sealed class Rectangle2D : IComponent2D
         // Bounding boxes disjoint?
         if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
-            return WithinRelation.DISJOINT;
+            return WithinRelation.Disjoint;
         }
 
         // Points belong to the shape so if points are inside the rectangle then it cannot be within.
         if (Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY))
         {
-            return WithinRelation.NOTWITHIN;
+            return WithinRelation.Notwithin;
         }
 
         // If any of the edges intersects an edge belonging to the shape then it cannot be within.
-        WithinRelation relation = WithinRelation.DISJOINT;
+        WithinRelation relation = WithinRelation.Disjoint;
         if (EdgesIntersect(aX, aY, bX, bY) == true)
         {
             if (ab == true)
             {
-                return WithinRelation.NOTWITHIN;
+                return WithinRelation.Notwithin;
             }
             else
             {
-                relation = WithinRelation.CANDIDATE;
+                relation = WithinRelation.Candidate;
             }
         }
 
@@ -149,11 +149,11 @@ internal sealed class Rectangle2D : IComponent2D
         {
             if (bc == true)
             {
-                return WithinRelation.NOTWITHIN;
+                return WithinRelation.Notwithin;
             }
             else
             {
-                relation = WithinRelation.CANDIDATE;
+                relation = WithinRelation.Candidate;
             }
         }
 
@@ -161,25 +161,25 @@ internal sealed class Rectangle2D : IComponent2D
         {
             if (ca == true)
             {
-                return WithinRelation.NOTWITHIN;
+                return WithinRelation.Notwithin;
             }
             else
             {
-                relation = WithinRelation.CANDIDATE;
+                relation = WithinRelation.Candidate;
             }
         }
 
         // If any of the rectangle edges crosses a triangle edge that does not belong to the shape
         // then it is a candidate for within
-        if (relation == WithinRelation.CANDIDATE)
+        if (relation == WithinRelation.Candidate)
         {
-            return WithinRelation.CANDIDATE;
+            return WithinRelation.Candidate;
         }
 
         // Check if shape is within the triangle
         if (IComponent2D.PointInTriangle(minX, maxX, minY, maxY, this.minX, this.minY, aX, aY, bX, bY, cX, cY))
         {
-            return WithinRelation.CANDIDATE;
+            return WithinRelation.Candidate;
         }
 
         return relation;
@@ -237,8 +237,8 @@ internal sealed class Rectangle2D : IComponent2D
         return new Rectangle2D(rectangle.minX, rectangle.maxX, rectangle.minY, rectangle.maxY);
     }
 
-    private static readonly double MIN_LON_INCL_QUANTIZE = DecodeLongitude(MIN_LON_ENCODED);
-    private static readonly double MAX_LON_INCL_QUANTIZE = DecodeLongitude(MAX_LON_ENCODED);
+    private static readonly double MinLonInclQuantize = DecodeLongitude(MinLonEncoded);
+    private static readonly double MaxLonInclQuantize = DecodeLongitude(MaxLonEncoded);
     /// <summary>
     /// create a component2D from the provided LatLon rectangle
     /// </summary>
@@ -262,8 +262,8 @@ internal sealed class Rectangle2D : IComponent2D
         {
             // for rectangles that cross the dateline we need to create two components
             IComponent2D[] components = new IComponent2D[2];
-            components[0] = new Rectangle2D(MIN_LON_INCL_QUANTIZE, qMaxLon, qMinLat, qMaxLat);
-            components[1] = new Rectangle2D(qMinLon, MAX_LON_INCL_QUANTIZE, qMinLat, qMaxLat);
+            components[0] = new Rectangle2D(MinLonInclQuantize, qMaxLon, qMinLat, qMaxLat);
+            components[1] = new Rectangle2D(qMinLon, MaxLonInclQuantize, qMinLat, qMaxLat);
             return ComponentTree.Create(components);
         }
         else

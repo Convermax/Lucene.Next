@@ -184,7 +184,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 {
                     SortFieldType sortFieldType = GetSortFieldType(primarySortField);
                     // The index sort optimization is only supported for Type.INT and Type.LONG
-                    if (sortFieldType == SortFieldType.INT || sortFieldType == SortFieldType.LONG)
+                    if (sortFieldType == SortFieldType.Int || sortFieldType == SortFieldType.Long)
                     {
                         object missingValue = primarySortField.GetMissingValue();
                         long missingLongValue = missingValue == null ? 0L : Convert.ToInt64(missingValue, CultureInfo.InvariantCulture);
@@ -318,7 +318,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
     }
 
@@ -452,7 +452,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
     }
 
@@ -613,7 +613,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             {
                 SortFieldType sortFieldType = GetSortFieldType(primarySortField);
                 // The index sort optimization is only supported for Type.INT and Type.LONG
-                if (sortFieldType == SortFieldType.INT || sortFieldType == SortFieldType.LONG)
+                if (sortFieldType == SortFieldType.Int || sortFieldType == SortFieldType.Long)
                 {
                     return GetDocIdSetIterator(primarySortField, sortFieldType, context, numericValues);
                 }
@@ -711,8 +711,8 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     private static ValueComparator LoadComparator(SortField sortField, SortFieldType type, long topValue, LeafReaderContext context)
     {
-        FieldComparator fieldComparator = (FieldComparator)sortField.GetComparator(1, Pruning.NONE);
-        if (type == SortFieldType.INT)
+        FieldComparator fieldComparator = (FieldComparator)sortField.GetComparator(1, Pruning.None);
+        if (type == SortFieldType.Int)
         {
             fieldComparator.SetTopValue((int)topValue);
         }
@@ -808,7 +808,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             }
             else
             {
-                doc = NO_MORE_DOCS;
+                doc = NoMoreDocs;
             }
 
             return doc;

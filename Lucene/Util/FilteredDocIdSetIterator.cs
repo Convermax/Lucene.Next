@@ -47,7 +47,7 @@ internal sealed class FilteredDocIdSetIterator : DocIdSetIterator
     {
         if (target >= maxDoc)
         {
-            doc = NO_MORE_DOCS;
+            doc = NoMoreDocs;
             return doc;
         }
 
@@ -62,7 +62,7 @@ internal sealed class FilteredDocIdSetIterator : DocIdSetIterator
             doc++;
         }
 
-        doc = NO_MORE_DOCS;
+        doc = NoMoreDocs;
         return doc;
     }
 

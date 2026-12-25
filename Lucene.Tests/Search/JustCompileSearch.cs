@@ -6,27 +6,27 @@ namespace Lucene.Search;
 
 internal sealed class JustCompileSearch
 {
-    private static readonly string UNSUPPORTED_MSG = "unsupported: used for back-compat testing only !";
+    private static readonly string UnsupportedMsg = "unsupported: used for back-compat testing only !";
     internal sealed class JustCompileCollector : SimpleCollector
     {
         public override void Collect(int doc)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override void SetScorer(Scorable scorer)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override ScoreMode ScoreMode()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
     }
 
@@ -34,7 +34,7 @@ internal sealed class JustCompileSearch
     {
         public override DocIdSetIterator GetEnumerator()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override long RamBytesUsed()
@@ -47,22 +47,22 @@ internal sealed class JustCompileSearch
     {
         public override int DocID()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override int NextDoc()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override int Advance(int target)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override long Cost()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
     }
 
@@ -70,22 +70,22 @@ internal sealed class JustCompileSearch
     //{
     //    public override void SetTopValue(object value)
     //    {
-    //        throw new NotSupportedException(UNSUPPORTED_MSG);
+    //        throw new NotSupportedException(UnsupportedMsg);
     //    }
 
     //    public override object ObjValue(int slot)
     //    {
-    //        throw new NotSupportedException(UNSUPPORTED_MSG);
+    //        throw new NotSupportedException(UnsupportedMsg);
     //    }
 
     //    public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
     //    {
-    //        throw new NotSupportedException(UNSUPPORTED_MSG);
+    //        throw new NotSupportedException(UnsupportedMsg);
     //    }
 
     //    public override int Compare(int slot1, int slot2)
     //    {
-    //        throw new NotSupportedException(UNSUPPORTED_MSG);
+    //        throw new NotSupportedException(UnsupportedMsg);
     //    }
     //}
 
@@ -93,7 +93,7 @@ internal sealed class JustCompileSearch
     {
         public FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
     }
 
@@ -105,12 +105,12 @@ internal sealed class JustCompileSearch
 
         protected override bool Match(int doc)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override long Cost()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
     }
 
@@ -118,22 +118,22 @@ internal sealed class JustCompileSearch
     {
         public override string ToString(string field)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override void Visit(QueryVisitor visitor)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override bool Equals(Query obj)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override int GetHashCode()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
     }
 
@@ -141,22 +141,22 @@ internal sealed class JustCompileSearch
     {
         public override float Score()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override float GetMaxScore(int upTo)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override int DocID()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override DocIdSetIterator GetEnumerator()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
     }
 
@@ -164,12 +164,12 @@ internal sealed class JustCompileSearch
     {
         public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override long ComputeNorm(FieldInvertState state)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
     }
 
@@ -181,27 +181,27 @@ internal sealed class JustCompileSearch
 
         public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override TopDocs TopDocs()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override TopDocs TopDocs(int start)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override TopDocs TopDocs(int start, int end)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override ScoreMode ScoreMode()
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
     }
 
@@ -213,7 +213,7 @@ internal sealed class JustCompileSearch
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
@@ -225,18 +225,18 @@ internal sealed class JustCompileSearch
         {
             public override Scorer Get(long leadCost)
             {
-                throw new NotSupportedException(UNSUPPORTED_MSG);
+                throw new NotSupportedException(UnsupportedMsg);
             }
 
             public override long Cost()
             {
-                throw new NotSupportedException(UNSUPPORTED_MSG);
+                throw new NotSupportedException(UnsupportedMsg);
             }
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
         {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
+            throw new NotSupportedException(UnsupportedMsg);
         }
     }
 }

@@ -33,7 +33,7 @@ public sealed class Intervals
     /// <item><description><see cref="Multiterm(CompiledAutomaton, string)"/></description></item>
     /// </list>
     /// </summary>
-    public static readonly int DEFAULT_MAX_EXPANSIONS = 128;
+    public static readonly int DefaultMaxExpansions = 128;
     private Intervals()
     {
     }
@@ -148,10 +148,10 @@ public sealed class Intervals
     /// <summary>
     /// Return an <see cref="IntervalsSource"/> over the disjunction of all terms that begin with a prefix
     /// </summary>
-    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the prefix expands to more than <see cref="DEFAULT_MAX_EXPANSIONS"/> terms</exception>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the prefix expands to more than <see cref="DefaultMaxExpansions"/> terms</exception>
     public static IntervalsSource Prefix(BytesRef prefix)
     {
-        return Prefix(prefix, DEFAULT_MAX_EXPANSIONS);
+        return Prefix(prefix, DefaultMaxExpansions);
     }
 
     /// <summary>
@@ -160,7 +160,7 @@ public sealed class Intervals
     /// prefix
     /// </para>
     /// <para>
-    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and memory-intensive
+    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DefaultMaxExpansions"/> can be both slow and memory-intensive
     /// </para>
     /// </summary>
     /// <param name="prefix">the prefix to expand</param>
@@ -175,11 +175,11 @@ public sealed class Intervals
     /// <summary>
     /// Return an <see cref="IntervalsSource"/> over the disjunction of all terms that match a wildcard glob
     /// </summary>
-    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the wildcard glob expands to more than <see cref="DEFAULT_MAX_EXPANSIONS"/> terms</exception>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the wildcard glob expands to more than <see cref="DefaultMaxExpansions"/> terms</exception>
     /// <seealso cref="WildcardQuery">for glob format</seealso>
     public static IntervalsSource Wildcard(BytesRef wildcard)
     {
-        return Wildcard(wildcard, DEFAULT_MAX_EXPANSIONS);
+        return Wildcard(wildcard, DefaultMaxExpansions);
     }
 
     /// <summary>
@@ -188,7 +188,7 @@ public sealed class Intervals
     /// wildcard glob
     /// </para>
     /// <para>
-    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and memory-intensive
+    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DefaultMaxExpansions"/> can be both slow and memory-intensive
     /// </para>
     /// </summary>
     /// <param name="wildcard">the glob to expand</param>
@@ -207,12 +207,12 @@ public sealed class Intervals
     /// expression
     /// </summary>
     /// <param name="regexp">regular expression</param>
-    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the regex expands to more than <see cref="DEFAULT_MAX_EXPANSIONS"/>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the regex expands to more than <see cref="DefaultMaxExpansions"/>
     ///     terms</exception>
     /// <seealso cref="RegexpQuery">for regexp format</seealso>
     public static IntervalsSource Regexp(BytesRef regexp)
     {
-        return Regexp(regexp, DEFAULT_MAX_EXPANSIONS);
+        return Regexp(regexp, DefaultMaxExpansions);
     }
 
     /// <summary>
@@ -221,18 +221,18 @@ public sealed class Intervals
     /// regular expression
     /// </para>
     /// <para>
-    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and memory-intensive
+    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DefaultMaxExpansions"/> can be both slow and memory-intensive
     /// </para>
     /// </summary>
     /// <param name="regexp">regular expression</param>
     /// <param name="maxExpansions">the maximum number of terms to expand to</param>
-    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the regex expands to more than <see cref="DEFAULT_MAX_EXPANSIONS"/>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the regex expands to more than <see cref="DefaultMaxExpansions"/>
     ///     terms</exception>
     /// <seealso cref="RegexpQuery">for regexp format</seealso>
     public static IntervalsSource Regexp(BytesRef regexp, int maxExpansions)
     {
         Automaton automaton = new RegExp(new Term("", regexp).Text()).ToAutomaton();
-        automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        automaton = Operations.Determinize(automaton, Operations.DefaultDeterminizeWorkLimit);
         CompiledAutomaton ca = new CompiledAutomaton(automaton, false, true, false);
         return new MultiTermIntervalsSource(ca, maxExpansions, regexp.Utf8ToString());
     }
@@ -247,11 +247,11 @@ public sealed class Intervals
     ///     an open-ended range at this end</param>
     /// <param name="includeLower">If true, the <c>lowerTerm</c> is included in the range</param>
     /// <param name="includeUpper">If true, the <c>upperTerm</c> is included in the range</param>
-    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the range expands to more than <see cref="DEFAULT_MAX_EXPANSIONS"/>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the range expands to more than <see cref="DefaultMaxExpansions"/>
     ///     terms</exception>
     public static IntervalsSource Range(BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper)
     {
-        return Range(lowerTerm, upperTerm, includeLower, includeUpper, DEFAULT_MAX_EXPANSIONS);
+        return Range(lowerTerm, upperTerm, includeLower, includeUpper, DefaultMaxExpansions);
     }
 
     /// <summary>
@@ -260,7 +260,7 @@ public sealed class Intervals
     /// the given range
     /// </para>
     /// <para>
-    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and memory-intensive
+    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DefaultMaxExpansions"/> can be both slow and memory-intensive
     /// </para>
     /// </summary>
     /// <param name="lowerTerm">The term text at the lower end of the range; can be <c>null</c> to indicate
@@ -290,12 +290,12 @@ public sealed class Intervals
     /// within the specified <c>maxEdits</c> from the provided term.
     /// </summary>
     /// <param name="term">the term to search for</param>
-    /// <param name="maxEdits">must be <c>&gt;= 0</c> and <c>&lt;=</c> <c>LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE</c>, use <c>FuzzyQuery.DefaultMaxEdits</c> for
+    /// <param name="maxEdits">must be <c>&gt;= 0</c> and <c>&lt;=</c> <c>LevenshteinAutomata.MaximumSupportedDistance</c>, use <c>FuzzyQuery.DefaultMaxEdits</c> for
     ///     the default, if needed.</param>
     /// <seealso cref="FuzzyTerm(string, int, int, bool, int)"/>
     public static IntervalsSource FuzzyTerm(string term, int maxEdits)
     {
-        return FuzzyTerm(term, maxEdits, FuzzyQuery.defaultPrefixLength, FuzzyQuery.defaultTranspositions, DEFAULT_MAX_EXPANSIONS);
+        return FuzzyTerm(term, maxEdits, FuzzyQuery.defaultPrefixLength, FuzzyQuery.defaultTranspositions, DefaultMaxExpansions);
     }
 
     /// <summary>
@@ -309,11 +309,11 @@ public sealed class Intervals
     /// </para>
     /// </summary>
     /// <param name="term">the term to search for</param>
-    /// <param name="maxEdits">must be <c>&gt;= 0</c> and <c>&lt;=</c> <c>LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE</c>, use <c>FuzzyQuery.DefaultMaxEdits</c> for
+    /// <param name="maxEdits">must be <c>&gt;= 0</c> and <c>&lt;=</c> <c>LevenshteinAutomata.MaximumSupportedDistance</c>, use <c>FuzzyQuery.DefaultMaxEdits</c> for
     ///     the default, if needed.</param>
     /// <param name="prefixLength">length of common (non-fuzzy) prefix</param>
     /// <param name="maxExpansions">the maximum number of terms to match. Setting <c>maxExpansions</c> to
-    ///     higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and
+    ///     higher than the default value of <see cref="DefaultMaxExpansions"/> can be both slow and
     ///     memory-intensive</param>
     /// <param name="transpositions">true if transpositions should be treated as a primitive edit operation.
     ///     If this is false, comparisons will implement the classic Levenshtein algorithm.</param>
@@ -328,10 +328,10 @@ public sealed class Intervals
     /// </summary>
     /// <param name="ca">an automaton accepting matching terms</param>
     /// <param name="pattern">string representation of the given automaton, mostly used in exception messages</param>
-    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the automaton accepts more than <see cref="DEFAULT_MAX_EXPANSIONS"/> terms</exception>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the automaton accepts more than <see cref="DefaultMaxExpansions"/> terms</exception>
     public static IntervalsSource Multiterm(CompiledAutomaton ca, string pattern)
     {
-        return Multiterm(ca, DEFAULT_MAX_EXPANSIONS, pattern);
+        return Multiterm(ca, DefaultMaxExpansions, pattern);
     }
 
     /// <summary>
@@ -340,7 +340,7 @@ public sealed class Intervals
     /// by the given automaton
     /// </para>
     /// <para>
-    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and memory-intensive
+    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DefaultMaxExpansions"/> can be both slow and memory-intensive
     /// </para>
     /// </summary>
     /// <param name="ca">an automaton accepting matching terms</param>

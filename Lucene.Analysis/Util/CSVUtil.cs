@@ -8,10 +8,10 @@ namespace Lucene.Analysis.Util;
 /// </summary>
 public sealed class CSVUtil
 {
-    private static readonly char QUOTE = '"';
-    private static readonly char COMMA = ',';
-    private static readonly Regex QUOTE_REPLACE_PATTERN = new Regex("^\"([^\"]+)\"$", RegexOptions.Compiled);
-    private static readonly string ESCAPED_QUOTE = "\"\"";
+    private static readonly char Quote = '"';
+    private static readonly char Comma = ',';
+    private static readonly Regex QuoteReplacePattern = new Regex("^\"([^\"]+)\"$", RegexOptions.Compiled);
+    private static readonly string EscapedQuote = "\"\"";
     // no instance!!!
     private CSVUtil()
     {
@@ -31,13 +31,13 @@ public sealed class CSVUtil
         for (int i = 0; i < line.Length; i++)
         {
             char c = line.CharAt(i);
-            if (c == QUOTE)
+            if (c == Quote)
             {
                 insideQuote = !insideQuote;
                 quoteCount++;
             }
 
-            if (c == COMMA && !insideQuote)
+            if (c == Comma && !insideQuote)
             {
                 string value = sb.ToString();
                 value = UnQuoteUnEscape(value);
@@ -65,16 +65,16 @@ public sealed class CSVUtil
         // Unquote
         if (result.IndexOf('"') >= 0)
         {
-            Matcher m = QUOTE_REPLACE_PATTERN.Matcher(original);
+            Matcher m = QuoteReplacePattern.Matcher(original);
             if (m.Matches())
             {
                 result = m.Group(1);
             }
 
             // Unescape
-            if (result.Contains(ESCAPED_QUOTE))
+            if (result.Contains(EscapedQuote))
             {
-                result = result.Replace(ESCAPED_QUOTE, "\"");
+                result = result.Replace(EscapedQuote, "\"");
             }
         }
 
@@ -89,10 +89,10 @@ public sealed class CSVUtil
         string result = original;
         if (result.IndexOf('"') >= 0)
         {
-            result = result.Replace("\"", ESCAPED_QUOTE);
+            result = result.Replace("\"", EscapedQuote);
         }
 
-        if (result.IndexOf(COMMA) >= 0)
+        if (result.IndexOf(Comma) >= 0)
         {
             result = "\"" + result + "\"";
         }

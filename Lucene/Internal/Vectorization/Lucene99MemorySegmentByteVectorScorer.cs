@@ -39,10 +39,10 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : IRandomVectorSco
         CheckInvariants(values.Size(), values.GetVectorByteLength(), input);
         return type switch
         {
-            VectorSimilarityFunction.COSINE => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new CosineScorer(msInput, values, queryVector)),
-            VectorSimilarityFunction.DOT_PRODUCT => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new DotProductScorer(msInput, values, queryVector)),
-            VectorSimilarityFunction.EUCLIDEAN => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new EuclideanScorer(msInput, values, queryVector)),
-            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new MaxInnerProductScorer(msInput, values, queryVector))
+            VectorSimilarityFunction.Cosine => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new CosineScorer(msInput, values, queryVector)),
+            VectorSimilarityFunction.DotProduct => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new DotProductScorer(msInput, values, queryVector)),
+            VectorSimilarityFunction.Euclidean => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new EuclideanScorer(msInput, values, queryVector)),
+            VectorSimilarityFunction.MaximumInnerProduct => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new MaxInnerProductScorer(msInput, values, queryVector))
         };
     }
 
@@ -98,7 +98,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : IRandomVectorSco
         {
             CheckOrdinal(node);
             float raw;
-            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+            if (Constants.NativeDotProductEnabled)
             {
                 raw = NativeVectorUtilSupport.Cosine(query, GetSegment(node));
             }
@@ -122,7 +122,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : IRandomVectorSco
             CheckOrdinal(node);
             // divide by 2 * 2^14 (maximum absolute value of product of 2 signed bytes) * len
             float raw;
-            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+            if (Constants.NativeDotProductEnabled)
             {
                 raw = NativeVectorUtilSupport.DotProduct(query, GetSegment(node));
             }
@@ -145,7 +145,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : IRandomVectorSco
         {
             CheckOrdinal(node);
             float raw;
-            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+            if (Constants.NativeDotProductEnabled)
             {
                 raw = NativeVectorUtilSupport.SquareDistance(query, GetSegment(node));
             }
@@ -168,7 +168,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : IRandomVectorSco
         {
             CheckOrdinal(node);
             float raw;
-            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+            if (Constants.NativeDotProductEnabled)
             {
                 raw = NativeVectorUtilSupport.DotProduct(query, GetSegment(node));
             }

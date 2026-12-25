@@ -12,7 +12,7 @@ public sealed class TestRuleIgnoreTestSuites : TestRule
     /// <summary>
     /// A boolean system property indicating nested suites should be executed normally.
     /// </summary>
-    public static readonly string PROPERTY_RUN_NESTED = "tests.runnested";
+    public static readonly string PropertyRunNested = "tests.runnested";
     public override Statement Apply(Statement s, Description d)
     {
         return new AnonymousStatement(d, s);
@@ -44,6 +44,6 @@ public sealed class TestRuleIgnoreTestSuites : TestRule
     /// </summary>
     public static bool IsRunningNested()
     {
-        return JavaSystem.GetBoolean(PROPERTY_RUN_NESTED);
+        return JavaSystem.GetBoolean(PropertyRunNested);
     }
 }

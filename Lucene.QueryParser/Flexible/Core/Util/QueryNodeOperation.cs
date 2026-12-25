@@ -25,10 +25,10 @@ public sealed class QueryNodeOperation
 
     private enum ANDOperation
     {
-        BOTH,
+        Both,
         Q1,
         Q2,
-        NONE
+        None
     }
 
     /// <summary>
@@ -47,13 +47,13 @@ public sealed class QueryNodeOperation
             return q1;
         ANDOperation op = null;
         if (q1 is AndQueryNode && q2 is AndQueryNode)
-            op = ANDOperation.BOTH;
+            op = ANDOperation.Both;
         else if (q1 is AndQueryNode)
             op = ANDOperation.Q1;
         else if (q2 is AndQueryNode)
             op = ANDOperation.Q2;
         else
-            op = ANDOperation.NONE;
+            op = ANDOperation.None;
         try
         {
             IQueryNode result = null;

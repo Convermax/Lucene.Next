@@ -26,7 +26,7 @@ public abstract class CharTokenizer : Tokenizer
     public CharTokenizer()
     {
         Init();
-        this.maxTokenLen = DEFAULT_MAX_WORD_LEN;
+        this.maxTokenLen = DefaultMaxWordLen;
     }
 
     /// <summary>
@@ -36,7 +36,7 @@ public abstract class CharTokenizer : Tokenizer
     public CharTokenizer(AttributeFactory factory) : base(factory)
     {
         Init();
-        this.maxTokenLen = DEFAULT_MAX_WORD_LEN;
+        this.maxTokenLen = DefaultMaxWordLen;
     }
 
     /// <summary>
@@ -44,14 +44,14 @@ public abstract class CharTokenizer : Tokenizer
     /// </summary>
     /// <param name="factory">the attribute factory to use for this <see cref="Lucene.Analysis.Tokenizer"/></param>
     /// <param name="maxTokenLen">maximum token length the tokenizer will emit. Must be greater than 0 and
-    ///     less than MAX_TOKEN_LENGTH_LIMIT (1024*1024)</param>
+    ///     less than MaxTokenLengthLimit (1024*1024)</param>
     /// <exception cref="ArgumentException">if maxTokenLen is invalid.</exception>
     public CharTokenizer(AttributeFactory factory, int maxTokenLen) : base(factory)
     {
         Init();
-        if (maxTokenLen > MAX_TOKEN_LENGTH_LIMIT || maxTokenLen <= 0)
+        if (maxTokenLen > MaxTokenLengthLimit || maxTokenLen <= 0)
         {
-            throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MAX_TOKEN_LENGTH_LIMIT + " passed: " + maxTokenLen);
+            throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MaxTokenLengthLimit + " passed: " + maxTokenLen);
         }
 
         this.maxTokenLen = maxTokenLen;
@@ -78,7 +78,7 @@ public abstract class CharTokenizer : Tokenizer
     /// </summary>
     public static CharTokenizer FromTokenCharPredicate(Func<int, bool> tokenCharPredicate)
     {
-        return FromTokenCharPredicate(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, tokenCharPredicate);
+        return FromTokenCharPredicate(DefaultTokenAttributeFactory, tokenCharPredicate);
     }
 
     /// <summary>
@@ -132,7 +132,7 @@ public abstract class CharTokenizer : Tokenizer
     /// </summary>
     public static CharTokenizer FromSeparatorCharPredicate(Func<int, bool> separatorCharPredicate)
     {
-        return FromSeparatorCharPredicate(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, separatorCharPredicate);
+        return FromSeparatorCharPredicate(DefaultTokenAttributeFactory, separatorCharPredicate);
     }
 
     /// <summary>
@@ -156,12 +156,12 @@ public abstract class CharTokenizer : Tokenizer
     }
 
     private int offset = 0, bufferIndex = 0, dataLen = 0, finalOffset = 0;
-    public static readonly int DEFAULT_MAX_WORD_LEN = 255;
-    private static readonly int IO_BUFFER_SIZE = 4096;
+    public static readonly int DefaultMaxWordLen = 255;
+    private static readonly int IoBufferSize = 4096;
     private readonly int maxTokenLen;
     private ICharTermAttribute termAtt;
     private IOffsetAttribute offsetAtt;
-    private readonly CharacterBuffer ioBuffer = CharacterUtils.NewCharacterBuffer(IO_BUFFER_SIZE);
+    private readonly CharacterBuffer ioBuffer = CharacterUtils.NewCharacterBuffer(IoBufferSize);
     /// <summary>
     /// Returns true iff a codepoint should be included in a token. This tokenizer generates as tokens
     /// adjacent sequences of codepoints which satisfy this predicate. Codepoints for which this is

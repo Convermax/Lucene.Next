@@ -32,7 +32,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
     {
         suiteFailed = false;
         testFailed = false;
-        scope = LifecycleScope.SUITE;
+        scope = LifecycleScope.Suite;
         envInfoJunit4 = null;
         suppressReproduceLine = RandomizedContext.Current().GetTargetClass().IsAnnotationPresent(typeof(LuceneTestCase.SuppressReproduceLineAttribute));
     }
@@ -40,12 +40,12 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
     public void TestStarted(Description description)
     {
         this.testFailed = false;
-        this.scope = LifecycleScope.TEST;
+        this.scope = LifecycleScope.Test;
     }
 
     public override void TestFailure(Failure failure)
     {
-        if (scope == LifecycleScope.TEST)
+        if (scope == LifecycleScope.Test)
         {
             testFailed = true;
         }
@@ -67,7 +67,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
             }));
         }
 
-        scope = LifecycleScope.SUITE;
+        scope = LifecycleScope.Suite;
         testFailed = false;
     }
 
@@ -109,7 +109,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
             }));
         }
 
-        if (somethingFailed || LuceneTestCase.VERBOSE)
+        if (somethingFailed || LuceneTestCase.Verbose)
         {
             JavaSystem.Err.Println(envInfoJunit4.GetDebuggingInformation());
         }

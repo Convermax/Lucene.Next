@@ -4,7 +4,7 @@ namespace Lucene.Index;
 
 internal class ParallelPostingsArray
 {
-    internal static readonly int BYTES_PER_POSTING = 3 * sizeof(int);
+    internal static readonly int bytesPerPosting = 3 * sizeof(int);
     internal readonly int size;
     // maps term ID to the terms's text start in the bytesHash
     internal readonly int[] textStarts;
@@ -22,7 +22,7 @@ internal class ParallelPostingsArray
 
     internal virtual int BytesPerPosting()
     {
-        return BYTES_PER_POSTING;
+        return bytesPerPosting;
     }
 
     internal virtual ParallelPostingsArray NewInstance(int size)

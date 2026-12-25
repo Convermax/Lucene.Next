@@ -33,7 +33,7 @@ public class TestEmptyTokenStream : BaseTokenStreamTestCase
         TokenStream ts = new EmptyTokenStream();
         AssertFalse(ts.HasAttribute(typeof(ITermToBytesRefAttribute)));
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.YES));
+        doc.Add(new StringField("id", "0", Field.Store.Yes));
         doc.Add(new TextField("description", ts));
         // this should not fail because we have no TermToBytesRefAttribute
         writer.AddDocument(doc);

@@ -24,7 +24,7 @@ namespace Lucene.Util.Fst;
 internal sealed class FSTSuffixNodeCache<T> : IAccountable
     where T : class
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(FSTSuffixNodeCache<T>));
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(FSTSuffixNodeCache<T>));
 
     // primary table -- we add nodes into this until it reaches the requested tableSizeLimit/2, then
     // we move it to fallback
@@ -135,7 +135,7 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
                     nodeAddress = fstCompiler.AddNode(nodeIn);
                     // we use 0 as empty marker in hash table, so it better be impossible to get a frozen node
                     // at 0:
-                    if (Asserts.Enabled && !(nodeAddress != FST.FINAL_END_NODE && nodeAddress != FST.NON_FINAL_END_NODE))
+                    if (Asserts.Enabled && !(nodeAddress != FST.FinalEndNode && nodeAddress != FST.NonFinalEndNode))
                         throw new InvalidOperationException("nodeAddress!=FST.FINAL_END_NODE&&nodeAddress!=FST.NON_FINAL_END_NODE");
                     primaryTable.SetNodeAddress(hashSlot, nodeAddress);
                     primaryTable.CopyNodeBytes(hashSlot, fstCompiler.scratchBytes.GetBytes(), fstCompiler.scratchBytes.GetPosition());
@@ -215,7 +215,7 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
 
     public long RamBytesUsed()
     {
-        long ramBytesUsed = BASE_RAM_BYTES + primaryTable.RamBytesUsed();
+        long ramBytesUsed = BaseRamBytes + primaryTable.RamBytesUsed();
         if (fallbackTable != null)
         {
             ramBytesUsed += fallbackTable.RamBytesUsed();
@@ -249,12 +249,12 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
         private readonly ByteBlockPoolReverseBytesReader bytesReader;
         // 256K blocks, but note that the final block is sized only as needed so it won't use the full
         // block size when just a few elements were written to it
-        private static readonly int BLOCK_SIZE_BYTES = 1 << 18;
+        private static readonly int BlockSizeBytes = 1 << 18;
         public PagedGrowableHash(FSTSuffixNodeCache<T> pclass)
         {
             this.pclass = pclass;
-            fstNodeAddress = new PagedGrowableWriter(16, BLOCK_SIZE_BYTES, 8, PackedInts.COMPACT);
-            copiedNodeAddress = new PagedGrowableWriter(16, BLOCK_SIZE_BYTES, 8, PackedInts.COMPACT);
+            fstNodeAddress = new PagedGrowableWriter(16, BlockSizeBytes, 8, PackedInts.Compact);
+            copiedNodeAddress = new PagedGrowableWriter(16, BlockSizeBytes, 8, PackedInts.Compact);
             mask = 15;
             copiedNodes = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
             bytesReader = new ByteBlockPoolReverseBytesReader(copiedNodes);
@@ -263,8 +263,8 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
         public PagedGrowableHash(long lastNodeAddress, long size, FSTSuffixNodeCache<T> pclass)
         {
             this.pclass = pclass;
-            fstNodeAddress = new PagedGrowableWriter(size, BLOCK_SIZE_BYTES, PackedInts.BitsRequired(lastNodeAddress), PackedInts.COMPACT);
-            copiedNodeAddress = new PagedGrowableWriter(size, BLOCK_SIZE_BYTES, 8, PackedInts.COMPACT);
+            fstNodeAddress = new PagedGrowableWriter(size, BlockSizeBytes, PackedInts.BitsRequired(lastNodeAddress), PackedInts.Compact);
+            copiedNodeAddress = new PagedGrowableWriter(size, BlockSizeBytes, 8, PackedInts.Compact);
             mask = size - 1;
             if (Asserts.Enabled && !((mask & size) == 0))
                 throw new InvalidOperationException("size must be a power-of-2; got size=" + size + " mask=" + mask);
@@ -350,8 +350,8 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
             // lastNodeAddress?
             // double hash table size on each rehash
             long newSize = 2 * fstNodeAddress.Size();
-            PagedGrowableWriter newCopiedNodeAddress = new PagedGrowableWriter(newSize, BLOCK_SIZE_BYTES, PackedInts.BitsRequired(copiedNodes.GetPosition()), PackedInts.COMPACT);
-            PagedGrowableWriter newFSTNodeAddress = new PagedGrowableWriter(newSize, BLOCK_SIZE_BYTES, PackedInts.BitsRequired(lastNodeAddress), PackedInts.COMPACT);
+            PagedGrowableWriter newCopiedNodeAddress = new PagedGrowableWriter(newSize, BlockSizeBytes, PackedInts.BitsRequired(copiedNodes.GetPosition()), PackedInts.Compact);
+            PagedGrowableWriter newFSTNodeAddress = new PagedGrowableWriter(newSize, BlockSizeBytes, PackedInts.BitsRequired(lastNodeAddress), PackedInts.Compact);
             long newMask = newFSTNodeAddress.Size() - 1;
             for (long idx = 0; idx < fstNodeAddress.Size(); idx++)
             {
@@ -433,7 +433,7 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
                 // sparse or dense
                 switch (this.pclass.scratchArc.NodeFlags())
                 {
-                    case FST.ARCS_FOR_BINARY_SEARCH:
+                    case FST.ArcsForBinarySearch:
                         // sparse
                         if (node.numArcs != this.pclass.scratchArc.NumArcs())
                         {
@@ -441,7 +441,7 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
                         }
 
                         break;
-                    case FST.ARCS_FOR_DIRECT_ADDRESSING:
+                    case FST.ArcsForDirectAddressing:
                         // dense -- compare both the number of labels allocated in the array (some of which may
                         // not actually be arcs), and the number of arcs
                         if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs() || node.numArcs != FST.Arc<T>.BitTable.CountBits(this.pclass.scratchArc, @in))
@@ -450,7 +450,7 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
                         }
 
                         break;
-                    case FST.ARCS_FOR_CONTINUOUS:
+                    case FST.ArcsForContinuous:
                         if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs())
                         {
                             return -1;

@@ -27,7 +27,7 @@ public class UniformSplitTermsReader : FieldsProducer
     /// <param name = "dictionaryOnHeap">Whether to force loading the terms dictionary on-heap. By default it is
     ///     kept off-heap without impact on performance. If block encoding/decoding is used, then the
     ///     dictionary is always loaded on-heap whatever this parameter value is.</param>
-    public UniformSplitTermsReader(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(postingsReader, state, blockDecoder, dictionaryOnHeap, FieldMetadata.Serializer.INSTANCE, NAME, VERSION_START, VERSION_CURRENT, TERMS_BLOCKS_EXTENSION, TERMS_DICTIONARY_EXTENSION)
+    public UniformSplitTermsReader(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(postingsReader, state, blockDecoder, dictionaryOnHeap, FieldMetadata.Serializer.Instance, FormatName, VersionStart, VersionCurrent, TermsBlocksExtension, TermsDictionaryExtension)
     {
     }
 
@@ -91,7 +91,7 @@ public class UniformSplitTermsReader : FieldsProducer
             throw new CorruptIndexException("Illegal number of fields= " + numFields, indexInput);
         }
 
-        return (blockDecoder != null && version >= VERSION_ENCODABLE_FIELDS_METADATA) ? ReadEncodedFieldsMetadata(numFields, indexInput, blockDecoder, fieldInfos, fieldMetadataReader, maxNumDocs) : ReadUnencodedFieldsMetadata(numFields, indexInput, fieldInfos, fieldMetadataReader, maxNumDocs);
+        return (blockDecoder != null && version >= VersionEncodableFieldsMetadata) ? ReadEncodedFieldsMetadata(numFields, indexInput, blockDecoder, fieldInfos, fieldMetadataReader, maxNumDocs) : ReadUnencodedFieldsMetadata(numFields, indexInput, fieldInfos, fieldMetadataReader, maxNumDocs);
     }
 
     protected virtual ICollection<FieldMetadata> ReadEncodedFieldsMetadata(int numFields, DataInput metadataInput, BlockDecoder blockDecoder, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)

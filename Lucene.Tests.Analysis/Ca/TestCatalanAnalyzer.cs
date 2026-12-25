@@ -54,7 +54,7 @@ public class TestCatalanAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         CatalanAnalyzer a = new CatalanAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 }

@@ -11,7 +11,7 @@ public class TestSortRandom : LuceneTestCase
 {
     public virtual void TestRandomStringSort()
     {
-        TestRandomStringSort(SortFieldType.STRING);
+        TestRandomStringSort(SortFieldType.String);
     }
 
     private void TestRandomStringSort(SortFieldType type)
@@ -23,7 +23,7 @@ public class TestSortRandom : LuceneTestCase
         bool allowDups = random.NextBoolean();
         HashSet<string> seen = new HashSet<string>();
         int maxLength = TestUtil.NextInt(random, 5, 100);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: NUM_DOCS=" + NUM_DOCS + " maxLength=" + maxLength + " allowDups=" + allowDups);
         }
@@ -58,7 +58,7 @@ public class TestSortRandom : LuceneTestCase
                     seen.Add(subs);
                 }
 
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  " + numDocs + ": s=" + subs);
                 }
@@ -70,7 +70,7 @@ public class TestSortRandom : LuceneTestCase
             else
             {
                 br = null;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  " + numDocs + ": <missing>");
                 }
@@ -91,7 +91,7 @@ public class TestSortRandom : LuceneTestCase
 
         IndexReader r = writer.GetReader();
         writer.Dispose();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("  reader=" + r);
         }
@@ -105,7 +105,7 @@ public class TestSortRandom : LuceneTestCase
             SortField sf;
             bool sortMissingLast;
             sortMissingLast = Random().NextBoolean();
-            sf = new SortField("stringdv", type, reverse, sortMissingLast ? SortField.STRING_LAST : null);
+            sf = new SortField("stringdv", type, reverse, sortMissingLast ? SortField.StringLast : null);
             Sort sort;
             if (random.NextBoolean())
             {
@@ -113,13 +113,13 @@ public class TestSortRandom : LuceneTestCase
             }
             else
             {
-                sort = new Sort(sf, SortField.FIELD_DOC);
+                sort = new Sort(sf, SortField.FieldDoc);
             }
 
             int hitCount = TestUtil.NextInt(random, 1, r.MaxDoc() + 20);
             RandomQuery f = new RandomQuery(random.NextInt(), random.NextFloat(), docValues);
             hits = s.Search(f, hitCount, sort, false);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " " + hits.totalHits + " hits; topN=" + hitCount + "; reverse=" + reverse + "; sortMissingLast=" + sortMissingLast + " sort=" + sort);
             }
@@ -132,7 +132,7 @@ public class TestSortRandom : LuceneTestCase
             }
 
             IList<BytesRef> expected = f.matchValues;
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  expected:");
                 for (int idx = 0; idx < expected.Count; idx++)
@@ -146,7 +146,7 @@ public class TestSortRandom : LuceneTestCase
                 }
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  actual:");
                 StoredFields storedFields = s.StoredFields();

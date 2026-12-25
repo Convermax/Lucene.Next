@@ -11,7 +11,7 @@ public class TestStressIndexing : LuceneTestCase
     private abstract class TimedThread : ThreadWrapper
     {
         internal volatile bool failed;
-        private static readonly int RUN_ITERATIONS = TEST_NIGHTLY ? AtLeast(100) : AtLeast(20);
+        private static readonly int RunIterations = TestNightly ? AtLeast(100) : AtLeast(20);
         private readonly TimedThread[] allThreads;
         public abstract void DoWork();
         internal TimedThread(TimedThread[] threads)
@@ -30,7 +30,7 @@ public class TestStressIndexing : LuceneTestCase
                         break;
                     DoWork();
                 }
-                while (++iterations < RUN_ITERATIONS);
+                while (++iterations < RunIterations);
             }
             catch (Exception e)
             {
@@ -68,8 +68,8 @@ public class TestStressIndexing : LuceneTestCase
             {
                 Document d = new Document();
                 int n = Random().NextInt();
-                d.Add(NewStringField("id", Convert.ToString(nextID++), Field.Store.YES));
-                d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.NO));
+                d.Add(NewStringField("id", Convert.ToString(nextID++), Field.Store.Yes));
+                d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.No));
                 writer.AddDocument(d);
             }
 
@@ -108,7 +108,7 @@ public class TestStressIndexing : LuceneTestCase
      */
     public virtual void RunStressTest(Directory directory, MergeScheduler mergeScheduler)
     {
-        IndexWriter modifier = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(10).SetMergeScheduler(mergeScheduler));
+        IndexWriter modifier = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(10).SetMergeScheduler(mergeScheduler));
         modifier.Commit();
         TimedThread[] threads = new TimedThread[4];
         int numThread = 0;
@@ -142,7 +142,7 @@ public class TestStressIndexing : LuceneTestCase
     public virtual void TestStressIndexAndSearching()
     {
         Directory directory;
-        if (TEST_NIGHTLY)
+        if (TestNightly)
         {
             directory = NewMaybeVirusCheckingDirectory();
         }

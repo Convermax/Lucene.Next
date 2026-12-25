@@ -29,7 +29,7 @@ public abstract class InPlaceMergeSorter : Sorter
 
     internal virtual void MergeSort(int from, int to)
     {
-        if (to - from < BINARY_SORT_THRESHOLD)
+        if (to - from < BinarySortThreshold)
         {
             BinarySort(from, to);
         }

@@ -18,9 +18,9 @@ public class TestWildcardRandom : LuceneTestCase
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
         Document doc = new Document();
-        Field field = NewStringField("field", "", Field.Store.NO);
+        Field field = NewStringField("field", "", Field.Store.No);
         doc.Add(field);
-        NumberFormat df = new DecimalFormat("000", new DecimalFormatSymbols(Locale.ROOT));
+        NumberFormat df = new DecimalFormat("000", new DecimalFormatSymbols(Locale.Root));
         for (int i = 0; i < 1000; i++)
         {
             field.SetStringValue(df.Format(i));
@@ -30,7 +30,7 @@ public class TestWildcardRandom : LuceneTestCase
         reader = writer.GetReader();
         searcher = NewSearcher(reader);
         writer.Dispose();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: setUp searcher=" + searcher);
         }
@@ -64,7 +64,7 @@ public class TestWildcardRandom : LuceneTestCase
     {
         // TODO: run with different rewrites
         string filledPattern = FillPattern(pattern);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: run wildcard pattern=" + pattern + " filled=" + filledPattern);
         }

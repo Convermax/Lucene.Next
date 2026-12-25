@@ -30,7 +30,7 @@ public abstract class QueryRescorer : Rescorer
         Arrays.Sort(hits, WrapperUtils.Create<ScoreDoc>((a, b) => a.doc - b.doc));
         IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
         Query rewritten = searcher.Rewrite(query);
-        Weight weight = searcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+        Weight weight = searcher.CreateWeight(rewritten, ScoreMode.Complete, 1);
         // Now merge sort docIDs from hits, with reader's leaves:
         int hitUpto = 0;
         int readerUpto = -1;

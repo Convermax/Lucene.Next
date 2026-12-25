@@ -36,7 +36,7 @@ public abstract class AnalyzerWrapper : Analyzer
     /// instantiating this subclass: <c>super(delegate.getReuseStrategy());</c>.
     /// </para>
     /// <para>
-    /// If you choose different analyzers per field, use <c>PER_FIELD_REUSE_STRATEGY</c>.
+    /// If you choose different analyzers per field, use <c>PerFieldReuseStrategy</c>.
     /// </para>
     /// </summary>
     /// <remarks>See <c>GetReuseStrategy()</c></remarks>

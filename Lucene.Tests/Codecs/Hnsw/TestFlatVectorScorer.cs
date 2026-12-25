@@ -4,7 +4,6 @@ using Lucene.Index;
 using Lucene.Internal.Vectorization;
 using Lucene.Store;
 using Lucene.Util.Hnsw;
-using static Lucene.Index.VectorSimilarityFunction;
 using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Codecs.Hnsw;
@@ -15,7 +14,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     public static IEnumerable<object[]> ParametersFactory()
     {
-        var scorers = ListUtils.Of(DefaultFlatVectorScorer.INSTANCE, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer(), MaybePanamaOrNativeProvider().GetLucene99FlatVectorsScorer());
+        var scorers = ListUtils.Of(DefaultFlatVectorScorer.Instance, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer(), MaybePanamaOrNativeProvider().GetLucene99FlatVectorsScorer());
         var dirs = ListUtils.Of<Func<Directory>>(() => TestFlatVectorScorer.NewDirectory(), () => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-")), () => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"), 1024));
         IList<object[]> objs = new List<object[]>();
         foreach (var scorer in scorers)
@@ -64,15 +63,15 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         string fileName = "testMultipleByteScorers";
         using (Directory dir = newDirectory())
         {
-            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.Default))
             {
                 @out.WriteBytes(Concat(vec0, vec1, vec2), 0, vec0.Length * 3);
             }
 
-            using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput(fileName, IOContext.Default))
             {
-                var vectorValues = ByteVectorValues(4, 3, @in, EUCLIDEAN, flatVectorsScorer);
-                var ss = flatVectorsScorer.GetRandomVectorScorerSupplier(EUCLIDEAN, vectorValues);
+                var vectorValues = ByteVectorValues(4, 3, @in, VectorSimilarityFunction.Euclidean, flatVectorsScorer);
+                var ss = flatVectorsScorer.GetRandomVectorScorerSupplier(VectorSimilarityFunction.Euclidean, vectorValues);
                 var scorerAgainstOrd0 = ss.Scorer();
                 scorerAgainstOrd0.SetScoringOrdinal(0);
                 var firstScore = scorerAgainstOrd0.Score(1);
@@ -113,15 +112,15 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         string fileName = "testMultipleFloatScorers";
         using (Directory dir = newDirectory())
         {
-            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.Default))
             {
                 @out.WriteBytes(Concat(vec0, vec1, vec2), 0, vec0.Length * sizeof(float) * 3);
             }
 
-            using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput(fileName, IOContext.Default))
             {
-                var vectorValues = FloatVectorValues(4, 3, @in, EUCLIDEAN, flatVectorsScorer);
-                var ss = flatVectorsScorer.GetRandomVectorScorerSupplier(EUCLIDEAN, vectorValues);
+                var vectorValues = FloatVectorValues(4, 3, @in, VectorSimilarityFunction.Euclidean, flatVectorsScorer);
+                var ss = flatVectorsScorer.GetRandomVectorScorerSupplier(VectorSimilarityFunction.Euclidean, vectorValues);
                 var scorerAgainstOrd0 = ss.Scorer();
                 scorerAgainstOrd0.SetScoringOrdinal(0);
                 var firstScore = scorerAgainstOrd0.Score(1);
@@ -141,14 +140,14 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         string fileName = "testCheckByteDimensions";
         using (Directory dir = newDirectory())
         {
-            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.Default))
             {
                 @out.WriteBytes(vec0, 0, vec0.Length);
             }
 
-            using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput(fileName, IOContext.Default))
             {
-                foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+                foreach (var sim in ListUtils.Of(VectorSimilarityFunction.Cosine, VectorSimilarityFunction.DotProduct, VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.MaximumInnerProduct))
                 {
                     var vectorValues = ByteVectorValues(4, 1, @in, sim, flatVectorsScorer);
                     ExpectThrows<ArgumentException>(typeof(ArgumentException), () => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new byte[5]));
@@ -165,14 +164,14 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         string fileName = "testCheckFloatDimensions";
         using (Directory dir = newDirectory())
         {
-            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.Default))
             {
                 @out.WriteBytes(Concat(vec0), 0, vec0.Length * sizeof(float));
             }
 
-            using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput(fileName, IOContext.Default))
             {
-                foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+                foreach (var sim in ListUtils.Of(VectorSimilarityFunction.Cosine, VectorSimilarityFunction.DotProduct, VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.MaximumInnerProduct))
                 {
                     var vectorValues = FloatVectorValues(4, 1, @in, sim, flatVectorsScorer);
                     ExpectThrows<ArgumentException>(typeof(ArgumentException), () => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new float[5]));
@@ -190,7 +189,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         string fileName = "testBulkScorerBytes";
         using (Directory dir = newDirectory())
         {
-            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.Default))
             {
                 for (int i = 0; i < size; i++)
                 {
@@ -199,11 +198,11 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
                 }
             }
 
-            using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput(fileName, IOContext.Default))
             {
                 if (Asserts.Enabled && !(@in.Length() == (long)dims * size * sizeof(byte)))
                     throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(byte)");
-                foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+                foreach (var sim in ListUtils.Of(VectorSimilarityFunction.Cosine, VectorSimilarityFunction.DotProduct, VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.MaximumInnerProduct))
                 {
                     var values = ByteVectorValues(dims, size, @in, sim, flatVectorsScorer);
                     AssertBulkEqualsNonBulk(values, sim, flatVectorsScorer);
@@ -224,7 +223,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         string fileName = "testBulkScorerFloats";
         using (Directory dir = newDirectory())
         {
-            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.Default))
             {
                 for (int i = 0; i < size; i++)
                 {
@@ -233,11 +232,11 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
                 }
             }
 
-            using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput(fileName, IOContext.Default))
             {
                 if (Asserts.Enabled && !(@in.Length() == (long)dims * size * sizeof(float)))
                     throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(float)");
-                foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+                foreach (var sim in ListUtils.Of(VectorSimilarityFunction.Cosine, VectorSimilarityFunction.DotProduct, VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.MaximumInnerProduct))
                 {
                     var values = FloatVectorValues(dims, size, @in, sim, flatVectorsScorer);
                     AssertBulkEqualsNonBulk(values, sim, flatVectorsScorer);
@@ -261,7 +260,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         }
 
         var values = Lucene.Index.FloatVectorValues.FromFloats(vectors, dims);
-        foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+        foreach (var sim in ListUtils.Of(VectorSimilarityFunction.Cosine, VectorSimilarityFunction.DotProduct, VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.MaximumInnerProduct))
         {
             AssertBulkEqualsNonBulk(values, sim, flatVectorsScorer);
             AssertBulkEqualsNonBulkSupplier(values, sim, flatVectorsScorer);
@@ -274,10 +273,10 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         int dims = values.Dimension();
         int size = values.Size();
         float delta = 1E-3F * size;
-        var scorer = values.GetEncoding() == VectorEncoding.BYTE ? flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomByteVector(dims)) : flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomFloatVector(dims));
+        var scorer = values.GetEncoding() == VectorEncoding.Byte ? flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomByteVector(dims)) : flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomFloatVector(dims));
         int[] indices = RandomIndices(size);
         float[] expectedScores = new float[size];
-        float expectedMaxScore = Float.NEGATIVE_INFINITY;
+        float expectedMaxScore = Float.NegativeInfinity;
         for (int i = 0; i < size; i++)
         {
             expectedScores[i] = scorer.Score(indices[i]);
@@ -322,10 +321,10 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         float delta = 1E-3F * size;
         var targetNode = Random().NextInt(size);
         int[] indices = RandomIndices(size);
-        var defaultScorer = DefaultFlatVectorScorer.INSTANCE.GetRandomVectorScorerSupplier(sim, values).Scorer();
+        var defaultScorer = DefaultFlatVectorScorer.Instance.GetRandomVectorScorerSupplier(sim, values).Scorer();
         defaultScorer.SetScoringOrdinal(targetNode);
         float[] expectedScores = new float[size];
-        float expectedMaxScore = Float.NEGATIVE_INFINITY;
+        float expectedMaxScore = Float.NegativeInfinity;
         for (int i = 0; i < size; i++)
         {
             expectedScores[i] = defaultScorer.Score(indices[i]);

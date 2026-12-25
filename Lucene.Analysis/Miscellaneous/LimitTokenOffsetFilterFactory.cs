@@ -25,15 +25,15 @@ public class LimitTokenOffsetFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "limitTokenOffset";
-    public static readonly string MAX_START_OFFSET = "maxStartOffset";
-    public static readonly string CONSUME_ALL_TOKENS_KEY = "consumeAllTokens";
+    public static readonly string Name = "limitTokenOffset";
+    public static readonly string MaxStartOffset = "maxStartOffset";
+    public static readonly string ConsumeAllTokensKey = "consumeAllTokens";
     private int maxStartOffset;
     private bool consumeAllTokens;
     public LimitTokenOffsetFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        maxStartOffset = RequireInt(args, MAX_START_OFFSET);
-        consumeAllTokens = GetBoolean(args, CONSUME_ALL_TOKENS_KEY, false);
+        maxStartOffset = RequireInt(args, MaxStartOffset);
+        consumeAllTokens = GetBoolean(args, ConsumeAllTokensKey, false);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

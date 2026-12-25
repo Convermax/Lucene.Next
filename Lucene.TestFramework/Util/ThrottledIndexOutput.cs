@@ -5,7 +5,7 @@ namespace Lucene.Tests.Util;
 
 public class ThrottledIndexOutput : FilterIndexOutput
 {
-    public static readonly int DEFAULT_MIN_WRITTEN_BYTES = 1024;
+    public static readonly int DefaultMinWrittenBytes = 1024;
     private readonly int bytesPerSecond;
     private long flushDelayMillis;
     private long closeDelayMillis;
@@ -19,7 +19,7 @@ public class ThrottledIndexOutput : FilterIndexOutput
         return new ThrottledIndexOutput(bytesPerSecond, flushDelayMillis, closeDelayMillis, seekDelayMillis, minBytesWritten, @out);
     }
 
-    public ThrottledIndexOutput(int bytesPerSecond, long delayInMillis, IndexOutput @out) : this(bytesPerSecond, delayInMillis, delayInMillis, delayInMillis, DEFAULT_MIN_WRITTEN_BYTES, @out)
+    public ThrottledIndexOutput(int bytesPerSecond, long delayInMillis, IndexOutput @out) : this(bytesPerSecond, delayInMillis, delayInMillis, delayInMillis, DefaultMinWrittenBytes, @out)
     {
     }
 
@@ -82,7 +82,7 @@ public class ThrottledIndexOutput : FilterIndexOutput
             if (actualBps > bytesPerSecond)
             {
                 long expected = (pendingBytes * 1000L / bytesPerSecond);
-                long delay = expected - TimeUnit.NANOSECONDS.ToMillis(timeElapsed);
+                long delay = expected - TimeUnit.Nanoseconds.ToMillis(timeElapsed);
                 pendingBytes = 0;
                 timeElapsed = 0;
                 return delay;

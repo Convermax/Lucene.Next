@@ -27,7 +27,7 @@ public class UpperCaseFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "uppercase";
+    public static readonly string Name = "uppercase";
     /// <summary>
     /// Creates a new UpperCaseFilterFactory
     /// </summary>

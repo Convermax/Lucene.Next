@@ -27,7 +27,7 @@ public class TestCorePlusExtensionsParser : TestCorePlusQueriesParser
     {
         Query q = Parse("FuzzyLikeThisQuery.xml");
         // show rewritten fuzzyLikeThisQuery - see what is being matched on
-        if (VERBOSE)
+        if (Verbose)
         {
             System.@out.Println(Rewrite(q));
         }

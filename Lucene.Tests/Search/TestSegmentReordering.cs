@@ -10,18 +10,18 @@ public class TestSegmentReordering : LuceneTestCase
     public virtual void TestSingleValuedNumericSorts()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
         IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 500; i++)
         {
             Document doc = new Document();
-            doc.Add(new LongField("long_points", i, Field.Store.NO));
+            doc.Add(new LongField("long_points", i, Field.Store.No));
             doc.Add(NumericDocValuesField.IndexedField("long_skipper", i));
-            doc.Add(new DoubleField("double_points", i * 1.5, Field.Store.NO));
+            doc.Add(new DoubleField("double_points", i * 1.5, Field.Store.No));
             doc.Add(NumericDocValuesField.IndexedField("double_skipper", NumericUtils.DoubleToSortableLong(i * 1.5)));
-            doc.Add(new IntField("int_points", i, Field.Store.NO));
+            doc.Add(new IntField("int_points", i, Field.Store.No));
             doc.Add(NumericDocValuesField.IndexedField("int_skipper", i));
-            doc.Add(new FloatField("float_points", i * 1.5F, Field.Store.NO));
+            doc.Add(new FloatField("float_points", i * 1.5F, Field.Store.No));
             doc.Add(NumericDocValuesField.IndexedField("float_skipper", NumericUtils.FloatToSortableInt(i * 1.5F)));
             writer.AddDocument(doc);
             if (i % 125 == 0)
@@ -32,22 +32,22 @@ public class TestSegmentReordering : LuceneTestCase
 
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.LONG, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.LONG, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.INT, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.INT, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.DOUBLE, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.DOUBLE, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.FLOAT, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.FLOAT, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.LONG, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.LONG, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.INT, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.INT, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.DOUBLE, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.DOUBLE, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.FLOAT, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.FLOAT, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.Long, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.Long, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.Int, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.Int, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.Double, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.Double, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.Float, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.Float, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.Long, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.Long, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.Int, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.Int, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.Double, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.Double, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.Float, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.Float, false), 0, 1, 2, 3, 4);
         reader.Dispose();
         dir.Dispose();
     }
@@ -55,26 +55,26 @@ public class TestSegmentReordering : LuceneTestCase
     public virtual void TestMultiValuedSegmentSorts()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
         IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 1000; i += 2)
         {
             Document doc = new Document();
-            doc.Add(new LongField("long_points", i, Field.Store.NO));
+            doc.Add(new LongField("long_points", i, Field.Store.No));
             doc.Add(SortedNumericDocValuesField.IndexedField("long_skipper", i));
-            doc.Add(new LongField("long_points", i + 1, Field.Store.NO));
+            doc.Add(new LongField("long_points", i + 1, Field.Store.No));
             doc.Add(SortedNumericDocValuesField.IndexedField("long_skipper", i + 1));
-            doc.Add(new DoubleField("double_points", i * 1.5, Field.Store.NO));
+            doc.Add(new DoubleField("double_points", i * 1.5, Field.Store.No));
             doc.Add(SortedNumericDocValuesField.IndexedField("double_skipper", NumericUtils.DoubleToSortableLong(i * 1.5)));
-            doc.Add(new DoubleField("double_points", i * 1.5 + 1, Field.Store.NO));
+            doc.Add(new DoubleField("double_points", i * 1.5 + 1, Field.Store.No));
             doc.Add(SortedNumericDocValuesField.IndexedField("double_skipper", NumericUtils.DoubleToSortableLong(i * 1.5 + 1)));
-            doc.Add(new IntField("int_points", i, Field.Store.NO));
+            doc.Add(new IntField("int_points", i, Field.Store.No));
             doc.Add(SortedNumericDocValuesField.IndexedField("int_skipper", i));
-            doc.Add(new IntField("int_points", i + 1, Field.Store.NO));
+            doc.Add(new IntField("int_points", i + 1, Field.Store.No));
             doc.Add(SortedNumericDocValuesField.IndexedField("int_skipper", i + 1));
-            doc.Add(new FloatField("float_points", i * 1.5F, Field.Store.NO));
+            doc.Add(new FloatField("float_points", i * 1.5F, Field.Store.No));
             doc.Add(SortedNumericDocValuesField.IndexedField("float_skipper", NumericUtils.FloatToSortableInt(i * 1.5F)));
-            doc.Add(new FloatField("float_points", i * 1.5F + 1, Field.Store.NO));
+            doc.Add(new FloatField("float_points", i * 1.5F + 1, Field.Store.No));
             doc.Add(SortedNumericDocValuesField.IndexedField("float_skipper", NumericUtils.FloatToSortableInt(i * 1.5F + 1)));
             writer.AddDocument(doc);
             if (i % 250 == 0)
@@ -85,22 +85,22 @@ public class TestSegmentReordering : LuceneTestCase
 
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertSegmentOrder(reader, Msort("long_points", SortFieldType.LONG, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Msort("long_skipper", SortFieldType.LONG, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Msort("int_points", SortFieldType.INT, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Msort("int_skipper", SortFieldType.INT, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Msort("double_points", SortFieldType.DOUBLE, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Msort("double_skipper", SortFieldType.DOUBLE, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Msort("float_points", SortFieldType.FLOAT, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Msort("float_skipper", SortFieldType.FLOAT, true), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Msort("long_points", SortFieldType.LONG, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Msort("long_skipper", SortFieldType.LONG, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Msort("int_points", SortFieldType.INT, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Msort("int_skipper", SortFieldType.INT, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Msort("double_points", SortFieldType.DOUBLE, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Msort("double_skipper", SortFieldType.DOUBLE, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Msort("float_points", SortFieldType.FLOAT, false), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Msort("float_skipper", SortFieldType.FLOAT, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Msort("long_points", SortFieldType.Long, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Msort("long_skipper", SortFieldType.Long, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Msort("int_points", SortFieldType.Int, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Msort("int_skipper", SortFieldType.Int, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Msort("double_points", SortFieldType.Double, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Msort("double_skipper", SortFieldType.Double, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Msort("float_points", SortFieldType.Float, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Msort("float_skipper", SortFieldType.Float, true), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Msort("long_points", SortFieldType.Long, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Msort("long_skipper", SortFieldType.Long, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Msort("int_points", SortFieldType.Int, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Msort("int_skipper", SortFieldType.Int, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Msort("double_points", SortFieldType.Double, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Msort("double_skipper", SortFieldType.Double, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Msort("float_points", SortFieldType.Float, false), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Msort("float_skipper", SortFieldType.Float, false), 0, 1, 2, 3, 4);
         reader.Dispose();
         dir.Dispose();
     }
@@ -124,21 +124,21 @@ public class TestSegmentReordering : LuceneTestCase
     public virtual void TestNumericSegmentSortsWithMissingValues()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
         IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 500; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("string", "foo", Field.Store.NO));
+            doc.Add(new StringField("string", "foo", Field.Store.No));
             if (i != 200)
             {
-                doc.Add(new LongField("long_points", i, Field.Store.NO));
+                doc.Add(new LongField("long_points", i, Field.Store.No));
                 doc.Add(NumericDocValuesField.IndexedField("long_skipper", i));
-                doc.Add(new DoubleField("double_points", i * 1.5, Field.Store.NO));
+                doc.Add(new DoubleField("double_points", i * 1.5, Field.Store.No));
                 doc.Add(NumericDocValuesField.IndexedField("double_skipper", NumericUtils.DoubleToSortableLong(i * 1.5)));
-                doc.Add(new IntField("int_points", i, Field.Store.NO));
+                doc.Add(new IntField("int_points", i, Field.Store.No));
                 doc.Add(NumericDocValuesField.IndexedField("int_skipper", i));
-                doc.Add(new FloatField("float_points", i * 1.5F, Field.Store.NO));
+                doc.Add(new FloatField("float_points", i * 1.5F, Field.Store.No));
                 doc.Add(NumericDocValuesField.IndexedField("float_skipper", NumericUtils.FloatToSortableInt(i * 1.5F)));
             }
 
@@ -151,38 +151,38 @@ public class TestSegmentReordering : LuceneTestCase
 
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.LONG, true, long.MaxValue), 2, 4, 3, 1, 0);
-        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.LONG, false, long.MaxValue), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.LONG, true, long.MinValue), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.LONG, false, long.MinValue), 2, 0, 1, 3, 4);
-        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.LONG, true, long.MaxValue), 2, 4, 3, 1, 0);
-        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.LONG, false, long.MaxValue), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.LONG, true, long.MinValue), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.LONG, false, long.MinValue), 2, 0, 1, 3, 4);
-        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.INT, true, int.MaxValue), 2, 4, 3, 1, 0);
-        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.INT, false, int.MaxValue), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.INT, true, int.MinValue), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.INT, false, int.MinValue), 2, 0, 1, 3, 4);
-        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.INT, true, int.MaxValue), 2, 4, 3, 1, 0);
-        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.INT, false, int.MaxValue), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.INT, true, int.MinValue), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.INT, false, int.MinValue), 2, 0, 1, 3, 4);
-        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.DOUBLE, true, double.PositiveInfinity), 2, 4, 3, 1, 0);
-        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.DOUBLE, false, double.PositiveInfinity), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.DOUBLE, true, double.NegativeInfinity), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.DOUBLE, false, double.NegativeInfinity), 2, 0, 1, 3, 4);
-        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.DOUBLE, true, double.PositiveInfinity), 2, 4, 3, 1, 0);
-        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.DOUBLE, false, double.PositiveInfinity), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.DOUBLE, true, double.NegativeInfinity), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.DOUBLE, false, double.NegativeInfinity), 2, 0, 1, 3, 4);
-        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.FLOAT, true, Float.POSITIVE_INFINITY), 2, 4, 3, 1, 0);
-        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.FLOAT, false, Float.POSITIVE_INFINITY), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.FLOAT, true, Float.NEGATIVE_INFINITY), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.FLOAT, false, Float.NEGATIVE_INFINITY), 2, 0, 1, 3, 4);
-        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.FLOAT, true, Float.POSITIVE_INFINITY), 2, 4, 3, 1, 0);
-        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.FLOAT, false, Float.POSITIVE_INFINITY), 0, 1, 2, 3, 4);
-        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.FLOAT, true, Float.NEGATIVE_INFINITY), 4, 3, 2, 1, 0);
-        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.FLOAT, false, Float.NEGATIVE_INFINITY), 2, 0, 1, 3, 4);
+        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.Long, true, long.MaxValue), 2, 4, 3, 1, 0);
+        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.Long, false, long.MaxValue), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.Long, true, long.MinValue), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("long_points", SortFieldType.Long, false, long.MinValue), 2, 0, 1, 3, 4);
+        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.Long, true, long.MaxValue), 2, 4, 3, 1, 0);
+        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.Long, false, long.MaxValue), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.Long, true, long.MinValue), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("long_skipper", SortFieldType.Long, false, long.MinValue), 2, 0, 1, 3, 4);
+        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.Int, true, int.MaxValue), 2, 4, 3, 1, 0);
+        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.Int, false, int.MaxValue), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.Int, true, int.MinValue), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("int_points", SortFieldType.Int, false, int.MinValue), 2, 0, 1, 3, 4);
+        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.Int, true, int.MaxValue), 2, 4, 3, 1, 0);
+        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.Int, false, int.MaxValue), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.Int, true, int.MinValue), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("int_skipper", SortFieldType.Int, false, int.MinValue), 2, 0, 1, 3, 4);
+        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.Double, true, double.PositiveInfinity), 2, 4, 3, 1, 0);
+        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.Double, false, double.PositiveInfinity), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.Double, true, double.NegativeInfinity), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("double_points", SortFieldType.Double, false, double.NegativeInfinity), 2, 0, 1, 3, 4);
+        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.Double, true, double.PositiveInfinity), 2, 4, 3, 1, 0);
+        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.Double, false, double.PositiveInfinity), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.Double, true, double.NegativeInfinity), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("double_skipper", SortFieldType.Double, false, double.NegativeInfinity), 2, 0, 1, 3, 4);
+        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.Float, true, Float.PositiveInfinity), 2, 4, 3, 1, 0);
+        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.Float, false, Float.PositiveInfinity), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.Float, true, Float.NegativeInfinity), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("float_points", SortFieldType.Float, false, Float.NegativeInfinity), 2, 0, 1, 3, 4);
+        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.Float, true, Float.PositiveInfinity), 2, 4, 3, 1, 0);
+        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.Float, false, Float.PositiveInfinity), 0, 1, 2, 3, 4);
+        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.Float, true, Float.NegativeInfinity), 4, 3, 2, 1, 0);
+        AssertSegmentOrder(reader, Sort("float_skipper", SortFieldType.Float, false, Float.NegativeInfinity), 2, 0, 1, 3, 4);
         reader.Dispose();
         dir.Dispose();
     }

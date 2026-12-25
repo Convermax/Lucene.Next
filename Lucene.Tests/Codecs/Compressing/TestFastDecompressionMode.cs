@@ -5,6 +5,6 @@ public class TestFastDecompressionMode : AbstractTestCompressionMode
     public TestFastDecompressionMode()
     {
         base.SetUp();
-        mode = CompressionMode.FAST_DECOMPRESSION;
+        mode = CompressionMode.FastDecompression;
     }
 }

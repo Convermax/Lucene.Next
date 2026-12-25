@@ -74,21 +74,21 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
         Directory realDirectory = NewFSDirectory(path);
         IndexReader indexReader = DirectoryReader.Open(realDirectory);
         IndexSearcher indexSearcher = NewSearcher(indexReader);
-        TopDocs topDocs = indexSearcher.Search(new TermQuery(new Term(TEXT_FIELD, "fleas")), 10);
+        TopDocs topDocs = indexSearcher.Search(new TermQuery(new Term(TextFieldName, "fleas")), 10);
         AssertNotNull(topDocs);
         AssertEquals(expectedTotalHits, topDocs.totalHits.value);
         indexReader.Dispose();
         realDirectory.Dispose();
     }
 
-    private static readonly string TEXT_FIELD = "text";
+    private static readonly string TextFieldName = "text";
     /// <summary>
     /// Gets a document with content "my dog has fleas".
     /// </summary>
     private Document GetDocument()
     {
         Document document = new Document();
-        document.Add(NewTextField(TEXT_FIELD, "my dog has fleas", Field.Store.NO));
+        document.Add(NewTextField(TextFieldName, "my dog has fleas", Field.Store.No));
         return document;
     }
 
@@ -125,7 +125,7 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
             {
                 // CRASH!
                 indexOutput.Dispose();
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: now crash");
                     new Exception().PrintStackTrace(JavaSystem.Out);

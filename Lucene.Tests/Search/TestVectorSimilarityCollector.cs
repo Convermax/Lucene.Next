@@ -9,7 +9,7 @@ public class TestVectorSimilarityCollector : LuceneTestCase
     public virtual void TestResultCollection()
     {
         float resultSimilarity = 0.5F;
-        VectorSimilarityCollector collector = new VectorSimilarityCollector(resultSimilarity, DEFAULT_DECAY, int.MaxValue);
+        VectorSimilarityCollector collector = new VectorSimilarityCollector(resultSimilarity, DefaultDecay, int.MaxValue);
         int[] nodes = new[]
         {
             1,
@@ -57,20 +57,20 @@ public class TestVectorSimilarityCollector : LuceneTestCase
 
     public virtual void TestDefaultConstructorUsesDefaultStrategy()
     {
-        VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DEFAULT_DECAY, int.MaxValue);
-        AssertEquals(DEFAULT_STRATEGY, collector.GetSearchStrategy());
+        VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DefaultDecay, int.MaxValue);
+        AssertEquals(DefaultStrategy, collector.GetSearchStrategy());
     }
 
     public virtual void TestCustomStrategyIsPropagated()
     {
         KnnSearchStrategy strategy = new KnnSearchStrategy.Hnsw(42);
-        VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DEFAULT_DECAY, int.MaxValue, strategy);
+        VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DefaultDecay, int.MaxValue, strategy);
         AssertSame(strategy, collector.GetSearchStrategy());
     }
 
     public virtual void TestNullStrategyDefaultsToDefault()
     {
-        VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DEFAULT_DECAY, int.MaxValue, null);
-        AssertSame(DEFAULT_STRATEGY, collector.GetSearchStrategy());
+        VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DefaultDecay, int.MaxValue, null);
+        AssertSame(DefaultStrategy, collector.GetSearchStrategy());
     }
 }

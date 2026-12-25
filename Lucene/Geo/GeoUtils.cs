@@ -38,41 +38,41 @@ public sealed class GeoUtils
     /// <summary>
     /// Minimum longitude value.
     /// </summary>
-    public static readonly double MIN_LON_INCL = -180.0D;
+    public static readonly double MinLonIncl = -180.0D;
     /// <summary>
     /// Maximum longitude value.
     /// </summary>
-    public static readonly double MAX_LON_INCL = 180.0D;
+    public static readonly double MaxLonIncl = 180.0D;
     /// <summary>
     /// Minimum latitude value.
     /// </summary>
-    public static readonly double MIN_LAT_INCL = -90.0D;
+    public static readonly double MinLatIncl = -90.0D;
     /// <summary>
     /// Maximum latitude value.
     /// </summary>
-    public static readonly double MAX_LAT_INCL = 90.0D;
+    public static readonly double MaxLatIncl = 90.0D;
     /// <summary>
     /// min longitude value in radians
     /// </summary>
-    public static readonly double MIN_LON_RADIANS = MathUtils.ToRadians(MIN_LON_INCL);
+    public static readonly double MinLonRadians = MathUtils.ToRadians(MinLonIncl);
     /// <summary>
     /// min latitude value in radians
     /// </summary>
-    public static readonly double MIN_LAT_RADIANS = MathUtils.ToRadians(MIN_LAT_INCL);
+    public static readonly double MinLatRadians = MathUtils.ToRadians(MinLatIncl);
     /// <summary>
     /// max longitude value in radians
     /// </summary>
-    public static readonly double MAX_LON_RADIANS = MathUtils.ToRadians(MAX_LON_INCL);
+    public static readonly double MaxLonRadians = MathUtils.ToRadians(MaxLonIncl);
     /// <summary>
     /// max latitude value in radians
     /// </summary>
-    public static readonly double MAX_LAT_RADIANS = MathUtils.ToRadians(MAX_LAT_INCL);
+    public static readonly double MaxLatRadians = MathUtils.ToRadians(MaxLatIncl);
     // WGS84 earth-ellipsoid parameters
     // see http://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf
     /// <summary>
     /// mean earth axis in meters
     /// </summary>
-    public static readonly double EARTH_MEAN_RADIUS_METERS = 6371008.7714;
+    public static readonly double EarthMeanRadiusMeters = 6371008.7714;
     // No instance:
     private GeoUtils()
     {
@@ -83,9 +83,9 @@ public sealed class GeoUtils
     /// </summary>
     public static void CheckLatitude(double latitude)
     {
-        if (double.IsNaN(latitude) || latitude < MIN_LAT_INCL || latitude > MAX_LAT_INCL)
+        if (double.IsNaN(latitude) || latitude < MinLatIncl || latitude > MaxLatIncl)
         {
-            throw new ArgumentException("invalid latitude " + JavaText.Format(latitude) + "; must be between " + JavaText.Format(MIN_LAT_INCL) + " and " + JavaText.Format(MAX_LAT_INCL));
+            throw new ArgumentException("invalid latitude " + JavaText.Format(latitude) + "; must be between " + JavaText.Format(MinLatIncl) + " and " + JavaText.Format(MaxLatIncl));
         }
     }
 
@@ -94,9 +94,9 @@ public sealed class GeoUtils
     /// </summary>
     public static void CheckLongitude(double longitude)
     {
-        if (double.IsNaN(longitude) || longitude < MIN_LON_INCL || longitude > MAX_LON_INCL)
+        if (double.IsNaN(longitude) || longitude < MinLonIncl || longitude > MaxLonIncl)
         {
-            throw new ArgumentException("invalid longitude " + JavaText.Format(longitude) + "; must be between " + JavaText.Format(MIN_LON_INCL) + " and " + JavaText.Format(MAX_LON_INCL));
+            throw new ArgumentException("invalid longitude " + JavaText.Format(longitude) + "; must be between " + JavaText.Format(MinLonIncl) + " and " + JavaText.Format(MaxLonIncl));
         }
     }
 
@@ -153,23 +153,23 @@ public sealed class GeoUtils
             throw new ArgumentException("Box crosses the dateline");
         }
 
-        if ((lon < minLon || lon > maxLon) && (axisLat + Rectangle.AXISLAT_ERROR < minLat || axisLat - Rectangle.AXISLAT_ERROR > maxLat))
+        if ((lon < minLon || lon > maxLon) && (axisLat + Rectangle.AxislatError < minLat || axisLat - Rectangle.AxislatError > maxLat))
         {
             // circle not fully inside / crossing axis
             if (SloppyMath.HaversinSortKey(lat, lon, minLat, minLon) > distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, minLat, maxLon) > distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, maxLat, minLon) > distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, maxLat, maxLon) > distanceSortKey)
             {
                 // no points inside
-                return Relation.CELL_OUTSIDE_QUERY;
+                return Relation.CellOutsideQuery;
             }
         }
 
         if (Within90LonDegrees(lon, minLon, maxLon) && SloppyMath.HaversinSortKey(lat, lon, minLat, minLon) <= distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, minLat, maxLon) <= distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, maxLat, minLon) <= distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, maxLat, maxLon) <= distanceSortKey)
         {
             // we are fully enclosed, collect everything within this subtree
-            return Relation.CELL_INSIDE_QUERY;
+            return Relation.CellInsideQuery;
         }
 
-        return Relation.CELL_CROSSES_QUERY;
+        return Relation.CellCrossesQuery;
     }
 
     /// <summary>
@@ -260,11 +260,11 @@ public sealed class GeoUtils
     public enum WindingOrder
     {
         // CW(-1)
-        CW = -1,
+        Cw = -1,
         // COLINEAR(0)
-        COLINEAR = 0,
+        Colinear = 0,
         // CCW(1)
-        CCW = 1
+        Ccw = 1
         // --------------------
         // TODO enum body members
         // private final int sign;

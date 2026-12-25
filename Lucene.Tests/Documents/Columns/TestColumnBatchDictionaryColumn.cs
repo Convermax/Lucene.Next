@@ -9,13 +9,13 @@ namespace Lucene.Documents.Columns;
 
 public class TestColumnBatchDictionaryColumn : LuceneTestCase
 {
-    private static readonly IList<BytesRef> COLORS = ListUtils.Of(new BytesRef("blue"), new BytesRef("green"), new BytesRef("red"));
+    private static readonly IList<BytesRef> Colors = ListUtils.Of(new BytesRef("blue"), new BytesRef("green"), new BytesRef("red"));
     public virtual void TestSortedSparse()
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // docIds 0,1,2 with ords 2,0,1 → "red","blue","green"
-        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", SortedDocValuesField.TYPE, COLORS, new int[] { 0, 1, 2 }, new int[] { 2, 0, 1 })));
+        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", SortedDocValuesField.Type, Colors, new int[] { 0, 1, 2 }, new int[] { 2, 0, 1 })));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedDocValues sdv = leaf.GetSortedDocValues("color");
@@ -26,7 +26,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue()));
         AssertEquals(2, sdv.NextDoc());
         AssertEquals(new BytesRef("green"), sdv.LookupOrd(sdv.OrdValue()));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, sdv.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, sdv.NextDoc());
         // 3 distinct terms used
         AssertEquals(3, sdv.GetValueCount());
         r.Dispose();
@@ -53,7 +53,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
             ords[i] = i % 2;
         }
 
-        w.AddBatch(SimpleBatch(n, new ArrayDictionaryColumn("color", SortedDocValuesField.TYPE, COLORS, docIds, ords)));
+        w.AddBatch(SimpleBatch(n, new ArrayDictionaryColumn("color", SortedDocValuesField.Type, Colors, docIds, ords)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedDocValues sdv = leaf.GetSortedDocValues("color");
@@ -67,7 +67,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
             AssertEquals(expected, sdv.LookupOrd(sdv.OrdValue()));
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, sdv.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, sdv.NextDoc());
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -78,7 +78,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // ords: blue, blue, red
-        w.AddBatch(SimpleBatch(3, new ArrayDenseDictionaryColumn("color", SortedDocValuesField.TYPE, COLORS, new int[] { 0, 0, 2 })));
+        w.AddBatch(SimpleBatch(3, new ArrayDenseDictionaryColumn("color", SortedDocValuesField.Type, Colors, new int[] { 0, 0, 2 })));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedDocValues sdv = leaf.GetSortedDocValues("color");
@@ -89,7 +89,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue()));
         AssertEquals(2, sdv.NextDoc());
         AssertEquals(new BytesRef("red"), sdv.LookupOrd(sdv.OrdValue()));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, sdv.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, sdv.NextDoc());
         // green was in the dictionary but never used; getValueCount must reflect only used terms
         AssertEquals(2, sdv.GetValueCount());
         r.Dispose();
@@ -102,7 +102,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // doc 0: blue, green  doc 1: red  doc 2: blue, red
-        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", SortedSetDocValuesField.TYPE, COLORS, new int[] { 0, 0, 1, 2, 2 }, new int[] { 0, 1, 2, 0, 2 })));
+        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", SortedSetDocValuesField.Type, Colors, new int[] { 0, 0, 1, 2, 2 }, new int[] { 0, 1, 2, 0, 2 })));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedSetDocValues ssdv = leaf.GetSortedSetDocValues("color");
@@ -121,7 +121,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         AssertEquals(2, ssdv.DocValueCount());
         AssertEquals(new BytesRef("blue"), ssdv.LookupOrd(ssdv.NextOrd()));
         AssertEquals(new BytesRef("red"), ssdv.LookupOrd(ssdv.NextOrd()));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, ssdv.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, ssdv.NextDoc());
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -132,7 +132,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // doc 0: blue, blue, red — "blue" should appear only once
-        w.AddBatch(SimpleBatch(1, new ArrayDictionaryColumn("color", SortedSetDocValuesField.TYPE, COLORS, new int[] { 0, 0, 0 }, new int[] { 0, 0, 2 })));
+        w.AddBatch(SimpleBatch(1, new ArrayDictionaryColumn("color", SortedSetDocValuesField.Type, Colors, new int[] { 0, 0, 0 }, new int[] { 0, 0, 2 })));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedSetDocValues ssdv = leaf.GetSortedSetDocValues("color");
@@ -150,10 +150,10 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        FieldType storedSorted = new FieldType(SortedDocValuesField.TYPE);
+        FieldType storedSorted = new FieldType(SortedDocValuesField.Type);
         storedSorted.SetStored(true);
         storedSorted.Freeze();
-        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", storedSorted, COLORS, new int[] { 0, 1 }, new int[] { 2, 0 })));
+        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", storedSorted, Colors, new int[] { 0, 1 }, new int[] { 2, 0 })));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         StoredFields sf = leaf.StoredFields();
@@ -173,7 +173,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         // Dictionary: ["blue", "blue", "red"] — two slots for blue
         IList<BytesRef> dict = ListUtils.Of(new BytesRef("blue"), new BytesRef("blue"), new BytesRef("red"));
         // ords 0 and 1 both mean "blue"; ord 2 means "red"
-        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.TYPE, dict, new int[] { 0, 1 }, new int[] { 0, 1 }))); // doc 0 → ord 0 (blue), doc 1 → ord 1 (also blue)
+        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.Type, dict, new int[] { 0, 1 }, new int[] { 0, 1 }))); // doc 0 → ord 0 (blue), doc 1 → ord 1 (also blue)
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedDocValues sdv = leaf.GetSortedDocValues("color");
@@ -194,8 +194,8 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         IList<BytesRef> dict1 = ListUtils.Of(new BytesRef("blue"), new BytesRef("green"));
         IList<BytesRef> dict2 = ListUtils.Of(new BytesRef("green"), new BytesRef("purple"), new BytesRef("red"));
-        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.TYPE, dict1, new int[] { 0, 1 }, new int[] { 0, 1 })));
-        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.TYPE, dict2, new int[] { 0, 1 }, new int[] { 1, 2 }))); // purple, red
+        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.Type, dict1, new int[] { 0, 1 }, new int[] { 0, 1 })));
+        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.Type, dict2, new int[] { 0, 1 }, new int[] { 1, 2 }))); // purple, red
         // merge to one segment; ordinals remapped globally
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
@@ -223,10 +223,10 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         // may interleave them.
         IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         IndexWriter w = new IndexWriter(dir, iwc);
         // Batch adds doc 0 (blue) and doc 1 (red)
-        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.TYPE, COLORS, new int[] { 0, 1 }, new int[] { 0, 2 })));
+        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.Type, Colors, new int[] { 0, 1 }, new int[] { 0, 2 })));
         // Plain document adds "green" for doc 2
         Document doc = new Document();
         doc.Add(new SortedDocValuesField("color", new BytesRef("green")));
@@ -253,7 +253,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        ArrayDictionaryColumn col = new ArrayDictionaryColumn("color", SortedDocValuesField.TYPE, COLORS, new int[] { 0 }, new int[] { 5 }); // ord 5 is out of range
+        ArrayDictionaryColumn col = new ArrayDictionaryColumn("color", SortedDocValuesField.Type, Colors, new int[] { 0 }, new int[] { 5 }); // ord 5 is out of range
         ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
         w.Dispose();
         dir.Dispose();
@@ -263,7 +263,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        ArrayDenseDictionaryColumn col = new ArrayDenseDictionaryColumn("color", SortedDocValuesField.TYPE, COLORS, new int[] { 0, 99 }); // ord 99 out of range
+        ArrayDenseDictionaryColumn col = new ArrayDenseDictionaryColumn("color", SortedDocValuesField.Type, Colors, new int[] { 0, 99 }); // ord 99 out of range
         ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(2, col)));
         w.Dispose();
         dir.Dispose();
@@ -271,25 +271,25 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
 
     public virtual void TestEmptyDictionaryThrows()
     {
-        ExpectThrows(typeof(ArgumentException), () => new ArrayDictionaryColumn("f", SortedDocValuesField.TYPE, ListUtils.Of<BytesRef>(), new int[0], new int[0]));
+        ExpectThrows(typeof(ArgumentException), () => new ArrayDictionaryColumn("f", SortedDocValuesField.Type, ListUtils.Of<BytesRef>(), new int[0], new int[0]));
     }
 
     public virtual void TestNullDictionaryEntryThrows()
     {
         IList<BytesRef> dict = Arrays.AsList(new BytesRef("a"), null);
-        ExpectThrows(typeof(ArgumentException), () => new ArrayDictionaryColumn("f", SortedDocValuesField.TYPE, dict, new int[0], new int[0]));
+        ExpectThrows(typeof(ArgumentException), () => new ArrayDictionaryColumn("f", SortedDocValuesField.Type, dict, new int[0], new int[0]));
     }
 
     public virtual void TestIncompatibleDocValuesTypeThrows()
     {
         // NUMERIC is not allowed for DictionaryColumn
         FieldType numericType = new FieldType();
-        numericType.SetDocValuesType(DocValuesType.NUMERIC);
+        numericType.SetDocValuesType(DocValuesType.Numeric);
         numericType.Freeze();
         Directory dir = NewDirectory();
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
-            ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", numericType, COLORS, new int[] { 0 }, new int[] { 0 });
+            ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", numericType, Colors, new int[] { 0 }, new int[] { 0 });
             ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
         }
 
@@ -301,12 +301,12 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         // BINARY DV writer doesn't dedup terms, so DictionaryColumn buys nothing there;
         // validation should redirect to BinaryColumn.
         FieldType binaryType = new FieldType();
-        binaryType.SetDocValuesType(DocValuesType.BINARY);
+        binaryType.SetDocValuesType(DocValuesType.Binary);
         binaryType.Freeze();
         Directory dir = NewDirectory();
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
-            ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", binaryType, COLORS, new int[] { 0 }, new int[] { 0 });
+            ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", binaryType, Colors, new int[] { 0 }, new int[] { 0 });
             ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
             AssertTrue(e.GetMessage(), e.GetMessage().Contains("BinaryColumn"));
         }
@@ -316,13 +316,13 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
 
     public virtual void TestRejectsPoints()
     {
-        FieldType pointType = new FieldType(SortedDocValuesField.TYPE);
+        FieldType pointType = new FieldType(SortedDocValuesField.Type);
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
         Directory dir = NewDirectory();
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
-            ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", pointType, COLORS, new int[] { 0 }, new int[] { 0 });
+            ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", pointType, Colors, new int[] { 0 }, new int[] { 0 });
             ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
         }
 
@@ -332,13 +332,13 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     public virtual void TestRejectsNumericStoredType()
     {
         // storedType() returning a numeric type should be rejected during validation
-        FieldType storedSorted = new FieldType(SortedDocValuesField.TYPE);
+        FieldType storedSorted = new FieldType(SortedDocValuesField.Type);
         storedSorted.SetStored(true);
         storedSorted.Freeze();
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Override storedType() to return INTEGER — rejected by validateDictionaryColumn
-        ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", storedSorted, COLORS, new int[] { 0 }, new int[] { 0 }, StoredValueType.INTEGER);
+        ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", storedSorted, Colors, new int[] { 0 }, new int[] { 0 }, StoredValueType.Integer);
         ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
         w.Dispose();
         dir.Dispose();
@@ -349,12 +349,12 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType stringType = new FieldType();
-        stringType.SetIndexOptions(IndexOptions.DOCS);
+        stringType.SetIndexOptions(IndexOptions.Docs);
         stringType.SetOmitNorms(true);
         stringType.SetTokenized(false);
         stringType.Freeze();
         // ords 0,2,0 → "blue","red","blue"
-        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("tag", stringType, COLORS, new int[] { 0, 1, 2 }, new int[] { 0, 2, 0 })));
+        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("tag", stringType, Colors, new int[] { 0, 1, 2 }, new int[] { 0, 2, 0 })));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(2, searcher.Count(new TermQuery(new Term("tag", "blue"))));
@@ -370,13 +370,13 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType invertedDvType = new FieldType();
-        invertedDvType.SetIndexOptions(IndexOptions.DOCS);
+        invertedDvType.SetIndexOptions(IndexOptions.Docs);
         invertedDvType.SetOmitNorms(true);
         invertedDvType.SetTokenized(false);
-        invertedDvType.SetDocValuesType(DocValuesType.SORTED);
+        invertedDvType.SetDocValuesType(DocValuesType.Sorted);
         invertedDvType.Freeze();
         // ords 0,2,0 → "blue","red","blue"
-        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", invertedDvType, COLORS, new int[] { 0, 1, 2 }, new int[] { 0, 2, 0 })));
+        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", invertedDvType, Colors, new int[] { 0, 1, 2 }, new int[] { 0, 2, 0 })));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         // Verify inverted index
@@ -401,13 +401,13 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType invertedStoredType = new FieldType();
-        invertedStoredType.SetIndexOptions(IndexOptions.DOCS);
+        invertedStoredType.SetIndexOptions(IndexOptions.Docs);
         invertedStoredType.SetOmitNorms(true);
         invertedStoredType.SetTokenized(false);
         invertedStoredType.SetStored(true);
         invertedStoredType.Freeze();
         // ords 0,1,2 → "blue","green","red"
-        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", invertedStoredType, COLORS, new int[] { 0, 1, 2 }, new int[] { 0, 1, 2 })));
+        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", invertedStoredType, Colors, new int[] { 0, 1, 2 }, new int[] { 0, 1, 2 })));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(1, searcher.Count(new TermQuery(new Term("color", "blue"))));
@@ -428,13 +428,13 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType invertedStoredType = new FieldType();
-        invertedStoredType.SetIndexOptions(IndexOptions.DOCS);
+        invertedStoredType.SetIndexOptions(IndexOptions.Docs);
         invertedStoredType.SetOmitNorms(true);
         invertedStoredType.SetTokenized(false);
         invertedStoredType.SetStored(true);
         invertedStoredType.Freeze();
         // ords 0,1,2 → "blue","green","red"; storedType overridden to STRING
-        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", invertedStoredType, COLORS, new int[] { 0, 1, 2 }, new int[] { 0, 1, 2 }, StoredValueType.STRING)));
+        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", invertedStoredType, Colors, new int[] { 0, 1, 2 }, new int[] { 0, 1, 2 }, StoredValueType.String)));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(1, searcher.Count(new TermQuery(new Term("color", "blue"))));
@@ -455,7 +455,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, config);
         IList<BytesRef> phrases = ListUtils.Of(new BytesRef("quick brown fox"), new BytesRef("lazy brown dog"), new BytesRef("quick fox jumps"));
         // ords 0,1,2 → each phrase goes to a separate doc
-        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("text", TextField.TYPE_NOT_STORED, phrases, new int[] { 0, 1, 2 }, new int[] { 0, 1, 2 })));
+        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("text", TextField.TypeNotStored, phrases, new int[] { 0, 1, 2 }, new int[] { 0, 1, 2 })));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(2, searcher.Count(new TermQuery(new Term("text", "quick"))));
@@ -476,7 +476,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter w = new IndexWriter(dir, config);
         IList<BytesRef> phrases = ListUtils.Of(new BytesRef("hello world"), new BytesRef("goodbye world"));
-        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("text", TextField.TYPE_STORED, phrases, new int[] { 0, 1 }, new int[] { 0, 1 }, StoredValueType.STRING)));
+        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("text", TextField.TypeStored, phrases, new int[] { 0, 1 }, new int[] { 0, 1 }, StoredValueType.String)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher searcher = new IndexSearcher(r);
@@ -528,7 +528,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
                             nextId++;
                         }
 
-                        dictW.AddBatch(SimpleBatch(batchDocs, new ArrayDenseDictionaryColumn("f", SortedDocValuesField.TYPE, dict, ords), new ArrayDenseLongColumn("id", NumericDocValuesField.TYPE, ids)));
+                        dictW.AddBatch(SimpleBatch(batchDocs, new ArrayDenseDictionaryColumn("f", SortedDocValuesField.Type, dict, ords), new ArrayDenseLongColumn("id", NumericDocValuesField.Type, ids)));
                     }
                     else
                     {
@@ -558,7 +558,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
 
                         int[] docIds = ds.ToArray();
                         int[] ords = os.ToArray();
-                        dictW.AddBatch(SimpleBatch(batchDocs, new ArrayDictionaryColumn("f", SortedDocValuesField.TYPE, dict, docIds, ords), new ArrayDenseLongColumn("id", NumericDocValuesField.TYPE, ids)));
+                        dictW.AddBatch(SimpleBatch(batchDocs, new ArrayDictionaryColumn("f", SortedDocValuesField.Type, dict, docIds, ords), new ArrayDenseLongColumn("id", NumericDocValuesField.Type, ids)));
                     }
                 }
 
@@ -626,7 +626,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
 
                     int[] docIds = ds.ToArray();
                     int[] ords = os.ToArray();
-                    dictW.AddBatch(SimpleBatch(batchDocs, new ArrayDictionaryColumn("f", SortedSetDocValuesField.TYPE, dict, docIds, ords), new ArrayDenseLongColumn("id", NumericDocValuesField.TYPE, ids)));
+                    dictW.AddBatch(SimpleBatch(batchDocs, new ArrayDictionaryColumn("f", SortedSetDocValuesField.Type, dict, docIds, ords), new ArrayDenseLongColumn("id", NumericDocValuesField.Type, ids)));
                 }
 
                 if (Random().NextBoolean())
@@ -686,7 +686,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
             SortedDocValues dv = leaf.GetSortedDocValues(field);
             AssertNotNull(label + " reader missing id field", ids);
             int docID;
-            while ((docID = ids.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((docID = ids.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 int insertionId = (int)ids.LongValue();
                 BytesRef want = expected[insertionId];
@@ -723,7 +723,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
             SortedSetDocValues dv = leaf.GetSortedSetDocValues(field);
             AssertNotNull(label + " reader missing id field", ids);
             int docID;
-            while ((docID = ids.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((docID = ids.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 int insertionId = (int)ids.LongValue();
                 HashSet<BytesRef> want = expected[insertionId];

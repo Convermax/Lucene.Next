@@ -7,7 +7,7 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
 {
     protected override ShapeType GetShapeType()
     {
-        return ShapeType.POINT;
+        return ShapeType.Point;
     }
 
     protected override object NextShape()
@@ -16,7 +16,7 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
         Point[] points = new Point[n];
         for (int i = 0; i < n; i++)
         {
-            points[i] = (Point)ShapeType.POINT.NextShape();
+            points[i] = (Point)ShapeType.Point.NextShape();
         }
 
         return points;
@@ -28,7 +28,7 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
         Field[] fields = new Field[points.Length];
         for (int i = 0; i < points.Length; i++)
         {
-            fields[i] = new LatLonPoint(FIELD_NAME, points[i].GetLat(), points[i].GetLon());
+            fields[i] = new LatLonPoint(FieldName, points[i].GetLat(), points[i].GetLon());
         }
 
         return fields;
@@ -36,21 +36,21 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
 
     protected override Validator GetValidator()
     {
-        return new MultiPointValidator(ENCODER);
+        return new MultiPointValidator(encoder);
     }
 
     protected class MultiPointValidator : Validator
     {
-        internal TestLatLonPointShapeQueries.PointValidator POINTVALIDATOR;
+        internal TestLatLonPointShapeQueries.PointValidator Pointvalidator;
         internal MultiPointValidator(Encoder encoder) : base(encoder)
         {
-            POINTVALIDATOR = new TestLatLonPointShapeQueries.PointValidator(encoder);
+            Pointvalidator = new TestLatLonPointShapeQueries.PointValidator(encoder);
         }
 
         public override Validator SetRelation(ShapeField.QueryRelation relation)
         {
             base.SetRelation(relation);
-            POINTVALIDATOR.queryRelation = relation;
+            Pointvalidator.queryRelation = relation;
             return this;
         }
 
@@ -59,26 +59,26 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
             Point[] points = (Point[])shape;
             foreach (Point p in points)
             {
-                bool b = POINTVALIDATOR.TestComponentQuery(query, p);
-                if (b == true && queryRelation == QueryRelation.INTERSECTS)
+                bool b = Pointvalidator.TestComponentQuery(query, p);
+                if (b == true && queryRelation == QueryRelation.Intersects)
                 {
                     return true;
                 }
-                else if (b == true && queryRelation == QueryRelation.CONTAINS)
+                else if (b == true && queryRelation == QueryRelation.Contains)
                 {
                     return true;
                 }
-                else if (b == false && queryRelation == QueryRelation.DISJOINT)
+                else if (b == false && queryRelation == QueryRelation.Disjoint)
                 {
                     return false;
                 }
-                else if (b == false && queryRelation == QueryRelation.WITHIN)
+                else if (b == false && queryRelation == QueryRelation.Within)
                 {
                     return false;
                 }
             }
 
-            return queryRelation != QueryRelation.INTERSECTS && queryRelation != QueryRelation.CONTAINS;
+            return queryRelation != QueryRelation.Intersects && queryRelation != QueryRelation.Contains;
         }
     }
 

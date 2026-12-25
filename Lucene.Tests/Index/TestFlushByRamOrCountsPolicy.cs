@@ -22,14 +22,14 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
 
     public virtual void TestFlushByRam()
     {
-        double ramBuffer = (TEST_NIGHTLY ? 1 : 10) + AtLeast(2) + Random().NextDouble();
-        RunFlushByRam(1 + Random().NextInt(TEST_NIGHTLY ? 5 : 1), ramBuffer, false);
+        double ramBuffer = (TestNightly ? 1 : 10) + AtLeast(2) + Random().NextDouble();
+        RunFlushByRam(1 + Random().NextInt(TestNightly ? 5 : 1), ramBuffer, false);
     }
 
     public virtual void TestFlushByRamLargeBuffer()
     {
         // with a 256 mb ram buffer we should never stall
-        RunFlushByRam(1 + Random().NextInt(TEST_NIGHTLY ? 5 : 1), 256.0D, true);
+        RunFlushByRam(1 + Random().NextInt(TestNightly ? 5 : 1), 256.0D, true);
     }
 
     protected virtual void RunFlushByRam(int numThreads, double maxRamMB, bool ensureNotStalled)
@@ -39,10 +39,10 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         Directory dir = NewDirectory();
         MockDefaultFlushPolicy flushPolicy = new MockDefaultFlushPolicy();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer).SetFlushPolicy(flushPolicy);
         iwc.SetRAMBufferSizeMB(maxRamMB);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         IndexWriter writer = new IndexWriter(dir, iwc);
         flushPolicy = (MockDefaultFlushPolicy)writer.GetConfig().GetFlushPolicy();
         AssertFalse(flushPolicy.FlushOnDocCount());
@@ -92,7 +92,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             1
         };
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         for (int i = 0; i < numThreads.Length; i++)
         {
             int numDocumentsToIndex = 50 + AtLeast(30);
@@ -101,7 +101,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             MockDefaultFlushPolicy flushPolicy = new MockDefaultFlushPolicy();
             IndexWriterConfig iwc = NewIndexWriterConfig(analyzer).SetFlushPolicy(flushPolicy);
             iwc.SetMaxBufferedDocs(2 + AtLeast(10));
-            iwc.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+            iwc.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
             IndexWriter writer = new IndexWriter(dir, iwc);
             flushPolicy = (MockDefaultFlushPolicy)writer.GetConfig().GetFlushPolicy();
             AssertTrue(flushPolicy.FlushOnDocCount());
@@ -140,7 +140,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         AtomicInt32 numDocs = new AtomicInt32(numDocumentsToIndex);
         Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         MockDefaultFlushPolicy flushPolicy = new MockDefaultFlushPolicy();
         iwc.SetFlushPolicy(flushPolicy);
@@ -201,15 +201,15 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         };
         int numDocumentsToIndex = 50 + Random().NextInt(50);
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         for (int i = 0; i < numThreads.Length; i++)
         {
             AtomicInt32 numDocs = new AtomicInt32(numDocumentsToIndex);
             MockDirectoryWrapper dir = NewMockDirectory();
             // mock a very slow harddisk sometimes here so that flushing is very slow
-            dir.SetThrottling(MockDirectoryWrapper.Throttling.SOMETIMES);
+            dir.SetThrottling(MockDirectoryWrapper.Throttling.Sometimes);
             IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-            iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+            iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
             FlushPolicy flushPolicy = new FlushByRamOrCountsPolicy();
             iwc.SetFlushPolicy(flushPolicy);
             // with such a small ram buffer we should be stalled quite quickly

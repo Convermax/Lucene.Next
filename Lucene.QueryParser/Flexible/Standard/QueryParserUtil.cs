@@ -49,7 +49,7 @@ public sealed class QueryParserUtil
             if (q != null)
             {
                 // q never null, just being defensive
-                bQuery.Add(q, Occur.SHOULD);
+                bQuery.Add(q, Occur.Should);
             }
         }
 
@@ -68,7 +68,7 @@ public sealed class QueryParserUtil
     /// String[] fields = {&quot;filename&quot;, &quot;contents&quot;, &quot;description&quot;};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
     ///                BooleanClause.Occur.MUST,
-    ///                BooleanClause.Occur.MUST_NOT};
+    ///                BooleanClause.Occur.MustNot};
     /// MultiFieldQueryParser.parse(&quot;query&quot;, fields, flags, analyzer);
     /// </code>
     /// <para>
@@ -117,7 +117,7 @@ public sealed class QueryParserUtil
     /// String[] fields = {&quot;filename&quot;, &quot;contents&quot;, &quot;description&quot;};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
     ///                BooleanClause.Occur.MUST,
-    ///                BooleanClause.Occur.MUST_NOT};
+    ///                BooleanClause.Occur.MustNot};
     /// MultiFieldQueryParser.parse(query, fields, flags, analyzer);
     /// </code>
     /// <para>

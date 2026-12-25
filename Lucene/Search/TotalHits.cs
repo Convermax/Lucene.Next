@@ -9,8 +9,8 @@ namespace Lucene.Search;
 /// </summary>
 /// <param name="value">The value of the total hit count. Must be interpreted in the context of <c>Relation</c>.</param>
 /// <param name="relation">Whether <c>Value</c> is the exact hit count, in which case <c>Relation</c> is
-///     equal to <c>Relation.EQUAL_TO</c>, or a lower bound of the total hit count, in which case
-///     <c>Relation</c> is equal to <c>Relation.GREATER_THAN_OR_EQUAL_TO</c>.</param>
+///     equal to <c>Relation.EqualTo</c>, or a lower bound of the total hit count, in which case
+///     <c>Relation</c> is equal to <c>Relation.GreaterThanOrEqualTo</c>.</param>
 public record TotalHits(long value, TotalHitsRelation relation) : ValidatedRecord
 {
     /// <summary>
@@ -28,7 +28,7 @@ public record TotalHits(long value, TotalHitsRelation relation) : ValidatedRecor
 
     public override string ToString()
     {
-        return value + (relation == TotalHitsRelation.EQUAL_TO ? "" : "+") + " hits";
+        return value + (relation == TotalHitsRelation.EqualTo ? "" : "+") + " hits";
     }
 }
 
@@ -40,9 +40,9 @@ public enum TotalHitsRelation
     /// <summary>
     /// The total hit count is equal to <c>TotalHits.Value</c>.
     /// </summary>
-    EQUAL_TO,
+    EqualTo,
     /// <summary>
     /// The total hit count is greater than or equal to <c>TotalHits.Value</c>.
     /// </summary>
-    GREATER_THAN_OR_EQUAL_TO
+    GreaterThanOrEqualTo
 }

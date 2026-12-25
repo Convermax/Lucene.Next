@@ -1631,8 +1631,8 @@ internal sealed class SimdVectorUtilSupport : IVectorUtilSupport
         return correction;
     }
 
-    private static readonly int[] SCORE_COMPRESS_LUT = BuildScoreCompressLut();
-    private static readonly byte[] DOC_COMPRESS_LUT = BuildDocCompressLut();
+    private static readonly int[] ScoreCompressLut = BuildScoreCompressLut();
+    private static readonly byte[] DocCompressLut = BuildDocCompressLut();
 
     private static int[] BuildScoreCompressLut()
     {
@@ -1702,8 +1702,8 @@ internal sealed class SimdVectorUtilSupport : IVectorUtilSupport
     {
         var docs = docBuffer.AsSpan(0, upTo);
         var scores = scoreBuffer.AsSpan(0, upTo);
-        var scoreLut = SCORE_COMPRESS_LUT.AsSpan();
-        var docLut = DOC_COMPRESS_LUT.AsSpan();
+        var scoreLut = ScoreCompressLut.AsSpan();
+        var docLut = DocCompressLut.AsSpan();
         var minVec = Vector256.Create(minScoreInclusive);
         int newUpto = 0;
         int i = 0;
@@ -1792,7 +1792,7 @@ internal sealed class SimdVectorUtilSupport : IVectorUtilSupport
 
     public void Expand8(int[] arr)
     {
-        // BLOCK_SIZE is 256
+        // BlockSize is 256
         var parts1 = MemoryMarshal.Cast<int, Vector<uint>>(arr.AsSpan(0, 64));
         var parts2 = MemoryMarshal.Cast<int, Vector<uint>>(arr.AsSpan(64, 64))[..parts1.Length];
         var parts3 = MemoryMarshal.Cast<int, Vector<uint>>(arr.AsSpan(128, 64))[..parts1.Length];

@@ -18,7 +18,7 @@ namespace Lucene.Analysis.Pattern;
 ///     &lt;filter class="com.example.PatternTypingFilter" patternFile="patterns.txt"/&gt;
 ///     &lt;filter class="solr.TokenAnalyzerFilter" asType="text_en" preserveType="true"/&gt;
 ///     &lt;filter class="solr.TypeAsSynonymFilterFactory" prefix="__TAS__"
-///               ignore="word,&amp;lt;ALPHANUM&amp;gt;,&amp;lt;NUM&amp;gt;,&amp;lt;SOUTHEAST_ASIAN&amp;gt;,&amp;lt;IDEOGRAPHIC&amp;gt;,&amp;lt;HIRAGANA&amp;gt;,&amp;lt;KATAKANA&amp;gt;,&amp;lt;HANGUL&amp;gt;,&amp;lt;EMOJI&amp;gt;"/&gt;
+///               ignore="word,&amp;lt;ALPHANUM&amp;gt;,&amp;lt;NUM&amp;gt;,&amp;lt;SoutheastAsian&amp;gt;,&amp;lt;IDEOGRAPHIC&amp;gt;,&amp;lt;HIRAGANA&amp;gt;,&amp;lt;KATAKANA&amp;gt;,&amp;lt;HANGUL&amp;gt;,&amp;lt;EMOJI&amp;gt;"/&gt;
 ///   &lt;/analyzer&gt;
 /// &lt;/fieldType&gt;
 /// </code>
@@ -52,7 +52,7 @@ public class PatternTypingFilterFactory : TokenFilterFactory, IResourceLoaderAwa
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "patternTyping";
+    public static readonly string Name = "patternTyping";
     private readonly string patternFile;
     private PatternTypingRule[] rules;
     /// <summary>

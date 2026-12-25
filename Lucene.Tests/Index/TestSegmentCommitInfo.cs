@@ -9,12 +9,12 @@ public class TestSegmentCommitInfo : LuceneTestCase
 {
     private static SegmentCommitInfo NewTestSegmentCommitInfo(Directory dir, string fileName, int byteLength)
     {
-        using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.Default))
         {
             @out.WriteBytes(new byte[byteLength], 0, byteLength);
         }
 
-        SegmentInfo info = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, Version.Latest, Version.Latest, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Set.Of(fileName));
         return new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
     }

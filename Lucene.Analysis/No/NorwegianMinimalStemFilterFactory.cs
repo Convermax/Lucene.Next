@@ -24,7 +24,7 @@ public class NorwegianMinimalStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "norwegianMinimalStem";
+    public static readonly string Name = "norwegianMinimalStem";
     private readonly int flags;
     /// <summary>
     /// Creates a new NorwegianMinimalStemFilterFactory
@@ -34,15 +34,15 @@ public class NorwegianMinimalStemFilterFactory : TokenFilterFactory
         string variant = Get(args, "variant");
         if (variant == null || "nb".Equals(variant))
         {
-            flags = BOKMAAL;
+            flags = Bokmaal;
         }
         else if ("nn".Equals(variant))
         {
-            flags = NYNORSK;
+            flags = Nynorsk;
         }
         else if ("no".Equals(variant))
         {
-            flags = BOKMAAL | NYNORSK;
+            flags = Bokmaal | Nynorsk;
         }
         else
         {

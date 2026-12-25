@@ -25,15 +25,15 @@ public class SortedSetDocValuesField : Field
     /// <summary>
     /// Type for sorted bytes DocValues
     /// </summary>
-    public static readonly FieldType TYPE = new FieldType();
-    private static readonly FieldType INDEXED_TYPE;
+    public static readonly FieldType Type = new FieldType();
+    private static readonly FieldType IndexedType;
     static SortedSetDocValuesField()
     {
-        TYPE.SetDocValuesType(DocValuesType.SORTED_SET);
-        TYPE.Freeze();
-        INDEXED_TYPE = new FieldType(TYPE);
-        INDEXED_TYPE.SetDocValuesSkipIndexType(DocValuesSkipIndexType.RANGE);
-        INDEXED_TYPE.Freeze();
+        Type.SetDocValuesType(DocValuesType.SortedSet);
+        Type.Freeze();
+        IndexedType = new FieldType(Type);
+        IndexedType.SetDocValuesSkipIndexType(DocValuesSkipIndexType.Range);
+        IndexedType.Freeze();
     }
 
     /// <summary>
@@ -45,7 +45,7 @@ public class SortedSetDocValuesField : Field
     /// <exception cref="ArgumentException">if the field name is null</exception>
     public static SortedSetDocValuesField IndexedField(string name, BytesRef bytes)
     {
-        return new SortedSetDocValuesField(name, bytes, INDEXED_TYPE);
+        return new SortedSetDocValuesField(name, bytes, IndexedType);
     }
 
     /// <summary>
@@ -54,7 +54,7 @@ public class SortedSetDocValuesField : Field
     /// <param name="name">field name</param>
     /// <param name="bytes">binary content</param>
     /// <exception cref="ArgumentException">if the field name is null</exception>
-    public SortedSetDocValuesField(string name, BytesRef bytes) : this(name, bytes, TYPE)
+    public SortedSetDocValuesField(string name, BytesRef bytes) : this(name, bytes, Type)
     {
     }
 
@@ -118,6 +118,6 @@ public class SortedSetDocValuesField : Field
     /// </summary>
     public static Query NewSlowSetQuery(string field, ICollection<BytesRef> values)
     {
-        return new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, field, values);
+        return new TermInSetQuery(MultiTermQuery.DocValuesRewrite, field, values);
     }
 }

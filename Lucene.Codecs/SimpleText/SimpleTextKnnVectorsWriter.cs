@@ -11,12 +11,12 @@ namespace Lucene.Codecs.SimpleText;
 /// </summary>
 public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
 {
-    internal static readonly BytesRef FIELD_NUMBER = new BytesRef("field-number ");
-    internal static readonly BytesRef FIELD_NAME = new BytesRef("field-name ");
-    internal static readonly BytesRef VECTOR_DATA_OFFSET = new BytesRef("vector-data-offset ");
-    internal static readonly BytesRef VECTOR_DATA_LENGTH = new BytesRef("vector-data-length ");
-    internal static readonly BytesRef VECTOR_DIMENSION = new BytesRef("vector-dimension ");
-    internal static readonly BytesRef SIZE = new BytesRef("size ");
+    internal static readonly BytesRef FieldNumber = new BytesRef("field-number ");
+    internal static readonly BytesRef FieldName = new BytesRef("field-name ");
+    internal static readonly BytesRef VectorDataOffset = new BytesRef("vector-data-offset ");
+    internal static readonly BytesRef VectorDataLength = new BytesRef("vector-data-length ");
+    internal static readonly BytesRef VectorDimension = new BytesRef("vector-dimension ");
+    internal static readonly BytesRef Size = new BytesRef("size ");
     private readonly IndexOutput meta, vectorData;
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal SimpleTextKnnVectorsWriter(SegmentWriteState state)
@@ -24,9 +24,9 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         // exception handling to pass TestSimpleTextKnnVectorsFormat#testRandomExceptions
         try
         {
-            string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SimpleTextKnnVectorsFormat.META_EXTENSION);
+            string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SimpleTextKnnVectorsFormat.MetaExtension);
             meta = state.directory.CreateOutput(metaFileName, state.context);
-            string vectorDataFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SimpleTextKnnVectorsFormat.VECTOR_EXTENSION);
+            string vectorDataFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SimpleTextKnnVectorsFormat.VectorExtension);
             vectorData = state.directory.CreateOutput(vectorDataFileName, state.context);
         }
         catch (Exception t)
@@ -41,7 +41,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         long vectorDataOffset = vectorData.GetFilePointer();
         IList<int> docIds = new List<int>();
         KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
-        for (int docId = iter.NextDoc(); docId != NO_MORE_DOCS; docId = iter.NextDoc())
+        for (int docId = iter.NextDoc(); docId != NoMoreDocs; docId = iter.NextDoc())
         {
             WriteFloatVectorValue(floatVectorValues, iter.Index());
             docIds.Add(docId);
@@ -66,7 +66,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         long vectorDataOffset = vectorData.GetFilePointer();
         IList<int> docIds = new List<int>();
         KnnVectorValues.DocIndexIterator iter = float16VectorValues.GetEnumerator();
-        for (int docV = iter.NextDoc(); docV != NO_MORE_DOCS; docV = iter.NextDoc())
+        for (int docV = iter.NextDoc(); docV != NoMoreDocs; docV = iter.NextDoc())
         {
             WriteFloat16VectorValue(float16VectorValues, iter.Index());
             docIds.Add(docV);
@@ -91,7 +91,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         long vectorDataOffset = vectorData.GetFilePointer();
         IList<int> docIds = new List<int>();
         KnnVectorValues.DocIndexIterator it = byteVectorValues.GetEnumerator();
-        for (int docV = it.NextDoc(); docV != NO_MORE_DOCS; docV = it.NextDoc())
+        for (int docV = it.NextDoc(); docV != NoMoreDocs; docV = it.NextDoc())
         {
             WriteByteVectorValue(byteVectorValues, it.Index());
             docIds.Add(docV);
@@ -113,12 +113,12 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
 
     private void WriteMeta(FieldInfo field, long vectorDataOffset, long vectorDataLength, IList<int> docIds)
     {
-        WriteField(meta, FIELD_NUMBER, field.number);
-        WriteField(meta, FIELD_NAME, field.name);
-        WriteField(meta, VECTOR_DATA_OFFSET, vectorDataOffset);
-        WriteField(meta, VECTOR_DATA_LENGTH, vectorDataLength);
-        WriteField(meta, VECTOR_DIMENSION, field.GetVectorDimension());
-        WriteField(meta, SIZE, docIds.Count);
+        WriteField(meta, FieldNumber, field.number);
+        WriteField(meta, FieldName, field.name);
+        WriteField(meta, VectorDataOffset, vectorDataOffset);
+        WriteField(meta, VectorDataLength, vectorDataLength);
+        WriteField(meta, VectorDimension, field.GetVectorDimension());
+        WriteField(meta, Size, docIds.Count);
         foreach (int docId in docIds)
         {
             WriteInt(meta, docId);
@@ -128,7 +128,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
 
     public override void Finish()
     {
-        WriteField(meta, FIELD_NUMBER, -1);
+        WriteField(meta, FieldNumber, -1);
         SimpleTextUtil.WriteChecksum(meta, scratch);
         SimpleTextUtil.WriteChecksum(vectorData, scratch);
     }

@@ -19,7 +19,7 @@ namespace Lucene.Analysis.Miscellaneous;
 /// </summary>
 public class DateRecognizerFilter : FilteringTokenFilter
 {
-    public static readonly string DATE_TYPE = "date";
+    public static readonly string DateType = "date";
     private readonly ICharTermAttribute termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     private readonly DateFormat dateFormat;
     /// <summary>
@@ -32,7 +32,7 @@ public class DateRecognizerFilter : FilteringTokenFilter
 
     public DateRecognizerFilter(TokenStream input, DateFormat dateFormat) : base(input)
     {
-        this.dateFormat = dateFormat != null ? dateFormat : DateFormat.GetDateInstance(DateFormat.DEFAULT, Locale.ENGLISH);
+        this.dateFormat = dateFormat != null ? dateFormat : DateFormat.GetDateInstance(DateFormat.DEFAULT, Locale.English);
     }
 
     protected override bool Accept()

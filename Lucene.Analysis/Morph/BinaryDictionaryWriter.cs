@@ -70,9 +70,9 @@ public abstract class BinaryDictionaryWriter<T>
     protected virtual void Write(DirectoryInfo baseDir, string targetMapCodecHeader, string posDictCodecHeader, string dictCodecHeader, int dictCodecVersion)
     {
         string baseName = GetBaseFileName();
-        entryWriter.WriteDictionary((DirectoryInfo)baseDir.Resolve(baseName + BinaryDictionary.DICT_FILENAME_SUFFIX), dictCodecHeader, dictCodecVersion);
-        entryWriter.WritePosDict((DirectoryInfo)baseDir.Resolve(baseName + BinaryDictionary.POSDICT_FILENAME_SUFFIX), posDictCodecHeader, dictCodecVersion);
-        WriteTargetMap((DirectoryInfo)baseDir.Resolve(baseName + BinaryDictionary.TARGETMAP_FILENAME_SUFFIX), targetMapCodecHeader, dictCodecVersion);
+        entryWriter.WriteDictionary((DirectoryInfo)baseDir.Resolve(baseName + BinaryDictionary.DictFilenameSuffix), dictCodecHeader, dictCodecVersion);
+        entryWriter.WritePosDict((DirectoryInfo)baseDir.Resolve(baseName + BinaryDictionary.PosdictFilenameSuffix), posDictCodecHeader, dictCodecVersion);
+        WriteTargetMap((DirectoryInfo)baseDir.Resolve(baseName + BinaryDictionary.TargetmapFilenameSuffix), targetMapCodecHeader, dictCodecVersion);
     }
 
     protected string GetBaseFileName()

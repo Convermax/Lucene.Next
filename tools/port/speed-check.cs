@@ -67,7 +67,7 @@ float[] Point() { var v = new float[Dimensions]; for (int i = 0; i < v.Length; i
 string folder = Path.Combine(Path.GetTempPath(), $"speed-check-{Environment.ProcessId}");
 using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new DirectoryInfo(folder)) : new NIOFSDirectory(new DirectoryInfo(folder)))
 {
-    var stored = new FieldType(TextField.TYPE_STORED); stored.SetStoreTermVectors(true); stored.SetStoreTermVectorPositions(true);
+    var stored = new FieldType(TextField.TypeStored); stored.SetStoreTermVectors(true); stored.SetStoreTermVectorPositions(true);
     Build("index, first run", Math.Min(documents, 40_000));
     Build("index", documents);
 
@@ -75,7 +75,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     var searcher = new IndexSearcher(reader); searcher.SetQueryCache(null!);
     LeafReader leaf = reader.Leaves()[0].Reader();
     var all = (Query)(typeof(MatchAllDocsQuery).GetField("INSTANCE")?.GetValue(null) ?? Activator.CreateInstance(typeof(MatchAllDocsQuery))!);
-    var byPrice = new Sort(new SortField("price", SortFieldType.INT)); var byBrand = new Sort(new SortField("brand", SortFieldType.STRING));
+    var byPrice = new Sort(new SortField("price", SortFieldType.Int)); var byBrand = new Sort(new SortField("brand", SortFieldType.String));
     string often = words[12], often2 = words[25], medium = words[300], medium2 = words[420], rare = words[6000];
     float[][] points = [.. Enumerable.Range(0, 64).Select(_ => Point())]; int next = 0;
     string page = Text(150, 151); var analyzer = new StandardAnalyzer();
@@ -85,56 +85,56 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
 
     Search("term, often", Term(often));
     Search("term, rare", Term(rare));
-    Search("and, often often", Bool(Occur.MUST, often, often2));
-    Search("and, often rare", Bool(Occur.MUST, often, rare));
-    Search("and, three", Bool(Occur.MUST, often, often2, medium));
-    Search("or, often often", Bool(Occur.SHOULD, often, often2));
-    Search("or, five", Bool(Occur.SHOULD, often, often2, medium, medium2, rare));
+    Search("and, often often", Bool(Occur.Must, often, often2));
+    Search("and, often rare", Bool(Occur.Must, often, rare));
+    Search("and, three", Bool(Occur.Must, often, often2, medium));
+    Search("or, often often", Bool(Occur.Should, often, often2));
+    Search("or, five", Bool(Occur.Should, often, often2, medium, medium2, rare));
     Search("phrase", new PhraseQuery("text", often, often2));
     Search("phrase, slop 3", new PhraseQuery(3, "text", often, often2));
     Search("prefix", new PrefixQuery(new Term("text", medium[..3])));
     Search("fuzzy", new FuzzyQuery(new Term("text", medium), 1));
     Search("range, points", IntPoint.NewRangeQuery("price", 1000, 3000));
     Search("range, doc values", NumericDocValuesField.NewSlowRangeQuery("price", 1000, 3000));
-    Search("filter and term", new BooleanQuery.Builder().Add(IntPoint.NewRangeQuery("price", 1000, 30000), Occur.FILTER).Add(Term(often), Occur.MUST).Build());
+    Search("filter and term", new BooleanQuery.Builder().Add(IntPoint.NewRangeQuery("price", 1000, 30000), Occur.Filter).Add(Term(often), Occur.Must).Build());
     Search("sort by number", Term(often), byPrice);
     Search("sort by string", Term(often), byBrand);
     // the way some programs do it: document by document, each match with its score
     var one = new IndexSearcher(reader); one.SetQueryCache(null!); one.SetSimilarity(new ClassicSimilarity());
     foreach (var (name, query) in new (string, Query)[]
     {
-        ("term", Term(often)), ("and", Bool(Occur.MUST, often, often2)), ("or", Bool(Occur.SHOULD, often, often2, medium, medium2, rare)), ("phrase", new PhraseQuery("text", often, often2)),
-        ("all with filter", new BooleanQuery.Builder().Add(all, Occur.MUST).Add(Term(often), Occur.FILTER).Build()), ("prefix", new PrefixQuery(new Term("text", medium[..3]))),
-        ("prefix as a set", new PrefixQuery(new Term("text", medium[..3]), MultiTermQuery.CONSTANT_SCORE_REWRITE)),
+        ("term", Term(often)), ("and", Bool(Occur.Must, often, often2)), ("or", Bool(Occur.Should, often, often2, medium, medium2, rare)), ("phrase", new PhraseQuery("text", often, often2)),
+        ("all with filter", new BooleanQuery.Builder().Add(all, Occur.Must).Add(Term(often), Occur.Filter).Build()), ("prefix", new PrefixQuery(new Term("text", medium[..3]))),
+        ("prefix as a set", new PrefixQuery(new Term("text", medium[..3]), MultiTermQuery.ConstantScoreRewrite)),
     })
         Measure($"one by one, {name}", () =>
         {
-            Scorer scorer = one.CreateWeight(one.Rewrite(query), ScoreMode.COMPLETE, 1).Scorer(reader.Leaves()[0]); DocIdSetIterator docs = scorer.GetEnumerator(); float sum = 0;
-            for (int doc = docs.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = docs.NextDoc()) sum += scorer.Score();
+            Scorer scorer = one.CreateWeight(one.Rewrite(query), ScoreMode.Complete, 1).Scorer(reader.Leaves()[0]); DocIdSetIterator docs = scorer.GetEnumerator(); float sum = 0;
+            for (int doc = docs.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = docs.NextDoc()) sum += scorer.Score();
             return (int)sum;
         });
-    Measure("count, and", () => searcher.Count(Bool(Occur.FILTER, often, often2)));
+    Measure("count, and", () => searcher.Count(Bool(Occur.Filter, often, often2)));
     Measure("doc values, numbers", () =>
     {
         NumericDocValues values = leaf.GetNumericDocValues("price"); long sum = 0;
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc()) sum += values.LongValue();
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc()) sum += values.LongValue();
         return (int)sum;
     });
     Measure("doc values, ordinals", () =>
     {
         SortedDocValues values = leaf.GetSortedDocValues("brand"); int sum = 0;
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc()) sum += values.OrdValue();
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc()) sum += values.OrdValue();
         return sum;
     });
     foreach (string word in new[] { often, medium })
     {
-        foreach (var (name, flags) in new[] { ("documents", PostingsEnum.NONE), ("frequencies", PostingsEnum.FREQS), ("positions", PostingsEnum.POSITIONS) })
+        foreach (var (name, flags) in new[] { ("documents", PostingsEnum.None), ("frequencies", PostingsEnum.Freqs), ("positions", PostingsEnum.Positions) })
         {
             Measure($"skip in {name}, {(word == often ? "often" : "medium")}", () =>
             {
                 TermsEnum terms = leaf.Terms("text").GetEnumerator(); terms.SeekExact(new Lucene.Util.BytesRef(word)); int sum = 0;
                 PostingsEnum postings = terms.Postings(null!, flags);
-                for (int doc = postings.Advance(0); doc != DocIdSetIterator.NO_MORE_DOCS; doc = postings.Advance(doc + 5)) sum++;
+                for (int doc = postings.Advance(0); doc != DocIdSetIterator.NoMoreDocs; doc = postings.Advance(doc + 5)) sum++;
                 return sum;
             });
         }
@@ -143,8 +143,8 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     Measure("postings, positions", () =>
     {
         TermsEnum terms = leaf.Terms("text").GetEnumerator(); terms.SeekExact(new Lucene.Util.BytesRef(often)); int sum = 0;
-        PostingsEnum postings = terms.Postings(null!, PostingsEnum.POSITIONS);
-        while (postings.NextDoc() != DocIdSetIterator.NO_MORE_DOCS) for (int i = postings.Freq(); i > 0; i--) sum += postings.NextPosition();
+        PostingsEnum postings = terms.Postings(null!, PostingsEnum.Positions);
+        while (postings.NextDoc() != DocIdSetIterator.NoMoreDocs) for (int i = postings.Freq(); i > 0; i--) sum += postings.NextPosition();
         return sum;
     });
     Measure("stored fields, 20", () => { int sum = 0; for (int i = 0; i < 20; i++) sum += searcher.StoredFields().Document((next = (next + 7919) % reader.MaxDoc())).Get("text").Length; return sum; });
@@ -158,7 +158,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
 
     void Build(string name, int count)
     {
-        var config = new IndexWriterConfig(new StandardAnalyzer()); config.SetOpenMode(OpenMode.CREATE); config.SetRAMBufferSizeMB(64); config.SetMergeScheduler(new SerialMergeScheduler());
+        var config = new IndexWriterConfig(new StandardAnalyzer()); config.SetOpenMode(OpenMode.Create); config.SetRAMBufferSizeMB(64); config.SetMergeScheduler(new SerialMergeScheduler());
         random = new Random(7); long bytes = GC.GetAllocatedBytesForCurrentThread(), reads = Reads(); var clock = Stopwatch.StartNew(); double merging;
         using (var writer = new IndexWriter(directory, config))
         {
@@ -166,7 +166,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
             {
                 int price = random.Next(100_000);
                 var doc = new Doc { };
-                doc.Add(new StringField("id", i.ToString(), Field.Store.YES));
+                doc.Add(new StringField("id", i.ToString(), Field.Store.Yes));
                 doc.Add(new Field("text", Text(10, 60), stored));
                 doc.Add(new IntPoint("price", price)); doc.Add(new NumericDocValuesField("price", price));
                 doc.Add(new SortedDocValuesField("brand", new Lucene.Util.BytesRef(words[random.Next(3000)])));

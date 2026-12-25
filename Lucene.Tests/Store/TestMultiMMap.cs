@@ -16,7 +16,7 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
         using (Directory dir = GetDirectory(CreateTempDir(), sliceSize))
         {
             int size = 128 + 63;
-            using (IndexOutput @out = dir.CreateOutput("a", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("a", IOContext.Default))
             {
                 for (int i = 0; i < size; ++i)
                 {
@@ -24,21 +24,21 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
                 }
             }
 
-            using (IndexInput @in = dir.OpenInput("a", IOContext.DEFAULT))
+            using (IndexInput @in = dir.OpenInput("a", IOContext.Default))
             {
                 long negativePos = -1234;
                 var e = ExpectThrowsAnyOf<Exception>(ListUtils.Of(typeof(ArgumentException), typeof(InvalidOperationException)), () => @in.Seek(negativePos));
                 AssertTrue("does not mention negative position", e.GetMessage().Contains("negative position"));
                 long posAfterEOF = size + 123;
                 var eof = ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () => @in.Seek(posAfterEOF));
-                AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos={0})", posAfterEOF)));
+                AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.Root, "(pos={0})", posAfterEOF)));
                 // this test verifies that the invalid position is transformed back to original one for
                 // exception by slicing:
                 IndexInput slice = @in.Slice("slice", 33, sliceSize + 15);
                 // ensure that the slice uses multi-mmap:
                 AssertCorrectImpl(false, slice);
                 eof = ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () => slice.Seek(posAfterEOF));
-                AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos={0})", posAfterEOF)));
+                AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.Root, "(pos={0})", posAfterEOF)));
             }
         }
     }
@@ -49,7 +49,7 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
         IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
         io.WriteVInt(5);
         io.Dispose();
-        IndexInput one = mmapDir.OpenInput("bytes", IOContext.DEFAULT);
+        IndexInput one = mmapDir.OpenInput("bytes", IOContext.Default);
         IndexInput two = one.Clone();
         // clone of clone
         IndexInput three = two.Clone();

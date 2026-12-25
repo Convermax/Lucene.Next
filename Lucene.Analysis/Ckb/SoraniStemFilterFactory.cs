@@ -22,7 +22,7 @@ public class SoraniStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "soraniStem";
+    public static readonly string Name = "soraniStem";
     /// <summary>
     /// Creates a new SoraniStemFilterFactory
     /// </summary>

@@ -29,7 +29,7 @@ namespace Lucene.Util.Hnsw;
 /// </summary>
 public abstract class HnswGraph
 {
-    public static readonly int UNKNOWN_MAX_CONN = -1;
+    public static readonly int UnknownMaxConn = -1;
     /// <summary>
     /// Sole constructor
     /// </summary>
@@ -58,9 +58,9 @@ public abstract class HnswGraph
 
     /// <summary>
     /// Iterates over the neighbor list. It is illegal to call this method after it returns
-    /// NO_MORE_DOCS without calling <see cref="Seek(int, int)"/>, which resets the iterator.
+    /// NoMoreDocs without calling <see cref="Seek(int, int)"/>, which resets the iterator.
     /// </summary>
-    /// <returns>a node ordinal in the graph, or NO_MORE_DOCS if the iteration is complete.</returns>
+    /// <returns>a node ordinal in the graph, or NoMoreDocs if the iteration is complete.</returns>
     public abstract int NextNeighbor();
     /// <summary>
     /// Returns the number of levels of the graph
@@ -85,12 +85,12 @@ public abstract class HnswGraph
     /// <summary>
     /// Empty graph value
     /// </summary>
-    public static readonly HnswGraph EMPTY = new AnonymousHnswGraph();
+    public static readonly HnswGraph Empty = new AnonymousHnswGraph();
     private sealed class AnonymousHnswGraph : HnswGraph
     {
         public override int NextNeighbor()
         {
-            return NO_MORE_DOCS;
+            return NoMoreDocs;
         }
 
         public override void Seek(int level, int target)
@@ -119,12 +119,12 @@ public abstract class HnswGraph
 
         public override int MaxConn()
         {
-            return UNKNOWN_MAX_CONN;
+            return UnknownMaxConn;
         }
 
         public override HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
-            return DenseNodesIterator.EMPTY;
+            return DenseNodesIterator.Empty;
         }
     }
 
@@ -234,7 +234,7 @@ public abstract class HnswGraph
     /// </summary>
     public class DenseNodesIterator : HnswGraph.NodesIterator
     {
-        internal static readonly HnswGraph.NodesIterator EMPTY = new DenseNodesIterator(0);
+        internal static readonly HnswGraph.NodesIterator Empty = new DenseNodesIterator(0);
         private int cur = 0;
         /// <summary>
         /// Sole constructor

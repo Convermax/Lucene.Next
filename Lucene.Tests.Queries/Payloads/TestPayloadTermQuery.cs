@@ -33,13 +33,13 @@ public class TestPayloadTermQuery : LuceneTestCase
     protected static Directory directory;
     private class PayloadAnalyzer : Analyzer
     {
-        public PayloadAnalyzer() : base(PER_FIELD_REUSE_STRATEGY)
+        public PayloadAnalyzer() : base(PerFieldReuseStrategy)
         {
         }
 
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer result = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer result = new MockTokenizer(MockTokenizer.Simple, true);
             return new TokenStreamComponents(result, new PayloadFilter(result, fieldName));
         }
     }
@@ -101,11 +101,11 @@ public class TestPayloadTermQuery : LuceneTestCase
         for (int i = 0; i < 1000; i++)
         {
             Document doc = new Document();
-            Field noPayloadField = NewTextField(PayloadHelper.NO_PAYLOAD_FIELD, English.IntToEnglish(i), Field.Store.YES);
+            Field noPayloadField = NewTextField(PayloadHelper.NoPayloadField, English.IntToEnglish(i), Field.Store.Yes);
             // noPayloadField.setBoost(0);
             doc.Add(noPayloadField);
-            doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
-            doc.Add(NewTextField("multiField", English.IntToEnglish(i) + "  " + English.IntToEnglish(i), Field.Store.YES));
+            doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.Yes));
+            doc.Add(NewTextField("multiField", English.IntToEnglish(i) + "  " + English.IntToEnglish(i), Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -128,7 +128,7 @@ public class TestPayloadTermQuery : LuceneTestCase
 
     public virtual void Test()
     {
-        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term("field", "seventy")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
+        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term("field", "seventy")), new MaxPayloadFunction(), IPayloadDecoder.FloatDecoder);
         TopDocs hits = searcher.Search(query, 100);
         AssertTrue("hits is null and it shouldn't be", hits != null);
         AssertTrue("hits Size: " + hits.totalHits.value + " is not: " + 100, hits.totalHits.value == 100);
@@ -138,8 +138,8 @@ public class TestPayloadTermQuery : LuceneTestCase
             AssertTrue(doc.score + " does not equal: " + 1, doc.score == 1);
         }
 
-        CheckHits.CheckExplanations(query, PayloadHelper.FIELD, searcher, true);
-        Lucene.Queries.Spans.Spans spans = query.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        CheckHits.CheckExplanations(query, PayloadHelper.FieldName, searcher, true);
+        Lucene.Queries.Spans.Spans spans = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertTrue("spans is null and it shouldn't be", spans != null); /*float score = hits.score(0);
     for (int i =1; i < hits.length(); i++)
     {
@@ -149,17 +149,17 @@ public class TestPayloadTermQuery : LuceneTestCase
 
     public virtual void TestQuery()
     {
-        SpanQuery boostingFuncTermQuery = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MULTI_FIELD, "seventy")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
+        SpanQuery boostingFuncTermQuery = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MultiField, "seventy")), new MaxPayloadFunction(), IPayloadDecoder.FloatDecoder);
         QueryUtils.Check(boostingFuncTermQuery);
-        SpanTermQuery spanTermQuery = new SpanTermQuery(new Term(PayloadHelper.MULTI_FIELD, "seventy"));
+        SpanTermQuery spanTermQuery = new SpanTermQuery(new Term(PayloadHelper.MultiField, "seventy"));
         AssertTrue(boostingFuncTermQuery.Equals(spanTermQuery) == spanTermQuery.Equals(boostingFuncTermQuery));
-        SpanQuery boostingFuncTermQuery2 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MULTI_FIELD, "seventy")), new AveragePayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
+        SpanQuery boostingFuncTermQuery2 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MultiField, "seventy")), new AveragePayloadFunction(), IPayloadDecoder.FloatDecoder);
         QueryUtils.CheckUnequal(boostingFuncTermQuery, boostingFuncTermQuery2);
     }
 
     public virtual void TestMultipleMatchesPerDoc()
     {
-        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MULTI_FIELD, "seventy")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
+        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MultiField, "seventy")), new MaxPayloadFunction(), IPayloadDecoder.FloatDecoder);
         TopDocs hits = searcher.Search(query, 100);
         AssertTrue("hits is null and it shouldn't be", hits != null);
         AssertTrue("hits Size: " + hits.totalHits.value + " is not: " + 100, hits.totalHits.value == 100);
@@ -185,14 +185,14 @@ public class TestPayloadTermQuery : LuceneTestCase
 
         AssertTrue(numTens + " does not equal: " + 10, numTens == 10);
         CheckHits.CheckExplanations(query, "field", searcher, true);
-        Lucene.Queries.Spans.Spans spans = query.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        Lucene.Queries.Spans.Spans spans = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertTrue("spans is null and it shouldn't be", spans != null);
         // should be two matches per document
         int count = 0;
         // 100 hits times 2 matches per hit, we should have 200 in count
-        while (spans.NextDoc() != Lucene.Queries.Spans.Spans.NO_MORE_DOCS)
+        while (spans.NextDoc() != Lucene.Queries.Spans.Spans.NoMoreDocs)
         {
-            while (spans.NextStartPosition() != Lucene.Queries.Spans.Spans.NO_MORE_POSITIONS)
+            while (spans.NextStartPosition() != Lucene.Queries.Spans.Spans.NoMorePositions)
             {
                 count++;
             }
@@ -203,7 +203,7 @@ public class TestPayloadTermQuery : LuceneTestCase
 
     public virtual void TestNoMatch()
     {
-        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.FIELD, "junk")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
+        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.FieldName, "junk")), new MaxPayloadFunction(), IPayloadDecoder.FloatDecoder);
         TopDocs hits = searcher.Search(query, 100);
         AssertTrue("hits is null and it shouldn't be", hits != null);
         AssertTrue("hits Size: " + hits.totalHits.value + " is not: " + 0, hits.totalHits.value == 0);
@@ -211,10 +211,10 @@ public class TestPayloadTermQuery : LuceneTestCase
 
     public virtual void TestNoPayload()
     {
-        SpanQuery q1 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.NO_PAYLOAD_FIELD, "zero")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
-        SpanQuery q2 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.NO_PAYLOAD_FIELD, "foo")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
-        BooleanClause c1 = new BooleanClause(q1, Occur.MUST);
-        BooleanClause c2 = new BooleanClause(q2, Occur.MUST_NOT);
+        SpanQuery q1 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.NoPayloadField, "zero")), new MaxPayloadFunction(), IPayloadDecoder.FloatDecoder);
+        SpanQuery q2 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.NoPayloadField, "foo")), new MaxPayloadFunction(), IPayloadDecoder.FloatDecoder);
+        BooleanClause c1 = new BooleanClause(q1, Occur.Must);
+        BooleanClause c2 = new BooleanClause(q2, Occur.MustNot);
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         query.Add(c1);
         query.Add(c2);
@@ -224,7 +224,7 @@ public class TestPayloadTermQuery : LuceneTestCase
         int[] results = new int[1];
         // hits.scoreDocs[0].doc;
         results[0] = 0;
-        CheckHits.CheckHitCollector(Random(), query.Build(), PayloadHelper.NO_PAYLOAD_FIELD, searcher, results);
+        CheckHits.CheckHitCollector(Random(), query.Build(), PayloadHelper.NoPayloadField, searcher, results);
     }
 
     internal class BoostingSimilarity : ClassicSimilarity

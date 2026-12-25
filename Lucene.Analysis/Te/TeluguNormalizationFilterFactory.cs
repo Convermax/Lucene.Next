@@ -21,7 +21,7 @@ public class TeluguNormalizationFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "teluguNormalization";
+    public static readonly string Name = "teluguNormalization";
     /// <summary>
     /// Creates a new TeluguNormalizationFilterFactory
     /// </summary>

@@ -39,8 +39,8 @@ namespace Lucene.Util;
 /// </summary>
 public sealed class VectorUtil
 {
-    public static readonly float EPSILON = 1E-4F;
-    private static readonly IVectorUtilSupport IMPL = VectorizationProvider.GetInstance().GetVectorUtilSupport();
+    public static readonly float Epsilon = 1E-4F;
+    private static readonly IVectorUtilSupport Impl = VectorizationProvider.GetInstance().GetVectorUtilSupport();
     private VectorUtil()
     {
     }
@@ -56,7 +56,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        float r = IMPL.DotProduct(a, b);
+        float r = Impl.DotProduct(a, b);
         if (Asserts.Enabled && !float.IsFinite(r))
             throw new InvalidOperationException("not finite: " + r + " from <" + Arrays.ToString(a) + "," + Arrays.ToString(b) + ">");
         return r;
@@ -69,7 +69,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        float result = IMPL.DotProduct(a, b);
+        float result = Impl.DotProduct(a, b);
         if (Asserts.Enabled && !float.IsFinite(result))
             throw new InvalidOperationException("not finite: " + JavaText.Format(result) + " from <" + Arrays.ToString(a) + "," + Arrays.ToString(b) + ">");
         return result;
@@ -86,7 +86,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        float r = IMPL.Cosine(a, b);
+        float r = Impl.Cosine(a, b);
         if (Asserts.Enabled && !float.IsFinite(r))
             throw new InvalidOperationException("Float.IsFinite(r)");
         return r;
@@ -102,7 +102,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        return IMPL.Cosine(a, b);
+        return Impl.Cosine(a, b);
     }
 
     /// <summary>
@@ -115,7 +115,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        return IMPL.Cosine(a, b);
+        return Impl.Cosine(a, b);
     }
 
     /// <summary>
@@ -129,7 +129,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        float r = IMPL.SquareDistance(a, b);
+        float r = Impl.SquareDistance(a, b);
         if (Asserts.Enabled && !float.IsFinite(r))
             throw new InvalidOperationException("Float.IsFinite(r)");
         return r;
@@ -146,7 +146,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        float result = IMPL.SquareDistance(a, b);
+        float result = Impl.SquareDistance(a, b);
         if (Asserts.Enabled && !float.IsFinite(result))
             throw new InvalidOperationException("float.IsFinite(result)");
         return result;
@@ -162,7 +162,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        return IMPL.SquareDistance(a, b);
+        return Impl.SquareDistance(a, b);
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        return IMPL.Int4SquareDistance(a, b);
+        return Impl.Int4SquareDistance(a, b);
     }
 
     /// <summary>
@@ -189,7 +189,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + unpacked.Length + "!= 2 * " + packed.Length);
         }
 
-        return IMPL.Int4SquareDistanceSinglePacked(unpacked, packed);
+        return Impl.Int4SquareDistanceSinglePacked(unpacked, packed);
     }
 
     /// <summary>
@@ -203,7 +203,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        return IMPL.Int4SquareDistanceBothPacked(a, b);
+        return Impl.Int4SquareDistanceBothPacked(a, b);
     }
 
     /// <summary>
@@ -216,7 +216,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        return IMPL.Uint8SquareDistance(a, b);
+        return Impl.Uint8SquareDistance(a, b);
     }
 
     /// <summary>
@@ -232,13 +232,13 @@ public sealed class VectorUtil
 
     public static bool IsUnitVector(float[] v)
     {
-        double squaredNorm = IMPL.DotProduct(v, v);
+        double squaredNorm = Impl.DotProduct(v, v);
         return IsUnitVector(squaredNorm);
     }
 
     public static bool IsUnitVector(double squaredNorm)
     {
-        return Math.Abs(squaredNorm - 1.0D) <= EPSILON;
+        return Math.Abs(squaredNorm - 1.0D) <= Epsilon;
     }
 
     /// <summary>
@@ -250,7 +250,7 @@ public sealed class VectorUtil
     /// <exception cref="ArgumentException">when the vector is all zero and throwOnZero is true</exception>
     public static float[] L2normalize(float[] v, bool throwOnZero)
     {
-        return IMPL.L2normalize(v, throwOnZero);
+        return Impl.L2normalize(v, throwOnZero);
     }
 
     /// <summary>
@@ -279,7 +279,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        return IMPL.DotProduct(a, b);
+        return Impl.DotProduct(a, b);
     }
 
     /// <summary>
@@ -295,7 +295,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        return IMPL.Uint8DotProduct(a, b);
+        return Impl.Uint8DotProduct(a, b);
     }
 
     /// <summary>
@@ -311,7 +311,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        return IMPL.Int4DotProduct(a, b);
+        return Impl.Int4DotProduct(a, b);
     }
 
     /// <summary>
@@ -335,7 +335,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + unpacked.Length + " != 2 * " + packed.Length);
         }
 
-        return IMPL.Int4DotProductSinglePacked(unpacked, packed);
+        return Impl.Int4DotProductSinglePacked(unpacked, packed);
     }
 
     /// <summary>
@@ -349,7 +349,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + unpacked.Length + " != 2 * " + packed.Length);
         }
 
-        IMPL.Int4Unpack(packed, unpacked);
+        Impl.Int4Unpack(packed, unpacked);
     }
 
     /// <summary>
@@ -366,7 +366,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + " != " + b.Length);
         }
 
-        return IMPL.Int4DotProductBothPacked(a, b);
+        return Impl.Int4DotProductBothPacked(a, b);
     }
 
     /// <summary>
@@ -382,7 +382,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions incompatible: " + q.Length + "!= " + 4 + " x " + d.Length);
         }
 
-        return IMPL.Int4BitDotProduct(q, d);
+        return Impl.Int4BitDotProduct(q, d);
     }
 
     /// <summary>
@@ -405,7 +405,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions incompatible: " + q.Length + "!= " + 2 + " x " + d.Length);
         }
 
-        return IMPL.Int4DibitDotProduct(q, d);
+        return Impl.Int4DibitDotProduct(q, d);
     }
 
     /// <summary>
@@ -414,7 +414,7 @@ public sealed class VectorUtil
     /// compared to Integer::bitCount. While Long::bitCount is optimal on x64. See
     /// https://bugs.openjdk.org/browse/JDK-8336000
     /// </summary>
-    internal static readonly bool XOR_BIT_COUNT_STRIDE_AS_INT = Constants.OS_ARCH.Equals("aarch64");
+    internal static readonly bool XorBitCountStrideAsInt = Constants.OsArch.Equals("aarch64");
     /// <summary>
     /// XOR bit count computed over signed bytes.
     /// </summary>
@@ -428,7 +428,7 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        if (XOR_BIT_COUNT_STRIDE_AS_INT)
+        if (XorBitCountStrideAsInt)
         {
             return XorBitCountInt(a, b);
         }
@@ -724,7 +724,7 @@ public sealed class VectorUtil
                 throw new InvalidOperationException("buffer[i]<=buffer[i+1]");
         }
 
-        return IMPL.FindNextGEQ(buffer, target, from, to);
+        return Impl.FindNextGEQ(buffer, target, from, to);
     }
 
     /// <summary>
@@ -741,7 +741,7 @@ public sealed class VectorUtil
     {
         if (vector.Length != dest.Length)
             throw new ArgumentException("source and destination arrays should be the same size");
-        return IMPL.MinMaxScalarQuantize(vector, dest, scale, alpha, minQuantile, maxQuantile);
+        return Impl.MinMaxScalarQuantize(vector, dest, scale, alpha, minQuantile, maxQuantile);
     }
 
     /// <summary>
@@ -757,7 +757,7 @@ public sealed class VectorUtil
     /// <returns>the new corrective offset</returns>
     public static float RecalculateOffset(byte[] vector, float oldAlpha, float oldMinQuantile, float scale, float alpha, float minQuantile, float maxQuantile)
     {
-        return IMPL.RecalculateScalarQuantizationOffset(vector, oldAlpha, oldMinQuantile, scale, alpha, minQuantile, maxQuantile);
+        return Impl.RecalculateScalarQuantizationOffset(vector, oldAlpha, oldMinQuantile, scale, alpha, minQuantile, maxQuantile);
     }
 
     /// <summary>
@@ -777,7 +777,7 @@ public sealed class VectorUtil
             throw new ArgumentException("docBuffer and scoreBuffer should keep same length and at least as long as upTo");
         }
 
-        return IMPL.FilterByScore(docBuffer, scoreBuffer, minScoreInclusive, upTo);
+        return Impl.FilterByScore(docBuffer, scoreBuffer, minScoreInclusive, upTo);
     }
 
     /// <summary>
@@ -787,6 +787,6 @@ public sealed class VectorUtil
     /// <param name = "arr">the array to expand in-place</param>
     public static void Expand8(int[] arr)
     {
-        IMPL.Expand8(arr);
+        Impl.Expand8(arr);
     }
 }

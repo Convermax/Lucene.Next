@@ -53,7 +53,7 @@ public static class SysProps
         }
     }
 
-    public static readonly SysProp TESTS_SEED = new SysProp("tests.seed");
+    public static readonly SysProp TestsSeed = new SysProp("tests.seed");
 }
 
 public static class Hashing
@@ -63,8 +63,8 @@ public static class Hashing
 
 public enum HierarchyTraversalMode
 {
-    TOP_DOWN,
-    BOTTOM_UP
+    TopDown,
+    BottomUp
 }
 
 public static class AnnotationSupport

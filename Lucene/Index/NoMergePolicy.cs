@@ -11,7 +11,7 @@ public sealed class NoMergePolicy : MergePolicy
     /// <summary>
     /// Singleton instance.
     /// </summary>
-    public static readonly MergePolicy INSTANCE = new NoMergePolicy();
+    public static readonly MergePolicy Instance = new NoMergePolicy();
     private NoMergePolicy() : base()
     {
     }

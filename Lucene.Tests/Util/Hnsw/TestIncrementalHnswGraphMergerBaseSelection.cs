@@ -12,18 +12,18 @@ namespace Lucene.Util.Hnsw;
 /// </summary>
 public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
 {
-    private static readonly int DIM = 16;
+    private static readonly int Dim = 16;
     private static readonly int M = 16;
-    private static readonly int BEAM_WIDTH = 100;
-    private static readonly string VECTOR_FIELD = "v";
-    private static readonly string ID_FIELD = "id";
-    private static readonly int DELETE_PCT_THRESHOLD = IncrementalHnswGraphMerger.DELETE_PCT_THRESHOLD;
+    private static readonly int BeamWidth = 100;
+    private static readonly string VectorField = "v";
+    private static readonly string IdField = "id";
+    private static readonly int DeletePctThreshold = IncrementalHnswGraphMerger.DeletePctThreshold;
 
     // A deletes half of what the threshold allows, so it stays eligible as a base
-    private static readonly int A_DOCS = 1000;
-    private static readonly int A_DELETES = A_DOCS * DELETE_PCT_THRESHOLD / 200;
+    private static readonly int ADocs = 1000;
+    private static readonly int ADeletes = ADocs * DeletePctThreshold / 200;
     // B has no deletions and falls strictly between A's live count and A's total node count
-    private static readonly int B_DOCS = A_DOCS - A_DELETES / 2;
+    private static readonly int BDocs = ADocs - ADeletes / 2;
 
     /// <summary>
     /// Segment A carries deletions under the threshold; segment B has none. B holds more live vectors
@@ -32,20 +32,20 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
     /// </summary>
     public virtual void TestBaseGraphChosenByLiveCount()
     {
-        AssertTrue(A_DELETES > 0);
-        AssertTrue(A_DOCS - A_DELETES < B_DOCS && B_DOCS < A_DOCS);
+        AssertTrue(ADeletes > 0);
+        AssertTrue(ADocs - ADeletes < BDocs && BDocs < ADocs);
         using (Directory dir = NewDirectory())
         {
-            BuildIndex(dir, new int[] { A_DOCS, B_DOCS }, new int[] { A_DELETES, 0 });
+            BuildIndex(dir, new int[] { ADocs, BDocs }, new int[] { ADeletes, 0 });
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IList<CodecReader> segments = Segments(reader);
                 AssertEquals(2, segments.Count);
                 CodecReader a = segments[0];
                 CodecReader b = segments[1];
-                AssertEquals(A_DOCS, a.MaxDoc());
-                AssertEquals(A_DOCS - A_DELETES, a.NumDocs());
-                AssertEquals(B_DOCS, b.NumDocs());
+                AssertEquals(ADocs, a.MaxDoc());
+                AssertEquals(ADocs - ADeletes, a.NumDocs());
+                AssertEquals(BDocs, b.NumDocs());
 
                 foreach (bool aFirst in new bool[] { true, false })
                 {
@@ -75,7 +75,7 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
             docs[s] = TestUtil.NextInt(Random(), 10, 200);
             // half of the segments stay within the threshold; at least one doc stays live, otherwise the
             // segment is dropped
-            int maxDeletes = Random().NextBoolean() ? docs[s] * DELETE_PCT_THRESHOLD / 100 : docs[s] - 1;
+            int maxDeletes = Random().NextBoolean() ? docs[s] * DeletePctThreshold / 100 : docs[s] - 1;
             deletes[s] = TestUtil.NextInt(Random(), 0, maxDeletes);
         }
 
@@ -91,7 +91,7 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
                 {
                     int total = segment.MaxDoc();
                     int live = segment.NumDocs();
-                    if ((total - live) * 100 / total <= DELETE_PCT_THRESHOLD)
+                    if ((total - live) * 100 / total <= DeletePctThreshold)
                     {
                         expectedLive = Math.Max(expectedLive, live);
                     }
@@ -121,8 +121,8 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
 
     private static IncrementalHnswGraphMerger AddReaders(IList<CodecReader> segments, bool concurrent)
     {
-        FieldInfo fieldInfo = segments[0].GetFieldInfos().FieldInfo(VECTOR_FIELD);
-        IncrementalHnswGraphMerger merger = concurrent ? new ConcurrentHnswMerger(fieldInfo, null, M, BEAM_WIDTH, null, 2) : new IncrementalHnswGraphMerger(fieldInfo, null, M, BEAM_WIDTH);
+        FieldInfo fieldInfo = segments[0].GetFieldInfos().FieldInfo(VectorField);
+        IncrementalHnswGraphMerger merger = concurrent ? new ConcurrentHnswMerger(fieldInfo, null, M, BeamWidth, null, 2) : new IncrementalHnswGraphMerger(fieldInfo, null, M, BeamWidth);
         foreach (CodecReader segment in segments)
         {
             merger.AddReader(segment.GetVectorReader(), doc => doc, segment.GetLiveDocs());
@@ -161,8 +161,8 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
     private void BuildIndex(Directory dir, int[] docs, int[] deletes)
     {
         IndexWriterConfig cfg = new IndexWriterConfig();
-        cfg.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, BEAM_WIDTH, 0)));
-        cfg.SetMergePolicy(NoMergePolicy.INSTANCE);
+        cfg.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, BeamWidth, 0)));
+        cfg.SetMergePolicy(NoMergePolicy.Instance);
         using (IndexWriter w = new IndexWriter(dir, cfg))
         {
             for (int s = 0; s < docs.Length; s++)
@@ -170,14 +170,14 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
                 for (int i = 0; i < docs[s]; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new StringField(ID_FIELD, s + "_" + i, Field.Store.NO));
-                    float[] v = new float[DIM];
-                    for (int j = 0; j < DIM; j++)
+                    doc.Add(new StringField(IdField, s + "_" + i, Field.Store.No));
+                    float[] v = new float[Dim];
+                    for (int j = 0; j < Dim; j++)
                     {
                         v[j] = Random().NextFloat();
                     }
 
-                    doc.Add(new KnnFloatVectorField(VECTOR_FIELD, v));
+                    doc.Add(new KnnFloatVectorField(VectorField, v));
                     w.AddDocument(doc);
                 }
 
@@ -188,7 +188,7 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
             {
                 for (int i = 0; i < deletes[s]; i++)
                 {
-                    w.DeleteDocuments(new Term(ID_FIELD, s + "_" + i));
+                    w.DeleteDocuments(new Term(IdField, s + "_" + i));
                 }
             }
 

@@ -17,13 +17,13 @@ public class TestSpanFirstQuery : LuceneTestCase
         Directory dir = NewDirectory();
         // mimic StopAnalyzer
         CharacterRunAutomaton stopSet = new CharacterRunAutomaton(new RegExp("the|a|of").ToAutomaton());
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, stopSet);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Simple, true, stopSet);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, analyzer);
         Document doc = new Document();
-        doc.Add(NewTextField("field", "the quick brown fox", Field.Store.NO));
+        doc.Add(NewTextField("field", "the quick brown fox", Field.Store.No));
         writer.AddDocument(doc);
         Document doc2 = new Document();
-        doc2.Add(NewTextField("field", "quick brown fox", Field.Store.NO));
+        doc2.Add(NewTextField("field", "quick brown fox", Field.Store.No));
         writer.AddDocument(doc2);
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);

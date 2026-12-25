@@ -8,7 +8,7 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class CharsRefBuilder : IAppendable
 {
-    private static readonly string NULL_STRING = "null";
+    private static readonly string NullString = "null";
     private readonly CharsRef @ref;
     /// <summary>
     /// Sole constructor.
@@ -70,7 +70,7 @@ public class CharsRefBuilder : IAppendable
     {
         if (csq == null)
         {
-            return Append(NULL_STRING);
+            return Append(NullString);
         }
 
         return Append(csq, 0, csq.Length);
@@ -80,7 +80,7 @@ public class CharsRefBuilder : IAppendable
     {
         if (csq == null)
         {
-            return Append(NULL_STRING);
+            return Append(NullString);
         }
 
         Grow(@ref.length + end - start);
@@ -201,7 +201,7 @@ public class CharsRefBuilder : IAppendable
     public IAppendable Append(StringBuilder? value)
     {
         if (value == null)
-            return Append(NULL_STRING);
+            return Append(NullString);
         int len = value.Length;
         Grow(@ref.length + len);
         value.CopyTo(0, @ref.chars, @ref.length, len);
@@ -212,7 +212,7 @@ public class CharsRefBuilder : IAppendable
     public IAppendable Append(StringBuilder? value, int start, int end)
     {
         if (value == null)
-            return Append(NULL_STRING);
+            return Append(NullString);
         Objects.CheckFromToIndex(start, end, value.Length);
         int len = end - start;
         Grow(@ref.length + len);
@@ -223,7 +223,7 @@ public class CharsRefBuilder : IAppendable
 
     public IAppendable Append(char[]? value)
     {
-        return value == null ? Append(NULL_STRING) : Append(value, 0, value.Length);
+        return value == null ? Append(NullString) : Append(value, 0, value.Length);
     }
 
     IAppendable IAppendable.Append(char value)

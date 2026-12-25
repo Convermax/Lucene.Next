@@ -14,7 +14,7 @@ public class LongRangeDocValuesField : BinaryRangeDocValuesField
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public LongRangeDocValuesField(string field, long[] min, long[] max) : base(field, LongRange.Encode(min, max), min.Length, LongRange.BYTES)
+    public LongRangeDocValuesField(string field, long[] min, long[] max) : base(field, LongRange.Encode(min, max), min.Length, LongRange.Bytes)
     {
         CheckArgs(min, max);
         this.field = field;
@@ -61,7 +61,7 @@ public class LongRangeDocValuesField : BinaryRangeDocValuesField
     /// <seealso cref="LongRange.NewIntersectsQuery"/>
     public static Query NewSlowIntersectsQuery(string field, long[] min, long[] max)
     {
-        return NewSlowRangeQuery(field, min, max, RangeFieldQuery.QueryType.INTERSECTS);
+        return NewSlowRangeQuery(field, min, max, RangeFieldQuery.QueryType.Intersects);
     }
 
     /// <summary>

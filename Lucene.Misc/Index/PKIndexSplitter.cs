@@ -25,7 +25,7 @@ public class PKIndexSplitter
 
     private static IndexWriterConfig NewDefaultConfig()
     {
-        return new IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE);
+        return new IndexWriterConfig(null).SetOpenMode(OpenMode.Create);
     }
 
     public PKIndexSplitter(Directory input, Directory dir1, Directory dir2, Query docsInFirstIndex, IndexWriterConfig config1, IndexWriterConfig config2)
@@ -67,7 +67,7 @@ public class PKIndexSplitter
             IndexSearcher searcher = new IndexSearcher(reader);
             searcher.SetQueryCache(null);
             preserveFilter = searcher.Rewrite(preserveFilter);
-            Weight preserveWeight = searcher.CreateWeight(preserveFilter, ScoreMode.COMPLETE_NO_SCORES, 1);
+            Weight preserveWeight = searcher.CreateWeight(preserveFilter, ScoreMode.CompleteNoScores, 1);
             IList<LeafReaderContext> leaves = reader.Leaves();
             CodecReader[] subReaders = new CodecReader[leaves.Count];
             int i = 0;
@@ -107,7 +107,7 @@ public class PKIndexSplitter
                     throw new InvalidOperationException("oldLiveDocs!=null");
                 // the cost is not useful here
                 DocIdSetIterator it = new BitSetIterator(bits, 0L);
-                for (int i = it.NextDoc(); i != DocIdSetIterator.NO_MORE_DOCS; i = it.NextDoc())
+                for (int i = it.NextDoc(); i != DocIdSetIterator.NoMoreDocs; i = it.NextDoc())
                 {
                     if (!oldLiveDocs[i])
                     {

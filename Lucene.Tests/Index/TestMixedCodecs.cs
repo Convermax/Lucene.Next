@@ -17,7 +17,7 @@ public class TestMixedCodecs : LuceneTestCase
         int docUpto = 0;
         while (docUpto < NUM_DOCS)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: " + docUpto + " of " + NUM_DOCS);
             }
@@ -43,13 +43,13 @@ public class TestMixedCodecs : LuceneTestCase
             }
 
             Document doc = new Document();
-            doc.Add(NewStringField("id", Convert.ToString(docUpto), Field.Store.YES));
+            doc.Add(NewStringField("id", Convert.ToString(docUpto), Field.Store.Yes));
             w.AddDocument(doc);
             docUpto++;
             docsLeftInThisSegment--;
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: now delete...");
         }

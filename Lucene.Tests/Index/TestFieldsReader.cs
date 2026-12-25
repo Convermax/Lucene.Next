@@ -19,7 +19,7 @@ public class TestFieldsReader : LuceneTestCase
         foreach (IIndexableField field in testDoc.GetFields())
         {
             IIndexableFieldType ift = field.FieldType();
-            fieldInfos.Add(new FieldInfo(field.Name(), -1, false, ift.OmitNorms, false, ift.IndexOptions, ift.DocValuesType(), ift.DocValuesSkipIndexType(), -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+            fieldInfos.Add(new FieldInfo(field.Name(), -1, false, ift.OmitNorms, false, ift.IndexOptions, ift.DocValuesType(), ift.DocValuesSkipIndexType(), -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, false, false));
         }
 
         dir = NewDirectory();
@@ -46,27 +46,27 @@ public class TestFieldsReader : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         Document doc = reader.StoredFields().Document(0);
         AssertTrue(doc != null);
-        AssertTrue(doc.GetField(DocHelper.TEXT_FIELD_1_KEY) != null);
-        Field field = (Field)doc.GetField(DocHelper.TEXT_FIELD_2_KEY);
+        AssertTrue(doc.GetField(DocHelper.TextField1Key) != null);
+        Field field = (Field)doc.GetField(DocHelper.TextField2Key);
         AssertTrue(field != null);
         AssertTrue(field.FieldType().StoreTermVectors);
         AssertFalse(field.FieldType().OmitNorms);
-        AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        field = (Field)doc.GetField(DocHelper.TEXT_FIELD_3_KEY);
+        AssertTrue(field.FieldType().IndexOptions == IndexOptions.DocsAndFreqsAndPositions);
+        field = (Field)doc.GetField(DocHelper.TextField3Key);
         AssertTrue(field != null);
         AssertFalse(field.FieldType().StoreTermVectors);
         AssertTrue(field.FieldType().OmitNorms);
-        AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        field = (Field)doc.GetField(DocHelper.NO_TF_KEY);
+        AssertTrue(field.FieldType().IndexOptions == IndexOptions.DocsAndFreqsAndPositions);
+        field = (Field)doc.GetField(DocHelper.NoTfKey);
         AssertTrue(field != null);
         AssertFalse(field.FieldType().StoreTermVectors);
         AssertFalse(field.FieldType().OmitNorms);
-        AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS);
-        DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor(DocHelper.TEXT_FIELD_3_KEY);
+        AssertTrue(field.FieldType().IndexOptions == IndexOptions.Docs);
+        DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor(DocHelper.TextField3Key);
         reader.StoredFields().Document(0, visitor);
         IList<IIndexableField> fields = visitor.GetDocument().GetFields();
         AssertEquals(1, fields.Count);
-        AssertEquals(DocHelper.TEXT_FIELD_3_KEY, fields[0].Name());
+        AssertEquals(DocHelper.TextField3Key, fields[0].Name());
         reader.Dispose();
     }
 
@@ -93,7 +93,7 @@ public class TestFieldsReader : LuceneTestCase
         private readonly AtomicBoolean doFail;
         internal IndexInput @delegate;
         internal int count;
-        public FaultyIndexInput(AtomicBoolean doFail, IndexInput @delegate) : base("FaultyIndexInput(" + @delegate + ")", BufferedIndexInput.BUFFER_SIZE)
+        public FaultyIndexInput(AtomicBoolean doFail, IndexInput @delegate) : base("FaultyIndexInput(" + @delegate + ")", BufferedIndexInput.DefaultBufferSize)
         {
             this.@delegate = @delegate;
             this.doFail = doFail;
@@ -158,7 +158,7 @@ public class TestFieldsReader : LuceneTestCase
         FileSystemInfo indexDir = CreateTempDir("testfieldswriterexceptions");
         Directory fsDir = NewFSDirectory(indexDir);
         FaultyFSDirectory dir = new FaultyFSDirectory(fsDir);
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create);
         IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 2; i++)
             writer.AddDocument(testDoc);

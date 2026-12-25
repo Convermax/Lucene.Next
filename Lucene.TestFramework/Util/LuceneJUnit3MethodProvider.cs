@@ -229,7 +229,7 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
         {
             if (testCallbacks is not null)
                 ctxt.Aggregator.Run(() => testCallbacks.After());
-            ctxt.Aggregator.Run(() => RandomizedContext.Current().TriggerClose(LifecycleScope.TEST));
+            ctxt.Aggregator.Run(() => RandomizedContext.Current().TriggerClose(LifecycleScope.Test));
         }
     }
 
@@ -279,7 +279,7 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
             suiteCallbacks = null;
             ctxt.Aggregator.Run(() => callbacks.After());
         }
-        ctxt.Aggregator.Run(() => RandomizedContext.Current().TriggerClose(LifecycleScope.SUITE));
+        ctxt.Aggregator.Run(() => RandomizedContext.Current().TriggerClose(LifecycleScope.Suite));
         if (tempFilesInitialized && tempFiles is not null)
             ctxt.Aggregator.Run(() => tempFiles.After());
         if (classEnvStarted && classEnv is not null)
@@ -358,7 +358,7 @@ internal class CustomTraceListener
 
 internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 {
-    internal static readonly int TestTimeoutMs = JavaSystem.SystemPropertyAsBoolean(LuceneTestCaseParent.SYSPROP_NIGHTLY, false) ? 300_000 : 60_000;
+    internal static readonly int TestTimeoutMs = JavaSystem.SystemPropertyAsBoolean(LuceneTestCaseParent.SyspropNightly, false) ? 300_000 : 60_000;
     static readonly FactAttribute defaultFactAttribute = new FactAttribute() { Timeout = TestTimeoutMs };
     public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly) : base(xunitTestAssembly)
     {

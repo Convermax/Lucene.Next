@@ -9,7 +9,7 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
     /// <summary>
     /// When the windows at the end of a segment are not competitive, the lead is not advanced, and
     /// scoring must still stop at maxDoc rather than iterating windows up to the provided max
-    /// (NO_MORE_DOCS for whole-segment partitions).
+    /// (NoMoreDocs for whole-segment partitions).
     /// </summary>
     public virtual void TestDoesNotIterateWindowsBeyondMaxDoc()
     {
@@ -44,8 +44,8 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
                     }
 
                     Document doc = new Document();
-                    doc.Add(new TextField("f1", f1, Field.Store.NO));
-                    doc.Add(new TextField("f2", f2, Field.Store.NO));
+                    doc.Add(new TextField("f1", f1, Field.Store.No));
+                    doc.Add(new TextField("f2", f2, Field.Store.No));
                     w.AddDocument(doc);
                 }
 
@@ -55,8 +55,8 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query query = new BooleanQuery.Builder().Add(FieldDisjunction("a"), Occur.MUST).Add(FieldDisjunction("b"), Occur.MUST).Build();
-                BooleanWeight weight = (BooleanWeight)searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1F);
+                Query query = new BooleanQuery.Builder().Add(FieldDisjunction("a"), Occur.Must).Add(FieldDisjunction("b"), Occur.Must).Build();
+                BooleanWeight weight = (BooleanWeight)searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TopScores, 1F);
                 LeafReaderContext ctx = reader.Leaves()[0];
                 IList<CountingScorer> scorers = new List<CountingScorer>();
                 foreach (BooleanWeight.WeightedBooleanClause clause in weight.weightedClauses)
@@ -66,12 +66,12 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
 
                 BulkScorer bulkScorer = new BlockMaxConjunctionBulkScorer(ctx.Reader().MaxDoc(), new List<Scorer>(scorers));
 
-                int next = bulkScorer.Score(new TopKLeafCollector(10), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+                int next = bulkScorer.Score(new TopKLeafCollector(10), null, 0, DocIdSetIterator.NoMoreDocs);
 
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, next);
+                AssertEquals(DocIdSetIterator.NoMoreDocs, next);
                 long advanceShallowCalls = scorers.Stream().MapToLong(s => s.advanceShallowCalls).Sum();
                 // Every window calls advanceShallow on each clause; there are at most a few windows per
-                // postings block, nowhere near the ~32K windows needed to reach Integer.MAX_VALUE.
+                // postings block, nowhere near the ~32K windows needed to reach Integer.MaxValue.
                 AssertTrue("too many advanceShallow calls: " + advanceShallowCalls, advanceShallowCalls < 10_000);
             }
         }
@@ -79,7 +79,7 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
 
     private static Query FieldDisjunction(string term)
     {
-        return new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", term)), Occur.SHOULD).Add(new TermQuery(new Term("f2", term)), Occur.SHOULD).Build();
+        return new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", term)), Occur.Should).Add(new TermQuery(new Term("f2", term)), Occur.Should).Build();
     }
 
     /// <summary>

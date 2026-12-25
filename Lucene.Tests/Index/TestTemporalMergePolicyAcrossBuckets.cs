@@ -9,7 +9,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
     public virtual void TestMultipleYearBucketsNeverMerge()
     {
         Directory dir = new ByteBuffersDirectory();
-        TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.DAYS.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.DAYS.ToSeconds(365 * 10)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
+        TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.Days.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.Days.ToSeconds(365 * 10)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
         IndexWriterConfig config = new IndexWriterConfig();
         config.SetMergePolicy(policy);
         config.SetMaxBufferedDocs(1000);
@@ -66,8 +66,8 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
                 byte[] maxValue = pointValues.GetMaxPackedValue();
                 long minTimestamp = LongPoint.DecodeDimension(minValue, 0) / 1000;
                 long maxTimestamp = LongPoint.DecodeDimension(maxValue, 0) / 1000;
-                long minYearBucket = (minTimestamp / 1000) / TimeUnit.DAYS.ToSeconds(365);
-                long maxYearBucket = (maxTimestamp / 1000) / TimeUnit.DAYS.ToSeconds(365);
+                long minYearBucket = (minTimestamp / 1000) / TimeUnit.Days.ToSeconds(365);
+                long maxYearBucket = (maxTimestamp / 1000) / TimeUnit.Days.ToSeconds(365);
                 // Verify segment doesn't span multiple year buckets
                 // Allow up to 1 year difference (since we're using 1-year buckets)
                 long bucketSpan = Math.Abs(maxYearBucket - minYearBucket);
@@ -89,14 +89,14 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
     public virtual void TestTenYearBucketsRemainSeparate()
     {
         Directory dir = new ByteBuffersDirectory();
-        TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.DAYS.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.DAYS.ToSeconds(365 * 10)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
+        TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.Days.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.Days.ToSeconds(365 * 10)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
         IndexWriterConfig config = new IndexWriterConfig();
         config.SetMergePolicy(policy);
         config.SetMaxBufferedDocs(1000);
         IndexWriter writer = new IndexWriter(dir, config);
         // 2020-01-01 00:00:00 UTC
         long baseYear = 1577836800000L;
-        long oneYearMillis = TimeUnit.DAYS.ToMillis(365);
+        long oneYearMillis = TimeUnit.Days.ToMillis(365);
         for (int year = 0; year < 10; year++)
         {
             long yearTimestamp = baseYear + (year * oneYearMillis);
@@ -130,7 +130,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
     public virtual void TestOldDataBucketDoesNotMergeAcrossYearBoundaries()
     {
         Directory dir = new ByteBuffersDirectory();
-        TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.DAYS.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.DAYS.ToSeconds(365 * 10)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
+        TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.Days.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.Days.ToSeconds(365 * 10)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
         IndexWriterConfig config = new IndexWriterConfig();
         config.SetMergePolicy(policy);
         config.SetMaxBufferedDocs(100);
@@ -193,13 +193,13 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
     public virtual void TestOldDataBucketWithMultipleOldSegments()
     {
         Directory dir = new ByteBuffersDirectory();
-        TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.DAYS.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.DAYS.ToSeconds(365 * 3)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
+        TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.Days.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.Days.ToSeconds(365 * 3)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
         IndexWriterConfig config = new IndexWriterConfig();
         config.SetMergePolicy(policy);
         config.SetMaxBufferedDocs(100);
         IndexWriter writer = new IndexWriter(dir, config);
         long now = 1769540949799L;
-        long fiveYearsAgo = now - TimeUnit.DAYS.ToMillis(365 * 5);
+        long fiveYearsAgo = now - TimeUnit.Days.ToMillis(365 * 5);
         // Create 3 segments, all containing data older than 3 years
         // These should all go into bucket -1 "old data bucket" which is NOT merged
         for (int seg = 0; seg < 3; seg++)

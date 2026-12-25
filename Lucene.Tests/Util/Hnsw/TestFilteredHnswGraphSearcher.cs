@@ -25,7 +25,7 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
         FixedBitSet acceptOrds = new FixedBitSet(4);
         acceptOrds.Set(0);
         acceptOrds.Set(1);
-        IKnnCollector collector = new TopKnnCollector(1, int.MaxValue, KnnSearchStrategy.Hnsw.DEFAULT);
+        IKnnCollector collector = new TopKnnCollector(1, int.MaxValue, KnnSearchStrategy.Hnsw.Default);
 
         FilteredHnswGraphSearcher.Create(collector.K(), graph, 2, acceptOrds).Search(collector, scorer, graph, acceptOrds);
 
@@ -70,7 +70,7 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
             acceptOrds.Set(node);
         }
 
-        IKnnCollector collector = new TopKnnCollector(1, int.MaxValue, KnnSearchStrategy.Hnsw.DEFAULT);
+        IKnnCollector collector = new TopKnnCollector(1, int.MaxValue, KnnSearchStrategy.Hnsw.Default);
 
         FilteredHnswGraphSearcher.Create(collector.K(), graph, 4, acceptOrds).Search(collector, scorer, graph, acceptOrds);
 
@@ -118,7 +118,7 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
         FixedBitSet acceptOrds = new FixedBitSet(numNodes);
         acceptOrds.Set(0, 9);
         int visitLimit = 4;
-        IKnnCollector collector = new TopKnnCollector(10, visitLimit, KnnSearchStrategy.Hnsw.DEFAULT);
+        IKnnCollector collector = new TopKnnCollector(10, visitLimit, KnnSearchStrategy.Hnsw.Default);
 
         FilteredHnswGraphSearcher.Create(collector.K(), graph, 9, acceptOrds).Search(collector, scorer, graph, acceptOrds);
 

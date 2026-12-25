@@ -41,12 +41,12 @@ public abstract class ConjunctionSpans : Spans
 
     public override int NextDoc()
     {
-        return (conjunction.NextDoc() == NO_MORE_DOCS) ? NO_MORE_DOCS : ToMatchDoc();
+        return (conjunction.NextDoc() == NoMoreDocs) ? NoMoreDocs : ToMatchDoc();
     }
 
     public override int Advance(int target)
     {
-        return (conjunction.Advance(target) == NO_MORE_DOCS) ? NO_MORE_DOCS : ToMatchDoc();
+        return (conjunction.Advance(target) == NoMoreDocs) ? NoMoreDocs : ToMatchDoc();
     }
 
     internal virtual int ToMatchDoc()
@@ -59,9 +59,9 @@ public abstract class ConjunctionSpans : Spans
                 return DocID();
             }
 
-            if (conjunction.NextDoc() == NO_MORE_DOCS)
+            if (conjunction.NextDoc() == NoMoreDocs)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
         }
     }

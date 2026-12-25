@@ -11,7 +11,7 @@ namespace Lucene.Util.Hnsw;
 
 public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
 {
-    private static readonly string ID_FIELD = "id";
+    private static readonly string IdField = "id";
 
     public TestHnswFloatVectorGraph()
     {
@@ -20,7 +20,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
 
     internal override VectorEncoding GetVectorEncoding()
     {
-        return VectorEncoding.FLOAT32;
+        return VectorEncoding.Float32;
     }
 
     internal override Query KnnQuery(string field, float[] vector, int k)
@@ -50,7 +50,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         try
         {
             HnswGraphBuilder.randSeed = 42;
-            similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+            similarityFunction = VectorSimilarityFunction.Euclidean;
             int M = 16;
             int beamWidth = 100;
             int size = 128;
@@ -108,7 +108,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         try
         {
             HnswGraphBuilder.randSeed = 42;
-            similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+            similarityFunction = VectorSimilarityFunction.Euclidean;
             int M = 16;
             int beamWidth = 100;
             int size = 256;
@@ -176,7 +176,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         try
         {
             HnswGraphBuilder.randSeed = 42;
-            similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+            similarityFunction = VectorSimilarityFunction.Euclidean;
             int M = 16;
             int beamWidth = 100;
             int size = 512;
@@ -244,7 +244,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         try
         {
             HnswGraphBuilder.randSeed = 42;
-            similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+            similarityFunction = VectorSimilarityFunction.Euclidean;
             int M = 16;
             int beamWidth = 100;
             int size = 512;
@@ -327,7 +327,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
 
     /// <summary>
     /// End-to-end: a real force-merge with 2 merge workers over an index whose largest segment carries
-    /// deletes (below {@code IncrementalHnswGraphMerger.DELETE_PCT_THRESHOLD}, so its graph is reused
+    /// deletes (below {@code IncrementalHnswGraphMerger.DeletePctThreshold}, so its graph is reused
     /// as the merge base) drives {@link ConcurrentHnswMerger} through {@code pruneGraph} and the
     /// concurrent repair path. The merged graph must be sized correctly, rooted, and searchable.
     /// </summary>
@@ -350,13 +350,13 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                 MemoryStream infoBytes = new MemoryStream();
                 Codec codec = TestUtil.AlwaysKnnVectorsFormat( /* 2 merge workers + always build a graph (tinySegmentsThreshold = 0) */ new Lucene99HnswVectorsFormat(M, beamWidth, 2, mergeExec, 0));
                 // ingest with merging off, so the force-merge below sees exactly these two segments
-                using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(codec).SetMergePolicy(NoMergePolicy.INSTANCE)))
+                using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(codec).SetMergePolicy(NoMergePolicy.Instance)))
                 {
                     for (int i = 0; i < baseSize; i++)
                     {
                         Document doc = new Document();
                         doc.Add(KnnVectorField(field, vectors.VectorValue(i), similarityFunction));
-                        doc.Add(new StringField(ID_FIELD, Convert.ToString(i), Field.Store.NO));
+                        doc.Add(new StringField(IdField, Convert.ToString(i), Field.Store.No));
                         w.AddDocument(doc);
                     }
 
@@ -365,18 +365,18 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                     {
                         Document doc = new Document();
                         doc.Add(KnnVectorField(field, vectors.VectorValue(i), similarityFunction));
-                        doc.Add(new StringField(ID_FIELD, Convert.ToString(i), Field.Store.NO));
+                        doc.Add(new StringField(IdField, Convert.ToString(i), Field.Store.No));
                         w.AddDocument(doc);
                     }
 
                     w.Flush(); // segment 2, deletion-free
                     // Delete under the merger's reuse threshold, so the base segment is still chosen as the
                     // reuse base, but carrying deletes so repair runs.
-                    int deletePct = TestUtil.NextInt(Random(), 1, IncrementalHnswGraphMerger.DELETE_PCT_THRESHOLD - 1);
+                    int deletePct = TestUtil.NextInt(Random(), 1, IncrementalHnswGraphMerger.DeletePctThreshold - 1);
                     int toDelete = baseSize * deletePct / 100;
                     for (int d = 0; d < toDelete; d++)
                     {
-                        w.DeleteDocuments(new Term(ID_FIELD, Convert.ToString(d)));
+                        w.DeleteDocuments(new Term(IdField, Convert.ToString(d)));
                     }
 
                     w.Commit();
@@ -399,7 +399,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                         for (int node = 0; node < graph.Size(); node++)
                         {
                             graph.Seek(0, node);
-                            AssertNotEquals("node " + node + " has no level-0 neighbors after repair", NO_MORE_DOCS, graph.NextNeighbor());
+                            AssertNotEquals("node " + node + " has no level-0 neighbors after repair", NoMoreDocs, graph.NextNeighbor());
                         }
                     }
 
@@ -486,7 +486,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     public virtual void TestSearchWithSkewedAcceptOrds()
     {
         int nDoc = 1000;
-        similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+        similarityFunction = VectorSimilarityFunction.Euclidean;
         FloatVectorValues vectors = CircularVectorValues(nDoc);
         IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());

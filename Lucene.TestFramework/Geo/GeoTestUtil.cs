@@ -14,7 +14,7 @@ public class GeoTestUtil
     /// </summary>
     public static double NextLatitude()
     {
-        return NextDoubleInternal(MIN_LAT_INCL, MAX_LAT_INCL);
+        return NextDoubleInternal(MinLatIncl, MaxLatIncl);
     }
 
     /// <summary>
@@ -22,7 +22,7 @@ public class GeoTestUtil
     /// </summary>
     public static double NextLongitude()
     {
-        return NextDoubleInternal(MIN_LON_INCL, MAX_LON_INCL);
+        return NextDoubleInternal(MinLonIncl, MaxLonIncl);
     }
 
     /// <summary>
@@ -515,7 +515,7 @@ public class GeoTestUtil
     {
         double lat = NextLatitude();
         double lon = NextLongitude();
-        double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2.0 + 1.0;
+        double radiusMeters = Random().NextDouble() * GeoUtils.EarthMeanRadiusMeters * Math.PI / 2.0 + 1.0;
         return new Circle(lat, lon, radiusMeters);
     }
 
@@ -535,7 +535,7 @@ public class GeoTestUtil
             {
                 int gons = TestUtil.NextInt(Random(), 4, 500);
                 // So the poly can cover at most 50% of the earth's surface:
-                double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2.0 + 1.0;
+                double radiusMeters = Random().NextDouble() * GeoUtils.EarthMeanRadiusMeters * Math.PI / 2.0 + 1.0;
                 try
                 {
                     return CreateRegularPolygon(NextLatitude(), NextLongitude(), radiusMeters, gons);
@@ -658,7 +658,7 @@ public class GeoTestUtil
                 // System.out.println("    len=" + len);
                 double lat = centerLat + len * Math.Cos(MathUtils.ToRadians(angle));
                 double lon = centerLon + len * Math.Sin(MathUtils.ToRadians(angle));
-                if (lon <= GeoUtils.MIN_LON_INCL || lon >= GeoUtils.MAX_LON_INCL || lat > 90 || lat < -90)
+                if (lon <= GeoUtils.MinLonIncl || lon >= GeoUtils.MaxLonIncl || lat > 90 || lat < -90)
                 {
                     // cannot cross dateline or pole: try again!
                     goto newPoly;
@@ -911,12 +911,12 @@ public class GeoTestUtil
     /// </summary>
     public static string ReadShape(string name)
     {
-        return Loader.LOADER.ReadShape(name);
+        return Loader.loader.ReadShape(name);
     }
 
     private class Loader
     {
-        internal static readonly Loader LOADER = new Loader();
+        internal static readonly Loader loader = new Loader();
         internal virtual string ReadShape(string name)
         {
             Stream @is = GetType().GetResourceAsStream($"Lucene.TestFramework.Util.{name}");

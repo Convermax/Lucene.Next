@@ -21,7 +21,7 @@ public sealed class NorwegianNormalizationFilter : TokenFilter
     public NorwegianNormalizationFilter(TokenStream input) : base(input)
     {
         charTermAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        this.normalizer = new ScandinavianNormalizer(EnumSet<Foldings>.Of(Foldings.AE, Foldings.OE, Foldings.AA));
+        this.normalizer = new ScandinavianNormalizer(EnumSet<Foldings>.Of(Foldings.Ae, Foldings.Oe, Foldings.Aa));
     }
 
     private readonly ICharTermAttribute charTermAttribute;

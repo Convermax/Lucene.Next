@@ -4,7 +4,7 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
 {
     internal static IntervalsSource Build(IntervalsSource small, IntervalsSource big)
     {
-        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUpThrough(big, Disjunctions.UNLIMITED_GAPS, (s) => new ContainedByIntervalsSource(small, s)));
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUpThrough(big, Disjunctions.UnlimitedGaps, (s) => new ContainedByIntervalsSource(small, s)));
     }
 
     private readonly IntervalsSource small;
@@ -34,17 +34,17 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
         {
             if (bpos == false)
             {
-                return IntervalIterator.NO_MORE_INTERVALS;
+                return IntervalIterator.NoMoreIntervals;
             }
 
-            while (a.NextInterval() != IntervalIterator.NO_MORE_INTERVALS)
+            while (a.NextInterval() != IntervalIterator.NoMoreIntervals)
             {
                 while (b.End() < a.End())
                 {
-                    if (b.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
+                    if (b.NextInterval() == IntervalIterator.NoMoreIntervals)
                     {
                         bpos = false;
-                        return IntervalIterator.NO_MORE_INTERVALS;
+                        return IntervalIterator.NoMoreIntervals;
                     }
                 }
 
@@ -55,7 +55,7 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
             }
 
             bpos = false;
-            return IntervalIterator.NO_MORE_INTERVALS;
+            return IntervalIterator.NoMoreIntervals;
         }
     }
 
@@ -80,11 +80,11 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
         // the gaps are those of small, but it is big that needs all of its intervals
-        ICollection<IntervalsSource> smalls = maxGaps == Disjunctions.UNLIMITED_GAPS ? new List<IntervalsSource> { small } : small.PullUpDisjunctions(maxGaps);
+        ICollection<IntervalsSource> smalls = maxGaps == Disjunctions.UnlimitedGaps ? new List<IntervalsSource> { small } : small.PullUpDisjunctions(maxGaps);
         IList<IntervalsSource> pulledUp = new List<IntervalsSource>();
         foreach (IntervalsSource s in smalls)
         {
-            pulledUp.AddAll(Disjunctions.PullUpThrough(big, Disjunctions.UNLIMITED_GAPS, (b) => new ContainedByIntervalsSource(s, b)));
+            pulledUp.AddAll(Disjunctions.PullUpThrough(big, Disjunctions.UnlimitedGaps, (b) => new ContainedByIntervalsSource(s, b)));
         }
 
         return pulledUp;

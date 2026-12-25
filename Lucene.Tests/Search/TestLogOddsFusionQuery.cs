@@ -8,14 +8,14 @@ namespace Lucene.Search;
 
 public class TestLogOddsFusionQuery : LuceneTestCase
 {
-    private static readonly float BSQ_ALPHA = 0.5F;
-    private static readonly float BSQ_BETA = 3.0F;
+    private static readonly float BsqAlpha = 0.5F;
+    private static readonly float BsqBeta = 3.0F;
     /// <summary>
     /// Wraps a query with BayesianScoreQuery for sigmoid calibration to (0,1).
     /// </summary>
     private static Query Bayesian(Query q)
     {
-        return new BayesianScoreQuery(q, BSQ_ALPHA, BSQ_BETA);
+        return new BayesianScoreQuery(q, BsqAlpha, BsqBeta);
     }
 
     private Directory dir;
@@ -27,16 +27,16 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig());
         Document doc0 = new Document();
-        doc0.Add(new TextField("body", "alpha beta gamma", Field.Store.YES));
+        doc0.Add(new TextField("body", "alpha beta gamma", Field.Store.Yes));
         writer.AddDocument(doc0);
         Document doc1 = new Document();
-        doc1.Add(new TextField("body", "alpha gamma delta", Field.Store.YES));
+        doc1.Add(new TextField("body", "alpha gamma delta", Field.Store.Yes));
         writer.AddDocument(doc1);
         Document doc2 = new Document();
-        doc2.Add(new TextField("body", "beta gamma delta", Field.Store.YES));
+        doc2.Add(new TextField("body", "beta gamma delta", Field.Store.Yes));
         writer.AddDocument(doc2);
         Document doc3 = new Document();
-        doc3.Add(new TextField("body", "gamma delta epsilon", Field.Store.YES));
+        doc3.Add(new TextField("body", "gamma delta epsilon", Field.Store.Yes));
         writer.AddDocument(doc3);
         writer.ForceMerge(1);
         reader = DirectoryReader.Open(writer);
@@ -84,7 +84,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Collections.EmptyList<Query>(), 0.5F);
         Query rewritten = searcher.Rewrite(loq);
-        AssertEquals(MatchNoDocsQuery.INSTANCE, rewritten);
+        AssertEquals(MatchNoDocsQuery.Instance, rewritten);
     }
 
     public virtual void TestRewriteAllMatchNoDocs()
@@ -93,7 +93,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q2 = new MatchNoDocsQuery("q2");
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         Query rewritten = searcher.Rewrite(loq);
-        AssertEquals(MatchNoDocsQuery.INSTANCE, rewritten);
+        AssertEquals(MatchNoDocsQuery.Instance, rewritten);
     }
 
     public virtual void TestRewriteSingleSurvivor()
@@ -224,7 +224,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
-        Weight w = searcher.CreateWeight(searcher.Rewrite(loq), ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(loq), ScoreMode.Complete, 1);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
         Explanation expl = w.Explain(context, 0);
         AssertTrue("doc0 should match", expl.IsMatch());
@@ -293,16 +293,16 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Directory hybridDir = NewDirectory();
         IndexWriter writer = new IndexWriter(hybridDir, new IndexWriterConfig());
         Document doc0 = new Document();
-        doc0.Add(new TextField("title", "lucene search engine", Field.Store.YES));
-        doc0.Add(new TextField("body", "lucene is a full-text search library", Field.Store.YES));
+        doc0.Add(new TextField("title", "lucene search engine", Field.Store.Yes));
+        doc0.Add(new TextField("body", "lucene is a full-text search library", Field.Store.Yes));
         writer.AddDocument(doc0);
         Document doc1 = new Document();
-        doc1.Add(new TextField("title", "lucene search engine", Field.Store.YES));
-        doc1.Add(new TextField("body", "this is about information retrieval", Field.Store.YES));
+        doc1.Add(new TextField("title", "lucene search engine", Field.Store.Yes));
+        doc1.Add(new TextField("body", "this is about information retrieval", Field.Store.Yes));
         writer.AddDocument(doc1);
         Document doc2 = new Document();
-        doc2.Add(new TextField("title", "database systems overview", Field.Store.YES));
-        doc2.Add(new TextField("body", "relational databases use SQL", Field.Store.YES));
+        doc2.Add(new TextField("title", "database systems overview", Field.Store.Yes));
+        doc2.Add(new TextField("body", "relational databases use SQL", Field.Store.Yes));
         writer.AddDocument(doc2);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -331,9 +331,9 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Directory signalDir = NewDirectory();
         IndexWriter writer = new IndexWriter(signalDir, new IndexWriterConfig());
         Document doc = new Document();
-        doc.Add(new TextField("f1", "search engine optimization", Field.Store.NO));
-        doc.Add(new TextField("f2", "search algorithms and data structures", Field.Store.NO));
-        doc.Add(new TextField("f3", "search relevance tuning", Field.Store.NO));
+        doc.Add(new TextField("f1", "search engine optimization", Field.Store.No));
+        doc.Add(new TextField("f2", "search algorithms and data structures", Field.Store.No));
+        doc.Add(new TextField("f3", "search relevance tuning", Field.Store.No));
         writer.AddDocument(doc);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -356,8 +356,8 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         signalDir.Dispose();
     }
 
-    private static readonly int HYBRID_NUM_FILLER = 196;
-    private static readonly float[] QUERY_A = Normalize(new float[] { 1.0F, 0.0F, 0.0F });
+    private static readonly int HybridNumFiller = 196;
+    private static readonly float[] QueryA = Normalize(new float[] { 1.0F, 0.0F, 0.0F });
     private Directory hybridDir;
     private IndexReader hybridReader;
     private IndexSearcher hybridSearcher;
@@ -369,32 +369,32 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         IndexWriter writer = new IndexWriter(hybridDir, config);
         // doc0: text match + vector near queryA
         Document doc0 = new Document();
-        doc0.Add(new TextField("body", "lucene search engine optimization library", Field.Store.NO));
-        doc0.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.95F, 0.05F, 0.0F }), VectorSimilarityFunction.COSINE));
+        doc0.Add(new TextField("body", "lucene search engine optimization library", Field.Store.No));
+        doc0.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.95F, 0.05F, 0.0F }), VectorSimilarityFunction.Cosine));
         writer.AddDocument(doc0);
         // doc1: text match + vector far from queryA
         Document doc1 = new Document();
-        doc1.Add(new TextField("body", "lucene full text search library index", Field.Store.NO));
-        doc1.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.0F, 0.0F, 1.0F }), VectorSimilarityFunction.COSINE));
+        doc1.Add(new TextField("body", "lucene full text search library index", Field.Store.No));
+        doc1.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.0F, 0.0F, 1.0F }), VectorSimilarityFunction.Cosine));
         writer.AddDocument(doc1);
         // doc2: no text match + vector near queryA
         Document doc2 = new Document();
-        doc2.Add(new TextField("body", "unrelated topic about cooking recipes", Field.Store.NO));
-        doc2.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.90F, 0.10F, 0.0F }), VectorSimilarityFunction.COSINE));
+        doc2.Add(new TextField("body", "unrelated topic about cooking recipes", Field.Store.No));
+        doc2.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.90F, 0.10F, 0.0F }), VectorSimilarityFunction.Cosine));
         writer.AddDocument(doc2);
         // doc3: neither
         Document doc3 = new Document();
-        doc3.Add(new TextField("body", "gardening tips for spring planting", Field.Store.NO));
-        doc3.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.0F, 1.0F, 0.0F }), VectorSimilarityFunction.COSINE));
+        doc3.Add(new TextField("body", "gardening tips for spring planting", Field.Store.No));
+        doc3.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.0F, 1.0F, 0.0F }), VectorSimilarityFunction.Cosine));
         writer.AddDocument(doc3);
         // Filler docs with vectors away from queryA
-        for (int i = 0; i < HYBRID_NUM_FILLER; i++)
+        for (int i = 0; i < HybridNumFiller; i++)
         {
             Document filler = new Document();
-            filler.Add(new TextField("body", "filler document about topic " + i, Field.Store.NO));
+            filler.Add(new TextField("body", "filler document about topic " + i, Field.Store.No));
             float y = (float)Math.Sin(i * 0.1);
             float z = (float)Math.Cos(i * 0.1);
-            filler.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.0F, y, z }), VectorSimilarityFunction.COSINE));
+            filler.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.0F, y, z }), VectorSimilarityFunction.Cosine));
             writer.AddDocument(filler);
         }
 
@@ -419,7 +419,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             // Text query wrapped with BayesianScoreQuery -> probability in (0,1)
             Query textQuery = Bayesian(new TermQuery(new Term("body", "lucene")));
             // KNN COSINE already produces (0,1) scores via (1+cos)/2
-            Query vectorQuery = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
+            Query vectorQuery = new KnnFloatVectorQuery("embedding", QueryA, 10);
             LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
             ScoreDoc[] hits = hybridSearcher.Search(hybridQuery, 10).scoreDocs;
             AssertTrue("should have hits", hits.Length >= 3);
@@ -445,7 +445,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         try
         {
             Query textQuery = Bayesian(new TermQuery(new Term("body", "lucene")));
-            Query vectorQuery = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
+            Query vectorQuery = new KnnFloatVectorQuery("embedding", QueryA, 10);
             // Verify KNN returns doc0 and doc2
             ScoreDoc[] knnHits = hybridSearcher.Search(vectorQuery, 10).scoreDocs;
             bool knnFoundDoc0 = false;
@@ -490,16 +490,16 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         config.SetCodec(TestUtil.GetDefaultCodec());
         IndexWriter writer = new IndexWriter(testDir, config);
         Document doc0 = new Document();
-        doc0.Add(new KnnFloatVectorField("emb_a", Normalize(new float[] { 0.95F, 0.05F }), VectorSimilarityFunction.COSINE));
-        doc0.Add(new KnnFloatVectorField("emb_b", Normalize(new float[] { 0.05F, 0.95F }), VectorSimilarityFunction.COSINE));
+        doc0.Add(new KnnFloatVectorField("emb_a", Normalize(new float[] { 0.95F, 0.05F }), VectorSimilarityFunction.Cosine));
+        doc0.Add(new KnnFloatVectorField("emb_b", Normalize(new float[] { 0.05F, 0.95F }), VectorSimilarityFunction.Cosine));
         writer.AddDocument(doc0);
         Document doc1 = new Document();
-        doc1.Add(new KnnFloatVectorField("emb_a", Normalize(new float[] { 0.90F, 0.10F }), VectorSimilarityFunction.COSINE));
-        doc1.Add(new KnnFloatVectorField("emb_b", Normalize(new float[] { 1.0F, 0.0F }), VectorSimilarityFunction.COSINE));
+        doc1.Add(new KnnFloatVectorField("emb_a", Normalize(new float[] { 0.90F, 0.10F }), VectorSimilarityFunction.Cosine));
+        doc1.Add(new KnnFloatVectorField("emb_b", Normalize(new float[] { 1.0F, 0.0F }), VectorSimilarityFunction.Cosine));
         writer.AddDocument(doc1);
         Document doc2 = new Document();
-        doc2.Add(new KnnFloatVectorField("emb_a", Normalize(new float[] { 0.0F, 1.0F }), VectorSimilarityFunction.COSINE));
-        doc2.Add(new KnnFloatVectorField("emb_b", Normalize(new float[] { 0.10F, 0.90F }), VectorSimilarityFunction.COSINE));
+        doc2.Add(new KnnFloatVectorField("emb_a", Normalize(new float[] { 0.0F, 1.0F }), VectorSimilarityFunction.Cosine));
+        doc2.Add(new KnnFloatVectorField("emb_b", Normalize(new float[] { 0.10F, 0.90F }), VectorSimilarityFunction.Cosine));
         writer.AddDocument(doc2);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -521,9 +521,9 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         try
         {
             Query textQuery = Bayesian(new TermQuery(new Term("body", "lucene")));
-            Query vectorQuery = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
+            Query vectorQuery = new KnnFloatVectorQuery("embedding", QueryA, 10);
             LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
-            BooleanQuery filtered = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "lucene")), Occur.FILTER).Add(hybridQuery, Occur.MUST).Build();
+            BooleanQuery filtered = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "lucene")), Occur.Filter).Add(hybridQuery, Occur.Must).Build();
             ScoreDoc[] hits = hybridSearcher.Search(filtered, 10).scoreDocs;
             foreach (ScoreDoc hit in hits)
             {
@@ -544,10 +544,10 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         try
         {
             Query textQuery = Bayesian(new TermQuery(new Term("body", "lucene")));
-            Query vectorQuery = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
+            Query vectorQuery = new KnnFloatVectorQuery("embedding", QueryA, 10);
             LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
             Query excludeFilter = new TermQuery(new Term("body", "cooking"));
-            BooleanQuery excludeQuery = new BooleanQuery.Builder().Add(hybridQuery, Occur.MUST).Add(excludeFilter, Occur.MUST_NOT).Build();
+            BooleanQuery excludeQuery = new BooleanQuery.Builder().Add(hybridQuery, Occur.Must).Add(excludeFilter, Occur.MustNot).Build();
             ScoreDoc[] hits = hybridSearcher.Search(excludeQuery, 10).scoreDocs;
             foreach (ScoreDoc hit in hits)
             {
@@ -567,10 +567,10 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         {
             Query textLucene = Bayesian(new TermQuery(new Term("body", "lucene")));
             Query textCooking = Bayesian(new TermQuery(new Term("body", "cooking")));
-            Query vecA = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
+            Query vecA = new KnnFloatVectorQuery("embedding", QueryA, 10);
             LogOddsFusionQuery hybrid1 = new LogOddsFusionQuery(Arrays.AsList(textLucene, vecA), 0.5F);
             LogOddsFusionQuery hybrid2 = new LogOddsFusionQuery(Arrays.AsList(textCooking, vecA), 0.5F);
-            BooleanQuery orQuery = new BooleanQuery.Builder().Add(hybrid1, Occur.SHOULD).Add(hybrid2, Occur.SHOULD).Build();
+            BooleanQuery orQuery = new BooleanQuery.Builder().Add(hybrid1, Occur.Should).Add(hybrid2, Occur.Should).Build();
             ScoreDoc[] hits = hybridSearcher.Search(orQuery, 20).scoreDocs;
             AssertTrue("should have hits", hits.Length > 0);
             bool foundDoc0 = false;
@@ -601,13 +601,13 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         config.SetCodec(TestUtil.GetDefaultCodec());
         IndexWriter writer = new IndexWriter(testDir, config);
         Document doc0 = new Document();
-        doc0.Add(new KnnFloatVectorField("emb", Normalize(new float[] { 0.7F, 0.7F }), VectorSimilarityFunction.COSINE));
+        doc0.Add(new KnnFloatVectorField("emb", Normalize(new float[] { 0.7F, 0.7F }), VectorSimilarityFunction.Cosine));
         writer.AddDocument(doc0);
         Document doc1 = new Document();
-        doc1.Add(new KnnFloatVectorField("emb", Normalize(new float[] { 0.95F, 0.05F }), VectorSimilarityFunction.COSINE));
+        doc1.Add(new KnnFloatVectorField("emb", Normalize(new float[] { 0.95F, 0.05F }), VectorSimilarityFunction.Cosine));
         writer.AddDocument(doc1);
         Document doc2 = new Document();
-        doc2.Add(new KnnFloatVectorField("emb", Normalize(new float[] { 0.05F, 0.95F }), VectorSimilarityFunction.COSINE));
+        doc2.Add(new KnnFloatVectorField("emb", Normalize(new float[] { 0.05F, 0.95F }), VectorSimilarityFunction.Cosine));
         writer.AddDocument(doc2);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -615,7 +615,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         IndexSearcher testSearcher = NewSearcher(testReader);
         Query vecX = new KnnFloatVectorQuery("emb", queryX, 3);
         Query vecY = new KnnFloatVectorQuery("emb", queryY, 3);
-        BooleanQuery vecAnd = new BooleanQuery.Builder().Add(vecX, Occur.MUST).Add(vecY, Occur.MUST).Build();
+        BooleanQuery vecAnd = new BooleanQuery.Builder().Add(vecX, Occur.Must).Add(vecY, Occur.Must).Build();
         ScoreDoc[] hits = testSearcher.Search(vecAnd, 3).scoreDocs;
         AssertEquals("all 3 docs should match", 3, hits.Length);
         AssertEquals("doc0 (near both) should rank first", 0, hits[0].doc);
@@ -629,8 +629,8 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         try
         {
             Query textQuery = new TermQuery(new Term("body", "lucene"));
-            Query vecNear = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
-            BooleanQuery textNotVector = new BooleanQuery.Builder().Add(textQuery, Occur.MUST).Add(vecNear, Occur.MUST_NOT).Build();
+            Query vecNear = new KnnFloatVectorQuery("embedding", QueryA, 10);
+            BooleanQuery textNotVector = new BooleanQuery.Builder().Add(textQuery, Occur.Must).Add(vecNear, Occur.MustNot).Build();
             ScoreDoc[] hits = hybridSearcher.Search(textNotVector, 10).scoreDocs;
             foreach (ScoreDoc hit in hits)
             {
@@ -699,7 +699,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.6F, 0.4F });
-        Weight w = searcher.CreateWeight(searcher.Rewrite(loq), ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(loq), ScoreMode.Complete, 1);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
         Explanation expl = w.Explain(context, 0);
         AssertTrue("doc0 should match", expl.IsMatch());

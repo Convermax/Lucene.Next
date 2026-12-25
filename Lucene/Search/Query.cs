@@ -32,7 +32,7 @@ public abstract class Query : IEquatable<Query>
     public Query()
     {
         type = GetType();
-        CLASS_NAME_HASH = type.GetName().GetHashCode();
+        ClassNameHash = type.GetName().GetHashCode();
     }
 
     /// <summary>
@@ -150,7 +150,7 @@ public abstract class Query : IEquatable<Query>
         return other != null && type.Equals(other.type);
     }
 
-    private readonly int CLASS_NAME_HASH;
+    private readonly int ClassNameHash;
     /// <summary>
     /// Provides a constant integer for a given class, derived from the name of the class. The
     /// rationale for not using just <c>Class.GetHashCode()</c> is that classes may be assigned different
@@ -159,6 +159,6 @@ public abstract class Query : IEquatable<Query>
     /// </summary>
     protected int ClassHash()
     {
-        return CLASS_NAME_HASH;
+        return ClassNameHash;
     }
 }

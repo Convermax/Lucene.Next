@@ -9,13 +9,13 @@ namespace Lucene.Index;
 
 public class TestCustomNorms : LuceneTestCase
 {
-    internal static readonly string FLOAT_TEST_FIELD = "normsTestFloat";
-    internal static readonly string EXCEPTION_TEST_FIELD = "normsTestExcp";
+    internal static readonly string FloatTestField = "normsTestFloat";
+    internal static readonly string ExceptionTestField = "normsTestExcp";
     public virtual void TestFloatNorms()
     {
         Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 2, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 2, IndexWriter.MaxTermLength));
         IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         Similarity provider = new MySimProvider();
         config.SetSimilarity(provider);
@@ -27,10 +27,10 @@ public class TestCustomNorms : LuceneTestCase
             Document doc = docs.NextDoc();
             int boost = TestUtil.NextInt(Random(), 1, 10);
             string value = IntStream.Range(0, boost).MapToObj((_) => Convert.ToString(boost)).Collect(Collectors.Joining(" "));
-            Field f = new TextField(FLOAT_TEST_FIELD, value, Field.Store.YES);
+            Field f = new TextField(FloatTestField, value, Field.Store.Yes);
             doc.Add(f);
             writer.AddDocument(doc);
-            doc.RemoveField(FLOAT_TEST_FIELD);
+            doc.RemoveField(FloatTestField);
             if (Rarely())
             {
                 writer.Commit();
@@ -40,13 +40,13 @@ public class TestCustomNorms : LuceneTestCase
         writer.Commit();
         writer.Dispose();
         DirectoryReader open = DirectoryReader.Open(dir);
-        NumericDocValues norms = MultiDocValues.GetNormValues(open, FLOAT_TEST_FIELD);
+        NumericDocValues norms = MultiDocValues.GetNormValues(open, FloatTestField);
         AssertNotNull(norms);
         StoredFields storedFields = open.StoredFields();
         for (int i = 0; i < open.MaxDoc(); i++)
         {
             Document document = storedFields.Document(i);
-            int expected = int.Parse(document[FLOAT_TEST_FIELD].Split(" ")[0]);
+            int expected = int.Parse(document[FloatTestField].Split(" ")[0]);
             AssertEquals(i, norms.NextDoc());
             AssertEquals(expected, norms.LongValue());
         }
@@ -61,7 +61,7 @@ public class TestCustomNorms : LuceneTestCase
         internal Similarity @delegate = new ClassicSimilarity();
         public override Similarity Get(string field)
         {
-            if (FLOAT_TEST_FIELD.Equals(field))
+            if (FloatTestField.Equals(field))
             {
                 return new FloatEncodingBoostSimilarity();
             }

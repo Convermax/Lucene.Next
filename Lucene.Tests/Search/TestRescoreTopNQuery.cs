@@ -8,10 +8,10 @@ namespace Lucene.Search;
 
 public class TestRescoreTopNQuery : LuceneTestCase
 {
-    private static readonly string FIELD = "vector";
-    private static readonly VectorSimilarityFunction VECTOR_SIMILARITY_FUNCTION = VectorSimilarityFunction.COSINE;
-    private static readonly int NUM_VECTORS = 1000;
-    private static readonly int VECTOR_DIMENSION = 128;
+    private static readonly string FieldName = "vector";
+    private static readonly VectorSimilarityFunction vectorSimilarityFunction = VectorSimilarityFunction.Cosine;
+    private static readonly int NumVectors = 1000;
+    private static readonly int VectorDimension = 128;
     private Directory directory;
     private IndexWriterConfig config;
     [Before]
@@ -34,22 +34,22 @@ public class TestRescoreTopNQuery : LuceneTestCase
         using (IndexWriter writer = new IndexWriter(directory, config))
         {
             Document doc = new Document();
-            doc.Add(new KnnFloatVectorField(FIELD, RandomFloatVector(VECTOR_DIMENSION, Random()), VECTOR_SIMILARITY_FUNCTION));
+            doc.Add(new KnnFloatVectorField(FieldName, RandomFloatVector(VectorDimension, Random()), vectorSimilarityFunction));
             writer.AddDocument(doc);
         }
 
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
-            float[] targetVector = RandomFloatVector(VECTOR_DIMENSION, Random());
+            float[] targetVector = RandomFloatVector(VectorDimension, Random());
             int k = 5;
             // the filter matches no document, so the inner query returns no hits to rescore
-            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(FIELD, targetVector, k, new TermQuery(new Term("missing", "value")));
+            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(FieldName, targetVector, k, new TermQuery(new Term("missing", "value")));
 
-            Query q = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, FIELD, k);
+            Query q = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, FieldName, k);
             AssertEquals(0, searcher.Search(q, k).scoreDocs.Length);
 
-            q = new RescoreTopNQuery(knnQuery, DoubleValuesSource.SCORES, k);
+            q = new RescoreTopNQuery(knnQuery, DoubleValuesSource.Scores, k);
             AssertEquals(0, searcher.Search(q, k).scoreDocs.Length);
         }
     }
@@ -60,7 +60,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
     {
         Dictionary<int, float[]> vectors = new Dictionary<int, float[]>();
         Random random = Random();
-        int numVectors = AtLeast(NUM_VECTORS);
+        int numVectors = AtLeast(NumVectors);
         int numSegments = random.NextInt(2, 10);
         // Step 1: Index random vectors in quantized format
         using (IndexWriter writer = new IndexWriter(directory, config))
@@ -69,11 +69,11 @@ public class TestRescoreTopNQuery : LuceneTestCase
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    float[] vector = RandomFloatVector(VECTOR_DIMENSION, random);
+                    float[] vector = RandomFloatVector(VectorDimension, random);
                     Document doc = new Document();
                     int id = j * numVectors + i;
-                    doc.Add(new IntField("id", id, Field.Store.YES));
-                    doc.Add(new KnnFloatVectorField(FIELD, vector, VECTOR_SIMILARITY_FUNCTION));
+                    doc.Add(new IntField("id", id, Field.Store.Yes));
+                    doc.Add(new KnnFloatVectorField(FieldName, vector, vectorSimilarityFunction));
                     writer.AddDocument(doc);
                     vectors.Put(id, vector);
                 }
@@ -86,11 +86,11 @@ public class TestRescoreTopNQuery : LuceneTestCase
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
-            float[] targetVector = RandomFloatVector(VECTOR_DIMENSION, random);
+            float[] targetVector = RandomFloatVector(VectorDimension, random);
             int k = 10;
             double oversample = random.NextFloat(1.5F, 3.0F);
-            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(FIELD, targetVector, k + (int)(k * oversample));
-            Query query = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, FIELD, k);
+            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(FieldName, targetVector, k + (int)(k * oversample));
+            Query query = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, FieldName, k);
             TopDocs topDocs = searcher.Search(query, k);
             // Step 3: Verify that TopDocs scores match similarity with unquantized vectors
             foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
@@ -100,7 +100,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 float[] docVector = vectors[id];
                 if (Asserts.Enabled && !(docVector != null))
                     throw new InvalidOperationException("Vector for id " + id + " not found");
-                float expectedScore = VECTOR_SIMILARITY_FUNCTION.Compare(targetVector, docVector);
+                float expectedScore = vectorSimilarityFunction.Compare(targetVector, docVector);
                 JUnitAssert.AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.doc + ", id: " + id, expectedScore, scoreDoc.score, 1E-5);
             }
         }
@@ -111,9 +111,9 @@ public class TestRescoreTopNQuery : LuceneTestCase
         Random random = Random();
         using (IndexWriter writer = new IndexWriter(directory, config))
         {
-            float[] vector = RandomFloatVector(VECTOR_DIMENSION, random);
+            float[] vector = RandomFloatVector(VectorDimension, random);
             Document doc = new Document();
-            doc.Add(new KnnFloatVectorField(FIELD, vector, VECTOR_SIMILARITY_FUNCTION));
+            doc.Add(new KnnFloatVectorField(FieldName, vector, vectorSimilarityFunction));
             writer.AddDocument(doc);
         }
 
@@ -121,9 +121,9 @@ public class TestRescoreTopNQuery : LuceneTestCase
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
-            float[] targetVector = RandomFloatVector(VECTOR_DIMENSION, random);
+            float[] targetVector = RandomFloatVector(VectorDimension, random);
             int k = 1;
-            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(FIELD, targetVector, k);
+            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(FieldName, targetVector, k);
             Query query = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, "field-1", k);
             TopDocs topDocs = searcher.Search(query, k);
             // Step 3: The rescoring field is invalid, so the score should be 0
@@ -142,7 +142,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
 
         Random random = Random();
 
-        int numVectors = AtLeast(NUM_VECTORS);
+        int numVectors = AtLeast(NumVectors);
         int numSegments = random.NextInt(2, 10);
 
         // Step 1: Index random FLOAT16 vectors in quantized format
@@ -152,11 +152,11 @@ public class TestRescoreTopNQuery : LuceneTestCase
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    short[] vector = RandomFloat16Vector(VECTOR_DIMENSION, random);
+                    short[] vector = RandomFloat16Vector(VectorDimension, random);
                     Document doc = new Document();
                     int id = j * numVectors + i;
-                    doc.Add(new IntField("id", id, Field.Store.YES));
-                    doc.Add(new KnnFloat16VectorField(FIELD, vector, VECTOR_SIMILARITY_FUNCTION));
+                    doc.Add(new IntField("id", id, Field.Store.Yes));
+                    doc.Add(new KnnFloat16VectorField(FieldName, vector, vectorSimilarityFunction));
                     writer.AddDocument(doc);
                     vectors.Put(id, vector);
                 }
@@ -170,13 +170,13 @@ public class TestRescoreTopNQuery : LuceneTestCase
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
-            short[] targetVector = RandomFloat16Vector(VECTOR_DIMENSION, random);
+            short[] targetVector = RandomFloat16Vector(VectorDimension, random);
             int k = 10;
             double oversample = random.NextFloat(1.5F, 3.0F);
 
-            KnnFloat16VectorQuery knnQuery = new KnnFloat16VectorQuery(FIELD, targetVector, k + (int)(k * oversample));
+            KnnFloat16VectorQuery knnQuery = new KnnFloat16VectorQuery(FieldName, targetVector, k + (int)(k * oversample));
 
-            Query query = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, FIELD, k);
+            Query query = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, FieldName, k);
             TopDocs topDocs = searcher.Search(query, k);
 
             // Step 3: Verify that TopDocs scores match similarity with the raw FLOAT16 vectors
@@ -187,7 +187,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 short[] docVector = vectors.GetValueOrDefault(id);
                 if (Asserts.Enabled && !(docVector != null))
                     throw new InvalidOperationException("Vector for id " + id + " not found");
-                float expectedScore = VECTOR_SIMILARITY_FUNCTION.Compare(targetVector, docVector);
+                float expectedScore = vectorSimilarityFunction.Compare(targetVector, docVector);
                 AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.doc + ", id: " + id, expectedScore, scoreDoc.score, 1e-5);
             }
         }
@@ -199,19 +199,19 @@ public class TestRescoreTopNQuery : LuceneTestCase
 
         using (IndexWriter writer = new IndexWriter(directory, config))
         {
-            short[] vector = RandomFloat16Vector(VECTOR_DIMENSION, random);
+            short[] vector = RandomFloat16Vector(VectorDimension, random);
             Document doc = new Document();
-            doc.Add(new KnnFloat16VectorField(FIELD, vector, VECTOR_SIMILARITY_FUNCTION));
+            doc.Add(new KnnFloat16VectorField(FieldName, vector, vectorSimilarityFunction));
             writer.AddDocument(doc);
         }
 
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
-            short[] targetVector = RandomFloat16Vector(VECTOR_DIMENSION, random);
+            short[] targetVector = RandomFloat16Vector(VectorDimension, random);
             int k = 1;
 
-            KnnFloat16VectorQuery knnQuery = new KnnFloat16VectorQuery(FIELD, targetVector, k);
+            KnnFloat16VectorQuery knnQuery = new KnnFloat16VectorQuery(FieldName, targetVector, k);
 
             Query query = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, "field-1", k);
             TopDocs topDocs = searcher.Search(query, k);
@@ -247,16 +247,16 @@ public class TestRescoreTopNQuery : LuceneTestCase
                         if (Random().NextInt(100) < 30)
                         {
                             // skip value for some docs to create sparse field
-                            doc.Add(new IntField("has_li_vector", 0, Field.Store.YES));
+                            doc.Add(new IntField("has_li_vector", 0, Field.Store.Yes));
                         }
                         else
                         {
                             float[][] value = CreateMultiVector(dim);
                             corpus.Add(value);
-                            doc.Add(new IntField("id", id++, Field.Store.YES));
+                            doc.Add(new IntField("id", id++, Field.Store.Yes));
                             doc.Add(new LateInteractionField(LATE_I_FIELD, value));
                             doc.Add(new KnnFloatVectorField(KNN_FIELD, RandomFloatVector(dim, Random())));
-                            doc.Add(new IntField("has_li_vector", 1, Field.Store.YES));
+                            doc.Add(new IntField("has_li_vector", 1, Field.Store.Yes));
                         }
 
                         w.AddDocument(doc);
@@ -269,7 +269,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 for (int i = 0; i < 100; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new IntField("has_li_vector", 0, Field.Store.YES));
+                    doc.Add(new IntField("has_li_vector", 0, Field.Store.Yes));
                     w.AddDocument(doc);
                 }
 

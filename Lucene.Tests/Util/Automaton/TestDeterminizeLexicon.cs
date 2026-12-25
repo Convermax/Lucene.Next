@@ -37,7 +37,7 @@ public class TestDeterminizeLexicon : LuceneTestCase
             AssertTrue(Operations.Run(lex, s));
         }
 
-        if (TEST_NIGHTLY)
+        if (TestNightly)
         {
             // TODO: very wasteful of RAM to do this without minimizing first.
             ByteRunAutomaton lexByte = new ByteRunAutomaton(lex, false);

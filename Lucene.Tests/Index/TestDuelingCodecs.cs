@@ -29,7 +29,7 @@ public class TestDuelingCodecs : LuceneTestCase
         rightDir = NewFSDirectory(CreateTempDir("rightDir"));
         seed = Random().NextInt();
         // must use same seed because of random payloads, etc
-        int maxTermLength = TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH);
+        int maxTermLength = TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength);
         MockAnalyzer leftAnalyzer = new MockAnalyzer(new Random(seed));
         leftAnalyzer.SetMaxTokenLength(maxTermLength);
         MockAnalyzer rightAnalyzer = new MockAnalyzer(new Random(seed));

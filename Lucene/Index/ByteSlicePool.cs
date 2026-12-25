@@ -28,7 +28,7 @@ internal sealed class ByteSlicePool
     /// An array holding the level sizes for byte slices. The first slice is 5 bytes, the second is 14,
     /// and so on.
     /// </summary>
-    public static readonly int[] LEVEL_SIZE_ARRAY = new[]
+    public static readonly int[] LevelSizeArray = new[]
     {
         5,
         14,
@@ -43,15 +43,15 @@ internal sealed class ByteSlicePool
     };
     /// <summary>
     /// <para>
-    /// An array holding indexes for the <see cref="LEVEL_SIZE_ARRAY"/>, to quickly navigate to the next
+    /// An array holding indexes for the <see cref="LevelSizeArray"/>, to quickly navigate to the next
     /// slice level. These are encoded on 4 bits in the slice, so the values in this array should be
     /// less than 16.
     /// </para>
     /// <para>
-    /// <c>NEXT_LEVEL_ARRAY[x] == x + 1</c>, except for the last element, where <c>NEXT_LEVEL_ARRAY[x] == x</c>, pointing at the maximum slice size.
+    /// <c>NextLevelArray[x] == x + 1</c>, except for the last element, where <c>NextLevelArray[x] == x</c>, pointing at the maximum slice size.
     /// </para>
     /// </summary>
-    public static readonly int[] NEXT_LEVEL_ARRAY = new[]
+    public static readonly int[] NextLevelArray = new[]
     {
         1,
         2,
@@ -67,7 +67,7 @@ internal sealed class ByteSlicePool
     /// <summary>
     /// The first level size for new slices.
     /// </summary>
-    public static readonly int FIRST_LEVEL_SIZE = LEVEL_SIZE_ARRAY[0];
+    public static readonly int FirstLevelSize = LevelSizeArray[0];
     public ByteSlicePool(ByteBlockPool pool)
     {
         this.pool = pool;
@@ -79,12 +79,12 @@ internal sealed class ByteSlicePool
     /// <returns>the position where the slice starts</returns>
     public int NewSlice(int size)
     {
-        if (size > ByteBlockPool.BYTE_BLOCK_SIZE)
+        if (size > ByteBlockPool.ByteBlockSize)
         {
-            throw new ArgumentException("Slice size " + size + " should be less than the block size " + ByteBlockPool.BYTE_BLOCK_SIZE);
+            throw new ArgumentException("Slice size " + size + " should be less than the block size " + ByteBlockPool.ByteBlockSize);
         }
 
-        if (pool.byteUpto > ByteBlockPool.BYTE_BLOCK_SIZE - size)
+        if (pool.byteUpto > ByteBlockPool.ByteBlockSize - size)
         {
             pool.NextBuffer();
         }
@@ -122,10 +122,10 @@ internal sealed class ByteSlicePool
     {
         // The last 4 bits codify the level.
         int level = slice[upto] & 15;
-        int newLevel = NEXT_LEVEL_ARRAY[level];
-        int newSize = LEVEL_SIZE_ARRAY[newLevel];
+        int newLevel = NextLevelArray[level];
+        int newSize = LevelSizeArray[newLevel];
         // Maybe allocate another block
-        if (pool.byteUpto > ByteBlockPool.BYTE_BLOCK_SIZE - newSize)
+        if (pool.byteUpto > ByteBlockPool.ByteBlockSize - newSize)
         {
             pool.NextBuffer();
         }
@@ -135,14 +135,14 @@ internal sealed class ByteSlicePool
         pool.byteUpto += newSize;
         // Copy forward the past 3 bytes (which we are about to overwrite with the forwarding address).
         // We actually copy 4 bytes at once since VarHandles make it cheap.
-        int past3Bytes = ((int)BitUtil.VH_LE_INT.Get(slice, upto - 3)) & 0xFFFFFF;
+        int past3Bytes = ((int)BitUtil.VhLeInt.Get(slice, upto - 3)) & 0xFFFFFF;
         // Ensure we're not changing the content of `buffer` by setting 4 bytes instead of 3. This
         // should never happen since the next `newSize` bytes must be equal to 0.
         if (Asserts.Enabled && !(pool.buffer[newUpto + 3] == 0))
             throw new InvalidOperationException("pool.buffer[newUpto+3]==0");
-        BitUtil.VH_LE_INT.Set(pool.buffer, newUpto, past3Bytes);
+        BitUtil.VhLeInt.Set(pool.buffer, newUpto, past3Bytes);
         // Write forwarding address at end of last slice:
-        BitUtil.VH_LE_INT.Set(slice, upto - 3, offset);
+        BitUtil.VhLeInt.Set(slice, upto - 3, offset);
         // Write new level:
         pool.buffer[pool.byteUpto - 1] = (byte)(16 | newLevel);
         return ((newUpto + 3) << 8) | (newSize - 3);

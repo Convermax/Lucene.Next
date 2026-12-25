@@ -53,7 +53,7 @@ public class TestSpanQueryParser : LuceneTestCase
 
     public virtual SpanQuery GetSpanQuery(string uniqueField, CharSequence query)
     {
-        this.spanQueryConfigHandler[SpansQueryConfigHandler.UNIQUE_FIELD] = uniqueField;
+        this.spanQueryConfigHandler[SpansQueryConfigHandler.UniqueField] = uniqueField;
         IQueryNode queryTree = this.queryParser.Parse(query, "defaultField");
         queryTree = this.spanProcessorPipeline.Process(queryTree);
         return this.spansQueryTreeBuilder.Build(queryTree);

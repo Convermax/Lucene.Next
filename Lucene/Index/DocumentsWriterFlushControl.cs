@@ -19,11 +19,11 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
     /// Hard limit on bytes of buffered deletes/updates held by the global delete queue. The underlying
     /// byte pools are addressed with 32-bit offsets, so they can never exceed 2048 MB.
     /// </summary>
-    internal static readonly long DEFAULT_MAX_DELETE_BYTES = 1945L * 1024 * 1024;
+    internal static readonly long DefaultMaxDeleteBytes = 1945L * 1024 * 1024;
 
     private readonly long hardMaxBytesPerDWPT;
     // visible for testing
-    internal /*volatile*/ long maxDeleteBytes = DEFAULT_MAX_DELETE_BYTES;
+    internal /*volatile*/ long maxDeleteBytes = DefaultMaxDeleteBytes;
     private long activeBytes = 0;
     private /*volatile*/ long flushBytes = 0;
     private volatile int numPending = 0;
@@ -101,7 +101,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
     private long StallLimitBytes()
     {
         double maxRamMB = config.GetRAMBufferSizeMB();
-        return maxRamMB != IndexWriterConfig.DISABLE_AUTO_FLUSH ? (long)(2 * (maxRamMB * 1024 * 1024)) : long.MaxValue;
+        return maxRamMB != IndexWriterConfig.DisableAutoFlush ? (long)(2 * (maxRamMB * 1024 * 1024)) : long.MaxValue;
     }
 
     private bool AssertMemory()
@@ -111,7 +111,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
         // false trip if e.g. the
         // flush-by-doc-count * doc size was large enough to use far more RAM than the sudden change to
         // IWC's maxRAMBufferSizeMB:
-        if (maxRamMB != IndexWriterConfig.DISABLE_AUTO_FLUSH && flushByRAMWasDisabled == false)
+        if (maxRamMB != IndexWriterConfig.DisableAutoFlush && flushByRAMWasDisabled == false)
         {
             // for this assert we must be tolerant to ram buffer changes!
             maxConfiguredRamBuffer = Math.Max(maxRamMB, maxConfiguredRamBuffer);
@@ -171,7 +171,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
     private long RamBufferGranularity()
     {
         double ramBufferSizeMB = config.GetRAMBufferSizeMB();
-        if (ramBufferSizeMB == IndexWriterConfig.DISABLE_AUTO_FLUSH)
+        if (ramBufferSizeMB == IndexWriterConfig.DisableAutoFlush)
         {
             ramBufferSizeMB = config.GetRAMPerThreadHardLimitMB();
         }
@@ -189,7 +189,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
         long delta = perThread.GetCommitLastBytesUsedDelta();
         // in order to prevent contention in the case of many threads indexing small documents
         // we skip ram accounting unless the DWPT accumulated enough ram to be worthwhile
-        if (config.GetMaxBufferedDocs() == IndexWriterConfig.DISABLE_AUTO_FLUSH && delta < RamBufferGranularity())
+        if (config.GetMaxBufferedDocs() == IndexWriterConfig.DisableAutoFlush && delta < RamBufferGranularity())
         {
             // Skip accounting for now, we'll come back to it later when the delta is bigger
             return null;
@@ -344,12 +344,12 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
             {
                 if (stall)
                 {
-                    infoStream.Message("DW", String.Format(Locale.ROOT, "now stalling flushes: netBytes: {0:F1} MB flushBytes: {1:F1} MB fullFlush: {2}", NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, fullFlush ? "true" : "false"));
+                    infoStream.Message("DW", String.Format(Locale.Root, "now stalling flushes: netBytes: {0:F1} MB flushBytes: {1:F1} MB fullFlush: {2}", NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, fullFlush ? "true" : "false"));
                     stallStartNS = JavaSystem.NanoTime();
                 }
                 else
                 {
-                    infoStream.Message("DW", String.Format(Locale.ROOT, "done stalling flushes for {0:F1} msec: netBytes: {1:F1} MB flushBytes: {2:F1} MB fullFlush: {3}", (JavaSystem.NanoTime() - stallStartNS) / (double)TimeUnit.MILLISECONDS.ToNanos(1), NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, fullFlush ? "true" : "false"));
+                    infoStream.Message("DW", String.Format(Locale.Root, "done stalling flushes for {0:F1} msec: netBytes: {1:F1} MB flushBytes: {2:F1} MB fullFlush: {3}", (JavaSystem.NanoTime() - stallStartNS) / (double)TimeUnit.Milliseconds.ToNanos(1), NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, fullFlush ? "true" : "false"));
                 }
             }
         }

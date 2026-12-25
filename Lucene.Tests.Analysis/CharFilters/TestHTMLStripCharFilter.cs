@@ -16,7 +16,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false, IndexWriter.MAX_TERM_LENGTH / 2);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false, IndexWriter.MaxTermLength / 2);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
@@ -463,7 +463,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     public virtual void TestRandom()
     {
-        int numRounds = RANDOM_MULTIPLIER * 1000;
+        int numRounds = RandomMultiplier * 1000;
         Analyzer a = NewTestAnalyzer();
         CheckRandomData(Random(), a, numRounds);
         a.Dispose();
@@ -471,7 +471,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     public virtual void TestRandomHugeStrings()
     {
-        int numRounds = RANDOM_MULTIPLIER * 100;
+        int numRounds = RandomMultiplier * 100;
         Analyzer a = NewTestAnalyzer();
         CheckRandomData(Random(), a, numRounds, 8192);
         a.Dispose();

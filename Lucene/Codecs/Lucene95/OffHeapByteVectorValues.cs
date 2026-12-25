@@ -81,7 +81,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, IHasIndexSlice
 
     public static OffHeapByteVectorValues Load(VectorSimilarityFunction vectorSimilarityFunction, IFlatVectorsScorer flatVectorsScorer, OrdToDocDISIReaderConfiguration configuration, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, IndexInput vectorData)
     {
-        if (configuration.IsEmpty() || vectorEncoding != VectorEncoding.BYTE)
+        if (configuration.IsEmpty() || vectorEncoding != VectorEncoding.Byte)
         {
             return new EmptyOffHeapVectorValues(dimension, flatVectorsScorer, vectorSimilarityFunction);
         }

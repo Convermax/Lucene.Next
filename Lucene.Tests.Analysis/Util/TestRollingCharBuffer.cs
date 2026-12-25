@@ -22,7 +22,7 @@ public class TestRollingCharBuffer : LuceneTestCase
                 s = TestUtil.RandomUnicodeString(random, stringLen);
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " s.length()=" + s.Length);
             }
@@ -32,7 +32,7 @@ public class TestRollingCharBuffer : LuceneTestCase
             int availCount = 0;
             while (nextRead < s.Length)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  cycle nextRead=" + nextRead + " avail=" + availCount);
                 }
@@ -40,7 +40,7 @@ public class TestRollingCharBuffer : LuceneTestCase
                 if (availCount == 0 || random.NextBoolean())
                 {
                     // Read next char
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("    new char");
                     }
@@ -53,7 +53,7 @@ public class TestRollingCharBuffer : LuceneTestCase
                 {
                     // Read previous char
                     int pos = TestUtil.NextInt(random, nextRead - availCount, nextRead - 1);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("    old char pos=" + pos);
                     }
@@ -83,7 +83,7 @@ public class TestRollingCharBuffer : LuceneTestCase
                         start = nextRead - availCount + random.NextInt(availCount - length);
                     }
 
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("    slice start=" + start + " length=" + length);
                     }
@@ -94,7 +94,7 @@ public class TestRollingCharBuffer : LuceneTestCase
                 if (availCount > 0 && random.NextInt(20) == 17)
                 {
                     int toFree = random.NextInt(availCount);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("    free " + toFree + " (avail=" + (availCount - toFree) + ")");
                     }

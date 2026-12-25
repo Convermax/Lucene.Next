@@ -54,7 +54,7 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
 
     protected virtual FieldsConsumer CreateFieldsConsumer(SegmentWriteState segmentWriteState, PostingsWriterBase postingsWriter)
     {
-        return new AnonymousUniformSplitTermsWriter(postingsWriter, segmentWriteState, UniformSplitTermsWriter.DEFAULT_TARGET_NUM_BLOCK_LINES, UniformSplitTermsWriter.DEFAULT_DELTA_NUM_LINES, GetBlockEncoder(), this);
+        return new AnonymousUniformSplitTermsWriter(postingsWriter, segmentWriteState, UniformSplitTermsWriter.DefaultTargetNumBlockLines, UniformSplitTermsWriter.DefaultDeltaNumLines, GetBlockEncoder(), this);
     }
 
     private sealed class AnonymousUniformSplitTermsWriter : UniformSplitTermsWriter

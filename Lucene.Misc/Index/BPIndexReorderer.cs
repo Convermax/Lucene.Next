@@ -49,15 +49,15 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// <summary>
     /// Block size for terms in the forward index
     /// </summary>
-    private static readonly int TERM_IDS_BLOCK_SIZE = 17;
+    private static readonly int TermIdsBlockSize = 17;
     /// <summary>
     /// Minimum problem size that will result in tasks being split.
     /// </summary>
-    private static readonly int FORK_THRESHOLD = 8192;
+    private static readonly int ForkThreshold = 8192;
     /// <summary>
     /// Minimum required document frequency for terms to be considered: 4,096.
     /// </summary>
-    public static readonly int DEFAULT_MIN_DOC_FREQ = 4096;
+    public static readonly int DefaultMinDocFreq = 4096;
     private int minDocFreq;
     private float maxDocFreq;
     private ISet<string> fields;
@@ -66,7 +66,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// </summary>
     public BPIndexReorderer()
     {
-        SetMinDocFreq(DEFAULT_MIN_DOC_FREQ);
+        SetMinDocFreq(DefaultMinDocFreq);
         SetMaxDocFreq(1F);
         SetFields(null);
     }
@@ -146,7 +146,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 return true;
             }
 
-            return problemSize > FORK_THRESHOLD;
+            return problemSize > ForkThreshold;
         }
 
         public abstract JavaVoid Call();
@@ -603,7 +603,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         private readonly IndexInput startOffsetsInput, terms;
         private readonly int maxTerm;
         private long endOffset = -1;
-        private readonly int[] buffer = new int[TERM_IDS_BLOCK_SIZE];
+        private readonly int[] buffer = new int[TermIdsBlockSize];
         private readonly IntsRef bufferRef;
         internal ForwardIndex(IndexInput startOffsetsInput, IndexInput terms, int maxTerm)
         {
@@ -694,9 +694,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     continue;
                 }
 
-                if (numTerms >= ArrayUtil.MAX_ARRAY_LENGTH)
+                if (numTerms >= ArrayUtil.MaxArrayLength)
                 {
-                    throw new ArgumentException("Cannot perform recursive graph bisection on more than " + ArrayUtil.MAX_ARRAY_LENGTH + " terms, the maximum array length");
+                    throw new ArgumentException("Cannot perform recursive graph bisection on more than " + ArrayUtil.MaxArrayLength + " terms, the maximum array length");
                 }
                 else if (numTerms >= maxNumTerms)
                 {
@@ -704,8 +704,8 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 }
 
                 int termID = numTerms++;
-                postings = iterator.Postings(postings, PostingsEnum.NONE);
-                for (int doc = postings.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = postings.NextDoc())
+                postings = iterator.Postings(postings, PostingsEnum.None);
+                for (int doc = postings.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = postings.NextDoc())
                 {
                     postingsOut.WriteLong(((long)(ulong)(uint)termID) << 32 | (long)(ulong)(uint)doc);
                 }
@@ -719,17 +719,17 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     {
         string termIDsFileName;
         string startOffsetsFileName;
-        using (IndexOutput termIDs = tempDir.CreateTempOutput("term-ids", "", IOContext.DEFAULT))
-        using (IndexOutput innerstartOffsets = tempDir.CreateTempOutput("start-offsets", "", IOContext.DEFAULT))
+        using (IndexOutput termIDs = tempDir.CreateTempOutput("term-ids", "", IOContext.Default))
+        using (IndexOutput innerstartOffsets = tempDir.CreateTempOutput("start-offsets", "", IOContext.Default))
         {
             termIDsFileName = termIDs.GetName();
             startOffsetsFileName = innerstartOffsets.GetName();
-            int[] buffer = new int[TERM_IDS_BLOCK_SIZE];
+            int[] buffer = new int[TermIdsBlockSize];
             new ForwardIndexSorter(tempDir).SortAndConsume(postingsFileName, maxDoc, new AnonymousLongConsumer(buffer, termIDs, innerstartOffsets, maxTerm, maxDoc));
         }
 
-        IndexInput termIDsInput = tempDir.OpenInput(termIDsFileName, IOContext.DEFAULT);
-        IndexInput startOffsets = tempDir.OpenInput(startOffsetsFileName, IOContext.DEFAULT);
+        IndexInput termIDsInput = tempDir.OpenInput(termIDsFileName, IOContext.Default);
+        IndexInput startOffsets = tempDir.OpenInput(startOffsetsFileName, IOContext.Default);
         return new ForwardIndex(startOffsets, termIDsInput, maxTerm);
     }
 
@@ -819,7 +819,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             fields = new HashSet<string>();
             foreach (FieldInfo fi in reader.GetFieldInfos())
             {
-                if (fi.GetIndexOptions() != IndexOptions.NONE)
+                if (fi.GetIndexOptions() != IndexOptions.None)
                 {
                     fields.Add(fi.name);
                 }
@@ -907,7 +907,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         {
             int numTerms;
             string postingsName;
-            using (IndexOutput postingsOutput = trackingDir.CreateTempOutput("postings", "", IOContext.DEFAULT))
+            using (IndexOutput postingsOutput = trackingDir.CreateTempOutput("postings", "", IOContext.Default))
             {
                 numTerms = WritePostings(reader, fields, trackingDir, postingsOutput, parallelism);
                 CodecUtil.WriteFooter(postingsOutput);
@@ -993,19 +993,19 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         return 2L * sizeof(int);
     }
 
-    private static readonly float[] LOG2_TABLE = new float[256];
+    private static readonly float[] Log2Table = new float[256];
     /// <summary>
     /// Constructor.
     /// </summary>
     static BPIndexReorderer()
     {
-        LOG2_TABLE[0] = 1F;
+        Log2Table[0] = 1F;
         // float that has the biased exponent of 1f and zeros for sign and mantissa bits
         int one = FloatUtils.FloatToIntBits(1F);
         for (int i = 0; i < 256; ++i)
         {
             float f = FloatUtils.IntBitsToFloat(one | (i << (23 - 8)));
-            LOG2_TABLE[i] = (float)(Math.Log(f) / Math.Log(2));
+            Log2Table[i] = (float)(Math.Log(f) / Math.Log(2));
         }
     }
 
@@ -1025,7 +1025,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         int tableIndex = i << (32 - floorLog2) >>> (32 - 8);
         // i = 1.tableIndex * 2 ^ floorLog2
         // log(i) = log2(1.tableIndex) + floorLog2
-        return floorLog2 + LOG2_TABLE[tableIndex];
+        return floorLog2 + Log2Table[tableIndex];
     }
 
     // Simplified bit packing that focuses on the common / efficient case when term IDs can be encoded
@@ -1039,7 +1039,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     {
         if (Asserts.Enabled && !(len > 0))
             throw new InvalidOperationException("len>0");
-        if (Asserts.Enabled && !(len <= TERM_IDS_BLOCK_SIZE))
+        if (Asserts.Enabled && !(len <= TermIdsBlockSize))
             throw new InvalidOperationException("len<=TERM_IDS_BLOCK_SIZE");
         if (len >= 3 && ints[len - 1] - ints[0] <= 0xFFFF)
         {
@@ -1110,21 +1110,21 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// because LSB Radix Sorter is stable and termIDs already sorted.
     /// </para>
     /// <para>
-    /// This sorter will require at least 16MB (<c>BUFFER_BYTES</c> * <c>HISTOGRAM_SIZE</c>)
+    /// This sorter will require at least 16MB (<c>BufferBytes</c> * <c>HistogramSize</c>)
     /// RAM.
     /// </para>
     /// </summary>
     internal class ForwardIndexSorter
     {
-        private static readonly int HISTOGRAM_SIZE = 256;
-        private static readonly int BUFFER_SIZE = 8192;
-        private static readonly int BUFFER_BYTES = BUFFER_SIZE * sizeof(long);
+        private static readonly int HistogramSize = 256;
+        private static readonly int bufferSize = 8192;
+        private static readonly int BufferBytes = bufferSize * sizeof(long);
         private readonly Directory directory;
-        private readonly Bucket[] buckets = new Bucket[HISTOGRAM_SIZE];
+        private readonly Bucket[] buckets = new Bucket[HistogramSize];
         private class Bucket
         {
             internal readonly ByteBuffersDataOutput fps = new ByteBuffersDataOutput();
-            private readonly long[] buffer = new long[BUFFER_SIZE];
+            private readonly long[] buffer = new long[bufferSize];
             private IndexOutput output;
             private int bufferUsed;
             internal int blockNum;
@@ -1133,7 +1133,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             internal void AddEntry(long l)
             {
                 buffer[bufferUsed++] = l;
-                if (bufferUsed == BUFFER_SIZE)
+                if (bufferUsed == bufferSize)
                 {
                     Flush(false);
                 }
@@ -1174,9 +1174,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         {
             if (Asserts.Enabled && !((fpDelta & 0x07) == 0))
                 throw new InvalidOperationException("fpDelta should be multiple of 8");
-            if (fpDelta % BUFFER_BYTES == 0)
+            if (fpDelta % BufferBytes == 0)
             {
-                return ((fpDelta / BUFFER_BYTES) << 1) | 1;
+                return ((fpDelta / BufferBytes) << 1) | 1;
             }
             else
             {
@@ -1188,7 +1188,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         {
             if ((fpDelta & 1) == 1)
             {
-                return (fpDelta >>> 1) * BUFFER_BYTES;
+                return (fpDelta >>> 1) * BufferBytes;
             }
             else
             {
@@ -1199,7 +1199,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         internal ForwardIndexSorter(Directory directory)
         {
             this.directory = directory;
-            for (int i = 0; i < HISTOGRAM_SIZE; i++)
+            for (int i = 0; i < HistogramSize; i++)
             {
                 buckets[i] = new Bucket();
             }
@@ -1207,7 +1207,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
         private void Consume(string fileName, ILongConsumer consumer)
         {
-            using (IndexInput @in = directory.OpenInput(fileName, IOContext.READONCE))
+            using (IndexInput @in = directory.OpenInput(fileName, IOContext.Readonce))
             {
                 long end = @in.Length() - CodecUtil.FooterLength();
                 while (@in.GetFilePointer() < end)
@@ -1221,8 +1221,8 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
         private void Consume(string fileName, long indexFP, ILongConsumer consumer)
         {
-            using (IndexInput index = directory.OpenInput(fileName, IOContext.READONCE))
-            using (IndexInput value = directory.OpenInput(fileName, IOContext.READONCE))
+            using (IndexInput index = directory.OpenInput(fileName, IOContext.Readonce))
+            using (IndexInput value = directory.OpenInput(fileName, IOContext.Readonce))
             {
                 index.Seek(indexFP);
                 for (int i = 0; i < buckets.Length; i++)
@@ -1233,7 +1233,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     for (int block = 0; block < blockNum - 1; block++)
                     {
                         value.Seek(fp);
-                        for (int j = 0; j < BUFFER_SIZE; j++)
+                        for (int j = 0; j < bufferSize; j++)
                         {
                             consumer.Accept(value.ReadLong());
                         }
@@ -1290,7 +1290,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             long indexFP = -1;
             for (int shift = 0; shift < bitsRequired; shift += 8)
             {
-                using (IndexOutput output = directory.CreateTempOutput(fileName, "sort", IOContext.DEFAULT))
+                using (IndexOutput output = directory.CreateTempOutput(fileName, "sort", IOContext.Default))
                 {
                     Arrays.Stream(buckets).ForEach((b) => b.Reset(output));
                     if (shift == 0)

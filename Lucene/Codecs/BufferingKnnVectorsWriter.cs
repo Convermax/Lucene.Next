@@ -24,13 +24,13 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         IFieldWriter newField;
         switch (fieldInfo.GetVectorEncoding())
         {
-            case VectorEncoding.FLOAT32:
+            case VectorEncoding.Float32:
                 newField = new AnonymousFieldWriter(fieldInfo);
                 break;
-            case VectorEncoding.BYTE:
+            case VectorEncoding.Byte:
                 newField = new AnonymousFieldWriter1(fieldInfo);
                 break;
-            case VectorEncoding.FLOAT16:
+            case VectorEncoding.Float16:
                 newField = new AnonymousFieldWriter2(fieldInfo);
                 break;
             default:
@@ -79,17 +79,17 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         {
             switch (fieldData.fieldInfo.GetVectorEncoding())
             {
-                case VectorEncoding.FLOAT32:
+                case VectorEncoding.Float32:
                     BufferedFloatVectorValues bufferedFloatVectorValues = new BufferedFloatVectorValues(((FieldWriter<float[]>)fieldData).vectors, fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
                     FloatVectorValues floatVectorValues = sortMap != null ? new SortingFloatVectorValues(bufferedFloatVectorValues, fieldData.docsWithField, sortMap) : bufferedFloatVectorValues;
                     WriteField(fieldData.fieldInfo, floatVectorValues, maxDoc);
                     break;
-                case VectorEncoding.BYTE:
+                case VectorEncoding.Byte:
                     BufferedByteVectorValues bufferedByteVectorValues = new BufferedByteVectorValues(((FieldWriter<byte[]>)fieldData).vectors, fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
                     ByteVectorValues byteVectorValues = sortMap != null ? new SortingByteVectorValues(bufferedByteVectorValues, fieldData.docsWithField, sortMap) : bufferedByteVectorValues;
                     WriteField(fieldData.fieldInfo, byteVectorValues, maxDoc);
                     break;
-                case VectorEncoding.FLOAT16:
+                case VectorEncoding.Float16:
                     BufferedFloat16VectorValues bufferedFloat16VectorValues = new BufferedFloat16VectorValues(((FieldWriter<short[]>)fieldData).vectors, fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
                     Float16VectorValues float16VectorValues = sortMap != null ? new SortingFloat16VectorValues(bufferedFloat16VectorValues, fieldData.docsWithField, sortMap) : bufferedFloat16VectorValues;
                     WriteField(fieldData.fieldInfo, float16VectorValues, maxDoc);
@@ -231,15 +231,15 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     {
         switch (fieldInfo.GetVectorEncoding())
         {
-            case VectorEncoding.FLOAT32:
+            case VectorEncoding.Float32:
                 FloatVectorValues floatVectorValues = MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
                 WriteField(fieldInfo, floatVectorValues, mergeState.segmentInfo.MaxDoc());
                 break;
-            case VectorEncoding.BYTE:
+            case VectorEncoding.Byte:
                 ByteVectorValues byteVectorValues = MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState);
                 WriteField(fieldInfo, byteVectorValues, mergeState.segmentInfo.MaxDoc());
                 break;
-            case VectorEncoding.FLOAT16:
+            case VectorEncoding.Float16:
                 Float16VectorValues float16VectorValues = MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState);
                 WriteField(fieldInfo, float16VectorValues, mergeState.segmentInfo.MaxDoc());
                 break;
@@ -299,7 +299,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
                 return 0;
             }
 
-            return docsWithField.RamBytesUsed() + vectors.Count * (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + vectors.Count * (long)dim * fieldInfo.GetVectorEncoding().ByteSize();
+            return docsWithField.RamBytesUsed() + vectors.Count * (long)(RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.NumBytesArrayHeader) + vectors.Count * (long)dim * fieldInfo.GetVectorEncoding().ByteSize();
         }
     }
 

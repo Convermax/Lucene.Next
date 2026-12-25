@@ -23,15 +23,15 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
     public OrdsBlockTreeTermsReader(PostingsReaderBase postingsReader, SegmentReadState state)
     {
         this.postingsReader = postingsReader;
-        string termsFile = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, OrdsBlockTreeTermsWriter.TERMS_EXTENSION);
+        string termsFile = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, OrdsBlockTreeTermsWriter.TermsExtension);
         @in = state.directory.OpenInput(termsFile, state.context);
         IndexInput indexIn = null;
         try
         {
-            int version = CodecUtil.CheckIndexHeader(@in, OrdsBlockTreeTermsWriter.TERMS_CODEC_NAME, OrdsBlockTreeTermsWriter.VERSION_START, OrdsBlockTreeTermsWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
-            string indexFile = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, OrdsBlockTreeTermsWriter.TERMS_INDEX_EXTENSION);
+            int version = CodecUtil.CheckIndexHeader(@in, OrdsBlockTreeTermsWriter.TermsCodecName, OrdsBlockTreeTermsWriter.VersionStart, OrdsBlockTreeTermsWriter.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            string indexFile = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, OrdsBlockTreeTermsWriter.TermsIndexExtension);
             indexIn = state.directory.OpenInput(indexFile, state.context);
-            int indexVersion = CodecUtil.CheckIndexHeader(indexIn, OrdsBlockTreeTermsWriter.TERMS_INDEX_CODEC_NAME, OrdsBlockTreeTermsWriter.VERSION_START, OrdsBlockTreeTermsWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            int indexVersion = CodecUtil.CheckIndexHeader(indexIn, OrdsBlockTreeTermsWriter.TermsIndexCodecName, OrdsBlockTreeTermsWriter.VersionStart, OrdsBlockTreeTermsWriter.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
             if (indexVersion != version)
             {
                 throw new CorruptIndexException("mixmatched version files: " + @in + "=" + version + "," + indexIn + "=" + indexVersion, indexIn);
@@ -43,7 +43,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
             postingsReader.Init(@in, state);
             // NOTE: data file is too costly to verify checksum against all the bytes on open,
             // but for now we at least verify proper structure of the checksum footer: which looks
-            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
+            // for FooterMagic + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(@in);
             // Read per-field details
@@ -66,7 +66,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
                 BytesRef code = new BytesRef(new byte[numBytes]);
                 @in.ReadBytes(code.bytes, 0, numBytes);
                 code.length = numBytes;
-                FSTOrdsOutputs.Output rootCode = OrdsBlockTreeTermsWriter.FST_OUTPUTS.NewOutput(code, 0, numTerms);
+                FSTOrdsOutputs.Output rootCode = OrdsBlockTreeTermsWriter.FstOutputs.NewOutput(code, 0, numTerms);
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                 if (Asserts.Enabled && !(fieldInfo != null))
                     throw new InvalidOperationException("field=" + field);
@@ -74,7 +74,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
                     throw new InvalidOperationException("numTerms<=int.MaxValue");
                 long sumTotalTermFreq = @in.ReadVLong();
                 // when frequencies are omitted, sumDocFreq=totalTermFreq and we only write one value
-                long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.DOCS ? sumTotalTermFreq : @in.ReadVLong();
+                long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.Docs ? sumTotalTermFreq : @in.ReadVLong();
                 int docCount = @in.ReadVInt();
                 BytesRef minTerm = ReadBytesRef(@in);
                 BytesRef maxTerm = ReadBytesRef(@in);

@@ -88,7 +88,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     {
         if (ord >= stack.Length)
         {
-            OrdsSegmentTermsEnumFrame[] next = new OrdsSegmentTermsEnumFrame[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            OrdsSegmentTermsEnumFrame[] next = new OrdsSegmentTermsEnumFrame[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef)];
             Array.Copy(stack, 0, next, 0, stack.Length);
             for (int stackOrd = stack.Length; stackOrd < next.Length; stackOrd++)
             {
@@ -107,7 +107,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     {
         if (ord >= arcs.Length)
         {
-            FST.Arc<FSTOrdsOutputs.Output>[] next = new FST.Arc<Output>[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            FST.Arc<FSTOrdsOutputs.Output>[] next = new FST.Arc<Output>[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef)];
             Array.Copy(arcs, 0, next, 0, arcs.Length);
             for (int arcOrd = arcs.Length; arcOrd < next.Length; arcOrd++)
             {
@@ -125,12 +125,12 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     {
         scratchReader.Reset(frameData.bytes.bytes, frameData.bytes.offset, frameData.bytes.length);
         long code = scratchReader.ReadVLong();
-        long fpSeek = code >>> OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS;
+        long fpSeek = code >>> OrdsBlockTreeTermsWriter.OutputFlagsNumBits;
         // System.out.println("    fpSeek=" + fpSeek);
         OrdsSegmentTermsEnumFrame f = GetFrame(1 + currentFrame.ord);
-        f.hasTerms = (code & OrdsBlockTreeTermsWriter.OUTPUT_FLAG_HAS_TERMS) != 0;
+        f.hasTerms = (code & OrdsBlockTreeTermsWriter.OutputFlagHasTerms) != 0;
         f.hasTermsOrig = f.hasTerms;
-        f.isFloor = (code & OrdsBlockTreeTermsWriter.OUTPUT_FLAG_IS_FLOOR) != 0;
+        f.isFloor = (code & OrdsBlockTreeTermsWriter.OutputFlagIsFloor) != 0;
         // Must setFloorData before pushFrame in case pushFrame tries to rewind:
         if (f.isFloor)
         {
@@ -251,9 +251,9 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 arc = arcs[1 + targetUpto];
                 if (Asserts.Enabled && !(arc.Label() == (target.bytes[target.offset + targetUpto] & 0xFF)))
                     throw new InvalidOperationException("arc.label=" + (char)arc.Label() + " targetLabel=" + (char)(target.bytes[target.offset + targetUpto] & 0xFF));
-                if (arc.Output() != OrdsBlockTreeTermsWriter.NO_OUTPUT)
+                if (arc.Output() != OrdsBlockTreeTermsWriter.NoOutput)
                 {
-                    output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
+                    output = OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.Output());
                 }
 
                 if (arc.IsFinal())
@@ -330,7 +330,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             currentFrame = staticFrame;
             // term.length = 0;
             targetUpto = 0;
-            currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()), 0);
+            currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.NextFinalOutput()), 0);
         }
 
         positioned = true;
@@ -355,14 +355,14 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     term.SetByteAt(targetUpto, (byte)targetLabel);
                     term.SetLength(1 + targetUpto);
                     // if (DEBUG) {
-                    //   System.out.println("  FAST NOT_FOUND term=" + ToStringUtils.bytesRefToString(term));
+                    //   System.out.println("  FAST NotFound term=" + ToStringUtils.bytesRefToString(term));
                     // }
                     return false;
                 }
 
                 currentFrame.LoadBlock();
                 TermsEnum.SeekStatus sresult = currentFrame.ScanToTerm(target, true);
-                if (sresult == SeekStatus.FOUND)
+                if (sresult == SeekStatus.Found)
                 {
                     // if (DEBUG) {
                     //   System.out.println("  return FOUND term=" + term.utf8ToString() + " " + term);
@@ -372,7 +372,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 else
                 {
                     // if (DEBUG) {
-                    //   System.out.println("  got " + result + "; return NOT_FOUND term=" +
+                    //   System.out.println("  got " + result + "; return NotFound term=" +
                     // ToStringUtils.bytesRefToString(term));
                     // }
                     return false;
@@ -386,9 +386,9 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 // Aggregate output as we go:
                 if (Asserts.Enabled && !(arc.Output() != null))
                     throw new InvalidOperationException("arc.Output()!=null");
-                if (arc.Output() != OrdsBlockTreeTermsWriter.NO_OUTPUT)
+                if (arc.Output() != OrdsBlockTreeTermsWriter.NoOutput)
                 {
-                    output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
+                    output = OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.Output());
                 }
 
                 // if (DEBUG) {
@@ -399,8 +399,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 if (arc.IsFinal())
                 {
                     // if (DEBUG) System.out.println("    arc is final!");
-                    currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()), targetUpto); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
-                                                                                                                                        // currentFrame.hasTerms);
+                    currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.NextFinalOutput()), targetUpto); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
+                                                                                                                                       // currentFrame.hasTerms);
                 }
             }
         }
@@ -414,14 +414,14 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             termExists = false;
             term.SetLength(targetUpto);
             // if (DEBUG) {
-            //   System.out.println("  FAST NOT_FOUND term=" + ToStringUtils.bytesRefToString(term));
+            //   System.out.println("  FAST NotFound term=" + ToStringUtils.bytesRefToString(term));
             // }
             return false;
         }
 
         currentFrame.LoadBlock();
         TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, true);
-        if (result == SeekStatus.FOUND)
+        if (result == SeekStatus.Found)
         {
             // if (DEBUG) {
             //   System.out.println("  return FOUND term=" + term.utf8ToString() + " " + term);
@@ -485,9 +485,9 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 // seek; but, often the FST doesn't have any
                 // shared bytes (but this could change if we
                 // reverse vLong byte order)
-                if (arc.Output() != OrdsBlockTreeTermsWriter.NO_OUTPUT)
+                if (arc.Output() != OrdsBlockTreeTermsWriter.NoOutput)
                 {
-                    output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
+                    output = OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.Output());
                 }
 
                 if (arc.IsFinal())
@@ -540,7 +540,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     // if (DEBUG) {
                     // System.out.println("  target is same as current; return FOUND");
                     // }
-                    return SeekStatus.FOUND;
+                    return SeekStatus.Found;
                 }
                 else
                 {
@@ -560,7 +560,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             currentFrame = staticFrame;
             // term.length = 0;
             targetUpto = 0;
-            currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()), 0);
+            currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.NextFinalOutput()), 0);
         }
 
         positioned = true;
@@ -581,24 +581,24 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 currentFrame.ScanToFloorFrame(target);
                 currentFrame.LoadBlock();
                 TermsEnum.SeekStatus sresult = currentFrame.ScanToTerm(target, false);
-                if (sresult == SeekStatus.END)
+                if (sresult == SeekStatus.End)
                 {
                     term.CopyBytes(target);
                     termExists = false;
                     if (Next() != null)
                     {
                         // if (DEBUG) {
-                        // System.out.println("  return NOT_FOUND term=" +
+                        // System.out.println("  return NotFound term=" +
                         // ToStringUtils.bytesRefToString(term));
                         // }
-                        return SeekStatus.NOT_FOUND;
+                        return SeekStatus.NotFound;
                     }
                     else
                     {
                         // if (DEBUG) {
                         // System.out.println("  return END");
                         // }
-                        return SeekStatus.END;
+                        return SeekStatus.End;
                     }
                 }
                 else
@@ -618,9 +618,9 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 // Aggregate output as we go:
                 if (Asserts.Enabled && !(arc.Output() != null))
                     throw new InvalidOperationException("arc.Output()!=null");
-                if (arc.Output() != OrdsBlockTreeTermsWriter.NO_OUTPUT)
+                if (arc.Output() != OrdsBlockTreeTermsWriter.NoOutput)
                 {
-                    output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
+                    output = OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.Output());
                 }
 
                 // if (DEBUG) {
@@ -631,8 +631,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 if (arc.IsFinal())
                 {
                     // if (DEBUG) System.out.println("    arc is final!");
-                    currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()), targetUpto); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
-                                                                                                                                        // currentFrame.hasTerms);
+                    currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.NextFinalOutput()), targetUpto); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
+                                                                                                                                       // currentFrame.hasTerms);
                 }
             }
         }
@@ -642,23 +642,23 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         currentFrame.ScanToFloorFrame(target);
         currentFrame.LoadBlock();
         TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, false);
-        if (result == SeekStatus.END)
+        if (result == SeekStatus.End)
         {
             term.CopyBytes(target);
             termExists = false;
             if (Next() != null)
             {
                 // if (DEBUG) {
-                // System.out.println("  return NOT_FOUND term=" + term.utf8ToString() + " " + term);
+                // System.out.println("  return NotFound term=" + term.utf8ToString() + " " + term);
                 // }
-                return SeekStatus.NOT_FOUND;
+                return SeekStatus.NotFound;
             }
             else
             {
                 // if (DEBUG) {
                 // System.out.println("  return END");
                 // }
-                return SeekStatus.END;
+                return SeekStatus.End;
             }
         }
         else
@@ -686,11 +686,11 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 BytesRef prefix = new BytesRef(term.Bytes(), 0, f.prefixLength);
                 if (f.nextEnt == -1)
                 {
-                    @out.Println("    frame " + (isSeekFrame ? "(seek)" : "(next)") + " ord=" + ord + " fp=" + f.fp + (f.isFloor ? (" (fpOrig=" + f.fpOrig + ")") : "") + " prefixLen=" + f.prefixLength + " prefix=" + ToStringUtils.BytesRefToString(prefix) + (f.nextEnt == -1 ? "" : (" (of " + f.entCount + ")")) + " hasTerms=" + f.hasTerms + " isFloor=" + f.isFloor + " code=" + ((f.fp << OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS) + (f.hasTerms ? OrdsBlockTreeTermsWriter.OUTPUT_FLAG_HAS_TERMS : 0) + (f.isFloor ? OrdsBlockTreeTermsWriter.OUTPUT_FLAG_IS_FLOOR : 0)) + " isLastInFloor=" + f.isLastInFloor + " mdUpto=" + f.metaDataUpto + " tbOrd=" + f.GetTermBlockOrd() + " termOrd=" + f.termOrd);
+                    @out.Println("    frame " + (isSeekFrame ? "(seek)" : "(next)") + " ord=" + ord + " fp=" + f.fp + (f.isFloor ? (" (fpOrig=" + f.fpOrig + ")") : "") + " prefixLen=" + f.prefixLength + " prefix=" + ToStringUtils.BytesRefToString(prefix) + (f.nextEnt == -1 ? "" : (" (of " + f.entCount + ")")) + " hasTerms=" + f.hasTerms + " isFloor=" + f.isFloor + " code=" + ((f.fp << OrdsBlockTreeTermsWriter.OutputFlagsNumBits) + (f.hasTerms ? OrdsBlockTreeTermsWriter.OutputFlagHasTerms : 0) + (f.isFloor ? OrdsBlockTreeTermsWriter.OutputFlagIsFloor : 0)) + " isLastInFloor=" + f.isLastInFloor + " mdUpto=" + f.metaDataUpto + " tbOrd=" + f.GetTermBlockOrd() + " termOrd=" + f.termOrd);
                 }
                 else
                 {
-                    @out.Println("    frame " + (isSeekFrame ? "(seek, loaded)" : "(next, loaded)") + " ord=" + ord + " fp=" + f.fp + (f.isFloor ? (" (fpOrig=" + f.fpOrig + ")") : "") + " prefixLen=" + f.prefixLength + " prefix=" + ToStringUtils.BytesRefToString(prefix) + " nextEnt=" + f.nextEnt + (f.nextEnt == -1 ? "" : (" (of " + f.entCount + ")")) + " hasTerms=" + f.hasTerms + " isFloor=" + f.isFloor + " code=" + ((f.fp << OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS) + (f.hasTerms ? OrdsBlockTreeTermsWriter.OUTPUT_FLAG_HAS_TERMS : 0) + (f.isFloor ? OrdsBlockTreeTermsWriter.OUTPUT_FLAG_IS_FLOOR : 0)) + " lastSubFP=" + f.lastSubFP + " isLastInFloor=" + f.isLastInFloor + " mdUpto=" + f.metaDataUpto + " tbOrd=" + f.GetTermBlockOrd() + " termOrd=" + f.termOrd);
+                    @out.Println("    frame " + (isSeekFrame ? "(seek, loaded)" : "(next, loaded)") + " ord=" + ord + " fp=" + f.fp + (f.isFloor ? (" (fpOrig=" + f.fpOrig + ")") : "") + " prefixLen=" + f.prefixLength + " prefix=" + ToStringUtils.BytesRefToString(prefix) + " nextEnt=" + f.nextEnt + (f.nextEnt == -1 ? "" : (" (of " + f.entCount + ")")) + " hasTerms=" + f.hasTerms + " isFloor=" + f.isFloor + " code=" + ((f.fp << OrdsBlockTreeTermsWriter.OutputFlagsNumBits) + (f.hasTerms ? OrdsBlockTreeTermsWriter.OutputFlagHasTerms : 0) + (f.isFloor ? OrdsBlockTreeTermsWriter.OutputFlagIsFloor : 0)) + " lastSubFP=" + f.lastSubFP + " isLastInFloor=" + f.isLastInFloor + " mdUpto=" + f.metaDataUpto + " tbOrd=" + f.GetTermBlockOrd() + " termOrd=" + f.termOrd);
                 }
 
                 if (fr.index != null)
@@ -713,7 +713,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     {
                         ByteArrayDataInput reader = new ByteArrayDataInput(output.bytes.bytes, output.bytes.offset, output.bytes.length);
                         long codeOrig = reader.ReadVLong();
-                        long code = (f.fp << OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS) | (f.hasTerms ? OrdsBlockTreeTermsWriter.OUTPUT_FLAG_HAS_TERMS : 0) | (f.isFloor ? OrdsBlockTreeTermsWriter.OUTPUT_FLAG_IS_FLOOR : 0);
+                        long code = (f.fp << OrdsBlockTreeTermsWriter.OutputFlagsNumBits) | (f.hasTerms ? OrdsBlockTreeTermsWriter.OutputFlagHasTerms : 0) | (f.isFloor ? OrdsBlockTreeTermsWriter.OutputFlagIsFloor : 0);
                         if (codeOrig != code)
                         {
                             @out.Println("      broken seek state: output code=" + codeOrig + " doesn't match frame code=" + code);
@@ -1041,7 +1041,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             // arc.isFinal());
             if (arc.IsFinal())
             {
-                FSTOrdsOutputs.Output finalOutput = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput());
+                FSTOrdsOutputs.Output finalOutput = OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.NextFinalOutput());
                 // System.out.println("  isFinal: " + finalOutput.startOrd + "-" +
                 // (long.MaxValue-finalOutput.endOrd));
                 if (targetOrd >= finalOutput.startOrd && targetOrd <= long.MaxValue - finalOutput.endOrd)
@@ -1058,7 +1058,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 // System.out.println("  targetHasArcs");
                 result.Grow(1 + upto);
                 fr.index.ReadFirstRealTargetArc(arc.Target(), arc, fstReader);
-                if (arc.BytesPerArc() != 0 && arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH)
+                if (arc.BytesPerArc() != 0 && arc.NodeFlags() == FST.ArcsForBinarySearch)
                 {
                     // System.out.println("  array arcs");
                     int low = 0;
@@ -1075,9 +1075,9 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                         byte flags = fstReader.ReadByte();
                         fr.index.ReadLabel(fstReader);
                         FSTOrdsOutputs.Output minArcOutput;
-                        if ((flags & FST.BIT_ARC_HAS_OUTPUT) != 0)
+                        if ((flags & FST.BitArcHasOutput) != 0)
                         {
-                            minArcOutput = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Read(fstReader));
+                            minArcOutput = OrdsBlockTreeTermsWriter.FstOutputs.Add(output, OrdsBlockTreeTermsWriter.FstOutputs.Read(fstReader));
                         }
                         else
                         {
@@ -1115,7 +1115,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     // Recurse on this arc:
                     fr.index.ReadArcByIndex(arc, fstReader, mid);
                     result.SetIntAt(upto++, arc.Label());
-                    output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
+                    output = OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.Output());
                 }
                 else
                 {
@@ -1124,7 +1124,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                         // System.out.println("    cycle label=" + arc.label + " output=" + arc.output);
                         // This is the min output we'd hit if we follow
                         // this arc:
-                        FSTOrdsOutputs.Output minArcOutput = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
+                        FSTOrdsOutputs.Output minArcOutput = OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.Output());
                         long endOrd = long.MaxValue - minArcOutput.endOrd;
                         if (targetOrd >= minArcOutput.startOrd && targetOrd <= endOrd)
                         {

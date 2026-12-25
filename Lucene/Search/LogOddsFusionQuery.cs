@@ -310,7 +310,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 
         public override bool IsCacheable(LeafReaderContext ctx)
         {
-            if (weights.Count > AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
+            if (weights.Count > AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BooleanRewriteTermCountThreshold)
             {
                 return false;
             }
@@ -479,7 +479,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 
     public override void Visit(QueryVisitor visitor)
     {
-        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Should, this);
         foreach (Query q in clauses)
         {
             q.Visit(v);

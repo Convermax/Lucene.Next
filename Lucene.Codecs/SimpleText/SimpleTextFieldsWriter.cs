@@ -18,15 +18,15 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
     private readonly SimpleTextSkipWriter skipWriter;
     private readonly CompetitiveImpactAccumulator competitiveImpactAccumulator = new CompetitiveImpactAccumulator();
     private long lastDocFilePointer = -1;
-    internal static readonly BytesRef END = new BytesRef("END");
-    internal static readonly BytesRef FIELD = new BytesRef("field ");
-    internal static readonly BytesRef TERM = new BytesRef("  term ");
-    internal static readonly BytesRef DOC = new BytesRef("    doc ");
-    internal static readonly BytesRef FREQ = new BytesRef("      freq ");
-    internal static readonly BytesRef POS = new BytesRef("      pos ");
-    internal static readonly BytesRef START_OFFSET = new BytesRef("      startOffset ");
-    internal static readonly BytesRef END_OFFSET = new BytesRef("      endOffset ");
-    internal static readonly BytesRef PAYLOAD = new BytesRef("        payload ");
+    internal static readonly BytesRef End = new BytesRef("END");
+    internal static readonly BytesRef field = new BytesRef("field ");
+    internal static readonly BytesRef term = new BytesRef("  term ");
+    internal static readonly BytesRef Doc = new BytesRef("    doc ");
+    internal static readonly BytesRef Freq = new BytesRef("      freq ");
+    internal static readonly BytesRef Pos = new BytesRef("      pos ");
+    internal static readonly BytesRef StartOffset = new BytesRef("      startOffset ");
+    internal static readonly BytesRef EndOffset = new BytesRef("      endOffset ");
+    internal static readonly BytesRef Payload = new BytesRef("        payload ");
     public SimpleTextFieldsWriter(SegmentWriteState writeState)
     {
         string fileName = SimpleTextPostingsFormat.GetPostingsFileName(writeState.segmentInfo.name, writeState.segmentSuffix);
@@ -69,22 +69,22 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
             int flags = 0;
             if (hasPositions)
             {
-                flags = PostingsEnum.POSITIONS;
+                flags = PostingsEnum.Positions;
                 if (hasPayloads)
                 {
-                    flags = flags | PostingsEnum.PAYLOADS;
+                    flags = flags | PostingsEnum.Payloads;
                 }
 
                 if (hasOffsets)
                 {
-                    flags = flags | PostingsEnum.OFFSETS;
+                    flags = flags | PostingsEnum.Offsets;
                 }
             }
             else
             {
                 if (hasFreqs)
                 {
-                    flags = flags | PostingsEnum.FREQS;
+                    flags = flags | PostingsEnum.Freqs;
                 }
             }
 
@@ -111,7 +111,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                 while (true)
                 {
                     int doc = postingsEnum.NextDoc();
-                    if (doc == PostingsEnum.NO_MORE_DOCS)
+                    if (doc == PostingsEnum.NoMoreDocs)
                     {
                         break;
                     }
@@ -122,7 +122,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                         {
                             // we lazily do this, in case the field had
                             // no terms
-                            Write(FIELD);
+                            Write(SimpleTextFieldsWriter.field);
                             Write(field);
                             Newline();
                             wroteField = true;
@@ -130,7 +130,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
 
                         // we lazily do this, in case the term had
                         // zero docs
-                        Write(TERM);
+                        Write(SimpleTextFieldsWriter.term);
                         Write(term);
                         Newline();
                         wroteTerm = true;
@@ -141,13 +141,13 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                         lastDocFilePointer = @out.GetFilePointer();
                     }
 
-                    Write(DOC);
+                    Write(Doc);
                     Write(Convert.ToString(doc, CultureInfo.InvariantCulture));
                     Newline();
                     if (hasFreqs)
                     {
                         int freq = postingsEnum.Freq();
-                        Write(FREQ);
+                        Write(Freq);
                         Write(Convert.ToString(freq, CultureInfo.InvariantCulture));
                         Newline();
                         if (hasPositions)
@@ -158,7 +158,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                             for (int i = 0; i < freq; i++)
                             {
                                 int position = postingsEnum.NextPosition();
-                                Write(POS);
+                                Write(Pos);
                                 Write(Convert.ToString(position, CultureInfo.InvariantCulture));
                                 Newline();
                                 if (hasOffsets)
@@ -170,10 +170,10 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                     if (Asserts.Enabled && !(startOffset >= lastStartOffset))
                                         throw new InvalidOperationException("startOffset=" + startOffset + " lastStartOffset=" + lastStartOffset);
                                     lastStartOffset = startOffset;
-                                    Write(START_OFFSET);
+                                    Write(StartOffset);
                                     Write(Convert.ToString(startOffset, CultureInfo.InvariantCulture));
                                     Newline();
-                                    Write(END_OFFSET);
+                                    Write(EndOffset);
                                     Write(Convert.ToString(endOffset, CultureInfo.InvariantCulture));
                                     Newline();
                                 }
@@ -183,7 +183,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                 {
                                     if (Asserts.Enabled && !(payload.length != 0))
                                         throw new InvalidOperationException("payload.length!=0");
-                                    Write(PAYLOAD);
+                                    Write(Payload);
                                     Write(payload);
                                     Newline();
                                 }
@@ -198,7 +198,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                     }
 
                     docCount++;
-                    if (docCount != 0 && docCount % SimpleTextSkipWriter.BLOCK_SIZE == 0)
+                    if (docCount != 0 && docCount % SimpleTextSkipWriter.BlockSize == 0)
                     {
                         skipWriter.BufferSkip(doc, lastDocFilePointer, docCount, competitiveImpactAccumulator);
                         competitiveImpactAccumulator.Clear();
@@ -206,7 +206,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                     }
                 }
 
-                if (docCount >= SimpleTextSkipWriter.BLOCK_SIZE)
+                if (docCount >= SimpleTextSkipWriter.BlockSize)
                 {
                     skipWriter.WriteSkip(@out);
                 }
@@ -235,7 +235,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
         {
             try
             {
-                Write(END);
+                Write(End);
                 Newline();
                 SimpleTextUtil.WriteChecksum(@out, scratch);
             }

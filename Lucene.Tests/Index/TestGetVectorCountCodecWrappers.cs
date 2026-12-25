@@ -12,15 +12,15 @@ public class TestGetVectorCountCodecWrappers : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+            IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 Document doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[] { 1, 0, 0, 0 }, VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[] { 1, 0, 0, 0 }, VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
                 w.Commit();
                 doc = new Document();
-                doc.Add(new KnnFloatVectorField("f", new float[] { 0, 1, 0, 0 }, VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new KnnFloatVectorField("f", new float[] { 0, 1, 0, 0 }, VectorSimilarityFunction.DotProduct));
                 w.AddDocument(doc);
                 w.Commit();
             }

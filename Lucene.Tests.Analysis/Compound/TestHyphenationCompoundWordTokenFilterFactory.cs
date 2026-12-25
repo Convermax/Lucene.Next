@@ -10,7 +10,7 @@ public class TestHyphenationCompoundWordTokenFilterFactory : BaseTokenStreamFact
     public virtual void TestHyphenationWithDictionary()
     {
         TextReader reader = new StringReader("min veninde som er lidt af en læsehest");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("HyphenationCompoundWord", "hyphenator", "da_UTF8.xml", "dictionary", "da_compoundDictionary.txt").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "min", "veninde", "som", "er", "lidt", "af", "en", "læsehest", "læse", "hest" }, new int[] { 1, 1, 1, 1, 1, 1, 1, 1, 0, 0 });
@@ -23,7 +23,7 @@ public class TestHyphenationCompoundWordTokenFilterFactory : BaseTokenStreamFact
     public virtual void TestLucene8183()
     {
         TextReader reader = new StringReader("basketballkurv");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("HyphenationCompoundWord", "hyphenator", "da_UTF8.xml", "dictionary", "compoundDictionary_lucene8183.txt", "onlyLongestMatch", "false", "noSubMatches", "true", "noOverlappingMatches", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "basketballkurv", "basketball", "kurv" }, new int[] { 1, 0, 0 });
@@ -37,7 +37,7 @@ public class TestHyphenationCompoundWordTokenFilterFactory : BaseTokenStreamFact
     public virtual void TestHyphenationOnly()
     {
         TextReader reader = new StringReader("basketballkurv");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("HyphenationCompoundWord", "hyphenator", "da_UTF8.xml", "minSubwordSize", "2", "maxSubwordSize", "4").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "basketballkurv", "ba", "sket", "ball", "bal", "kurv" });

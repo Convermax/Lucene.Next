@@ -9,12 +9,12 @@ namespace Lucene.Codecs.Lucene90.Compressing;
 
 public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
 {
-    internal static readonly long SECOND = 1000L;
-    internal static readonly long HOUR = 60 * 60 * SECOND;
-    internal static readonly long DAY = 24 * HOUR;
+    internal static readonly long Second = 1000L;
+    internal static readonly long Hour = 60 * 60 * Second;
+    internal static readonly long Day = 24 * Hour;
     protected override Codec GetCodec()
     {
-        if (TEST_NIGHTLY)
+        if (TestNightly)
         {
             return CompressingCodec.RandomInstance(Random());
         }
@@ -28,7 +28,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb).SetMergePolicy(NoMergePolicy.Instance)))
             {
                 string[] values = new string[] { "a".Repeat(512), "b".Repeat(512), null, "c".Repeat(512), "d".Repeat(512), "e".Repeat(512), "f".Repeat(512) };
                 foreach (string value in values)
@@ -217,9 +217,9 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         {
             foreach (long mul in new long[]
             {
-                SECOND,
-                HOUR,
-                DAY
+                Second,
+                Hour,
+                Day
             }
 
             )
@@ -250,13 +250,13 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             switch (r.NextInt(4))
             {
                 case 0:
-                    l1 *= SECOND;
+                    l1 *= Second;
                     break;
                 case 1:
-                    l1 *= HOUR;
+                    l1 *= Hour;
                     break;
                 case 2:
-                    l1 *= DAY;
+                    l1 *= Day;
                     break;
                 default:
                     break;
@@ -278,7 +278,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
     public virtual void TestChunkCleanup()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // we have to enforce certain things like maxDocsPerChunk to cause dirty chunks to be created
         // by this test.
         iwConf.SetCodec(CompressingCodec.RandomInstance(Random(), 4 * 1024, 4, false, 8));

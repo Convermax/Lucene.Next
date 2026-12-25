@@ -16,7 +16,7 @@ public class TestPayloadFilteredInterval : LuceneTestCase
         Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
         Document doc = new Document();
-        doc.Add(NewTextField("field", "a sentence with words repeated words words quite often words", Field.Store.NO));
+        doc.Add(NewTextField("field", "a sentence with words repeated words words quite often words", Field.Store.No));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
         writer.Dispose();
@@ -27,7 +27,7 @@ public class TestPayloadFilteredInterval : LuceneTestCase
         AssertEquals(3, it.NextInterval());
         AssertEquals(6, it.NextInterval());
         AssertEquals(9, it.NextInterval());
-        AssertEquals(IntervalIterator.NO_MORE_INTERVALS, it.NextInterval());
+        AssertEquals(IntervalIterator.NoMoreIntervals, it.NextInterval());
         IMatchesIterator mi = source.Matches("field", reader.Leaves()[0], 0);
         AssertNotNull(mi);
         AssertTrue(mi.Next());
@@ -45,7 +45,7 @@ public class TestPayloadFilteredInterval : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tok = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer tok = new MockTokenizer(MockTokenizer.Simple, true);
             return new TokenStreamComponents(tok, new SimplePayloadFilter(tok));
         }
     }

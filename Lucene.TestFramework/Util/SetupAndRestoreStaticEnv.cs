@@ -90,7 +90,7 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
     public void Before()
     {
         // if verbose: print some debugging stuff about which codecs are loaded.
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("Loaded codecs: " + string.Join(", ", Codec.AvailableCodecs()));
             JavaSystem.Out.Println("Loaded postingsFormats: " + string.Join(", ", PostingsFormat.AvailablePostingsFormats()));
@@ -99,7 +99,7 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
         savedInfoStream = InfoStream.GetDefault();
         Random random = randomSupplier.Get();
         bool v = random.NextBoolean();
-        if (INFOSTREAM)
+        if (Infostream)
         {
             InfoStream.SetDefault(new ThreadNameFixingPrintStreamInfoStream(JavaSystem.Out));
         }
@@ -118,65 +118,65 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
 
         savedCodec = Codec.GetDefault();
         int randomVal = random.NextInt(11);
-        if ("default".Equals(TEST_CODEC))
+        if ("default".Equals(TestCodec))
         {
             // just use the default, don't randomize
             codec = savedCodec;
         }
-        else if (("random".Equals(TEST_POSTINGSFORMAT) == false) || ("random".Equals(TEST_DOCVALUESFORMAT) == false))
+        else if (("random".Equals(TestPostingsformat) == false) || ("random".Equals(TestDocvaluesformat) == false))
         {
             PostingsFormat format;
-            if ("random".Equals(TEST_POSTINGSFORMAT))
+            if ("random".Equals(TestPostingsformat))
             {
                 format = new AssertingPostingsFormat();
             }
-            else if ("MockRandom".Equals(TEST_POSTINGSFORMAT))
+            else if ("MockRandom".Equals(TestPostingsformat))
             {
                 format = new MockRandomPostingsFormat(new Random(random.NextInt()));
             }
             else
             {
-                format = PostingsFormat.ForName(TEST_POSTINGSFORMAT);
+                format = PostingsFormat.ForName(TestPostingsformat);
             }
 
             DocValuesFormat dvFormat;
-            if ("random".Equals(TEST_DOCVALUESFORMAT))
+            if ("random".Equals(TestDocvaluesformat))
             {
                 dvFormat = new AssertingDocValuesFormat();
             }
             else
             {
-                dvFormat = DocValuesFormat.ForName(TEST_DOCVALUESFORMAT);
+                dvFormat = DocValuesFormat.ForName(TestDocvaluesformat);
             }
 
             codec = new AnonymousAssertingCodec(format, dvFormat);
         }
-        else if ("SimpleText".Equals(TEST_CODEC) || ("random".Equals(TEST_CODEC) && randomVal == 9 && LuceneTestCase.Rarely(random) && !ShouldAvoidCodec("SimpleText")))
+        else if ("SimpleText".Equals(TestCodec) || ("random".Equals(TestCodec) && randomVal == 9 && LuceneTestCase.Rarely(random) && !ShouldAvoidCodec("SimpleText")))
         {
             codec = new SimpleTextCodec();
         }
-        else if ("CheapBastard".Equals(TEST_CODEC) || ("random".Equals(TEST_CODEC) && randomVal == 8 && !ShouldAvoidCodec("CheapBastard") && !ShouldAvoidCodec("Lucene41")))
+        else if ("CheapBastard".Equals(TestCodec) || ("random".Equals(TestCodec) && randomVal == 8 && !ShouldAvoidCodec("CheapBastard") && !ShouldAvoidCodec("Lucene41")))
         {
             // we also avoid this codec if Lucene41 is avoided, since thats the postings format it uses.
             codec = new CheapBastardCodec();
         }
-        else if ("Asserting".Equals(TEST_CODEC) || ("random".Equals(TEST_CODEC) && randomVal == 7 && !ShouldAvoidCodec("Asserting")))
+        else if ("Asserting".Equals(TestCodec) || ("random".Equals(TestCodec) && randomVal == 7 && !ShouldAvoidCodec("Asserting")))
         {
             codec = new AssertingCodec();
         }
-        else if ("Compressing".Equals(TEST_CODEC) || ("random".Equals(TEST_CODEC) && randomVal == 6 && !ShouldAvoidCodec("Compressing")))
+        else if ("Compressing".Equals(TestCodec) || ("random".Equals(TestCodec) && randomVal == 6 && !ShouldAvoidCodec("Compressing")))
         {
             codec = CompressingCodec.RandomInstance(random);
         }
-        else if ("Lucene104".Equals(TEST_CODEC) || ("random".Equals(TEST_CODEC) && randomVal == 5 && !ShouldAvoidCodec("Lucene104")))
+        else if ("Lucene104".Equals(TestCodec) || ("random".Equals(TestCodec) && randomVal == 5 && !ShouldAvoidCodec("Lucene104")))
         {
             codec = new Lucene104Codec(RandomPicks.RandomFrom(random, Enum.GetValues<Lucene104Codec.Mode>()));
         }
-        else if (!"random".Equals(TEST_CODEC))
+        else if (!"random".Equals(TestCodec))
         {
-            codec = Codec.ForName(TEST_CODEC);
+            codec = Codec.ForName(TestCodec);
         }
-        else if ("random".Equals(TEST_POSTINGSFORMAT))
+        else if ("random".Equals(TestPostingsformat))
         {
             codec = new RandomCodec(random, avoidCodecs);
         }
@@ -217,9 +217,9 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
         // by RAM).
         this.flushMode = random.NextInt(3) switch
         {
-            0 => LiveIWCFlushMode.BY_RAM,
-            1 => LiveIWCFlushMode.BY_DOCS,
-            2 => LiveIWCFlushMode.EITHER,
+            0 => LiveIWCFlushMode.ByRam,
+            1 => LiveIWCFlushMode.ByDocs,
+            2 => LiveIWCFlushMode.Either,
             _ => throw new InvalidOperationException()
         };
         initialized = true;
@@ -268,7 +268,7 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
 
         PostingsFormat pf = codec.PostingsFormat();
         AssumeFalse("Class not allowed to use postings format: " + pf.GetName() + ".", ShouldAvoidCodec(pf.GetName()));
-        AssumeFalse("Class not allowed to use postings format: " + LuceneTestCase.TEST_POSTINGSFORMAT + ".", ShouldAvoidCodec(LuceneTestCase.TEST_POSTINGSFORMAT));
+        AssumeFalse("Class not allowed to use postings format: " + LuceneTestCase.TestPostingsformat + ".", ShouldAvoidCodec(LuceneTestCase.TestPostingsformat));
     }
 
     /// <summary>

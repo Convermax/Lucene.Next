@@ -14,7 +14,7 @@ public sealed class MinimizationOperations
     /// </summary>
     /// <param name = "determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
     ///     allow more complex queries and lower to prevent memory exhaustion. Use {@link
-    ///     Operations#DEFAULT_DETERMINIZE_WORK_LIMIT} as a decent default if you don't otherwise know
+    ///     Operations#DefaultDeterminizeWorkLimit} as a decent default if you don't otherwise know
     ///     what to specify.</param>
     public static Automaton Minimize(Automaton a, int determinizeWorkLimit)
     {
@@ -57,7 +57,7 @@ public sealed class MinimizationOperations
             partition[q] = new IntHashSet();
             for (int x = 0; x < sigmaLen; x++)
             {
-                active[q][x] = StateList.EMPTY;
+                active[q][x] = StateList.Empty;
             }
         }
 
@@ -93,7 +93,7 @@ public sealed class MinimizationOperations
                     if (reverse[q][x] != null)
                     {
                         StateList stateList = active[j][x];
-                        if (stateList == StateList.EMPTY)
+                        if (stateList == StateList.Empty)
                         {
                             stateList = new StateList();
                             active[j][x] = stateList;
@@ -169,7 +169,7 @@ public sealed class MinimizationOperations
                             {
                                 sn.Remove();
                                 StateList stateList = active[k][c];
-                                if (stateList == StateList.EMPTY)
+                                if (stateList == StateList.Empty)
                                 {
                                     stateList = new StateList();
                                     active[k][c] = stateList;
@@ -269,12 +269,12 @@ public sealed class MinimizationOperations
     {
         // Empty list that should never be mutated, used as a memory saving optimization instead of null
         // so we don't need to branch the read path in #minimize
-        internal static readonly StateList EMPTY = new StateList();
+        internal static readonly StateList Empty = new StateList();
         internal int size;
         internal StateListNode first, last;
         internal StateListNode Add(int q)
         {
-            if (Asserts.Enabled && !(this != EMPTY))
+            if (Asserts.Enabled && !(this != Empty))
                 throw new InvalidOperationException("this!=EMPTY");
             return new StateListNode(q, this);
         }

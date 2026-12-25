@@ -12,13 +12,13 @@ namespace Lucene.Internal.Hppc;
 public abstract class AbstractIterator<E> : JavaIteratorAdapter<E>, IPeekableEnumerator<E>
     where E : class
 {
-    private static readonly int NOT_CACHED = 0;
-    private static readonly int CACHED = 1;
-    private static readonly int AT_END = 2;
+    private static readonly int NotCached = 0;
+    private static readonly int Cached = 1;
+    private static readonly int AtEnd = 2;
     /// <summary>
     /// Current iterator state.
     /// </summary>
-    private int state = NOT_CACHED;
+    private int state = NotCached;
     /// <summary>
     /// The next element to be returned from <see cref="Next()"/> if fetched.
     /// </summary>
@@ -26,13 +26,13 @@ public abstract class AbstractIterator<E> : JavaIteratorAdapter<E>, IPeekableEnu
 
     public override bool HasNext()
     {
-        if (state == NOT_CACHED)
+        if (state == NotCached)
         {
-            state = CACHED;
+            state = Cached;
             nextElement = Fetch();
         }
 
-        return state == CACHED;
+        return state == Cached;
     }
 
     public override E Next()
@@ -42,7 +42,7 @@ public abstract class AbstractIterator<E> : JavaIteratorAdapter<E>, IPeekableEnu
             throw new NoSuchElementException();
         }
 
-        state = NOT_CACHED;
+        state = NotCached;
         return nextElement;
     }
 
@@ -66,7 +66,7 @@ public abstract class AbstractIterator<E> : JavaIteratorAdapter<E>, IPeekableEnu
     /// <returns>Returns a unique sentinel value to indicate end-of-iteration.</returns>
     protected E Done()
     {
-        state = AT_END;
+        state = AtEnd;
         return null;
     }
 }

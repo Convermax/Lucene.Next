@@ -14,8 +14,8 @@ public sealed class ForUtil
     /// <summary>
     /// Number of integers per block.
     /// </summary>
-    public static readonly int BLOCK_SIZE = 256;
-    internal static readonly int BLOCK_SIZE_LOG2 = 8;
+    public static readonly int BlockSize = 256;
+    internal static readonly int BlockSizeLog2 = 8;
     internal static int ExpandMask16(int mask16)
     {
         return mask16 | (mask16 << 16);
@@ -72,7 +72,7 @@ public sealed class ForUtil
         }
     }
 
-    private readonly int[] tmp = new int[BLOCK_SIZE];
+    private readonly int[] tmp = new int[BlockSize];
     /// <summary>
     /// Encode 256 integers from <c>ints</c> into <c>out</c>.
     /// </summary>
@@ -99,7 +99,7 @@ public sealed class ForUtil
 
     internal static void Encode(int[] ints, int bitsPerValue, int primitiveSize, DataOutput @out, int[] tmp)
     {
-        int numInts = BLOCK_SIZE * primitiveSize / (sizeof(int) * 8);
+        int numInts = BlockSize * primitiveSize / (sizeof(int) * 8);
         int numIntsPerShift = bitsPerValue * 8;
         int idx = 0;
         int shift = primitiveSize - bitsPerValue;
@@ -120,15 +120,15 @@ public sealed class ForUtil
         int maskRemainingBitsPerInt;
         if (primitiveSize == 8)
         {
-            maskRemainingBitsPerInt = MASKS8[remainingBitsPerInt];
+            maskRemainingBitsPerInt = Masks8[remainingBitsPerInt];
         }
         else if (primitiveSize == 16)
         {
-            maskRemainingBitsPerInt = MASKS16[remainingBitsPerInt];
+            maskRemainingBitsPerInt = Masks16[remainingBitsPerInt];
         }
         else
         {
-            maskRemainingBitsPerInt = MASKS32[remainingBitsPerInt];
+            maskRemainingBitsPerInt = Masks32[remainingBitsPerInt];
         }
 
         int tmpIdx = 0;
@@ -150,18 +150,18 @@ public sealed class ForUtil
                 int mask1, mask2;
                 if (primitiveSize == 8)
                 {
-                    mask1 = MASKS8[remainingBitsPerValue];
-                    mask2 = MASKS8[remainingBitsPerInt - remainingBitsPerValue];
+                    mask1 = Masks8[remainingBitsPerValue];
+                    mask2 = Masks8[remainingBitsPerInt - remainingBitsPerValue];
                 }
                 else if (primitiveSize == 16)
                 {
-                    mask1 = MASKS16[remainingBitsPerValue];
-                    mask2 = MASKS16[remainingBitsPerInt - remainingBitsPerValue];
+                    mask1 = Masks16[remainingBitsPerValue];
+                    mask2 = Masks16[remainingBitsPerInt - remainingBitsPerValue];
                 }
                 else
                 {
-                    mask1 = MASKS32[remainingBitsPerValue];
-                    mask2 = MASKS32[remainingBitsPerInt - remainingBitsPerValue];
+                    mask1 = Masks32[remainingBitsPerValue];
+                    mask2 = Masks32[remainingBitsPerInt - remainingBitsPerValue];
                 }
 
                 tmp[tmpIdx] |= (ints[idx++] & mask1) << (remainingBitsPerInt - remainingBitsPerValue);
@@ -181,22 +181,22 @@ public sealed class ForUtil
     /// </summary>
     internal static int NumBytes(int bitsPerValue)
     {
-        return bitsPerValue << (BLOCK_SIZE_LOG2 - 3);
+        return bitsPerValue << (BlockSizeLog2 - 3);
     }
 
     internal static void DecodeSlow(int bitsPerValue, PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
         int numInts = bitsPerValue << 3;
-        int mask = MASKS32[bitsPerValue];
+        int mask = Masks32[bitsPerValue];
         pdu.SplitInts(numInts, ints, 32 - bitsPerValue, 32, mask, tmp, 0, -1);
         int remainingBitsPerInt = 32 - bitsPerValue;
-        int mask32RemainingBitsPerInt = MASKS32[remainingBitsPerInt];
+        int mask32RemainingBitsPerInt = Masks32[remainingBitsPerInt];
         int tmpIdx = 0;
         int remainingBits = remainingBitsPerInt;
-        for (int intsIdx = numInts; intsIdx < BLOCK_SIZE; ++intsIdx)
+        for (int intsIdx = numInts; intsIdx < BlockSize; ++intsIdx)
         {
             int b = bitsPerValue - remainingBits;
-            int l = (tmp[tmpIdx++] & MASKS32[remainingBits]) << b;
+            int l = (tmp[tmpIdx++] & Masks32[remainingBits]) << b;
             while (b >= remainingBitsPerInt)
             {
                 b -= remainingBitsPerInt;
@@ -205,7 +205,7 @@ public sealed class ForUtil
 
             if (b > 0)
             {
-                l |= (tmp[tmpIdx] >>> (remainingBitsPerInt - b)) & MASKS32[b];
+                l |= (tmp[tmpIdx] >>> (remainingBitsPerInt - b)) & Masks32[b];
                 remainingBits = remainingBitsPerInt - b;
             }
             else
@@ -217,50 +217,50 @@ public sealed class ForUtil
         }
     }
 
-    internal static readonly int[] MASKS8 = Enumerable.Range(0, 8).Select(Mask8).ToArray();
-    internal static readonly int[] MASKS16 = Enumerable.Range(0, 16).Select(Mask16).ToArray();
-    internal static readonly int[] MASKS32 = Enumerable.Range(0, 32).Select(Mask32).ToArray();
+    internal static readonly int[] Masks8 = Enumerable.Range(0, 8).Select(Mask8).ToArray();
+    internal static readonly int[] Masks16 = Enumerable.Range(0, 16).Select(Mask16).ToArray();
+    internal static readonly int[] Masks32 = Enumerable.Range(0, 32).Select(Mask32).ToArray();
 
     // mark values in array as final ints to avoid the cost of reading array, arrays should only be
     // used when the idx is a variable
-    internal static readonly int MASK8_1 = MASKS8[1];
-    internal static readonly int MASK8_2 = MASKS8[2];
-    internal static readonly int MASK8_3 = MASKS8[3];
-    internal static readonly int MASK8_4 = MASKS8[4];
-    internal static readonly int MASK8_5 = MASKS8[5];
-    internal static readonly int MASK8_6 = MASKS8[6];
-    internal static readonly int MASK8_7 = MASKS8[7];
-    internal static readonly int MASK16_1 = MASKS16[1];
-    internal static readonly int MASK16_2 = MASKS16[2];
-    internal static readonly int MASK16_3 = MASKS16[3];
-    internal static readonly int MASK16_4 = MASKS16[4];
-    internal static readonly int MASK16_5 = MASKS16[5];
-    internal static readonly int MASK16_6 = MASKS16[6];
-    internal static readonly int MASK16_7 = MASKS16[7];
-    internal static readonly int MASK16_8 = MASKS16[8];
-    internal static readonly int MASK16_9 = MASKS16[9];
-    internal static readonly int MASK16_10 = MASKS16[10];
-    internal static readonly int MASK16_11 = MASKS16[11];
-    internal static readonly int MASK16_12 = MASKS16[12];
-    internal static readonly int MASK16_13 = MASKS16[13];
-    internal static readonly int MASK16_14 = MASKS16[14];
-    internal static readonly int MASK16_15 = MASKS16[15];
-    internal static readonly int MASK32_1 = MASKS32[1];
-    internal static readonly int MASK32_2 = MASKS32[2];
-    internal static readonly int MASK32_3 = MASKS32[3];
-    internal static readonly int MASK32_4 = MASKS32[4];
-    internal static readonly int MASK32_5 = MASKS32[5];
-    internal static readonly int MASK32_6 = MASKS32[6];
-    internal static readonly int MASK32_7 = MASKS32[7];
-    internal static readonly int MASK32_8 = MASKS32[8];
-    internal static readonly int MASK32_9 = MASKS32[9];
-    internal static readonly int MASK32_10 = MASKS32[10];
-    internal static readonly int MASK32_11 = MASKS32[11];
-    internal static readonly int MASK32_12 = MASKS32[12];
-    internal static readonly int MASK32_13 = MASKS32[13];
-    internal static readonly int MASK32_14 = MASKS32[14];
-    internal static readonly int MASK32_15 = MASKS32[15];
-    internal static readonly int MASK32_16 = MASKS32[16];
+    internal static readonly int Mask8_1 = Masks8[1];
+    internal static readonly int Mask8_2 = Masks8[2];
+    internal static readonly int Mask8_3 = Masks8[3];
+    internal static readonly int Mask8_4 = Masks8[4];
+    internal static readonly int Mask8_5 = Masks8[5];
+    internal static readonly int Mask8_6 = Masks8[6];
+    internal static readonly int Mask8_7 = Masks8[7];
+    internal static readonly int Mask16_1 = Masks16[1];
+    internal static readonly int Mask16_2 = Masks16[2];
+    internal static readonly int Mask16_3 = Masks16[3];
+    internal static readonly int Mask16_4 = Masks16[4];
+    internal static readonly int Mask16_5 = Masks16[5];
+    internal static readonly int Mask16_6 = Masks16[6];
+    internal static readonly int Mask16_7 = Masks16[7];
+    internal static readonly int Mask16_8 = Masks16[8];
+    internal static readonly int Mask16_9 = Masks16[9];
+    internal static readonly int Mask16_10 = Masks16[10];
+    internal static readonly int Mask16_11 = Masks16[11];
+    internal static readonly int Mask16_12 = Masks16[12];
+    internal static readonly int Mask16_13 = Masks16[13];
+    internal static readonly int Mask16_14 = Masks16[14];
+    internal static readonly int Mask16_15 = Masks16[15];
+    internal static readonly int Mask32_1 = Masks32[1];
+    internal static readonly int Mask32_2 = Masks32[2];
+    internal static readonly int Mask32_3 = Masks32[3];
+    internal static readonly int Mask32_4 = Masks32[4];
+    internal static readonly int Mask32_5 = Masks32[5];
+    internal static readonly int Mask32_6 = Masks32[6];
+    internal static readonly int Mask32_7 = Masks32[7];
+    internal static readonly int Mask32_8 = Masks32[8];
+    internal static readonly int Mask32_9 = Masks32[9];
+    internal static readonly int Mask32_10 = Masks32[10];
+    internal static readonly int Mask32_11 = Masks32[11];
+    internal static readonly int Mask32_12 = Masks32[12];
+    internal static readonly int Mask32_13 = Masks32[13];
+    internal static readonly int Mask32_14 = Masks32[14];
+    internal static readonly int Mask32_15 = Masks32[15];
+    internal static readonly int Mask32_16 = Masks32[16];
     /// <summary>
     /// Decode 256 integers into <c>ints</c>.
     /// </summary>
@@ -340,23 +340,23 @@ public sealed class ForUtil
 
     internal static void Decode1(PostingDecodingUtil pdu, int[] ints)
     {
-        pdu.SplitInts(8, ints, 7, 1, MASK8_1, ints, 56, MASK8_1);
+        pdu.SplitInts(8, ints, 7, 1, Mask8_1, ints, 56, Mask8_1);
     }
 
     internal static void Decode2(PostingDecodingUtil pdu, int[] ints)
     {
-        pdu.SplitInts(16, ints, 6, 2, MASK8_2, ints, 48, MASK8_2);
+        pdu.SplitInts(16, ints, 6, 2, Mask8_2, ints, 48, Mask8_2);
     }
 
     internal static void Decode3(PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
-        pdu.SplitInts(24, ints, 5, 3, MASK8_3, tmp, 0, MASK8_2);
+        pdu.SplitInts(24, ints, 5, 3, Mask8_3, tmp, 0, Mask8_2);
         for (int iter = 0, tmpIdx = 0, intsIdx = 48; iter < 8; ++iter, tmpIdx += 3, intsIdx += 2)
         {
             int l0 = tmp[tmpIdx + 0] << 1;
-            l0 |= (tmp[tmpIdx + 1] >>> 1) & MASK8_1;
+            l0 |= (tmp[tmpIdx + 1] >>> 1) & Mask8_1;
             ints[intsIdx + 0] = l0;
-            int l1 = (tmp[tmpIdx + 1] & MASK8_1) << 2;
+            int l1 = (tmp[tmpIdx + 1] & Mask8_1) << 2;
             l1 |= tmp[tmpIdx + 2] << 0;
             ints[intsIdx + 1] = l1;
         }
@@ -364,22 +364,22 @@ public sealed class ForUtil
 
     internal static void Decode4(PostingDecodingUtil pdu, int[] ints)
     {
-        pdu.SplitInts(32, ints, 4, 4, MASK8_4, ints, 32, MASK8_4);
+        pdu.SplitInts(32, ints, 4, 4, Mask8_4, ints, 32, Mask8_4);
     }
 
     internal static void Decode5(PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
-        pdu.SplitInts(40, ints, 3, 5, MASK8_5, tmp, 0, MASK8_3);
+        pdu.SplitInts(40, ints, 3, 5, Mask8_5, tmp, 0, Mask8_3);
         for (int iter = 0, tmpIdx = 0, intsIdx = 40; iter < 8; ++iter, tmpIdx += 5, intsIdx += 3)
         {
             int l0 = tmp[tmpIdx + 0] << 2;
-            l0 |= (tmp[tmpIdx + 1] >>> 1) & MASK8_2;
+            l0 |= (tmp[tmpIdx + 1] >>> 1) & Mask8_2;
             ints[intsIdx + 0] = l0;
-            int l1 = (tmp[tmpIdx + 1] & MASK8_1) << 4;
+            int l1 = (tmp[tmpIdx + 1] & Mask8_1) << 4;
             l1 |= tmp[tmpIdx + 2] << 1;
-            l1 |= (tmp[tmpIdx + 3] >>> 2) & MASK8_1;
+            l1 |= (tmp[tmpIdx + 3] >>> 2) & Mask8_1;
             ints[intsIdx + 1] = l1;
-            int l2 = (tmp[tmpIdx + 3] & MASK8_2) << 3;
+            int l2 = (tmp[tmpIdx + 3] & Mask8_2) << 3;
             l2 |= tmp[tmpIdx + 4] << 0;
             ints[intsIdx + 2] = l2;
         }
@@ -387,7 +387,7 @@ public sealed class ForUtil
 
     internal static void Decode6(PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
-        pdu.SplitInts(48, ints, 2, 6, MASK8_6, tmp, 0, MASK8_2);
+        pdu.SplitInts(48, ints, 2, 6, Mask8_6, tmp, 0, Mask8_2);
         for (int iter = 0, tmpIdx = 0, intsIdx = 48; iter < 16; ++iter, tmpIdx += 3, intsIdx += 1)
         {
             int l0 = tmp[tmpIdx + 0] << 4;
@@ -399,7 +399,7 @@ public sealed class ForUtil
 
     internal static void Decode7(PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
-        pdu.SplitInts(56, ints, 1, 7, MASK8_7, tmp, 0, MASK8_1);
+        pdu.SplitInts(56, ints, 1, 7, Mask8_7, tmp, 0, Mask8_1);
         for (int iter = 0, tmpIdx = 0, intsIdx = 56; iter < 8; ++iter, tmpIdx += 7, intsIdx += 1)
         {
             int l0 = tmp[tmpIdx + 0] << 6;
@@ -420,29 +420,29 @@ public sealed class ForUtil
 
     internal static void Decode9(PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
-        pdu.SplitInts(72, ints, 7, 9, MASK16_9, tmp, 0, MASK16_7);
+        pdu.SplitInts(72, ints, 7, 9, Mask16_9, tmp, 0, Mask16_7);
         for (int iter = 0, tmpIdx = 0, intsIdx = 72; iter < 8; ++iter, tmpIdx += 9, intsIdx += 7)
         {
             int l0 = tmp[tmpIdx + 0] << 2;
-            l0 |= (tmp[tmpIdx + 1] >>> 5) & MASK16_2;
+            l0 |= (tmp[tmpIdx + 1] >>> 5) & Mask16_2;
             ints[intsIdx + 0] = l0;
-            int l1 = (tmp[tmpIdx + 1] & MASK16_5) << 4;
-            l1 |= (tmp[tmpIdx + 2] >>> 3) & MASK16_4;
+            int l1 = (tmp[tmpIdx + 1] & Mask16_5) << 4;
+            l1 |= (tmp[tmpIdx + 2] >>> 3) & Mask16_4;
             ints[intsIdx + 1] = l1;
-            int l2 = (tmp[tmpIdx + 2] & MASK16_3) << 6;
-            l2 |= (tmp[tmpIdx + 3] >>> 1) & MASK16_6;
+            int l2 = (tmp[tmpIdx + 2] & Mask16_3) << 6;
+            l2 |= (tmp[tmpIdx + 3] >>> 1) & Mask16_6;
             ints[intsIdx + 2] = l2;
-            int l3 = (tmp[tmpIdx + 3] & MASK16_1) << 8;
+            int l3 = (tmp[tmpIdx + 3] & Mask16_1) << 8;
             l3 |= tmp[tmpIdx + 4] << 1;
-            l3 |= (tmp[tmpIdx + 5] >>> 6) & MASK16_1;
+            l3 |= (tmp[tmpIdx + 5] >>> 6) & Mask16_1;
             ints[intsIdx + 3] = l3;
-            int l4 = (tmp[tmpIdx + 5] & MASK16_6) << 3;
-            l4 |= (tmp[tmpIdx + 6] >>> 4) & MASK16_3;
+            int l4 = (tmp[tmpIdx + 5] & Mask16_6) << 3;
+            l4 |= (tmp[tmpIdx + 6] >>> 4) & Mask16_3;
             ints[intsIdx + 4] = l4;
-            int l5 = (tmp[tmpIdx + 6] & MASK16_4) << 5;
-            l5 |= (tmp[tmpIdx + 7] >>> 2) & MASK16_5;
+            int l5 = (tmp[tmpIdx + 6] & Mask16_4) << 5;
+            l5 |= (tmp[tmpIdx + 7] >>> 2) & Mask16_5;
             ints[intsIdx + 5] = l5;
-            int l6 = (tmp[tmpIdx + 7] & MASK16_2) << 7;
+            int l6 = (tmp[tmpIdx + 7] & Mask16_2) << 7;
             l6 |= tmp[tmpIdx + 8] << 0;
             ints[intsIdx + 6] = l6;
         }
@@ -450,17 +450,17 @@ public sealed class ForUtil
 
     internal static void Decode10(PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
-        pdu.SplitInts(80, ints, 6, 10, MASK16_10, tmp, 0, MASK16_6);
+        pdu.SplitInts(80, ints, 6, 10, Mask16_10, tmp, 0, Mask16_6);
         for (int iter = 0, tmpIdx = 0, intsIdx = 80; iter < 16; ++iter, tmpIdx += 5, intsIdx += 3)
         {
             int l0 = tmp[tmpIdx + 0] << 4;
-            l0 |= (tmp[tmpIdx + 1] >>> 2) & MASK16_4;
+            l0 |= (tmp[tmpIdx + 1] >>> 2) & Mask16_4;
             ints[intsIdx + 0] = l0;
-            int l1 = (tmp[tmpIdx + 1] & MASK16_2) << 8;
+            int l1 = (tmp[tmpIdx + 1] & Mask16_2) << 8;
             l1 |= tmp[tmpIdx + 2] << 2;
-            l1 |= (tmp[tmpIdx + 3] >>> 4) & MASK16_2;
+            l1 |= (tmp[tmpIdx + 3] >>> 4) & Mask16_2;
             ints[intsIdx + 1] = l1;
-            int l2 = (tmp[tmpIdx + 3] & MASK16_4) << 6;
+            int l2 = (tmp[tmpIdx + 3] & Mask16_4) << 6;
             l2 |= tmp[tmpIdx + 4] << 0;
             ints[intsIdx + 2] = l2;
         }
@@ -468,26 +468,26 @@ public sealed class ForUtil
 
     internal static void Decode11(PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
-        pdu.SplitInts(88, ints, 5, 11, MASK16_11, tmp, 0, MASK16_5);
+        pdu.SplitInts(88, ints, 5, 11, Mask16_11, tmp, 0, Mask16_5);
         for (int iter = 0, tmpIdx = 0, intsIdx = 88; iter < 8; ++iter, tmpIdx += 11, intsIdx += 5)
         {
             int l0 = tmp[tmpIdx + 0] << 6;
             l0 |= tmp[tmpIdx + 1] << 1;
-            l0 |= (tmp[tmpIdx + 2] >>> 4) & MASK16_1;
+            l0 |= (tmp[tmpIdx + 2] >>> 4) & Mask16_1;
             ints[intsIdx + 0] = l0;
-            int l1 = (tmp[tmpIdx + 2] & MASK16_4) << 7;
+            int l1 = (tmp[tmpIdx + 2] & Mask16_4) << 7;
             l1 |= tmp[tmpIdx + 3] << 2;
-            l1 |= (tmp[tmpIdx + 4] >>> 3) & MASK16_2;
+            l1 |= (tmp[tmpIdx + 4] >>> 3) & Mask16_2;
             ints[intsIdx + 1] = l1;
-            int l2 = (tmp[tmpIdx + 4] & MASK16_3) << 8;
+            int l2 = (tmp[tmpIdx + 4] & Mask16_3) << 8;
             l2 |= tmp[tmpIdx + 5] << 3;
-            l2 |= (tmp[tmpIdx + 6] >>> 2) & MASK16_3;
+            l2 |= (tmp[tmpIdx + 6] >>> 2) & Mask16_3;
             ints[intsIdx + 2] = l2;
-            int l3 = (tmp[tmpIdx + 6] & MASK16_2) << 9;
+            int l3 = (tmp[tmpIdx + 6] & Mask16_2) << 9;
             l3 |= tmp[tmpIdx + 7] << 4;
-            l3 |= (tmp[tmpIdx + 8] >>> 1) & MASK16_4;
+            l3 |= (tmp[tmpIdx + 8] >>> 1) & Mask16_4;
             ints[intsIdx + 3] = l3;
-            int l4 = (tmp[tmpIdx + 8] & MASK16_1) << 10;
+            int l4 = (tmp[tmpIdx + 8] & Mask16_1) << 10;
             l4 |= tmp[tmpIdx + 9] << 5;
             l4 |= tmp[tmpIdx + 10] << 0;
             ints[intsIdx + 4] = l4;
@@ -496,7 +496,7 @@ public sealed class ForUtil
 
     internal static void Decode12(PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
-        pdu.SplitInts(96, ints, 4, 12, MASK16_12, tmp, 0, MASK16_4);
+        pdu.SplitInts(96, ints, 4, 12, Mask16_12, tmp, 0, Mask16_4);
         for (int iter = 0, tmpIdx = 0, intsIdx = 96; iter < 32; ++iter, tmpIdx += 3, intsIdx += 1)
         {
             int l0 = tmp[tmpIdx + 0] << 8;
@@ -508,22 +508,22 @@ public sealed class ForUtil
 
     internal static void Decode13(PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
-        pdu.SplitInts(104, ints, 3, 13, MASK16_13, tmp, 0, MASK16_3);
+        pdu.SplitInts(104, ints, 3, 13, Mask16_13, tmp, 0, Mask16_3);
         for (int iter = 0, tmpIdx = 0, intsIdx = 104; iter < 8; ++iter, tmpIdx += 13, intsIdx += 3)
         {
             int l0 = tmp[tmpIdx + 0] << 10;
             l0 |= tmp[tmpIdx + 1] << 7;
             l0 |= tmp[tmpIdx + 2] << 4;
             l0 |= tmp[tmpIdx + 3] << 1;
-            l0 |= (tmp[tmpIdx + 4] >>> 2) & MASK16_1;
+            l0 |= (tmp[tmpIdx + 4] >>> 2) & Mask16_1;
             ints[intsIdx + 0] = l0;
-            int l1 = (tmp[tmpIdx + 4] & MASK16_2) << 11;
+            int l1 = (tmp[tmpIdx + 4] & Mask16_2) << 11;
             l1 |= tmp[tmpIdx + 5] << 8;
             l1 |= tmp[tmpIdx + 6] << 5;
             l1 |= tmp[tmpIdx + 7] << 2;
-            l1 |= (tmp[tmpIdx + 8] >>> 1) & MASK16_2;
+            l1 |= (tmp[tmpIdx + 8] >>> 1) & Mask16_2;
             ints[intsIdx + 1] = l1;
-            int l2 = (tmp[tmpIdx + 8] & MASK16_1) << 12;
+            int l2 = (tmp[tmpIdx + 8] & Mask16_1) << 12;
             l2 |= tmp[tmpIdx + 9] << 9;
             l2 |= tmp[tmpIdx + 10] << 6;
             l2 |= tmp[tmpIdx + 11] << 3;
@@ -534,7 +534,7 @@ public sealed class ForUtil
 
     internal static void Decode14(PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
-        pdu.SplitInts(112, ints, 2, 14, MASK16_14, tmp, 0, MASK16_2);
+        pdu.SplitInts(112, ints, 2, 14, Mask16_14, tmp, 0, Mask16_2);
         for (int iter = 0, tmpIdx = 0, intsIdx = 112; iter < 16; ++iter, tmpIdx += 7, intsIdx += 1)
         {
             int l0 = tmp[tmpIdx + 0] << 12;
@@ -550,7 +550,7 @@ public sealed class ForUtil
 
     internal static void Decode15(PostingDecodingUtil pdu, int[] tmp, int[] ints)
     {
-        pdu.SplitInts(120, ints, 1, 15, MASK16_15, tmp, 0, MASK16_1);
+        pdu.SplitInts(120, ints, 1, 15, Mask16_15, tmp, 0, Mask16_1);
         for (int iter = 0, tmpIdx = 0, intsIdx = 120; iter < 8; ++iter, tmpIdx += 15, intsIdx += 1)
         {
             int l0 = tmp[tmpIdx + 0] << 14;

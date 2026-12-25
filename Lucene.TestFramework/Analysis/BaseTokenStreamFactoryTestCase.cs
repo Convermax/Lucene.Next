@@ -59,7 +59,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual TokenizerFactory TokenizerFactory(string name, params string[] keysAndValues)
     {
-        return TokenizerFactory(name, Version.LATEST, keysAndValues);
+        return TokenizerFactory(name, Version.Latest, keysAndValues);
     }
 
     /// <summary>
@@ -98,7 +98,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual TokenFilterFactory TokenFilterFactory(string name, params string[] keysAndValues)
     {
-        return TokenFilterFactory(name, Version.LATEST, keysAndValues);
+        return TokenFilterFactory(name, Version.Latest, keysAndValues);
     }
 
     /// <summary>
@@ -117,7 +117,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual CharFilterFactory CharFilterFactory(string name, params string[] keysAndValues)
     {
-        return CharFilterFactory(name, Version.LATEST, new ClasspathResourceLoader(GetType()), keysAndValues);
+        return CharFilterFactory(name, Version.Latest, new ClasspathResourceLoader(GetType()), keysAndValues);
     }
 
     /// <summary>

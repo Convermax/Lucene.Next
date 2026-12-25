@@ -36,9 +36,9 @@ internal sealed class EdgeTree
     /// <summary>
     /// helper bytes to signal if a point is on an edge, it is within the edge tree or disjoint
     /// </summary>
-    private static readonly byte FALSE = 0x00;
-    private static readonly byte TRUE = 0x01;
-    private static readonly byte ON_EDGE = 0x02;
+    private static readonly byte False = 0x00;
+    private static readonly byte True = 0x01;
+    private static readonly byte OnEdge = 0x02;
     private EdgeTree(double x1, double y1, double x2, double y2, double low, double max)
     {
         this.y1 = y1;
@@ -54,7 +54,7 @@ internal sealed class EdgeTree
     /// </summary>
     internal bool Contains(double x, double y)
     {
-        return ContainsPnPoly(x, y) > FALSE;
+        return ContainsPnPoly(x, y) > False;
     }
 
     // ported to java from https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html
@@ -102,18 +102,18 @@ internal sealed class EdgeTree
     /// </summary>
     private byte ContainsPnPoly(double x, double y)
     {
-        byte res = FALSE;
+        byte res = False;
         if (y <= this.max)
         {
             if (y == this.y1 && y == this.y2 || (y <= this.y1 && y >= this.y2) != (y >= this.y1 && y <= this.y2))
             {
                 if ((x == this.x1 && x == this.x2) || ((x <= this.x1 && x >= this.x2) != (x >= this.x1 && x <= this.x2) && GeoUtils.Orient(this.x1, this.y1, this.x2, this.y2, x, y) == 0))
                 {
-                    return ON_EDGE;
+                    return OnEdge;
                 }
                 else if (this.y1 > y != this.y2 > y)
                 {
-                    res = x < (this.x2 - this.x1) * (y - this.y1) / (this.y2 - this.y1) + this.x1 ? TRUE : FALSE;
+                    res = x < (this.x2 - this.x1) * (y - this.y1) / (this.y2 - this.y1) + this.x1 ? True : False;
                 }
             }
 
@@ -122,7 +122,7 @@ internal sealed class EdgeTree
                 res ^= left.ContainsPnPoly(x, y);
                 if ((res & 0x02) == 0x02)
                 {
-                    return ON_EDGE;
+                    return OnEdge;
                 }
             }
 
@@ -131,12 +131,12 @@ internal sealed class EdgeTree
                 res ^= right.ContainsPnPoly(x, y);
                 if ((res & 0x02) == 0x02)
                 {
-                    return ON_EDGE;
+                    return OnEdge;
                 }
             }
         }
 
-        if (Asserts.Enabled && !(res >= FALSE && res <= ON_EDGE))
+        if (Asserts.Enabled && !(res >= False && res <= OnEdge))
             throw new InvalidOperationException("res>=FALSE&&res<=ON_EDGE");
         return res;
     }

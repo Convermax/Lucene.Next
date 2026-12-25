@@ -20,8 +20,8 @@ namespace Lucene.Codecs.Lucene90.Compressing;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class FieldsIndexWriter : IDisposable
 {
-    internal static readonly int VERSION_START = 0;
-    internal static readonly int VERSION_CURRENT = 0;
+    internal static readonly int VersionStart = 0;
+    internal static readonly int VersionCurrent = 0;
     private readonly Directory dir;
     private readonly string name;
     private readonly string suffix;
@@ -48,9 +48,9 @@ public sealed class FieldsIndexWriter : IDisposable
         this.docsOut = dir.CreateTempOutput(name, codecName + "-doc_ids", ioContext);
         try
         {
-            CodecUtil.WriteHeader(docsOut, codecName + "Docs", VERSION_CURRENT);
+            CodecUtil.WriteHeader(docsOut, codecName + "Docs", VersionCurrent);
             filePointersOut = dir.CreateTempOutput(name, codecName + "file_pointers", ioContext);
-            CodecUtil.WriteHeader(filePointersOut, codecName + "FilePointers", VERSION_CURRENT);
+            CodecUtil.WriteHeader(filePointersOut, codecName + "FilePointers", VersionCurrent);
         }
         catch (Exception t)
         {
@@ -82,14 +82,14 @@ public sealed class FieldsIndexWriter : IDisposable
         IOUtils.Dispose(docsOut, filePointersOut);
         using (IndexOutput dataOut = dir.CreateOutput(IndexFileNames.SegmentFileName(name, suffix, extension), ioContext))
         {
-            CodecUtil.WriteIndexHeader(dataOut, codecName + "Idx", VERSION_CURRENT, id, suffix);
+            CodecUtil.WriteIndexHeader(dataOut, codecName + "Idx", VersionCurrent, id, suffix);
             metaOut.WriteInt(numDocs);
             metaOut.WriteInt(blockShift);
             metaOut.WriteInt(totalChunks + 1);
             metaOut.WriteLong(dataOut.GetFilePointer());
             using (ChecksumIndexInput docsIn = dir.OpenChecksumInput(docsOut.GetName()))
             {
-                CodecUtil.CheckHeader(docsIn, codecName + "Docs", VERSION_CURRENT, VERSION_CURRENT);
+                CodecUtil.CheckHeader(docsIn, codecName + "Docs", VersionCurrent, VersionCurrent);
                 Exception priorE = null;
                 try
                 {
@@ -123,7 +123,7 @@ public sealed class FieldsIndexWriter : IDisposable
             metaOut.WriteLong(dataOut.GetFilePointer());
             using (ChecksumIndexInput filePointersIn = dir.OpenChecksumInput(filePointersOut.GetName()))
             {
-                CodecUtil.CheckHeader(filePointersIn, codecName + "FilePointers", VERSION_CURRENT, VERSION_CURRENT);
+                CodecUtil.CheckHeader(filePointersIn, codecName + "FilePointers", VersionCurrent, VersionCurrent);
                 Exception priorE = null;
                 try
                 {

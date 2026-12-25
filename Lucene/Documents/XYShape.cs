@@ -93,7 +93,7 @@ public class XYShape
         foreach (Tessellator.Triangle t in tessellation)
         {
             ShapeField.DecodedTriangle dt = new ShapeField.DecodedTriangle();
-            dt.type = ShapeField.DecodedTriangle.TYPE.TRIANGLE;
+            dt.type = ShapeField.DecodedTriangle.TYPE.Triangle;
             dt.SetValues(t.GetEncodedX(0), t.GetEncodedY(0), t.IsEdgefromPolygon(0), t.GetEncodedX(1), t.GetEncodedY(1), t.IsEdgefromPolygon(0), t.GetEncodedX(2), t.GetEncodedY(2), t.IsEdgefromPolygon(2));
             triangles.Add(dt);
         }
@@ -128,7 +128,7 @@ public class XYShape
         for (int i = 0, j = 1; j < numPoints; ++i, ++j)
         {
             ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
-            t.type = ShapeField.DecodedTriangle.TYPE.LINE;
+            t.type = ShapeField.DecodedTriangle.TYPE.Line;
             t.SetValues(Encode(line.GetX(i)), Encode(line.GetY(i)), true, Encode(line.GetX(j)), Encode(line.GetY(j)), true, Encode(line.GetX(i)), Encode(line.GetY(i)), true);
             triangles.Add(t);
         }
@@ -154,7 +154,7 @@ public class XYShape
     {
         IList<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(1);
         ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
-        t.type = ShapeField.DecodedTriangle.TYPE.POINT;
+        t.type = ShapeField.DecodedTriangle.TYPE.Point;
         t.SetValues(Encode(x), Encode(y), true, Encode(x), Encode(y), true, Encode(x), Encode(y), true);
         triangles.Add(t);
         return new XYShapeDocValuesField(fieldName, triangles);
@@ -241,12 +241,12 @@ public class XYShape
     /// </summary>
     public static Query NewGeometryQuery(string field, ShapeField.QueryRelation queryRelation, params XYGeometry[] xyGeometries)
     {
-        if (queryRelation == QueryRelation.CONTAINS && xyGeometries.Length > 1)
+        if (queryRelation == QueryRelation.Contains && xyGeometries.Length > 1)
         {
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
             for (int i = 0; i < xyGeometries.Length; i++)
             {
-                builder.Add(NewGeometryQuery(field, queryRelation, xyGeometries[i]), Occur.MUST);
+                builder.Add(NewGeometryQuery(field, queryRelation, xyGeometries[i]), Occur.Must);
             }
 
             return new ConstantScoreQuery(builder.Build());

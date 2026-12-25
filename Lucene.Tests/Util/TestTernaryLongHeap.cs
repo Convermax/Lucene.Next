@@ -126,7 +126,7 @@ public class TestTernaryLongHeap : LuceneTestCase
     {
         ExpectThrows(typeof(ArgumentException), () => new TernaryLongHeap(-1));
         ExpectThrows(typeof(ArgumentException), () => new TernaryLongHeap(0));
-        ExpectThrows(typeof(ArgumentException), () => new TernaryLongHeap(ArrayUtil.MAX_ARRAY_LENGTH));
+        ExpectThrows(typeof(ArgumentException), () => new TernaryLongHeap(ArrayUtil.MaxArrayLength));
     }
 
     public virtual void TestUnbounded()

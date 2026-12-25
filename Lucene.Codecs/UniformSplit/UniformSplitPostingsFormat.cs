@@ -14,15 +14,15 @@ public class UniformSplitPostingsFormat : PostingsFormat
     /// <summary>
     /// Extension of the file containing the terms dictionary (the FST "trie").
     /// </summary>
-    public static readonly string TERMS_DICTIONARY_EXTENSION = "ustd";
+    public static readonly string TermsDictionaryExtension = "ustd";
     /// <summary>
     /// Extension of the file containing the terms blocks for each field and the fields metadata.
     /// </summary>
-    public static readonly string TERMS_BLOCKS_EXTENSION = "ustb";
-    public static readonly int VERSION_START = 0;
-    public static readonly int VERSION_ENCODABLE_FIELDS_METADATA = 1;
-    public static readonly int VERSION_CURRENT = VERSION_ENCODABLE_FIELDS_METADATA;
-    public static readonly string NAME = "UniformSplit";
+    public static readonly string TermsBlocksExtension = "ustb";
+    public static readonly int VersionStart = 0;
+    public static readonly int VersionEncodableFieldsMetadata = 1;
+    public static readonly int VersionCurrent = VersionEncodableFieldsMetadata;
+    public static readonly string FormatName = "UniformSplit";
     protected readonly int targetNumBlockLines;
     protected readonly int deltaNumLines;
     protected readonly BlockEncoder blockEncoder;
@@ -31,7 +31,7 @@ public class UniformSplitPostingsFormat : PostingsFormat
     /// <summary>
     /// Creates a <see cref="Lucene.Codecs.UniformSplit.UniformSplitPostingsFormat"/> with default settings.
     /// </summary>
-    public UniformSplitPostingsFormat() : this(UniformSplitTermsWriter.DEFAULT_TARGET_NUM_BLOCK_LINES, UniformSplitTermsWriter.DEFAULT_DELTA_NUM_LINES, null, null, false)
+    public UniformSplitPostingsFormat() : this(UniformSplitTermsWriter.DefaultTargetNumBlockLines, UniformSplitTermsWriter.DefaultDeltaNumLines, null, null, false)
     {
     }
 
@@ -41,7 +41,7 @@ public class UniformSplitPostingsFormat : PostingsFormat
     /// <param name="deltaNumLines">Maximum allowed delta variation of the number of lines per block. Must be
     ///     greater than or equal to 0 and strictly less than <c>targetNumBlockLines</c>. The block
     ///     size will be <c>targetNumBlockLines</c>+-<c>deltaNumLines</c>. The block size must always
-    ///     be less than or equal to <see cref="UniformSplitTermsWriter.MAX_NUM_BLOCK_LINES"/>.</param>
+    ///     be less than or equal to <see cref="UniformSplitTermsWriter.MaxNumBlockLines"/>.</param>
     /// <param name="blockEncoder">Optional block encoder, may be null if none. If present, it is used to
     ///     encode all terms blocks, as well as the FST dictionary and the fields metadata.</param>
     /// <param name="blockDecoder">Optional block decoder, may be null if none. If present, it is used to
@@ -49,7 +49,7 @@ public class UniformSplitPostingsFormat : PostingsFormat
     /// <param name="dictionaryOnHeap">Whether to force loading the terms dictionary on-heap. By default it is
     ///     kept off-heap without impact on performance. If block encoding/decoding is used, then the
     ///     dictionary is always loaded on-heap whatever this parameter value is.</param>
-    public UniformSplitPostingsFormat(int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(NAME, targetNumBlockLines, deltaNumLines, blockEncoder, blockDecoder, dictionaryOnHeap)
+    public UniformSplitPostingsFormat(int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(FormatName, targetNumBlockLines, deltaNumLines, blockEncoder, blockDecoder, dictionaryOnHeap)
     {
     }
 

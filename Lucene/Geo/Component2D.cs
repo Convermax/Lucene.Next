@@ -60,16 +60,16 @@ public interface IComponent2D
         /// inside the triangle or if the query shape intersects only edges that do not belong to the
         /// original shape.
         /// </summary>
-        CANDIDATE,
+        Candidate,
         /// <summary>
         /// The query shape intersects an edge that does belong to the original shape or any point of the
         /// triangle is inside the shape.
         /// </summary>
-        NOTWITHIN,
+        Notwithin,
         /// <summary>
         /// The query shape is disjoint with the triangle.
         /// </summary>
-        DISJOINT
+        Disjoint
     }
 
     /// <summary>

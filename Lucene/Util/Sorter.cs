@@ -19,11 +19,11 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class Sorter
 {
-    internal static readonly int BINARY_SORT_THRESHOLD = 20;
+    internal static readonly int BinarySortThreshold = 20;
     /// <summary>
     /// Below this size threshold, the sub-range is sorted using Insertion sort.
     /// </summary>
-    internal static readonly int INSERTION_SORT_THRESHOLD = 16;
+    internal static readonly int InsertionSortThreshold = 16;
     /// <summary>
     /// Sole constructor, used for inheritance.
     /// </summary>
@@ -236,7 +236,7 @@ public abstract class Sorter
     /// <summary>
     /// A binary sort implementation. This performs <c>O(n*log(n))</c> comparisons and <c>O(n^2)</c>
     /// swaps. It is typically used by more sophisticated implementations as a fall-back when the
-    /// number of items to sort has become less than <see cref="BINARY_SORT_THRESHOLD"/>. This algorithm is
+    /// number of items to sort has become less than <see cref="BinarySortThreshold"/>. This algorithm is
     /// stable.
     /// </summary>
     internal virtual void BinarySort(int from, int to)
@@ -275,7 +275,7 @@ public abstract class Sorter
     /// <summary>
     /// Sorts between from (inclusive) and to (exclusive) with insertion sort. Runs in <c>O(n^2)</c>.
     /// It is typically used by more sophisticated implementations as a fall-back when the number of
-    /// items to sort becomes less than <see cref="INSERTION_SORT_THRESHOLD"/>. This algorithm is stable.
+    /// items to sort becomes less than <see cref="InsertionSortThreshold"/>. This algorithm is stable.
     /// </summary>
     internal virtual void InsertionSort(int from, int to)
     {

@@ -36,7 +36,7 @@ public class TestDocValues : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
         Document doc = new Document();
-        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.No));
         iw.AddDocument(doc);
         DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);

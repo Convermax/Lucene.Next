@@ -22,7 +22,7 @@ public class NGramTokenizerFactory : TokenizerFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "nGram";
+    public static readonly string Name = "nGram";
     private readonly int maxGramSize;
     private readonly int minGramSize;
     /// <summary>
@@ -30,8 +30,8 @@ public class NGramTokenizerFactory : TokenizerFactory
     /// </summary>
     public NGramTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
-        minGramSize = GetInt(args, "minGramSize", NGramTokenizer.DEFAULT_MIN_NGRAM_SIZE);
-        maxGramSize = GetInt(args, "maxGramSize", NGramTokenizer.DEFAULT_MAX_NGRAM_SIZE);
+        minGramSize = GetInt(args, "minGramSize", NGramTokenizer.DefaultMinNgramSize);
+        maxGramSize = GetInt(args, "maxGramSize", NGramTokenizer.DefaultMaxNgramSize);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

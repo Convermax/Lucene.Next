@@ -18,7 +18,7 @@ namespace Lucene.Util.Hnsw;
 public class FilteredHnswGraphSearcher : HnswGraphSearcher
 {
     // How many filtered candidates must be found to consider N-hop neighbors
-    private static readonly float EXPANDED_EXPLORATION_LAMBDA = 0.10F;
+    private static readonly float ExpandedExplorationLambda = 0.10F;
     // How many extra neighbors to explore, used as a multiple to the candidates neighbor count
     private readonly int maxExplorationMultiplier;
     private readonly int minToScore;
@@ -132,7 +132,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
             toScore.Clear();
             toExplore.Clear();
             int friendOrd;
-            while ((friendOrd = graph.NextNeighbor()) != NO_MORE_DOCS && toScore.IsFull() == false)
+            while ((friendOrd = graph.NextNeighbor()) != NoMoreDocs && toScore.IsFull() == false)
             {
                 if (Asserts.Enabled && !(friendOrd < size))
                     throw new InvalidOperationException("friendOrd=" + friendOrd + "; size=" + size);
@@ -157,15 +157,15 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
             int maxAdditionalToExploreCount = toExplore.Capacity() - 1;
             // There is enough filtered, or we don't have enough candidates to score and explore
             int totalExplored = toScore.Count() + toExplore.Count();
-            if (toScore.Count() < maxToScoreCount && filteredAmount > EXPANDED_EXPLORATION_LAMBDA)
+            if (toScore.Count() < maxToScoreCount && filteredAmount > ExpandedExplorationLambda)
             {
                 // Now we need to explore the neighbors of the neighbors
                 int exploreFriend;
-                while ((exploreFriend = toExplore.Poll()) != NO_MORE_DOCS && totalExplored < maxAdditionalToExploreCount && toScore.Count() < maxToScoreCount)
+                while ((exploreFriend = toExplore.Poll()) != NoMoreDocs && totalExplored < maxAdditionalToExploreCount && toScore.Count() < maxToScoreCount)
                 {
                     GraphSeek(graph, level, exploreFriend);
                     int friendOfAFriendOrd;
-                    while ((friendOfAFriendOrd = graph.NextNeighbor()) != NO_MORE_DOCS && toScore.Count() < maxToScoreCount)
+                    while ((friendOfAFriendOrd = graph.NextNeighbor()) != NoMoreDocs && toScore.Count() < maxToScoreCount)
                     {
                         if (visited.GetAndSet(friendOfAFriendOrd))
                         {
@@ -275,7 +275,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
         {
             if (upto == size)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
 
             return nodes[upto++];

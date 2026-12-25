@@ -102,12 +102,12 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
         }
         else
         {
-            hnswStrategy = KnnSearchStrategy.Hnsw.DEFAULT;
+            hnswStrategy = KnnSearchStrategy.Hnsw.Default;
         }
 
         AbstractHnswGraphSearcher innerSearcher;
         // First, check if we should use a filtered searcher
-        if (acceptOrds != null && graph.MaxConn() != HnswGraph.UNKNOWN_MAX_CONN && filteredDocCount > 0 && hnswStrategy.UseFilteredSearch((float)filteredDocCount / graph.Size()))
+        if (acceptOrds != null && graph.MaxConn() != HnswGraph.UnknownMaxConn && filteredDocCount > 0 && hnswStrategy.UseFilteredSearch((float)filteredDocCount / graph.Size()))
         {
             innerSearcher = FilteredHnswGraphSearcher.Create(knnCollector.K(), graph, filteredDocCount, acceptOrds);
         }
@@ -207,7 +207,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
                 GraphSeek(graph, level, currentEp);
                 int friendOrd;
                 int numNodes = 0;
-                while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
+                while ((friendOrd = GraphNextNeighbor(graph)) != NoMoreDocs)
                 {
                     if (Asserts.Enabled && !(friendOrd < size))
                         throw new InvalidOperationException("friendOrd=" + friendOrd + "; size=" + size);
@@ -220,7 +220,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
                     {
                         return new int[]
                         {
-                            UNK_EP
+                            UnkEp
                         };
                     }
 
@@ -247,7 +247,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
 
         return collector.EarlyTerminated() ? new int[]
         {
-            UNK_EP
+            UnkEp
         }
 
         : new int[]
@@ -311,7 +311,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
             GraphSeek(graph, level, topCandidateNode);
             int friendOrd;
             int numNodes = 0;
-            while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
+            while ((friendOrd = GraphNextNeighbor(graph)) != NoMoreDocs)
             {
                 if (Asserts.Enabled && !(friendOrd < size))
                     throw new InvalidOperationException("friendOrd=" + friendOrd + "; size=" + size);
@@ -440,7 +440,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
                 return cur.Nodes()[upto];
             }
 
-            return NO_MORE_DOCS;
+            return NoMoreDocs;
         }
     }
 }

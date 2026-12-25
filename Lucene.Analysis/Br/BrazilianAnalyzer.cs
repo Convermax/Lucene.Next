@@ -23,24 +23,24 @@ public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Brazilian Portuguese stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Br.stopwords.txt";
+    public static readonly string DefaultStopwordFile = "Lucene.Analysis.Br.stopwords.txt";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop-words set.
     /// </summary>
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(BrazilianAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE), "#");
+                DefaultStopSet = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(BrazilianAnalyzer).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile), "#");
             }
             catch (IOException ex)
             {
@@ -54,11 +54,11 @@ public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Contains words that should be indexed but not stemmed.
     /// </summary>
-    private CharArraySet excltable = CharArraySet.EMPTY_SET;
+    private CharArraySet excltable = CharArraySet.EmptySet;
     /// <summary>
     /// Builds an analyzer with the default stop words (<see cref="GetDefaultStopSet()"/>).
     /// </summary>
-    public BrazilianAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    public BrazilianAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {
     }
 

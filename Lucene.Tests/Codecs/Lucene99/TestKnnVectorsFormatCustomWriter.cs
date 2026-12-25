@@ -25,9 +25,9 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
     /// </summary>
     private sealed class PagedHnswVectorsFormat : KnnVectorsFormat
     {
-        private static readonly IFlatVectorsScorer SCORER = FlatVectorScorerUtil.GetLucene99FlatVectorsScorer();
-        private static readonly FlatVectorsFormat FLAT_FORMAT = new Lucene99FlatVectorsFormat(SCORER);
-        private static readonly Lucene99HnswVectorsFormat READ_FORMAT = new Lucene99HnswVectorsFormat();
+        private static readonly IFlatVectorsScorer scorer = FlatVectorScorerUtil.GetLucene99FlatVectorsScorer();
+        private static readonly FlatVectorsFormat FlatFormat = new Lucene99FlatVectorsFormat(scorer);
+        private static readonly Lucene99HnswVectorsFormat ReadFormat = new Lucene99HnswVectorsFormat();
         internal PagedHnswVectorsFormat() : base("Lucene99HnswVectorsFormat")
         {
         }
@@ -35,33 +35,33 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
         {
             // Build a flat writer with our paged strategy, and wrap it in the standard HNSW writer.
-            var flatWriter = new Lucene99FlatVectorsWriter(state, SCORER, PagedFieldVectorsWriter<object>.Create);
-            return new Lucene99HnswVectorsWriter(state, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, FLAT_FORMAT, flatWriter, Lucene99HnswVectorsFormat.DEFAULT_NUM_MERGE_WORKER, null);
+            var flatWriter = new Lucene99FlatVectorsWriter(state, scorer, PagedFieldVectorsWriter<object>.Create);
+            return new Lucene99HnswVectorsWriter(state, Lucene99HnswVectorsFormat.DefaultMaxConn, Lucene99HnswVectorsFormat.DefaultBeamWidth, FlatFormat, flatWriter, Lucene99HnswVectorsFormat.DefaultNumMergeWorker, null);
         }
 
         public override KnnVectorsReader FieldsReader(SegmentReadState state)
         {
-            return READ_FORMAT.FieldsReader(state);
+            return ReadFormat.FieldsReader(state);
         }
 
         public override int GetMaxDimensions(string fieldName)
         {
-            return DEFAULT_MAX_DIMENSIONS;
+            return DefaultMaxDimensions;
         }
     }
 
     /// <summary>
     /// A {@link FlatFieldVectorsWriter} that accumulates vectors into a list of fixed-size {@link
-    /// ByteBuffer} pages, each holding {@link #VECTORS_PER_PAGE} vectors.
+    /// ByteBuffer} pages, each holding {@link #VectorsPerPage} vectors.
     /// </summary>
     private abstract class PagedFieldVectorsWriter<T> : FlatFieldVectorsWriter<T>
         where T : class
     {
-        private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PagedFieldVectorsWriter<T>));
+        private static readonly long ShallowRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(PagedFieldVectorsWriter<T>));
         /// <summary>
         /// Fixed at 10 to keep the test deliberately simple.
         /// </summary>
-        private static readonly int VECTORS_PER_PAGE = 10;
+        private static readonly int VectorsPerPage = 10;
         private readonly FieldInfo fieldInfo;
         private readonly int bytesPerVector;
         private readonly DocsWithFieldSet docsWithField = new DocsWithFieldSet();
@@ -73,9 +73,9 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         {
             return fi.GetVectorEncoding() switch
             {
-                VectorEncoding.BYTE => new BytePaged(fi),
-                VectorEncoding.FLOAT16 => new Float16Paged(fi),
-                VectorEncoding.FLOAT32 => new FloatPaged(fi)
+                VectorEncoding.Byte => new BytePaged(fi),
+                VectorEncoding.Float16 => new Float16Paged(fi),
+                VectorEncoding.Float32 => new FloatPaged(fi)
             };
         }
 
@@ -98,8 +98,8 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         /// </summary>
         private ByteBuffer BufferFor(int ord)
         {
-            ByteBuffer page = pages[ord / VECTORS_PER_PAGE];
-            int offset = (ord % VECTORS_PER_PAGE) * bytesPerVector;
+            ByteBuffer page = pages[ord / VectorsPerPage];
+            int offset = (ord % VectorsPerPage) * bytesPerVector;
             return new ByteBuffer(page.Array, page.ArrayOffset + offset, bytesPerVector);
         }
 
@@ -118,9 +118,9 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
             if (Asserts.Enabled && !(docID > lastDocID))
                 throw new InvalidOperationException("docID>lastDocID");
             lastDocID = docID;
-            if (size % VECTORS_PER_PAGE == 0)
+            if (size % VectorsPerPage == 0)
             {
-                pages.Add(ByteBuffer.Wrap(new byte[VECTORS_PER_PAGE * bytesPerVector]));
+                pages.Add(ByteBuffer.Wrap(new byte[VectorsPerPage * bytesPerVector]));
             }
 
             Serialize(BufferFor(size), vectorValue);
@@ -178,7 +178,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
 
         public override long RamBytesUsed()
         {
-            return SHALLOW_RAM_BYTES_USED + docsWithField.RamBytesUsed() + (long)pages.Count * (RamUsageEstimator.NUM_BYTES_OBJECT_REF + VECTORS_PER_PAGE * bytesPerVector);
+            return ShallowRamBytesUsed + docsWithField.RamBytesUsed() + (long)pages.Count * (RamUsageEstimator.NumBytesObjectRef + VectorsPerPage * bytesPerVector);
         }
 
         private sealed class FloatPaged : PagedFieldVectorsWriter<float[]>

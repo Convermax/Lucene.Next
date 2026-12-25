@@ -44,7 +44,7 @@ public class HyphenationCompoundWordTokenFilterFactory : TokenFilterFactory, IRe
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "hyphenationCompoundWord";
+    public static readonly string Name = "hyphenationCompoundWord";
     private CharArraySet dictionary;
     private HyphenationTree hyphenator;
     private readonly string dictFile;
@@ -64,9 +64,9 @@ public class HyphenationCompoundWordTokenFilterFactory : TokenFilterFactory, IRe
         dictFile = Get(args, "dictionary");
         encoding = Get(args, "encoding");
         hypFile = Require(args, "hyphenator");
-        minWordSize = GetInt(args, "minWordSize", CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE);
-        minSubwordSize = GetInt(args, "minSubwordSize", CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE);
-        maxSubwordSize = GetInt(args, "maxSubwordSize", CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE);
+        minWordSize = GetInt(args, "minWordSize", CompoundWordTokenFilterBase.DefaultMinWordSize);
+        minSubwordSize = GetInt(args, "minSubwordSize", CompoundWordTokenFilterBase.DefaultMinSubwordSize);
+        maxSubwordSize = GetInt(args, "maxSubwordSize", CompoundWordTokenFilterBase.DefaultMaxSubwordSize);
         onlyLongestMatch = GetBoolean(args, "onlyLongestMatch", false);
         noSubMatches = GetBoolean(args, "noSubMatches", false);
         noOverlappingMatches = GetBoolean(args, "noOverlappingMatches", false);

@@ -20,7 +20,7 @@ public class FloatKnnVectorFieldSource : ValueSource
         FloatVectorValues vectorValues = reader.GetFloatVectorValues(fieldName);
         if (vectorValues == null)
         {
-            VectorFieldFunction.CheckField(reader, fieldName, VectorEncoding.FLOAT32);
+            VectorFieldFunction.CheckField(reader, fieldName, VectorEncoding.Float32);
             return new AnonymousVectorFieldFunction(this);
         }
 

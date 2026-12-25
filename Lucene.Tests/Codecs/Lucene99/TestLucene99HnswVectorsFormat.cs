@@ -3,7 +3,6 @@ using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.VectorSimilarityFunction;
 using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Codecs.Lucene99;
@@ -19,8 +18,8 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
     {
         FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.GetDefault());
         string expectedPattern = "Lucene99HnswVectorsFormat(name=Lucene99HnswVectorsFormat, maxConn=10, beamWidth=20, tinySegmentsThreshold=100, flatVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer={0}()))";
-        var defaultScorer = String.Format(Locale.ROOT, expectedPattern, "DefaultFlatVectorScorer");
-        var memSegScorer = String.Format(Locale.ROOT, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer");
+        var defaultScorer = String.Format(Locale.Root, expectedPattern, "DefaultFlatVectorScorer");
+        var memSegScorer = String.Format(Locale.Root, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer");
         AssertThat(customCodec.KnnVectorsFormat().ToString(), Is(OneOf(defaultScorer, memSegScorer)));
     }
 
@@ -54,7 +53,7 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            doc.Add(new KnnFloatVectorField("f", vector, DOT_PRODUCT));
+            doc.Add(new KnnFloatVectorField("f", vector, VectorSimilarityFunction.DotProduct));
             w.AddDocument(doc);
             w.Commit();
             using (IndexReader reader = DirectoryReader.Open(w))

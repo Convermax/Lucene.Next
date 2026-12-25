@@ -247,7 +247,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
-            Spans spans = GetSpans(context, Postings.POSITIONS);
+            Spans spans = GetSpans(context, Postings.Positions);
             if (spans == null)
             {
                 return null;
@@ -296,7 +296,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
             return;
         }
 
-        QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Must, this);
         foreach (SpanQuery clause in clauses)
         {
             clause.Visit(v);

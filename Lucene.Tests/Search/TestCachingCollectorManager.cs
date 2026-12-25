@@ -20,7 +20,7 @@ public class TestCachingCollectorManager : LuceneTestCase
 
         CachingCollectorManager<TopScoreDocCollector, TopDocs> caching = new CachingCollectorManager<TopScoreDocCollector, TopDocs>(new TopScoreDocCollectorManager(10, int.MaxValue), false, null, 0);
 
-        searcher.Search(MatchAllDocsQuery.INSTANCE, caching);
+        searcher.Search(MatchAllDocsQuery.Instance, caching);
         AssertFalse(caching.IsCached());
         AssertThrows(typeof(InvalidOperationException), () => caching.Replay(new TopScoreDocCollectorManager(10, int.MaxValue)));
 
@@ -50,7 +50,7 @@ public class TestCachingCollectorManager : LuceneTestCase
 
         CachingCollectorManager<TopScoreDocCollector, TopDocs> caching = new CachingCollectorManager<TopScoreDocCollector, TopDocs>(new TopScoreDocCollectorManager(10, int.MaxValue), true, null, int.MaxValue);
 
-        TopDocs firstResult = searcher.Search(MatchAllDocsQuery.INSTANCE, caching);
+        TopDocs firstResult = searcher.Search(MatchAllDocsQuery.Instance, caching);
         AssertTrue(caching.IsCached());
         AssertEquals(10, firstResult.totalHits.value);
 

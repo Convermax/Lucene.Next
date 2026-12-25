@@ -72,7 +72,7 @@ public class QueryBuilder
     /// <returns><c>TermQuery</c> or <c>BooleanQuery</c>, based on the analysis of <c>queryText</c></returns>
     public virtual Query CreateBooleanQuery(string field, string queryText)
     {
-        return CreateBooleanQuery(field, queryText, Occur.SHOULD);
+        return CreateBooleanQuery(field, queryText, Occur.Should);
     }
 
     /// <summary>
@@ -84,7 +84,7 @@ public class QueryBuilder
     /// <returns><c>TermQuery</c> or <c>BooleanQuery</c>, based on the analysis of <c>queryText</c></returns>
     public virtual Query CreateBooleanQuery(string field, string queryText, Occur @operator)
     {
-        if (@operator != Occur.SHOULD && @operator != Occur.MUST)
+        if (@operator != Occur.Should && @operator != Occur.Must)
         {
             throw new ArgumentException("invalid operator: only SHOULD or MUST are allowed");
         }
@@ -117,7 +117,7 @@ public class QueryBuilder
     /// <returns><c>TermQuery</c>, <c>BooleanQuery</c>, <c>PhraseQuery</c>, or <c>MultiPhraseQuery</c>, based on the analysis of <c>queryText</c></returns>
     public virtual Query CreatePhraseQuery(string field, string queryText, int phraseSlop)
     {
-        return CreateFieldQuery(analyzer, Occur.MUST, field, queryText, true, phraseSlop);
+        return CreateFieldQuery(analyzer, Occur.Must, field, queryText, true, phraseSlop);
     }
 
     /// <summary>
@@ -137,10 +137,10 @@ public class QueryBuilder
         // TODO: weird that BQ equals/rewrite/scorer doesn't handle this?
         if (fraction == 1)
         {
-            return CreateBooleanQuery(field, queryText, Occur.MUST);
+            return CreateBooleanQuery(field, queryText, Occur.Must);
         }
 
-        Query query = CreateFieldQuery(analyzer, Occur.SHOULD, field, queryText, false, 0);
+        Query query = CreateFieldQuery(analyzer, Occur.Should, field, queryText, false, 0);
         if (query is BooleanQuery bq)
         {
             query = AddMinShouldMatchToBoolean(bq, fraction);
@@ -245,7 +245,7 @@ public class QueryBuilder
     /// <param name="phraseSlop">slop factor for phrase/multiphrase queries</param>
     protected virtual Query CreateFieldQuery(Analyzer analyzer, Occur @operator, string field, string queryText, bool quoted, int phraseSlop)
     {
-        if (Asserts.Enabled && !(@operator == Occur.SHOULD || @operator == Occur.MUST))
+        if (Asserts.Enabled && !(@operator == Occur.Should || @operator == Occur.Must))
             throw new InvalidOperationException("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
         // Use the analyzer to get all the tokens, and then build an appropriate
         // query based on the analysis chain.
@@ -300,7 +300,7 @@ public class QueryBuilder
     /// <param name = "phraseSlop">slop factor for phrase/multiphrase queries</param>
     protected virtual Query CreateFieldQuery(TokenStream source, Occur @operator, string field, bool quoted, int phraseSlop)
     {
-        if (Asserts.Enabled && !(@operator == Occur.SHOULD || @operator == Occur.MUST))
+        if (Asserts.Enabled && !(@operator == Occur.Should || @operator == Occur.Must))
             throw new InvalidOperationException("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
         // Build an appropriate query based on the analysis chain.
         try
@@ -499,7 +499,7 @@ public class QueryBuilder
         IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         int position = -1;
-        float phraseBoost = DEFAULT_BOOST;
+        float phraseBoost = DefaultBoost;
         stream.Reset();
         while (stream.IncrementToken())
         {
@@ -517,7 +517,7 @@ public class QueryBuilder
         }
 
         PhraseQuery query = builder.Build();
-        if (phraseBoost == DEFAULT_BOOST)
+        if (phraseBoost == DefaultBoost)
         {
             return query;
         }
@@ -639,7 +639,7 @@ public class QueryBuilder
         public override Query Next()
         {
             TokenStream sidePath = sidePathsIterator.Next();
-            return this.pclass.CreateFieldQuery(sidePath, Occur.MUST, field, this.pclass.GetAutoGenerateMultiTermSynonymsPhraseQuery(), 0);
+            return this.pclass.CreateFieldQuery(sidePath, Occur.Must, field, this.pclass.GetAutoGenerateMultiTermSynonymsPhraseQuery(), 0);
         }
 
         private readonly QueryBuilder pclass;
@@ -668,10 +668,10 @@ public class QueryBuilder
         IEnumerator<TokenStream> it = graph.GetFiniteStrings();
         while (it.MoveNext())
         {
-            Query query = CreateFieldQuery(it.Current, Occur.MUST, field, true, phraseSlop);
+            Query query = CreateFieldQuery(it.Current, Occur.Must, field, true, phraseSlop);
             if (query != null)
             {
-                builder.Add(query, Occur.SHOULD);
+                builder.Add(query, Occur.Should);
             }
         }
 
@@ -726,7 +726,7 @@ public class QueryBuilder
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         while (queries.MoveNext())
         {
-            builder.Add(queries.Current, Occur.SHOULD);
+            builder.Add(queries.Current, Occur.Should);
         }
 
         BooleanQuery bq = builder.Build();
@@ -751,7 +751,7 @@ public class QueryBuilder
     protected virtual Query NewTermQuery(Term term, float boost)
     {
         Query q = new TermQuery(term);
-        if (boost == DEFAULT_BOOST)
+        if (boost == DefaultBoost)
         {
             return q;
         }

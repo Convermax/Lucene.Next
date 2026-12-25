@@ -181,8 +181,8 @@ public class TestField : LuceneTestCase
     {
         Field[] fields = new Field[]
         {
-            new IntField("foo", 12, Field.Store.NO),
-            new IntField("foo", 12, Field.Store.YES)
+            new IntField("foo", 12, Field.Store.No),
+            new IntField("foo", 12, Field.Store.Yes)
         };
         foreach (Field field in fields)
         {
@@ -216,8 +216,8 @@ public class TestField : LuceneTestCase
     {
         Field[] fields = new Field[]
         {
-            new LongField("foo", 12, Field.Store.NO),
-            new LongField("foo", 12, Field.Store.YES)
+            new LongField("foo", 12, Field.Store.No),
+            new LongField("foo", 12, Field.Store.Yes)
         };
         foreach (Field field in fields)
         {
@@ -250,8 +250,8 @@ public class TestField : LuceneTestCase
     {
         Field[] fields = new Field[]
         {
-            new FloatField("foo", 12.6F, Field.Store.NO),
-            new FloatField("foo", 12.6F, Field.Store.YES)
+            new FloatField("foo", 12.6F, Field.Store.No),
+            new FloatField("foo", 12.6F, Field.Store.Yes)
         };
         foreach (Field field in fields)
         {
@@ -287,8 +287,8 @@ public class TestField : LuceneTestCase
     {
         Field[] fields = new Field[]
         {
-            new DoubleField("foo", 12.7, Field.Store.NO),
-            new DoubleField("foo", 12.7, Field.Store.YES)
+            new DoubleField("foo", 12.7, Field.Store.No),
+            new DoubleField("foo", 12.7, Field.Store.Yes)
         };
         foreach (Field field in fields)
         {
@@ -419,8 +419,8 @@ public class TestField : LuceneTestCase
     {
         Field[] fields = new Field[]
         {
-            new StringField("foo", "bar", Field.Store.NO),
-            new StringField("foo", "bar", Field.Store.YES)
+            new StringField("foo", "bar", Field.Store.No),
+            new StringField("foo", "bar", Field.Store.Yes)
         };
         foreach (Field field in fields)
         {
@@ -451,8 +451,8 @@ public class TestField : LuceneTestCase
     {
         Field[] fields = new Field[]
         {
-            new StringField("foo", new BytesRef("bar"), Field.Store.NO),
-            new StringField("foo", new BytesRef("bar"), Field.Store.YES)
+            new StringField("foo", new BytesRef("bar"), Field.Store.No),
+            new StringField("foo", new BytesRef("bar"), Field.Store.Yes)
         };
         foreach (Field field in fields)
         {
@@ -484,8 +484,8 @@ public class TestField : LuceneTestCase
     {
         Field[] fields = new Field[]
         {
-            new TextField("foo", "bar", Field.Store.NO),
-            new TextField("foo", "bar", Field.Store.YES)
+            new TextField("foo", "bar", Field.Store.No),
+            new TextField("foo", "bar", Field.Store.Yes)
         };
         foreach (Field field in fields)
         {
@@ -646,7 +646,7 @@ public class TestField : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         BytesRef br = NewBytesRef(new byte[5]);
-        Field field = new StringField("binary", br, Field.Store.YES);
+        Field field = new StringField("binary", br, Field.Store.Yes);
         AssertEquals(br, field.BinaryValue());
         doc.Add(field);
         w.AddDocument(doc);
@@ -673,7 +673,7 @@ public class TestField : LuceneTestCase
         {
             Document doc = new Document();
             byte[] b = new byte[5];
-            KnnByteVectorField field = new KnnByteVectorField("binary", b, VectorSimilarityFunction.EUCLIDEAN);
+            KnnByteVectorField field = new KnnByteVectorField("binary", b, VectorSimilarityFunction.Euclidean);
             AssertNull(field.BinaryValue());
             AssertArrayEquals(b, field.VectorValue());
             ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("bogus", new float[] { 1 }, (FieldType)field.FieldType()));
@@ -692,18 +692,18 @@ public class TestField : LuceneTestCase
                 ByteVectorValues binary = r.Leaves()[0].Reader().GetByteVectorValues("binary");
                 AssertEquals(1, binary.Size());
                 KnnVectorValues.DocIndexIterator iterator = binary.GetEnumerator();
-                AssertNotEquals(NO_MORE_DOCS, iterator.NextDoc());
+                AssertNotEquals(NoMoreDocs, iterator.NextDoc());
                 AssertNotNull(binary.VectorValue(0));
                 AssertArrayEquals(b, binary.VectorValue(0));
-                AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
+                AssertEquals(NoMoreDocs, iterator.NextDoc());
                 ExpectThrows<IOException>(typeof(IOException), () => binary.VectorValue(1));
                 FloatVectorValues floatValues = r.Leaves()[0].Reader().GetFloatVectorValues("float");
                 AssertEquals(1, floatValues.Size());
                 KnnVectorValues.DocIndexIterator iterator1 = floatValues.GetEnumerator();
-                AssertNotEquals(NO_MORE_DOCS, iterator1.NextDoc());
+                AssertNotEquals(NoMoreDocs, iterator1.NextDoc());
                 AssertEquals(vector.Length, floatValues.VectorValue(0).Length);
                 AssertEquals(vector[0], floatValues.VectorValue(0)[0], 0);
-                AssertEquals(NO_MORE_DOCS, iterator1.NextDoc());
+                AssertEquals(NoMoreDocs, iterator1.NextDoc());
                 ExpectThrows<IOException>(typeof(IOException), () => floatValues.VectorValue(1));
             }
         }
@@ -712,15 +712,15 @@ public class TestField : LuceneTestCase
     public virtual void TestKnnFieldZeroVectors()
     {
         float[] v = new float[5];
-        ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("knnFloats", v, VectorSimilarityFunction.COSINE));
+        ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("knnFloats", v, VectorSimilarityFunction.Cosine));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
-        FieldType fieldType = KnnFloatVectorField.CreateFieldType(5, VectorSimilarityFunction.COSINE);
+        FieldType fieldType = KnnFloatVectorField.CreateFieldType(5, VectorSimilarityFunction.Cosine);
         zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("knnFloats", v, fieldType));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         byte[] bv = new byte[5];
-        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnByteVectorField("knnBytes", bv, VectorSimilarityFunction.COSINE));
+        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnByteVectorField("knnBytes", bv, VectorSimilarityFunction.Cosine));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
-        FieldType byteFieldType = KnnByteVectorField.CreateFieldType(5, VectorSimilarityFunction.COSINE);
+        FieldType byteFieldType = KnnByteVectorField.CreateFieldType(5, VectorSimilarityFunction.Cosine);
         zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnByteVectorField("knnBytes", bv, byteFieldType));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
     }
@@ -728,24 +728,24 @@ public class TestField : LuceneTestCase
     public virtual void TestKnnFieldSetVectorValueZeroVectors()
     {
         // Float vector field: setVectorValue with zero vector on COSINE field should fail
-        KnnFloatVectorField floatField = new KnnFloatVectorField("knnFloats", new float[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.COSINE);
+        KnnFloatVectorField floatField = new KnnFloatVectorField("knnFloats", new float[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.Cosine);
         ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => floatField.SetVectorValue(new float[5]));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         // Non-zero setVectorValue should succeed
         floatField.SetVectorValue(new float[] { 5, 4, 3, 2, 1 });
         // Byte vector field: setVectorValue with zero vector on COSINE field should fail
-        KnnByteVectorField byteField = new KnnByteVectorField("knnBytes", new byte[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.COSINE);
+        KnnByteVectorField byteField = new KnnByteVectorField("knnBytes", new byte[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.Cosine);
         zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => byteField.SetVectorValue(new byte[5]));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         // Non-zero setVectorValue should succeed
         byteField.SetVectorValue(new byte[] { 5, 4, 3, 2, 1 });
         // EUCLIDEAN fields should allow zero vectors via setVectorValue
-        KnnFloatVectorField euclideanFloatField = new KnnFloatVectorField("knnFloatsEuc", new float[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.EUCLIDEAN);
+        KnnFloatVectorField euclideanFloatField = new KnnFloatVectorField("knnFloatsEuc", new float[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.Euclidean);
         euclideanFloatField.SetVectorValue(new float[5]);
-        KnnByteVectorField euclideanByteField = new KnnByteVectorField("knnBytesEuc", new byte[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.EUCLIDEAN);
+        KnnByteVectorField euclideanByteField = new KnnByteVectorField("knnBytesEuc", new byte[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.Euclidean);
         euclideanByteField.SetVectorValue(new byte[5]);
         // Float vector field: setVectorValue with NaN should fail
-        KnnFloatVectorField nanField = new KnnFloatVectorField("knnFloatsNaN", new float[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.EUCLIDEAN);
+        KnnFloatVectorField nanField = new KnnFloatVectorField("knnFloatsNaN", new float[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.Euclidean);
         ArgumentException nanError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => nanField.SetVectorValue(new float[] { 1, 2, Float.NaN, 4, 5 }));
         AssertTrue(nanError.GetMessage().Contains("non-finite"));
     }
@@ -757,11 +757,11 @@ public class TestField : LuceneTestCase
         short[] finite = new[] { one, two, FloatUtils.FloatToFloat16(3F) };
 
         // constructor rejects a non-finite (+Infinity) component
-        ArgumentException ctorError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloat16VectorField("knnF16", new short[] { one, (short)0x7C00, two }, /* 0x7C00 = +Infinity */ VectorSimilarityFunction.EUCLIDEAN));
+        ArgumentException ctorError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloat16VectorField("knnF16", new short[] { one, (short)0x7C00, two }, /* 0x7C00 = +Infinity */ VectorSimilarityFunction.Euclidean));
         AssertTrue(ctorError.GetMessage(), ctorError.GetMessage().Contains("non-finite"));
 
         // constructing with a finite vector succeeds
-        KnnFloat16VectorField field = new KnnFloat16VectorField("knnF16", finite, VectorSimilarityFunction.EUCLIDEAN);
+        KnnFloat16VectorField field = new KnnFloat16VectorField("knnF16", finite, VectorSimilarityFunction.Euclidean);
 
         // setVectorValue rejects NaN (0x7E00)
         ArgumentException nanError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetVectorValue(new short[] { one, (short)0x7E00, two }));
@@ -777,15 +777,15 @@ public class TestField : LuceneTestCase
         short negZero = FloatUtils.FloatToFloat16(-0F);
         short[] zeroVector = new short[] { zero, negZero, zero };
 
-        ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloat16VectorField("knnF16", zeroVector, VectorSimilarityFunction.COSINE));
+        ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloat16VectorField("knnF16", zeroVector, VectorSimilarityFunction.Cosine));
         AssertTrue(zeroError.GetMessage(), zeroError.GetMessage().Contains("zero vector not allowed"));
 
-        KnnFloat16VectorField cosineField = new KnnFloat16VectorField("knnF16", new short[] { FloatUtils.FloatToFloat16(1F), zero, FloatUtils.FloatToFloat16(2F) }, VectorSimilarityFunction.COSINE);
+        KnnFloat16VectorField cosineField = new KnnFloat16VectorField("knnF16", new short[] { FloatUtils.FloatToFloat16(1F), zero, FloatUtils.FloatToFloat16(2F) }, VectorSimilarityFunction.Cosine);
         zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cosineField.SetVectorValue(zeroVector));
         AssertTrue(zeroError.GetMessage(), zeroError.GetMessage().Contains("zero vector not allowed"));
 
         // non-COSINE fields allow zero vectors
-        KnnFloat16VectorField euclideanField = new KnnFloat16VectorField("knnF16Euc", zeroVector, VectorSimilarityFunction.EUCLIDEAN);
+        KnnFloat16VectorField euclideanField = new KnnFloat16VectorField("knnF16Euc", zeroVector, VectorSimilarityFunction.Euclidean);
         euclideanField.SetVectorValue(zeroVector);
     }
 
@@ -903,7 +903,7 @@ public class TestField : LuceneTestCase
     {
         FieldType ft = new FieldType();
         ft.SetTokenized(true);
-        ft.SetIndexOptions(IndexOptions.DOCS);
+        ft.SetIndexOptions(IndexOptions.Docs);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Field("name", new BytesRef(), ft));
     }
 
@@ -911,7 +911,7 @@ public class TestField : LuceneTestCase
     {
         FieldType ft = new FieldType();
         ft.SetTokenized(false);
-        ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Field("name", new BytesRef(), ft));
     }
 

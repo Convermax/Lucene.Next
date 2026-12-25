@@ -15,12 +15,12 @@ internal sealed class SimdVectorizationProvider : VectorizationProvider
 
     public override IFlatVectorsScorer GetLucene99FlatVectorsScorer()
     {
-        return DefaultFlatVectorScorer.INSTANCE;
+        return DefaultFlatVectorScorer.Instance;
     }
 
     public override IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
     {
-        return new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.INSTANCE);
+        return new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.Instance);
     }
 
     public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
@@ -30,11 +30,11 @@ internal sealed class SimdVectorizationProvider : VectorizationProvider
 
     public override IDocValuesRangeSupport GetDocValuesRangeSupport()
     {
-        return SimdDocValuesRangeSupport.INSTANCE;
+        return SimdDocValuesRangeSupport.Instance;
     }
 
     public override IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
     {
-        return SimdDocValuesBulkDecodeSupport.INSTANCE;
+        return SimdDocValuesBulkDecodeSupport.Instance;
     }
 }

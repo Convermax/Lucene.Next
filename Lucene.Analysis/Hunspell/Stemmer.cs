@@ -72,15 +72,15 @@ internal sealed class Stemmer
             return;
         }
 
-        if (!DoStem(word, 0, length, WordContext.SIMPLE_WORD, processor))
+        if (!DoStem(word, 0, length, WordContext.SimpleWord, processor))
         {
             return;
         }
 
         WordCase wordCase = CaseOf(word, length);
-        if (wordCase == WordCase.UPPER || wordCase == WordCase.TITLE)
+        if (wordCase == WordCase.Upper || wordCase == WordCase.Title)
         {
-            CaseVariationProcessor variationProcessor = (variant, varLength, _) => DoStem(variant, 0, varLength, WordContext.SIMPLE_WORD, processor);
+            CaseVariationProcessor variationProcessor = (variant, varLength, _) => DoStem(variant, 0, varLength, WordContext.SimpleWord, processor);
             VaryCase(word, length, wordCase, variationProcessor);
         }
     }
@@ -89,8 +89,8 @@ internal sealed class Stemmer
 
     internal bool VaryCase(char[] word, int length, WordCase wordCase, CaseVariationProcessor processor)
     {
-        char[] titleBuffer = wordCase == WordCase.UPPER ? CaseFoldTitle(word, length) : null;
-        if (wordCase == WordCase.UPPER)
+        char[] titleBuffer = wordCase == WordCase.Upper ? CaseFoldTitle(word, length) : null;
+        if (wordCase == WordCase.Upper)
         {
             char[] aposCase = CapitalizeAfterApostrophe(titleBuffer, length);
             if (aposCase != null && !processor(aposCase, length, wordCase))
@@ -120,7 +120,7 @@ internal sealed class Stemmer
             return false;
         }
 
-        if (wordCase == WordCase.UPPER && dictionary.checkSharpS && !VarySharpS(lowerBuffer, length, processor))
+        if (wordCase == WordCase.Upper && dictionary.checkSharpS && !VarySharpS(lowerBuffer, length, processor))
         {
             return false;
         }
@@ -129,13 +129,13 @@ internal sealed class Stemmer
     }
 
     /// <summary>
-    /// returns EXACT_CASE,TITLE_CASE, or UPPER_CASE type for the word
+    /// returns EXACT_CASE,TitleCase, or UPPER_CASE type for the word
     /// </summary>
     internal WordCase CaseOf(char[] word, int length)
     {
         if (dictionary.ignoreCase || length == 0 || Character.IsLower(word[0]))
         {
-            return WordCase.MIXED;
+            return WordCase.Mixed;
         }
 
         return WordCaseUtils.CaseOf(word, length);
@@ -270,7 +270,7 @@ internal sealed class Stemmer
                     continue;
                 }
 
-                if ((context == WordContext.COMPOUND_BEGIN || context == WordContext.COMPOUND_MIDDLE) && dictionary.HasFlag(entryId, dictionary.compoundForbid))
+                if ((context == WordContext.CompoundBegin || context == WordContext.CompoundMiddle) && dictionary.HasFlag(entryId, dictionary.compoundForbid))
                 {
                     return false;
                 }
@@ -299,7 +299,7 @@ internal sealed class Stemmer
             IntsRef forms = this.pclass.dictionary.LookupWord(word, offset, length);
             if (forms == null)
                 return true;
-            char flag = this.pclass.dictionary.AffixData(lastAffix, Dictionary.AFFIX_FLAG);
+            char flag = this.pclass.dictionary.AffixData(lastAffix, Dictionary.AffixFlag);
             int prefixId = innerPrefix >= 0 ? innerPrefix : outerPrefix;
             for (int i = 0; i < forms.length; i += this.pclass.formStep)
             {
@@ -308,7 +308,7 @@ internal sealed class Stemmer
                 {
                     if (innerPrefix < 0 && outerPrefix >= 0)
                     {
-                        char prefixFlag = this.pclass.dictionary.AffixData(outerPrefix, Dictionary.AFFIX_FLAG);
+                        char prefixFlag = this.pclass.dictionary.AffixData(outerPrefix, Dictionary.AffixFlag);
                         if (!this.pclass.dictionary.HasFlag(entryId, prefixFlag) && !this.pclass.dictionary.IsFlagAppendedByAffix(lastAffix, prefixFlag))
                         {
                             continue;
@@ -550,7 +550,7 @@ internal sealed class Stemmer
     private char[] StripAffix(char[] word, int offset, int length, int affixLen, int affix, bool isPrefix)
     {
         int deAffixedLen = length - affixLen;
-        int stripOrd = dictionary.AffixData(affix, Dictionary.AFFIX_STRIP_ORD);
+        int stripOrd = dictionary.AffixData(affix, Dictionary.AffixStripOrd);
         int stripStart = dictionary.stripOffsets[stripOrd];
         int stripEnd = dictionary.stripOffsets[stripOrd + 1];
         int stripLen = stripEnd - stripStart;
@@ -577,7 +577,7 @@ internal sealed class Stemmer
 
     private bool IsAffixCompatible(int affix, bool isPrefix, int outerPrefix, int outerSuffix, WordContext context)
     {
-        int append = dictionary.AffixData(affix, Dictionary.AFFIX_APPEND);
+        int append = dictionary.AffixData(affix, Dictionary.AffixAppend);
         bool previousWasPrefix = outerSuffix < 0 && outerPrefix >= 0;
         if (context.IsCompound())
         {
@@ -591,7 +591,7 @@ internal sealed class Stemmer
                 return false;
             }
 
-            if (context == WordContext.COMPOUND_END && !isPrefix && !previousWasPrefix && dictionary.HasFlag(append, dictionary.onlyincompound))
+            if (context == WordContext.CompoundEnd && !isPrefix && !previousWasPrefix && dictionary.HasFlag(append, dictionary.onlyincompound))
             {
                 return false;
             }
@@ -613,7 +613,7 @@ internal sealed class Stemmer
                 return true;
             if (outerSuffix >= 0)
             {
-                char prevFlag = dictionary.AffixData(outerSuffix, Dictionary.AFFIX_FLAG);
+                char prevFlag = dictionary.AffixData(outerSuffix, Dictionary.AffixFlag);
                 return dictionary.HasFlag(append, prevFlag);
             }
         }
@@ -663,7 +663,7 @@ internal sealed class Stemmer
         int recursionDepth = (outerSuffix >= 0 ? 1 : 0) + (innerPrefix >= 0 ? 2 : outerPrefix >= 0 ? 1 : 0) - 1;
         if (dictionary.IsCrossProduct(affix) && recursionDepth <= 1)
         {
-            char flag = dictionary.AffixData(affix, Dictionary.AFFIX_FLAG);
+            char flag = dictionary.AffixData(affix, Dictionary.AffixFlag);
             bool doPrefix;
             if (recursionDepth == 0)
             {
@@ -725,7 +725,7 @@ internal sealed class Stemmer
             return false;
         }
 
-        if (context.IsCompound() && context != WordContext.COMPOUND_RULE_END)
+        if (context.IsCompound() && context != WordContext.CompoundRuleEnd)
         {
             char cFlag = context.RequiredFlag(dictionary);
             return dictionary.HasFlag(entryId, cFlag) || dictionary.IsFlagAppendedByAffix(lastAffix, cFlag) || dictionary.HasFlag(entryId, dictionary.compoundFlag) || dictionary.IsFlagAppendedByAffix(lastAffix, dictionary.compoundFlag);

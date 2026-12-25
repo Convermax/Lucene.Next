@@ -21,7 +21,7 @@ internal class ConjunctionMatchesIterator : IIntervalMatchesIterator
             return true;
         }
 
-        return iterator.NextInterval() != IntervalIterator.NO_MORE_INTERVALS;
+        return iterator.NextInterval() != IntervalIterator.NoMoreIntervals;
     }
 
     public virtual int StartPosition()

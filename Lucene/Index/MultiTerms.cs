@@ -87,7 +87,7 @@ public sealed class MultiTerms : Terms
     /// <seealso cref="GetTermPostingsEnum(IndexReader, string, BytesRef, int)"/>
     public static PostingsEnum GetTermPostingsEnum(IndexReader r, string field, BytesRef term)
     {
-        return GetTermPostingsEnum(r, field, term, PostingsEnum.ALL);
+        return GetTermPostingsEnum(r, field, term, PostingsEnum.All);
     }
 
     /// <summary>
@@ -154,7 +154,7 @@ public sealed class MultiTerms : Terms
         }
         else
         {
-            return TermsEnum.EMPTY;
+            return TermsEnum.Empty;
         }
     }
 
@@ -206,7 +206,7 @@ public sealed class MultiTerms : Terms
         }
         else
         {
-            return TermsEnum.EMPTY;
+            return TermsEnum.Empty;
         }
     }
 

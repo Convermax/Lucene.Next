@@ -4,12 +4,12 @@ namespace Lucene.Util;
 
 public class SelectorBenchmark
 {
-    private static readonly int ARRAY_LENGTH = 20000;
-    private static readonly int RUNS = 10;
-    private static readonly int LOOPS = 800;
+    private static readonly int ArrayLength = 20000;
+    private static readonly int Runs = 10;
+    private static readonly int Loops = 800;
     internal enum SelectorFactory
     {
-        // INTRO_SELECTOR("IntroSelector", (arr, _) -> {
+        // IntroSelector("IntroSelector", (arr, _) -> {
         //     return new IntroSelector() {
         //
         //         Entry pivot;
@@ -30,7 +30,7 @@ public class SelectorBenchmark
         //         }
         //     };
         // })
-        INTRO_SELECTOR
+        IntroSelector
         // --------------------
         // TODO enum body members
         // final String name;
@@ -54,11 +54,11 @@ public class SelectorBenchmark
         int seed = random.NextInt();
         JavaSystem.Out.Println("SEED: " + seed);
         JavaSystem.Out.Println("WARMUP");
-        BenchmarkSelectors(Strategy.RANDOM, random, seed);
+        BenchmarkSelectors(Strategy.Random, random, seed);
         JavaSystem.Out.Println();
         foreach (BaseSortTestCase.Strategy strategy in Enum.GetValues<Strategy>())
         {
-            JavaSystem.Out.Println(strategy);
+            JavaSystem.Out.Println(strategy.Name());
             BenchmarkSelectors(strategy, random, seed);
         }
     }
@@ -67,7 +67,7 @@ public class SelectorBenchmark
     {
         foreach (SelectorFactory selectorFactory in Enum.GetValues<SelectorFactory>())
         {
-            JavaSystem.Out.Printf(Locale.ROOT, "  %-15s...", selectorFactory.Name());
+            JavaSystem.Out.Printf(Locale.Root, "  %-15s...", selectorFactory.Name());
             random = new Random(seed);
             BenchmarkSelector(strategy, selectorFactory, random);
             JavaSystem.Out.Println();
@@ -76,7 +76,7 @@ public class SelectorBenchmark
 
     private static void BenchmarkSelector(BaseSortTestCase.Strategy strategy, SelectorFactory selectorFactory, Random random)
     {
-        for (int i = 0; i < RUNS; i++)
+        for (int i = 0; i < Runs; i++)
         {
             Entry[] original = CreateArray(strategy, random);
             Entry[] clone = (Entry[])original.Clone();
@@ -84,7 +84,7 @@ public class SelectorBenchmark
             long startTimeNs = JavaSystem.NanoTime();
             int k = random.NextInt(clone.Length);
             int kIncrement = random.NextInt(clone.Length / 14) * 2 + 1;
-            for (int j = 0; j < LOOPS; j++)
+            for (int j = 0; j < Loops; j++)
             {
                 Array.Copy(original, 0, clone, 0, original.Length);
                 selector.Select(0, clone.Length, k);
@@ -95,13 +95,13 @@ public class SelectorBenchmark
                 }
             }
 
-            JavaSystem.Out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - startTimeNs));
+            JavaSystem.Out.Printf(Locale.Root, "%5d", TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - startTimeNs));
         }
     }
 
     private static Entry[] CreateArray(BaseSortTestCase.Strategy strategy, Random random)
     {
-        Entry[] arr = new Entry[ARRAY_LENGTH];
+        Entry[] arr = new Entry[ArrayLength];
         for (int i = 0; i < arr.Length; ++i)
         {
             strategy.Set(arr, i, random);
@@ -117,7 +117,7 @@ internal static class SelectorBenchmarkSelectorFactoryUtils
         new Dictionary<SelectorBenchmark.SelectorFactory, (string, Func<Entry[], Strategy, Selector>)>
         {
             {
-                SelectorBenchmark.SelectorFactory.INTRO_SELECTOR, ("IntroSelector", new  Func<Entry[], Strategy, Selector>((Entry[] arr,Strategy s) => {
+                SelectorBenchmark.SelectorFactory.IntroSelector, ("IntroSelector", new  Func<Entry[], Strategy, Selector>((Entry[] arr,Strategy s) => {
                     return (Selector) new AnonymousIntroSelector(arr);
                 }))
             }

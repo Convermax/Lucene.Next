@@ -9,33 +9,33 @@ namespace Lucene.Codecs.SimpleText;
 
 internal class SimpleTextPointsWriter : PointsWriter
 {
-    public static readonly BytesRef NUM_DATA_DIMS = new BytesRef("num data dims ");
-    public static readonly BytesRef NUM_INDEX_DIMS = new BytesRef("num index dims ");
-    public static readonly BytesRef BYTES_PER_DIM = new BytesRef("bytes per dim ");
-    public static readonly BytesRef MAX_LEAF_POINTS = new BytesRef("max leaf points ");
-    public static readonly BytesRef INDEX_COUNT = new BytesRef("index count ");
-    public static readonly BytesRef BLOCK_COUNT = new BytesRef("block count ");
-    public static readonly BytesRef BLOCK_DOC_ID = new BytesRef("  doc ");
-    public static readonly BytesRef BLOCK_FP = new BytesRef("  block fp ");
-    public static readonly BytesRef BLOCK_VALUE = new BytesRef("  block value ");
-    public static readonly BytesRef SPLIT_COUNT = new BytesRef("split count ");
-    public static readonly BytesRef SPLIT_DIM = new BytesRef("  split dim ");
-    public static readonly BytesRef SPLIT_VALUE = new BytesRef("  split value ");
-    public static readonly BytesRef FIELD_COUNT = new BytesRef("field count ");
-    public static readonly BytesRef FIELD_FP_NAME = new BytesRef("  field fp name ");
-    public static readonly BytesRef FIELD_FP = new BytesRef("  field fp ");
-    public static readonly BytesRef MIN_VALUE = new BytesRef("min value ");
-    public static readonly BytesRef MAX_VALUE = new BytesRef("max value ");
-    public static readonly BytesRef POINT_COUNT = new BytesRef("point count ");
-    public static readonly BytesRef DOC_COUNT = new BytesRef("doc count ");
-    public static readonly BytesRef END = new BytesRef("END");
+    public static readonly BytesRef NumDataDims = new BytesRef("num data dims ");
+    public static readonly BytesRef NumIndexDims = new BytesRef("num index dims ");
+    public static readonly BytesRef BytesPerDim = new BytesRef("bytes per dim ");
+    public static readonly BytesRef MaxLeafPoints = new BytesRef("max leaf points ");
+    public static readonly BytesRef IndexCount = new BytesRef("index count ");
+    public static readonly BytesRef BlockCount = new BytesRef("block count ");
+    public static readonly BytesRef BlockDocId = new BytesRef("  doc ");
+    public static readonly BytesRef BlockFp = new BytesRef("  block fp ");
+    public static readonly BytesRef BlockValue = new BytesRef("  block value ");
+    public static readonly BytesRef SplitCount = new BytesRef("split count ");
+    public static readonly BytesRef SplitDim = new BytesRef("  split dim ");
+    public static readonly BytesRef SplitValue = new BytesRef("  split value ");
+    public static readonly BytesRef FieldCount = new BytesRef("field count ");
+    public static readonly BytesRef FieldFpName = new BytesRef("  field fp name ");
+    public static readonly BytesRef FieldFp = new BytesRef("  field fp ");
+    public static readonly BytesRef MinValue = new BytesRef("min value ");
+    public static readonly BytesRef MaxValue = new BytesRef("max value ");
+    public static readonly BytesRef PointCount = new BytesRef("point count ");
+    public static readonly BytesRef DocCount = new BytesRef("doc count ");
+    public static readonly BytesRef End = new BytesRef("END");
     private IndexOutput dataOut;
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal readonly SegmentWriteState writeState;
     internal readonly Dictionary<string, long> indexFPs = new Dictionary<string, long>();
     public SimpleTextPointsWriter(SegmentWriteState writeState)
     {
-        string fileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, SimpleTextPointsFormat.POINT_EXTENSION);
+        string fileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, SimpleTextPointsFormat.PointExtension);
         dataOut = writeState.directory.CreateOutput(fileName, writeState.context);
         this.writeState = writeState;
     }
@@ -43,9 +43,9 @@ internal class SimpleTextPointsWriter : PointsWriter
     public override void WriteField(FieldInfo fieldInfo, PointsReader reader)
     {
         PointValues.IPointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
-        BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), BKDConfig.DefaultMaxPointsInLeafNode);
         // We use our own fork of the BKDWriter to customize how it writes the index and blocks to disk:
-        using (SimpleTextBKDWriter writer = new SimpleTextBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, SimpleTextBKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, values.Size()))
+        using (SimpleTextBKDWriter writer = new SimpleTextBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, SimpleTextBKDWriter.DefaultMaxMbSortInHeap, values.Size()))
         {
             values.VisitDocValues(new AnonymousIntersectVisitor(writer));
             // We could have 0 points on merge since all docs with points may be deleted:
@@ -77,13 +77,13 @@ internal class SimpleTextPointsWriter : PointsWriter
 
         public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
     }
 
     public override void Finish()
     {
-        SimpleTextUtil.Write(dataOut, END);
+        SimpleTextUtil.Write(dataOut, End);
         SimpleTextUtil.WriteNewline(dataOut);
         SimpleTextUtil.WriteChecksum(dataOut, scratch);
     }
@@ -95,19 +95,19 @@ internal class SimpleTextPointsWriter : PointsWriter
             dataOut.Dispose();
             dataOut = null;
             // Write index file
-            string fileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, SimpleTextPointsFormat.POINT_INDEX_EXTENSION);
+            string fileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, SimpleTextPointsFormat.PointIndexExtension);
             using (IndexOutput indexOut = writeState.directory.CreateOutput(fileName, writeState.context))
             {
                 int count = indexFPs.Count;
-                Write(indexOut, FIELD_COUNT);
+                Write(indexOut, FieldCount);
                 Write(indexOut, Convert.ToString(count, CultureInfo.InvariantCulture));
                 Newline(indexOut);
                 foreach (KeyValuePair<string, long> ent in indexFPs.EntrySet())
                 {
-                    Write(indexOut, FIELD_FP_NAME);
+                    Write(indexOut, FieldFpName);
                     Write(indexOut, ent.GetKey());
                     Newline(indexOut);
-                    Write(indexOut, FIELD_FP);
+                    Write(indexOut, FieldFp);
                     Write(indexOut, Convert.ToString(ent.GetValue(), CultureInfo.InvariantCulture));
                     Newline(indexOut);
                 }

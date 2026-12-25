@@ -25,7 +25,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// True if the JRE supports a working dictionary-based breakiterator for Thai. If this is false,
     /// this tokenizer will not work at all!
     /// </summary>
-    public static readonly bool DBBI_AVAILABLE;
+    public static readonly bool DbbiAvailable;
     private static readonly BreakIterator proto = BreakIterator.GetWordInstance(new Locale.Builder().SetLanguageTag("th").Build());
     /// <summary>
     /// Creates a new ThaiTokenizer
@@ -34,17 +34,17 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     {
         // check that we have a working dictionary-based break iterator for thai
         proto.SetText("ภาษาไทย");
-        DBBI_AVAILABLE = proto.IsBoundary(4);
+        DbbiAvailable = proto.IsBoundary(4);
     }
 
     /// <summary>
     /// used for breaking the text into sentences
     /// </summary>
-    private static readonly BreakIterator sentenceProto = BreakIterator.GetSentenceInstance(Locale.ROOT);
+    private static readonly BreakIterator sentenceProto = BreakIterator.GetSentenceInstance(Locale.Root);
     /// <summary>
     /// Default buffer size in characters for Thai sentence segmentation
     /// </summary>
-    public static readonly int DEFAULT_BUFFER_SIZE = BUFFERMAX;
+    public static readonly int DefaultBufferSize = Buffermax;
     private readonly BreakIterator wordBreaker;
     private readonly CharArrayIterator wrapper = CharArrayIterator.NewWordInstance();
     private readonly CharArraySet userDictionary;
@@ -57,7 +57,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// <summary>
     /// Creates a new ThaiTokenizer
     /// </summary>
-    public ThaiTokenizer() : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, null)
+    public ThaiTokenizer() : this(DefaultTokenAttributeFactory, null)
     {
     }
 
@@ -65,7 +65,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// Creates a new ThaiTokenizer with a user dictionary.
     /// </summary>
     /// <param name="userDictionary">custom dictionary of words, or null for default dictionary only</param>
-    public ThaiTokenizer(CharArraySet userDictionary) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, userDictionary)
+    public ThaiTokenizer(CharArraySet userDictionary) : this(DefaultTokenAttributeFactory, userDictionary)
     {
     }
 
@@ -73,7 +73,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// Creates a new ThaiTokenizer with a custom buffer size.
     /// </summary>
     /// <param name="bufferSize">internal buffer size in characters</param>
-    public ThaiTokenizer(int bufferSize) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, null, bufferSize)
+    public ThaiTokenizer(int bufferSize) : this(DefaultTokenAttributeFactory, null, bufferSize)
     {
     }
 
@@ -82,7 +82,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// </summary>
     /// <param name="userDictionary">custom dictionary of words, or null for default dictionary only</param>
     /// <param name="bufferSize">internal buffer size in characters</param>
-    public ThaiTokenizer(CharArraySet userDictionary, int bufferSize) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, userDictionary, bufferSize)
+    public ThaiTokenizer(CharArraySet userDictionary, int bufferSize) : this(DefaultTokenAttributeFactory, userDictionary, bufferSize)
     {
     }
 
@@ -98,7 +98,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// </summary>
     /// <param name="factory">AttributeFactory to use</param>
     /// <param name="userDictionary">custom dictionary of words, or null for default dictionary only</param>
-    public ThaiTokenizer(AttributeFactory factory, CharArraySet userDictionary) : this(factory, userDictionary, BUFFERMAX)
+    public ThaiTokenizer(AttributeFactory factory, CharArraySet userDictionary) : this(factory, userDictionary, Buffermax)
     {
     }
 
@@ -112,7 +112,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        if (!DBBI_AVAILABLE)
+        if (!DbbiAvailable)
         {
             throw new NotSupportedException("This JRE does not have support for Thai segmentation");
         }
@@ -155,7 +155,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     protected override bool IncrementWord()
     {
         int start = wordBreaker.Current();
-        if (start == BreakIterator.DONE)
+        if (start == BreakIterator.Done)
         {
             // BreakIterator exhausted
             return false;
@@ -163,13 +163,13 @@ public class ThaiTokenizer : SegmentingTokenizerBase
 
         // find the next set of boundaries, skipping over non-tokens
         int end = wordBreaker.Next();
-        while (end != BreakIterator.DONE && !Character.IsLetterOrDigit(Character.CodePointAt(buffer, sentenceStart + start, sentenceEnd)))
+        while (end != BreakIterator.Done && !Character.IsLetterOrDigit(Character.CodePointAt(buffer, sentenceStart + start, sentenceEnd)))
         {
             start = end;
             end = wordBreaker.Next();
         }
 
-        if (end == BreakIterator.DONE)
+        if (end == BreakIterator.Done)
         {
             // BreakIterator exhausted
             return false;

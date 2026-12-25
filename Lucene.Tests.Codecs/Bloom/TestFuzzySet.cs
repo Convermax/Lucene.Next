@@ -5,8 +5,8 @@ namespace Lucene.Codecs.Bloom;
 
 public class TestFuzzySet : LuceneTestCase
 {
-    private const float TARGET_FPP = 0.1023F;
-    private const int SAFE_VALUE_COUNT = 1_000_000;
+    private const float TargetFpp = 0.1023F;
+    private const int SafeValueCount = 1_000_000;
 
     private static double ObservedFalsePositiveRate(FuzzySet set)
     {
@@ -18,7 +18,7 @@ public class TestFuzzySet : LuceneTestCase
         int maybes = 0;
         for (int i = 0; i < 1000; i++)
         {
-            if (set.Contains(new BytesRef("absent-" + i)) == FuzzySet.ContainsResult.MAYBE)
+            if (set.Contains(new BytesRef("absent-" + i)) == FuzzySet.ContainsResult.Maybe)
             {
                 maybes++;
             }
@@ -35,15 +35,15 @@ public class TestFuzzySet : LuceneTestCase
 
     private static void AssertNotSmallerThanSafeBaseline(string desc, FuzzySet set)
     {
-        FuzzySet baseline = FuzzySet.CreateOptimalSet(SAFE_VALUE_COUNT, TARGET_FPP);
-        AssertTrue(desc + " allocated " + set.RamBytesUsed() + " bytes, less than the " + baseline.RamBytesUsed() + " bytes used for only " + SAFE_VALUE_COUNT + " values; set=" + set, set.RamBytesUsed() >= baseline.RamBytesUsed());
+        FuzzySet baseline = FuzzySet.CreateOptimalSet(SafeValueCount, TargetFpp);
+        AssertTrue(desc + " allocated " + set.RamBytesUsed() + " bytes, less than the " + baseline.RamBytesUsed() + " bytes used for only " + SafeValueCount + " values; set=" + set, set.RamBytesUsed() >= baseline.RamBytesUsed());
     }
 
     public virtual void TestCreateOptimalSetDoesNotOverflow()
     {
         foreach (int valueCount in new int[] { 226_505_854, int.MaxValue })
         {
-            FuzzySet set = FuzzySet.CreateOptimalSet(valueCount, TARGET_FPP);
+            FuzzySet set = FuzzySet.CreateOptimalSet(valueCount, TargetFpp);
             AssertNotSmallerThanSafeBaseline("createOptimalSet(" + valueCount + ")", set);
             AssertRejectsAbsentValues("createOptimalSet(" + valueCount + ")", set);
         }
@@ -63,8 +63,8 @@ public class TestFuzzySet : LuceneTestCase
     public virtual void TestHashCountIsNeverZero()
     {
         float targetFpp = 0.9F;
-        FuzzySet set = FuzzySet.CreateOptimalSet(SAFE_VALUE_COUNT, targetFpp);
-        AssertRejectsAbsentValues("createOptimalSet(" + SAFE_VALUE_COUNT + ", " + targetFpp + ")", set);
+        FuzzySet set = FuzzySet.CreateOptimalSet(SafeValueCount, targetFpp);
+        AssertRejectsAbsentValues("createOptimalSet(" + SafeValueCount + ", " + targetFpp + ")", set);
     }
 
     public virtual void TestUsableBitSetSizesCanAllBeIncremented()

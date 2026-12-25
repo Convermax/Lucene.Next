@@ -19,7 +19,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
     public virtual void TestStringHash()
     {
         LongPair hash = new LongPair();
-        byte[] bytes = "woof woof woof woof woof".GetBytes(StandardCharsets.UTF_16LE);
+        byte[] bytes = "woof woof woof woof woof".GetBytes(StandardCharsets.Utf16le);
         MinHashFilter.Murmurhash3_x64_128(bytes, 0, bytes.Length, 0, hash);
         AssertEquals(7638079586852243959L, hash.val1);
         AssertEquals(4378804943379391304L, hash.val2);
@@ -82,7 +82,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         HashSet<LongPair> collisionDetection = new HashSet<LongPair>();
         HashSet<LongPair> unadded = new HashSet<LongPair>();
         FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet<LongPair>(500);
-        int numElements = TEST_NIGHTLY ? 1000000 : 10000;
+        int numElements = TestNightly ? 1000000 : 10000;
         for (int i = 0; i < numElements; i++)
         {
             LongPair hash = new LongPair();
@@ -183,9 +183,9 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
             "℁팽徭聙↝ꇁ홱杯"
         };
         TokenStream ts = CreateTokenStream(5, "woof woof woof woof woof", 1, 1, 100, false);
-        AssertTokenStreamContents(ts, hashes, new int[] { 0 }, new int[] { 24 }, new string[] { MinHashFilter.MIN_HASH_TYPE }, new int[] { 1 }, new int[] { 1 }, 24, 0, null, true, null);
+        AssertTokenStreamContents(ts, hashes, new int[] { 0 }, new int[] { 24 }, new string[] { MinHashFilter.MinHashType }, new int[] { 1 }, new int[] { 1 }, 24, 0, null, true, null);
         ts = CreateTokenStream(5, "woof woof woof woof woof", 2, 1, 1, false);
-        AssertTokenStreamContents(ts, new string[] { new string(new char[] { (char)0, (char)0, (char)8449, (char)54077, (char)64133, (char)32857, (char)8605, (char)41409 }), new string(new char[] { (char)0, (char)1, (char)16887, (char)58164, (char)39536, (char)14926, (char)6529, (char)17276 }) }, new int[] { 0, 0 }, new int[] { 24, 24 }, new string[] { MinHashFilter.MIN_HASH_TYPE, MinHashFilter.MIN_HASH_TYPE }, new int[] { 1, 0 }, new int[] { 1, 1 }, 24, 0, null, true, null);
+        AssertTokenStreamContents(ts, new string[] { new string(new char[] { (char)0, (char)0, (char)8449, (char)54077, (char)64133, (char)32857, (char)8605, (char)41409 }), new string(new char[] { (char)0, (char)1, (char)16887, (char)58164, (char)39536, (char)14926, (char)6529, (char)17276 }) }, new int[] { 0, 0 }, new int[] { 24, 24 }, new string[] { MinHashFilter.MinHashType, MinHashFilter.MinHashType }, new int[] { 1, 0 }, new int[] { 1, 1 }, 24, 0, null, true, null);
     }
 
     public virtual void TestTokenStream1()
@@ -196,7 +196,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
             new string (new char[] { (char)36347, (char)63457, (char)43013, (char)56843, (char)52284, (char)34231, (char)57934, (char)42302 })
         };
         TokenStream ts = CreateTokenStream(5, "woof woof woof woof woof" + " " + "woof woof woof woof puff", 1, 1, 100, false);
-        AssertTokenStreamContents(ts, hashes, new int[] { 0, 0 }, new int[] { 49, 49 }, new string[] { MinHashFilter.MIN_HASH_TYPE, MinHashFilter.MIN_HASH_TYPE }, new int[] { 1, 0 }, new int[] { 1, 1 }, 49, 0, null, true, null);
+        AssertTokenStreamContents(ts, hashes, new int[] { 0, 0 }, new int[] { 49, 49 }, new string[] { MinHashFilter.MinHashType, MinHashFilter.MinHashType }, new int[] { 1, 0 }, new int[] { 1, 1 }, 49, 0, null, true, null);
     }
 
     private List<string> GetTokens(TokenStream ts)
@@ -308,7 +308,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
 
     private static Tokenizer CreateMockShingleTokenizer(int shingleSize, string shingles)
     {
-        MockTokenizer tokenizer = new MockTokenizer(new CharacterRunAutomaton(Operations.Determinize(new RegExp("[^ \t\r\n]+([ \t\r\n]+[^ \t\r\n]+){" + (shingleSize - 1) + "}").ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT)), true);
+        MockTokenizer tokenizer = new MockTokenizer(new CharacterRunAutomaton(Operations.Determinize(new RegExp("[^ \t\r\n]+([ \t\r\n]+[^ \t\r\n]+){" + (shingleSize - 1) + "}").ToAutomaton(), Operations.DefaultDeterminizeWorkLimit)), true);
         tokenizer.SetEnableChecks(true);
         if (shingles != null)
         {

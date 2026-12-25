@@ -17,97 +17,97 @@ public sealed class Version
 {
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_0_0 = new Version(9, 0, 0);
+    public static readonly Version Lucene9_0_0 = new Version(9, 0, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_1_0 = new Version(9, 1, 0);
+    public static readonly Version Lucene9_1_0 = new Version(9, 1, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_2_0 = new Version(9, 2, 0);
+    public static readonly Version Lucene9_2_0 = new Version(9, 2, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_3_0 = new Version(9, 3, 0);
+    public static readonly Version Lucene9_3_0 = new Version(9, 3, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_4_0 = new Version(9, 4, 0);
+    public static readonly Version Lucene9_4_0 = new Version(9, 4, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_4_1 = new Version(9, 4, 1);
+    public static readonly Version Lucene9_4_1 = new Version(9, 4, 1);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_4_2 = new Version(9, 4, 2);
+    public static readonly Version Lucene9_4_2 = new Version(9, 4, 2);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_5_0 = new Version(9, 5, 0);
+    public static readonly Version Lucene9_5_0 = new Version(9, 5, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_6_0 = new Version(9, 6, 0);
+    public static readonly Version Lucene9_6_0 = new Version(9, 6, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_7_0 = new Version(9, 7, 0);
+    public static readonly Version Lucene9_7_0 = new Version(9, 7, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_8_0 = new Version(9, 8, 0);
+    public static readonly Version Lucene9_8_0 = new Version(9, 8, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_9_0 = new Version(9, 9, 0);
+    public static readonly Version Lucene9_9_0 = new Version(9, 9, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_9_1 = new Version(9, 9, 1);
+    public static readonly Version Lucene9_9_1 = new Version(9, 9, 1);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_9_2 = new Version(9, 9, 2);
+    public static readonly Version Lucene9_9_2 = new Version(9, 9, 2);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_10_0 = new Version(9, 10, 0);
+    public static readonly Version Lucene9_10_0 = new Version(9, 10, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_11_0 = new Version(9, 11, 0);
+    public static readonly Version Lucene9_11_0 = new Version(9, 11, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_11_1 = new Version(9, 11, 1);
+    public static readonly Version Lucene9_11_1 = new Version(9, 11, 1);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_12_0 = new Version(9, 12, 0);
+    public static readonly Version Lucene9_12_0 = new Version(9, 12, 0);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_12_1 = new Version(9, 12, 1);
+    public static readonly Version Lucene9_12_1 = new Version(9, 12, 1);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_12_2 = new Version(9, 12, 2);
+    public static readonly Version Lucene9_12_2 = new Version(9, 12, 2);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_9_12_3 = new Version(9, 12, 3);
+    public static readonly Version Lucene9_12_3 = new Version(9, 12, 3);
 
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_10_0_0 = new Version(10, 0, 0);
+    public static readonly Version Lucene10_0_0 = new Version(10, 0, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.1.0 release.
     /// </summary>
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_10_1_0 = new Version(10, 1, 0);
+    public static readonly Version Lucene10_1_0 = new Version(10, 1, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.2.0 release.
     /// </summary>
@@ -116,34 +116,34 @@ public sealed class Version
     /// <para>Deprecated: (10.3.0) Use latest</para>
     /// </remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_10_2_0 = new Version(10, 2, 0);
+    public static readonly Version Lucene10_2_0 = new Version(10, 2, 0);
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_10_2_1 = new Version(10, 2, 1);
+    public static readonly Version Lucene10_2_1 = new Version(10, 2, 1);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.2.2 release.
     /// </summary>
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_10_2_2 = new Version(10, 2, 2);
+    public static readonly Version Lucene10_2_2 = new Version(10, 2, 2);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.0 release.
     /// </summary>
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_10_3_0 = new Version(10, 3, 0);
+    public static readonly Version Lucene10_3_0 = new Version(10, 3, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.1 release.
     /// </summary>
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_10_3_1 = new Version(10, 3, 1);
+    public static readonly Version Lucene10_3_1 = new Version(10, 3, 1);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.2 release.
     /// </summary>
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_10_3_2 = new Version(10, 3, 2);
+    public static readonly Version Lucene10_3_2 = new Version(10, 3, 2);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.4.0 release.
     /// </summary>
@@ -152,7 +152,7 @@ public sealed class Version
     /// <para>Deprecated: (10.5.0) Use latest</para>
     /// </remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_10_4_0 = new Version(10, 4, 0);
+    public static readonly Version Lucene10_4_0 = new Version(10, 4, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.5.0 release.
     /// </summary>
@@ -161,7 +161,7 @@ public sealed class Version
     /// <para>Deprecated: (10.6.0) Use latest</para>
     /// </remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_10_5_0 = new Version(10, 5, 0);
+    public static readonly Version Lucene10_5_0 = new Version(10, 5, 0);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.5.1 release.
@@ -171,35 +171,35 @@ public sealed class Version
     /// <para>Deprecated: (10.5.2) Use latest</para>
     /// </remarks>
     [Obsolete]
-    public static readonly Version LUCENE_10_5_1 = new Version(10, 5, 1);
+    public static readonly Version Lucene10_5_1 = new Version(10, 5, 1);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.5.2 release.
     /// </summary>
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_10_5_2 = new Version(10, 5, 2);
+    public static readonly Version Lucene10_5_2 = new Version(10, 5, 2);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.6.0 release.
     /// </summary>
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_10_6_0 = new Version(10, 6, 0);
+    public static readonly Version Lucene10_6_0 = new Version(10, 6, 0);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.6.1 release.
     /// </summary>
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_10_6_1 = new Version(10, 6, 1);
+    public static readonly Version Lucene10_6_1 = new Version(10, 6, 1);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.6.2 release.
     /// </summary>
     /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
-    public static readonly Version LUCENE_10_6_2 = new Version(10, 6, 2);
+    public static readonly Version Lucene10_6_2 = new Version(10, 6, 2);
 
     /// <summary>
     /// <para>
@@ -209,7 +209,7 @@ public sealed class Version
     /// Use this to get the latest &amp; greatest settings, bug fixes, etc, for Lucene.
     /// </para>
     /// </summary>
-    public static readonly Version LUCENE_11_0_0 = new Version(11, 0, 0);
+    public static readonly Version Lucene11_0_0 = new Version(11, 0, 0);
     // To add a new version:
     //  * Only add above this comment
     //  * If the new version is the newest, change LATEST below and deprecate the previous LATEST
@@ -226,18 +226,18 @@ public sealed class Version
     /// have changed and may break functionality in your application.
     /// </para>
     /// </summary>
-    public static readonly Version LATEST = LUCENE_11_0_0;
+    public static readonly Version Latest = Lucene11_0_0;
     /// <summary>
     /// Constant for backwards compatibility.
     /// </summary>
-    /// <remarks>Deprecated: Use <see cref="LATEST"/></remarks>
+    /// <remarks>Deprecated: Use <see cref="Latest"/></remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Version LUCENE_CURRENT = LATEST;
+    public static readonly Version LuceneCurrent = Latest;
     /// <summary>
     /// <para>
     /// Constant for the minimal supported major version number of an index. This version is defined by
     /// the major version number that initially created the index. Segment codecs from this constant
-    /// through <see cref="LATEST"/> are built-in.
+    /// through <see cref="Latest"/> are built-in.
     /// </para>
     /// <para>
     /// This constant is manually controlled and should only be bumped when format changes make it
@@ -276,7 +276,7 @@ public sealed class Version
     /// </para>
     /// </summary>
     /// <remarks>Since: 11.0.0</remarks>
-    public static readonly int MIN_SUPPORTED_MAJOR = 9;
+    public static readonly int MinSupportedMajor = 9;
     /// <seealso cref="GetPackageImplementationVersion()"/>
     private static string implementationVersion;
     /// <summary>
@@ -383,7 +383,7 @@ public sealed class Version
     /// Parse the given version number as a constant or dot based version.
     /// </para>
     /// <para>
-    /// This method allows to use <c>"LUCENE_X_Y"</c> constant names, or version numbers in the
+    /// This method allows to use <c>"LUCENE_X_Y"</c> constant names, as they are here or in Java, or version numbers in the
     /// format <c>"x.y.z"</c>.
     /// </para>
     /// </summary>
@@ -391,14 +391,15 @@ public sealed class Version
     public static Version ParseLeniently(string version)
     {
         string versionOrig = version;
-        version = version.ToUpperCase(Locale.ROOT);
+        version = version.ToUpperCase(Locale.Root);
         switch (version)
         {
             case "LATEST":
             case "LUCENE_CURRENT":
-                return LATEST;
+            case "LUCENECURRENT":
+                return Latest;
             default:
-                version = version.ReplaceFirst("^LUCENE_(\\d+)_(\\d+)_(\\d+)$", "$1.$2.$3").ReplaceFirst("^LUCENE_(\\d+)_(\\d+)$", "$1.$2.0").ReplaceFirst("^LUCENE_(\\d)(\\d)$", "$1.$2.0");
+                version = version.ReplaceFirst("^LUCENE_?(\\d+)_(\\d+)_(\\d+)$", "$1.$2.$3").ReplaceFirst("^LUCENE_?(\\d+)_(\\d+)$", "$1.$2.0").ReplaceFirst("^LUCENE_(\\d)(\\d)$", "$1.$2.0");
                 try
                 {
                     return Parse(version);

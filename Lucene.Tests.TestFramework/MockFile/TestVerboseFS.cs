@@ -7,7 +7,7 @@ public class TestVerboseFS : MockFileSystemTestCase
 {
     protected override FileSystemInfo Wrap(FileSystemInfo path)
     {
-        return Wrap(path, InfoStream.NO_OUTPUT);
+        return Wrap(path, InfoStream.NoOutput);
     }
 
     internal virtual FileSystemInfo Wrap(FileSystemInfo path, InfoStream stream)
@@ -132,7 +132,7 @@ public class TestVerboseFS : MockFileSystemTestCase
         Stream file = Files.NewOutputStream(dir.Resolve("output"));
         AssertTrue(stream.SawMessage());
         file.Dispose();
-        ExpectThrows<IOException>(typeof(IOException), () => Files.NewOutputStream(dir.Resolve("output"), StandardOpenOption.CREATE_NEW));
+        ExpectThrows<IOException>(typeof(IOException), () => Files.NewOutputStream(dir.Resolve("output"), StandardOpenOption.CreateNew));
     }
 
     /// <summary>
@@ -142,10 +142,10 @@ public class TestVerboseFS : MockFileSystemTestCase
     {
         InfoStreamListener stream = new InfoStreamListener("newFileChannel");
         FileSystemInfo dir = Wrap(CreateTempDir(), stream);
-        FileChannel channel = FileChannel.Open(dir.Resolve("foobar"), StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE);
+        FileChannel channel = FileChannel.Open(dir.Resolve("foobar"), StandardOpenOption.CreateNew, StandardOpenOption.Read, StandardOpenOption.Write);
         AssertTrue(stream.SawMessage());
         channel.Dispose();
-        ExpectThrows<IOException>(typeof(IOException), () => FileChannel.Open(dir.Resolve("foobar"), StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE));
+        ExpectThrows<IOException>(typeof(IOException), () => FileChannel.Open(dir.Resolve("foobar"), StandardOpenOption.CreateNew, StandardOpenOption.Read, StandardOpenOption.Write));
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public class TestVerboseFS : MockFileSystemTestCase
         ExecutorService executorService = Executors.NewFixedThreadPool(1, new NamedThreadFactory("async-io"));
         try
         {
-            HashSet<StandardOpenOption> opts = Set.Of(StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE);
+            HashSet<StandardOpenOption> opts = Set.Of(StandardOpenOption.CreateNew, StandardOpenOption.Read, StandardOpenOption.Write);
             AsynchronousFileChannel channel = AsynchronousFileChannel.Open(dir.Resolve("foobar"), opts, executorService);
             AssertTrue(stream.SawMessage());
             channel.Dispose();
@@ -168,7 +168,7 @@ public class TestVerboseFS : MockFileSystemTestCase
         finally
         {
             executorService.Shutdown();
-            executorService.AwaitTermination(5, TimeUnit.SECONDS);
+            executorService.AwaitTermination(5, TimeUnit.Seconds);
         }
     }
 
@@ -179,10 +179,10 @@ public class TestVerboseFS : MockFileSystemTestCase
     {
         InfoStreamListener stream = new InfoStreamListener("newByteChannel");
         FileSystemInfo dir = Wrap(CreateTempDir(), stream);
-        SeekableByteChannel channel = Files.NewByteChannel(dir.Resolve("foobar"), StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE);
+        SeekableByteChannel channel = Files.NewByteChannel(dir.Resolve("foobar"), StandardOpenOption.CreateNew, StandardOpenOption.Read, StandardOpenOption.Write);
         AssertTrue(stream.SawMessage());
         channel.Dispose();
-        ExpectThrows<IOException>(typeof(IOException), () => Files.NewByteChannel(dir.Resolve("foobar"), StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE));
+        ExpectThrows<IOException>(typeof(IOException), () => Files.NewByteChannel(dir.Resolve("foobar"), StandardOpenOption.CreateNew, StandardOpenOption.Read, StandardOpenOption.Write));
     }
 
     /// <summary>

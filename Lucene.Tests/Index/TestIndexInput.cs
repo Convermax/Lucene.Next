@@ -5,7 +5,7 @@ namespace Lucene.Index;
 
 public class TestIndexInput : LuceneTestCase
 {
-    internal static readonly byte[] READ_TEST_BYTES = new byte[]
+    internal static readonly byte[] ReadTestBytes = new byte[]
     {
         (byte)0x80,
         0x01,
@@ -120,31 +120,31 @@ public class TestIndexInput : LuceneTestCase
         (byte)'n',
         (byte)'e'
     };
-    internal static readonly int COUNT = RANDOM_MULTIPLIER * 65536;
-    internal static int[] INTS;
-    internal static long[] LONGS;
-    internal static byte[] RANDOM_TEST_BYTES;
+    internal static readonly int Count = RandomMultiplier * 65536;
+    internal static int[] Ints;
+    internal static long[] Longs;
+    internal static byte[] RandomTestBytes;
     public TestIndexInput()
     {
         Random random = Random();
-        INTS = new int[COUNT];
-        LONGS = new long[COUNT];
-        RANDOM_TEST_BYTES = new byte[COUNT * (5 + 4 + 9 + 8)];
-        ByteArrayDataOutput bdo = new ByteArrayDataOutput(RANDOM_TEST_BYTES);
-        for (int i = 0; i < COUNT; i++)
+        Ints = new int[Count];
+        Longs = new long[Count];
+        RandomTestBytes = new byte[Count * (5 + 4 + 9 + 8)];
+        ByteArrayDataOutput bdo = new ByteArrayDataOutput(RandomTestBytes);
+        for (int i = 0; i < Count; i++)
         {
-            int i1 = INTS[i] = random.NextInt();
+            int i1 = Ints[i] = random.NextInt();
             bdo.WriteVInt(i1);
             bdo.WriteInt(i1);
             long l1;
             if (Rarely())
             {
                 // a long with lots of zeroes at the end
-                l1 = LONGS[i] = TestUtil.NextLong(random, 0, int.MaxValue) << 32;
+                l1 = Longs[i] = TestUtil.NextLong(random, 0, int.MaxValue) << 32;
             }
             else
             {
-                l1 = LONGS[i] = TestUtil.NextLong(random, 0, long.MaxValue);
+                l1 = Longs[i] = TestUtil.NextLong(random, 0, long.MaxValue);
             }
 
             bdo.WriteVLong(l1);
@@ -155,9 +155,9 @@ public class TestIndexInput : LuceneTestCase
     public override void Dispose()
     {
         base.Dispose();
-        INTS = null;
-        LONGS = null;
-        RANDOM_TEST_BYTES = null;
+        Ints = null;
+        Longs = null;
+        RandomTestBytes = null;
     }
 
     internal virtual void CheckReads(DataInput @is, Type expectedEx)
@@ -184,19 +184,19 @@ public class TestIndexInput : LuceneTestCase
 
     internal virtual void CheckRandomReads(DataInput @is)
     {
-        for (int i = 0; i < COUNT; i++)
+        for (int i = 0; i < Count; i++)
         {
-            AssertEquals(INTS[i], @is.ReadVInt());
-            AssertEquals(INTS[i], @is.ReadInt());
-            AssertEquals(LONGS[i], @is.ReadVLong());
-            AssertEquals(LONGS[i], @is.ReadLong());
+            AssertEquals(Ints[i], @is.ReadVInt());
+            AssertEquals(Ints[i], @is.ReadInt());
+            AssertEquals(Longs[i], @is.ReadVLong());
+            AssertEquals(Longs[i], @is.ReadLong());
         }
     }
 
     internal virtual void CheckSeeksAndSkips(IndexInput @is, Random random)
     {
         long len = @is.Length();
-        int iterations = LuceneTestCase.TEST_NIGHTLY ? 1000 : 10;
+        int iterations = LuceneTestCase.TestNightly ? 1000 : 10;
         for (int i = 0; i < iterations; i++)
         {
             // make sure we're at the start
@@ -234,14 +234,14 @@ public class TestIndexInput : LuceneTestCase
             Random random = Random();
             Directory dir = NewDirectory();
             IndexOutput os = dir.CreateOutput("foo", NewIOContext(random));
-            os.WriteBytes(READ_TEST_BYTES, READ_TEST_BYTES.Length);
+            os.WriteBytes(ReadTestBytes, ReadTestBytes.Length);
             os.Dispose();
             IndexInput @is = dir.OpenInput("foo", NewIOContext(random));
             CheckReads(@is, typeof(IOException));
             CheckSeeksAndSkips(@is, random);
             @is.Dispose();
             os = dir.CreateOutput("bar", NewIOContext(random));
-            os.WriteBytes(RANDOM_TEST_BYTES, RANDOM_TEST_BYTES.Length);
+            os.WriteBytes(RandomTestBytes, RandomTestBytes.Length);
             os.Dispose();
             @is = dir.OpenInput("bar", NewIOContext(random));
             CheckRandomReads(@is);
@@ -253,15 +253,15 @@ public class TestIndexInput : LuceneTestCase
 
     public virtual void TestByteArrayDataInput()
     {
-        ByteArrayDataInput @is = new ByteArrayDataInput(READ_TEST_BYTES);
+        ByteArrayDataInput @is = new ByteArrayDataInput(ReadTestBytes);
         CheckReads(@is, typeof(Exception));
-        @is = new ByteArrayDataInput(RANDOM_TEST_BYTES);
+        @is = new ByteArrayDataInput(RandomTestBytes);
         CheckRandomReads(@is);
     }
 
     public virtual void TestNoReadOnSkipBytes()
     {
-        long len = LuceneTestCase.TEST_NIGHTLY ? long.MaxValue : 1000000;
+        long len = LuceneTestCase.TestNightly ? long.MaxValue : 1000000;
         long maxSeekPos = len - 1;
         IndexInput @is = GetIndexInput(len);
         while (@is.GetFilePointer() < maxSeekPos)

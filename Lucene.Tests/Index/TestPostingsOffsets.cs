@@ -22,8 +22,8 @@ public class TestPostingsOffsets : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
-        ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
+        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         if (Random().NextBoolean())
         {
             ft.SetStoreTermVectors(true);
@@ -52,7 +52,7 @@ public class TestPostingsOffsets : LuceneTestCase
         AssertEquals(2, dp.NextPosition());
         AssertEquals(9, dp.StartOffset());
         AssertEquals(17, dp.EndOffset());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dp.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, dp.NextDoc());
         dp = MultiTerms.GetTermPostingsEnum(r, "content", new BytesRef("b"));
         AssertNotNull(dp);
         AssertEquals(0, dp.NextDoc());
@@ -60,7 +60,7 @@ public class TestPostingsOffsets : LuceneTestCase
         AssertEquals(1, dp.NextPosition());
         AssertEquals(8, dp.StartOffset());
         AssertEquals(9, dp.EndOffset());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dp.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, dp.NextDoc());
         dp = MultiTerms.GetTermPostingsEnum(r, "content", new BytesRef("c"));
         AssertNotNull(dp);
         AssertEquals(0, dp.NextDoc());
@@ -68,7 +68,7 @@ public class TestPostingsOffsets : LuceneTestCase
         AssertEquals(3, dp.NextPosition());
         AssertEquals(19, dp.StartOffset());
         AssertEquals(50, dp.EndOffset());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dp.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, dp.NextDoc());
         r.Dispose();
         dir.Dispose();
     }
@@ -91,8 +91,8 @@ public class TestPostingsOffsets : LuceneTestCase
         // will rely on docids a bit for skipping
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        FieldType ft = new FieldType(TextField.TYPE_STORED);
-        ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        FieldType ft = new FieldType(TextField.TypeStored);
+        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         if (Random().NextBoolean())
         {
             ft.SetStoreTermVectors(true);
@@ -106,7 +106,7 @@ public class TestPostingsOffsets : LuceneTestCase
             Document doc = new Document();
             doc.Add(new Field("numbers", English.IntToEnglish(i), ft));
             doc.Add(new Field("oddeven", (i % 2) == 0 ? "even" : "odd", ft));
-            doc.Add(new StringField("id", "" + i, Field.Store.NO));
+            doc.Add(new StringField("id", "" + i, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -131,7 +131,7 @@ public class TestPostingsOffsets : LuceneTestCase
             PostingsEnum dp = MultiTerms.GetTermPostingsEnum(reader, "numbers", new BytesRef(term));
             StoredFields storedFields = reader.StoredFields();
             int doc;
-            while ((doc = dp.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            while ((doc = dp.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
                 string storedNumbers = storedFields.Document(doc)["numbers"];
                 int freq = dp.Freq();
@@ -193,7 +193,7 @@ public class TestPostingsOffsets : LuceneTestCase
         {
             PostingsEnum dp = MultiTerms.GetTermPostingsEnum(reader, "id", new BytesRef("" + i), 0);
             AssertEquals(i, dp.NextDoc());
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dp.NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, dp.NextDoc());
         }
 
         reader.Dispose();
@@ -207,10 +207,10 @@ public class TestPostingsOffsets : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = AtLeast(20);
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         // TODO: randomize what IndexOptions we use; also test
         // changing this up in one IW buffered segment...:
-        ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         if (Random().NextBoolean())
         {
             ft.SetStoreTermVectors(true);
@@ -317,7 +317,7 @@ public class TestPostingsOffsets : LuceneTestCase
                     AssertNotNull(docs);
                     int doc;
                     // System.out.println("    doc/freq");
-                    while ((doc = docs.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    while ((doc = docs.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                     {
                         IList<Token> expected = actualTokens[term][docIDToID[doc]];
                         // System.out.println("      doc=" + docIDToID[doc] + " docID=" + doc + " " +
@@ -327,10 +327,10 @@ public class TestPostingsOffsets : LuceneTestCase
                     }
 
                     // explicitly exclude offsets here
-                    docsAndPositions = termsEnum.Postings(docsAndPositions, PostingsEnum.ALL);
+                    docsAndPositions = termsEnum.Postings(docsAndPositions, PostingsEnum.All);
                     AssertNotNull(docsAndPositions);
                     // System.out.println("    doc/freq/pos");
-                    while ((doc = docsAndPositions.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    while ((doc = docsAndPositions.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                     {
                         IList<Token> expected = actualTokens[term][docIDToID[doc]];
                         // System.out.println("      doc=" + docIDToID[doc] + " " + expected.size() + " freq");
@@ -344,10 +344,10 @@ public class TestPostingsOffsets : LuceneTestCase
                         }
                     }
 
-                    docsAndPositionsAndOffsets = termsEnum.Postings(docsAndPositions, PostingsEnum.ALL);
+                    docsAndPositionsAndOffsets = termsEnum.Postings(docsAndPositions, PostingsEnum.All);
                     AssertNotNull(docsAndPositionsAndOffsets);
                     // System.out.println("    doc/freq/pos/offs");
-                    while ((doc = docsAndPositionsAndOffsets.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    while ((doc = docsAndPositionsAndOffsets.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                     {
                         IList<Token> expected = actualTokens[term][docIDToID[doc]];
                         // System.out.println("      doc=" + docIDToID[doc] + " " + expected.size() + " freq");
@@ -375,11 +375,11 @@ public class TestPostingsOffsets : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        FieldType customType3 = new FieldType(TextField.TYPE_STORED);
+        FieldType customType3 = new FieldType(TextField.TypeStored);
         customType3.SetStoreTermVectors(true);
         customType3.SetStoreTermVectorPositions(true);
         customType3.SetStoreTermVectorOffsets(true);
-        customType3.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        customType3.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         doc.Add(new Field("content3", "here is more content with aaa aaa aaa", customType3));
         doc.Add(new Field("content3", "here is more content with aaa aaa aaa", customType3));
         iw.AddDocument(doc);
@@ -436,8 +436,8 @@ public class TestPostingsOffsets : LuceneTestCase
         iw.AddDocument(doc);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
-            ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            FieldType ft = new FieldType(TextField.TypeNotStored);
+            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
             doc.Add(new Field("foo", "bar", ft));
             doc.Add(new Field("foo", "bar", ft));
             iw.AddDocument(doc);
@@ -455,7 +455,7 @@ public class TestPostingsOffsets : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.KEYWORD, false));
+            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.Keyword, false));
         }
 
         public override int GetOffsetGap(string fieldName)
@@ -477,8 +477,8 @@ public class TestPostingsOffsets : LuceneTestCase
 
         Token t2 = new Token("foo", int.MaxValue - 500, int.MaxValue);
         TokenStream tokenStream = new CannedTokenStream(new Token[] { t1, t2 });
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
-        ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
+        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         // store some term vectors for the checkindex cross-check
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
@@ -497,8 +497,8 @@ public class TestPostingsOffsets : LuceneTestCase
         bool success = false;
         try
         {
-            FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
-            ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            FieldType ft = new FieldType(TextField.TypeNotStored);
+            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
             // store some term vectors for the checkindex cross-check
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorPositions(true);
@@ -530,8 +530,8 @@ public class TestPostingsOffsets : LuceneTestCase
         bool success = false;
         try
         {
-            FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
-            ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            FieldType ft = new FieldType(TextField.TypeNotStored);
+            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
             // store some term vectors for the checkindex cross-check
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorPositions(true);

@@ -23,12 +23,12 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
-/// This processor verifies if <c>ConfigurationKeys.ALLOW_LEADING_WILDCARD</c> is defined in the
+/// This processor verifies if <c>ConfigurationKeys.AllowLeadingWildcard</c> is defined in the
 /// <see cref="QueryConfigHandler"/>. If it is and leading wildcard is not allowed, it looks for every
 /// <see cref="WildcardQueryNode"/> contained in the query node tree and throws an exception if any of them
 /// has a leading wildcard ('*' or '?').
 /// </summary>
-/// <remarks>See <c>ConfigurationKeys.ALLOW_LEADING_WILDCARD</c></remarks>
+/// <remarks>See <c>ConfigurationKeys.AllowLeadingWildcard</c></remarks>
 public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
 {
     public AllowLeadingWildcardProcessor()
@@ -37,7 +37,7 @@ public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
 
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        bool allowsLeadingWildcard = GetQueryConfigHandler()[ConfigurationKeys.ALLOW_LEADING_WILDCARD];
+        bool allowsLeadingWildcard = GetQueryConfigHandler()[ConfigurationKeys.AllowLeadingWildcard];
         if (allowsLeadingWildcard != null)
         {
             if (!allowsLeadingWildcard)
@@ -62,7 +62,7 @@ public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
                 {
                     case '*':
                     case '?':
-                        throw new QueryNodeException(new MessageImpl(QueryParserMessages.LEADING_WILDCARD_NOT_ALLOWED, node.ToQueryString(new EscapeQuerySyntaxImpl())));
+                        throw new QueryNodeException(new MessageImpl(QueryParserMessages.LeadingWildcardNotAllowed, node.ToQueryString(new EscapeQuerySyntaxImpl())));
                 }
             }
         }

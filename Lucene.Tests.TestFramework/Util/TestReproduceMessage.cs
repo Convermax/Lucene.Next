@@ -26,7 +26,7 @@ public class TestReproduceMessage : WithNestedTests
         {
             if (IsRunningNested())
             {
-                TriggerOn(SorePoint.BEFORE_CLASS);
+                TriggerOn(SorePoint.BeforeClass);
             }
         }
 
@@ -35,7 +35,7 @@ public class TestReproduceMessage : WithNestedTests
         {
             public override void Evaluate()
             {
-                TriggerOn(SorePoint.RULE);
+                TriggerOn(SorePoint.Rule);
                 base.Evaluate();
             }
         }
@@ -45,25 +45,25 @@ public class TestReproduceMessage : WithNestedTests
         /// </summary>
         public Nested()
         {
-            TriggerOn(SorePoint.INITIALIZER);
+            TriggerOn(SorePoint.Initializer);
         }
 
         [Before]
         public virtual void Before()
         {
-            TriggerOn(SorePoint.BEFORE);
+            TriggerOn(SorePoint.Before);
         }
 
         [Fact]
         public virtual void Test()
         {
-            TriggerOn(SorePoint.TEST);
+            TriggerOn(SorePoint.Test);
         }
 
         [After]
         public virtual void After()
         {
-            TriggerOn(SorePoint.AFTER);
+            TriggerOn(SorePoint.After);
         }
 
         [AfterClass]
@@ -71,7 +71,7 @@ public class TestReproduceMessage : WithNestedTests
         {
             if (IsRunningNested())
             {
-                TriggerOn(SorePoint.AFTER_CLASS);
+                TriggerOn(SorePoint.AfterClass);
             }
         }
 
@@ -83,13 +83,13 @@ public class TestReproduceMessage : WithNestedTests
             {
                 switch (type)
                 {
-                    case SoreType.ASSUMPTION:
-                        LuceneTestCase.AssumeTrue(pt.ToString(), false);
+                    case SoreType.Assumption:
+                        LuceneTestCase.AssumeTrue(pt.Name(), false);
                         throw new Exception("unreachable");
-                    case SoreType.ERROR:
-                        throw new Exception(pt.ToString());
-                    case SoreType.FAILURE:
-                        Fail(pt.ToString());
+                    case SoreType.Error:
+                        throw new Exception(pt.Name());
+                    case SoreType.Failure:
+                        Fail(pt.Name());
                         throw new Exception("unreachable");
                 }
             }
@@ -103,72 +103,72 @@ public class TestReproduceMessage : WithNestedTests
     [Fact]
     public virtual void TestAssumeBeforeClass()
     {
-        type = SoreType.ASSUMPTION;
-        where = SorePoint.BEFORE_CLASS;
+        type = SoreType.Assumption;
+        where = SorePoint.BeforeClass;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
     [Fact]
     public virtual void TestAssumeInitializer()
     {
-        type = SoreType.ASSUMPTION;
-        where = SorePoint.INITIALIZER;
+        type = SoreType.Assumption;
+        where = SorePoint.Initializer;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
     [Fact]
     public virtual void TestAssumeRule()
     {
-        type = SoreType.ASSUMPTION;
-        where = SorePoint.RULE;
+        type = SoreType.Assumption;
+        where = SorePoint.Rule;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
     [Fact]
     public virtual void TestAssumeBefore()
     {
-        type = SoreType.ASSUMPTION;
-        where = SorePoint.BEFORE;
+        type = SoreType.Assumption;
+        where = SorePoint.Before;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
     [Fact]
     public virtual void TestAssumeTest()
     {
-        type = SoreType.ASSUMPTION;
-        where = SorePoint.TEST;
+        type = SoreType.Assumption;
+        where = SorePoint.Test;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
     [Fact]
     public virtual void TestAssumeAfter()
     {
-        type = SoreType.ASSUMPTION;
-        where = SorePoint.AFTER;
+        type = SoreType.Assumption;
+        where = SorePoint.After;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
     [Fact]
     public virtual void TestAssumeAfterClass()
     {
-        type = SoreType.ASSUMPTION;
-        where = SorePoint.AFTER_CLASS;
+        type = SoreType.Assumption;
+        where = SorePoint.AfterClass;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
     [Fact]
     public virtual void TestFailureBeforeClass()
     {
-        type = SoreType.FAILURE;
-        where = SorePoint.BEFORE_CLASS;
+        type = SoreType.Failure;
+        where = SorePoint.BeforeClass;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), ContainsString("NOTE: reproduce with:"));
     }
 
     [Fact]
     public virtual void TestFailureInitializer()
     {
-        type = SoreType.FAILURE;
-        where = SorePoint.INITIALIZER;
+        type = SoreType.Failure;
+        where = SorePoint.Initializer;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), ContainsString("NOTE: reproduce with:"));
     }
 
@@ -181,96 +181,96 @@ public class TestReproduceMessage : WithNestedTests
     [Fact]
     public virtual void TestFailureRule()
     {
-        type = SoreType.FAILURE;
-        where = SorePoint.RULE;
+        type = SoreType.Failure;
+        where = SorePoint.Rule;
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
     [Fact]
     public virtual void TestFailureBefore()
     {
-        type = SoreType.FAILURE;
-        where = SorePoint.BEFORE;
+        type = SoreType.Failure;
+        where = SorePoint.Before;
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
     [Fact]
     public virtual void TestFailureTest()
     {
-        type = SoreType.FAILURE;
-        where = SorePoint.TEST;
+        type = SoreType.Failure;
+        where = SorePoint.Test;
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
     [Fact]
     public virtual void TestFailureAfter()
     {
-        type = SoreType.FAILURE;
-        where = SorePoint.AFTER;
+        type = SoreType.Failure;
+        where = SorePoint.After;
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
     [Fact]
     public virtual void TestFailureAfterClass()
     {
-        type = SoreType.FAILURE;
-        where = SorePoint.AFTER_CLASS;
+        type = SoreType.Failure;
+        where = SorePoint.AfterClass;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), ContainsString("NOTE: reproduce with:"));
     }
 
     [Fact]
     public virtual void TestErrorBeforeClass()
     {
-        type = SoreType.ERROR;
-        where = SorePoint.BEFORE_CLASS;
+        type = SoreType.Error;
+        where = SorePoint.BeforeClass;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), ContainsString("NOTE: reproduce with:"));
     }
 
     [Fact]
     public virtual void TestErrorInitializer()
     {
-        type = SoreType.ERROR;
-        where = SorePoint.INITIALIZER;
+        type = SoreType.Error;
+        where = SorePoint.Initializer;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), ContainsString("NOTE: reproduce with:"));
     }
 
     [Fact]
     public virtual void TestErrorRule()
     {
-        type = SoreType.ERROR;
-        where = SorePoint.RULE;
+        type = SoreType.Error;
+        where = SorePoint.Rule;
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
     [Fact]
     public virtual void TestErrorBefore()
     {
-        type = SoreType.ERROR;
-        where = SorePoint.BEFORE;
+        type = SoreType.Error;
+        where = SorePoint.Before;
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
     [Fact]
     public virtual void TestErrorTest()
     {
-        type = SoreType.ERROR;
-        where = SorePoint.TEST;
+        type = SoreType.Error;
+        where = SorePoint.Test;
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
     [Fact]
     public virtual void TestErrorAfter()
     {
-        type = SoreType.ERROR;
-        where = SorePoint.AFTER;
+        type = SoreType.Error;
+        where = SorePoint.After;
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
     [Fact]
     public virtual void TestErrorAfterClass()
     {
-        type = SoreType.ERROR;
-        where = SorePoint.AFTER_CLASS;
+        type = SoreType.Error;
+        where = SorePoint.AfterClass;
         MatcherAssert.AssertThat(RunAndReturnSyserr(), ContainsString("NOTE: reproduce with:"));
     }
 

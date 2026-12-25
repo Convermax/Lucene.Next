@@ -85,7 +85,7 @@ public class TermQuery : Query
 
             return MatchesUtils.ForField(this.pclass.term.Field(), () =>
             {
-                PostingsEnum pe = te.Postings(null, PostingsEnum.OFFSETS);
+                PostingsEnum pe = te.Postings(null, PostingsEnum.Offsets);
                 if (pe.Advance(doc) != doc)
                 {
                     return null;
@@ -148,13 +148,13 @@ public class TermQuery : Query
                     norms = context.Reader().GetNormValues(this.pclass.pclass.term.Field());
                 }
 
-                if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
+                if (this.pclass.scoreMode == ScoreMode.TopScores)
                 {
-                    return new TermScorer(termsEnum.Impacts(PostingsEnum.FREQS), this.pclass.simScorer, norms, topLevelScoringClause);
+                    return new TermScorer(termsEnum.Impacts(PostingsEnum.Freqs), this.pclass.simScorer, norms, topLevelScoringClause);
                 }
                 else
                 {
-                    int flags = this.pclass.scoreMode.NeedsScores() ? PostingsEnum.FREQS : PostingsEnum.NONE;
+                    int flags = this.pclass.scoreMode.NeedsScores() ? PostingsEnum.Freqs : PostingsEnum.None;
                     return new TermScorer(termsEnum.Postings(null, flags), this.pclass.simScorer, norms);
                 }
             }

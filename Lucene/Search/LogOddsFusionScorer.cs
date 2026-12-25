@@ -29,8 +29,8 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal sealed class LogOddsFusionScorer : DisjunctionScorer
 {
-    private static readonly float CLAMP_MIN = 1E-7F;
-    private static readonly float CLAMP_MAX = 1F - 1E-7F;
+    private static readonly float ClampMin = 1E-7F;
+    private static readonly float ClampMax = 1F - 1E-7F;
     private readonly IList<Scorer> subScorers;
     private readonly int totalClauses;
     private readonly float scalingFactor;
@@ -76,7 +76,7 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
             this.scorerIndexMap = null;
         }
 
-        if (scoreMode == ScoreMode.TOP_SCORES)
+        if (scoreMode == ScoreMode.TopScores)
         {
             this.disjunctionBlockPropagator = new DisjunctionScoreBlockBoundaryPropagator(subScorers);
         }
@@ -88,7 +88,7 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
 
     internal static float ClampProbability(float p)
     {
-        return Math.Clamp(p, CLAMP_MIN, CLAMP_MAX);
+        return Math.Clamp(p, ClampMin, ClampMax);
     }
 
     internal static float Logit(float p)

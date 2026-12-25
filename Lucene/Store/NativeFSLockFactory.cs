@@ -42,8 +42,8 @@ public sealed class NativeFSLockFactory : FSLockFactory
     /// <summary>
     /// Singleton instance
     /// </summary>
-    public static readonly NativeFSLockFactory INSTANCE = new NativeFSLockFactory();
-    private static readonly ISet<string> LOCK_HELD = Collections.SynchronizedSet(new HashSet<string>());
+    public static readonly NativeFSLockFactory Instance = new NativeFSLockFactory();
+    private static readonly ISet<string> LockHeld = Collections.SynchronizedSet(new HashSet<string>());
     private NativeFSLockFactory()
     {
     }
@@ -87,7 +87,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
 
         // used as a best-effort check, to see if the underlying file has changed
         FileTime creationTime = Files.ReadAttributes(realPath, typeof(BasicFileAttributes)).CreationTime();
-        if (LOCK_HELD.Add(realPath.ToString()))
+        if (LockHeld.Add(realPath.ToString()))
         {
             NativeFSLock @lock = null;
             try
@@ -120,7 +120,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
         FileLock @lock = null;
         try
         {
-            channel = FileChannel.Open(path, OpenOption.CREATE, OpenOption.WRITE);
+            channel = FileChannel.Open(path, OpenOption.Create, OpenOption.Write);
             @lock = channel.TryLock();
             if (@lock != null)
             {
@@ -140,7 +140,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
 
     private static void ClearLockHeld(FileSystemInfo path)
     {
-        bool remove = LOCK_HELD.Remove(path.ToString());
+        bool remove = LockHeld.Remove(path.ToString());
         if (remove == false)
         {
             throw new ObjectDisposedException("Lock path was cleared but never marked as held: " + path);
@@ -170,7 +170,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
             }
 
             // check we are still in the locks map (some debugger or something crazy didn't remove us)
-            if (!LOCK_HELD.Contains(path.ToString()))
+            if (!LockHeld.Contains(path.ToString()))
             {
                 throw new ObjectDisposedException("Lock path unexpectedly cleared from map: " + this);
             }

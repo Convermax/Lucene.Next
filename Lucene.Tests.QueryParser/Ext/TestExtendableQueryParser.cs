@@ -7,9 +7,9 @@ namespace Lucene.QueryParsers.Ext;
 
 public class TestExtendableQueryParser : TestQueryParser
 {
-    private static readonly char[] DELIMITERS = new char[]
+    private static readonly char[] Delimiters = new char[]
     {
-        Extensions.DEFAULT_EXTENSION_FIELD_DELIMITER,
+        Extensions.DefaultExtensionFieldDelimiter,
         '-',
         '|'
     };
@@ -21,9 +21,9 @@ public class TestExtendableQueryParser : TestQueryParser
     public virtual QueryParser GetParser(Analyzer a, Extensions extensions)
     {
         if (a == null)
-            a = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true);
+            a = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         QueryParser qp = extensions == null ? new ExtendableQueryParser(GetDefaultField(), a) : new ExtendableQueryParser(GetDefaultField(), a, extensions);
-        qp.SetDefaultOperator(QueryParserBase.OR_OPERATOR);
+        qp.SetDefaultOperator(QueryParserBase.OrOperator);
         qp.SetSplitOnWhitespace(splitOnWhitespace);
         return qp;
     }
@@ -41,13 +41,13 @@ public class TestExtendableQueryParser : TestQueryParser
 
     public virtual void TestExtFieldUnquoted()
     {
-        for (int i = 0; i < DELIMITERS.Length; i++)
+        for (int i = 0; i < Delimiters.Length; i++)
         {
-            Extensions ext = NewExtensions(DELIMITERS[i]);
+            Extensions ext = NewExtensions(Delimiters[i]);
             ext.Add("testExt", new ExtensionStub());
             ExtendableQueryParser parser = (ExtendableQueryParser)GetParser(null, ext);
             string field = ext.BuildExtensionField("testExt", "aField");
-            Query query = parser.Parse(String.Format(Locale.ROOT, "{0}:foo bar", field));
+            Query query = parser.Parse(String.Format(Locale.Root, "{0}:foo bar", field));
             AssertTrue("expected instance of BooleanQuery but was " + query.GetType(), query is BooleanQuery);
             BooleanQuery bquery = (BooleanQuery)query;
             BooleanClause[] clauses = bquery.Clauses().ToArray();
@@ -69,13 +69,13 @@ public class TestExtendableQueryParser : TestQueryParser
 
     public virtual void TestExtDefaultField()
     {
-        for (int i = 0; i < DELIMITERS.Length; i++)
+        for (int i = 0; i < Delimiters.Length; i++)
         {
-            Extensions ext = NewExtensions(DELIMITERS[i]);
+            Extensions ext = NewExtensions(Delimiters[i]);
             ext.Add("testExt", new ExtensionStub());
             ExtendableQueryParser parser = (ExtendableQueryParser)GetParser(null, ext);
             string field = ext.BuildExtensionField("testExt");
-            Query parse = parser.Parse(String.Format(Locale.ROOT, "{0}:\"foo \\& bar\"", field));
+            Query parse = parser.Parse(String.Format(Locale.Root, "{0}:\"foo \\& bar\"", field));
             AssertTrue("expected instance of TermQuery but was " + parse.GetType(), parse is TermQuery);
             TermQuery tquery = (TermQuery)parse;
             AssertEquals(GetDefaultField(), tquery.GetTerm().Field());
@@ -90,13 +90,13 @@ public class TestExtendableQueryParser : TestQueryParser
 
     public virtual void TestExtField()
     {
-        for (int i = 0; i < DELIMITERS.Length; i++)
+        for (int i = 0; i < Delimiters.Length; i++)
         {
-            Extensions ext = NewExtensions(DELIMITERS[i]);
+            Extensions ext = NewExtensions(Delimiters[i]);
             ext.Add("testExt", new ExtensionStub());
             ExtendableQueryParser parser = (ExtendableQueryParser)GetParser(null, ext);
             string field = ext.BuildExtensionField("testExt", "afield");
-            Query parse = parser.Parse(String.Format(Locale.ROOT, "{0}:\"foo \\& bar\"", field));
+            Query parse = parser.Parse(String.Format(Locale.Root, "{0}:\"foo \\& bar\"", field));
             AssertTrue("expected instance of TermQuery but was " + parse.GetType(), parse is TermQuery);
             TermQuery tquery = (TermQuery)parse;
             AssertEquals("afield", tquery.GetTerm().Field());

@@ -45,11 +45,11 @@ public class XYDocValuesField : Field
     /// </para>
     /// </summary>
     /// <remarks>@seelucene.geo.XYEncodingUtils#decode(int)</remarks>
-    public static readonly FieldType TYPE = new FieldType();
+    public static readonly FieldType Type = new FieldType();
     static XYDocValuesField()
     {
-        TYPE.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
-        TYPE.Freeze();
+        Type.SetDocValuesType(DocValuesType.SortedNumeric);
+        Type.Freeze();
     }
 
     /// <summary>
@@ -59,7 +59,7 @@ public class XYDocValuesField : Field
     /// <param name="x">x value.</param>
     /// <param name="y">y values.</param>
     /// <exception cref="ArgumentException">if the field name is null or x or y are infinite or NaN.</exception>
-    public XYDocValuesField(string name, float x, float y) : base(name, TYPE)
+    public XYDocValuesField(string name, float x, float y) : base(name, Type)
     {
         SetLocationValue(x, y);
     }
@@ -84,9 +84,9 @@ public class XYDocValuesField : Field
     {
         // dv properties could be "unset", if you e.g. used only StoredField with this same name in the
         // segment.
-        if (fieldInfo.GetDocValuesType() != DocValuesType.NONE && fieldInfo.GetDocValuesType() != TYPE.DocValuesType())
+        if (fieldInfo.GetDocValuesType() != DocValuesType.None && fieldInfo.GetDocValuesType() != Type.DocValuesType())
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with docValuesType=" + fieldInfo.GetDocValuesType() + " but this type has docValuesType=" + TYPE.DocValuesType() + ", is the field really a XYDocValuesField?");
+            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with docValuesType=" + fieldInfo.GetDocValuesType().Name() + " but this type has docValuesType=" + Type.DocValuesType().Name() + ", is the field really a XYDocValuesField?");
         }
     }
 
@@ -114,7 +114,7 @@ public class XYDocValuesField : Field
     /// <see cref="FieldDoc"/> for the hits contains a Double instance with the distance in meters.
     /// </para>
     /// <para>
-    /// If a document is missing the field, then by default it is treated as having <c>double.POSITIVE_INFINITY</c> distance (missing values sort last).
+    /// If a document is missing the field, then by default it is treated as having <c>double.PositiveInfinity</c> distance (missing values sort last).
     /// </para>
     /// <para>
     /// If a document contains multiple values for the field, the <i>closest</i> distance to the

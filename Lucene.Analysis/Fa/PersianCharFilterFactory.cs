@@ -21,7 +21,7 @@ public class PersianCharFilterFactory : CharFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "persian";
+    public static readonly string Name = "persian";
     /// <summary>
     /// Creates a new PersianCharFilterFactory
     /// </summary>

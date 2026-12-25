@@ -30,25 +30,25 @@ internal sealed class LatLonPointQuery : SpatialQuery
     {
         if (geometries != null)
         {
-            if (queryRelation == QueryRelation.WITHIN)
+            if (queryRelation == QueryRelation.Within)
             {
                 foreach (LatLonGeometry geometry in geometries)
                 {
                     if (geometry is Line)
                     {
                         // TODO: line queries do not support within relations
-                        throw new ArgumentException("LatLonPointQuery does not support " + QueryRelation.WITHIN + " queries with line geometries");
+                        throw new ArgumentException("LatLonPointQuery does not support " + QueryRelation.Within.Name() + " queries with line geometries");
                     }
                 }
             }
 
-            if (queryRelation == ShapeField.QueryRelation.CONTAINS)
+            if (queryRelation == ShapeField.QueryRelation.Contains)
             {
                 foreach (LatLonGeometry geometry in geometries)
                 {
                     if ((geometry is Point) == false)
                     {
-                        throw new ArgumentException("LatLonPointQuery does not support " + ShapeField.QueryRelation.CONTAINS + " queries with non-points geometries");
+                        throw new ArgumentException("LatLonPointQuery does not support " + ShapeField.QueryRelation.Contains.Name() + " queries with non-points geometries");
                     }
                 }
             }
@@ -83,15 +83,15 @@ internal sealed class LatLonPointQuery : SpatialQuery
             if (latLowerBound > maxLat || latUpperBound < minLat)
             {
                 // outside of global bounding box range
-                return Relation.CELL_OUTSIDE_QUERY;
+                return Relation.CellOutsideQuery;
             }
 
-            int lonLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, LatLonPoint.BYTES);
-            int lonUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, LatLonPoint.BYTES);
+            int lonLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, LatLonPoint.Bytes);
+            int lonUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, LatLonPoint.Bytes);
             if (lonLowerBound > maxLon || lonUpperBound < minLon)
             {
                 // outside of global bounding box range
-                return Relation.CELL_OUTSIDE_QUERY;
+                return Relation.CellOutsideQuery;
             }
 
             double cellMinLat = DecodeLatitude(latLowerBound);

@@ -51,9 +51,9 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     public virtual void TestDisjunctions()
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term(F1, "lucene")), Occur.SHOULD);
-        bq.Add(new TermQuery(new Term(F2, "lucene")), Occur.SHOULD);
-        bq.Add(new TermQuery(new Term(F2, "search")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term(F1, "lucene")), Occur.Should);
+        bq.Add(new TermQuery(new Term(F2, "lucene")), Occur.Should);
+        bq.Add(new TermQuery(new Term(F2, "search")), Occur.Should);
         Dictionary<int, int> tfs = GetDocCounts(scorerSearcher, bq.Build());
         // 3 documents
         AssertEquals(3, tfs.Count);
@@ -68,11 +68,11 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     public virtual void TestNestedDisjunctions()
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term(F1, "lucene")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term(F1, "lucene")), Occur.Should);
         BooleanQuery.Builder bq2 = new BooleanQuery.Builder();
-        bq2.Add(new TermQuery(new Term(F2, "lucene")), Occur.SHOULD);
-        bq2.Add(new TermQuery(new Term(F2, "search")), Occur.SHOULD);
-        bq.Add(bq2.Build(), Occur.SHOULD);
+        bq2.Add(new TermQuery(new Term(F2, "lucene")), Occur.Should);
+        bq2.Add(new TermQuery(new Term(F2, "search")), Occur.Should);
+        bq.Add(bq2.Build(), Occur.Should);
         Dictionary<int, int> tfs = GetDocCounts(scorerSearcher, bq.Build());
         // 3 documents
         AssertEquals(3, tfs.Count);
@@ -87,8 +87,8 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     public virtual void TestConjunctions()
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term(F2, "lucene")), Occur.MUST);
-        bq.Add(new TermQuery(new Term(F2, "is")), Occur.MUST);
+        bq.Add(new TermQuery(new Term(F2, "lucene")), Occur.Must);
+        bq.Add(new TermQuery(new Term(F2, "is")), Occur.Must);
         Dictionary<int, int> tfs = GetDocCounts(scorerSearcher, bq.Build());
         // 3 documents
         AssertEquals(3, tfs.Count);
@@ -103,8 +103,8 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     internal static Document Doc(string v1, string v2)
     {
         Document doc = new Document();
-        doc.Add(new TextField(F1, v1, Field.Store.YES));
-        doc.Add(new TextField(F2, v2, Field.Store.YES));
+        doc.Add(new TextField(F1, v1, Field.Store.Yes));
+        doc.Add(new TextField(F2, v2, Field.Store.Yes));
         return doc;
     }
 
@@ -208,16 +208,16 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     public virtual void TestDisjunctionMatches()
     {
         BooleanQuery.Builder bq1 = new BooleanQuery.Builder();
-        bq1.Add(new TermQuery(new Term(F1, "lucene")), Occur.SHOULD);
-        bq1.Add(new PhraseQuery(F2, "search", "engine"), Occur.SHOULD);
-        Weight w1 = scorerSearcher.CreateWeight(scorerSearcher.Rewrite(bq1.Build()), ScoreMode.COMPLETE, 1);
+        bq1.Add(new TermQuery(new Term(F1, "lucene")), Occur.Should);
+        bq1.Add(new PhraseQuery(F2, "search", "engine"), Occur.Should);
+        Weight w1 = scorerSearcher.CreateWeight(scorerSearcher.Rewrite(bq1.Build()), ScoreMode.Complete, 1);
         Scorer s1 = w1.Scorer(reader.Leaves()[0]);
         AssertEquals(0, s1.GetEnumerator().NextDoc());
         AssertEquals(2, s1.GetChildren().Count);
         BooleanQuery.Builder bq2 = new BooleanQuery.Builder();
-        bq2.Add(new TermQuery(new Term(F1, "lucene")), Occur.SHOULD);
-        bq2.Add(new PhraseQuery(F2, "search", "library"), Occur.SHOULD);
-        Weight w2 = scorerSearcher.CreateWeight(scorerSearcher.Rewrite(bq2.Build()), ScoreMode.COMPLETE, 1);
+        bq2.Add(new TermQuery(new Term(F1, "lucene")), Occur.Should);
+        bq2.Add(new PhraseQuery(F2, "search", "library"), Occur.Should);
+        Weight w2 = scorerSearcher.CreateWeight(scorerSearcher.Rewrite(bq2.Build()), ScoreMode.Complete, 1);
         Scorer s2 = w2.Scorer(reader.Leaves()[0]);
         AssertEquals(0, s2.GetEnumerator().NextDoc());
         AssertEquals(1, s2.GetChildren().Count);
@@ -226,11 +226,11 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     public virtual void TestMinShouldMatchMatches()
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term(F1, "lucene")), Occur.SHOULD);
-        bq.Add(new TermQuery(new Term(F2, "lucene")), Occur.SHOULD);
-        bq.Add(new PhraseQuery(F2, "search", "library"), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term(F1, "lucene")), Occur.Should);
+        bq.Add(new TermQuery(new Term(F2, "lucene")), Occur.Should);
+        bq.Add(new PhraseQuery(F2, "search", "library"), Occur.Should);
         bq.SetMinimumNumberShouldMatch(2);
-        Weight w = scorerSearcher.CreateWeight(scorerSearcher.Rewrite(bq.Build()), ScoreMode.COMPLETE, 1);
+        Weight w = scorerSearcher.CreateWeight(scorerSearcher.Rewrite(bq.Build()), ScoreMode.Complete, 1);
         Scorer s = w.Scorer(reader.Leaves()[0]);
         AssertEquals(0, s.GetEnumerator().NextDoc());
         AssertEquals(2, s.GetChildren().Count);
@@ -239,11 +239,11 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     public virtual void TestGetChildrenMinShouldMatchSumScorer()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(F2, "nutch")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term(F2, "web")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term(F2, "crawler")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(F2, "nutch")), Occur.Should);
+        query.Add(new TermQuery(new Term(F2, "web")), Occur.Should);
+        query.Add(new TermQuery(new Term(F2, "crawler")), Occur.Should);
         query.SetMinimumNumberShouldMatch(2);
-        query.Add(MatchAllDocsQuery.INSTANCE, Occur.MUST);
+        query.Add(MatchAllDocsQuery.Instance, Occur.Must);
         ScoreSummary scoreSummary = searcher.Search(query.Build(), new ScorerSummarizingCollectorManager());
         AssertEquals(1, scoreSummary.numHits.Get());
         AssertThat(scoreSummary.summaries, EveryItem(EqualTo("ConjunctionScorer\n    MUST ConstantScoreScorer\n    MUST WANDScorer\n            SHOULD TermScorer\n            SHOULD TermScorer\n            SHOULD TermScorer")));
@@ -252,8 +252,8 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     public virtual void TestGetChildrenBoosterScorer()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(F2, "nutch")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term(F2, "miss")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(F2, "nutch")), Occur.Should);
+        query.Add(new TermQuery(new Term(F2, "miss")), Occur.Should);
         ScoreSummary scoreSummary = scorerSearcher.Search(query.Build(), new ScorerSummarizingCollectorManager());
         AssertEquals(1, scoreSummary.numHits.Get());
         MatcherAssert.AssertThat(scoreSummary.summaries, Contains("TermScorer"));
@@ -290,7 +290,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         internal readonly ScoreSummary scoreSummary = new ScoreSummary();
         public virtual ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.Complete;
         }
 
         public virtual ILeafCollector GetLeafCollector(LeafReaderContext context)

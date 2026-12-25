@@ -12,44 +12,44 @@ public enum ScoreMode
     /// <summary>
     /// Produced scorers will allow visiting all matches and get their score.
     /// </summary>
-    COMPLETE,
+    Complete,
     // /**
     //  * Produced scorers will allow visiting all matches but scores won't be available.
     //  */
-    // COMPLETE_NO_SCORES(true, false)
+    // CompleteNoScores(true, false)
     /// <summary>
     /// Produced scorers will allow visiting all matches but scores won't be available.
     /// </summary>
-    COMPLETE_NO_SCORES,
+    CompleteNoScores,
     // /**
     //  * Produced scorers will optionally allow skipping over non-competitive hits using the {@link
     //  * Scorer#setMinCompetitiveScore(float)} API.
     //  */
-    // TOP_SCORES(false, true)
+    // TopScores(false, true)
     /// <summary>
     /// Produced scorers will optionally allow skipping over non-competitive hits using the <c>Scorer.SetMinCompetitiveScore(float)</c> API.
     /// </summary>
-    TOP_SCORES,
+    TopScores,
     // /**
     //  * ScoreMode for top field collectors that can provide their own iterators, to optionally allow to
     //  * skip for non-competitive docs
     //  */
-    // TOP_DOCS(false, false)
+    // TopDocs(false, false)
     /// <summary>
     /// ScoreMode for top field collectors that can provide their own iterators, to optionally allow to
     /// skip for non-competitive docs
     /// </summary>
-    TOP_DOCS,
+    TopDocs,
     // /**
     //  * ScoreMode for top field collectors that can provide their own iterators, to optionally allow to
     //  * skip for non-competitive docs. This mode is used when there is a secondary sort by _score.
     //  */
-    // TOP_DOCS_WITH_SCORES(false, true)
+    // TopDocsWithScores(false, true)
     /// <summary>
     /// ScoreMode for top field collectors that can provide their own iterators, to optionally allow to
     /// skip for non-competitive docs. This mode is used when there is a secondary sort by _score.
     /// </summary>
-    TOP_DOCS_WITH_SCORES
+    TopDocsWithScores
     // --------------------
     // TODO enum body members
     // private final boolean needsScores;
@@ -78,11 +78,11 @@ public static class ScoreModeUtils
 {
     private static Dictionary<ScoreMode, (bool isExhaustive, bool needsScores)> PropMap = new Dictionary<ScoreMode, (bool isExhaustive, bool needsScores)>
     {
-         { ScoreMode.COMPLETE, (true, true) },
-         { ScoreMode.COMPLETE_NO_SCORES, (true, false) },
-         {  ScoreMode.TOP_SCORES, (false, true) },
-         { ScoreMode.TOP_DOCS, (false, false) },
-         {  ScoreMode.TOP_DOCS_WITH_SCORES, (false, true) }
+         { ScoreMode.Complete, (true, true) },
+         { ScoreMode.CompleteNoScores, (true, false) },
+         {  ScoreMode.TopScores, (false, true) },
+         { ScoreMode.TopDocs, (false, false) },
+         {  ScoreMode.TopDocsWithScores, (false, true) }
     };
     /// <summary>
     /// /**

@@ -15,19 +15,19 @@ public sealed class SleepingLockWrapper : FilterDirectory
     /// <summary>
     /// Pass this lockWaitTimeout to try forever to obtain the lock.
     /// </summary>
-    public static readonly long LOCK_OBTAIN_WAIT_FOREVER = -1;
+    public static readonly long LockObtainWaitForever = -1;
     /// <summary>
     /// How long <see cref="ObtainLock"/> waits, in milliseconds, in between attempts to acquire the lock.
     /// </summary>
-    public static readonly long DEFAULT_POLL_INTERVAL = 1000;
+    public static readonly long DefaultPollInterval = 1000;
     private readonly long lockWaitTimeout;
     private readonly long pollInterval;
     /// <summary>
     /// Create a new SleepingLockFactory
     /// </summary>
     /// <param name="delegate">underlying directory to wrap</param>
-    /// <param name="lockWaitTimeout">length of time to wait in milliseconds or <see cref="LOCK_OBTAIN_WAIT_FOREVER"/> to retry forever.</param>
-    public SleepingLockWrapper(Directory @delegate, long lockWaitTimeout) : this(@delegate, lockWaitTimeout, DEFAULT_POLL_INTERVAL)
+    /// <param name="lockWaitTimeout">length of time to wait in milliseconds or <see cref="LockObtainWaitForever"/> to retry forever.</param>
+    public SleepingLockWrapper(Directory @delegate, long lockWaitTimeout) : this(@delegate, lockWaitTimeout, DefaultPollInterval)
     {
     }
 
@@ -35,14 +35,14 @@ public sealed class SleepingLockWrapper : FilterDirectory
     /// Create a new SleepingLockFactory
     /// </summary>
     /// <param name="delegate">underlying directory to wrap</param>
-    /// <param name="lockWaitTimeout">length of time to wait in milliseconds or <see cref="LOCK_OBTAIN_WAIT_FOREVER"/> to retry forever.</param>
+    /// <param name="lockWaitTimeout">length of time to wait in milliseconds or <see cref="LockObtainWaitForever"/> to retry forever.</param>
     /// <param name="pollInterval">poll once per this interval in milliseconds until <c>lockWaitTimeout</c>
     ///     is exceeded.</param>
     public SleepingLockWrapper(Directory @delegate, long lockWaitTimeout, long pollInterval) : base(@delegate)
     {
         this.lockWaitTimeout = lockWaitTimeout;
         this.pollInterval = pollInterval;
-        if (lockWaitTimeout < 0 && lockWaitTimeout != LOCK_OBTAIN_WAIT_FOREVER)
+        if (lockWaitTimeout < 0 && lockWaitTimeout != LockObtainWaitForever)
         {
             throw new ArgumentException("lockWaitTimeout should be LOCK_OBTAIN_WAIT_FOREVER or a non-negative number (got " + lockWaitTimeout + ")");
         }
@@ -82,7 +82,7 @@ public sealed class SleepingLockWrapper : FilterDirectory
                 throw new Util.ThreadInterruptedException(ie);
             }
         }
-        while (sleepCount++ < maxSleepCount || lockWaitTimeout == LOCK_OBTAIN_WAIT_FOREVER);
+        while (sleepCount++ < maxSleepCount || lockWaitTimeout == LockObtainWaitForever);
         // we failed to obtain the lock in the required time
         string reason = "Lock obtain timed out: " + this.ToString() + ": " + failureReason;
         throw new LockObtainFailedException(reason, failureReason);

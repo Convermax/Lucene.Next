@@ -55,7 +55,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedMergeReducesSegments()
     {
         TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
         SegmentCommitInfo segA = NewSegment("forceA", 400);
         SegmentCommitInfo segB = NewSegment("forceB", 300);
         SegmentCommitInfo segC = NewSegment("forceC", 200);
@@ -81,7 +81,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedDeletesMergesRespectThreshold()
     {
         TemporalMergePolicy policy = BuildPolicy().SetForceMergeDeletesPctAllowed(5.0D).DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
         SegmentCommitInfo segA = NewSegment("delA", 100);
         SegmentCommitInfo segB = NewSegment("delB", 100);
         SegmentCommitInfo segC = NewSegment("delC", 100);
@@ -106,7 +106,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedMergeKeepsWindowsDisjoint()
     {
         TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
         SegmentCommitInfo segA1 = NewSegment("bucketA1", 100);
         SegmentCommitInfo segA2 = NewSegment("bucketA2", 100);
         SegmentCommitInfo segB1 = NewSegment("bucketB1", 100);
@@ -144,7 +144,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedDeletesKeepWindowsDisjoint()
     {
         TemporalMergePolicy policy = BuildPolicy().SetForceMergeDeletesPctAllowed(5.0D).DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
         SegmentCommitInfo segA1 = NewSegment("delA1", 100);
         SegmentCommitInfo segA2 = NewSegment("delA2", 100);
         SegmentCommitInfo segB1 = NewSegment("delB1", 100);
@@ -176,8 +176,8 @@ public class TestTemporalMergePolicy : LuceneTestCase
 
     private SegmentCommitInfo NewSegment(string name, int maxDoc)
     {
-        string segmentName = name.StartsWith("_") ? name.ToLowerCase(Locale.ROOT) : "_" + name.ToLowerCase(Locale.ROOT);
-        SegmentInfo info = new SegmentInfo(new ByteBuffersDirectory(), Version.LATEST, Version.LATEST, segmentName, maxDoc, false, true, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        string segmentName = name.StartsWith("_") ? name.ToLowerCase(Locale.Root) : "_" + name.ToLowerCase(Locale.Root);
+        SegmentInfo info = new SegmentInfo(new ByteBuffersDirectory(), Version.Latest, Version.Latest, segmentName, maxDoc, false, true, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.Singleton(IndexFileNames.SegmentFileName(segmentName, "", "si")));
         return new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
     }
@@ -247,7 +247,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
 
         public virtual InfoStream GetInfoStream()
         {
-            return InfoStream.NO_OUTPUT;
+            return InfoStream.NoOutput;
         }
 
         public virtual ISet<SegmentCommitInfo> GetMergingSegments()

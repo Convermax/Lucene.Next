@@ -68,7 +68,7 @@ internal sealed class PackedWriter : PackedInts.Writer
     private void Flush()
     {
         encoder.Encode(nextValues, 0, nextBlocks, 0, iterations);
-        int blockCount = (int)format.ByteCount(PackedInts.VERSION_CURRENT, off, bitsPerValue);
+        int blockCount = (int)format.ByteCount(PackedInts.VersionCurrent, off, bitsPerValue);
         @out.WriteBytes(nextBlocks, blockCount);
         Arrays.Fill(nextValues, 0L);
         off = 0;

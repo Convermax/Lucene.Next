@@ -20,15 +20,15 @@ public sealed class ShingleAnalyzerWrapper : AnalyzerWrapper
     private readonly bool outputUnigrams;
     private readonly bool outputUnigramsIfNoShingles;
     private readonly string fillerToken;
-    public ShingleAnalyzerWrapper(Analyzer defaultAnalyzer) : this(defaultAnalyzer, ShingleFilter.DEFAULT_MAX_SHINGLE_SIZE)
+    public ShingleAnalyzerWrapper(Analyzer defaultAnalyzer) : this(defaultAnalyzer, ShingleFilter.DefaultMaxShingleSize)
     {
     }
 
-    public ShingleAnalyzerWrapper(Analyzer defaultAnalyzer, int maxShingleSize) : this(defaultAnalyzer, ShingleFilter.DEFAULT_MIN_SHINGLE_SIZE, maxShingleSize)
+    public ShingleAnalyzerWrapper(Analyzer defaultAnalyzer, int maxShingleSize) : this(defaultAnalyzer, ShingleFilter.DefaultMinShingleSize, maxShingleSize)
     {
     }
 
-    public ShingleAnalyzerWrapper(Analyzer defaultAnalyzer, int minShingleSize, int maxShingleSize) : this(defaultAnalyzer, minShingleSize, maxShingleSize, ShingleFilter.DEFAULT_TOKEN_SEPARATOR, true, false, ShingleFilter.DEFAULT_FILLER_TOKEN)
+    public ShingleAnalyzerWrapper(Analyzer defaultAnalyzer, int minShingleSize, int maxShingleSize) : this(defaultAnalyzer, minShingleSize, maxShingleSize, ShingleFilter.DefaultTokenSeparator, true, false, ShingleFilter.DefaultFillerToken)
     {
     }
 
@@ -75,7 +75,7 @@ public sealed class ShingleAnalyzerWrapper : AnalyzerWrapper
     /// <summary>
     /// Wraps <see cref="StandardAnalyzer"/>.
     /// </summary>
-    public ShingleAnalyzerWrapper() : this(ShingleFilter.DEFAULT_MIN_SHINGLE_SIZE, ShingleFilter.DEFAULT_MAX_SHINGLE_SIZE)
+    public ShingleAnalyzerWrapper() : this(ShingleFilter.DefaultMinShingleSize, ShingleFilter.DefaultMaxShingleSize)
     {
     }
 

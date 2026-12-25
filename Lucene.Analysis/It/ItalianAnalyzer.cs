@@ -16,29 +16,29 @@ public sealed class ItalianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Italian stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "italian_stop.txt";
-    private static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("c", "l", "all", "dall", "dell", "nell", "sull", "coll", "pell", "gl", "agl", "dagl", "degl", "negl", "sugl", "un", "m", "t", "s", "v", "d"), true));
+    public static readonly string DefaultStopwordFile = "italian_stop.txt";
+    private static readonly CharArraySet DefaultArticles = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("c", "l", "all", "dall", "dell", "nell", "sull", "coll", "pell", "gl", "agl", "dagl", "degl", "negl", "sugl", "un", "m", "t", "s", "v", "d"), true));
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>
     /// <returns>default stop words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
     /// <summary>
-    /// Atomically loads the DEFAULT_STOP_SET in a lazy fashion once the outer class accesses the
+    /// Atomically loads the DefaultStopSet in a lazy fashion once the outer class accesses the
     /// static final set the first time.;
     /// </summary>
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
+                DefaultStopSet = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile));
             }
             catch (IOException ex)
             {
@@ -50,9 +50,9 @@ public sealed class ItalianAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
+    /// Builds an analyzer with the default stop words: <see cref="DefaultStopwordFile"/>.
     /// </summary>
-    public ItalianAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    public ItalianAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {
     }
 
@@ -60,7 +60,7 @@ public sealed class ItalianAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words.
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public ItalianAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public ItalianAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 
@@ -86,7 +86,7 @@ public sealed class ItalianAnalyzer : StopwordAnalyzerBase
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
-        TokenStream result = new ElisionFilter(source, DEFAULT_ARTICLES);
+        TokenStream result = new ElisionFilter(source, DefaultArticles);
         result = new LowerCaseFilter(result);
         result = new StopFilter(result, stopwords);
         if (!stemExclusionSet.IsEmpty())
@@ -97,7 +97,7 @@ public sealed class ItalianAnalyzer : StopwordAnalyzerBase
 
     public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
-        TokenStream result = new ElisionFilter(@in, DEFAULT_ARTICLES);
+        TokenStream result = new ElisionFilter(@in, DefaultArticles);
         result = new LowerCaseFilter(result);
         return result;
     }

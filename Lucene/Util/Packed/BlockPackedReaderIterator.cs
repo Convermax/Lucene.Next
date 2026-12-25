@@ -44,7 +44,7 @@ public sealed class BlockPackedReaderIterator
     /// <param name="blockSize">the number of values of a block, must be equal to the block size of the <see cref="BlockPackedWriter"/> which has been used to write the stream</param>
     public BlockPackedReaderIterator(DataInput @in, int packedIntsVersion, int blockSize, long valueCount)
     {
-        CheckBlockSize(blockSize, MIN_BLOCK_SIZE, MAX_BLOCK_SIZE);
+        CheckBlockSize(blockSize, MinBlockSize, MaxBlockSize);
         this.packedIntsVersion = packedIntsVersion;
         this.blockSize = blockSize;
         this.values = new long[blockSize];
@@ -93,18 +93,18 @@ public sealed class BlockPackedReaderIterator
         while (count >= blockSize)
         {
             int token = @in.ReadByte() & 0xFF;
-            int bitsPerValue = token >>> BPV_SHIFT;
+            int bitsPerValue = token >>> BpvShift;
             if (bitsPerValue > 64)
             {
                 throw new IOException("Corrupted");
             }
 
-            if ((token & MIN_VALUE_EQUALS_0) == 0)
+            if ((token & MinValueEquals0) == 0)
             {
                 ReadVLong(@in);
             }
 
-            long blockBytes = PackedInts.Format.PACKED.ByteCount(packedIntsVersion, blockSize, bitsPerValue);
+            long blockBytes = PackedInts.Format.Packed.ByteCount(packedIntsVersion, blockSize, bitsPerValue);
             SkipBytes(blockBytes);
             ord += blockSize;
             count -= blockSize;
@@ -195,8 +195,8 @@ public sealed class BlockPackedReaderIterator
     private void Refill()
     {
         int token = @in.ReadByte() & 0xFF;
-        bool minEquals0 = (token & MIN_VALUE_EQUALS_0) != 0;
-        int bitsPerValue = token >>> BPV_SHIFT;
+        bool minEquals0 = (token & MinValueEquals0) != 0;
+        int bitsPerValue = token >>> BpvShift;
         if (bitsPerValue > 64)
         {
             throw new IOException("Corrupted");
@@ -211,7 +211,7 @@ public sealed class BlockPackedReaderIterator
         }
         else
         {
-            PackedInts.IDecoder decoder = PackedInts.GetDecoder(PackedInts.Format.PACKED, packedIntsVersion, bitsPerValue);
+            PackedInts.IDecoder decoder = PackedInts.GetDecoder(PackedInts.Format.Packed, packedIntsVersion, bitsPerValue);
             int iterations = blockSize / decoder.ByteValueCount();
             int blocksSize = iterations * decoder.ByteBlockCount();
             if (blocks == null || blocks.Length < blocksSize)
@@ -220,7 +220,7 @@ public sealed class BlockPackedReaderIterator
             }
 
             int valueCount = (int)Math.Min(this.valueCount - ord, blockSize);
-            int blocksCount = (int)PackedInts.Format.PACKED.ByteCount(packedIntsVersion, valueCount, bitsPerValue);
+            int blocksCount = (int)PackedInts.Format.Packed.ByteCount(packedIntsVersion, valueCount, bitsPerValue);
             @in.ReadBytes(blocks, 0, blocksCount);
             decoder.Decode(blocks, 0, values, 0, iterations);
             if (minValue != 0)

@@ -21,7 +21,7 @@ public class GreekLowerCaseFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "greekLowercase";
+    public static readonly string Name = "greekLowercase";
     /// <summary>
     /// Creates a new GreekLowerCaseFilterFactory
     /// </summary>

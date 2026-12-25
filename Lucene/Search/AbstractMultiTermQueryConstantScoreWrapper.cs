@@ -13,7 +13,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
     where Q : MultiTermQuery
 {
     // mtq that matches 16 terms or less will be executed as a regular disjunction
-    internal static readonly int BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD = 16;
+    internal static readonly int BooleanRewriteTermCountThreshold = 16;
     protected readonly Q query;
     protected AbstractMultiTermQueryConstantScoreWrapper(Q query)
     {
@@ -24,10 +24,10 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
     {
         if (query is IAccountable accountable)
         {
-            return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + accountable.RamBytesUsed();
+            return RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + accountable.RamBytesUsed();
         }
 
-        return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.QUERY_DEFAULT_RAM_BYTES_USED;
+        return RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.QueryDefaultRamBytesUsed;
     }
 
     public override string ToString(string field)
@@ -66,7 +66,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
     {
         if (visitor.AcceptField(GetField()))
         {
-            query.Visit(visitor.GetSubVisitor(Occur.FILTER, this));
+            query.Visit(visitor.GetSubVisitor(Occur.Filter, this));
         }
     }
 
@@ -131,7 +131,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
             {
                 TermStates termStates = new TermStates(searcher.GetTopReaderContext());
                 termStates.Register(t.state, context.ord, t.docFreq, t.totalTermFreq);
-                bq.Add(new TermQuery(new Term(this.q.field, t.term), termStates), Occur.SHOULD);
+                bq.Add(new TermQuery(new Term(this.q.field, t.term), termStates), Occur.Should);
             }
 
             Query q = new ConstantScoreQuery(bq.Build());
@@ -141,7 +141,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
 
         private bool CollectTerms(int fieldDocCount, TermsEnum termsEnum, IList<TermAndState> terms)
         {
-            int threshold = Math.Min(BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD, IndexSearcher.GetMaxClauseCount());
+            int threshold = Math.Min(BooleanRewriteTermCountThreshold, IndexSearcher.GetMaxClauseCount());
             for (int i = 0; i < threshold; i++)
             {
                 BytesRef term = termsEnum.Next();

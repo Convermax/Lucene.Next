@@ -21,7 +21,7 @@ public class TestReadOnlyIndex : LuceneTestCase, IDisposable
         Directory directory = NewFSDirectory(indexPath);
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, analyzer);
         Document doc = new Document();
-        doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+        doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         directory.Dispose();

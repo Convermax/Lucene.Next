@@ -24,7 +24,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
         for (int iter = 0; iter < iters; iter++)
         {
             IndexWriter w = null;
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: iter=" + iter);
             }
@@ -32,9 +32,9 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
             try
             {
                 MockAnalyzer analyzer = new MockAnalyzer(Random());
-                analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+                analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
                 IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     // Do this ourselves instead of relying on LTC so
                     // we see incrementing messageID:
@@ -52,7 +52,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 {
                     if (Random().NextBoolean())
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("TEST: addIndexes LR[]");
                         }
@@ -61,7 +61,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                     }
                     else
                     {
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("TEST: addIndexes Directory[]");
                         }
@@ -71,7 +71,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 }
                 else
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: addDocument");
                     }
@@ -119,14 +119,14 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 // System.out.println("numDocs=" + lastNumDocs);
                 dir.SetRandomIOExceptionRateOnOpen(rate);
                 any = true;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: iter=" + iter + ": success");
                 }
             }
             catch (InvalidOperationException ioe)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: iter=" + iter + ": exception");
                     ioe.PrintStackTrace();
@@ -142,7 +142,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
             }
             catch (IOException ioe)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: iter=" + iter + ": exception");
                     ioe.PrintStackTrace();
@@ -167,9 +167,9 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 HashSet<string> files = new HashSet<string>();
                 foreach (string file in dir.ListAll())
                 {
-                    if (file.StartsWith(IndexFileNames.SEGMENTS) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
+                    if (file.StartsWith(IndexFileNames.Segments) || IndexFileNames.CodecFilePattern.Matcher(file).Matches())
                     {
-                        dirCopy.CopyFrom(dir, file, file, IOContext.DEFAULT);
+                        dirCopy.CopyFrom(dir, file, file, IOContext.Default);
                         files.Add(file);
                     }
                 }

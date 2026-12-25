@@ -6,8 +6,8 @@ namespace Lucene.Util.Packed;
 /// </summary>
 internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
 {
-    public static readonly int MAX_SUPPORTED_BITS_PER_VALUE = 32;
-    private static readonly int[] SUPPORTED_BITS_PER_VALUE = new int[]
+    public static readonly int MaxSupportedBitsPerValue = 32;
+    private static readonly int[] SupportedBitsPerValue = new int[]
     {
         1,
         2,
@@ -26,7 +26,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
     };
     public static bool IsSupported(int bitsPerValue)
     {
-        return Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) >= 0;
+        return Arrays.BinarySearch(SupportedBitsPerValue, bitsPerValue) >= 0;
     }
 
     private static int RequiredCapacity(int valueCount, int valuesPerBlock)
@@ -50,7 +50,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
 
     public override long RamBytesUsed()
     {
-        return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int) + RamUsageEstimator.NUM_BYTES_OBJECT_REF) + RamUsageEstimator.SizeOf(blocks);
+        return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(int) + RamUsageEstimator.NumBytesObjectRef) + RamUsageEstimator.SizeOf(blocks);
     }
 
     public override int Get(int index, long[] arr, int off, int len)
@@ -83,7 +83,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         // bulk get
         if (Asserts.Enabled && !(index % valuesPerBlock == 0))
             throw new InvalidOperationException("index%valuesPerBlock==0");
-        PackedInts.IDecoder decoder = BulkOperation.Of(PackedInts.Format.PACKED_SINGLE_BLOCK, bitsPerValue);
+        PackedInts.IDecoder decoder = BulkOperation.Of(PackedInts.Format.PackedSingleBlock, bitsPerValue);
         if (Asserts.Enabled && !(decoder.LongBlockCount() == 1))
             throw new InvalidOperationException("decoder.LongBlockCount()==1");
         if (Asserts.Enabled && !(decoder.LongValueCount() == valuesPerBlock))
@@ -139,7 +139,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         // bulk set
         if (Asserts.Enabled && !(index % valuesPerBlock == 0))
             throw new InvalidOperationException("index%valuesPerBlock==0");
-        BulkOperation op = BulkOperation.Of(PackedInts.Format.PACKED_SINGLE_BLOCK, bitsPerValue);
+        BulkOperation op = BulkOperation.Of(PackedInts.Format.PackedSingleBlock, bitsPerValue);
         if (Asserts.Enabled && !(op.LongBlockCount() == 1))
             throw new InvalidOperationException("op.LongBlockCount()==1");
         if (Asserts.Enabled && !(op.LongValueCount() == valuesPerBlock))

@@ -21,7 +21,7 @@ public class CaseFoldingFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "caseFolding";
+    public static readonly string Name = "caseFolding";
 
     /// <summary>
     /// Creates a new CaseFoldingFilterFactory

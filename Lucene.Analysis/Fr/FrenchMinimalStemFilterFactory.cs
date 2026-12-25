@@ -23,7 +23,7 @@ public class FrenchMinimalStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "frenchMinimalStem";
+    public static readonly string Name = "frenchMinimalStem";
     /// <summary>
     /// Creates a new FrenchMinimalStemFilterFactory
     /// </summary>

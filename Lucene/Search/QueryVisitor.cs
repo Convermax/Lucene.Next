@@ -58,16 +58,16 @@ public abstract class QueryVisitor
     /// Pulls a visitor instance for visiting child clauses of a query
     /// </para>
     /// <para>
-    /// The default implementation returns <c>this</c>, unless <c>occur</c> is equal to <see cref="Lucene.Search.Occur.MUST_NOT"/> in which case it returns <see cref="EMPTY_VISITOR"/>
+    /// The default implementation returns <c>this</c>, unless <c>occur</c> is equal to <see cref="Lucene.Search.Occur.MustNot"/> in which case it returns <see cref="EmptyVisitor"/>
     /// </para>
     /// </summary>
     /// <param name="occur">the relationship between the parent and its children</param>
     /// <param name="parent">the query visited</param>
     public virtual QueryVisitor GetSubVisitor(Occur occur, Query parent)
     {
-        if (occur == Occur.MUST_NOT)
+        if (occur == Occur.MustNot)
         {
-            return EMPTY_VISITOR;
+            return EmptyVisitor;
         }
 
         return this;
@@ -99,7 +99,7 @@ public abstract class QueryVisitor
     /// <summary>
     /// A QueryVisitor implementation that does nothing
     /// </summary>
-    public static readonly QueryVisitor EMPTY_VISITOR = new AnonymousQueryVisitor1();
+    public static readonly QueryVisitor EmptyVisitor = new AnonymousQueryVisitor1();
     private sealed class AnonymousQueryVisitor1 : QueryVisitor
     {
         public override bool AcceptField(string field)

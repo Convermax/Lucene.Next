@@ -34,7 +34,7 @@ public class TestIndexFileDeleter : LuceneTestCase
 
         writer.Dispose();
         // Delete one doc so we get a .del file:
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetUseCompoundFile(true));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance).SetUseCompoundFile(true));
         Term searchTerm = new Term("id", "7");
         writer.DeleteDocuments(searchTerm);
         writer.Dispose();
@@ -107,7 +107,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         CopyFile(dir, cfsFiles1[0], "_3.cfs");
         string[] filesPre = dir.ListAll();
         // Open & close a writer: it should delete the above files and nothing more:
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
         writer.Dispose();
         string[] files2 = dir.ListAll();
         dir.Dispose();
@@ -183,8 +183,8 @@ public class TestIndexFileDeleter : LuceneTestCase
     private void AddDoc(IndexWriter writer, int id)
     {
         Document doc = new Document();
-        doc.Add(NewTextField("content", "aaa", Field.Store.NO));
-        doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.NO));
+        doc.Add(NewTextField("content", "aaa", Field.Store.No));
+        doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.No));
         writer.AddDocument(doc);
     }
 
@@ -196,7 +196,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         // add empty commit
         new IndexWriter(dir, new IndexWriterConfig(null)).Dispose();
         // add a trash unreferenced file
-        dir.CreateOutput("_0.si", IOContext.DEFAULT).Dispose();
+        dir.CreateOutput("_0.si", IOContext.Default).Dispose();
         // start virus scanner
         TestUtil.EnableVirusChecker(dir);
         IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig(null));
@@ -231,12 +231,12 @@ public class TestIndexFileDeleter : LuceneTestCase
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(1, sis.GetGeneration());
         // add trash commit
-        dir.CreateOutput(IndexFileNames.SEGMENTS + "_2", IOContext.DEFAULT).Dispose();
+        dir.CreateOutput(IndexFileNames.Segments + "_2", IOContext.Default).Dispose();
         // ensure inflation
         InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(2, sis.GetGeneration());
         // add another trash commit
-        dir.CreateOutput(IndexFileNames.SEGMENTS + "_4", IOContext.DEFAULT).Dispose();
+        dir.CreateOutput(IndexFileNames.Segments + "_4", IOContext.Default).Dispose();
         InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(4, sis.GetGeneration());
         dir.Dispose();
@@ -253,12 +253,12 @@ public class TestIndexFileDeleter : LuceneTestCase
         InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(0, sis.counter);
         // add trash per-segment file
-        dir.CreateOutput(IndexFileNames.SegmentFileName("_0", "", "foo"), IOContext.DEFAULT).Dispose();
+        dir.CreateOutput(IndexFileNames.SegmentFileName("_0", "", "foo"), IOContext.Default).Dispose();
         // ensure inflation
         InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(1, sis.counter);
         // add trash per-segment file
-        dir.CreateOutput(IndexFileNames.SegmentFileName("_3", "", "foo"), IOContext.DEFAULT).Dispose();
+        dir.CreateOutput(IndexFileNames.SegmentFileName("_3", "", "foo"), IOContext.Default).Dispose();
         InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(4, sis.counter);
         // ensure we write _4 segment next
@@ -287,7 +287,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(1, sis.Info(0).GetNextDelGen());
         // add trash per-segment deletes file
-        dir.CreateOutput(IndexFileNames.FileNameFromGeneration("_0", "del", 2), IOContext.DEFAULT).Dispose();
+        dir.CreateOutput(IndexFileNames.FileNameFromGeneration("_0", "del", 2), IOContext.Default).Dispose();
         // ensure inflation
         InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(3, sis.Info(0).GetNextDelGen());
@@ -304,7 +304,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(1, sis.GetGeneration());
         // add trash file
-        dir.CreateOutput(IndexFileNames.SEGMENTS + "_", IOContext.DEFAULT).Dispose();
+        dir.CreateOutput(IndexFileNames.Segments + "_", IOContext.Default).Dispose();
         // no inflation
         InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(1, sis.GetGeneration());
@@ -323,7 +323,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(1, sis.Info(0).GetNextDelGen());
         // add trash file
-        dir.CreateOutput("_1_A", IOContext.DEFAULT).Dispose();
+        dir.CreateOutput("_1_A", IOContext.Default).Dispose();
         // no inflation
         InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(1, sis.Info(0).GetNextDelGen());
@@ -337,7 +337,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         IList<string> filtered = new List<string>();
         foreach (string file in files)
         {
-            if (IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches() || file.StartsWith(IndexFileNames.SEGMENTS) || file.StartsWith(IndexFileNames.PENDING_SEGMENTS))
+            if (IndexFileNames.CodecFilePattern.Matcher(file).Matches() || file.StartsWith(IndexFileNames.Segments) || file.StartsWith(IndexFileNames.PendingSegments))
             {
                 filtered.Add(file);
             }
@@ -351,7 +351,7 @@ public class TestIndexFileDeleter : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         // disable slow things: we don't rely upon sleeps here.
-        dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+        dir.SetThrottling(MockDirectoryWrapper.Throttling.Never);
         dir.SetUseSlowOpenClosers(false);
         AtomicBoolean doFailExc = new AtomicBoolean();
         dir.FailOn(new AnonymousFailure(doFailExc));
@@ -387,7 +387,7 @@ public class TestIndexFileDeleter : LuceneTestCase
                 else
                 {
                     Document doc = new Document();
-                    doc.Add(NewTextField("field", "some text", Field.Store.NO));
+                    doc.Add(NewTextField("field", "some text", Field.Store.No));
                     w.AddDocument(doc);
                 }
             }
@@ -454,7 +454,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         int iters = AtLeast(10);
         for (int iter = 0; iter < iters; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: iter=" + iter);
             }
@@ -467,7 +467,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
             w.AddDocument(new Document());
             // makes segments_1
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: now commit");
             }
@@ -475,7 +475,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             w.Commit();
             w.AddDocument(new Document());
             doFailExc.Set(true);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: now close");
             }
@@ -483,7 +483,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             try
             {
                 w.Dispose();
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: no exception (ok)");
                 }
@@ -491,7 +491,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             catch (MockDirectoryWrapper.FakeIOException fioe)
             {
                 // good
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: got expected exception:");
                     fioe.PrintStackTrace(JavaSystem.Out);
@@ -501,7 +501,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             {
                 AssertTrue(re.GetCause() is MockDirectoryWrapper.FakeIOException);
                 // good
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: got expected exception:");
                     re.PrintStackTrace(JavaSystem.Out);
@@ -512,9 +512,9 @@ public class TestIndexFileDeleter : LuceneTestCase
             AssertFalse(w.w.IsOpen());
             foreach (string name in dir.ListAll())
             {
-                if (name.StartsWith(IndexFileNames.SEGMENTS))
+                if (name.StartsWith(IndexFileNames.Segments))
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: now read " + name);
                     }

@@ -22,16 +22,16 @@ namespace Lucene.Documents;
 /// <seealso cref="PointValues"/>
 public sealed class FloatField : Field
 {
-    private static readonly FieldType FIELD_TYPE = new FieldType();
-    private static readonly FieldType FIELD_TYPE_STORED;
+    private static readonly FieldType fieldType = new FieldType();
+    private static readonly FieldType FieldTypeStored;
     static FloatField()
     {
-        FIELD_TYPE.SetDimensions(1, sizeof(float));
-        FIELD_TYPE.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
-        FIELD_TYPE.Freeze();
-        FIELD_TYPE_STORED = new FieldType(FIELD_TYPE);
-        FIELD_TYPE_STORED.SetStored(true);
-        FIELD_TYPE_STORED.Freeze();
+        fieldType.SetDimensions(1, sizeof(float));
+        fieldType.SetDocValuesType(DocValuesType.SortedNumeric);
+        fieldType.Freeze();
+        FieldTypeStored = new FieldType(fieldType);
+        FieldTypeStored.SetStored(true);
+        FieldTypeStored.Freeze();
     }
 
     private readonly StoredValue storedValue;
@@ -43,7 +43,7 @@ public sealed class FloatField : Field
     /// <param name="value">the float value</param>
     /// <param name="stored">whether to store the field</param>
     /// <exception cref="ArgumentException">if the field name or value is null.</exception>
-    public FloatField(string name, float value, Field.Store stored) : this(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public FloatField(string name, float value, Field.Store stored) : this(name, value, stored == Field.Store.Yes ? FieldTypeStored : fieldType)
     {
     }
 
@@ -171,7 +171,7 @@ public sealed class FloatField : Field
     /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector)
     {
-        return new SortedNumericSortField(field, SortFieldType.FLOAT, reverse, selector, null);
+        return new SortedNumericSortField(field, SortFieldType.Float, reverse, selector, null);
     }
 
     /// <summary>
@@ -183,6 +183,6 @@ public sealed class FloatField : Field
     /// <param name="missingValue">a sort value to use for documents with no value in the field</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector, float missingValue)
     {
-        return new SortedNumericSortField(field, SortFieldType.FLOAT, reverse, selector, missingValue);
+        return new SortedNumericSortField(field, SortFieldType.Float, reverse, selector, missingValue);
     }
 }

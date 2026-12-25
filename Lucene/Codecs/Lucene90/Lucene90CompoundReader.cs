@@ -46,19 +46,19 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     {
         this.directory = directory;
         this.segmentName = si.name;
-        this.dataFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.DATA_EXTENSION);
-        string entriesFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.ENTRIES_EXTENSION);
+        this.dataFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.DataExtension);
+        string entriesFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.EntriesExtension);
         this.entries = ReadEntries(si.GetId(), directory, entriesFileName);
         // find the last FileEntry in the map (largest offset+length) and add length of codec footer:
-        long expectedLength = entries.Values().Stream().MapToLong((e) => e.offset + e.length).Max().OrElseGet(() => CodecUtil.IndexHeaderLength(Lucene90CompoundFormat.DATA_CODEC, "")) + CodecUtil.FooterLength();
-        handle = directory.OpenInput(dataFileName, IOContext.DEFAULT);
+        long expectedLength = entries.Values().Stream().MapToLong((e) => e.offset + e.length).Max().OrElseGet(() => CodecUtil.IndexHeaderLength(Lucene90CompoundFormat.DataCodec, "")) + CodecUtil.FooterLength();
+        handle = directory.OpenInput(dataFileName, IOContext.Default);
         copies.Add(new Copy(handle, new Dictionary<string, IOContext>()));
         try
         {
-            CodecUtil.CheckIndexHeader(handle, Lucene90CompoundFormat.DATA_CODEC, version, version, si.GetId(), "");
+            CodecUtil.CheckIndexHeader(handle, Lucene90CompoundFormat.DataCodec, version, version, si.GetId(), "");
             // NOTE: data file is too costly to verify checksum against all the bytes on open,
             // but for now we at least verify proper structure of the checksum footer: which looks
-            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
+            // for FooterMagic + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(handle);
             // We also validate length, because e.g. if you strip 16 bytes off the .cfs we otherwise
@@ -86,7 +86,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             Exception priorE = null;
             try
             {
-                version = CodecUtil.CheckIndexHeader(entriesStream, Lucene90CompoundFormat.ENTRY_CODEC, Lucene90CompoundFormat.VERSION_START, Lucene90CompoundFormat.VERSION_CURRENT, segmentID, "");
+                version = CodecUtil.CheckIndexHeader(entriesStream, Lucene90CompoundFormat.EntryCodec, Lucene90CompoundFormat.VersionStart, Lucene90CompoundFormat.VersionCurrent, segmentID, "");
                 mapping = ReadMapping(entriesStream);
             }
             catch (Exception exception)
@@ -147,7 +147,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
         FileEntry? entry = entries.GetOrDefault(id, null);
         if (entry == null)
         {
-            string datFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.DATA_EXTENSION);
+            string datFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.DataExtension);
             throw new FileNotFoundException("No sub-file with id " + id + " found in compound file \"" + datFileName + "\" (fileName=" + name + " files: " + string.Join(',', entries.KeySet()) + ")");
         }
 
@@ -173,7 +173,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             try
             {
                 // without advice, like handle, so inner files advise their own pages
-                data = directory.OpenInput(dataFileName, IOContext.DEFAULT);
+                data = directory.OpenInput(dataFileName, IOContext.Default);
             }
             catch (FileNotFoundException)
             {

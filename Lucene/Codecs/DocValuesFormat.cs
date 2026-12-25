@@ -27,19 +27,19 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.INamedSP
     /// </summary>
     private sealed class Holder
     {
-        private static readonly NamedSPILoader<DocValuesFormat> LOADER = new NamedSPILoader<DocValuesFormat>(typeof(DocValuesFormat));
+        private static readonly NamedSPILoader<DocValuesFormat> loader = new NamedSPILoader<DocValuesFormat>(typeof(DocValuesFormat));
         private Holder()
         {
         }
 
         internal static NamedSPILoader<DocValuesFormat> GetLoader()
         {
-            if (LOADER == null)
+            if (loader == null)
             {
                 throw new InvalidOperationException("You tried to lookup a DocValuesFormat by name before all formats could be initialized. " + "This likely happens if you call DocValuesFormat#forName from a DocValuesFormat's ctor.");
             }
 
-            return LOADER;
+            return loader;
         }
     }
 

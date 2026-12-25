@@ -10,7 +10,7 @@ public class TestTermsHashPerField : LuceneTestCase
         IntBlockPool intBlockPool = new IntBlockPool();
         ByteBlockPool byteBlockPool = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
         ByteBlockPool termBlockPool = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
-        TermsHashPerField hash = new AnonymousTermsHashPerField(1, intBlockPool, byteBlockPool, termBlockPool, Counter.NewCounter(), null, "testfield", IndexOptions.DOCS_AND_FREQS, newCalled, addCalled);
+        TermsHashPerField hash = new AnonymousTermsHashPerField(1, intBlockPool, byteBlockPool, termBlockPool, Counter.NewCounter(), null, "testfield", IndexOptions.DocsAndFreqs, newCalled, addCalled);
         return hash;
     }
 

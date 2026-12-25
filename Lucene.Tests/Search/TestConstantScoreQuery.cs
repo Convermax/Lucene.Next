@@ -65,22 +65,22 @@ public class TestConstantScoreQuery : LuceneTestCase
         Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
         Document doc = new Document();
-        doc.Add(NewStringField("field", "a", Field.Store.NO));
+        doc.Add(NewStringField("field", "a", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("field", "b", Field.Store.NO));
+        doc.Add(NewStringField("field", "b", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         w.Dispose();
         Query filterB = new QueryWrapper(new TermQuery(new Term("field", "b")));
         Query query = new ConstantScoreQuery(filterB);
         IndexSearcher s = NewSearcher(r);
-        Query filtered = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(filterB, Occur.FILTER).Build();
+        Query filtered = new BooleanQuery.Builder().Add(query, Occur.Must).Add(filterB, Occur.Filter).Build();
         // Query for field:b, Filter field:b
         AssertEquals(1, s.Count(filtered));
         Query filterA = new QueryWrapper(new TermQuery(new Term("field", "a")));
         query = new ConstantScoreQuery(filterA);
-        filtered = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(filterB, Occur.FILTER).Build();
+        filtered = new BooleanQuery.Builder().Add(query, Occur.Must).Add(filterB, Occur.Filter).Build();
         // Query field:b, Filter field:a
         AssertEquals(0, s.Count(filtered));
         r.Dispose();
@@ -92,7 +92,7 @@ public class TestConstantScoreQuery : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        Field f = NewTextField("field", "a b", Field.Store.NO);
+        Field f = NewTextField("field", "a b", Field.Store.No);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
@@ -102,7 +102,7 @@ public class TestConstantScoreQuery : LuceneTestCase
         searcher.SetQueryCache(null);
         PhraseQuery pq = new PhraseQuery("field", "a", "b");
         Query q = searcher.Rewrite(new ConstantScoreQuery(pq));
-        Weight weight = searcher.CreateWeight(q, ScoreMode.COMPLETE, 1);
+        Weight weight = searcher.CreateWeight(q, ScoreMode.Complete, 1);
         Scorer scorer = weight.Scorer(searcher.GetIndexReader().Leaves()[0]);
         AssertNotNull(scorer.TwoPhaseIterator());
         reader.Dispose();
@@ -118,7 +118,7 @@ public class TestConstantScoreQuery : LuceneTestCase
         int[] collected = new int[2];
         int[] count = new int[1];
         BulkScorer scorer = new ConstantScoreQuery.ConstantBulkScorer(new CollectOnceBulkScorer((collector) => collector.Collect(new BitSetDocIdStream(docs, 0)), 2), null, 2F);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new StreamCollector(collected, count), null, 0, 8));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.Score(new StreamCollector(collected, count), null, 0, 8));
         AssertArrayEquals(new int[] { 1, 3 }, collected[..count[0]]);
     }
 
@@ -126,7 +126,7 @@ public class TestConstantScoreQuery : LuceneTestCase
     {
         BulkScorer scorer = new ConstantScoreQuery.ConstantBulkScorer(new CollectOnceBulkScorer((collector) => collector.CollectRange(2, 5), 3), null, 2F);
         int[] range = new int[2];
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new RangeCollector(range), null, 0, 8));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.Score(new RangeCollector(range), null, 0, 8));
         AssertArrayEquals(new int[] { 2, 5 }, range);
     }
 
@@ -136,7 +136,7 @@ public class TestConstantScoreQuery : LuceneTestCase
         {
             collector.SetScorer(new UnitScorable());
             collect(collector);
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
 
         public override long Cost()
@@ -198,7 +198,7 @@ public class TestConstantScoreQuery : LuceneTestCase
     public virtual void TestRewriteBubblesUpMatchNoDocsQuery()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        Query query = new ConstantScoreQuery(MatchNoDocsQuery.INSTANCE);
-        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
+        Query query = new ConstantScoreQuery(MatchNoDocsQuery.Instance);
+        AssertEquals(MatchNoDocsQuery.Instance, searcher.Rewrite(query));
     }
 }

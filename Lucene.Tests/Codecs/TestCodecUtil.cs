@@ -148,7 +148,7 @@ public class TestCodecUtil : LuceneTestCase
         IndexOutput output = new ByteBuffersIndexOutput(@out, "temp", "temp");
         CodecUtil.WriteHeader(output, "FooBar", 5);
         output.WriteString("this is the data");
-        CodecUtil.WriteBEInt(output, CodecUtil.FOOTER_MAGIC);
+        CodecUtil.WriteBEInt(output, CodecUtil.FooterMagic);
         CodecUtil.WriteBEInt(output, 0);
         // write a bogus checksum
         CodecUtil.WriteBELong(output, 1234567);
@@ -335,13 +335,13 @@ public class TestCodecUtil : LuceneTestCase
     public virtual void TestRetrieveChecksum()
     {
         Directory dir = NewDirectory();
-        using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("foo", IOContext.Default))
         {
             @out.WriteByte((byte)42);
             CodecUtil.WriteFooter(@out);
         }
 
-        using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+        using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
         {
             // no exception
             CodecUtil.RetrieveChecksum(@in, @in.Length());
@@ -353,7 +353,7 @@ public class TestCodecUtil : LuceneTestCase
             AssertArrayEquals(new Exception[0], exception.GetSuppressed());
         }
 
-        using (IndexOutput @out = dir.CreateOutput("bar", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("bar", IOContext.Default))
         {
             for (int i = 0; i <= CodecUtil.FooterLength(); ++i)
             {
@@ -361,7 +361,7 @@ public class TestCodecUtil : LuceneTestCase
             }
         }
 
-        using (IndexInput @in = dir.OpenInput("bar", IOContext.DEFAULT))
+        using (IndexInput @in = dir.OpenInput("bar", IOContext.Default))
         {
             CorruptIndexException exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length()));
             AssertTrue(exception.GetMessage().Contains("codec footer mismatch"));
@@ -378,7 +378,7 @@ public class TestCodecUtil : LuceneTestCase
     public virtual void TestChecksumEntireFileWithMergeAbort()
     {
         Directory dir = NewDirectory();
-        using (IndexOutput output = dir.CreateOutput("large", IOContext.DEFAULT))
+        using (IndexOutput output = dir.CreateOutput("large", IOContext.Default))
         {
             CodecUtil.WriteHeader(output, "FooBar", 5);
             byte[] data = new byte[128];
@@ -390,11 +390,11 @@ public class TestCodecUtil : LuceneTestCase
             CodecUtil.WriteFooter(output);
         }
 
-        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 0, false, false, null, Collections.EmptyMap<string, string>(), new byte[StringHelper.ID_LENGTH], Collections.EmptyMap<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "test", 0, false, false, null, Collections.EmptyMap<string, string>(), new byte[StringHelper.IdLength], Collections.EmptyMap<string, string>(), null);
         SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         MergePolicy.OneMerge merge = new MergePolicy.OneMerge(ListUtils.Of(sci));
         merge.SetAborted();
-        using (IndexInput input = dir.OpenInput("large", IOContext.DEFAULT))
+        using (IndexInput input = dir.OpenInput("large", IOContext.Default))
         {
             // Use a small abort check interval so the test triggers on a small file
             ExpectThrows<MergePolicy.MergeAbortedException>(typeof(MergePolicy.MergeAbortedException), () => CodecUtil.ChecksumEntireFile(input, merge, 100));
@@ -406,7 +406,7 @@ public class TestCodecUtil : LuceneTestCase
     public virtual void TestChecksumEntireFileWithNonAbortedMerge()
     {
         Directory dir = NewDirectory();
-        using (IndexOutput output = dir.CreateOutput("large", IOContext.DEFAULT))
+        using (IndexOutput output = dir.CreateOutput("large", IOContext.Default))
         {
             CodecUtil.WriteHeader(output, "FooBar", 5);
             byte[] data = new byte[128];
@@ -418,10 +418,10 @@ public class TestCodecUtil : LuceneTestCase
             CodecUtil.WriteFooter(output);
         }
 
-        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 0, false, false, null, Collections.EmptyMap<string, string>(), new byte[StringHelper.ID_LENGTH], Collections.EmptyMap<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "test", 0, false, false, null, Collections.EmptyMap<string, string>(), new byte[StringHelper.IdLength], Collections.EmptyMap<string, string>(), null);
         SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         MergePolicy.OneMerge merge = new MergePolicy.OneMerge(ListUtils.Of(sci));
-        using (IndexInput input = dir.OpenInput("large", IOContext.DEFAULT))
+        using (IndexInput input = dir.OpenInput("large", IOContext.Default))
         {
             CodecUtil.ChecksumEntireFile(input, merge, 100);
         }

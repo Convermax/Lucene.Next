@@ -8,8 +8,8 @@ namespace Lucene.Documents;
 /// </summary>
 internal sealed class DocValuesLongHashSet : IAccountable
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(DocValuesLongHashSet));
-    private static readonly long MISSING = long.MinValue;
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(DocValuesLongHashSet));
+    private static readonly long Missing = long.MinValue;
     internal readonly long[] table;
     internal readonly int mask;
     internal readonly bool hasMissingValue;
@@ -33,7 +33,7 @@ internal sealed class DocValuesLongHashSet : IAccountable
         if (Asserts.Enabled && !(tableSize >= values.Length * 3L / 2))
             throw new InvalidOperationException("tableSize>=values.length*3L/2");
         table = new long[tableSize];
-        Arrays.Fill(table, MISSING);
+        Arrays.Fill(table, Missing);
         mask = tableSize - 1;
         bool hasMissingValue = false;
         int size = 0;
@@ -41,7 +41,7 @@ internal sealed class DocValuesLongHashSet : IAccountable
         long previousValue = long.MinValue;
         foreach (long value in values)
         {
-            if (value == MISSING)
+            if (value == Missing)
             {
                 size += hasMissingValue ? 0 : 1;
                 hasMissingValue = true;
@@ -64,12 +64,12 @@ internal sealed class DocValuesLongHashSet : IAccountable
 
     private bool Add(long l)
     {
-        if (Asserts.Enabled && !(l != MISSING))
+        if (Asserts.Enabled && !(l != Missing))
             throw new InvalidOperationException("l!=MISSING");
         int slot = l.GetHashCode() & mask;
         for (int i = slot; ; i = (i + 1) & mask)
         {
-            if (table[i] == MISSING)
+            if (table[i] == Missing)
             {
                 table[i] = l;
                 return true;
@@ -93,7 +93,7 @@ internal sealed class DocValuesLongHashSet : IAccountable
     /// </summary>
     internal bool Contains(long l)
     {
-        if (l == MISSING)
+        if (l == Missing)
         {
             return hasMissingValue;
         }
@@ -101,7 +101,7 @@ internal sealed class DocValuesLongHashSet : IAccountable
         int slot = l.GetHashCode() & mask;
         for (int i = slot; ; i = (i + 1) & mask)
         {
-            if (table[i] == MISSING)
+            if (table[i] == Missing)
             {
                 return false;
             }
@@ -117,10 +117,10 @@ internal sealed class DocValuesLongHashSet : IAccountable
     /// </summary>
     internal LongStream Stream()
     {
-        LongStream stream = Arrays.Stream(table).Filter((v) => v != MISSING);
+        LongStream stream = Arrays.Stream(table).Filter((v) => v != Missing);
         if (hasMissingValue)
         {
-            stream = LongStream.Concat(LongStream.Of(MISSING), stream);
+            stream = LongStream.Concat(LongStream.Of(Missing), stream);
         }
 
         return stream;
@@ -156,6 +156,6 @@ internal sealed class DocValuesLongHashSet : IAccountable
 
     public long RamBytesUsed()
     {
-        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(table);
+        return BaseRamBytes + RamUsageEstimator.SizeOfObject(table);
     }
 }

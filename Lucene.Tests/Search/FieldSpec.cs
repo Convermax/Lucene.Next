@@ -10,7 +10,7 @@ internal record FieldSpec(string name, FieldSpec.FieldKind kind, IList<BytesRef>
 {
     internal enum FieldKind
     {
-        INDEXED_KEYWORD, DV_KEYWORD, DV_NUMERIC, POINT_LONG,
+        IndexedKeyword, DvKeyword, DvNumeric, PointLong,
     }
 
     internal static FieldSpec Keyword(string name, FieldKind kind, IList<BytesRef> terms)

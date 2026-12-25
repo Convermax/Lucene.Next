@@ -19,7 +19,7 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
         this.numBytesPerDimension = numBytesPerDimension;
         this.comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
         this.numDims = numDims;
-        if (!(queryType == RangeFieldQuery.QueryType.INTERSECTS))
+        if (!(queryType == RangeFieldQuery.QueryType.Intersects))
         {
             throw new NotSupportedException("INTERSECTS is the only query type supported for this field type right now");
         }

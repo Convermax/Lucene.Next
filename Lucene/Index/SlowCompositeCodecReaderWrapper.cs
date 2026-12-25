@@ -341,7 +341,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 if (current.sub != null)
                 {
                     int next = currentIterator.NextDoc();
-                    if (next != NO_MORE_DOCS)
+                    if (next != NoMoreDocs)
                     {
                         ++ord;
                         return doc = current.docStart + next;
@@ -350,8 +350,8 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
                 if (it.MoveNext() == false)
                 {
-                    ord = NO_MORE_DOCS;
-                    return doc = NO_MORE_DOCS;
+                    ord = NoMoreDocs;
+                    return doc = NoMoreDocs;
                 }
 
                 current = it.Current;

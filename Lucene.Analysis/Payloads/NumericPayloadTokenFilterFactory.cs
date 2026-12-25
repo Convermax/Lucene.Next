@@ -21,7 +21,7 @@ public class NumericPayloadTokenFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "numericPayload";
+    public static readonly string Name = "numericPayload";
     private readonly float payload;
     private readonly string typeMatch;
     /// <summary>

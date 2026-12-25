@@ -42,15 +42,15 @@ public class CapitalizationFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "capitalization";
-    public static readonly string KEEP = "keep";
-    public static readonly string KEEP_IGNORE_CASE = "keepIgnoreCase";
-    public static readonly string OK_PREFIX = "okPrefix";
-    public static readonly string MIN_WORD_LENGTH = "minWordLength";
-    public static readonly string MAX_WORD_COUNT = "maxWordCount";
-    public static readonly string MAX_TOKEN_LENGTH = "maxTokenLength";
-    public static readonly string ONLY_FIRST_WORD = "onlyFirstWord";
-    public static readonly string FORCE_FIRST_LETTER = "forceFirstLetter";
+    public static readonly string Name = "capitalization";
+    public static readonly string Keep = "keep";
+    public static readonly string KeepIgnoreCase = "keepIgnoreCase";
+    public static readonly string OkPrefix = "okPrefix";
+    public static readonly string MinWordLength = "minWordLength";
+    public static readonly string MaxWordCount = "maxWordCount";
+    public static readonly string MaxTokenLength = "maxTokenLength";
+    public static readonly string OnlyFirstWord = "onlyFirstWord";
+    public static readonly string ForceFirstLetter = "forceFirstLetter";
     internal CharArraySet keep;
     // for Example: McK
     internal ICollection<char[]> okPrefix = Collections.EmptyList<char[]>();
@@ -66,15 +66,15 @@ public class CapitalizationFilterFactory : TokenFilterFactory
     /// </summary>
     public CapitalizationFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        bool ignoreCase = GetBoolean(args, KEEP_IGNORE_CASE, false);
-        HashSet<string> k = GetSet(args, KEEP);
+        bool ignoreCase = GetBoolean(args, KeepIgnoreCase, false);
+        HashSet<string> k = GetSet(args, Keep);
         if (k != null)
         {
             keep = new CharArraySet(10, ignoreCase);
             keep.AddAll(k);
         }
 
-        k = GetSet(args, OK_PREFIX);
+        k = GetSet(args, OkPrefix);
         if (k != null)
         {
             okPrefix = new List<char[]>();
@@ -84,11 +84,11 @@ public class CapitalizationFilterFactory : TokenFilterFactory
             }
         }
 
-        minWordLength = GetInt(args, MIN_WORD_LENGTH, 0);
-        maxWordCount = GetInt(args, MAX_WORD_COUNT, CapitalizationFilter.DEFAULT_MAX_WORD_COUNT);
-        maxTokenLength = GetInt(args, MAX_TOKEN_LENGTH, CapitalizationFilter.DEFAULT_MAX_TOKEN_LENGTH);
-        onlyFirstWord = GetBoolean(args, ONLY_FIRST_WORD, true);
-        forceFirstLetter = GetBoolean(args, FORCE_FIRST_LETTER, true);
+        minWordLength = GetInt(args, MinWordLength, 0);
+        maxWordCount = GetInt(args, MaxWordCount, CapitalizationFilter.DefaultMaxWordCount);
+        maxTokenLength = GetInt(args, MaxTokenLength, CapitalizationFilter.DefaultMaxTokenLength);
+        onlyFirstWord = GetBoolean(args, OnlyFirstWord, true);
+        forceFirstLetter = GetBoolean(args, ForceFirstLetter, true);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

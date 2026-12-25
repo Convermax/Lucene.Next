@@ -21,18 +21,18 @@ public sealed class Sort
     /// calling <see cref="IndexSearcher.Search(Query, int)">IndexSearcher#search()</see>without a sort criteria,
     /// only with slightly more overhead.
     /// </summary>
-    public static readonly Sort RELEVANCE = new Sort();
+    public static readonly Sort Relevance = new Sort();
     /// <summary>
     /// Represents sorting by index order.
     /// </summary>
-    public static readonly Sort INDEXORDER = new Sort(SortField.FIELD_DOC);
+    public static readonly Sort Indexorder = new Sort(SortField.FieldDoc);
     // internal representation of the sort criteria
     private readonly SortField[] fields;
     /// <summary>
     /// Sorts by computed relevance. This is the same sort criteria as calling <see cref="IndexSearcher.Search(Query, int)">IndexSearcher#search()</see>without a sort criteria, only with
     /// slightly more overhead.
     /// </summary>
-    public Sort() : this(SortField.FIELD_SCORE)
+    public Sort() : this(SortField.FieldScore)
     {
     }
 

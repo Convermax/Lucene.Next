@@ -11,12 +11,12 @@ namespace Lucene.Codecs.UniformSplit.SharedTerms;
 /// and by writing all the fields of a term in the same block line.
 /// </para>
 /// <para>
-/// The <see cref="STUniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see> contains all the
+/// The <see cref="STUniformSplitPostingsFormat.TermsBlocksExtension">block file</see> contains all the
 /// term blocks for all fields. Each block line, for a single term, may have multiple fields <c>Lucene.Index.TermState</c>. The block file also contains the fields metadata at the end
 /// of the file.
 /// </para>
 /// <para>
-/// The <see cref="STUniformSplitPostingsFormat.TERMS_DICTIONARY_EXTENSION">dictionary file</see> contains a
+/// The <see cref="STUniformSplitPostingsFormat.TermsDictionaryExtension">dictionary file</see> contains a
 /// single trie (<c>Lucene.Util.Fst.FST</c> bytes) for all fields.
 /// </para>
 /// <para>
@@ -33,11 +33,11 @@ namespace Lucene.Codecs.UniformSplit.SharedTerms;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class STUniformSplitTermsWriter : UniformSplitTermsWriter
 {
-    public STUniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, BlockEncoder blockEncoder) : this(postingsWriter, state, DEFAULT_TARGET_NUM_BLOCK_LINES, DEFAULT_DELTA_NUM_LINES, blockEncoder)
+    public STUniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, BlockEncoder blockEncoder) : this(postingsWriter, state, DefaultTargetNumBlockLines, DefaultDeltaNumLines, blockEncoder)
     {
     }
 
-    public STUniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder) : this(postingsWriter, state, targetNumBlockLines, deltaNumLines, blockEncoder, FieldMetadata.Serializer.INSTANCE, NAME, VERSION_CURRENT, TERMS_BLOCKS_EXTENSION, TERMS_DICTIONARY_EXTENSION)
+    public STUniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder) : this(postingsWriter, state, targetNumBlockLines, deltaNumLines, blockEncoder, FieldMetadata.Serializer.Instance, FormatName, VersionCurrent, TermsBlocksExtension, TermsDictionaryExtension)
     {
     }
 

@@ -13,33 +13,33 @@ namespace Lucene.Tests.Index;
 
 public class RandomPostingsTester : JUnitAssert
 {
-    private static readonly IIndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
-    private static readonly IntToLongFunction DOC_TO_NORM = (doc) => 1 + (doc & 0x0f);
+    private static readonly IIndexPackageAccess IndexPackageAccess = TestSecrets.GetIndexPackageAccess();
+    private static readonly IntToLongFunction DocToNorm = (doc) => 1 + (doc & 0x0f);
     /// <summary>
     /// Which features to test.
     /// </summary>
     public enum Option
     {
         // Sometimes use .advance():
-        SKIPPING,
+        Skipping,
         // Sometimes reuse the PostingsEnum across terms:
-        REUSE_ENUMS,
+        ReuseEnums,
         // Sometimes pass non-null live docs:
-        LIVE_DOCS,
+        LiveDocs,
         // Sometimes seek to term using previously saved TermState:
-        TERM_STATE,
+        TermState,
         // Sometimes don't fully consume docs from the enum
-        PARTIAL_DOC_CONSUME,
+        PartialDocConsume,
         // Sometimes don't fully consume positions at each doc
-        PARTIAL_POS_CONSUME,
+        PartialPosConsume,
         // Check DocIdSetIterator#intoBitSet
-        INTO_BIT_SET,
+        IntoBitSet,
         // Check PostingsEnum#nextDocsAndFreqs
-        NEXT_DOCS_AND_FREQS,
+        NextDocsAndFreqs,
         // Sometimes check payloads
-        PAYLOADS,
+        Payloads,
         // Test w/ multiple threads
-        THREADS
+        Threads
     }
 
     private readonly long totalPostings = 0;
@@ -55,7 +55,7 @@ public class RandomPostingsTester : JUnitAssert
         fields = new TreeMap<string, SortedDictionary<BytesRef, SeedAndOrd>>();
         this.random = random;
         int numFields = TestUtil.NextInt(random, 1, 5);
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
             JavaSystem.Out.Println("TEST: " + numFields + " fields");
         }
@@ -71,7 +71,7 @@ public class RandomPostingsTester : JUnitAssert
                 continue;
             }
 
-            fieldInfoArray[fieldUpto] = new FieldInfo(field, fieldUpto, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
+            fieldInfoArray[fieldUpto] = new FieldInfo(field, fieldUpto, false, false, true, IndexOptions.DocsAndFreqsAndPositionsAndOffsets, DocValuesType.None, DocValuesSkipIndexType.None, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, false, false);
             fieldUpto++;
             SortedDictionary<BytesRef, SeedAndOrd> postings = new TreeMap<BytesRef, SeedAndOrd>();
             fields.Put(field, postings);
@@ -98,7 +98,7 @@ public class RandomPostingsTester : JUnitAssert
                 }
 
                 seenTerms.Add(term);
-                if (LuceneTestCase.TEST_NIGHTLY && termUpto == 0 && fieldUpto == 1)
+                if (LuceneTestCase.TestNightly && termUpto == 0 && fieldUpto == 1)
                 {
                     // Make 1 big term:
                     term = "big_" + term;
@@ -115,7 +115,7 @@ public class RandomPostingsTester : JUnitAssert
                 }
                 else
                 {
-                    // Very low freq term (don't multiply by RANDOM_MULTIPLIER):
+                    // Very low freq term (don't multiply by RandomMultiplier):
                     term = "verylow_" + term;
                 }
 
@@ -123,10 +123,10 @@ public class RandomPostingsTester : JUnitAssert
                 postings.Put(new BytesRef(term), new SeedAndOrd(termSeed));
                 // NOTE: sort of silly: we enum all the docs just to
                 // get the maxDoc
-                PostingsEnum postingsEnum = GetSeedPostings(term, termSeed, IndexOptions.DOCS, true);
+                PostingsEnum postingsEnum = GetSeedPostings(term, termSeed, IndexOptions.Docs, true);
                 int doc;
                 int lastDoc = 0;
-                while ((doc = postingsEnum.NextDoc()) != PostingsEnum.NO_MORE_DOCS)
+                while ((doc = postingsEnum.NextDoc()) != PostingsEnum.NoMoreDocs)
                 {
                     lastDoc = doc;
                 }
@@ -156,7 +156,7 @@ public class RandomPostingsTester : JUnitAssert
             }
         }
 
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
             JavaSystem.Out.Println("TEST: done init postings; " + allTerms.Count() + " total terms, across " + fieldInfos.Count() + " fields");
         }
@@ -167,18 +167,18 @@ public class RandomPostingsTester : JUnitAssert
         int minDocFreq, maxDocFreq;
         if (term.StartsWith("big_", StringComparison.Ordinal))
         {
-            minDocFreq = LuceneTestCase.RANDOM_MULTIPLIER * 50000;
-            maxDocFreq = LuceneTestCase.RANDOM_MULTIPLIER * 70000;
+            minDocFreq = LuceneTestCase.RandomMultiplier * 50000;
+            maxDocFreq = LuceneTestCase.RandomMultiplier * 70000;
         }
         else if (term.StartsWith("medium_", StringComparison.Ordinal))
         {
-            minDocFreq = LuceneTestCase.RANDOM_MULTIPLIER * 3000;
-            maxDocFreq = LuceneTestCase.RANDOM_MULTIPLIER * 6000;
+            minDocFreq = LuceneTestCase.RandomMultiplier * 3000;
+            maxDocFreq = LuceneTestCase.RandomMultiplier * 6000;
         }
         else if (term.StartsWith("low_", StringComparison.Ordinal))
         {
-            minDocFreq = LuceneTestCase.RANDOM_MULTIPLIER;
-            maxDocFreq = LuceneTestCase.RANDOM_MULTIPLIER * 40;
+            minDocFreq = LuceneTestCase.RandomMultiplier;
+            maxDocFreq = LuceneTestCase.RandomMultiplier * 40;
         }
         else
         {
@@ -235,7 +235,7 @@ public class RandomPostingsTester : JUnitAssert
             fixedPayloads = random.NextBoolean();
             byte[] payloadBytes = new byte[payloadSize];
             payload = new BytesRef(payloadBytes);
-            doPositions = options.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+            doPositions = options.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         }
 
         public override int NextDoc()
@@ -297,7 +297,7 @@ public class RandomPostingsTester : JUnitAssert
             }
             else
             {
-                return docID = NO_MORE_DOCS;
+                return docID = NoMoreDocs;
             }
         }
 
@@ -504,17 +504,17 @@ public class RandomPostingsTester : JUnitAssert
 
         public override bool HasFreqs()
         {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
         }
 
         public override bool HasOffsets()
         {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         }
 
         public override bool HasPositions()
         {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         }
 
         public override bool HasPayloads()
@@ -547,7 +547,7 @@ public class RandomPostingsTester : JUnitAssert
             SortedDictionary<BytesRef, SeedAndOrd> tailMap = terms.TailMap(text);
             if (tailMap.IsEmpty())
             {
-                return SeekStatus.END;
+                return SeekStatus.End;
             }
             else
             {
@@ -555,11 +555,11 @@ public class RandomPostingsTester : JUnitAssert
                 current = iterator.Next();
                 if (tailMap.FirstKey().Equals(text))
                 {
-                    return SeekStatus.FOUND;
+                    return SeekStatus.Found;
                 }
                 else
                 {
-                    return SeekStatus.NOT_FOUND;
+                    return SeekStatus.NotFound;
                 }
             }
         }
@@ -604,25 +604,25 @@ public class RandomPostingsTester : JUnitAssert
 
         public override PostingsEnum Postings(PostingsEnum reuse, int flags)
         {
-            if (PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
+            if (PostingsEnum.FeatureRequested(flags, PostingsEnum.Positions))
             {
-                if (!maxAllowed.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS))
+                if (!maxAllowed.Subsumes(IndexOptions.DocsAndFreqsAndPositions))
                 {
                     return null;
                 }
 
-                if (PostingsEnum.FeatureRequested(flags, PostingsEnum.OFFSETS) && !maxAllowed.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS))
+                if (PostingsEnum.FeatureRequested(flags, PostingsEnum.Offsets) && !maxAllowed.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets))
                 {
                     return null;
                 }
 
-                if (PostingsEnum.FeatureRequested(flags, PostingsEnum.PAYLOADS) && allowPayloads == false)
+                if (PostingsEnum.FeatureRequested(flags, PostingsEnum.Payloads) && allowPayloads == false)
                 {
                     return null;
                 }
             }
 
-            if (PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS) && !maxAllowed.Subsumes(IndexOptions.DOCS_AND_FREQS))
+            if (PostingsEnum.FeatureRequested(flags, PostingsEnum.Freqs) && !maxAllowed.Subsumes(IndexOptions.DocsAndFreqs))
             {
                 return null;
             }
@@ -647,9 +647,9 @@ public class RandomPostingsTester : JUnitAssert
     // randomly index at lower IndexOption
     public virtual FieldsProducer BuildIndex(Codec codec, Directory dir, IndexOptions maxAllowed, bool allowPayloads, bool alwaysTestMax)
     {
-        SegmentInfo segmentInfo = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", maxDoc, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo segmentInfo = new SegmentInfo(dir, Version.Latest, Version.Latest, "_0", maxDoc, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         int maxIndexOption = Arrays.AsList(Enum.GetValues<IndexOptions>()).IndexOf(maxAllowed);
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
             JavaSystem.Out.Println("\nTEST: now build index");
         }
@@ -661,8 +661,8 @@ public class RandomPostingsTester : JUnitAssert
             // Randomly picked the IndexOptions to index this
             // field with:
             IndexOptions indexOptions = Enum.GetValues<IndexOptions>()[alwaysTestMax ? maxIndexOption : TestUtil.NextInt(random, 1, maxIndexOption)];
-            bool doPayloads = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) && allowPayloads;
-            newFieldInfoArray[fieldUpto] = new FieldInfo(oldFieldInfo.name, fieldUpto, false, false, doPayloads, indexOptions, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
+            bool doPayloads = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions) && allowPayloads;
+            newFieldInfoArray[fieldUpto] = new FieldInfo(oldFieldInfo.name, fieldUpto, false, false, doPayloads, indexOptions, DocValuesType.None, DocValuesSkipIndexType.None, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, false, false);
         }
 
         FieldInfos newFieldInfos = new FieldInfos(newFieldInfoArray);
@@ -691,7 +691,7 @@ public class RandomPostingsTester : JUnitAssert
             }
         }
 
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
             JavaSystem.Out.Println("TEST: after indexing: files=");
             foreach (string file in dir.ListAll())
@@ -701,7 +701,7 @@ public class RandomPostingsTester : JUnitAssert
         }
 
         currentFieldInfos = newFieldInfos;
-        SegmentReadState readState = new SegmentReadState(dir, segmentInfo, newFieldInfos, IOContext.DEFAULT);
+        SegmentReadState readState = new SegmentReadState(dir, segmentInfo, newFieldInfos, IOContext.Default);
         return codec.PostingsFormat().FieldsProducer(readState);
     }
 
@@ -719,7 +719,7 @@ public class RandomPostingsTester : JUnitAssert
         {
             if (++doc == segmentInfo.MaxDoc())
             {
-                return doc = NO_MORE_DOCS;
+                return doc = NoMoreDocs;
             }
 
             return doc;
@@ -737,7 +737,7 @@ public class RandomPostingsTester : JUnitAssert
 
         public override int Advance(int target)
         {
-            return doc = target >= segmentInfo.MaxDoc() ? DocIdSetIterator.NO_MORE_DOCS : target;
+            return doc = target >= segmentInfo.MaxDoc() ? DocIdSetIterator.NoMoreDocs : target;
         }
 
         public override bool AdvanceExact(int target)
@@ -748,7 +748,7 @@ public class RandomPostingsTester : JUnitAssert
 
         public override long LongValue()
         {
-            return DOC_TO_NORM(doc);
+            return DocToNorm(doc);
         }
     }
 
@@ -786,9 +786,9 @@ public class RandomPostingsTester : JUnitAssert
 
     private void VerifyEnum(Random random, ThreadState threadState, string field, BytesRef term, TermsEnum termsEnum, IndexOptions maxTestOptions, IndexOptions maxIndexOptions, EnumSet<Option> options, bool alwaysTestMax)
     {
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
-            JavaSystem.Out.Println("  verifyEnum: options=" + JavaText.Format(options) + " maxTestOptions=" + maxTestOptions);
+            JavaSystem.Out.Println("  verifyEnum: options=" + JavaText.Format(options) + " maxTestOptions=" + maxTestOptions.Name());
         }
 
         // Make sure TermsEnum really is positioned on the
@@ -798,36 +798,36 @@ public class RandomPostingsTester : JUnitAssert
         // NOTE: can be empty list if we are using liveDocs:
         SeedPostings expected = GetSeedPostings(term.Utf8ToString(), fields[field][term].seed, maxIndexOptions, true);
         AssertEquals(expected.docFreq, termsEnum.DocFreq());
-        bool allowFreqs = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS) && maxTestOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
+        bool allowFreqs = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs) && maxTestOptions.Subsumes(IndexOptions.DocsAndFreqs);
         bool doCheckFreqs = allowFreqs && (alwaysTestMax || random.NextInt(3) <= 2);
-        bool allowPositions = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) && maxTestOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        bool allowPositions = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions) && maxTestOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         bool doCheckPositions = allowPositions && (alwaysTestMax || random.NextInt(3) <= 2);
-        bool allowOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) && maxTestOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        bool allowOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets) && maxTestOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         bool doCheckOffsets = allowOffsets && (alwaysTestMax || random.NextInt(3) <= 2);
-        bool doCheckPayloads = options.Contains(Option.PAYLOADS) && allowPositions && fieldInfo.HasPayloads() && (alwaysTestMax || random.NextInt(3) <= 2);
+        bool doCheckPayloads = options.Contains(Option.Payloads) && allowPositions && fieldInfo.HasPayloads() && (alwaysTestMax || random.NextInt(3) <= 2);
         PostingsEnum prevPostingsEnum = null;
         PostingsEnum postingsEnum;
         if (!doCheckPositions)
         {
             if (allowPositions && random.NextInt(10) == 7)
             {
-                if (options.Contains(Option.REUSE_ENUMS) && random.NextInt(10) < 9)
+                if (options.Contains(Option.ReuseEnums) && random.NextInt(10) < 9)
                 {
                     prevPostingsEnum = threadState.reusePostingsEnum;
                 }
 
-                int flags = PostingsEnum.POSITIONS;
+                int flags = PostingsEnum.Positions;
                 if (alwaysTestMax || random.NextBoolean())
                 {
-                    flags |= PostingsEnum.OFFSETS;
+                    flags |= PostingsEnum.Offsets;
                 }
 
                 if (alwaysTestMax || random.NextBoolean())
                 {
-                    flags |= PostingsEnum.PAYLOADS;
+                    flags |= PostingsEnum.Payloads;
                 }
 
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("  get DocsEnum (but we won't check positions) flags=" + flags);
                 }
@@ -837,39 +837,39 @@ public class RandomPostingsTester : JUnitAssert
             }
             else
             {
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("  get DocsEnum");
                 }
 
-                if (options.Contains(Option.REUSE_ENUMS) && random.NextInt(10) < 9)
+                if (options.Contains(Option.ReuseEnums) && random.NextInt(10) < 9)
                 {
                     prevPostingsEnum = threadState.reusePostingsEnum;
                 }
 
-                threadState.reusePostingsEnum = termsEnum.Postings(prevPostingsEnum, doCheckFreqs ? PostingsEnum.FREQS : PostingsEnum.NONE);
+                threadState.reusePostingsEnum = termsEnum.Postings(prevPostingsEnum, doCheckFreqs ? PostingsEnum.Freqs : PostingsEnum.None);
                 postingsEnum = threadState.reusePostingsEnum;
             }
         }
         else
         {
-            if (options.Contains(Option.REUSE_ENUMS) && random.NextInt(10) < 9)
+            if (options.Contains(Option.ReuseEnums) && random.NextInt(10) < 9)
             {
                 prevPostingsEnum = threadState.reusePostingsEnum;
             }
 
-            int flags = PostingsEnum.POSITIONS;
+            int flags = PostingsEnum.Positions;
             if (alwaysTestMax || doCheckOffsets || random.NextInt(3) == 1)
             {
-                flags |= PostingsEnum.OFFSETS;
+                flags |= PostingsEnum.Offsets;
             }
 
             if (alwaysTestMax || doCheckPayloads || random.NextInt(3) == 1)
             {
-                flags |= PostingsEnum.PAYLOADS;
+                flags |= PostingsEnum.Payloads;
             }
 
-            if (LuceneTestCase.VERBOSE)
+            if (LuceneTestCase.Verbose)
             {
                 JavaSystem.Out.Println("  get DocsEnum flags=" + flags);
             }
@@ -881,7 +881,7 @@ public class RandomPostingsTester : JUnitAssert
         AssertNotNull("null DocsEnum", postingsEnum);
         int initialDocID = postingsEnum.DocID();
         AssertEquals("initial docID should be -1: " + postingsEnum, -1, initialDocID);
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
             if (prevPostingsEnum == null)
             {
@@ -899,10 +899,10 @@ public class RandomPostingsTester : JUnitAssert
 
         // 10% of the time don't consume all docs:
         int stopAt;
-        if (!alwaysTestMax && options.Contains(Option.PARTIAL_DOC_CONSUME) && expected.docFreq > 1 && random.NextInt(10) == 7)
+        if (!alwaysTestMax && options.Contains(Option.PartialDocConsume) && expected.docFreq > 1 && random.NextInt(10) == 7)
         {
             stopAt = random.NextInt(expected.docFreq - 1);
-            if (LuceneTestCase.VERBOSE)
+            if (LuceneTestCase.Verbose)
             {
                 JavaSystem.Out.Println("  will not consume all docs (" + stopAt + " vs " + expected.docFreq + ")");
             }
@@ -910,7 +910,7 @@ public class RandomPostingsTester : JUnitAssert
         else
         {
             stopAt = expected.docFreq;
-            if (LuceneTestCase.VERBOSE)
+            if (LuceneTestCase.Verbose)
             {
                 JavaSystem.Out.Println("  consume all docs");
             }
@@ -921,13 +921,13 @@ public class RandomPostingsTester : JUnitAssert
         int skipInc = expected.docFreq / numSkips;
         int skipDocInc = maxDoc / numSkips;
         // Sometimes do 100% skipping:
-        bool doAllSkipping = options.Contains(Option.SKIPPING) && random.NextInt(7) == 1;
+        bool doAllSkipping = options.Contains(Option.Skipping) && random.NextInt(7) == 1;
         double freqAskChance = alwaysTestMax ? 1.0 : random.NextDouble();
         double payloadCheckChance = alwaysTestMax ? 1.0 : random.NextDouble();
         double offsetCheckChance = alwaysTestMax ? 1.0 : random.NextDouble();
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
-            if (options.Contains(Option.SKIPPING))
+            if (options.Contains(Option.Skipping))
             {
                 JavaSystem.Out.Println("  skipChance=" + skipChance + " numSkips=" + numSkips);
             }
@@ -958,15 +958,15 @@ public class RandomPostingsTester : JUnitAssert
             {
                 if (stopAt == expected.docFreq)
                 {
-                    AssertEquals("DocsEnum should have ended but didn't", PostingsEnum.NO_MORE_DOCS, postingsEnum.NextDoc());
-                    // Common bug is to forget to set this.doc=NO_MORE_DOCS in the enum!:
-                    AssertEquals("DocsEnum should have ended but didn't", PostingsEnum.NO_MORE_DOCS, postingsEnum.DocID());
+                    AssertEquals("DocsEnum should have ended but didn't", PostingsEnum.NoMoreDocs, postingsEnum.NextDoc());
+                    // Common bug is to forget to set this.doc=NoMoreDocs in the enum!:
+                    AssertEquals("DocsEnum should have ended but didn't", PostingsEnum.NoMoreDocs, postingsEnum.DocID());
                 }
 
                 break;
             }
 
-            if (options.Contains(Option.SKIPPING) && (doAllSkipping || random.NextDouble() <= skipChance))
+            if (options.Contains(Option.Skipping) && (doAllSkipping || random.NextDouble() <= skipChance))
             {
                 int targetDocID = -1;
                 if (expected.upto < stopAt && random.NextBoolean())
@@ -975,7 +975,7 @@ public class RandomPostingsTester : JUnitAssert
                     int skipCount = TestUtil.NextInt(random, 1, skipInc);
                     for (int skip = 0; skip < skipCount; skip++)
                     {
-                        if (expected.NextDoc() == PostingsEnum.NO_MORE_DOCS)
+                        if (expected.NextDoc() == PostingsEnum.NoMoreDocs)
                         {
                             break;
                         }
@@ -994,18 +994,18 @@ public class RandomPostingsTester : JUnitAssert
 
                 if (expected.upto >= stopAt)
                 {
-                    int target = random.NextBoolean() ? maxDoc : PostingsEnum.NO_MORE_DOCS;
-                    if (LuceneTestCase.VERBOSE)
+                    int target = random.NextBoolean() ? maxDoc : PostingsEnum.NoMoreDocs;
+                    if (LuceneTestCase.Verbose)
                     {
                         JavaSystem.Out.Println("  now advance to end (target=" + target + ")");
                     }
 
-                    AssertEquals("DocsEnum should have ended but didn't", PostingsEnum.NO_MORE_DOCS, postingsEnum.Advance(target));
+                    AssertEquals("DocsEnum should have ended but didn't", PostingsEnum.NoMoreDocs, postingsEnum.Advance(target));
                     break;
                 }
                 else
                 {
-                    if (LuceneTestCase.VERBOSE)
+                    if (LuceneTestCase.Verbose)
                     {
                         if (targetDocID != -1)
                         {
@@ -1024,14 +1024,14 @@ public class RandomPostingsTester : JUnitAssert
             else
             {
                 expected.NextDoc();
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("  now nextDoc to " + expected.DocID() + " (" + expected.upto + " of " + stopAt + ")");
                 }
 
                 int docID = postingsEnum.NextDoc();
                 AssertEquals("docID is wrong", expected.DocID(), docID);
-                if (docID == PostingsEnum.NO_MORE_DOCS)
+                if (docID == PostingsEnum.NoMoreDocs)
                 {
                     break;
                 }
@@ -1039,7 +1039,7 @@ public class RandomPostingsTester : JUnitAssert
 
             if (doCheckFreqs && random.NextDouble() <= freqAskChance)
             {
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("    now freq()=" + expected.Freq());
                 }
@@ -1052,7 +1052,7 @@ public class RandomPostingsTester : JUnitAssert
             {
                 int freq = postingsEnum.Freq();
                 int numPosToConsume;
-                if (!alwaysTestMax && options.Contains(Option.PARTIAL_POS_CONSUME) && random.NextInt(5) == 1)
+                if (!alwaysTestMax && options.Contains(Option.PartialPosConsume) && random.NextInt(5) == 1)
                 {
                     numPosToConsume = random.NextInt(freq);
                 }
@@ -1064,7 +1064,7 @@ public class RandomPostingsTester : JUnitAssert
                 for (int i = 0; i < numPosToConsume; i++)
                 {
                     int pos = expected.NextPosition();
-                    if (LuceneTestCase.VERBOSE)
+                    if (LuceneTestCase.Verbose)
                     {
                         JavaSystem.Out.Println("    now nextPosition to " + pos);
                     }
@@ -1075,7 +1075,7 @@ public class RandomPostingsTester : JUnitAssert
                         BytesRef expectedPayload = expected.GetPayload();
                         if (random.NextDouble() <= payloadCheckChance)
                         {
-                            if (LuceneTestCase.VERBOSE)
+                            if (LuceneTestCase.Verbose)
                             {
                                 JavaSystem.Out.Println("      now check expectedPayload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
                             }
@@ -1101,7 +1101,7 @@ public class RandomPostingsTester : JUnitAssert
                         }
                         else
                         {
-                            if (LuceneTestCase.VERBOSE)
+                            if (LuceneTestCase.Verbose)
                             {
                                 JavaSystem.Out.Println("      skip check payload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
                             }
@@ -1112,7 +1112,7 @@ public class RandomPostingsTester : JUnitAssert
                     {
                         if (random.NextDouble() <= offsetCheckChance)
                         {
-                            if (LuceneTestCase.VERBOSE)
+                            if (LuceneTestCase.Verbose)
                             {
                                 JavaSystem.Out.Println("      now check offsets: startOff=" + expected.StartOffset() + " endOffset=" + expected.EndOffset());
                             }
@@ -1122,15 +1122,15 @@ public class RandomPostingsTester : JUnitAssert
                         }
                         else
                         {
-                            if (LuceneTestCase.VERBOSE)
+                            if (LuceneTestCase.Verbose)
                             {
                                 JavaSystem.Out.Println("      skip check offsets");
                             }
                         }
                     }
-                    else if (!fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS))
+                    else if (!fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets))
                     {
-                        if (LuceneTestCase.VERBOSE)
+                        if (LuceneTestCase.Verbose)
                         {
                             JavaSystem.Out.Println("      now check offsets are -1");
                         }
@@ -1142,12 +1142,12 @@ public class RandomPostingsTester : JUnitAssert
             }
         }
 
-        if (options.Contains(Option.SKIPPING))
+        if (options.Contains(Option.Skipping))
         {
             IntToLongFunction docToNorm;
             if (fieldInfo.HasNorms())
             {
-                docToNorm = DOC_TO_NORM;
+                docToNorm = DocToNorm;
             }
             else
             {
@@ -1157,18 +1157,18 @@ public class RandomPostingsTester : JUnitAssert
             // First check impacts and block uptos
             int max = -1;
             IList<Impact> impactsCopy = null;
-            int flags = PostingsEnum.FREQS;
+            int flags = PostingsEnum.Freqs;
             if (doCheckPositions)
             {
-                flags |= (ushort)PostingsEnum.POSITIONS;
+                flags |= (ushort)PostingsEnum.Positions;
                 if (doCheckOffsets)
                 {
-                    flags |= (ushort)PostingsEnum.OFFSETS;
+                    flags |= (ushort)PostingsEnum.Offsets;
                 }
 
                 if (doCheckPayloads)
                 {
-                    flags |= (ushort)PostingsEnum.PAYLOADS;
+                    flags |= (ushort)PostingsEnum.Payloads;
                 }
             }
 
@@ -1177,7 +1177,7 @@ public class RandomPostingsTester : JUnitAssert
             for (int doc = impactsEnum.NextDoc(); ; doc = impactsEnum.NextDoc())
             {
                 AssertEquals(postings.NextDoc(), doc);
-                if (doc == DocIdSetIterator.NO_MORE_DOCS)
+                if (doc == DocIdSetIterator.NoMoreDocs)
                 {
                     break;
                 }
@@ -1204,7 +1204,7 @@ public class RandomPostingsTester : JUnitAssert
                 {
                     impactsEnum.AdvanceShallow(doc);
                     Impacts impacts = impactsEnum.GetImpacts();
-                    INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, doc);
+                    IndexPackageAccess.CheckImpacts(impacts, doc);
                     impactsCopy = CopyOf(impacts.GetImpacts(0));
                 }
 
@@ -1236,17 +1236,17 @@ public class RandomPostingsTester : JUnitAssert
                 else
                 {
                     advance = true;
-                    int delta = Math.Min(1 + random.NextInt(512), DocIdSetIterator.NO_MORE_DOCS - doc);
+                    int delta = Math.Min(1 + random.NextInt(512), DocIdSetIterator.NoMoreDocs - doc);
                     target = impactsEnum.DocID() + delta;
                 }
 
                 if (target > max && random.NextBoolean())
                 {
-                    int delta = Math.Min(random.NextInt(512), DocIdSetIterator.NO_MORE_DOCS - target);
+                    int delta = Math.Min(random.NextInt(512), DocIdSetIterator.NoMoreDocs - target);
                     max = target + delta;
                     impactsEnum.AdvanceShallow(target);
                     Impacts impacts = impactsEnum.GetImpacts();
-                    INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, target);
+                    IndexPackageAccess.CheckImpacts(impacts, target);
                     impactsCopy = Collections.SingletonList(new Impact(int.MaxValue, 1L));
                     for (int level = 0; level < impacts.NumLevels(); ++level)
                     {
@@ -1268,7 +1268,7 @@ public class RandomPostingsTester : JUnitAssert
                 }
 
                 AssertEquals(postings.Advance(target), doc);
-                if (doc == DocIdSetIterator.NO_MORE_DOCS)
+                if (doc == DocIdSetIterator.NoMoreDocs)
                 {
                     break;
                 }
@@ -1293,10 +1293,10 @@ public class RandomPostingsTester : JUnitAssert
 
                 if (doc > max)
                 {
-                    int delta = Math.Min(1 + random.NextInt(512), DocIdSetIterator.NO_MORE_DOCS - doc);
+                    int delta = Math.Min(1 + random.NextInt(512), DocIdSetIterator.NoMoreDocs - doc);
                     max = doc + delta;
                     Impacts impacts = impactsEnum.GetImpacts();
-                    INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, doc);
+                    IndexPackageAccess.CheckImpacts(impacts, doc);
                     impactsCopy = Collections.SingletonList(new Impact(int.MaxValue, 1L));
                     for (int level = 0; level < impacts.NumLevels(); ++level)
                     {
@@ -1320,20 +1320,20 @@ public class RandomPostingsTester : JUnitAssert
             }
         }
 
-        if (options.Contains(Option.INTO_BIT_SET))
+        if (options.Contains(Option.IntoBitSet))
         {
-            int flags = PostingsEnum.FREQS;
+            int flags = PostingsEnum.Freqs;
             if (doCheckPositions)
             {
-                flags |= PostingsEnum.POSITIONS;
+                flags |= PostingsEnum.Positions;
                 if (doCheckOffsets)
                 {
-                    flags |= PostingsEnum.OFFSETS;
+                    flags |= PostingsEnum.Offsets;
                 }
 
                 if (doCheckPayloads)
                 {
-                    flags |= PostingsEnum.PAYLOADS;
+                    flags |= PostingsEnum.Payloads;
                 }
             }
 
@@ -1361,7 +1361,7 @@ public class RandomPostingsTester : JUnitAssert
 
                 AssertEquals(set1, set2);
                 AssertEquals(pe1.DocID(), pe2.DocID());
-                if (pe1.DocID() == DocIdSetIterator.NO_MORE_DOCS)
+                if (pe1.DocID() == DocIdSetIterator.NoMoreDocs)
                 {
                     break;
                 }
@@ -1371,20 +1371,20 @@ public class RandomPostingsTester : JUnitAssert
             }
         }
 
-        if (options.Contains(Option.NEXT_DOCS_AND_FREQS))
+        if (options.Contains(Option.NextDocsAndFreqs))
         {
-            int flags = PostingsEnum.FREQS;
+            int flags = PostingsEnum.Freqs;
             if (doCheckPositions)
             {
-                flags |= PostingsEnum.POSITIONS;
+                flags |= PostingsEnum.Positions;
                 if (doCheckOffsets)
                 {
-                    flags |= PostingsEnum.OFFSETS;
+                    flags |= PostingsEnum.Offsets;
                 }
 
                 if (doCheckPayloads)
                 {
-                    flags |= PostingsEnum.PAYLOADS;
+                    flags |= PostingsEnum.Payloads;
                 }
             }
 
@@ -1431,7 +1431,7 @@ public class RandomPostingsTester : JUnitAssert
                     }
 
                     AssertEquals(pe1.DocID(), pe2.DocID());
-                    if (pe1.DocID() == DocIdSetIterator.NO_MORE_DOCS)
+                    if (pe1.DocID() == DocIdSetIterator.NoMoreDocs)
                     {
                         break;
                     }
@@ -1494,9 +1494,9 @@ public class RandomPostingsTester : JUnitAssert
 
     public virtual void TestTerms(Fields fieldsSource, EnumSet<Option> options, IndexOptions maxTestOptions, IndexOptions maxIndexOptions, bool alwaysTestMax)
     {
-        if (false && options.Contains(Option.THREADS))
+        if (false && options.Contains(Option.Threads))
         {
-            int numThreads = LuceneTestCase.TEST_NIGHTLY ? TestUtil.NextInt(random, 2, 5) : 2;
+            int numThreads = LuceneTestCase.TestNightly ? TestUtil.NextInt(random, 2, 5) : 2;
             ThreadWrapper[] threads = new ThreadWrapper[numThreads];
             for (int threadUpto = 0; threadUpto < numThreads; threadUpto++)
             {
@@ -1535,7 +1535,7 @@ public class RandomPostingsTester : JUnitAssert
             {
                 // Seek by random field+term:
                 fieldAndTerm = allTerms[upto++];
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     if (useTermOrd)
                     {
@@ -1552,7 +1552,7 @@ public class RandomPostingsTester : JUnitAssert
                 // Seek by previous saved TermState
                 int idx = random.NextInt(termStates.Count);
                 fieldAndTerm = termStateTerms[idx];
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: seek using TermState to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString());
                 }
@@ -1615,7 +1615,7 @@ public class RandomPostingsTester : JUnitAssert
             }
 
             bool savedTermState = false;
-            if (options.Contains(Option.TERM_STATE) && !useTermState && random.NextInt(5) == 1)
+            if (options.Contains(Option.TermState) && !useTermState && random.NextInt(5) == 1)
             {
                 // Save away this TermState:
                 termStates.Add(termsEnum.TermState());
@@ -1625,7 +1625,7 @@ public class RandomPostingsTester : JUnitAssert
 
             VerifyEnum(random, threadState, fieldAndTerm.field, fieldAndTerm.term, termsEnum, maxTestOptions, maxIndexOptions, options, alwaysTestMax);
             // Sometimes save term state after pulling the enum:
-            if (options.Contains(Option.TERM_STATE) && !useTermState && !savedTermState && random.NextInt(5) == 1)
+            if (options.Contains(Option.TermState) && !useTermState && !savedTermState && random.NextInt(5) == 1)
             {
                 // Save away this TermState:
                 termStates.Add(termsEnum.TermState());
@@ -1638,7 +1638,7 @@ public class RandomPostingsTester : JUnitAssert
             if (alwaysTestMax || random.NextInt(10) == 7)
             {
                 // Try same term again
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("TEST: try enum again on same term");
                 }
@@ -1653,9 +1653,9 @@ public class RandomPostingsTester : JUnitAssert
             while (true)
             {
                 Automaton a = AutomatonTestUtil.RandomAutomaton(random);
-                a = Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+                a = Operations.Determinize(a, Operations.DefaultDeterminizeWorkLimit);
                 CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
-                if (ca.type != CompiledAutomaton.AutomatonType.NORMAL)
+                if (ca.type != CompiledAutomaton.AutomatonType.Normal)
                 {
                     // Keep retrying until we get an A that will really "use" the PF's intersect code:
                     continue;
@@ -1754,7 +1754,7 @@ public class RandomPostingsTester : JUnitAssert
             if (withPayloads)
             {
                 // If we indexed w/ payloads, also test enums w/o accessing payloads:
-                TestTerms(fieldsProducer, EnumSet<Option>.ComplementOf(EnumSet<Option>.Of(Option.PAYLOADS)), allOptions[i], options, true);
+                TestTerms(fieldsProducer, EnumSet<Option>.ComplementOf(EnumSet<Option>.Of(Option.Payloads)), allOptions[i], options, true);
             }
         }
 

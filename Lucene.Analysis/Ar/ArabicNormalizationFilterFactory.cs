@@ -21,7 +21,7 @@ public class ArabicNormalizationFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "arabicNormalization";
+    public static readonly string Name = "arabicNormalization";
     /// <summary>
     /// Creates a new ArabicNormalizationFilterFactory
     /// </summary>

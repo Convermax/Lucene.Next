@@ -79,7 +79,7 @@ public abstract class PointsWriter : IDisposable
         {
             // Forces this segment's PointsReader to always visit all docs +
             // values:
-            return PointValues.Relation.CELL_CROSSES_QUERY;
+            return PointValues.Relation.CellCrossesQuery;
         }
 
         public override void Grow(int count)

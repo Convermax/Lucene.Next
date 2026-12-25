@@ -13,7 +13,7 @@ namespace Lucene.Codecs.SimpleText;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextNormsFormat : NormsFormat
 {
-    private static readonly string NORMS_SEG_EXTENSION = "len";
+    private static readonly string NormsSegExtension = "len";
     public override NormsConsumer NormsConsumer(SegmentWriteState state)
     {
         return new SimpleTextNormsConsumer(state);
@@ -40,7 +40,7 @@ public class SimpleTextNormsFormat : NormsFormat
         {
             // All we do is change the extension from .dat -> .len;
             // otherwise this is a normal simple doc values file:
-            impl = new SimpleTextDocValuesReader(state, NORMS_SEG_EXTENSION);
+            impl = new SimpleTextDocValuesReader(state, NormsSegExtension);
         }
 
         public override NumericDocValues GetNorms(FieldInfo field)
@@ -80,7 +80,7 @@ public class SimpleTextNormsFormat : NormsFormat
         {
             // All we do is change the extension from .dat -> .len;
             // otherwise this is a normal simple doc values file:
-            impl = new SimpleTextDocValuesWriter(state, NORMS_SEG_EXTENSION);
+            impl = new SimpleTextDocValuesWriter(state, NormsSegExtension);
         }
 
         public override void AddNormsField(FieldInfo field, NormsProducer normsProducer)

@@ -26,16 +26,16 @@ public sealed class ShapeField
     /// <summary>
     /// vertex coordinates are encoded as 4 byte integers
     /// </summary>
-    internal static readonly int BYTES = sizeof(int);
+    internal static readonly int Bytes = sizeof(int);
     /// <summary>
     /// tessellated triangles are seven dimensions; the first four are the bounding box index
     /// dimensions
     /// </summary>
-    internal static readonly FieldType TYPE = new FieldType();
+    internal static readonly FieldType type = new FieldType();
     static ShapeField()
     {
-        TYPE.SetDimensions(7, 4, BYTES);
-        TYPE.Freeze();
+        type.SetDimensions(7, 4, Bytes);
+        type.Freeze();
     }
 
     // no instance:
@@ -52,7 +52,7 @@ public sealed class ShapeField
         /// <summary>
         /// constructor for points and lines
         /// </summary>
-        internal Triangle(string name, int aXencoded, int aYencoded, int bXencoded, int bYencoded, int cXencoded, int cYencoded) : base(name, TYPE)
+        internal Triangle(string name, int aXencoded, int aYencoded, int bXencoded, int bYencoded, int cXencoded, int cYencoded) : base(name, ShapeField.type)
         {
             SetTriangleValue(aXencoded, aYencoded, true, bXencoded, bYencoded, true, cXencoded, cYencoded, true);
         }
@@ -60,7 +60,7 @@ public sealed class ShapeField
         /// <summary>
         /// xtor from a given Tessellated Triangle object
         /// </summary>
-        internal Triangle(string name, Tessellator.Triangle t) : base(name, TYPE)
+        internal Triangle(string name, Tessellator.Triangle t) : base(name, ShapeField.type)
         {
             SetTriangleValue(t.GetEncodedX(0), t.GetEncodedY(0), t.IsEdgefromPolygon(0), t.GetEncodedX(1), t.GetEncodedY(1), t.IsEdgefromPolygon(1), t.GetEncodedX(2), t.GetEncodedY(2), t.IsEdgefromPolygon(2));
         }
@@ -73,7 +73,7 @@ public sealed class ShapeField
             byte[] bytes;
             if (fieldsData == null)
             {
-                bytes = new byte[7 * BYTES];
+                bytes = new byte[7 * Bytes];
                 fieldsData = new BytesRef(bytes);
             }
             else
@@ -93,29 +93,29 @@ public sealed class ShapeField
         /// <summary>
         /// used for INTERSECT Queries
         /// </summary>
-        INTERSECTS,
+        Intersects,
         /// <summary>
         /// used for WITHIN Queries
         /// </summary>
-        WITHIN,
+        Within,
         /// <summary>
         /// used for DISJOINT Queries
         /// </summary>
-        DISJOINT,
+        Disjoint,
         /// <summary>
         /// used for CONTAINS Queries
         /// </summary>
-        CONTAINS
+        Contains
     }
 
-    private const int MINY_MINX_MAXY_MAXX_Y_X = 0;
-    private const int MINY_MINX_Y_X_MAXY_MAXX = 1;
-    private const int MAXY_MINX_Y_X_MINY_MAXX = 2;
-    private const int MAXY_MINX_MINY_MAXX_Y_X = 3;
-    private const int Y_MINX_MINY_X_MAXY_MAXX = 4;
-    private const int Y_MINX_MINY_MAXX_MAXY_X = 5;
-    private const int MAXY_MINX_MINY_X_Y_MAXX = 6;
-    private const int MINY_MINX_Y_MAXX_MAXY_X = 7;
+    private const int MinyMinxMaxyMaxxYX = 0;
+    private const int MinyMinxYXMaxyMaxx = 1;
+    private const int MaxyMinxYXMinyMaxx = 2;
+    private const int MaxyMinxMinyMaxxYX = 3;
+    private const int YMinxMinyXMaxyMaxx = 4;
+    private const int YMinxMinyMaxxMaxyX = 5;
+    private const int MaxyMinxMinyXYMaxx = 6;
+    private const int MinyMinxYMaxxMaxyX = 7;
     /// <summary>
     /// A triangle is encoded using 6 points and an extra point with encoded information in three bits
     /// of how to reconstruct it. Triangles are encoded with CCW orientation and might be rotated to
@@ -124,7 +124,7 @@ public sealed class ShapeField
     /// </summary>
     public static void EncodeTriangle(byte[] bytes, int aY, int aX, bool ab, int bY, int bX, bool bc, int cY, int cX, bool ca)
     {
-        if (Asserts.Enabled && !(bytes.Length == 7 * BYTES))
+        if (Asserts.Enabled && !(bytes.Length == 7 * Bytes))
             throw new InvalidOperationException("bytes.length==7*BYTES");
         // rotate edges and place minX at the beginning
         if (bX < aX || cX < aX)
@@ -221,19 +221,19 @@ public sealed class ShapeField
             {
                 y = cY;
                 x = cX;
-                bits = MINY_MINX_MAXY_MAXX_Y_X;
+                bits = MinyMinxMaxyMaxxYX;
             }
             else if (maxY == cY && maxX == cX)
             {
                 y = bY;
                 x = bX;
-                bits = MINY_MINX_Y_X_MAXY_MAXX;
+                bits = MinyMinxYXMaxyMaxx;
             }
             else
             {
                 y = bY;
                 x = cX;
-                bits = MINY_MINX_Y_MAXX_MAXY_X;
+                bits = MinyMinxYMaxxMaxyX;
             }
         }
         else if (maxY == aY)
@@ -242,32 +242,32 @@ public sealed class ShapeField
             {
                 y = cY;
                 x = cX;
-                bits = MAXY_MINX_MINY_MAXX_Y_X;
+                bits = MaxyMinxMinyMaxxYX;
             }
             else if (minY == cY && maxX == cX)
             {
                 y = bY;
                 x = bX;
-                bits = MAXY_MINX_Y_X_MINY_MAXX;
+                bits = MaxyMinxYXMinyMaxx;
             }
             else
             {
                 y = cY;
                 x = bX;
-                bits = MAXY_MINX_MINY_X_Y_MAXX;
+                bits = MaxyMinxMinyXYMaxx;
             }
         }
         else if (maxX == bX && minY == bY)
         {
             y = aY;
             x = cX;
-            bits = Y_MINX_MINY_MAXX_MAXY_X;
+            bits = YMinxMinyMaxxMaxyX;
         }
         else if (maxX == cX && maxY == cY)
         {
             y = aY;
             x = bX;
-            bits = Y_MINX_MINY_X_MAXY_MAXX;
+            bits = YMinxMinyXMaxyMaxx;
         }
         else
         {
@@ -278,12 +278,12 @@ public sealed class ShapeField
         bits |= bc ? (1 << 4) : 0;
         bits |= ca ? (1 << 5) : 0;
         NumericUtils.IntToSortableBytes(minY, bytes, 0);
-        NumericUtils.IntToSortableBytes(minX, bytes, BYTES);
-        NumericUtils.IntToSortableBytes(maxY, bytes, 2 * BYTES);
-        NumericUtils.IntToSortableBytes(maxX, bytes, 3 * BYTES);
-        NumericUtils.IntToSortableBytes(y, bytes, 4 * BYTES);
-        NumericUtils.IntToSortableBytes(x, bytes, 5 * BYTES);
-        NumericUtils.IntToSortableBytes(bits, bytes, 6 * BYTES);
+        NumericUtils.IntToSortableBytes(minX, bytes, Bytes);
+        NumericUtils.IntToSortableBytes(maxY, bytes, 2 * Bytes);
+        NumericUtils.IntToSortableBytes(maxX, bytes, 3 * Bytes);
+        NumericUtils.IntToSortableBytes(y, bytes, 4 * Bytes);
+        NumericUtils.IntToSortableBytes(x, bytes, 5 * Bytes);
+        NumericUtils.IntToSortableBytes(bits, bytes, 6 * Bytes);
     }
 
     /// <summary>
@@ -293,74 +293,74 @@ public sealed class ShapeField
     {
         int aX, aY, bX, bY, cX, cY;
         bool ab, bc, ca;
-        int bits = NumericUtils.SortableBytesToInt(t, 6 * BYTES);
+        int bits = NumericUtils.SortableBytesToInt(t, 6 * Bytes);
         // extract the first three bits
         int tCode = (((1 << 3) - 1) & (bits >> 0));
         switch (tCode)
         {
-            case MINY_MINX_MAXY_MAXX_Y_X:
-                aY = NumericUtils.SortableBytesToInt(t, 0 * BYTES);
-                aX = NumericUtils.SortableBytesToInt(t, 1 * BYTES);
-                bY = NumericUtils.SortableBytesToInt(t, 2 * BYTES);
-                bX = NumericUtils.SortableBytesToInt(t, 3 * BYTES);
-                cY = NumericUtils.SortableBytesToInt(t, 4 * BYTES);
-                cX = NumericUtils.SortableBytesToInt(t, 5 * BYTES);
+            case MinyMinxMaxyMaxxYX:
+                aY = NumericUtils.SortableBytesToInt(t, 0 * Bytes);
+                aX = NumericUtils.SortableBytesToInt(t, 1 * Bytes);
+                bY = NumericUtils.SortableBytesToInt(t, 2 * Bytes);
+                bX = NumericUtils.SortableBytesToInt(t, 3 * Bytes);
+                cY = NumericUtils.SortableBytesToInt(t, 4 * Bytes);
+                cX = NumericUtils.SortableBytesToInt(t, 5 * Bytes);
                 break;
-            case MINY_MINX_Y_X_MAXY_MAXX:
-                aY = NumericUtils.SortableBytesToInt(t, 0 * BYTES);
-                aX = NumericUtils.SortableBytesToInt(t, 1 * BYTES);
-                bY = NumericUtils.SortableBytesToInt(t, 4 * BYTES);
-                bX = NumericUtils.SortableBytesToInt(t, 5 * BYTES);
-                cY = NumericUtils.SortableBytesToInt(t, 2 * BYTES);
-                cX = NumericUtils.SortableBytesToInt(t, 3 * BYTES);
+            case MinyMinxYXMaxyMaxx:
+                aY = NumericUtils.SortableBytesToInt(t, 0 * Bytes);
+                aX = NumericUtils.SortableBytesToInt(t, 1 * Bytes);
+                bY = NumericUtils.SortableBytesToInt(t, 4 * Bytes);
+                bX = NumericUtils.SortableBytesToInt(t, 5 * Bytes);
+                cY = NumericUtils.SortableBytesToInt(t, 2 * Bytes);
+                cX = NumericUtils.SortableBytesToInt(t, 3 * Bytes);
                 break;
-            case MAXY_MINX_Y_X_MINY_MAXX:
-                aY = NumericUtils.SortableBytesToInt(t, 2 * BYTES);
-                aX = NumericUtils.SortableBytesToInt(t, 1 * BYTES);
-                bY = NumericUtils.SortableBytesToInt(t, 4 * BYTES);
-                bX = NumericUtils.SortableBytesToInt(t, 5 * BYTES);
-                cY = NumericUtils.SortableBytesToInt(t, 0 * BYTES);
-                cX = NumericUtils.SortableBytesToInt(t, 3 * BYTES);
+            case MaxyMinxYXMinyMaxx:
+                aY = NumericUtils.SortableBytesToInt(t, 2 * Bytes);
+                aX = NumericUtils.SortableBytesToInt(t, 1 * Bytes);
+                bY = NumericUtils.SortableBytesToInt(t, 4 * Bytes);
+                bX = NumericUtils.SortableBytesToInt(t, 5 * Bytes);
+                cY = NumericUtils.SortableBytesToInt(t, 0 * Bytes);
+                cX = NumericUtils.SortableBytesToInt(t, 3 * Bytes);
                 break;
-            case MAXY_MINX_MINY_MAXX_Y_X:
-                aY = NumericUtils.SortableBytesToInt(t, 2 * BYTES);
-                aX = NumericUtils.SortableBytesToInt(t, 1 * BYTES);
-                bY = NumericUtils.SortableBytesToInt(t, 0 * BYTES);
-                bX = NumericUtils.SortableBytesToInt(t, 3 * BYTES);
-                cY = NumericUtils.SortableBytesToInt(t, 4 * BYTES);
-                cX = NumericUtils.SortableBytesToInt(t, 5 * BYTES);
+            case MaxyMinxMinyMaxxYX:
+                aY = NumericUtils.SortableBytesToInt(t, 2 * Bytes);
+                aX = NumericUtils.SortableBytesToInt(t, 1 * Bytes);
+                bY = NumericUtils.SortableBytesToInt(t, 0 * Bytes);
+                bX = NumericUtils.SortableBytesToInt(t, 3 * Bytes);
+                cY = NumericUtils.SortableBytesToInt(t, 4 * Bytes);
+                cX = NumericUtils.SortableBytesToInt(t, 5 * Bytes);
                 break;
-            case Y_MINX_MINY_X_MAXY_MAXX:
-                aY = NumericUtils.SortableBytesToInt(t, 4 * BYTES);
-                aX = NumericUtils.SortableBytesToInt(t, 1 * BYTES);
-                bY = NumericUtils.SortableBytesToInt(t, 0 * BYTES);
-                bX = NumericUtils.SortableBytesToInt(t, 5 * BYTES);
-                cY = NumericUtils.SortableBytesToInt(t, 2 * BYTES);
-                cX = NumericUtils.SortableBytesToInt(t, 3 * BYTES);
+            case YMinxMinyXMaxyMaxx:
+                aY = NumericUtils.SortableBytesToInt(t, 4 * Bytes);
+                aX = NumericUtils.SortableBytesToInt(t, 1 * Bytes);
+                bY = NumericUtils.SortableBytesToInt(t, 0 * Bytes);
+                bX = NumericUtils.SortableBytesToInt(t, 5 * Bytes);
+                cY = NumericUtils.SortableBytesToInt(t, 2 * Bytes);
+                cX = NumericUtils.SortableBytesToInt(t, 3 * Bytes);
                 break;
-            case Y_MINX_MINY_MAXX_MAXY_X:
-                aY = NumericUtils.SortableBytesToInt(t, 4 * BYTES);
-                aX = NumericUtils.SortableBytesToInt(t, 1 * BYTES);
-                bY = NumericUtils.SortableBytesToInt(t, 0 * BYTES);
-                bX = NumericUtils.SortableBytesToInt(t, 3 * BYTES);
-                cY = NumericUtils.SortableBytesToInt(t, 2 * BYTES);
-                cX = NumericUtils.SortableBytesToInt(t, 5 * BYTES);
+            case YMinxMinyMaxxMaxyX:
+                aY = NumericUtils.SortableBytesToInt(t, 4 * Bytes);
+                aX = NumericUtils.SortableBytesToInt(t, 1 * Bytes);
+                bY = NumericUtils.SortableBytesToInt(t, 0 * Bytes);
+                bX = NumericUtils.SortableBytesToInt(t, 3 * Bytes);
+                cY = NumericUtils.SortableBytesToInt(t, 2 * Bytes);
+                cX = NumericUtils.SortableBytesToInt(t, 5 * Bytes);
                 break;
-            case MAXY_MINX_MINY_X_Y_MAXX:
-                aY = NumericUtils.SortableBytesToInt(t, 2 * BYTES);
-                aX = NumericUtils.SortableBytesToInt(t, 1 * BYTES);
-                bY = NumericUtils.SortableBytesToInt(t, 0 * BYTES);
-                bX = NumericUtils.SortableBytesToInt(t, 5 * BYTES);
-                cY = NumericUtils.SortableBytesToInt(t, 4 * BYTES);
-                cX = NumericUtils.SortableBytesToInt(t, 3 * BYTES);
+            case MaxyMinxMinyXYMaxx:
+                aY = NumericUtils.SortableBytesToInt(t, 2 * Bytes);
+                aX = NumericUtils.SortableBytesToInt(t, 1 * Bytes);
+                bY = NumericUtils.SortableBytesToInt(t, 0 * Bytes);
+                bX = NumericUtils.SortableBytesToInt(t, 5 * Bytes);
+                cY = NumericUtils.SortableBytesToInt(t, 4 * Bytes);
+                cX = NumericUtils.SortableBytesToInt(t, 3 * Bytes);
                 break;
-            case MINY_MINX_Y_MAXX_MAXY_X:
-                aY = NumericUtils.SortableBytesToInt(t, 0 * BYTES);
-                aX = NumericUtils.SortableBytesToInt(t, 1 * BYTES);
-                bY = NumericUtils.SortableBytesToInt(t, 4 * BYTES);
-                bX = NumericUtils.SortableBytesToInt(t, 3 * BYTES);
-                cY = NumericUtils.SortableBytesToInt(t, 2 * BYTES);
-                cX = NumericUtils.SortableBytesToInt(t, 5 * BYTES);
+            case MinyMinxYMaxxMaxyX:
+                aY = NumericUtils.SortableBytesToInt(t, 0 * Bytes);
+                aX = NumericUtils.SortableBytesToInt(t, 1 * Bytes);
+                bY = NumericUtils.SortableBytesToInt(t, 4 * Bytes);
+                bX = NumericUtils.SortableBytesToInt(t, 3 * Bytes);
+                cY = NumericUtils.SortableBytesToInt(t, 2 * Bytes);
+                cX = NumericUtils.SortableBytesToInt(t, 5 * Bytes);
                 break;
             default:
                 throw new ArgumentException("Could not decode the provided triangle");
@@ -382,7 +382,7 @@ public sealed class ShapeField
         {
             if (triangle.aX == triangle.cX && triangle.aY == triangle.cY)
             {
-                triangle.type = DecodedTriangle.TYPE.POINT;
+                triangle.type = DecodedTriangle.TYPE.Point;
             }
             else
             {
@@ -392,14 +392,14 @@ public sealed class ShapeField
                 triangle.bY = triangle.cY;
                 triangle.cX = triangle.aX;
                 triangle.cY = triangle.aY;
-                triangle.type = DecodedTriangle.TYPE.LINE;
+                triangle.type = DecodedTriangle.TYPE.Line;
             }
         }
         else if (triangle.aX == triangle.cX && triangle.aY == triangle.cY)
         {
             // a and c are identical, remove ac, and merge ab and bc
             triangle.ab = triangle.ab | triangle.bc;
-            triangle.type = DecodedTriangle.TYPE.LINE;
+            triangle.type = DecodedTriangle.TYPE.Line;
         }
         else if (triangle.bX == triangle.cX && triangle.bY == triangle.cY)
         {
@@ -407,11 +407,11 @@ public sealed class ShapeField
             triangle.ab = triangle.ab | triangle.ca;
             triangle.cX = triangle.aX;
             triangle.cY = triangle.aY;
-            triangle.type = DecodedTriangle.TYPE.LINE;
+            triangle.type = DecodedTriangle.TYPE.Line;
         }
         else
         {
-            triangle.type = DecodedTriangle.TYPE.TRIANGLE;
+            triangle.type = DecodedTriangle.TYPE.Triangle;
         }
     }
 
@@ -428,15 +428,15 @@ public sealed class ShapeField
             /// <summary>
             /// all coordinates are equal
             /// </summary>
-            POINT,
+            Point,
             /// <summary>
             /// first and third coordinates are equal
             /// </summary>
-            LINE,
+            Line,
             /// <summary>
             /// all coordinates are different
             /// </summary>
-            TRIANGLE
+            Triangle
         }
 
         /// <summary>

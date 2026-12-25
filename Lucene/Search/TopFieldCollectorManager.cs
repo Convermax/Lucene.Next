@@ -38,7 +38,7 @@ public class TopFieldCollectorManager : ICollectorManager<TopFieldCollector, Top
     /// <param name="totalHitsThreshold">the number of docs to count accurately. If the query matches more
     ///     than <c>totalHitsThreshold</c> hits then its hit count will be a lower bound. On the other
     ///     hand if the query matches less than or exactly <c>totalHitsThreshold</c> hits then the hit
-    ///     count of the result will be accurate. <c>int.MAX_VALUE</c> may be used to make the hit
+    ///     count of the result will be accurate. <c>int.MaxValue</c> may be used to make the hit
     ///     count accurate, but this will also make query processing slower.</param>
     public TopFieldCollectorManager(Sort sort, int numHits, FieldDoc after, int totalHitsThreshold)
     {
@@ -91,7 +91,7 @@ public class TopFieldCollectorManager : ICollectorManager<TopFieldCollector, Top
     /// <param name="totalHitsThreshold">the number of docs to count accurately. If the query matches more
     ///     than <c>totalHitsThreshold</c> hits then its hit count will be a lower bound. On the other
     ///     hand if the query matches less than or exactly <c>totalHitsThreshold</c> hits then the hit
-    ///     count of the result will be accurate. <c>int.MAX_VALUE</c> may be used to make the hit
+    ///     count of the result will be accurate. <c>int.MaxValue</c> may be used to make the hit
     ///     count accurate, but this will also make query processing slower.</param>
     public TopFieldCollectorManager(Sort sort, int numHits, int totalHitsThreshold) : this(sort, numHits, null, totalHitsThreshold)
     {

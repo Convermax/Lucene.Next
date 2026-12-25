@@ -26,20 +26,20 @@ public class SimpleTextCompoundFormat : CompoundFormat
 
     public override CompoundDirectory GetCompoundReader(Directory dir, SegmentInfo si)
     {
-        string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
-        IndexInput @in = dir.OpenInput(dataFile, IOContext.DEFAULT.WithHints(FileTypeHint.DATA));
+        string dataFile = IndexFileNames.SegmentFileName(si.name, "", DataExtension);
+        IndexInput @in = dir.OpenInput(dataFile, IOContext.Default.WithHints(FileTypeHint.Data));
         BytesRefBuilder scratch = new BytesRefBuilder();
         // first get to TOC:
-        DecimalFormat df = new DecimalFormat(OFFSETPATTERN, DecimalFormatSymbols.GetInstance(Locale.ROOT));
-        long pos = @in.Length() - TABLEPOS.length - OFFSETPATTERN.Length - 1;
+        DecimalFormat df = new DecimalFormat(Offsetpattern, DecimalFormatSymbols.GetInstance(Locale.Root));
+        long pos = @in.Length() - Tablepos.length - Offsetpattern.Length - 1;
         @in.Seek(pos);
         SimpleTextUtil.ReadLine(@in, scratch);
-        if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TABLEPOS))
+        if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Tablepos))
             throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLEPOS)");
         long tablePos = -1;
         try
         {
-            tablePos = df.Parse(StripPrefix(scratch, TABLEPOS)).LongValue();
+            tablePos = df.Parse(StripPrefix(scratch, Tablepos)).LongValue();
         }
         catch (ParseException e)
         {
@@ -49,18 +49,18 @@ public class SimpleTextCompoundFormat : CompoundFormat
         // seek to TOC and read it
         @in.Seek(tablePos);
         SimpleTextUtil.ReadLine(@in, scratch);
-        if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TABLE))
+        if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), table))
             throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLE)");
-        int numEntries = int.Parse(StripPrefix(scratch, TABLE), CultureInfo.InvariantCulture);
+        int numEntries = int.Parse(StripPrefix(scratch, table), CultureInfo.InvariantCulture);
         string[] fileNames = new string[numEntries];
         long[] startOffsets = new long[numEntries];
         long[] endOffsets = new long[numEntries];
         for (int i = 0; i < numEntries; i++)
         {
             SimpleTextUtil.ReadLine(@in, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TABLENAME))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Tablename))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLENAME)");
-            fileNames[i] = si.name + IndexFileNames.StripSegmentName(StripPrefix(scratch, TABLENAME));
+            fileNames[i] = si.name + IndexFileNames.StripSegmentName(StripPrefix(scratch, Tablename));
             if (i > 0)
             {
                 // files must be unique and in sorted order
@@ -69,13 +69,13 @@ public class SimpleTextCompoundFormat : CompoundFormat
             }
 
             SimpleTextUtil.ReadLine(@in, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TABLESTART))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Tablestart))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLESTART)");
-            startOffsets[i] = long.Parse(StripPrefix(scratch, TABLESTART), CultureInfo.InvariantCulture);
+            startOffsets[i] = long.Parse(StripPrefix(scratch, Tablestart), CultureInfo.InvariantCulture);
             SimpleTextUtil.ReadLine(@in, scratch);
-            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TABLEEND))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Tableend))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLEEND)");
-            endOffsets[i] = long.Parse(StripPrefix(scratch, TABLEEND), CultureInfo.InvariantCulture);
+            endOffsets[i] = long.Parse(StripPrefix(scratch, Tableend), CultureInfo.InvariantCulture);
         }
 
         return new AnonymousCompoundDirectory(fileNames, endOffsets, startOffsets, @in);
@@ -143,7 +143,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
 
     public override void Write(Directory dir, SegmentInfo si, IOContext context)
     {
-        string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
+        string dataFile = IndexFileNames.SegmentFileName(si.name, "", DataExtension);
         int numFiles = si.Files().Count;
         string[] names = si.Files().ToArray();
         Arrays.Sort(names);
@@ -155,12 +155,12 @@ public class SimpleTextCompoundFormat : CompoundFormat
             for (int i = 0; i < names.Length; i++)
             {
                 // write header for file
-                SimpleTextUtil.Write(@out, HEADER);
+                SimpleTextUtil.Write(@out, header);
                 SimpleTextUtil.Write(@out, names[i], scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 // write bytes for file
                 startOffsets[i] = @out.GetFilePointer();
-                using (IndexInput @in = dir.OpenInput(names[i], IOContext.READONCE))
+                using (IndexInput @in = dir.OpenInput(names[i], IOContext.Readonce))
                 {
                     @out.CopyBytes(@in, @in.Length());
                 }
@@ -170,24 +170,24 @@ public class SimpleTextCompoundFormat : CompoundFormat
 
             long tocPos = @out.GetFilePointer();
             // write CFS table
-            SimpleTextUtil.Write(@out, TABLE);
+            SimpleTextUtil.Write(@out, table);
             SimpleTextUtil.Write(@out, Convert.ToString(numFiles, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(@out);
             for (int i = 0; i < names.Length; i++)
             {
-                SimpleTextUtil.Write(@out, TABLENAME);
+                SimpleTextUtil.Write(@out, Tablename);
                 SimpleTextUtil.Write(@out, names[i], scratch);
                 SimpleTextUtil.WriteNewline(@out);
-                SimpleTextUtil.Write(@out, TABLESTART);
+                SimpleTextUtil.Write(@out, Tablestart);
                 SimpleTextUtil.Write(@out, Convert.ToString(startOffsets[i], CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
-                SimpleTextUtil.Write(@out, TABLEEND);
+                SimpleTextUtil.Write(@out, Tableend);
                 SimpleTextUtil.Write(@out, Convert.ToString(endOffsets[i], CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
             }
 
-            DecimalFormat df = new DecimalFormat(OFFSETPATTERN, DecimalFormatSymbols.GetInstance(Locale.ROOT));
-            SimpleTextUtil.Write(@out, TABLEPOS);
+            DecimalFormat df = new DecimalFormat(Offsetpattern, DecimalFormatSymbols.GetInstance(Locale.Root));
+            SimpleTextUtil.Write(@out, Tablepos);
             SimpleTextUtil.Write(@out, df.Format(tocPos), scratch);
             SimpleTextUtil.WriteNewline(@out);
         }
@@ -202,14 +202,14 @@ public class SimpleTextCompoundFormat : CompoundFormat
     /// <summary>
     /// Extension of compound file
     /// </summary>
-    internal static readonly string DATA_EXTENSION = "scf";
-    internal static readonly BytesRef HEADER = new BytesRef("cfs entry for: ");
-    internal static readonly BytesRef TABLE = new BytesRef("table of contents, size: ");
-    internal static readonly BytesRef TABLENAME = new BytesRef("  filename: ");
-    internal static readonly BytesRef TABLESTART = new BytesRef("    start: ");
-    internal static readonly BytesRef TABLEEND = new BytesRef("    end: ");
-    internal static readonly BytesRef TABLEPOS = new BytesRef("table of contents begins at offset: ");
-    internal static readonly string OFFSETPATTERN;
+    internal static readonly string DataExtension = "scf";
+    internal static readonly BytesRef header = new BytesRef("cfs entry for: ");
+    internal static readonly BytesRef table = new BytesRef("table of contents, size: ");
+    internal static readonly BytesRef Tablename = new BytesRef("  filename: ");
+    internal static readonly BytesRef Tablestart = new BytesRef("    start: ");
+    internal static readonly BytesRef Tableend = new BytesRef("    end: ");
+    internal static readonly BytesRef Tablepos = new BytesRef("table of contents begins at offset: ");
+    internal static readonly string Offsetpattern;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -218,6 +218,6 @@ public class SimpleTextCompoundFormat : CompoundFormat
         int numDigits = Convert.ToString(long.MaxValue, CultureInfo.InvariantCulture).Length;
         char[] pattern = new char[numDigits];
         Arrays.Fill(pattern, '0');
-        OFFSETPATTERN = new string(pattern);
+        Offsetpattern = new string(pattern);
     }
 }

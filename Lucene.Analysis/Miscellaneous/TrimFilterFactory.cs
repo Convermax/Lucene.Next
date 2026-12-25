@@ -22,7 +22,7 @@ public class TrimFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "trim";
+    public static readonly string Name = "trim";
     /// <summary>
     /// Creates a new TrimFilterFactory
     /// </summary>

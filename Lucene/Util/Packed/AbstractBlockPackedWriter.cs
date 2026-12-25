@@ -5,10 +5,10 @@ namespace Lucene.Util.Packed;
 
 public abstract class AbstractBlockPackedWriter
 {
-    internal static readonly int MIN_BLOCK_SIZE = 64;
-    internal static readonly int MAX_BLOCK_SIZE = 1 << (30 - 3);
-    internal static readonly int MIN_VALUE_EQUALS_0 = 1 << 0;
-    internal static readonly int BPV_SHIFT = 1;
+    internal static readonly int MinBlockSize = 64;
+    internal static readonly int MaxBlockSize = 1 << (30 - 3);
+    internal static readonly int MinValueEquals0 = 1 << 0;
+    internal static readonly int BpvShift = 1;
     // same as DataOutput.writeVLong but accepts negative values
     internal static void WriteVLong(DataOutput @out, long i)
     {
@@ -34,7 +34,7 @@ public abstract class AbstractBlockPackedWriter
     /// <param name="blockSize">the number of values of a single block, must be a multiple of <c>64</c></param>
     protected AbstractBlockPackedWriter(DataOutput @out, int blockSize)
     {
-        CheckBlockSize(blockSize, MIN_BLOCK_SIZE, MAX_BLOCK_SIZE);
+        CheckBlockSize(blockSize, MinBlockSize, MaxBlockSize);
         Reset(@out);
         values = new long[blockSize];
     }
@@ -120,7 +120,7 @@ public abstract class AbstractBlockPackedWriter
     protected abstract void Flush();
     protected void WriteValues(int bitsRequired)
     {
-        PackedInts.IEncoder encoder = PackedInts.GetEncoder(PackedInts.Format.PACKED, PackedInts.VERSION_CURRENT, bitsRequired);
+        PackedInts.IEncoder encoder = PackedInts.GetEncoder(PackedInts.Format.Packed, PackedInts.VersionCurrent, bitsRequired);
         int iterations = values.Length / encoder.ByteValueCount();
         int blockSize = encoder.ByteBlockCount() * iterations;
         if (blocks == null || blocks.Length < blockSize)
@@ -134,7 +134,7 @@ public abstract class AbstractBlockPackedWriter
         }
 
         encoder.Encode(values, 0, blocks, 0, iterations);
-        int blockCount = (int)PackedInts.Format.PACKED.ByteCount(PackedInts.VERSION_CURRENT, off, bitsRequired);
+        int blockCount = (int)PackedInts.Format.Packed.ByteCount(PackedInts.VersionCurrent, off, bitsRequired);
         @out.WriteBytes(blocks, blockCount);
     }
 }

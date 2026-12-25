@@ -14,7 +14,7 @@ public class DoubleRangeDocValuesField : BinaryRangeDocValuesField
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public DoubleRangeDocValuesField(string field, double[] min, double[] max) : base(field, DoubleRange.Encode(min, max), min.Length, DoubleRange.BYTES)
+    public DoubleRangeDocValuesField(string field, double[] min, double[] max) : base(field, DoubleRange.Encode(min, max), min.Length, DoubleRange.Bytes)
     {
         CheckArgs(min, max);
         this.field = field;
@@ -61,7 +61,7 @@ public class DoubleRangeDocValuesField : BinaryRangeDocValuesField
     /// <seealso cref="DoubleRange.NewIntersectsQuery"/>
     public static Query NewSlowIntersectsQuery(string field, double[] min, double[] max)
     {
-        return NewSlowRangeQuery(field, min, max, RangeFieldQuery.QueryType.INTERSECTS);
+        return NewSlowRangeQuery(field, min, max, RangeFieldQuery.QueryType.Intersects);
     }
 
     /// <summary>

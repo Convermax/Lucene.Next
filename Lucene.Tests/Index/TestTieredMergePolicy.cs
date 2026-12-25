@@ -108,7 +108,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         }
 
         int numSegments = infos.AsList().Count;
-        AssertTrue(String.Format(Locale.ROOT, "mergeFactor={0} minSegmentBytes={1:N0} maxMergedSegmentBytes={2:N0} segmentsPerTier={3:G6} numSegments={4} allowed={5:G6} totalBytes={6:N0} delPercentage={7:G6} deletesPctAllowed={8:G6} targetNumSegments={9}", mergeFactor, minSegmentBytes, maxMergedSegmentBytes, tmp.GetSegmentsPerTier(), numSegments, allowedSegCount, totalBytes, delPercentage, tmp.GetDeletesPctAllowed(), tmp.GetTargetSearchConcurrency()), numSegments <= allowedSegCount || hasLegalMerges == false);
+        AssertTrue(String.Format(Locale.Root, "mergeFactor={0} minSegmentBytes={1:N0} maxMergedSegmentBytes={2:N0} segmentsPerTier={3:G6} numSegments={4} allowed={5:G6} totalBytes={6:N0} delPercentage={7:G6} deletesPctAllowed={8:G6} targetNumSegments={9}", mergeFactor, minSegmentBytes, maxMergedSegmentBytes, tmp.GetSegmentsPerTier(), numSegments, allowedSegCount, totalBytes, delPercentage, tmp.GetDeletesPctAllowed(), tmp.GetTargetSearchConcurrency()), numSegments <= allowedSegCount || hasLegalMerges == false);
     }
 
     protected override void AssertMerge(MergePolicy policy, MergePolicy.MergeSpecification merges)
@@ -129,13 +129,13 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         for (int i = 0; i < 80; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("content", "aaa " + (i % 4), Field.Store.NO));
+            doc.Add(NewTextField("content", "aaa " + (i % 4), Field.Store.No));
             w.AddDocument(doc);
         }
 
         AssertEquals(80, w.GetDocStats().maxDoc);
         AssertEquals(80, w.GetDocStats().numDocs);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: delete docs");
         }
@@ -144,7 +144,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         w.ForceMergeDeletes();
         AssertEquals(80, w.GetDocStats().maxDoc);
         AssertEquals(60, w.GetDocStats().numDocs);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: forceMergeDeletes2");
         }
@@ -162,7 +162,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         int num = AtLeast(10);
         for (int iter = 0; iter < num; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: iter=" + iter);
             }
@@ -179,14 +179,14 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 Document doc = new Document();
-                doc.Add(NewTextField("content", "aaa " + (i % 4), Field.Store.NO));
+                doc.Add(NewTextField("content", "aaa " + (i % 4), Field.Store.No));
                 w.AddDocument(doc);
             }
 
             w.Flush(true, true);
             int segmentCount = w.GetSegmentCount();
             int targetCount = TestUtil.NextInt(Random(), 1, segmentCount);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: merge to " + targetCount + " segs (current count=" + segmentCount + ")");
             }
@@ -236,8 +236,8 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", "" + i, Field.Store.NO));
-            doc.Add(NewTextField("content", "aaa " + i, Field.Store.NO));
+            doc.Add(NewStringField("id", "" + i, Field.Store.No));
+            doc.Add(NewTextField("content", "aaa " + i, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -246,7 +246,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AssertEquals(numDocs, r.MaxDoc());
         AssertEquals(numDocs, r.NumDocs());
         r.Dispose();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: delete doc");
         }
@@ -287,8 +287,8 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", "" + i, Field.Store.NO));
-            doc.Add(NewTextField("content", "aaa " + i, Field.Store.NO));
+            doc.Add(NewStringField("id", "" + i, Field.Store.No));
+            doc.Add(NewTextField("content", "aaa " + i, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -353,8 +353,8 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         for (int i = 0; i < 50; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", "" + (i + numDocs), Field.Store.NO));
-            doc.Add(NewTextField("content", "aaa " + i, Field.Store.NO));
+            doc.Add(NewStringField("id", "" + (i + numDocs), Field.Store.No));
+            doc.Add(NewTextField("content", "aaa " + i, Field.Store.No));
             w.AddDocument(doc);
         }
 
@@ -423,28 +423,28 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         double oneSegmentSizeMB = 1.0D;
         double maxMergedSegmentSizeMB = 10 * oneSegmentSizeMB;
         tmp.SetMaxMergedSegmentMB(maxMergedSegmentSizeMB);
-        if (VERBOSE)
+        if (Verbose)
         {
-            JavaSystem.Out.Printf(Locale.ROOT, "TEST: maxMergedSegmentSizeMB=%.2f%n", maxMergedSegmentSizeMB);
+            JavaSystem.Out.Printf(Locale.Root, "TEST: maxMergedSegmentSizeMB=%.2f%n", maxMergedSegmentSizeMB);
         }
 
         // create simulated 30 segment index where each segment is 1 MB
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
         int segmentCount = 30;
         for (int j = 0; j < segmentCount; j++)
         {
-            infos.Add(MakeSegmentCommitInfo("_" + j, 1000, 0, oneSegmentSizeMB, IndexWriter.SOURCE_MERGE));
+            infos.Add(MakeSegmentCommitInfo("_" + j, 1000, 0, oneSegmentSizeMB, IndexWriter.SourceMerge));
         }
 
         double indexTotalSizeMB = segmentCount * oneSegmentSizeMB;
         int maxSegmentCountAfterForceMerge = Random().NextInt(10) + 3;
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: maxSegmentCountAfterForceMerge=" + maxSegmentCountAfterForceMerge);
         }
 
         MergePolicy.MergeSpecification specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(v => v.GetDelCount()));
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: specification=" + specification);
         }
@@ -455,9 +455,9 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         // TODO: change this to a <= equality like the last assert below?
         AssertEquals(maxSegmentCountAfterForceMerge, PostMergesSegmentCount(infos.Count(), specification));
         // now create many segments index, containing 0.1 MB sized segments
-        infos = new SegmentInfos(Version.LATEST.major);
+        infos = new SegmentInfos(Version.Latest.major);
         int manySegmentsCount = AtLeast(100);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: manySegmentsCount=" + manySegmentsCount);
         }
@@ -465,12 +465,12 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         oneSegmentSizeMB = 0.1D;
         for (int j = 0; j < manySegmentsCount; j++)
         {
-            infos.Add(MakeSegmentCommitInfo("_" + j, 1000, 0, oneSegmentSizeMB, IndexWriter.SOURCE_MERGE));
+            infos.Add(MakeSegmentCommitInfo("_" + j, 1000, 0, oneSegmentSizeMB, IndexWriter.SourceMerge));
         }
 
         indexTotalSizeMB = manySegmentsCount * oneSegmentSizeMB;
         specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(v => v.GetDelCount()));
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: specification=" + specification);
         }
@@ -487,10 +487,10 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         TieredMergePolicy tmp = new TieredMergePolicy();
         double maxSegmentSize = 10.0D;
         tmp.SetMaxMergedSegmentMB(maxSegmentSize);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
         for (int j = 0; j < 30; ++j)
         {
-            infos.Add(MakeSegmentCommitInfo("_" + j, 1000, 0, 1.0D, IndexWriter.SOURCE_MERGE));
+            infos.Add(MakeSegmentCommitInfo("_" + j, 1000, 0, 1.0D, IndexWriter.SourceMerge));
         }
 
         MockMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
@@ -631,26 +631,26 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         }
     }
 
-    private static readonly double EPSILON = 1E-14;
+    private static readonly double Epsilon = 1E-14;
     public virtual void TestSetters()
     {
         TieredMergePolicy tmp = new TieredMergePolicy();
         tmp.SetMaxMergedSegmentMB(0.5);
-        AssertEquals(0.5, tmp.GetMaxMergedSegmentMB(), EPSILON);
+        AssertEquals(0.5, tmp.GetMaxMergedSegmentMB(), Epsilon);
         tmp.SetMaxMergedSegmentMB(double.PositiveInfinity);
-        AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetMaxMergedSegmentMB(), EPSILON * long.MaxValue);
+        AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetMaxMergedSegmentMB(), Epsilon * long.MaxValue);
         tmp.SetMaxMergedSegmentMB(long.MaxValue / 1024.0 / 1024.0);
-        AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetMaxMergedSegmentMB(), EPSILON * long.MaxValue);
+        AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetMaxMergedSegmentMB(), Epsilon * long.MaxValue);
         ExpectThrows(typeof(ArgumentException), () =>
         {
             tmp.SetMaxMergedSegmentMB(-2.0);
         });
         tmp.SetFloorSegmentMB(2.0);
-        AssertEquals(2.0, tmp.GetFloorSegmentMB(), EPSILON);
+        AssertEquals(2.0, tmp.GetFloorSegmentMB(), Epsilon);
         tmp.SetFloorSegmentMB(double.PositiveInfinity);
-        AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetFloorSegmentMB(), EPSILON * long.MaxValue);
+        AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetFloorSegmentMB(), Epsilon * long.MaxValue);
         tmp.SetFloorSegmentMB(long.MaxValue / 1024.0 / 1024.0);
-        AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetFloorSegmentMB(), EPSILON * long.MaxValue);
+        AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetFloorSegmentMB(), Epsilon * long.MaxValue);
         ExpectThrows(typeof(ArgumentException), () =>
         {
             tmp.SetFloorSegmentMB(-2.0);
@@ -670,7 +670,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         iwc.SetMaxBufferedDocs(100);
         iwc.SetRAMBufferSizeMB(-1);
         IndexWriter w = new IndexWriter(dir, iwc);
-        for (int i = 0; i < 15000 * RANDOM_MULTIPLIER; i++)
+        for (int i = 0; i < 15000 * RandomMultiplier; i++)
         {
             Document doc = new Document();
             // Incompressible content so that merging 10 segments of size x creates a segment whose size
@@ -699,29 +699,29 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         TieredMergePolicy policy = new TieredMergePolicy();
         // 1GB
         policy.SetMaxMergedSegmentMB(1024);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
         int i = 0;
         for (int j = 0; j < 30; ++j)
         {
-            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 1024, IndexWriter.SOURCE_MERGE)); // max size
+            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 1024, IndexWriter.SourceMerge)); // max size
         }
 
         for (int j = 0; j < 8; ++j)
         {
-            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 102, IndexWriter.SOURCE_FLUSH)); // 102MB flushes
+            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 102, IndexWriter.SourceFlush)); // 102MB flushes
         }
 
         // Only 8 segments on 1 tier in addition to the max-size segments, nothing to do
-        MergePolicy.MergeSpecification mergeSpec = policy.FindMerges(MergeTrigger.SEGMENT_FLUSH, infos, new MockMergeContext(v => v.GetDelCount()));
+        MergePolicy.MergeSpecification mergeSpec = policy.FindMerges(MergeTrigger.SegmentFlush, infos, new MockMergeContext(v => v.GetDelCount()));
         AssertNull(mergeSpec);
         for (int j = 0; j < 5; ++j)
         {
-            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 102, IndexWriter.SOURCE_FLUSH)); // 102MB flushes
+            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 102, IndexWriter.SourceFlush)); // 102MB flushes
         }
 
         // Now 13 segments on 1 tier in addition to the max-size segments, 10 of them should get merged
         // in one merge
-        mergeSpec = policy.FindMerges(MergeTrigger.SEGMENT_FLUSH, infos, new MockMergeContext(v => v.GetDelCount()));
+        mergeSpec = policy.FindMerges(MergeTrigger.SegmentFlush, infos, new MockMergeContext(v => v.GetDelCount()));
         AssertNotNull(mergeSpec);
         AssertEquals(1, mergeSpec.merges.Count);
         MergePolicy.OneMerge merge = mergeSpec.merges[0];
@@ -734,17 +734,17 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
     public virtual void TestMergePurelyToReclaimDeletes()
     {
         TieredMergePolicy mergePolicy = MergePolicy();
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
         // single 1GB segment with no deletes
-        infos.Add(MakeSegmentCommitInfo("_0", 1000000, 0, 1024, IndexWriter.SOURCE_MERGE));
+        infos.Add(MakeSegmentCommitInfo("_0", 1000000, 0, 1024, IndexWriter.SourceMerge));
         // not eligible for merging
-        AssertNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(v => v.GetDelCount())));
+        AssertNull(mergePolicy.FindMerges(MergeTrigger.Explicit, infos, new MockMergeContext(v => v.GetDelCount())));
         // introduce 15% deletes, still not eligible
         infos = ApplyDeletes(infos, (int)(0.15 * 1000000));
-        AssertNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(v => v.GetDelCount())));
+        AssertNull(mergePolicy.FindMerges(MergeTrigger.Explicit, infos, new MockMergeContext(v => v.GetDelCount())));
         // now cross the delete threshold, becomes eligible
         infos = ApplyDeletes(infos, (int)((mergePolicy.GetDeletesPctAllowed() - 15 + 1) / 100 * 1000000));
-        AssertNotNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(v => v.GetDelCount())));
+        AssertNotNull(mergePolicy.FindMerges(MergeTrigger.Explicit, infos, new MockMergeContext(v => v.GetDelCount())));
     }
 
     // TODO: incredibly slow
@@ -764,24 +764,24 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         // Avoid low values of the max merged segment size which prevent this merge policy from scaling
         // well
         mergePolicy.SetMaxMergedSegmentMB(TestUtil.NextInt(Random(), 1024, 10 * 1024));
-        int numDocs = TEST_NIGHTLY ? AtLeast(10000000) : AtLeast(1000000);
+        int numDocs = TestNightly ? AtLeast(10000000) : AtLeast(1000000);
         DoTestSimulateUpdates(mergePolicy, numDocs, 2500);
     }
 
     public virtual void TestMergeSizeIsLessThanFloorSize()
     {
         IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
         // 5*mergeFactor 1MB segments
         for (int i = 0; i < 5 * 8; ++i)
         {
-            infos.Add(MakeSegmentCommitInfo("_0", 1000000, 0, 1, IndexWriter.SOURCE_FLUSH));
+            infos.Add(MakeSegmentCommitInfo("_0", 1000000, 0, 1, IndexWriter.SourceFlush));
         }
 
         TieredMergePolicy mergePolicy = new TieredMergePolicy();
         mergePolicy.SetFloorSegmentMB(0.1);
         // Segments are above the floor segment size, we get 4 merges of mergeFactor=8 segments each
-        MergePolicy.MergeSpecification mergeSpec = mergePolicy.FindMerges(MergeTrigger.FULL_FLUSH, infos, mergeContext);
+        MergePolicy.MergeSpecification mergeSpec = mergePolicy.FindMerges(MergeTrigger.FullFlush, infos, mergeContext);
         AssertNotNull(mergeSpec);
         AssertEquals(4, mergeSpec.merges.Count);
         foreach (MergePolicy.OneMerge oneMerge in mergeSpec.merges)
@@ -792,7 +792,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         // Segments are below the floor segment size and it takes 12 segments to go above the floor
         // segment size. We get 3 merges of 12 segments each.
         mergePolicy.SetFloorSegmentMB(12);
-        mergeSpec = mergePolicy.FindMerges(MergeTrigger.FULL_FLUSH, infos, mergeContext);
+        mergeSpec = mergePolicy.FindMerges(MergeTrigger.FullFlush, infos, mergeContext);
         AssertNotNull(mergeSpec);
         AssertEquals(3, mergeSpec.merges.Count);
         foreach (MergePolicy.OneMerge oneMerge in mergeSpec.merges)
@@ -803,7 +803,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         // Segments are below the floor segment size. We get one merge that merges the 40 segments
         // together.
         mergePolicy.SetFloorSegmentMB(60);
-        mergeSpec = mergePolicy.FindMerges(MergeTrigger.FULL_FLUSH, infos, mergeContext);
+        mergeSpec = mergePolicy.FindMerges(MergeTrigger.FullFlush, infos, mergeContext);
         AssertNotNull(mergeSpec);
         AssertEquals(1, mergeSpec.merges.Count);
         AssertEquals(40, mergeSpec.merges[0].segments.Count);
@@ -814,14 +814,14 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AtomicInt64 segNameGenerator = new AtomicInt64();
         IOStats stats = new IOStats();
         IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos segmentInfos = new SegmentInfos(Version.Latest.major);
         TieredMergePolicy mp = new TieredMergePolicy();
         for (int i = 0; i < 31; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, double.Epsilon, IndexWriter.SOURCE_FLUSH));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, double.Epsilon, IndexWriter.SourceFlush));
         }
 
-        MergePolicy.MergeSpecification spec = mp.FindFullFlushMerges(MergeTrigger.FULL_FLUSH, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mp.FindFullFlushMerges(MergeTrigger.FullFlush, segmentInfos, mergeContext);
         AssertNotNull(spec);
         foreach (MergePolicy.OneMerge merge in spec.merges)
         {

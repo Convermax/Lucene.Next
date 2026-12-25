@@ -23,7 +23,7 @@ public class TestTransactions : LuceneTestCase
         {
             if (this.pclass.doFail && Random().NextInt(10) <= 3)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println(Thread.CurrentThread.GetName() + " TEST: now fail on purpose");
                     new Exception().PrintStackTrace(JavaSystem.Out);
@@ -37,7 +37,7 @@ public class TestTransactions : LuceneTestCase
     private abstract class TimedThread : ThreadWrapper
     {
         internal volatile bool failed;
-        private static readonly int MAX_ITERATIONS = AtLeast(100);
+        private static readonly int MaxIterations = AtLeast(100);
         private readonly TimedThread[] allThreads;
         public abstract void DoWork();
         internal TimedThread(TimedThread[] threads)
@@ -57,7 +57,7 @@ public class TestTransactions : LuceneTestCase
                         break;
                     DoWork();
                 }
-                while (iterations < MAX_ITERATIONS);
+                while (iterations < MaxIterations);
             }
             catch (Exception e)
             {
@@ -177,14 +177,14 @@ public class TestTransactions : LuceneTestCase
         public virtual void Update(IndexWriter writer)
         {
             // Add 10 docs:
-            FieldType customType = new FieldType(StringField.TYPE_NOT_STORED);
+            FieldType customType = new FieldType(StringField.TypeNotStored);
             customType.SetStoreTermVectors(true);
             for (int j = 0; j < 10; j++)
             {
                 Document d = new Document();
                 int n = Random().NextInt();
                 d.Add(NewField("id", Convert.ToString(nextID++), customType));
-                d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.NO));
+                d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.No));
                 writer.AddDocument(d);
             }
 
@@ -250,7 +250,7 @@ public class TestTransactions : LuceneTestCase
         {
             Document d = new Document();
             int n = Random().NextInt();
-            d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.NO));
+            d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.No));
             writer.AddDocument(d);
         }
 

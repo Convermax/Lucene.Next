@@ -9,7 +9,7 @@ public class TestNoDeletionPolicy : LuceneTestCase
 {
     public virtual void DoTestNoDeletionPolicy()
     {
-        IndexDeletionPolicy idp = NoDeletionPolicy.INSTANCE;
+        IndexDeletionPolicy idp = NoDeletionPolicy.Instance;
         idp.OnInit(null);
         idp.OnCommit(null);
     }
@@ -47,11 +47,11 @@ public class TestNoDeletionPolicy : LuceneTestCase
     public virtual void TestAllCommitsRemain()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance));
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("c", "a" + i, Field.Store.YES));
+            doc.Add(NewTextField("c", "a" + i, Field.Store.Yes));
             writer.AddDocument(doc);
             writer.Commit();
             AssertEquals("wrong number of commits !", i + 1, DirectoryReader.ListCommits(dir).Count);

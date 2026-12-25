@@ -227,7 +227,7 @@ public class MergeState
             long t1 = JavaSystem.NanoTime();
             if (infoStream.IsEnabled("SM"))
             {
-                infoStream.Message("SM", String.Format(Locale.ROOT, "{0:F2} msec to build merge sorted DocMaps", (t1 - t0) / (double)TimeUnit.MILLISECONDS.ToNanos(1)));
+                infoStream.Message("SM", String.Format(Locale.Root, "{0:F2} msec to build merge sorted DocMaps", (t1 - t0) / (double)TimeUnit.Milliseconds.ToNanos(1)));
             }
 
             return result;
@@ -275,7 +275,7 @@ public class MergeState
 
     internal static PackedLongValues RemoveDeletes(int maxDoc, IBits liveDocs)
     {
-        PackedLongValues.Builder docMapBuilder = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
+        PackedLongValues.Builder docMapBuilder = PackedLongValues.MonotonicBuilder(PackedInts.Compact);
         int del = 0;
         for (int i = 0; i < maxDoc; ++i)
         {

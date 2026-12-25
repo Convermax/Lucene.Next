@@ -80,7 +80,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                 foreach (BytesRef @ref in randomIds)
                 {
                     Document doc = new Document();
-                    doc.Add(new StringField("field", @ref, Field.Store.NO));
+                    doc.Add(new StringField("field", @ref, Field.Store.No));
                     array.Append(@ref);
                     if (duplicates && Rarely())
                     {
@@ -129,7 +129,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                         if (docIdSetIterator != null)
                         {
                             int doc;
-                            while ((doc = docIdSetIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                            while ((doc = docIdSetIterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                             {
                                 if (duplicates == false)
                                 {

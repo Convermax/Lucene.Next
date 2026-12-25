@@ -19,8 +19,8 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         for (int i = 0; i < 1000; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
-            doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
+            doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.No));
+            doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.No));
             doc.Add(new SortedDocValuesField("field2", new BytesRef(Convert.ToString(i % 2 == 0))));
             iw.AddDocument(doc);
         }
@@ -42,7 +42,7 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         CollectorMemoryTracker tracker = new CollectorMemoryTracker("testMemoryTracker", collectorMemoryLimit);
         MemoryAccountingBitsetCollectorManager bitsetCollectorManager = new MemoryAccountingBitsetCollectorManager(tracker);
         IndexSearcher searcher = NewSearcher(reader);
-        ExpectThrows(typeof(InvalidOperationException), () => searcher.Search(MatchAllDocsQuery.INSTANCE, bitsetCollectorManager));
+        ExpectThrows(typeof(InvalidOperationException), () => searcher.Search(MatchAllDocsQuery.Instance, bitsetCollectorManager));
     }
 
     public virtual void TestCollectedResult()
@@ -50,7 +50,7 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         CollectorMemoryTracker tracker = new CollectorMemoryTracker("testMemoryTracker", long.MaxValue);
         MemoryAccountingBitsetCollectorManager bitsetCollectorManager = new MemoryAccountingBitsetCollectorManager(tracker);
         IndexSearcher searcher = NewSearcher(reader);
-        MemoryAccountingBitsetCollectorManager.Result result = searcher.Search(MatchAllDocsQuery.INSTANCE, bitsetCollectorManager);
+        MemoryAccountingBitsetCollectorManager.Result result = searcher.Search(MatchAllDocsQuery.Instance, bitsetCollectorManager);
         AssertEquals(1000, result.bitSet.Cardinality());
         for (int i = 0; i < 1000; i++)
         {
@@ -131,7 +131,7 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         // empty results: without this guard, NextSetBit(0) would read past an empty long[] and throw
         // IndexOutOfRangeException (see #16452 review).
         AssertEquals(1, result.bitSet.Length());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, result.bitSet.NextSetBit(0));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, result.bitSet.NextSetBit(0));
         AssertFalse(result.bitSet[0]);
     }
 }

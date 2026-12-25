@@ -13,26 +13,26 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.INamed
     /// <summary>
     /// The maximum number of vector dimensions
     /// </summary>
-    public static readonly int DEFAULT_MAX_DIMENSIONS = 1024;
+    public static readonly int DefaultMaxDimensions = 1024;
     /// <summary>
     /// This static holder class prevents classloading deadlock by delaying init of doc values formats
     /// until needed.
     /// </summary>
     private sealed class Holder
     {
-        private static readonly NamedSPILoader<KnnVectorsFormat> LOADER = new NamedSPILoader<KnnVectorsFormat>(typeof(KnnVectorsFormat));
+        private static readonly NamedSPILoader<KnnVectorsFormat> loader = new NamedSPILoader<KnnVectorsFormat>(typeof(KnnVectorsFormat));
         private Holder()
         {
         }
 
         internal static NamedSPILoader<KnnVectorsFormat> GetLoader()
         {
-            if (LOADER == null)
+            if (loader == null)
             {
                 throw new InvalidOperationException("You tried to lookup a KnnVectorsFormat name before all formats could be initialized. " + "This likely happens if you call KnnVectorsFormat#forName from a KnnVectorsFormat's ctor.");
             }
 
-            return LOADER;
+            return loader;
         }
     }
 
@@ -109,7 +109,7 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.INamed
     /// EMPTY throws an exception when written. It acts as a sentinel indicating a Codec that does not
     /// support vectors.
     /// </summary>
-    public static readonly KnnVectorsFormat EMPTY = new AnonymousKnnVectorsFormat("EMPTY");
+    public static readonly KnnVectorsFormat Empty = new AnonymousKnnVectorsFormat("EMPTY");
     private sealed class AnonymousKnnVectorsReader : KnnVectorsReader
     {
         public override void CheckIntegrity(MergePolicy.OneMerge merge)

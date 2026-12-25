@@ -323,17 +323,17 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
             {
                 if (doc >= minLength)
                 {
-                    if (doc != NO_MORE_DOCS)
+                    if (doc != NoMoreDocs)
                     {
-                        lead.Advance(NO_MORE_DOCS);
+                        lead.Advance(NoMoreDocs);
                     }
 
                     foreach (BitSetIterator iterator in bitSetIterators)
                     {
-                        iterator.SetDocId(NO_MORE_DOCS);
+                        iterator.SetDocId(NoMoreDocs);
                     }
 
-                    return NO_MORE_DOCS;
+                    return NoMoreDocs;
                 }
 
                 foreach (BitSet bitSet in bitSets)

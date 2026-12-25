@@ -10,7 +10,7 @@ internal sealed class XYPointSortField : SortField
 {
     internal readonly float x;
     internal readonly float y;
-    internal XYPointSortField(string field, float x, float y) : base(field, SortFieldType.CUSTOM, false, double.PositiveInfinity)
+    internal XYPointSortField(string field, float x, float y) : base(field, SortFieldType.Custom, false, double.PositiveInfinity)
     {
         if (field == null)
         {

@@ -22,7 +22,7 @@ public class IndonesianStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "indonesianStem";
+    public static readonly string Name = "indonesianStem";
     private readonly bool stemDerivational;
     /// <summary>
     /// Creates a new IndonesianStemFilterFactory

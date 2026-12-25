@@ -10,9 +10,9 @@ namespace Lucene.Index;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class MergeRateLimiter : RateLimiter
 {
-    private static readonly int MIN_PAUSE_CHECK_MSEC = 25;
-    private static readonly long MIN_PAUSE_NS = TimeUnit.MILLISECONDS.ToNanos(2);
-    private static readonly long MAX_PAUSE_NS = TimeUnit.MILLISECONDS.ToNanos(250);
+    private static readonly int MinPauseCheckMsec = 25;
+    private static readonly long MinPauseNs = TimeUnit.Milliseconds.ToNanos(2);
+    private static readonly long MaxPauseNs = TimeUnit.Milliseconds.ToNanos(250);
     private /*volatile*/ double mbPerSec;
     private /*volatile*/ long minPauseCheckBytes;
     private AtomicInt64 lastNS = new AtomicInt64(0);
@@ -41,7 +41,7 @@ public class MergeRateLimiter : RateLimiter
 
             Volatile.Write(ref this.mbPerSec, mbPerSec);
             // NOTE: double.PositiveInfinity casts to long.MaxValue
-            Volatile.Write(ref this.minPauseCheckBytes, Math.Min(1024 * 1024, (long)((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024)));
+            Volatile.Write(ref this.minPauseCheckBytes, Math.Min(1024 * 1024, (long)((MinPauseCheckMsec / 1000.0) * mbPerSec * 1024 * 1024)));
             if (Asserts.Enabled && !(Volatile.Read(ref minPauseCheckBytes) >= 0))
                 throw new InvalidOperationException("minPauseCheckBytes>=0");
         }
@@ -83,7 +83,7 @@ public class MergeRateLimiter : RateLimiter
     /// </summary>
     public virtual long GetTotalStoppedNS()
     {
-        return mergeProgress.GetPauseTimes()[PauseReason.STOPPED];
+        return mergeProgress.GetPauseTimes()[PauseReason.Stopped];
     }
 
     /// <summary>
@@ -91,7 +91,7 @@ public class MergeRateLimiter : RateLimiter
     /// </summary>
     public virtual long GetTotalPausedNS()
     {
-        return mergeProgress.GetPauseTimes()[PauseReason.PAUSED];
+        return mergeProgress.GetPauseTimes()[PauseReason.Paused];
     }
 
     /// <summary>
@@ -125,7 +125,7 @@ public class MergeRateLimiter : RateLimiter
             long targetNS = last + (long)(1000000000 * secondsToPause);
             long curPauseNS = targetNS - curNS;
             // We don't bother with thread pausing if the pause is smaller than 2 msec.
-            if (curPauseNS <= MIN_PAUSE_NS)
+            if (curPauseNS <= MinPauseNs)
             {
                 // Set to curNS, not targetNS, to enforce the instant rate, not
                 // the "averaged over all history" rate:
@@ -144,15 +144,15 @@ public class MergeRateLimiter : RateLimiter
         long curPauseNS = curPauseNSSetter.Get();
         // Defensive: don't sleep for too long; the loop above will call us again if
         // we should keep sleeping and the rate may be adjusted in between.
-        if (curPauseNS > MAX_PAUSE_NS)
+        if (curPauseNS > MaxPauseNs)
         {
-            curPauseNS = MAX_PAUSE_NS;
+            curPauseNS = MaxPauseNs;
         }
 
         long start = JavaSystem.NanoTime();
         try
         {
-            mergeProgress.PauseNanos(curPauseNS, rate == 0.0 ? PauseReason.STOPPED : PauseReason.PAUSED, () => rate == Volatile.Read(ref mbPerSec));
+            mergeProgress.PauseNanos(curPauseNS, rate == 0.0 ? PauseReason.Stopped : PauseReason.Paused, () => rate == Volatile.Read(ref mbPerSec));
         }
         catch (System.Threading.ThreadInterruptedException ie)
         {

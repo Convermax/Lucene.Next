@@ -74,8 +74,8 @@ public class IndexRearranger
         IndexWriterConfig createSegmentsConfig = new IndexWriterConfig(config.GetAnalyzer());
         IndexWriterConfig applyDeletesConfig = new IndexWriterConfig(config.GetAnalyzer());
         // Do not merge - each addIndexes call creates one segment
-        createSegmentsConfig.SetMergePolicy(NoMergePolicy.INSTANCE);
-        applyDeletesConfig.SetMergePolicy(NoMergePolicy.INSTANCE);
+        createSegmentsConfig.SetMergePolicy(NoMergePolicy.Instance);
+        applyDeletesConfig.SetMergePolicy(NoMergePolicy.Instance);
         using (IndexWriter writer = new IndexWriter(output, createSegmentsConfig))
         using (IndexReader reader = DirectoryReader.Open(input))
         {
@@ -108,7 +108,7 @@ public class IndexRearranger
                 {
                     SegmentReader sr = (SegmentReader)context.Reader();
                     int docFound = ds.GetFilteredDocs(sr).NextSetBit(0);
-                    if (docFound != DocIdSetIterator.NO_MORE_DOCS)
+                    if (docFound != DocIdSetIterator.NoMoreDocs)
                     {
                         // Each document can be mapped to one segment at most
                         if (foundLeaf != -1)

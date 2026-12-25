@@ -157,7 +157,7 @@ public class TestGeoUtils : LuceneTestCase
 
     public virtual void TestAxisLat()
     {
-        double earthCircumference = 2D * Math.PI * GeoUtils.EARTH_MEAN_RADIUS_METERS;
+        double earthCircumference = 2D * Math.PI * GeoUtils.EarthMeanRadiusMeters;
         AssertEquals(90, Rectangle.AxisLat(0, earthCircumference / 4), 0.0D);
         for (int i = 0; i < 100; ++i)
         {
@@ -170,7 +170,7 @@ public class TestGeoUtils : LuceneTestCase
                 double nextAxisLat = Rectangle.AxisLat(lat, radius);
                 Rectangle bbox = Rectangle.FromPointDistance(lat, 180D, radius);
                 double dist = SloppyMath.HaversinMeters(lat, 180D, nextAxisLat, bbox.maxLon);
-                if (nextAxisLat < GeoUtils.MAX_LAT_INCL)
+                if (nextAxisLat < GeoUtils.MaxLatIncl)
                 {
                     AssertEquals("lat = " + lat, dist, radius, 0.1D);
                 }
@@ -185,7 +185,7 @@ public class TestGeoUtils : LuceneTestCase
                 double nextAxisLat = Rectangle.AxisLat(lat, radius);
                 Rectangle bbox = Rectangle.FromPointDistance(lat, 180D, radius);
                 double dist = SloppyMath.HaversinMeters(lat, 180D, nextAxisLat, bbox.maxLon);
-                if (nextAxisLat > GeoUtils.MIN_LAT_INCL)
+                if (nextAxisLat > GeoUtils.MinLatIncl)
                 {
                     AssertEquals("lat = " + lat, dist, radius, 0.1D);
                 }
@@ -286,7 +286,7 @@ public class TestGeoUtils : LuceneTestCase
                         double distance = SloppyMath.HaversinMeters(centerLat, centerLon, lat, lon);
                         try
                         {
-                            AssertTrue(String.Format(Locale.ROOT, "\nisDisjoint(\n" + "centerLat={0}\n" + "centerLon={1}\n" + "radius={2}\n" + "latMin={3}\n" + "latMax={4}\n" + "lonMin={5}\n" + "lonMax={6}) == false BUT\n" + "haversin({7}, {8}, {9}, {10}) = {11}\nbbox={12}", centerLat, centerLon, radius, latMin, latMax, lonMin, lonMax, centerLat, centerLon, lat, lon, distance, Rectangle.FromPointDistance(centerLat, centerLon, radius)), distance > radius);
+                            AssertTrue(String.Format(Locale.Root, "\nisDisjoint(\n" + "centerLat={0}\n" + "centerLon={1}\n" + "radius={2}\n" + "latMin={3}\n" + "latMax={4}\n" + "lonMin={5}\n" + "lonMax={6}) == false BUT\n" + "haversin({7}, {8}, {9}, {10}) = {11}\nbbox={12}", centerLat, centerLon, radius, latMin, latMax, lonMin, lonMax, centerLat, centerLon, lat, lon, distance, Rectangle.FromPointDistance(centerLat, centerLon, radius)), distance > radius);
                         }
                         catch (InvalidOperationException)
                         {
@@ -309,7 +309,7 @@ public class TestGeoUtils : LuceneTestCase
 
     internal static bool IsDisjoint(double centerLat, double centerLon, double radius, double axisLat, double latMin, double latMax, double lonMin, double lonMax)
     {
-        if ((centerLon < lonMin || centerLon > lonMax) && (axisLat + Rectangle.AXISLAT_ERROR < latMin || axisLat - Rectangle.AXISLAT_ERROR > latMax))
+        if ((centerLon < lonMin || centerLon > lonMax) && (axisLat + Rectangle.AxislatError < latMin || axisLat - Rectangle.AxislatError > latMax))
         {
             // circle not fully inside / crossing axis
             if (SloppyMath.HaversinMeters(centerLat, centerLon, latMin, lonMin) > radius && SloppyMath.HaversinMeters(centerLat, centerLon, latMin, lonMax) > radius && SloppyMath.HaversinMeters(centerLat, centerLon, latMax, lonMin) > radius && SloppyMath.HaversinMeters(centerLat, centerLon, latMax, lonMax) > radius)

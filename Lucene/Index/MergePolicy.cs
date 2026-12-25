@@ -42,15 +42,15 @@ public abstract class MergePolicy
             /// <summary>
             /// Stopped (because of throughput rate set to 0, typically).
             /// </summary>
-            STOPPED,
+            Stopped,
             /// <summary>
             /// Temporarily paused because of exceeded throughput rate.
             /// </summary>
-            PAUSED,
+            Paused,
             /// <summary>
             /// Other reason.
             /// </summary>
-            OTHER
+            Other
         }
 
         private readonly System.Threading.Lock pauseLock;
@@ -899,7 +899,7 @@ public abstract class MergePolicy
     /// <returns>the size unit (BYTES or DOCS)</returns>
     public virtual SizeUnit GetSizeUnit()
     {
-        return SizeUnit.BYTES;
+        return SizeUnit.Bytes;
     }
 
     /// <summary>
@@ -971,7 +971,7 @@ public abstract class MergePolicy
     /// merge.
     /// </para>
     /// </summary>
-    /// <param name="mergeTrigger">the event that triggered the merge (COMMIT or GET_READER).</param>
+    /// <param name="mergeTrigger">the event that triggered the merge (COMMIT or GetReader).</param>
     /// <param name="segmentInfos">the total set of segments in the index (while preparing the commit)</param>
     /// <param name="mergeContext">the MergeContext to find the merges on, which should be used to determine
     ///     which segments are already in a registered merge (see <c>MergeContext.GetMergingSegments()</c>).</param>
@@ -1270,7 +1270,7 @@ public abstract class MergePolicy
                 return "MergeObserver: no merges";
             }
 
-            return String.Format(Locale.ROOT, "MergeObserver: {0} merges\n{1}", NumMerges(), spec.ToString());
+            return String.Format(Locale.Root, "MergeObserver: {0} merges\n{1}", NumMerges(), spec.ToString());
         }
     }
 }
@@ -1283,9 +1283,9 @@ public enum SizeUnit
     /// <summary>
     /// Size measured in bytes
     /// </summary>
-    BYTES,
+    Bytes,
     /// <summary>
     /// Size measured in document count
     /// </summary>
-    DOCS
+    Docs
 }

@@ -23,7 +23,7 @@ public sealed class AlbanianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Albanian stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DefaultStopwordFile = "stopwords.txt";
 
     /// <summary>
     /// Returns an unmodifiable instance of the default stop-words set.
@@ -31,16 +31,16 @@ public sealed class AlbanianAnalyzer : StopwordAnalyzerBase
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_STOP_SET;
+        return DefaultSetHolder.DefaultStopSet;
     }
 
     /// <summary>
-    /// Atomically loads the DEFAULT_STOP_SET in a lazy fashion once the outer class accesses the
+    /// Atomically loads the DefaultStopSet in a lazy fashion once the outer class accesses the
     /// static final set the first time.
     /// </summary>
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
 
         static DefaultSetHolder()
         {
@@ -48,11 +48,11 @@ public sealed class AlbanianAnalyzer : StopwordAnalyzerBase
             {
                 // the stop filter runs after the normalizer, so the list (kept readable: që, aq, çdo) is
                 // matched in its normalized spelling
-                DEFAULT_STOP_SET = Normalized(
+                DefaultStopSet = Normalized(
                     WordlistLoader.GetWordSet(
                         IOUtils.RequireResourceNonNull(
-                            typeof(AlbanianAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE),
-                            DEFAULT_STOPWORD_FILE),
+                            typeof(AlbanianAnalyzer).GetResourceAsStream(DefaultStopwordFile),
+                            DefaultStopwordFile),
                         "#"));
             }
             catch (IOException ex)
@@ -80,9 +80,9 @@ public sealed class AlbanianAnalyzer : StopwordAnalyzerBase
     private readonly CharArraySet stemExclusionSet;
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
+    /// Builds an analyzer with the default stop words: <see cref="DefaultStopwordFile"/>.
     /// </summary>
-    public AlbanianAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    public AlbanianAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {
     }
 
@@ -90,7 +90,7 @@ public sealed class AlbanianAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words.
     /// </summary>
     /// <param name="stopwords">a stopword set</param>
-    public AlbanianAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public AlbanianAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 

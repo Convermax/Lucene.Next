@@ -38,7 +38,7 @@ public class TestStoredFieldsInt : LuceneTestCase
     private void Test(Directory dir, int[] ints)
     {
         long len;
-        using (IndexOutput @out = dir.CreateOutput("tmp", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("tmp", IOContext.Default))
         {
             StoredFieldsInts.WriteInts(ints, 0, ints.Length, @out);
             len = @out.GetFilePointer();
@@ -49,7 +49,7 @@ public class TestStoredFieldsInt : LuceneTestCase
             }
         }
 
-        using (IndexInput @in = dir.OpenInput("tmp", IOContext.READONCE))
+        using (IndexInput @in = dir.OpenInput("tmp", IOContext.Readonce))
         {
             int offset = Random().NextInt(5);
             long[] read = new long[ints.Length + offset];

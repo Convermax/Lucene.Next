@@ -18,31 +18,31 @@ public class TestSimpleTextDocValuesFormat : BaseDocValuesFormatTestCase
 
     public override void TestRandomBinaryBulkFuzz()
     {
-        AssumeFalse("SimpleText runs out of heap at nightly sizes", TEST_NIGHTLY);
+        AssumeFalse("SimpleText runs out of heap at nightly sizes", TestNightly);
         base.TestRandomBinaryBulkFuzz();
     }
 
     public override void TestRandomNumericBulkFuzz()
     {
-        AssumeFalse("SimpleText is too slow at nightly sizes", TEST_NIGHTLY);
+        AssumeFalse("SimpleText is too slow at nightly sizes", TestNightly);
         base.TestRandomNumericBulkFuzz();
     }
 
     public override void TestRandomSortedNumericBulkFuzz()
     {
-        AssumeFalse("SimpleText is too slow at nightly sizes", TEST_NIGHTLY);
+        AssumeFalse("SimpleText is too slow at nightly sizes", TestNightly);
         base.TestRandomSortedNumericBulkFuzz();
     }
 
     public override void TestRandomSortedBulkFuzz()
     {
-        AssumeFalse("SimpleText is too slow at nightly sizes", TEST_NIGHTLY);
+        AssumeFalse("SimpleText is too slow at nightly sizes", TestNightly);
         base.TestRandomSortedBulkFuzz();
     }
 
     public override void TestRandomSortedSetBulkFuzz()
     {
-        AssumeFalse("SimpleText is too slow at nightly sizes", TEST_NIGHTLY);
+        AssumeFalse("SimpleText is too slow at nightly sizes", TestNightly);
         base.TestRandomSortedSetBulkFuzz();
     }
 

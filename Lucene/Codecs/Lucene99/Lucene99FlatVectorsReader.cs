@@ -15,7 +15,7 @@ namespace Lucene.Codecs.Lucene99;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 {
-    private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsFormat));
+    private static readonly long ShallowSize = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsFormat));
     private readonly IntObjectHashMap<FieldEntry> fields;
     private readonly IFlatVectorsScorer vectorScorer;
     private readonly IndexInput vectorData;
@@ -48,11 +48,11 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         this.directory = state.directory;
         this.original = this;
         // how these are read is up to whoever wraps this format
-        dataContext = state.context.Union(FileTypeHint.DATA, FileDataHint.KNN_VECTORS);
-        this.vectorDataFN = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION);
+        dataContext = state.context.Union(FileTypeHint.Data, FileDataHint.KnnVectors);
+        this.vectorDataFN = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99FlatVectorsFormat.VectorDataExtension);
         try
         {
-            vectorData = OpenDataInput(state, versionMeta, vectorDataFN, Lucene99FlatVectorsFormat.VECTOR_DATA_CODEC_NAME, dataContext);
+            vectorData = OpenDataInput(state, versionMeta, vectorDataFN, Lucene99FlatVectorsFormat.VectorDataCodecName, dataContext);
         }
         catch (Exception t)
         {
@@ -87,14 +87,14 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 
     private int ReadMetadata(SegmentReadState state)
     {
-        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99FlatVectorsFormat.META_EXTENSION);
+        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99FlatVectorsFormat.MetaExtension);
         int versionMeta = -1;
         using (ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
         {
             Exception priorE = null;
             try
             {
-                versionMeta = CodecUtil.CheckIndexHeader(meta, Lucene99FlatVectorsFormat.META_CODEC_NAME, Lucene99FlatVectorsFormat.VERSION_START, Lucene99FlatVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+                versionMeta = CodecUtil.CheckIndexHeader(meta, Lucene99FlatVectorsFormat.MetaCodecName, Lucene99FlatVectorsFormat.VersionStart, Lucene99FlatVectorsFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
                 ReadFields(meta, state.fieldInfos);
             }
             catch (Exception exception)
@@ -115,7 +115,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         IndexInput @in = state.directory.OpenInput(fileName, context);
         try
         {
-            int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene99FlatVectorsFormat.VERSION_START, Lucene99FlatVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene99FlatVectorsFormat.VersionStart, Lucene99FlatVectorsFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
             if (versionMeta != versionVectorData)
             {
                 throw new CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
@@ -148,13 +148,13 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 
     public override long RamBytesUsed()
     {
-        return Lucene99FlatVectorsReader.SHALLOW_SIZE + fields.RamBytesUsed();
+        return Lucene99FlatVectorsReader.ShallowSize + fields.RamBytesUsed();
     }
 
     public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
     {
         FieldEntry entry = GetFieldEntryOrThrow(fieldInfo.name);
-        return Map.Of(Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION, entry.vectorDataLength);
+        return Map.Of(Lucene99FlatVectorsFormat.VectorDataExtension, entry.vectorDataLength);
     }
 
     public override int GetVectorCount(FieldInfo fieldInfo)
@@ -206,7 +206,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
             if (sequentialVectorData == null)
             {
                 // read by searches, even on a reader a merge opened
-                sequentialVectorData = VectorDataFor(IOContext.DEFAULT.WithHints(SequentialHints()), mergeVectorData);
+                sequentialVectorData = VectorDataFor(IOContext.Default.WithHints(SequentialHints()), mergeVectorData);
             }
 
             return sequentialVectorData;
@@ -252,7 +252,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     /// </summary>
     private object[] SequentialHints()
     {
-        return [.. dataContext.RemoveHints(typeof(DataAccessHint)).ToArray(), DataAccessHint.SEQUENTIAL];
+        return [.. dataContext.RemoveHints(typeof(DataAccessHint)).ToArray(), DataAccessHint.Sequential];
     }
 
     private FieldEntry GetFieldEntryOrThrow(string field)
@@ -272,7 +272,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         FieldEntry fieldEntry = GetFieldEntryOrThrow(field);
         if (fieldEntry.vectorEncoding != expectedEncoding)
         {
-            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fieldEntry.vectorEncoding + " expected: " + expectedEncoding);
+            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fieldEntry.vectorEncoding.Name() + " expected: " + expectedEncoding.Name());
         }
 
         return fieldEntry;
@@ -285,25 +285,25 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 
     public override FloatVectorValues GetFloatVectorValues(string field, DataAccessHint access)
     {
-        IndexInput data = access == DataAccessHint.SEQUENTIAL ? original.SequentialVectorData() : vectorData;
+        IndexInput data = access == DataAccessHint.Sequential ? original.SequentialVectorData() : vectorData;
         return LoadFloatVectorValues(field, data);
     }
 
     private FloatVectorValues LoadFloatVectorValues(string field, IndexInput data)
     {
-        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT32);
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.Float32);
         return OffHeapFloatVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, data);
     }
 
     public override ByteVectorValues GetByteVectorValues(string field)
     {
-        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.BYTE);
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.Byte);
         return OffHeapByteVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData);
     }
 
     public override Float16VectorValues GetFloat16VectorValues(string field)
     {
-        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT16);
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.Float16);
         return OffHeapFloat16VectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData);
     }
 
@@ -314,19 +314,19 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 
     public override IRandomVectorScorer GetRandomVectorScorer(string field, float[] target)
     {
-        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT32);
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.Float32);
         return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapFloatVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);
     }
 
     public override IRandomVectorScorer GetRandomVectorScorer(string field, byte[] target)
     {
-        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.BYTE);
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.Byte);
         return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapByteVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);
     }
 
     public override IRandomVectorScorer GetRandomVectorScorer(string field, short[] target)
     {
-        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT16);
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.Float16);
         return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapFloat16VectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);
     }
 
@@ -357,7 +357,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         {
             if (similarityFunction != info.GetVectorSimilarityFunction())
             {
-                throw new InvalidOperationException("Inconsistent vector similarity function for field=\"" + info.name + "\"; " + similarityFunction + " != " + info.GetVectorSimilarityFunction());
+                throw new InvalidOperationException("Inconsistent vector similarity function for field=\"" + info.name + "\"; " + similarityFunction.Name() + " != " + info.GetVectorSimilarityFunction().Name());
             }
 
             int infoVectorDimension = info.GetVectorDimension();
@@ -368,9 +368,9 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 
             int byteSize = info.GetVectorEncoding() switch
             {
-                VectorEncoding.BYTE => sizeof(byte),
-                VectorEncoding.FLOAT16 => sizeof(short),
-                VectorEncoding.FLOAT32 => sizeof(float)
+                VectorEncoding.Byte => sizeof(byte),
+                VectorEncoding.Float16 => sizeof(short),
+                VectorEncoding.Float32 => sizeof(float)
             };
             long vectorBytes = checked((long)infoVectorDimension * byteSize);
             long numBytes = checked(vectorBytes * size);

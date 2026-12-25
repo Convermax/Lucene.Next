@@ -17,11 +17,11 @@ public abstract class DoubleValues
 
     /// <summary>
     /// Advance this instance to the given target document id to compute block-level upper bounds.
-    /// Default implementation returns <see cref="DocIdSetIterator.NO_MORE_DOCS"/>.
+    /// Default implementation returns <see cref="DocIdSetIterator.NoMoreDocs"/>.
     /// </summary>
     public virtual int AdvanceShallow(int target)
     {
-        return DocIdSetIterator.NO_MORE_DOCS;
+        return DocIdSetIterator.NoMoreDocs;
     }
 
     /// <summary>
@@ -39,7 +39,7 @@ public abstract class DoubleValues
 
     /// <summary>
     /// Return the maximum score that documents between the current position and <c>upTo</c> can
-    /// produce. Default implementation returns <c>float.POSITIVE_INFINITY</c>.
+    /// produce. Default implementation returns <c>float.PositiveInfinity</c>.
     /// </summary>
     public virtual float GetMaxScore(int upTo)
     {
@@ -48,7 +48,7 @@ public abstract class DoubleValues
 
     /// <summary>
     /// Return the minimum score that documents between the current position and <c>upTo</c> can
-    /// produce. Default implementation returns <c>float.NEGATIVE_INFINITY</c>.
+    /// produce. Default implementation returns <c>float.NegativeInfinity</c>.
     /// </summary>
     public virtual float GetMinScore(int upTo)
     {
@@ -107,7 +107,7 @@ public abstract class DoubleValues
     /// <summary>
     /// An empty DoubleValues instance that always returns <c>false</c> from <see cref="AdvanceExact(int)"/>
     /// </summary>
-    public static readonly DoubleValues EMPTY = new AnonymousDoubleValues1();
+    public static readonly DoubleValues Empty = new AnonymousDoubleValues1();
     private sealed class AnonymousDoubleValues1 : DoubleValues
     {
         public override double DoubleValue()

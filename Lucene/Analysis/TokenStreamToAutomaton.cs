@@ -7,7 +7,7 @@ namespace Lucene.Analysis;
 /// <summary>
 /// Consumes a TokenStream and creates an <see cref="Automaton"/> where the transition labels are UTF8
 /// bytes (or Unicode code points if unicodeArcs is true) from the <see cref="ITermToBytesRefAttribute"/>.
-/// Between tokens we insert POS_SEP and for holes we insert HOLE.
+/// Between tokens we insert PosSep and for holes we insert HOLE.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class TokenStreamToAutomaton
@@ -80,11 +80,11 @@ public class TokenStreamToAutomaton
     /// <summary>
     /// We create transition between two adjacent tokens.
     /// </summary>
-    public static readonly byte POS_SEP = 0x001f;
+    public static readonly byte PosSep = 0x001f;
     /// <summary>
     /// We add this arc to represent a hole.
     /// </summary>
-    public static readonly int HOLE = 0x001e;
+    public static readonly int Hole = 0x001e;
     /// <summary>
     /// Pulls the graph (including <see cref="IPositionLengthAttribute"/>) from the provided <see cref="TokenStream"/>, and creates the corresponding automaton where arcs are bytes (or Unicode code
     /// points if unicodeArcs = true) from each term.
@@ -139,7 +139,7 @@ public class TokenStreamToAutomaton
                 else
                 {
                     posData.leaving = builder.CreateState();
-                    builder.AddTransition(posData.arriving, posData.leaving, POS_SEP);
+                    builder.AddTransition(posData.arriving, posData.leaving, PosSep);
                     if (posInc > 1)
                     {
                         // A token spanned over a hole; add holes
@@ -229,7 +229,7 @@ public class TokenStreamToAutomaton
             while (true)
             {
                 int state1 = builder.CreateState();
-                builder.AddTransition(lastState, state1, HOLE);
+                builder.AddTransition(lastState, state1, Hole);
                 endPosInc--;
                 if (endPosInc == 0)
                 {
@@ -238,7 +238,7 @@ public class TokenStreamToAutomaton
                 }
 
                 int state2 = builder.CreateState();
-                builder.AddTransition(state1, state2, POS_SEP);
+                builder.AddTransition(state1, state2, PosSep);
                 lastState = state2;
             }
         }
@@ -255,7 +255,7 @@ public class TokenStreamToAutomaton
             {
                 if (endState != -1)
                 {
-                    builder.AddTransition(posData.arriving, endState, POS_SEP);
+                    builder.AddTransition(posData.arriving, endState, PosSep);
                 }
                 else
                 {
@@ -278,7 +278,7 @@ public class TokenStreamToAutomaton
             if (posData.arriving == -1)
             {
                 posData.arriving = builder.CreateState();
-                builder.AddTransition(posData.arriving, posData.leaving, POS_SEP);
+                builder.AddTransition(posData.arriving, posData.leaving, PosSep);
             }
 
             if (prevPosData.leaving == -1)
@@ -294,11 +294,11 @@ public class TokenStreamToAutomaton
 
                 if (prevPosData.arriving != -1)
                 {
-                    builder.AddTransition(prevPosData.arriving, prevPosData.leaving, POS_SEP);
+                    builder.AddTransition(prevPosData.arriving, prevPosData.leaving, PosSep);
                 }
             }
 
-            builder.AddTransition(prevPosData.leaving, posData.arriving, HOLE);
+            builder.AddTransition(prevPosData.leaving, posData.arriving, Hole);
             pos--;
             if (pos <= 0)
             {

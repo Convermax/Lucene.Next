@@ -28,9 +28,9 @@ public class TestStandardQP : QueryParserTestBase
     public virtual StandardQueryParser GetParser(Analyzer a)
     {
         if (a == null)
-            a = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true);
+            a = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         StandardQueryParser qp = new StandardQueryParser(a);
-        qp.SetDefaultOperator(Operator.OR);
+        qp.SetDefaultOperator(Operator.Or);
         return qp;
     }
 
@@ -69,7 +69,7 @@ public class TestStandardQP : QueryParserTestBase
         if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
         StandardQueryParser qp = (StandardQueryParser)(cqpC);
-        qp.SetDefaultOperator(Operator.OR);
+        qp.SetDefaultOperator(Operator.Or);
     }
 
     public override void SetDefaultOperatorAND(ICommonQueryParserConfiguration cqpC)
@@ -77,7 +77,7 @@ public class TestStandardQP : QueryParserTestBase
         if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
         StandardQueryParser qp = (StandardQueryParser)(cqpC);
-        qp.SetDefaultOperator(Operator.AND);
+        qp.SetDefaultOperator(Operator.And);
     }
 
     public override void SetAutoGeneratePhraseQueries(ICommonQueryParserConfiguration cqpC, bool value)
@@ -107,7 +107,7 @@ public class TestStandardQP : QueryParserTestBase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.WHITESPACE, false));
+            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.Whitespace, false));
         }
     }
 
@@ -122,7 +122,7 @@ public class TestStandardQP : QueryParserTestBase
 
     public override void TestEscapedVsQuestionMarkAsWildcard()
     {
-        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         AssertQueryEquals("a:b\\-?c", a, "a:b-?c");
         AssertQueryEquals("a:b\\+?c", a, "a:b+?c");
         AssertQueryEquals("a:b\\:?c", a, "a:b:?c");
@@ -131,7 +131,7 @@ public class TestStandardQP : QueryParserTestBase
 
     public override void TestEscapedWildcard()
     {
-        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
+        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false));
         // TODO not correct!!
         WildcardQuery q = new WildcardQuery(new Term("field", "foo?ba?r"));
         AssertEquals(q, GetQuery("foo\\?ba?r", qp));
@@ -154,11 +154,11 @@ public class TestStandardQP : QueryParserTestBase
     {
         StandardQueryParser qp = GetParser(new MockAnalyzer(Random()));
         // make sure OR is the default:
-        AssertEquals(StandardQueryConfigHandler.Operator.OR, qp.GetDefaultOperator());
+        AssertEquals(StandardQueryConfigHandler.Operator.Or, qp.GetDefaultOperator());
         SetDefaultOperatorAND(qp);
-        AssertEquals(StandardQueryConfigHandler.Operator.AND, qp.GetDefaultOperator());
+        AssertEquals(StandardQueryConfigHandler.Operator.And, qp.GetDefaultOperator());
         SetDefaultOperatorOR(qp);
-        AssertEquals(StandardQueryConfigHandler.Operator.OR, qp.GetDefaultOperator());
+        AssertEquals(StandardQueryConfigHandler.Operator.Or, qp.GetDefaultOperator());
     }
 
     public override void TestNewFieldQuery()
@@ -166,8 +166,8 @@ public class TestStandardQP : QueryParserTestBase
         /* ordinary behavior, synonyms form uncoordinated boolean query */
         StandardQueryParser dumb = GetParser(new Analyzer1());
         BooleanQuery.Builder expanded = new BooleanQuery.Builder();
-        expanded.Add(new TermQuery(new Term("field", "dogs")), Occur.SHOULD);
-        expanded.Add(new TermQuery(new Term("field", "dog")), Occur.SHOULD);
+        expanded.Add(new TermQuery(new Term("field", "dogs")), Occur.Should);
+        expanded.Add(new TermQuery(new Term("field", "dog")), Occur.Should);
         AssertEquals(expanded.Build(), dumb.Parse("\"dogs\"", "field"));
         /* even with the phrase operator the behavior is the same */
         AssertEquals(expanded.Build(), dumb.Parse("dogs", "field")); /* custom behavior, the synonyms are expanded, unless you use quote operator */ // TODO test something like "SmartQueryParser()"

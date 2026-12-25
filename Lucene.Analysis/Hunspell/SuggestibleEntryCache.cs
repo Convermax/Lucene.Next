@@ -11,9 +11,9 @@ namespace Lucene.Analysis.Hunspell;
 /// </summary>
 public class SuggestibleEntryCache
 {
-    private static readonly short LOWER_CASE = (short)WordCase.LOWER.Ordinal();
-    private static readonly short NEUTRAL_CASE = (short)WordCase.NEUTRAL.Ordinal();
-    private static readonly short TITLE_CASE = (short)WordCase.TITLE.Ordinal();
+    private static readonly short LowerCase = (short)WordCase.Lower.Ordinal();
+    private static readonly short NeutralCase = (short)WordCase.Neutral.Ordinal();
+    private static readonly short TitleCase = (short)WordCase.Title.Ordinal();
     private readonly Section[] sections;
     private SuggestibleEntryCache(IntObjectHashMap<SectionBuilder> builders, int maxLength)
     {
@@ -114,7 +114,7 @@ public class SuggestibleEntryCache
 
     private static bool HasUpperCase(short rootCase)
     {
-        return rootCase != LOWER_CASE && rootCase != NEUTRAL_CASE;
+        return rootCase != LowerCase && rootCase != NeutralCase;
     }
 
     /// <summary>
@@ -174,7 +174,7 @@ public class SuggestibleEntryCache
 
             public override bool HasTitleCase()
             {
-                return wordCase == TITLE_CASE;
+                return wordCase == TitleCase;
             }
 
             public override ICharSequence LowerCaseRoot()

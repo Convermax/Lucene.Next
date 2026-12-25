@@ -16,7 +16,7 @@ internal abstract class ConjunctionIntervalsSource : IntervalsSource
     public override void Visit(string field, QueryVisitor visitor)
     {
         Query parent = new IntervalQuery(field, this);
-        QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, parent);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Must, parent);
         foreach (IntervalsSource source in subSources)
         {
             source.Visit(field, v);
@@ -70,7 +70,7 @@ internal abstract class ConjunctionIntervalsSource : IntervalsSource
             return null;
         }
 
-        if (it.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
+        if (it.NextInterval() == IntervalIterator.NoMoreIntervals)
         {
             return null;
         }

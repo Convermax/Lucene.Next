@@ -10,8 +10,8 @@ namespace Lucene.Analysis.Miscellaneous;
 /// </summary>
 public class FingerprintFilter : TokenFilter
 {
-    public static readonly int DEFAULT_MAX_OUTPUT_TOKEN_SIZE = 1024;
-    public static readonly char DEFAULT_SEPARATOR = ' ';
+    public static readonly int DefaultMaxOutputTokenSize = 1024;
+    public static readonly char DefaultSeparator = ' ';
     private readonly ICharTermAttribute termAttribute;
     private readonly IOffsetAttribute offsetAtt;
     private readonly IPositionIncrementAttribute posIncrAtt;
@@ -25,7 +25,7 @@ public class FingerprintFilter : TokenFilter
     /// <summary>
     /// Create a new FingerprintFilter with default settings
     /// </summary>
-    public FingerprintFilter(TokenStream input) : this(input, DEFAULT_MAX_OUTPUT_TOKEN_SIZE, DEFAULT_SEPARATOR)
+    public FingerprintFilter(TokenStream input) : this(input, DefaultMaxOutputTokenSize, DefaultSeparator)
     {
     }
 

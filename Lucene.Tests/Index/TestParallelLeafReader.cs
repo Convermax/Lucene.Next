@@ -23,8 +23,8 @@ public class TestParallelLeafReader : LuceneTestCase
         QueryTest(new TermQuery(new Term("f4", "v1")));
         QueryTest(new TermQuery(new Term("f4", "v2")));
         BooleanQuery.Builder bq1 = new BooleanQuery.Builder();
-        bq1.Add(new TermQuery(new Term("f1", "v1")), Occur.MUST);
-        bq1.Add(new TermQuery(new Term("f4", "v1")), Occur.MUST);
+        bq1.Add(new TermQuery(new Term("f1", "v1")), Occur.Must);
+        bq1.Add(new TermQuery(new Term("f4", "v1")), Occur.Must);
         QueryTest(bq1.Build());
         single.GetIndexReader().Dispose();
         single = null;
@@ -118,7 +118,7 @@ public class TestParallelLeafReader : LuceneTestCase
         Directory dir2 = NewDirectory();
         IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document d3 = new Document();
-        d3.Add(NewTextField("f3", "v1", Field.Store.YES));
+        d3.Add(NewTextField("f3", "v1", Field.Store.Yes));
         w2.AddDocument(d3);
         w2.Dispose();
         LeafReader ir1 = GetOnlyLeafReader(DirectoryReader.Open(dir1));
@@ -217,16 +217,16 @@ public class TestParallelLeafReader : LuceneTestCase
         dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)));
         Document d1 = new Document();
-        d1.Add(NewTextField("f1", "v1", Field.Store.YES));
-        d1.Add(NewTextField("f2", "v1", Field.Store.YES));
-        d1.Add(NewTextField("f3", "v1", Field.Store.YES));
-        d1.Add(NewTextField("f4", "v1", Field.Store.YES));
+        d1.Add(NewTextField("f1", "v1", Field.Store.Yes));
+        d1.Add(NewTextField("f2", "v1", Field.Store.Yes));
+        d1.Add(NewTextField("f3", "v1", Field.Store.Yes));
+        d1.Add(NewTextField("f4", "v1", Field.Store.Yes));
         w.AddDocument(d1);
         Document d2 = new Document();
-        d2.Add(NewTextField("f1", "v2", Field.Store.YES));
-        d2.Add(NewTextField("f2", "v2", Field.Store.YES));
-        d2.Add(NewTextField("f3", "v2", Field.Store.YES));
-        d2.Add(NewTextField("f4", "v2", Field.Store.YES));
+        d2.Add(NewTextField("f1", "v2", Field.Store.Yes));
+        d2.Add(NewTextField("f2", "v2", Field.Store.Yes));
+        d2.Add(NewTextField("f3", "v2", Field.Store.Yes));
+        d2.Add(NewTextField("f4", "v2", Field.Store.Yes));
         w.AddDocument(d2);
         w.Dispose();
         DirectoryReader ir = DirectoryReader.Open(dir);
@@ -249,12 +249,12 @@ public class TestParallelLeafReader : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new LogDocMergePolicy());
         IndexWriter w1 = new IndexWriter(dir1, conf);
         Document d1 = new Document();
-        d1.Add(NewTextField("f1", "v1", Field.Store.YES));
-        d1.Add(NewTextField("f2", "v1", Field.Store.YES));
+        d1.Add(NewTextField("f1", "v1", Field.Store.Yes));
+        d1.Add(NewTextField("f2", "v1", Field.Store.Yes));
         w1.AddDocument(d1);
         Document d2 = new Document();
-        d2.Add(NewTextField("f1", "v2", Field.Store.YES));
-        d2.Add(NewTextField("f2", "v2", Field.Store.YES));
+        d2.Add(NewTextField("f1", "v2", Field.Store.Yes));
+        d2.Add(NewTextField("f2", "v2", Field.Store.Yes));
         w1.AddDocument(d2);
         w1.ForceMerge(1);
         w1.Dispose();
@@ -267,12 +267,12 @@ public class TestParallelLeafReader : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new LogDocMergePolicy());
         IndexWriter w2 = new IndexWriter(dir2, conf);
         Document d3 = new Document();
-        d3.Add(NewTextField("f3", "v1", Field.Store.YES));
-        d3.Add(NewTextField("f4", "v1", Field.Store.YES));
+        d3.Add(NewTextField("f3", "v1", Field.Store.Yes));
+        d3.Add(NewTextField("f4", "v1", Field.Store.Yes));
         w2.AddDocument(d3);
         Document d4 = new Document();
-        d4.Add(NewTextField("f3", "v2", Field.Store.YES));
-        d4.Add(NewTextField("f4", "v2", Field.Store.YES));
+        d4.Add(NewTextField("f3", "v2", Field.Store.Yes));
+        d4.Add(NewTextField("f4", "v2", Field.Store.Yes));
         w2.AddDocument(d4);
         w2.ForceMerge(1);
         w2.Dispose();
@@ -284,7 +284,7 @@ public class TestParallelLeafReader : LuceneTestCase
     {
         Directory dir1 = NewDirectory();
         IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc1.SetIndexSort(new Sort(new SortField("foo", SortFieldType.INT)));
+        iwc1.SetIndexSort(new Sort(new SortField("foo", SortFieldType.Int)));
         IndexWriter w1 = new IndexWriter(dir1, iwc1);
         w1.AddDocument(new Document());
         w1.Commit();
@@ -294,7 +294,7 @@ public class TestParallelLeafReader : LuceneTestCase
         IndexReader r1 = DirectoryReader.Open(dir1);
         Directory dir2 = NewDirectory();
         IndexWriterConfig iwc2 = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc2.SetIndexSort(new Sort(new SortField("bar", SortFieldType.INT)));
+        iwc2.SetIndexSort(new Sort(new SortField("bar", SortFieldType.Int)));
         IndexWriter w2 = new IndexWriter(dir2, iwc2);
         w2.AddDocument(new Document());
         w2.Commit();
@@ -315,7 +315,7 @@ public class TestParallelLeafReader : LuceneTestCase
     {
         Directory dir1 = NewDirectory();
         IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc1.SetIndexSort(new Sort(new SortField("foo", SortFieldType.INT)));
+        iwc1.SetIndexSort(new Sort(new SortField("foo", SortFieldType.Int)));
         IndexWriter w1 = new IndexWriter(dir1, iwc1);
         w1.AddDocument(new Document());
         w1.Commit();
@@ -341,7 +341,7 @@ public class TestParallelLeafReader : LuceneTestCase
         IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter w1 = new IndexWriter(dir1, iwc1);
         Document d = new Document();
-        d.Add(NewTextField("name", "billy", Field.Store.NO));
+        d.Add(NewTextField("name", "billy", Field.Store.No));
         d.Add(new NumericDocValuesField("age", 21));
         w1.AddDocument(d);
         w1.Commit();

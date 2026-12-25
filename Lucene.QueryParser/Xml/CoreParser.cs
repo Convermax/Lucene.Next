@@ -130,13 +130,13 @@ public class CoreParser : ISpanQueryBuilder
 
     /// <summary>
     /// Returns a SAX <c>EntityResolver</c> to be used by <c>DocumentBuilder</c>. By default this
-    /// returns <see cref="DISALLOW_EXTERNAL_ENTITY_RESOLVER"/>, which disallows the expansion of external
+    /// returns <see cref="DisallowExternalEntityResolver"/>, which disallows the expansion of external
     /// entities (for security reasons). To restore legacy behavior, override this method to return
     /// <c>null</c>.
     /// </summary>
     protected virtual EntityResolver GetEntityResolver()
     {
-        return DISALLOW_EXTERNAL_ENTITY_RESOLVER;
+        return DisallowExternalEntityResolver;
     }
 
     /// <summary>
@@ -192,8 +192,8 @@ public class CoreParser : ISpanQueryBuilder
         return spanFactory.GetSpanQuery(e);
     }
 
-    public static readonly EntityResolver DISALLOW_EXTERNAL_ENTITY_RESOLVER = ((string publicId, string systemId) =>
+    public static readonly EntityResolver DisallowExternalEntityResolver = ((string publicId, string systemId) =>
     {
-        throw new SAXException(String.Format(Locale.ENGLISH, "External Entity resolving unsupported:  publicId=\"{0}\" systemId=\"{1}\"", publicId, systemId));
+        throw new SAXException(String.Format(Locale.English, "External Entity resolving unsupported:  publicId=\"{0}\" systemId=\"{1}\"", publicId, systemId));
     });
 }

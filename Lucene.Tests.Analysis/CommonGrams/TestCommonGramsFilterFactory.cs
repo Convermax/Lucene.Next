@@ -9,17 +9,17 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
     {
         IResourceLoader loader = new ClasspathResourceLoader(GetType());
         AssertTrue("loader is null and it shouldn't be", loader != null);
-        CommonGramsFilterFactory factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-1.txt", "ignoreCase", "true");
+        CommonGramsFilterFactory factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.Latest, loader, "words", "common-1.txt", "ignoreCase", "true");
         CharArraySet words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue("words Size: " + words.Count() + " is not: " + 2, words.Count() == 2);
         AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
-        factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-1.txt, common-2.txt", "ignoreCase", "true");
+        factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.Latest, loader, "words", "common-1.txt, common-2.txt", "ignoreCase", "true");
         words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue("words Size: " + words.Count() + " is not: " + 4, words.Count() == 4);
         AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
-        factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-snowball.txt", "format", "snowball", "ignoreCase", "true");
+        factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.Latest, loader, "words", "common-snowball.txt", "format", "snowball", "ignoreCase", "true");
         words = factory.GetCommonWords();
         AssertEquals(8, words.Count);
         AssertTrue(words.Contains("he"));
@@ -41,7 +41,7 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
         CharArraySet words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue(words.Contains("the"));
-        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader("testing the factory"));
         TokenStream stream = factory.Create(tokenizer);
         AssertTokenStreamContents(stream, new string[] { "testing", "testing_the", "the", "the_factory", "factory" });
@@ -53,12 +53,12 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestIgnoreCase()
     {
         IResourceLoader loader = new ClasspathResourceLoader(GetType());
-        CommonGramsFilterFactory factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.LATEST, loader, "ignoreCase", "true");
+        CommonGramsFilterFactory factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.Latest, loader, "ignoreCase", "true");
         CharArraySet words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue(words.Contains("the"));
         AssertTrue(words.Contains("The"));
-        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader("testing The factory"));
         TokenStream stream = factory.Create(tokenizer);
         AssertTokenStreamContents(stream, new string[] { "testing", "testing_The", "The", "The_factory", "factory" });

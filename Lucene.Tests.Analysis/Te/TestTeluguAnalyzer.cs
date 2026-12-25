@@ -57,7 +57,7 @@ public class TestTeluguAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         TeluguAnalyzer analyzer = new TeluguAnalyzer();
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
         analyzer.Dispose();
     }
 }

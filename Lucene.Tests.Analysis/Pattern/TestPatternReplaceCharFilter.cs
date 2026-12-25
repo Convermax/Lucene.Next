@@ -193,7 +193,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
                 JavaSystem.Out.Println(matcher.Group());
             }
 
-            JavaSystem.Out.Println(i + " > " + TimeUnit.NANOSECONDS.ToSeconds(JavaSystem.NanoTime() - t));
+            JavaSystem.Out.Println(i + " > " + TimeUnit.Nanoseconds.ToSeconds(JavaSystem.NanoTime() - t));
         }
     }
 
@@ -214,7 +214,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
             int maxInputLength = 30;
             /* ASCII only input?: */
             bool asciiOnly = true;
-            CheckRandomData(random, a, 50 * RANDOM_MULTIPLIER, maxInputLength, asciiOnly);
+            CheckRandomData(random, a, 50 * RandomMultiplier, maxInputLength, asciiOnly);
             a.Dispose();
         }
     }
@@ -223,7 +223,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 

@@ -9,7 +9,7 @@ public class RomanianNormalizationFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "romanianNormalization";
+    public static readonly string Name = "romanianNormalization";
     public RomanianNormalizationFilterFactory(Dictionary<string, string> args) : base(args)
     {
         if (!args.IsEmpty())

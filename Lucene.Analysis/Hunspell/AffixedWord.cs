@@ -80,7 +80,7 @@ public sealed class AffixedWord
         internal Affix(Dictionary dictionary, int affixId)
         {
             this.affixId = affixId;
-            char encodedFlag = dictionary.AffixData(affixId, AFFIX_FLAG);
+            char encodedFlag = dictionary.AffixData(affixId, AffixFlag);
             presentableFlag = dictionary.flagParsingStrategy.PrintFlag(encodedFlag);
         }
 

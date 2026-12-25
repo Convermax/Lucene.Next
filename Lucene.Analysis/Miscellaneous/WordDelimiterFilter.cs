@@ -25,15 +25,15 @@ namespace Lucene.Analysis.Miscellaneous;
 ///
 /// <list type="bullet">
 /// <item><description>If no CATENATE option is set, then no subword combinations are generated: <c>"PowerShot"</c> &#8594; <c>0:"Power", 1:"Shot"</c> (0 and 1 are the token positions)</description></item>
-/// <item><description>CATENATE_WORDS means that in addition to the subwords, maximum runs of non-numeric subwords
+/// <item><description>CatenateWords means that in addition to the subwords, maximum runs of non-numeric subwords
 ///       are catenated and produced at the same position of the last subword in the run:
 ///       <list type="bullet">
 /// <item><description><c>"PowerShot"</c> &#8594; <c>0:"Power", 1:"Shot" 1:"PowerShot"</c></description></item>
 /// <item><description><c>"A's+B's&amp;C's"</c> &gt; <c>0:"A", 1:"B", 2:"C", 2:"ABC"</c></description></item>
 /// <item><description><c>"Super-Duper-XL500-42-AutoCoder!"</c> &#8594; <c>0:"Super", 1:"Duper", 2:"XL", 2:"SuperDuperXL", 3:"500" 4:"42", 5:"Auto", 6:"Coder", 6:"AutoCoder"</c></description></item>
 /// </list></description></item>
-/// <item><description>CATENATE_NUMBERS works like CATENATE_WORDS, but for adjacent digit sequences.</description></item>
-/// <item><description>CATENATE_ALL smushes together all the token parts without distinguishing numbers and words.</description></item>
+/// <item><description>CatenateNumbers works like CatenateWords, but for adjacent digit sequences.</description></item>
+/// <item><description>CatenateAll smushes together all the token parts without distinguishing numbers and words.</description></item>
 /// </list>
 ///
 /// One use for <see cref="WordDelimiterFilter"/> is to help match words with different subword delimiters.
@@ -47,13 +47,13 @@ namespace Lucene.Analysis.Miscellaneous;
 [Obsolete("Obsolete")]
 public sealed class WordDelimiterFilter : TokenFilter
 {
-    public const byte LOWER = 0x01;
-    public const byte UPPER = 0x02;
-    public const byte DIGIT = 0x04;
-    public const byte SUBWORD_DELIM = 0x08;
+    public const byte Lower = 0x01;
+    public const byte Upper = 0x02;
+    public const byte Digit = 0x04;
+    public const byte SubwordDelim = 0x08;
     // combinations: for testing, not for setting bits
-    public const byte ALPHA = 0x03;
-    public const byte ALPHANUM = 0x07;
+    public const byte Alpha = 0x03;
+    public const byte Alphanum = 0x07;
     /// <summary>
     /// <para>
     /// Causes parts of words to be generated:
@@ -62,7 +62,7 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// "PowerShot" =&gt; "Power" "Shot"
     /// </para>
     /// </summary>
-    public static readonly int GENERATE_WORD_PARTS = 1;
+    public static readonly int GenerateWordParts = 1;
     /// <summary>
     /// <para>
     /// Causes number subwords to be generated:
@@ -71,7 +71,7 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// "500-42" =&gt; "500" "42"
     /// </para>
     /// </summary>
-    public static readonly int GENERATE_NUMBER_PARTS = 2;
+    public static readonly int GenerateNumberParts = 2;
     /// <summary>
     /// <para>
     /// Causes maximum runs of word parts to be catenated:
@@ -80,7 +80,7 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// "wi-fi" =&gt; "wifi"
     /// </para>
     /// </summary>
-    public static readonly int CATENATE_WORDS = 4;
+    public static readonly int CatenateWords = 4;
     /// <summary>
     /// <para>
     /// Causes maximum runs of word parts to be catenated:
@@ -89,7 +89,7 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// "500-42" =&gt; "50042"
     /// </para>
     /// </summary>
-    public static readonly int CATENATE_NUMBERS = 8;
+    public static readonly int CatenateNumbers = 8;
     /// <summary>
     /// <para>
     /// Causes all subword parts to be catenated:
@@ -98,7 +98,7 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// "wi-fi-4000" =&gt; "wifi4000"
     /// </para>
     /// </summary>
-    public static readonly int CATENATE_ALL = 16;
+    public static readonly int CatenateAll = 16;
     /// <summary>
     /// <para>
     /// Causes original words are preserved and added to the subword list (Defaults to false)
@@ -107,17 +107,17 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// "500-42" =&gt; "500" "42" "500-42"
     /// </para>
     /// </summary>
-    public static readonly int PRESERVE_ORIGINAL = 32;
+    public static readonly int PreserveOriginal = 32;
     /// <summary>
     /// If not set, causes case changes to be ignored (subwords will only be generated given
-    /// SUBWORD_DELIM tokens)
+    /// SubwordDelim tokens)
     /// </summary>
-    public static readonly int SPLIT_ON_CASE_CHANGE = 64;
+    public static readonly int SplitOnCaseChange = 64;
     /// <summary>
     /// If not set, causes numeric changes to be ignored (subwords will only be generated given
-    /// SUBWORD_DELIM tokens).
+    /// SubwordDelim tokens).
     /// </summary>
-    public static readonly int SPLIT_ON_NUMERICS = 128;
+    public static readonly int SplitOnNumerics = 128;
     /// <summary>
     /// <para>
     /// Causes trailing "'s" to be removed for each subword
@@ -126,11 +126,11 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// "O'Neil's" =&gt; "O", "Neil"
     /// </para>
     /// </summary>
-    public static readonly int STEM_ENGLISH_POSSESSIVE = 256;
+    public static readonly int StemEnglishPossessive = 256;
     /// <summary>
     /// Suppresses processing terms with <c>KeywordAttribute.IsKeyword()</c>=true.
     /// </summary>
-    public static readonly int IGNORE_KEYWORDS = 512;
+    public static readonly int IgnoreKeywords = 512;
     /// <summary>
     /// If not null is the set of tokens to protect from being delimited
     /// </summary>
@@ -182,18 +182,18 @@ public sealed class WordDelimiterFilter : TokenFilter
         typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         this.flags = configurationFlags;
         this.protWords = protWords;
-        this.iterator = new WordDelimiterIterator(charTypeTable, Has(SPLIT_ON_CASE_CHANGE), Has(SPLIT_ON_NUMERICS), Has(STEM_ENGLISH_POSSESSIVE));
+        this.iterator = new WordDelimiterIterator(charTypeTable, Has(SplitOnCaseChange), Has(SplitOnNumerics), Has(StemEnglishPossessive));
         sorter = new OffsetSorter(this);
     }
 
     /// <summary>
-    /// Creates a new WordDelimiterFilter using <see cref="WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE"/>
+    /// Creates a new WordDelimiterFilter using <see cref="WordDelimiterIterator.DefaultWordDelimTable"/>
     /// as its charTypeTable
     /// </summary>
     /// <param name="in">TokenStream to be filtered</param>
     /// <param name="configurationFlags">Flags configuring the filter</param>
     /// <param name="protWords">If not null is the set of tokens to protect from being delimited</param>
-    public WordDelimiterFilter(TokenStream @in, int configurationFlags, CharArraySet protWords) : this(@in, WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE, configurationFlags, protWords)
+    public WordDelimiterFilter(TokenStream @in, int configurationFlags, CharArraySet protWords) : this(@in, WordDelimiterIterator.DefaultWordDelimTable, configurationFlags, protWords)
     {
     }
 
@@ -209,7 +209,7 @@ public sealed class WordDelimiterFilter : TokenFilter
                     return false;
                 }
 
-                if (Has(IGNORE_KEYWORDS) && keywordAttribute.IsKeyword())
+                if (Has(IgnoreKeywords) && keywordAttribute.IsKeyword())
                 {
                     return true;
                 }
@@ -229,7 +229,7 @@ public sealed class WordDelimiterFilter : TokenFilter
                 }
 
                 // word of simply delimiters
-                if (iterator.end == WordDelimiterIterator.DONE && !Has(PRESERVE_ORIGINAL))
+                if (iterator.end == WordDelimiterIterator.Done && !Has(PreserveOriginal))
                 {
                     // if the posInc is 1, simply ignore it in the accumulation
                     // TODO: proper hole adjustment (FilteringTokenFilter-like) instead of this previous
@@ -244,9 +244,9 @@ public sealed class WordDelimiterFilter : TokenFilter
 
                 SaveState();
                 hasOutputToken = false;
-                hasOutputFollowingOriginal = !Has(PRESERVE_ORIGINAL);
+                hasOutputFollowingOriginal = !Has(PreserveOriginal);
                 lastConcatCount = 0;
-                if (Has(PRESERVE_ORIGINAL))
+                if (Has(PreserveOriginal))
                 {
                     posIncAttribute.SetPositionIncrement(accumPosInc);
                     accumPosInc = 0;
@@ -256,7 +256,7 @@ public sealed class WordDelimiterFilter : TokenFilter
             }
 
             // at the end of the string, output any concatenations
-            if (iterator.end == WordDelimiterIterator.DONE)
+            if (iterator.end == WordDelimiterIterator.Done)
             {
                 if (!concat.IsEmpty())
                 {
@@ -341,7 +341,7 @@ public sealed class WordDelimiterFilter : TokenFilter
             }
 
             // add all subwords (catenateAll)
-            if (Has(CATENATE_ALL))
+            if (Has(CatenateAll))
             {
                 Concatenate(concatAll);
             }
@@ -472,7 +472,7 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <returns><c>true</c> if concatenation should occur, <c>false</c> otherwise</returns>
     private bool ShouldConcatenate(int wordType)
     {
-        return (Has(CATENATE_WORDS) && IsAlpha(wordType)) || (Has(CATENATE_NUMBERS) && IsDigit(wordType));
+        return (Has(CatenateWords) && IsAlpha(wordType)) || (Has(CatenateNumbers) && IsDigit(wordType));
     }
 
     /// <summary>
@@ -482,7 +482,7 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <returns><c>true</c> if a word/number part should be generated, <c>false</c> otherwise</returns>
     private bool ShouldGenerateParts(int wordType)
     {
-        return (Has(GENERATE_WORD_PARTS) && IsAlpha(wordType)) || (Has(GENERATE_NUMBER_PARTS) && IsDigit(wordType));
+        return (Has(GenerateWordParts) && IsAlpha(wordType)) || (Has(GenerateNumberParts) && IsDigit(wordType));
     }
 
     /// <summary>
@@ -560,43 +560,43 @@ public sealed class WordDelimiterFilter : TokenFilter
     }
 
     /// <summary>
-    /// Checks if the given word type includes <see cref="ALPHA"/>
+    /// Checks if the given word type includes <see cref="Alpha"/>
     /// </summary>
     /// <param name="type">Word type to check</param>
     /// <returns><c>true</c> if the type contains ALPHA, <c>false</c> otherwise</returns>
     internal static bool IsAlpha(int type)
     {
-        return (type & ALPHA) != 0;
+        return (type & Alpha) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes <see cref="DIGIT"/>
+    /// Checks if the given word type includes <see cref="Digit"/>
     /// </summary>
     /// <param name="type">Word type to check</param>
     /// <returns><c>true</c> if the type contains DIGIT, <c>false</c> otherwise</returns>
     internal static bool IsDigit(int type)
     {
-        return (type & DIGIT) != 0;
+        return (type & Digit) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes <see cref="SUBWORD_DELIM"/>
+    /// Checks if the given word type includes <see cref="SubwordDelim"/>
     /// </summary>
     /// <param name="type">Word type to check</param>
-    /// <returns><c>true</c> if the type contains SUBWORD_DELIM, <c>false</c> otherwise</returns>
+    /// <returns><c>true</c> if the type contains SubwordDelim, <c>false</c> otherwise</returns>
     internal static bool IsSubwordDelim(int type)
     {
-        return (type & SUBWORD_DELIM) != 0;
+        return (type & SubwordDelim) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes <see cref="UPPER"/>
+    /// Checks if the given word type includes <see cref="Upper"/>
     /// </summary>
     /// <param name="type">Word type to check</param>
     /// <returns><c>true</c> if the type contains UPPER, <c>false</c> otherwise</returns>
     internal static bool IsUpper(int type)
     {
-        return (type & UPPER) != 0;
+        return (type & Upper) != 0;
     }
 
     /// <summary>

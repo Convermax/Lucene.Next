@@ -22,11 +22,11 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
     private readonly float[][] queryVector;
     private readonly VectorSimilarityFunction vectorSimilarityFunction;
     private readonly MultiVectorSimilarity scoreFunction;
-    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector) : this(fieldName, queryVector, VectorSimilarityFunction.COSINE, (outer, inner, vsf) => ScoreFunction.SUM_MAX_SIM.Compare(outer, inner, vsf))
+    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector) : this(fieldName, queryVector, VectorSimilarityFunction.Cosine, (outer, inner, vsf) => ScoreFunction.SumMaxSim.Compare(outer, inner, vsf))
     {
     }
 
-    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector, VectorSimilarityFunction vectorSimilarityFunction) : this(fieldName, queryVector, vectorSimilarityFunction, (outer, inner, vsf) => ScoreFunction.SUM_MAX_SIM.Compare(outer, inner, vsf))
+    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector, VectorSimilarityFunction vectorSimilarityFunction) : this(fieldName, queryVector, vectorSimilarityFunction, (outer, inner, vsf) => ScoreFunction.SumMaxSim.Compare(outer, inner, vsf))
     {
     }
 
@@ -66,7 +66,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
         BinaryDocValues values = ctx.Reader().GetBinaryDocValues(fieldName);
         if (values == null)
         {
-            return DoubleValues.EMPTY;
+            return DoubleValues.Empty;
         }
 
         return new AnonymousDoubleValues(this, values);
@@ -120,7 +120,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
 
     public override string ToString()
     {
-        return "LateInteractionFloatValuesSource(fieldName=" + fieldName + " similarityFunction=" + vectorSimilarityFunction + " scoreFunction=" + scoreFunction.GetType() + " queryVector=" + Arrays.DeepToString(queryVector) + ")";
+        return "LateInteractionFloatValuesSource(fieldName=" + fieldName + " similarityFunction=" + vectorSimilarityFunction.Name() + " scoreFunction=" + scoreFunction.GetType() + " queryVector=" + Arrays.DeepToString(queryVector) + ")";
     }
 
     public override bool IsCacheable(LeafReaderContext ctx)
@@ -137,7 +137,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
         // /**
         //  * Computes the sum of max similarity between query and document vectors
         //  */
-        // SUM_MAX_SIM {
+        // SumMaxSim {
         //
         //     @Override
         //     public float compare(float[][] queryVector, float[][] docVector, VectorSimilarityFunction vectorSimilarityFunction) {
@@ -162,7 +162,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
         /// <summary>
         /// Computes the sum of max similarity between query and document vectors
         /// </summary>
-        SUM_MAX_SIM
+        SumMaxSim
     }
 }
 
@@ -172,7 +172,7 @@ public static class ScoreFunctionUtils
     {
         switch (sf)
         {
-            case ScoreFunction.SUM_MAX_SIM:
+            case ScoreFunction.SumMaxSim:
                 if (docVector.Length == 0)
                 {
                     return float.Epsilon;

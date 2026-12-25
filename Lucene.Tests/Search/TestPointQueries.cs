@@ -34,7 +34,7 @@ public class TestPointQueries : LuceneTestCase
                 valueRange = TestUtil.NextInt(Random(), 1, 100000);
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: will generate long values " + valueMid + " +/- " + valueRange);
             }
@@ -43,7 +43,7 @@ public class TestPointQueries : LuceneTestCase
         {
             // All longs
             valueRange = 0;
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: will generate all long values");
             }
@@ -269,7 +269,7 @@ public class TestPointQueries : LuceneTestCase
         int numValues = AtLeast(1000);
         long value = RandomValue();
         long[] values = new long[numValues];
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: use same value=" + value);
         }
@@ -299,7 +299,7 @@ public class TestPointQueries : LuceneTestCase
     private void DoTestRandomLongs(int count)
     {
         int numValues = TestUtil.NextInt(Random(), count, count * 2);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numValues=" + numValues);
         }
@@ -373,7 +373,7 @@ public class TestPointQueries : LuceneTestCase
          */
         int missingPct = Random().NextBoolean() ? 0 : Random().NextInt(100);
         int deletedPct = Random().NextInt(100);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("  missingPct=" + missingPct);
             JavaSystem.Out.Println("  deletedPct=" + deletedPct);
@@ -401,7 +401,7 @@ public class TestPointQueries : LuceneTestCase
                 if (Random().NextInt(100) < missingPct)
                 {
                     missing.Set(id);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  missing id=" + id);
                     }
@@ -415,7 +415,7 @@ public class TestPointQueries : LuceneTestCase
                         int idToDelete = Random().NextInt(id);
                         w.DeleteDocuments(new Term("id", "" + idToDelete));
                         deleted.Set(idToDelete);
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("  delete id=" + idToDelete);
                         }
@@ -423,7 +423,7 @@ public class TestPointQueries : LuceneTestCase
                 }
 
                 doc = new Document();
-                doc.Add(NewStringField("id", "" + id, Field.Store.NO));
+                doc.Add(NewStringField("id", "" + id, Field.Store.No));
                 doc.Add(new NumericDocValuesField("id", id));
                 lastID = id;
             }
@@ -440,7 +440,7 @@ public class TestPointQueries : LuceneTestCase
         w.AddDocument(doc);
         if (Random().NextBoolean())
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  forceMerge(1)");
             }
@@ -452,7 +452,7 @@ public class TestPointQueries : LuceneTestCase
         w.Dispose();
         IndexSearcher s = NewSearcher(r, false);
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
@@ -508,7 +508,7 @@ public class TestPointQueries : LuceneTestCase
                 }
 
                 Query query;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter + " value=" + lower + " TO " + upper);
                     byte[] tmp = new byte[8];
@@ -531,13 +531,13 @@ public class TestPointQueries : LuceneTestCase
                     query = BinaryPoint.NewRangeQuery("ss_value", lowerBytes, upperBytes);
                 }
 
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
                 }
@@ -591,10 +591,10 @@ public class TestPointQueries : LuceneTestCase
     private void DoTestRandomBinary(int count)
     {
         int numValues = TestUtil.NextInt(Random(), count, count * 2);
-        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MAX_NUM_BYTES);
-        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MAX_INDEX_DIMENSIONS);
+        int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MaxNumBytes);
+        int numDims = TestUtil.NextInt(Random(), 1, PointValues.MaxIndexDimensions);
         int sameValuePct = Random().NextInt(100);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: sameValuePct=" + sameValuePct);
         }
@@ -603,7 +603,7 @@ public class TestPointQueries : LuceneTestCase
         bool singleValued = Random().NextBoolean();
         int[] ids = new int[numValues];
         int id = 0;
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("Picking values: " + numValues);
         }
@@ -664,14 +664,14 @@ public class TestPointQueries : LuceneTestCase
 
         IndexWriter w = new IndexWriter(dir, iwc);
         int numValues = docValues.Length;
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numBytesPerDim=" + numBytesPerDim);
         }
 
         int missingPct = Random().NextInt(100);
         int deletedPct = Random().NextInt(100);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("  missingPct=" + missingPct);
             JavaSystem.Out.Println("  deletedPct=" + deletedPct);
@@ -685,7 +685,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (ord % 1000 == 0)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("Adding docs: " + ord);
                 }
@@ -697,7 +697,7 @@ public class TestPointQueries : LuceneTestCase
                 if (Random().NextInt(100) < missingPct)
                 {
                     missing.Set(id);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  missing id=" + id);
                     }
@@ -711,7 +711,7 @@ public class TestPointQueries : LuceneTestCase
                         int idToDelete = Random().NextInt(id);
                         w.DeleteDocuments(new Term("id", "" + idToDelete));
                         deleted.Set(idToDelete);
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("  delete id=" + idToDelete);
                         }
@@ -719,7 +719,7 @@ public class TestPointQueries : LuceneTestCase
                 }
 
                 doc = new Document();
-                doc.Add(NewStringField("id", "" + id, Field.Store.NO));
+                doc.Add(NewStringField("id", "" + id, Field.Store.No));
                 doc.Add(new NumericDocValuesField("id", id));
                 lastID = id;
             }
@@ -728,7 +728,7 @@ public class TestPointQueries : LuceneTestCase
             {
                 doc.Add(new BinaryPoint("value", docValues[ord]));
                 doc.Add(new SortedNumericDocValuesField("value", 1));
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("id=" + id);
                     for (int dim = 0; dim < numDims; dim++)
@@ -742,7 +742,7 @@ public class TestPointQueries : LuceneTestCase
         w.AddDocument(doc);
         if (Random().NextBoolean())
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  forceMerge(1)");
             }
@@ -754,7 +754,7 @@ public class TestPointQueries : LuceneTestCase
         w.Dispose();
         IndexSearcher s = NewSearcher(r, false);
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
@@ -816,7 +816,7 @@ public class TestPointQueries : LuceneTestCase
                     }
                 }
 
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter);
                     for (int dim = 0; dim < numDims; dim++)
@@ -826,13 +826,13 @@ public class TestPointQueries : LuceneTestCase
                 }
 
                 Query query = BinaryPoint.NewRangeQuery("value", lower, upper);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
                 }
@@ -1151,7 +1151,7 @@ public class TestPointQueries : LuceneTestCase
         iwc.SetCodec(GetCodec());
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         doc.Add(new LongPoint("value", 0L));
         w.AddDocument(doc);
         // Add document that won't be deleted to avoid IW dropping
@@ -1160,14 +1160,14 @@ public class TestPointQueries : LuceneTestCase
         w.Commit();
         // Need another segment so we invoke BKDWriter.merge
         doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         doc.Add(new LongPoint("value", 0L));
         w.AddDocument(doc);
         w.AddDocument(new Document());
         w.DeleteDocuments(new Term("id", "0"));
         w.ForceMerge(1);
         doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         doc.Add(new LongPoint("value", 0L));
         w.AddDocument(doc);
         w.AddDocument(new Document());
@@ -1182,7 +1182,7 @@ public class TestPointQueries : LuceneTestCase
         {
             int maxPointsInLeafNode = TestUtil.NextInt(Random(), 16, 2048);
             double maxMBSortInHeap = 5.0 + (3 * Random().NextDouble());
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
             }
@@ -1337,7 +1337,7 @@ public class TestPointQueries : LuceneTestCase
 
         int[] values = ToArray(valuesSet);
         int numDocs = TestUtil.NextInt(Random(), 1, 10000);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numValues=" + numValues + " numDocs=" + numDocs);
         }
@@ -1367,7 +1367,7 @@ public class TestPointQueries : LuceneTestCase
 
         if (Random().NextBoolean())
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  forceMerge(1)");
             }
@@ -1379,7 +1379,7 @@ public class TestPointQueries : LuceneTestCase
         w.Dispose();
         IndexSearcher s = NewSearcher(r, false);
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
@@ -1447,7 +1447,7 @@ public class TestPointQueries : LuceneTestCase
                     }
                 }
 
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: thread=" + JavaText.Format(Thread.CurrentThread) + " values=" + JavaText.Format(valuesToQuery) + " expectedCount=" + expectedCount);
                 }
@@ -2064,7 +2064,7 @@ public class TestPointQueries : LuceneTestCase
         }
 
         Query query = IntPoint.NewRangeQuery("point", lowerBound, upperBound);
-        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE_NO_SCORES, 1);
+        Weight weight = searcher.CreateWeight(query, ScoreMode.CompleteNoScores, 1);
         Scorer scorer = weight.Scorer(searcher.GetIndexReader().Leaves()[0]);
         AssertEquals(DocIdSetIterator.All(1).GetType(), scorer.GetEnumerator().GetType());
         // When not all documents in the query have a value, the optimization is not applicable
@@ -2074,7 +2074,7 @@ public class TestPointQueries : LuceneTestCase
         reader = w.GetReader();
         searcher = new IndexSearcher(reader);
         searcher.SetQueryCache(null);
-        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE_NO_SCORES, 1);
+        weight = searcher.CreateWeight(query, ScoreMode.CompleteNoScores, 1);
         scorer = weight.Scorer(searcher.GetIndexReader().Leaves()[0]);
         AssertNotEquals(DocIdSetIterator.All(1).GetType(), scorer.GetEnumerator().GetType());
         reader.Dispose();
@@ -2132,7 +2132,7 @@ public class TestPointQueries : LuceneTestCase
             for (int i = 0; i < numQueries; i++)
             {
                 Query query = IntPoint.NewRangeQuery("point", lowerBound[i], upperBound[i]);
-                Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE_NO_SCORES, 1);
+                Weight weight = searcher.CreateWeight(query, ScoreMode.CompleteNoScores, 1);
                 AssertEquals(expectedCount[i], weight.Count(searcher.leafContexts[0]));
             }
         }
@@ -2329,7 +2329,7 @@ public class TestPointQueries : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         int numDims = TestUtil.NextInt(Random(), 1, 3);
-        int numDocs = AtLeast(10 * BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE); // we need multiple leaves to enable this
+        int numDocs = AtLeast(10 * BKDConfig.DefaultMaxPointsInLeafNode); // we need multiple leaves to enable this
         // optimization
         for (int i = 0; i < numDocs; ++i)
         {
@@ -2352,9 +2352,9 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
         Arrays.Fill(high, numDocs - 1);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
-        Arrays.Fill(low, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE + 1);
+        Arrays.Fill(low, BKDConfig.DefaultMaxPointsInLeafNode + 1);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
-        Arrays.Fill(high, numDocs - BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        Arrays.Fill(high, numDocs - BKDConfig.DefaultMaxPointsInLeafNode);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
         r.Dispose();
         dir.Dispose();
@@ -2364,7 +2364,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        int numDims = RandomIntValue(1, PointValues.MAX_INDEX_DIMENSIONS);
+        int numDims = RandomIntValue(1, PointValues.MaxIndexDimensions);
         int[] point = new int[numDims];
         int[] lower = new int[numDims];
         int[] upper = new int[numDims];
@@ -2419,16 +2419,16 @@ public class TestPointQueries : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(w);
         IndexSearcher searcher = NewSearcher(reader);
         Query query = IntPoint.NewRangeQuery("field", 0, 1);
-        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
         AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
         query = IntPoint.NewRangeQuery("field", 3, 4);
-        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
         AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
         query = IntPoint.NewRangeQuery("field2d", new int[] { 0, 0 }, new int[] { 2, 2 });
-        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
         AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
         query = IntPoint.NewRangeQuery("field2d", new int[] { 2, 2 }, new int[] { 4, 4 });
-        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
         AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
         reader.Dispose();
         w.Dispose();
@@ -2446,22 +2446,22 @@ public class TestPointQueries : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(w);
         IndexSearcher searcher = NewSearcher(reader);
         Query query = IntPoint.NewSetQuery("field", 1, 3, 5);
-        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
         AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
         query = IntPoint.NewSetQuery("field", 11, 13, 15);
-        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
         AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
         query = IntPoint.NewSetQuery("field", 5, 10, 15);
-        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
         AssertNotNull(weight.ScorerSupplier(reader.Leaves()[0]));
         query = NewMultiDimIntSetQuery("field2d", 2, 5, 5);
-        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
         AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
         query = NewMultiDimIntSetQuery("field2d", 2, 15, 15);
-        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
         AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
         query = NewMultiDimIntSetQuery("field2d", 2, 10, 10);
-        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
         AssertNotNull(weight.ScorerSupplier(reader.Leaves()[0]));
         reader.Dispose();
         w.Dispose();

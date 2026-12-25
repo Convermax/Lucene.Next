@@ -78,15 +78,15 @@ namespace Lucene.Codecs.Lucene104;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
 {
-    public static readonly string QUANTIZED_VECTOR_COMPONENT = "QVEC";
-    public static readonly string NAME = "Lucene104ScalarQuantizedVectorsFormat";
-    internal static readonly int VERSION_START = 0;
-    internal static readonly int VERSION_CURRENT = VERSION_START;
-    internal static readonly string META_CODEC_NAME = "Lucene104ScalarQuantizedVectorsFormatMeta";
-    internal static readonly string VECTOR_DATA_CODEC_NAME = "Lucene104ScalarQuantizedVectorsFormatData";
-    internal static readonly string META_EXTENSION = "vemq";
-    internal static readonly string VECTOR_DATA_EXTENSION = "veq";
-    internal static readonly int DIRECT_MONOTONIC_BLOCK_SHIFT = 16;
+    public static readonly string QuantizedVectorComponent = "QVEC";
+    public static readonly string FormatName = "Lucene104ScalarQuantizedVectorsFormat";
+    internal static readonly int VersionStart = 0;
+    internal static readonly int VersionCurrent = VersionStart;
+    internal static readonly string MetaCodecName = "Lucene104ScalarQuantizedVectorsFormatMeta";
+    internal static readonly string VectorDataCodecName = "Lucene104ScalarQuantizedVectorsFormatData";
+    internal static readonly string MetaExtension = "vemq";
+    internal static readonly string VectorDataExtension = "veq";
+    internal static readonly int DirectMonotonicBlockShift = 16;
 
     /// <summary>
     /// Writes the corrective terms that follow a quantized record. Index-side records and query-side
@@ -118,9 +118,9 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     private readonly TaskExecutor mergeExec;
 
     /// <summary>
-    /// Creates a new instance with UNSIGNED_BYTE encoding.
+    /// Creates a new instance with UnsignedByte encoding.
     /// </summary>
-    public Lucene104ScalarQuantizedVectorsFormat() : this(ScalarEncoding.UNSIGNED_BYTE)
+    public Lucene104ScalarQuantizedVectorsFormat() : this(ScalarEncoding.UnsignedByte)
     {
     }
 
@@ -135,7 +135,7 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     /// Creates a new instance whose merges quantize vectors on <c>numMergeWorkers</c> tasks, run by
     /// <c>mergeExec</c> or, if that is null, by the merge's intra-merge executor.
     /// </summary>
-    internal Lucene104ScalarQuantizedVectorsFormat(ScalarEncoding encoding, int numMergeWorkers, TaskExecutor mergeExec) : base(NAME)
+    internal Lucene104ScalarQuantizedVectorsFormat(ScalarEncoding encoding, int numMergeWorkers, TaskExecutor mergeExec) : base(FormatName)
     {
         this.encoding = encoding;
         this.numMergeWorkers = numMergeWorkers;
@@ -159,7 +159,7 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
 
     public override string ToString()
     {
-        return "Lucene104ScalarQuantizedVectorsFormat(name=" + NAME + ", encoding=" + encoding + ", flatVectorScorer=" + scorer + ", rawVectorFormat=" + rawVectorFormat + ")";
+        return "Lucene104ScalarQuantizedVectorsFormat(name=" + FormatName + ", encoding=" + encoding.Name() + ", flatVectorScorer=" + scorer + ", rawVectorFormat=" + rawVectorFormat + ")";
     }
 
     /// <summary>
@@ -167,11 +167,11 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     /// </summary>
     private static SegmentReadState RescoreOnly(SegmentReadState state)
     {
-        return new SegmentReadState(state, state.context.Union(NoReuseHint.INSTANCE));
+        return new SegmentReadState(state, state.context.Union(NoReuseHint.Instance));
     }
 
     private static SegmentWriteState RescoreOnly(SegmentWriteState state)
     {
-        return new SegmentWriteState(state, state.context.Union(NoReuseHint.INSTANCE));
+        return new SegmentWriteState(state, state.context.Union(NoReuseHint.Instance));
     }
 }

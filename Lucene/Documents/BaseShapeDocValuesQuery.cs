@@ -19,7 +19,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
 
     private static ShapeField.QueryRelation ValidateRelation(ShapeField.QueryRelation queryRelation)
     {
-        if (queryRelation == QueryRelation.CONTAINS)
+        if (queryRelation == QueryRelation.Contains)
         {
             throw new ArgumentException("ShapeDocValuesBoundingBoxQuery does not yet support CONTAINS queries");
         }
@@ -99,7 +99,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
     protected virtual bool Match(ShapeDocValues shapeDocValues)
     {
         bool result = MatchesComponent(shapeDocValues, queryRelation, queryComponent2D);
-        if (queryRelation == QueryRelation.DISJOINT)
+        if (queryRelation == QueryRelation.Disjoint)
         {
             return result == false;
         }
@@ -120,11 +120,11 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
     protected virtual bool MatchesComponent(ShapeDocValues dv, ShapeField.QueryRelation queryRelation, IComponent2D component)
     {
         PointValues.Relation r = dv.Relate(component);
-        if (r != Relation.CELL_OUTSIDE_QUERY)
+        if (r != Relation.CellOutsideQuery)
         {
-            if (queryRelation == ShapeField.QueryRelation.WITHIN)
+            if (queryRelation == ShapeField.QueryRelation.Within)
             {
-                return r == Relation.CELL_INSIDE_QUERY;
+                return r == Relation.CellInsideQuery;
             }
 
             return true;

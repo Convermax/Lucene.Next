@@ -175,7 +175,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
         {
             if (Asserts.Enabled && !(DocID() != -1))
                 throw new InvalidOperationException("DocID()!=-1");
-            if (Asserts.Enabled && !(DocID() != NO_MORE_DOCS))
+            if (Asserts.Enabled && !(DocID() != NoMoreDocs))
                 throw new InvalidOperationException("DocID()!=NO_MORE_DOCS");
             int nextNonMatchingDocID = @in.DocIDRunEnd();
             if (Asserts.Enabled && !(nextNonMatchingDocID > DocID()))
@@ -258,14 +258,14 @@ internal class AssertingLeafCollector : FilterLeafCollector
         public override void ForEach(IOIntConsumer consumer)
         {
             AssertValid();
-            if (Asserts.Enabled && !(lastUpTo != DocIdSetIterator.NO_MORE_DOCS))
+            if (Asserts.Enabled && !(lastUpTo != DocIdSetIterator.NoMoreDocs))
                 throw new InvalidOperationException("exhausted");
             stream.ForEach((doc) =>
             {
                 OnDoc(doc);
                 consumer(doc);
             });
-            lastUpTo = DocIdSetIterator.NO_MORE_DOCS;
+            lastUpTo = DocIdSetIterator.NoMoreDocs;
             if (Asserts.Enabled && !(stream.MayHaveRemaining() == false))
                 throw new InvalidOperationException("stream.MayHaveRemaining()==false");
         }
@@ -283,7 +283,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
                 consumer(doc);
             });
             lastUpTo = upTo;
-            if (upTo == DocIdSetIterator.NO_MORE_DOCS)
+            if (upTo == DocIdSetIterator.NoMoreDocs)
             {
                 if (Asserts.Enabled && !(stream.MayHaveRemaining() == false))
                     throw new InvalidOperationException("stream.MayHaveRemaining()==false");
@@ -293,10 +293,10 @@ internal class AssertingLeafCollector : FilterLeafCollector
         public override int Count()
         {
             AssertValid();
-            if (Asserts.Enabled && !(lastUpTo != DocIdSetIterator.NO_MORE_DOCS))
+            if (Asserts.Enabled && !(lastUpTo != DocIdSetIterator.NoMoreDocs))
                 throw new InvalidOperationException("exhausted");
             int count = stream.Count();
-            lastUpTo = DocIdSetIterator.NO_MORE_DOCS;
+            lastUpTo = DocIdSetIterator.NoMoreDocs;
             if (Asserts.Enabled && !(stream.MayHaveRemaining() == false))
                 throw new InvalidOperationException("stream.MayHaveRemaining()==false");
             return count;
@@ -309,7 +309,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
                 throw new InvalidOperationException("upTo=" + upTo + " but previous upTo=" + lastUpTo);
             int count = stream.Count(upTo);
             lastUpTo = upTo;
-            if (upTo == DocIdSetIterator.NO_MORE_DOCS)
+            if (upTo == DocIdSetIterator.NoMoreDocs)
             {
                 if (Asserts.Enabled && !(stream.MayHaveRemaining() == false))
                     throw new InvalidOperationException("stream.MayHaveRemaining()==false");
@@ -324,7 +324,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
             if (Asserts.Enabled && !(array.Length > 0))
                 throw new InvalidOperationException("array.length>0");
             int count = stream.IntoArray(array);
-            if (Asserts.Enabled && !(lastUpTo != DocIdSetIterator.NO_MORE_DOCS || count == 0))
+            if (Asserts.Enabled && !(lastUpTo != DocIdSetIterator.NoMoreDocs || count == 0))
                 throw new InvalidOperationException("lastUpTo!=DocIdSetIterator.NO_MORE_DOCS||count==0");
             for (int i = 0; i < count; ++i)
             {
@@ -333,7 +333,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
             if (count < array.Length)
             {
-                lastUpTo = DocIdSetIterator.NO_MORE_DOCS;
+                lastUpTo = DocIdSetIterator.NoMoreDocs;
                 if (Asserts.Enabled && !(stream.MayHaveRemaining() == false))
                     throw new InvalidOperationException("stream.MayHaveRemaining()==false");
             }
@@ -375,7 +375,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
                 lastUpTo = array[array.Length - 1] + 1;
             }
 
-            if (upTo == DocIdSetIterator.NO_MORE_DOCS && count < array.Length)
+            if (upTo == DocIdSetIterator.NoMoreDocs && count < array.Length)
             {
                 if (Asserts.Enabled && !(stream.MayHaveRemaining() == false))
                     throw new InvalidOperationException("stream.MayHaveRemaining()==false");
@@ -388,7 +388,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
         {
             AssertValid();
             bool mayHaveRemaining = stream.MayHaveRemaining();
-            if (lastUpTo == DocIdSetIterator.NO_MORE_DOCS)
+            if (lastUpTo == DocIdSetIterator.NoMoreDocs)
             {
                 if (Asserts.Enabled && !(mayHaveRemaining == false))
                     throw new InvalidOperationException("mayHaveRemaining==false");

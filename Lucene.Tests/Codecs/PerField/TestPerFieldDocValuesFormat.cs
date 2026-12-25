@@ -45,7 +45,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm" + "longtermlongtermlongtermlongtermlongtermlongtermlong" + "termlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+        doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
         doc.Add(new NumericDocValuesField("dv1", 5));
         doc.Add(new BinaryDocValuesField("dv2", new BytesRef("hello world")));
         iwriter.AddDocument(doc);
@@ -168,12 +168,12 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         IndexWriter iwriter = new IndexWriter(directory, iwc);
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv1", 5));
-        doc.Add(new TextField("normalField", "not a doc value", Field.Store.NO));
+        doc.Add(new TextField("normalField", "not a doc value", Field.Store.No));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         doc = new Document();
-        doc.Add(new TextField("anotherField", "again no doc values here", Field.Store.NO));
-        doc.Add(new TextField("normalField", "my document without doc values", Field.Store.NO));
+        doc.Add(new TextField("anotherField", "again no doc values here", Field.Store.No));
+        doc.Add(new TextField("normalField", "my document without doc values", Field.Store.No));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.ForceMerge(1, true);

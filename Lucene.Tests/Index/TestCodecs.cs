@@ -17,17 +17,17 @@ public class TestCodecs : LuceneTestCase
         "three",
         "four"
     };
-    private static int NUM_TEST_ITER;
-    private static readonly int NUM_TEST_THREADS = 3;
-    private static readonly int NUM_FIELDS = 4;
+    private static int NumTestIter;
+    private static readonly int NumTestThreads = 3;
+    private static readonly int NumFields = 4;
     // must be > 16 to test skipping
-    private static readonly int NUM_TERMS_RAND = 50;
+    private static readonly int NumTermsRand = 50;
     // must be > 16 to test skipping
-    private static readonly int DOC_FREQ_RAND = 500;
-    private static readonly int TERM_DOC_FREQ_RAND = 20;
+    private static readonly int DocFreqRand = 500;
+    private static readonly int TermDocFreqRand = 20;
     public TestCodecs()
     {
-        NUM_TEST_ITER = AtLeast(20);
+        NumTestIter = AtLeast(20);
     }
 
     internal class FieldData : IComparable<FieldData>
@@ -48,8 +48,8 @@ public class TestCodecs : LuceneTestCase
             }
             else
             {
-                IndexOptions indexOptions = omitTF ? IndexOptions.DOCS : IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
-                fieldInfo = fieldInfos.Add(new FieldInfo(name, -1, false, false, storePayloads, indexOptions, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+                IndexOptions indexOptions = omitTF ? IndexOptions.Docs : IndexOptions.DocsAndFreqsAndPositions;
+                fieldInfo = fieldInfos.Add(new FieldInfo(name, -1, false, false, storePayloads, indexOptions, DocValuesType.None, DocValuesSkipIndexType.None, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, false, false));
             }
 
             this.terms = terms;
@@ -96,10 +96,10 @@ public class TestCodecs : LuceneTestCase
         }
     }
 
-    private static readonly string SEGMENT = "0";
+    private static readonly string Segment = "0";
     internal virtual TermData[] MakeRandomTerms(bool omitTF, bool storePayloads)
     {
-        int numTerms = 1 + Random().NextInt(NUM_TERMS_RAND);
+        int numTerms = 1 + Random().NextInt(NumTermsRand);
         // final int numTerms = 2;
         TermData[] terms = new TermData[numTerms];
         HashSet<string> termsSeen = new HashSet<string>();
@@ -117,7 +117,7 @@ public class TestCodecs : LuceneTestCase
                 }
             }
 
-            int docFreq = 1 + Random().NextInt(DOC_FREQ_RAND);
+            int docFreq = 1 + Random().NextInt(DocFreqRand);
             int[] docs = new int[docFreq];
             PositionData[][] positions;
             if (!omitTF)
@@ -131,7 +131,7 @@ public class TestCodecs : LuceneTestCase
                 docs[j] = docID;
                 if (!omitTF)
                 {
-                    int termFreq = 1 + Random().NextInt(TERM_DOC_FREQ_RAND);
+                    int termFreq = 1 + Random().NextInt(TermDocFreqRand);
                     positions[j] = new PositionData[termFreq];
                     int position = 0;
                     for (int k = 0; k < termFreq; k++)
@@ -187,7 +187,7 @@ public class TestCodecs : LuceneTestCase
         FieldInfos fieldInfos = builder.Finish();
         Directory dir = NewDirectory();
         Codec codec = Codec.GetDefault();
-        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, Segment, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         this.Write(si, fieldInfos, dir, fields);
         FieldsProducer reader = codec.PostingsFormat().FieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
         IEnumerator<string> fieldsEnum = reader.GetEnumerator();
@@ -207,16 +207,16 @@ public class TestCodecs : LuceneTestCase
             // internal state:
             for (int iter = 0; iter < 2; iter++)
             {
-                postingsEnum = TestUtil.Docs(Random(), termsEnum, postingsEnum, PostingsEnum.NONE);
+                postingsEnum = TestUtil.Docs(Random(), termsEnum, postingsEnum, PostingsEnum.None);
                 AssertEquals(terms[i].docs[0], postingsEnum.NextDoc());
-                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postingsEnum.NextDoc());
+                AssertEquals(DocIdSetIterator.NoMoreDocs, postingsEnum.NextDoc());
             }
         }
 
         AssertNull(termsEnum.Next());
         for (int i = 0; i < NUM_TERMS; i++)
         {
-            AssertEquals(termsEnum.SeekCeil(new BytesRef(terms[i].text2)), TermsEnum.SeekStatus.FOUND);
+            AssertEquals(termsEnum.SeekCeil(new BytesRef(terms[i].text2)), TermsEnum.SeekStatus.Found);
         }
 
         AssertFalse(fieldsEnum.MoveNext());
@@ -227,8 +227,8 @@ public class TestCodecs : LuceneTestCase
     public virtual void TestRandomPostings()
     {
         FieldInfos.Builder builder = new FieldInfos.Builder(new FieldInfos.FieldNumbers(null, null));
-        FieldData[] fields = new FieldData[NUM_FIELDS];
-        for (int i = 0; i < NUM_FIELDS; i++)
+        FieldData[] fields = new FieldData[NumFields];
+        for (int i = 0; i < NumFields; i++)
         {
             bool omitTF = 0 == (i % 3);
             bool storePayloads = 1 == (i % 3);
@@ -237,22 +237,22 @@ public class TestCodecs : LuceneTestCase
 
         Directory dir = NewDirectory();
         FieldInfos fieldInfos = builder.Finish();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: now write postings");
         }
 
         Codec codec = Codec.GetDefault();
-        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, Segment, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         this.Write(si, fieldInfos, dir, fields);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: now read postings");
         }
 
         FieldsProducer terms = codec.PostingsFormat().FieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
-        Verify[] threads = new Verify[NUM_TEST_THREADS - 1];
-        for (int i = 0; i < NUM_TEST_THREADS - 1; i++)
+        Verify[] threads = new Verify[NumTestThreads - 1];
+        for (int i = 0; i < NumTestThreads - 1; i++)
         {
             threads[i] = new Verify(si, fields, terms);
             threads[i].SetDaemon(true);
@@ -260,7 +260,7 @@ public class TestCodecs : LuceneTestCase
         }
 
         new Verify(si, fields, terms).Run();
-        for (int i = 0; i < NUM_TEST_THREADS - 1; i++)
+        for (int i = 0; i < NumTestThreads - 1; i++)
         {
             threads[i].Join();
             if (Asserts.Enabled && !(!threads[i].failed))
@@ -300,7 +300,7 @@ public class TestCodecs : LuceneTestCase
             for (int i = 0; i < docs.Length; i++)
             {
                 int doc = postingsEnum.NextDoc();
-                AssertTrue(doc != DocIdSetIterator.NO_MORE_DOCS);
+                AssertTrue(doc != DocIdSetIterator.NoMoreDocs);
                 AssertEquals(docs[i], doc);
                 if (doPos)
                 {
@@ -308,7 +308,7 @@ public class TestCodecs : LuceneTestCase
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postingsEnum.NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, postingsEnum.NextDoc());
         }
 
         private void VerifyPositions(PositionData[] positions, PostingsEnum posEnum)
@@ -336,7 +336,7 @@ public class TestCodecs : LuceneTestCase
 
         public virtual void _run()
         {
-            for (int iter = 0; iter < NUM_TEST_ITER; iter++)
+            for (int iter = 0; iter < NumTestIter; iter++)
             {
                 FieldData field = fields[Random().NextInt(fields.Length)];
                 TermsEnum termsEnum = termsDict.Terms(field.fieldInfo.name).GetEnumerator();
@@ -358,15 +358,15 @@ public class TestCodecs : LuceneTestCase
                 // Test random seek:
                 TermData term = field.terms[Random().NextInt(field.terms.Length)];
                 TermsEnum.SeekStatus status = termsEnum.SeekCeil(new BytesRef(term.text2));
-                AssertEquals(status, TermsEnum.SeekStatus.FOUND);
+                AssertEquals(status, TermsEnum.SeekStatus.Found);
                 AssertEquals(term.docs.Length, termsEnum.DocFreq());
                 if (field.omitTF)
                 {
-                    this.VerifyDocs(term.docs, term.positions, TestUtil.Docs(Random(), termsEnum, null, PostingsEnum.NONE), false);
+                    this.VerifyDocs(term.docs, term.positions, TestUtil.Docs(Random(), termsEnum, null, PostingsEnum.None), false);
                 }
                 else
                 {
-                    this.VerifyDocs(term.docs, term.positions, termsEnum.Postings(null, PostingsEnum.ALL), true);
+                    this.VerifyDocs(term.docs, term.positions, termsEnum.Postings(null, PostingsEnum.All), true);
                 }
 
                 // Test random seek by ord:
@@ -384,21 +384,21 @@ public class TestCodecs : LuceneTestCase
 
                 if (success)
                 {
-                    AssertEquals(status, TermsEnum.SeekStatus.FOUND);
+                    AssertEquals(status, TermsEnum.SeekStatus.Found);
                     AssertTrue(termsEnum.Term().BytesEquals(new BytesRef(term.text2)));
                     AssertEquals(term.docs.Length, termsEnum.DocFreq());
                     if (field.omitTF)
                     {
-                        this.VerifyDocs(term.docs, term.positions, TestUtil.Docs(Random(), termsEnum, null, PostingsEnum.NONE), false);
+                        this.VerifyDocs(term.docs, term.positions, TestUtil.Docs(Random(), termsEnum, null, PostingsEnum.None), false);
                     }
                     else
                     {
-                        this.VerifyDocs(term.docs, term.positions, termsEnum.Postings(null, PostingsEnum.ALL), true);
+                        this.VerifyDocs(term.docs, term.positions, termsEnum.Postings(null, PostingsEnum.All), true);
                     }
                 }
 
                 // Test seek to non-existent terms:
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: seek non-exist terms");
                 }
@@ -407,18 +407,18 @@ public class TestCodecs : LuceneTestCase
                 {
                     string text2 = TestUtil.RandomUnicodeString(Random()) + ".";
                     status = termsEnum.SeekCeil(new BytesRef(text2));
-                    AssertTrue(status == TermsEnum.SeekStatus.NOT_FOUND || status == TermsEnum.SeekStatus.END);
+                    AssertTrue(status == TermsEnum.SeekStatus.NotFound || status == TermsEnum.SeekStatus.End);
                 }
 
                 // Seek to each term, backwards:
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: seek terms backwards");
                 }
 
                 for (int i = field.terms.Length - 1; i >= 0; i--)
                 {
-                    AssertEquals(Thread.CurrentThread.GetName() + ": field=" + field.fieldInfo.name + " term=" + field.terms[i].text2, TermsEnum.SeekStatus.FOUND, termsEnum.SeekCeil(new BytesRef(field.terms[i].text2)));
+                    AssertEquals(Thread.CurrentThread.GetName() + ": field=" + field.fieldInfo.name + " term=" + field.terms[i].text2, TermsEnum.SeekStatus.Found, termsEnum.SeekCeil(new BytesRef(field.terms[i].text2)));
                     AssertEquals(field.terms[i].docs.Length, termsEnum.DocFreq());
                 }
 
@@ -439,7 +439,7 @@ public class TestCodecs : LuceneTestCase
                 // Seek to non-existent empty-string term
                 status = termsEnum.SeekCeil(new BytesRef(""));
                 AssertNotNull(status);
-                // assertEquals(TermsEnum.SeekStatus.NOT_FOUND, status);
+                // assertEquals(TermsEnum.SeekStatus.NotFound, status);
                 // Make sure we're now pointing to first term
                 AssertTrue(termsEnum.Term().BytesEquals(new BytesRef(field.terms[0].text2)));
                 // Test docs enum
@@ -455,11 +455,11 @@ public class TestCodecs : LuceneTestCase
                         {
                             // TODO: we should randomize which postings features are available, but
                             // need to coordinate this with the checks below that rely on such features
-                            postings = termsEnum.Postings(null, PostingsEnum.ALL);
+                            postings = termsEnum.Postings(null, PostingsEnum.All);
                         }
                         else
                         {
-                            postings = TestUtil.Docs(Random(), termsEnum, null, PostingsEnum.FREQS);
+                            postings = TestUtil.Docs(Random(), termsEnum, null, PostingsEnum.Freqs);
                         }
 
                         AssertNotNull(postings);
@@ -482,7 +482,7 @@ public class TestCodecs : LuceneTestCase
                                 else
                                 {
                                     doc = postings.Advance(1 + term.docs[upto2]);
-                                    if (doc == DocIdSetIterator.NO_MORE_DOCS)
+                                    if (doc == DocIdSetIterator.NoMoreDocs)
                                     {
                                         // skipped past last doc
                                         if (Asserts.Enabled && !(upto2 == term.docs.Length - 1))
@@ -522,7 +522,7 @@ public class TestCodecs : LuceneTestCase
 
                         if (!ended)
                         {
-                            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
+                            AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
                         }
                     }
 
@@ -628,17 +628,17 @@ public class TestCodecs : LuceneTestCase
 
         public override bool HasFreqs()
         {
-            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
+            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
         }
 
         public override bool HasOffsets()
         {
-            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         }
 
         public override bool HasPositions()
         {
-            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         }
 
         public override bool HasPayloads()
@@ -681,16 +681,16 @@ public class TestCodecs : LuceneTestCase
                 if (cmp == 0)
                 {
                     upto = i;
-                    return SeekStatus.FOUND;
+                    return SeekStatus.Found;
                 }
                 else if (cmp > 0)
                 {
                     upto = i;
-                    return SeekStatus.NOT_FOUND;
+                    return SeekStatus.NotFound;
                 }
             }
 
-            return SeekStatus.END;
+            return SeekStatus.End;
         }
 
         public override void SeekExact(long ord)
@@ -744,7 +744,7 @@ public class TestCodecs : LuceneTestCase
             docUpto++;
             if (docUpto == termData.docs.Length)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
 
             posUpto = -1;
@@ -850,7 +850,7 @@ public class TestCodecs : LuceneTestCase
         {
             if (target >= si.MaxDoc())
             {
-                return doc = NO_MORE_DOCS;
+                return doc = NoMoreDocs;
             }
             else
             {
@@ -905,7 +905,7 @@ public class TestCodecs : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("f", "doc", Field.Store.NO));
+            doc.Add(new StringField("f", "doc", Field.Store.No));
             writer.AddDocument(doc);
         }
 
@@ -915,7 +915,7 @@ public class TestCodecs : LuceneTestCase
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
             PostingsEnum de = ctx.Reader().Postings(term);
-            while (de.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            while (de.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
                 AssertEquals("wrong freq for doc " + de.DocID(), 1, de.Freq());
             }

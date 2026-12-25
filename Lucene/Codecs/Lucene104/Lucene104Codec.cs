@@ -27,19 +27,19 @@ public class Lucene104Codec : Codec
         // /**
         //  * Trade compression ratio for retrieval speed.
         //  */
-        // BEST_SPEED(Lucene90StoredFieldsFormat.Mode.BEST_SPEED)
+        // BestSpeed(Lucene90StoredFieldsFormat.Mode.BestSpeed)
         /// <summary>
         /// Trade compression ratio for retrieval speed.
         /// </summary>
-        BEST_SPEED,
+        BestSpeed,
         // /**
         //  * Trade retrieval speed for compression ratio.
         //  */
-        // BEST_COMPRESSION(Lucene90StoredFieldsFormat.Mode.BEST_COMPRESSION)
+        // BestCompression(Lucene90StoredFieldsFormat.Mode.BestCompression)
         /// <summary>
         /// Trade retrieval speed for compression ratio.
         /// </summary>
-        BEST_COMPRESSION
+        BestCompression
         // --------------------
         // TODO enum body members
         // private final Lucene90StoredFieldsFormat.Mode storedMode;
@@ -107,7 +107,7 @@ public class Lucene104Codec : Codec
     /// <summary>
     /// Instantiates a new codec.
     /// </summary>
-    public Lucene104Codec() : this(Mode.BEST_SPEED)
+    public Lucene104Codec() : this(Mode.BestSpeed)
     {
     }
 
@@ -238,8 +238,8 @@ public static class Lucene100CodecModeUtils
 {
     static Dictionary<Lucene104Codec.Mode, Lucene90StoredFieldsFormat.Mode> IndexMap = new Dictionary<Lucene104Codec.Mode, Lucene90StoredFieldsFormat.Mode>
     {
-        { Lucene104Codec.Mode.BEST_SPEED, Lucene90StoredFieldsFormat.Mode.BEST_SPEED },
-        { Lucene104Codec.Mode.BEST_COMPRESSION, Lucene90StoredFieldsFormat.Mode.BEST_COMPRESSION }
+        { Lucene104Codec.Mode.BestSpeed, Lucene90StoredFieldsFormat.Mode.BestSpeed },
+        { Lucene104Codec.Mode.BestCompression, Lucene90StoredFieldsFormat.Mode.BestCompression }
     };
 
     public static Lucene90StoredFieldsFormat.Mode StoredMode(this Lucene104Codec.Mode val)

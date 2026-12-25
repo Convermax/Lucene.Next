@@ -12,11 +12,11 @@ public class TestSpanCollection : LuceneTestCase
     protected IndexSearcher searcher;
     protected Directory directory;
     protected IndexReader reader;
-    public static readonly string FIELD = "field";
-    public static readonly FieldType OFFSETS = new FieldType(TextField.TYPE_STORED);
+    public static readonly string FieldName = "field";
+    public static readonly FieldType Offsets = new FieldType(TextField.TypeStored);
     static TestSpanCollection()
     {
-        OFFSETS.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        Offsets.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
     }
 
     public override void Dispose()
@@ -34,7 +34,7 @@ public class TestSpanCollection : LuceneTestCase
         for (int i = 0; i < docFields.Length; i++)
         {
             Document doc = new Document();
-            doc.Add(NewField(FIELD, docFields[i], OFFSETS));
+            doc.Add(NewField(FieldName, docFields[i], Offsets));
             writer.AddDocument(doc);
         }
 
@@ -79,59 +79,59 @@ public class TestSpanCollection : LuceneTestCase
 
     public virtual void TestNestedNearQuery()
     {
-        SpanTermQuery q1 = new SpanTermQuery(new Term(FIELD, "w1"));
-        SpanTermQuery q2 = new SpanTermQuery(new Term(FIELD, "w2"));
-        SpanTermQuery q3 = new SpanTermQuery(new Term(FIELD, "w3"));
-        SpanTermQuery q4 = new SpanTermQuery(new Term(FIELD, "w4"));
+        SpanTermQuery q1 = new SpanTermQuery(new Term(FieldName, "w1"));
+        SpanTermQuery q2 = new SpanTermQuery(new Term(FieldName, "w2"));
+        SpanTermQuery q3 = new SpanTermQuery(new Term(FieldName, "w3"));
+        SpanTermQuery q4 = new SpanTermQuery(new Term(FieldName, "w4"));
         SpanOrQuery q5 = new SpanOrQuery(q4, q3);
         SpanNearQuery q6 = new SpanNearQuery(new SpanQuery[] { q2, q5 }, 1, true);
         SpanNearQuery q7 = new SpanNearQuery(new SpanQuery[] { q1, q6 }, 1, true);
         TermCollector collector = new TermCollector();
-        Spans spans = q7.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        Spans spans = q7.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertEquals(0, spans.Advance(0));
         spans.NextStartPosition();
-        CheckCollectedTerms(spans, collector, new Term(FIELD, "w1"), new Term(FIELD, "w2"), new Term(FIELD, "w3"));
+        CheckCollectedTerms(spans, collector, new Term(FieldName, "w1"), new Term(FieldName, "w2"), new Term(FieldName, "w3"));
         AssertEquals(3, spans.Advance(3));
         spans.NextStartPosition();
-        CheckCollectedTerms(spans, collector, new Term(FIELD, "w1"), new Term(FIELD, "w2"), new Term(FIELD, "w4"));
+        CheckCollectedTerms(spans, collector, new Term(FieldName, "w1"), new Term(FieldName, "w2"), new Term(FieldName, "w4"));
         spans.NextStartPosition();
-        CheckCollectedTerms(spans, collector, new Term(FIELD, "w1"), new Term(FIELD, "w2"), new Term(FIELD, "w3"));
+        CheckCollectedTerms(spans, collector, new Term(FieldName, "w1"), new Term(FieldName, "w2"), new Term(FieldName, "w3"));
     }
 
     public virtual void TestOrQuery()
     {
-        SpanTermQuery q2 = new SpanTermQuery(new Term(FIELD, "w2"));
-        SpanTermQuery q3 = new SpanTermQuery(new Term(FIELD, "w3"));
+        SpanTermQuery q2 = new SpanTermQuery(new Term(FieldName, "w2"));
+        SpanTermQuery q3 = new SpanTermQuery(new Term(FieldName, "w3"));
         SpanOrQuery orQuery = new SpanOrQuery(q2, q3);
         TermCollector collector = new TermCollector();
-        Spans spans = orQuery.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        Spans spans = orQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertEquals(1, spans.Advance(1));
         spans.NextStartPosition();
-        CheckCollectedTerms(spans, collector, new Term(FIELD, "w3"));
+        CheckCollectedTerms(spans, collector, new Term(FieldName, "w3"));
         spans.NextStartPosition();
-        CheckCollectedTerms(spans, collector, new Term(FIELD, "w2"));
+        CheckCollectedTerms(spans, collector, new Term(FieldName, "w2"));
         spans.NextStartPosition();
-        CheckCollectedTerms(spans, collector, new Term(FIELD, "w3"));
+        CheckCollectedTerms(spans, collector, new Term(FieldName, "w3"));
         AssertEquals(3, spans.Advance(3));
         spans.NextStartPosition();
-        CheckCollectedTerms(spans, collector, new Term(FIELD, "w2"));
+        CheckCollectedTerms(spans, collector, new Term(FieldName, "w2"));
         spans.NextStartPosition();
-        CheckCollectedTerms(spans, collector, new Term(FIELD, "w2"));
+        CheckCollectedTerms(spans, collector, new Term(FieldName, "w2"));
         spans.NextStartPosition();
-        CheckCollectedTerms(spans, collector, new Term(FIELD, "w3"));
+        CheckCollectedTerms(spans, collector, new Term(FieldName, "w3"));
     }
 
     public virtual void TestSpanNotQuery()
     {
-        SpanTermQuery q1 = new SpanTermQuery(new Term(FIELD, "w1"));
-        SpanTermQuery q2 = new SpanTermQuery(new Term(FIELD, "w2"));
-        SpanTermQuery q3 = new SpanTermQuery(new Term(FIELD, "w3"));
+        SpanTermQuery q1 = new SpanTermQuery(new Term(FieldName, "w1"));
+        SpanTermQuery q2 = new SpanTermQuery(new Term(FieldName, "w2"));
+        SpanTermQuery q3 = new SpanTermQuery(new Term(FieldName, "w3"));
         SpanNearQuery nq = new SpanNearQuery(new SpanQuery[] { q1, q2 }, 2, true);
         SpanNotQuery notq = new SpanNotQuery(nq, q3);
         TermCollector collector = new TermCollector();
-        Spans spans = notq.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.POSITIONS);
+        Spans spans = notq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
         AssertEquals(2, spans.Advance(2));
         spans.NextStartPosition();
-        CheckCollectedTerms(spans, collector, new Term(FIELD, "w1"), new Term(FIELD, "w2"));
+        CheckCollectedTerms(spans, collector, new Term(FieldName, "w1"), new Term(FieldName, "w2"));
     }
 }

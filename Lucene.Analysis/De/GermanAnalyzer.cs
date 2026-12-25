@@ -33,24 +33,24 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default German stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "german_stop.txt";
+    public static readonly string DefaultStopwordFile = "german_stop.txt";
     /// <summary>
     /// Returns a set of default German-stopwords
     /// </summary>
     /// <returns>a set of default German-stopwords</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return DefaultSetHolder.DEFAULT_SET;
+        return DefaultSetHolder.DefaultSet;
     }
 
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_SET;
+        internal static readonly CharArraySet DefaultSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_SET = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
+                DefaultSet = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile));
             }
             catch (IOException ex)
             {
@@ -68,7 +68,7 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the default stop words: <see cref="GetDefaultStopSet()"/>.
     /// </summary>
-    public GermanAnalyzer() : this(DefaultSetHolder.DEFAULT_SET)
+    public GermanAnalyzer() : this(DefaultSetHolder.DefaultSet)
     {
     }
 
@@ -76,7 +76,7 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public GermanAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public GermanAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 

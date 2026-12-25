@@ -84,7 +84,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         ScoreDoc[] hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
         AssertEquals("first number of hits", 14, hits.Length);
         reader.Dispose();
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(10));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMaxBufferedDocs(10));
         for (int j = 0; j < 17; j++)
         {
             TestIndexWriter.AddDoc(writer);
@@ -107,7 +107,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         reader.Dispose();
         // Now make sure we can re-open the index, add docs,
         // and all is good:
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(10));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMaxBufferedDocs(10));
         for (int i = 0; i < 12; i++)
         {
             for (int j = 0; j < 17; j++)
@@ -166,7 +166,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         dir.ResetMaxUsedSizeInBytes();
         dir.SetTrackDiskUsage(true);
         long startDiskUsage = dir.GetMaxUsedSizeInBytes();
-        writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(10).SetMergeScheduler(new SerialMergeScheduler()).SetReaderPooling(false).SetMergePolicy(NewLogMergePolicy(10)));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Append).SetMaxBufferedDocs(10).SetMergeScheduler(new SerialMergeScheduler()).SetReaderPooling(false).SetMergePolicy(NewLogMergePolicy(10)));
         for (int j = 0; j < 1470; j++)
         {
             TestIndexWriter.AddDocWithIndex(writer, j);
@@ -194,7 +194,7 @@ public class TestIndexWriterCommit : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.WHITESPACE, true));
+            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.Whitespace, true));
         }
     }
 
@@ -202,7 +202,7 @@ public class TestIndexWriterCommit : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(tokenizer, new MockFixedLengthPayloadFilter(Random(), tokenizer, length));
         }
 
@@ -230,7 +230,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         }
 
         writer.Dispose();
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
         writer.ForceMerge(1);
         // Open a reader before closing (committing) the writer:
         DirectoryReader reader = DirectoryReader.Open(dir);
@@ -246,15 +246,15 @@ public class TestIndexWriterCommit : LuceneTestCase
         // Reader should still see index as multi-segment
         AssertTrue("Reader incorrectly sees one segment", reader.Leaves().Count > 1);
         reader.Dispose();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: do real full merge");
         }
 
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
         writer.ForceMerge(1);
         writer.Dispose();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: writer closed");
         }
@@ -308,7 +308,7 @@ public class TestIndexWriterCommit : LuceneTestCase
             {
                 Document doc = new Document();
                 DirectoryReader r = DirectoryReader.Open(dir);
-                Field f = NewStringField("f", "", Field.Store.NO);
+                Field f = NewStringField("f", "", Field.Store.No);
                 doc.Add(f);
                 int iterations = 0;
                 int count = 0;
@@ -389,7 +389,7 @@ public class TestIndexWriterCommit : LuceneTestCase
     public virtual void TestFutureCommit()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance));
         Document doc = new Document();
         w.AddDocument(doc);
         // commit to "first"
@@ -414,7 +414,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         }
 
         AssertNotNull(commit);
-        w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE).SetIndexCommit(commit));
+        w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance).SetIndexCommit(commit));
         AssertEquals(1, w.GetDocStats().numDocs);
         // commit IndexWriter to "third"
         w.AddDocument(doc);

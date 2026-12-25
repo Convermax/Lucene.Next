@@ -15,16 +15,16 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
     internal readonly Dictionary<string, FST<Long>> fields = new Dictionary<string, FST<Long>>();
     public VariableGapTermsIndexReader(SegmentReadState state)
     {
-        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TERMS_META_EXTENSION);
-        string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TERMS_INDEX_EXTENSION);
+        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TermsMetaExtension);
+        string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TermsIndexExtension);
         using (ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaFileName))
         using (ChecksumIndexInput indexIn = state.directory.OpenChecksumInput(indexFileName))
         {
             Exception priorE = null;
             try
             {
-                CodecUtil.CheckIndexHeader(metaIn, VariableGapTermsIndexWriter.META_CODEC_NAME, VariableGapTermsIndexWriter.VERSION_START, VariableGapTermsIndexWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
-                CodecUtil.CheckIndexHeader(indexIn, VariableGapTermsIndexWriter.CODEC_NAME, VariableGapTermsIndexWriter.VERSION_START, VariableGapTermsIndexWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+                CodecUtil.CheckIndexHeader(metaIn, VariableGapTermsIndexWriter.MetaCodecName, VariableGapTermsIndexWriter.VersionStart, VariableGapTermsIndexWriter.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+                CodecUtil.CheckIndexHeader(indexIn, VariableGapTermsIndexWriter.CodecName, VariableGapTermsIndexWriter.VersionStart, VariableGapTermsIndexWriter.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
                 // Read directory
                 for (int field = metaIn.ReadInt(); field != -1; field = metaIn.ReadInt())
                 {

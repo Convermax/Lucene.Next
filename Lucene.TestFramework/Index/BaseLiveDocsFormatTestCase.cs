@@ -52,7 +52,7 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
     [Monster("Uses lots of memory")]
     public virtual void TestOverflow()
     {
-        TestSerialization(IndexWriter.MAX_DOCS, IndexWriter.MAX_DOCS - 7, false);
+        TestSerialization(IndexWriter.MaxDocs, IndexWriter.MaxDocs - 7, false);
     }
 
     private void TestSerialization(int maxDoc, int numLiveDocs, bool fixedBitSet)
@@ -100,11 +100,11 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
         }
 
         Directory dir = NewDirectory();
-        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "foo", maxDoc, Random().NextBoolean(), false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "foo", maxDoc, Random().NextBoolean(), false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, 0, -1, -1, StringHelper.RandomId());
-        format.WriteLiveDocs(bits, dir, sci, maxDoc - numLiveDocs, IOContext.DEFAULT);
+        format.WriteLiveDocs(bits, dir, sci, maxDoc - numLiveDocs, IOContext.Default);
         sci = new SegmentCommitInfo(si, maxDoc - numLiveDocs, 0, 1, -1, -1, StringHelper.RandomId());
-        IBits bits2 = format.ReadLiveDocs(dir, sci, IOContext.READONCE);
+        IBits bits2 = format.ReadLiveDocs(dir, sci, IOContext.Readonce);
         AssertEquals(maxDoc, bits2.Length());
         for (int i = 0; i < maxDoc; ++i)
         {

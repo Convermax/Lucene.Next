@@ -24,7 +24,7 @@ public class ByteArrayDataOutput : DataOutput
 
     public ByteArrayDataOutput()
     {
-        Reset(BytesRef.EMPTY_BYTES);
+        Reset(BytesRef.EmptyBytes);
     }
 
     public virtual void Reset(byte[] bytes)
@@ -63,7 +63,7 @@ public class ByteArrayDataOutput : DataOutput
     {
         if (Asserts.Enabled && !(pos + sizeof(short) <= limit))
             throw new InvalidOperationException("pos+sizeof(short)<=limit");
-        BitUtil.VH_LE_SHORT.Set(bytes, pos, i);
+        BitUtil.VhLeShort.Set(bytes, pos, i);
         pos += sizeof(short);
     }
 
@@ -71,7 +71,7 @@ public class ByteArrayDataOutput : DataOutput
     {
         if (Asserts.Enabled && !(pos + sizeof(int) <= limit))
             throw new InvalidOperationException("pos+sizeof(int)<=limit");
-        BitUtil.VH_LE_INT.Set(bytes, pos, i);
+        BitUtil.VhLeInt.Set(bytes, pos, i);
         pos += sizeof(int);
     }
 
@@ -79,7 +79,7 @@ public class ByteArrayDataOutput : DataOutput
     {
         if (Asserts.Enabled && !(pos + sizeof(long) <= limit))
             throw new InvalidOperationException("pos+sizeof(long) <=limit");
-        BitUtil.VH_LE_LONG.Set(bytes, pos, i);
+        BitUtil.VhLeLong.Set(bytes, pos, i);
         pos += sizeof(long);
     }
 }

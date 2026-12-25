@@ -23,19 +23,19 @@ public class TestIndexWriterConfig : LuceneTestCase
         AssertNull(conf.GetIndexCommit());
         AssertEquals(typeof(KeepOnlyLastCommitDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
         AssertEquals(typeof(ConcurrentMergeScheduler), conf.GetMergeScheduler().GetType());
-        AssertEquals(OpenMode.CREATE_OR_APPEND, conf.GetOpenMode());
+        AssertEquals(OpenMode.CreateOrAppend, conf.GetOpenMode());
         // we don't need to assert this, it should be unspecified
         AssertTrue(IndexSearcher.GetDefaultSimilarity() == conf.GetSimilarity());
-        AssertEquals(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB, conf.GetRAMBufferSizeMB(), 0.0);
-        AssertEquals(IndexWriterConfig.DEFAULT_MAX_BUFFERED_DOCS, conf.GetMaxBufferedDocs());
-        AssertEquals(IndexWriterConfig.DEFAULT_READER_POOLING, conf.GetReaderPooling());
+        AssertEquals(IndexWriterConfig.DefaultRamBufferSizeMb, conf.GetRAMBufferSizeMB(), 0.0);
+        AssertEquals(IndexWriterConfig.DefaultMaxBufferedDocs, conf.GetMaxBufferedDocs());
+        AssertEquals(IndexWriterConfig.DefaultReaderPooling, conf.GetReaderPooling());
         AssertNull(conf.GetMergedSegmentWarmer());
         AssertEquals(typeof(TieredMergePolicy), conf.GetMergePolicy().GetType());
         AssertEquals(typeof(FlushByRamOrCountsPolicy), conf.GetFlushPolicy().GetType());
-        AssertEquals(IndexWriterConfig.DEFAULT_RAM_PER_THREAD_HARD_LIMIT_MB, conf.GetRAMPerThreadHardLimitMB());
+        AssertEquals(IndexWriterConfig.DefaultRamPerThreadHardLimitMb, conf.GetRAMPerThreadHardLimitMB());
         AssertEquals(Codec.GetDefault(), conf.GetCodec());
         AssertEquals(InfoStream.GetDefault(), conf.GetInfoStream());
-        AssertEquals(IndexWriterConfig.DEFAULT_USE_COMPOUND_FILE_SYSTEM, conf.GetUseCompoundFile());
+        AssertEquals(IndexWriterConfig.DefaultUseCompoundFileSystem, conf.GetUseCompoundFile());
         AssertTrue(conf.IsCheckPendingFlushOnUpdate());
         // Sanity check - validate that all getters are covered.
         HashSet<string> getters = new HashSet<string>();
@@ -144,12 +144,12 @@ public class TestIndexWriterConfig : LuceneTestCase
     public virtual void TestConstants()
     {
         // Tests that the values of the constants does not change
-        AssertEquals(-1, IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        AssertEquals(IndexWriterConfig.DISABLE_AUTO_FLUSH, IndexWriterConfig.DEFAULT_MAX_BUFFERED_DELETE_TERMS);
-        AssertEquals(IndexWriterConfig.DISABLE_AUTO_FLUSH, IndexWriterConfig.DEFAULT_MAX_BUFFERED_DOCS);
-        AssertEquals(16.0, IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB, 0.0);
-        AssertEquals(true, IndexWriterConfig.DEFAULT_READER_POOLING);
-        AssertEquals(true, IndexWriterConfig.DEFAULT_USE_COMPOUND_FILE_SYSTEM);
+        AssertEquals(-1, IndexWriterConfig.DisableAutoFlush);
+        AssertEquals(IndexWriterConfig.DisableAutoFlush, IndexWriterConfig.DefaultMaxBufferedDeleteTerms);
+        AssertEquals(IndexWriterConfig.DisableAutoFlush, IndexWriterConfig.DefaultMaxBufferedDocs);
+        AssertEquals(16.0, IndexWriterConfig.DefaultRamBufferSizeMb, 0.0);
+        AssertEquals(true, IndexWriterConfig.DefaultReaderPooling);
+        AssertEquals(true, IndexWriterConfig.DefaultUseCompoundFileSystem);
     }
 
     public virtual void TestToString()
@@ -214,14 +214,14 @@ public class TestIndexWriterConfig : LuceneTestCase
         {
             // Disable both MAX_BUF_DOCS and RAM_SIZE_MB
             conf.SetMaxBufferedDocs(4);
-            conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-            conf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+            conf.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
+            conf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         });
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
-        conf.SetMaxBufferedDocs(IndexWriterConfig.DEFAULT_MAX_BUFFERED_DOCS);
+        conf.SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb);
+        conf.SetMaxBufferedDocs(IndexWriterConfig.DefaultMaxBufferedDocs);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+            conf.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
         });
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
@@ -253,11 +253,11 @@ public class TestIndexWriterConfig : LuceneTestCase
         // Change to true:
         w.GetConfig().SetUseCompoundFile(true);
         Document doc = new Document();
-        doc.Add(NewStringField("field", "foo", Field.Store.NO));
+        doc.Add(NewStringField("field", "foo", Field.Store.No));
         w.AddDocument(doc);
         w.Commit();
         AssertTrue("Expected CFS after commit", w.NewestSegment().info.GetUseCompoundFile());
-        doc.Add(NewStringField("field", "foo", Field.Store.NO));
+        doc.Add(NewStringField("field", "foo", Field.Store.No));
         w.AddDocument(doc);
         w.Commit();
         w.ForceMerge(1);

@@ -23,7 +23,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
     private static void CheckQuery(SpanQuery query, PayloadFunction function, bool includeSpanScore, int[] expectedDocs, float[] expectedScores)
     {
         AssertTrue("Expected docs and scores arrays must be the same length!", expectedDocs.Length == expectedScores.Length);
-        PayloadScoreQuery psq = new PayloadScoreQuery(query, function, IPayloadDecoder.FLOAT_DECODER, includeSpanScore);
+        PayloadScoreQuery psq = new PayloadScoreQuery(query, function, IPayloadDecoder.FloatDecoder, includeSpanScore);
         TopDocs hits = searcher.Search(psq, expectedDocs.Length);
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -121,11 +121,11 @@ public class TestPayloadScoreQuery : LuceneTestCase
         SpanQuery sq2 = new SpanTermQuery(new Term("field", "two"));
         PayloadFunction minFunc = new MinPayloadFunction();
         PayloadFunction maxFunc = new MaxPayloadFunction();
-        PayloadScoreQuery query1 = new PayloadScoreQuery(sq1, minFunc, IPayloadDecoder.FLOAT_DECODER, true);
-        PayloadScoreQuery query2 = new PayloadScoreQuery(sq2, minFunc, IPayloadDecoder.FLOAT_DECODER, true);
-        PayloadScoreQuery query3 = new PayloadScoreQuery(sq2, maxFunc, IPayloadDecoder.FLOAT_DECODER, true);
-        PayloadScoreQuery query4 = new PayloadScoreQuery(sq2, maxFunc, IPayloadDecoder.FLOAT_DECODER, false);
-        PayloadScoreQuery query5 = new PayloadScoreQuery(sq1, minFunc, IPayloadDecoder.FLOAT_DECODER);
+        PayloadScoreQuery query1 = new PayloadScoreQuery(sq1, minFunc, IPayloadDecoder.FloatDecoder, true);
+        PayloadScoreQuery query2 = new PayloadScoreQuery(sq2, minFunc, IPayloadDecoder.FloatDecoder, true);
+        PayloadScoreQuery query3 = new PayloadScoreQuery(sq2, maxFunc, IPayloadDecoder.FloatDecoder, true);
+        PayloadScoreQuery query4 = new PayloadScoreQuery(sq2, maxFunc, IPayloadDecoder.FloatDecoder, false);
+        PayloadScoreQuery query5 = new PayloadScoreQuery(sq1, minFunc, IPayloadDecoder.FloatDecoder);
         AssertEquals(query1, query5);
         AssertFalse(query1.Equals(query2));
         AssertFalse(query1.Equals(query3));
@@ -138,7 +138,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
     public virtual void TestRewrite()
     {
         SpanMultiTermQueryWrapper<WildcardQuery> xyz = new SpanMultiTermQueryWrapper<WildcardQuery>(new WildcardQuery(new Term("field", "xyz*")));
-        PayloadScoreQuery psq = new PayloadScoreQuery(xyz, new AveragePayloadFunction(), IPayloadDecoder.FLOAT_DECODER, false);
+        PayloadScoreQuery psq = new PayloadScoreQuery(xyz, new AveragePayloadFunction(), IPayloadDecoder.FloatDecoder, false);
         // if query wasn't rewritten properly, the query would have failed with "Rewrite first!"
         searcher.Search(psq, 1);
     }
@@ -159,7 +159,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer result = new MockTokenizer(MockTokenizer.SIMPLE, true);
+            Tokenizer result = new MockTokenizer(MockTokenizer.Simple, true);
             return new TokenStreamComponents(result, new PayloadFilter(result));
         }
     }
@@ -204,14 +204,14 @@ public class TestPayloadScoreQuery : LuceneTestCase
     public TestPayloadScoreQuery()
     {
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer(), NoMergePolicy.INSTANCE));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer(), NoMergePolicy.Instance));
         // writer.infoStream = System.out;
         for (int i = 0; i < 300; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
+            doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.Yes));
             string txt = English.IntToEnglish(i) + ' ' + English.IntToEnglish(i + 1);
-            doc.Add(NewTextField("field2", txt, Field.Store.YES));
+            doc.Add(NewTextField("field2", txt, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 

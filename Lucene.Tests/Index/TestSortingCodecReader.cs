@@ -27,7 +27,7 @@ public class TestSortingCodecReader : LuceneTestCase
         doc.Add(new SortedSetDocValuesField("foo", new BytesRef("b")));
         w.AddDocument(doc);
         w.Commit();
-        Sort indexSort = new Sort(new SortedSetSortField("foo", false, SortedSetSelector.Type.MIN));
+        Sort indexSort = new Sort(new SortedSetSortField("foo", false, SortedSetSelector.Type.Min));
         using (DirectoryReader reader = DirectoryReader.Open(tmpDir))
         {
             foreach (LeafReaderContext ctx in reader.Leaves())
@@ -40,7 +40,7 @@ public class TestSortingCodecReader : LuceneTestCase
                 AssertEquals(sortedSetDocValues.DocValueCount(), 2);
                 sortedSetDocValues.NextDoc();
                 AssertEquals(sortedSetDocValues.DocValueCount(), 1);
-                AssertEquals(sortedSetDocValues.NextDoc(), DocIdSetIterator.NO_MORE_DOCS);
+                AssertEquals(sortedSetDocValues.NextDoc(), DocIdSetIterator.NoMoreDocs);
             }
         }
 
@@ -65,7 +65,7 @@ public class TestSortingCodecReader : LuceneTestCase
         w.AddDocument(doc);
         w.Commit();
         w.Dispose();
-        Sort indexSort = new Sort(new SortField("foo", SortFieldType.INT));
+        Sort indexSort = new Sort(new SortField("foo", SortFieldType.Int));
         iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetIndexSort(indexSort);
         w = new IndexWriter(dir, iwc);
         using (DirectoryReader reader = DirectoryReader.Open(tmpDir))
@@ -111,7 +111,7 @@ public class TestSortingCodecReader : LuceneTestCase
                     doc.Add(new KnnFloatVectorField("float", new float[] { i, 1 }));
                     doc.Add(new KnnByteVectorField("byte", new byte[] { (byte)i, (byte)(i >> 8) }));
                     short[] float16 = new short[] { FloatUtils.FloatToFloat16(i), FloatUtils.FloatToFloat16(1) };
-                    doc.Add(new KnnFloat16VectorField("float16", float16, VectorSimilarityFunction.EUCLIDEAN));
+                    doc.Add(new KnnFloat16VectorField("float16", float16, VectorSimilarityFunction.Euclidean));
                     w.AddDocument(doc);
                 }
 
@@ -123,7 +123,7 @@ public class TestSortingCodecReader : LuceneTestCase
             {
                 using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
-                    CodecReader sorted = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(reader)), new Sort(new SortField("foo", SortFieldType.INT)));
+                    CodecReader sorted = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(reader)), new Sort(new SortField("foo", SortFieldType.Int)));
                     KnnVectorsReader vectors = sorted.GetVectorReader();
                     foreach (KnnVectorValues values in ListUtils.Of<KnnVectorValues>(vectors.GetFloatVectorValues("float"), vectors.GetByteVectorValues("byte"), vectors.GetFloat16VectorValues("float16")))
                     {
@@ -146,7 +146,7 @@ public class TestSortingCodecReader : LuceneTestCase
             finally
             {
                 executor.Shutdown();
-                AssertTrue(executor.AwaitTermination(1, TimeUnit.MINUTES));
+                AssertTrue(executor.AwaitTermination(1, TimeUnit.Minutes));
             }
         }
     }
@@ -158,7 +158,7 @@ public class TestSortingCodecReader : LuceneTestCase
     {
         object[] vectors = new object[values.Size()];
         KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
-        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
             vectors[doc] = values switch
             {
@@ -193,16 +193,16 @@ public class TestSortingCodecReader : LuceneTestCase
                 {
                     int docId = docIds[i];
                     Document doc = new Document();
-                    doc.Add(new StringField("string_id", Convert.ToString(docId), Field.Store.YES));
+                    doc.Add(new StringField("string_id", Convert.ToString(docId), Field.Store.Yes));
                     if (dense || docId % 3 == 0)
                     {
                         doc.Add(new LongPoint("point_id", docId));
                     }
 
                     string s = RandomStrings.RandomRealisticUnicodeOfLength(Random(), 25);
-                    doc.Add(new TextField("text_field", s, Field.Store.YES));
+                    doc.Add(new TextField("text_field", s, Field.Store.Yes));
                     doc.Add(new BinaryDocValuesField("text_field", new BytesRef(s)));
-                    doc.Add(new TextField("another_text_field", s, Field.Store.YES));
+                    doc.Add(new TextField("another_text_field", s, Field.Store.Yes));
                     doc.Add(new BinaryDocValuesField("another_text_field", new BytesRef(s)));
                     doc.Add(new SortedNumericDocValuesField("sorted_numeric_dv", docId));
                     doc.Add(new SortedDocValuesField("binary_sorted_dv", new BytesRef(Convert.ToString(docId))));
@@ -214,14 +214,14 @@ public class TestSortingCodecReader : LuceneTestCase
                     }
 
                     doc.Add(new NumericDocValuesField("foo", Random().NextInt(20)));
-                    FieldType ft = new FieldType(StringField.TYPE_NOT_STORED);
+                    FieldType ft = new FieldType(StringField.TypeNotStored);
                     ft.SetStoreTermVectors(true);
                     doc.Add(new Field("term_vectors", "test" + docId, ft));
                     if (Rarely() == false)
                     {
                         doc.Add(new NumericDocValuesField("id", docId));
-                        doc.Add(new SortedSetDocValuesField("sorted_set_sort_field", new BytesRef(String.Format(Locale.ROOT, "{0:D6}", docId))));
-                        doc.Add(new SortedDocValuesField("sorted_binary_sort_field", new BytesRef(String.Format(Locale.ROOT, "{0:D6}", docId))));
+                        doc.Add(new SortedSetDocValuesField("sorted_set_sort_field", new BytesRef(String.Format(Locale.Root, "{0:D6}", docId))));
+                        doc.Add(new SortedDocValuesField("sorted_binary_sort_field", new BytesRef(String.Format(Locale.Root, "{0:D6}", docId))));
                         doc.Add(new SortedNumericDocValuesField("sorted_numeric_sort_field", docId));
                     }
                     else
@@ -241,7 +241,7 @@ public class TestSortingCodecReader : LuceneTestCase
                 actualNumDocs = iw.GetDocStats().numDocs;
             }
 
-            Sort indexSort = RandomPicks.RandomFrom(Random(), Arrays.AsList(new Sort(new SortField("id", SortFieldType.INT), new SortField("alt_id", SortFieldType.INT)), new Sort(new SortedSetSortField("sorted_set_sort_field", false), new SortField("alt_id", SortFieldType.INT)), new Sort(new SortedNumericSortField("sorted_numeric_sort_field", SortFieldType.INT), new SortField("alt_id", SortFieldType.INT)), new Sort(new SortField("sorted_binary_sort_field", SortFieldType.STRING, false), new SortField("alt_id", SortFieldType.INT))));
+            Sort indexSort = RandomPicks.RandomFrom(Random(), Arrays.AsList(new Sort(new SortField("id", SortFieldType.Int), new SortField("alt_id", SortFieldType.Int)), new Sort(new SortedSetSortField("sorted_set_sort_field", false), new SortField("alt_id", SortFieldType.Int)), new Sort(new SortedNumericSortField("sorted_numeric_sort_field", SortFieldType.Int), new SortField("alt_id", SortFieldType.Int)), new Sort(new SortField("sorted_binary_sort_field", SortFieldType.String, false), new SortField("alt_id", SortFieldType.Int))));
             using (Directory sortDir = NewDirectory())
             {
                 using (IndexWriter writer = new IndexWriter(sortDir, NewIndexWriterConfig().SetIndexSort(indexSort)))
@@ -290,7 +290,7 @@ public class TestSortingCodecReader : LuceneTestCase
                         for (int i = 0; i < actualNumDocs; i++)
                         {
                             int idNext = ids.NextDoc();
-                            if (idNext == DocIdSetIterator.NO_MORE_DOCS)
+                            if (idNext == DocIdSetIterator.NoMoreDocs)
                             {
                                 AssertFalse(usingAltIds);
                                 usingAltIds = true;
@@ -317,7 +317,7 @@ public class TestSortingCodecReader : LuceneTestCase
                                 if (graph != null && graph.Size() > 0)
                                 {
                                     graph.Seek(0, valuesIterator.Index());
-                                    AssertNotEquals(DocIdSetIterator.NO_MORE_DOCS, graph.NextNeighbor());
+                                    AssertNotEquals(DocIdSetIterator.NoMoreDocs, graph.NextNeighbor());
                                 }
                             }
 
@@ -354,7 +354,7 @@ public class TestSortingCodecReader : LuceneTestCase
                             AssertEquals(idNext, result.scoreDocs[0].doc);
                         }
 
-                        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, ids.NextDoc());
+                        AssertEquals(DocIdSetIterator.NoMoreDocs, ids.NextDoc());
                     }
                 }
             }

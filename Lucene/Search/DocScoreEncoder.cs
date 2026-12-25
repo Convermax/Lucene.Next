@@ -7,7 +7,7 @@ namespace Lucene.Search;
 /// </summary>
 internal class DocScoreEncoder
 {
-    internal static readonly long LEAST_COMPETITIVE_CODE = Encode(int.MaxValue, float.NegativeInfinity);
+    internal static readonly long LeastCompetitiveCode = Encode(int.MaxValue, float.NegativeInfinity);
     internal static long Encode(int docId, float score)
     {
         return (((long)NumericUtils.FloatToSortableInt(score)) << 32) | (int.MaxValue - docId);

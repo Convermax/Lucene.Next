@@ -21,7 +21,7 @@ namespace Lucene.Analysis.Core;
 /// <list type="bullet">
 /// <item><description><c>ignoreCase</c> defaults to <c>false</c></description></item>
 /// <item><description><c>words</c> should be the name of a stopwords file to parse, if not specified the
-///       factory will use <c>EnglishAnalyzer.ENGLISH_STOP_WORDS_SET</c></description></item>
+///       factory will use <c>EnglishAnalyzer.EnglishStopWordsSet</c></description></item>
 /// <item><description><c>format</c> defines how the <c>words</c> file will be parsed, and defaults to
 ///       <c>wordset</c>. If <c>words</c> is not specified, then <c>format</c> must
 ///       not be specified.</description></item>
@@ -48,7 +48,7 @@ public class StopFilterFactory : AbstractWordsFileFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "stop";
+    public static readonly string Name = "stop";
     /// <summary>
     /// Creates a new StopFilterFactory
     /// </summary>
@@ -71,7 +71,7 @@ public class StopFilterFactory : AbstractWordsFileFilterFactory
 
     protected override CharArraySet CreateDefaultWords()
     {
-        return new CharArraySet(EnglishAnalyzer.ENGLISH_STOP_WORDS_SET, IsIgnoreCase());
+        return new CharArraySet(EnglishAnalyzer.EnglishStopWordsSet, IsIgnoreCase());
     }
 
     public override TokenStream Create(TokenStream input)

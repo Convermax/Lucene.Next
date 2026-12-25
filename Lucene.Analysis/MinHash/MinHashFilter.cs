@@ -25,12 +25,12 @@ namespace Lucene.Analysis.MinHash;
 /// </summary>
 public class MinHashFilter : TokenFilter
 {
-    private static readonly int HASH_CACHE_SIZE = 512;
-    private static readonly LongPair[] cachedIntHashes = new LongPair[HASH_CACHE_SIZE];
-    public static readonly int DEFAULT_HASH_COUNT = 1;
-    public static readonly int DEFAULT_HASH_SET_SIZE = 1;
-    public static readonly int DEFAULT_BUCKET_COUNT = 512;
-    internal static readonly string MIN_HASH_TYPE = "MIN_HASH";
+    private static readonly int HashCacheSize = 512;
+    private static readonly LongPair[] cachedIntHashes = new LongPair[HashCacheSize];
+    public static readonly int DefaultHashCount = 1;
+    public static readonly int DefaultHashSetSize = 1;
+    public static readonly int DefaultBucketCount = 512;
+    internal static readonly string MinHashType = "MIN_HASH";
     private readonly IList<IList<FixedSizeTreeSet<LongPair>>> minHashSets;
     private readonly int hashSetSize;
     private readonly int bucketCount;
@@ -50,7 +50,7 @@ public class MinHashFilter : TokenFilter
     private readonly IPositionLengthAttribute posLenAttribute;
     static MinHashFilter()
     {
-        for (int i = 0; i < HASH_CACHE_SIZE; i++)
+        for (int i = 0; i < HashCacheSize; i++)
         {
             cachedIntHashes[i] = new LongPair();
             Murmurhash3_x64_128(GetBytes(i), 0, 4, 0, cachedIntHashes[i]);
@@ -60,7 +60,7 @@ public class MinHashFilter : TokenFilter
     internal static byte[] GetBytes(int i)
     {
         byte[] answer = new byte[4];
-        BitUtil.VH_BE_INT.Set(answer, 0, i);
+        BitUtil.VhBeInt.Set(answer, 0, i);
         return answer;
     }
 
@@ -221,7 +221,7 @@ public class MinHashFilter : TokenFilter
 
                             posIncAttribute.SetPositionIncrement(positionIncrement);
                             offsetAttribute.SetOffset(0, endOffset);
-                            typeAttribute.SetType(MIN_HASH_TYPE);
+                            typeAttribute.SetType(MinHashType);
                             posLenAttribute.SetPositionLength(1);
                             return true;
                         }
@@ -242,7 +242,7 @@ public class MinHashFilter : TokenFilter
 
     private static LongPair GetIntHash(int i)
     {
-        if (i < HASH_CACHE_SIZE)
+        if (i < HashCacheSize)
         {
             return cachedIntHashes[i];
         }

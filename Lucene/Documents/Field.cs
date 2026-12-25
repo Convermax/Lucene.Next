@@ -106,7 +106,7 @@ public class Field : IIndexableField
             throw new ArgumentException("fields with a Reader value cannot be stored");
         }
 
-        if (type.IndexOptions != IndexOptions.NONE && !type.IsTokenized)
+        if (type.IndexOptions != IndexOptions.None && !type.IsTokenized)
         {
             throw new ArgumentException("non-tokenized fields must use String values");
         }
@@ -137,7 +137,7 @@ public class Field : IIndexableField
             throw new NullReferenceException("tokenStream must not be null");
         }
 
-        if (type.IndexOptions == IndexOptions.NONE || !type.IsTokenized)
+        if (type.IndexOptions == IndexOptions.None || !type.IsTokenized)
         {
             throw new ArgumentException("TokenStream fields must be indexed and tokenized");
         }
@@ -221,17 +221,17 @@ public class Field : IIndexableField
             throw new ArgumentException("type must not be null");
         }
 
-        if (type.IndexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) || type.StoreTermVectorOffsets())
+        if (type.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets) || type.StoreTermVectorOffsets())
         {
             throw new ArgumentException("It doesn't make sense to index offsets on binary fields");
         }
 
-        if (type.IndexOptions != IndexOptions.NONE && type.IsTokenized)
+        if (type.IndexOptions != IndexOptions.None && type.IsTokenized)
         {
             throw new ArgumentException("cannot set a BytesRef value on a tokenized field");
         }
 
-        if (type.IndexOptions == IndexOptions.NONE && type.PointDimensionCount() == 0 && type.DocValuesType() == DocValuesType.NONE && type.IsStored == false)
+        if (type.IndexOptions == IndexOptions.None && type.PointDimensionCount() == 0 && type.DocValuesType() == DocValuesType.None && type.IsStored == false)
         {
             throw new ArgumentException("it doesn't make sense to have a field that is neither indexed, nor doc-valued, nor stored");
         }
@@ -268,7 +268,7 @@ public class Field : IIndexableField
             throw new ArgumentException("type must not be null");
         }
 
-        if (type.IsStored == false && type.IndexOptions == IndexOptions.NONE)
+        if (type.IsStored == false && type.IndexOptions == IndexOptions.None)
         {
             throw new ArgumentException("it doesn't make sense to have a field that is neither indexed nor stored");
         }
@@ -304,7 +304,7 @@ public class Field : IIndexableField
             throw new ArgumentException("type must not be null");
         }
 
-        if (type.IsStored == false && type.IndexOptions == IndexOptions.NONE)
+        if (type.IsStored == false && type.IndexOptions == IndexOptions.None)
         {
             throw new ArgumentException("it doesn't make sense to have a field that is neither indexed nor stored");
         }
@@ -611,12 +611,12 @@ public class Field : IIndexableField
 
     public virtual InvertableType? InvertableType()
     {
-        return Lucene.Documents.InvertableType.TOKEN_STREAM;
+        return Lucene.Documents.InvertableType.TokenStream;
     }
 
     public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
     {
-        if (FieldType().IndexOptions == IndexOptions.NONE)
+        if (FieldType().IndexOptions == IndexOptions.None)
         {
             // Not indexed
             return null;
@@ -789,11 +789,11 @@ public class Field : IIndexableField
         /// title which should be displayed with the results. The value is stored in its original form,
         /// i.e. no analyzer is used before it is stored.
         /// </summary>
-        YES,
+        Yes,
         /// <summary>
         /// Do not store the field value in the index.
         /// </summary>
-        NO
+        No
     }
 
     public virtual StoredValue StoredValue()

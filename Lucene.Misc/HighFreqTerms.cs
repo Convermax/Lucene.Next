@@ -18,12 +18,12 @@ namespace Lucene.Misc;
 public class HighFreqTerms
 {
     // The top numTerms will be displayed
-    public static readonly int DEFAULT_NUMTERMS = 100;
+    public static readonly int DefaultNumterms = 100;
     [SuppressForbidden(reason: "System.out required: command line tool")]
     public static void Main(string[] args)
     {
         string field = null;
-        int numTerms = DEFAULT_NUMTERMS;
+        int numTerms = DefaultNumterms;
         if (args.Length == 0 || args.Length > 4)
         {
             Usage();
@@ -55,7 +55,7 @@ public class HighFreqTerms
         TermStats[] terms = GetHighFreqTerms(reader, numTerms, field, comparator);
         for (int i = 0; i < terms.Length; i++)
         {
-            JavaSystem.Out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t docFreq = %,d \n", terms[i].field, terms[i].termtext.Utf8ToString(), terms[i].totalTermFreq, terms[i].docFreq);
+            JavaSystem.Out.Printf(Locale.Root, "%s:%s \t totalTF = %,d \t docFreq = %,d \n", terms[i].field, terms[i].termtext.Utf8ToString(), terms[i].totalTermFreq, terms[i].docFreq);
         }
 
         reader.Dispose();

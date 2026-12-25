@@ -12,12 +12,12 @@ public class TestReqOptSumScorer : LuceneTestCase
 {
     public virtual void TestBasicsMust()
     {
-        DoTestBasics(Occur.MUST);
+        DoTestBasics(Occur.Must);
     }
 
     public virtual void TestBasicsFilter()
     {
-        DoTestBasics(Occur.FILTER);
+        DoTestBasics(Occur.Filter);
     }
 
     private void DoTestBasics(Occur reqOccur)
@@ -26,75 +26,75 @@ public class TestReqOptSumScorer : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Document doc = new Document();
-        doc.Add(new StringField("f", "foo", Field.Store.NO));
+        doc.Add(new StringField("f", "foo", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("f", "foo", Field.Store.NO));
-        doc.Add(new StringField("f", "bar", Field.Store.NO));
+        doc.Add(new StringField("f", "foo", Field.Store.No));
+        doc.Add(new StringField("f", "bar", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("f", "foo", Field.Store.NO));
+        doc.Add(new StringField("f", "foo", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("f", "bar", Field.Store.NO));
+        doc.Add(new StringField("f", "bar", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("f", "foo", Field.Store.NO));
-        doc.Add(new StringField("f", "bar", Field.Store.NO));
+        doc.Add(new StringField("f", "foo", Field.Store.No));
+        doc.Add(new StringField("f", "bar", Field.Store.No));
         w.AddDocument(doc);
         w.ForceMerge(1);
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        Query query = new BooleanQuery.Builder().Add(new ConstantScoreQuery(new TermQuery(new Term("f", "foo"))), reqOccur).Add(new ConstantScoreQuery(new TermQuery(new Term("f", "bar"))), Occur.SHOULD).Build();
-        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1);
+        Query query = new BooleanQuery.Builder().Add(new ConstantScoreQuery(new TermQuery(new Term("f", "foo"))), reqOccur).Add(new ConstantScoreQuery(new TermQuery(new Term("f", "bar"))), Occur.Should).Build();
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TopScores, 1);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
         Scorer scorer = weight.Scorer(context);
         AssertEquals(0, scorer.GetEnumerator().NextDoc());
         AssertEquals(1, scorer.GetEnumerator().NextDoc());
         AssertEquals(2, scorer.GetEnumerator().NextDoc());
         AssertEquals(4, scorer.GetEnumerator().NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.GetEnumerator().NextDoc());
         ScorerSupplier ss = weight.ScorerSupplier(context);
         ss.SetTopLevelScoringClause();
         scorer = ss[long.MaxValue];
         scorer.SetMinCompetitiveScore(MathUtils.NextDown(1F));
-        if (reqOccur == Occur.MUST)
+        if (reqOccur == Occur.Must)
         {
             AssertEquals(0, scorer.GetEnumerator().NextDoc());
         }
 
         AssertEquals(1, scorer.GetEnumerator().NextDoc());
-        if (reqOccur == Occur.MUST)
+        if (reqOccur == Occur.Must)
         {
             AssertEquals(2, scorer.GetEnumerator().NextDoc());
         }
 
         AssertEquals(4, scorer.GetEnumerator().NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.GetEnumerator().NextDoc());
         ss = weight.ScorerSupplier(context);
         ss.SetTopLevelScoringClause();
         scorer = ss[long.MaxValue];
         scorer.SetMinCompetitiveScore(MathUtils.NextUp(1F));
-        if (reqOccur == Occur.MUST)
+        if (reqOccur == Occur.Must)
         {
             AssertEquals(1, scorer.GetEnumerator().NextDoc());
             AssertEquals(4, scorer.GetEnumerator().NextDoc());
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.GetEnumerator().NextDoc());
         ss = weight.ScorerSupplier(context);
         ss.SetTopLevelScoringClause();
         scorer = ss[long.MaxValue];
         AssertEquals(0, scorer.GetEnumerator().NextDoc());
         scorer.SetMinCompetitiveScore(MathUtils.NextUp(1F));
-        if (reqOccur == Occur.MUST)
+        if (reqOccur == Occur.Must)
         {
             AssertEquals(1, scorer.GetEnumerator().NextDoc());
             AssertEquals(4, scorer.GetEnumerator().NextDoc());
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.GetEnumerator().NextDoc());
         reader.Dispose();
         dir.Dispose();
     }
@@ -104,7 +104,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         FieldType ft = new FieldType();
-        ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
         ft.SetTokenized(true);
         ft.Freeze();
         for (int i = 0; i < 1024; i++)
@@ -129,9 +129,9 @@ public class TestReqOptSumScorer : LuceneTestCase
         // searcher.setSimilarity(new TestSimilarity.SimpleSimilarity());
         Query reqQ = new TermQuery(new Term("foo", "a"));
         Query optQ = new TermQuery(new Term("foo", "b"));
-        Query boolQ = new BooleanQuery.Builder().Add(reqQ, Occur.MUST).Add(optQ, Occur.SHOULD).Build();
+        Query boolQ = new BooleanQuery.Builder().Add(reqQ, Occur.Must).Add(optQ, Occur.Should).Build();
         Scorer actual = ReqOptScorer(searcher, reqQ, optQ, true);
-        Scorer expected = searcher.CreateWeight(boolQ, ScoreMode.COMPLETE, 1).Scorer(searcher.GetIndexReader().Leaves()[0]);
+        Scorer expected = searcher.CreateWeight(boolQ, ScoreMode.Complete, 1).Scorer(searcher.GetIndexReader().Leaves()[0]);
         actual.SetMinCompetitiveScore(MathUtils.NextUp(1));
         // Checks that all blocks are fully visited
         for (int i = 0; i < 1024; i++)
@@ -154,7 +154,7 @@ public class TestReqOptSumScorer : LuceneTestCase
             Document doc = new Document();
             foreach (string value in values)
             {
-                doc.Add(new StringField("foo", value, Field.Store.NO));
+                doc.Add(new StringField("foo", value, Field.Store.No));
             }
 
             w.AddDocument(doc);
@@ -177,7 +177,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         AssertEquals(1, scorer.Score(), 0);
         AssertEquals(6, scorer.GetEnumerator().NextDoc());
         AssertEquals(2, scorer.Score(), 0);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.GetEnumerator().NextDoc());
         scorer = ReqOptScorer(searcher, reqQ, optQ, false);
         scorer.SetMinCompetitiveScore(MathUtils.NextDown(1F));
         AssertEquals(0, scorer.GetEnumerator().NextDoc());
@@ -190,39 +190,39 @@ public class TestReqOptSumScorer : LuceneTestCase
         AssertEquals(1, scorer.Score(), 0);
         AssertEquals(6, scorer.GetEnumerator().NextDoc());
         AssertEquals(2, scorer.Score(), 0);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.GetEnumerator().NextDoc());
         scorer = ReqOptScorer(searcher, reqQ, optQ, false);
         scorer.SetMinCompetitiveScore(MathUtils.NextUp(1F));
         AssertEquals(3, scorer.GetEnumerator().NextDoc());
         AssertEquals(2, scorer.Score(), 0);
         AssertEquals(6, scorer.GetEnumerator().NextDoc());
         AssertEquals(2, scorer.Score(), 0);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.GetEnumerator().NextDoc());
         scorer = ReqOptScorer(searcher, reqQ, optQ, true);
         scorer.SetMinCompetitiveScore(MathUtils.NextUp(2F));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.GetEnumerator().NextDoc());
         reader.Dispose();
         dir.Dispose();
     }
 
     public virtual void TestMustRandomFrequentOpt()
     {
-        DoTestRandom(Occur.MUST, 0.5);
+        DoTestRandom(Occur.Must, 0.5);
     }
 
     public virtual void TestMustRandomRareOpt()
     {
-        DoTestRandom(Occur.MUST, 0.05);
+        DoTestRandom(Occur.Must, 0.05);
     }
 
     public virtual void TestFilterRandomFrequentOpt()
     {
-        DoTestRandom(Occur.FILTER, 0.5);
+        DoTestRandom(Occur.Filter, 0.5);
     }
 
     public virtual void TestFilterRandomRareOpt()
     {
-        DoTestRandom(Occur.FILTER, 0.05);
+        DoTestRandom(Occur.Filter, 0.05);
     }
 
     private void DoTestRandom(Occur reqOccur, double optFreq)
@@ -237,17 +237,17 @@ public class TestReqOptSumScorer : LuceneTestCase
             Document doc = new Document();
             for (int j = 0; j < numAs; ++j)
             {
-                doc.Add(new StringField("f", "A", Field.Store.NO));
+                doc.Add(new StringField("f", "A", Field.Store.No));
             }
 
             for (int j = 0; j < numBs; ++j)
             {
-                doc.Add(new StringField("f", "B", Field.Store.NO));
+                doc.Add(new StringField("f", "B", Field.Store.No));
             }
 
             if (Random().NextBoolean())
             {
-                doc.Add(new StringField("f", "C", Field.Store.NO));
+                doc.Add(new StringField("f", "C", Field.Store.No));
             }
 
             w.AddDocument(doc);
@@ -258,29 +258,29 @@ public class TestReqOptSumScorer : LuceneTestCase
         IndexSearcher searcher = NewSearcher(r);
         Query mustTerm = new TermQuery(new Term("f", "A"));
         Query shouldTerm = new TermQuery(new Term("f", "B"));
-        Query query = new BooleanQuery.Builder().Add(mustTerm, reqOccur).Add(shouldTerm, Occur.SHOULD).Build();
+        Query query = new BooleanQuery.Builder().Add(mustTerm, reqOccur).Add(shouldTerm, Occur.Should).Build();
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, int.MaxValue);
         TopDocs topDocs = searcher.Search(query, collectorManager);
         ScoreDoc[] expected = topDocs.scoreDocs;
         // Also test a filtered query, since it does not compute the score on all
         // matches.
-        query = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new TermQuery(new Term("f", "C")), Occur.FILTER).Build();
+        query = new BooleanQuery.Builder().Add(query, Occur.Must).Add(new TermQuery(new Term("f", "C")), Occur.Filter).Build();
         collectorManager = new TopScoreDocCollectorManager(10, int.MaxValue);
         topDocs = searcher.Search(query, collectorManager);
         ScoreDoc[] expectedFiltered = topDocs.scoreDocs;
         CheckHits.CheckTopScores(Random(), query, searcher);
         {
-            Query q = new BooleanQuery.Builder().Add(new RandomApproximationQuery(mustTerm, Random()), reqOccur).Add(shouldTerm, Occur.SHOULD).Build();
+            Query q = new BooleanQuery.Builder().Add(new RandomApproximationQuery(mustTerm, Random()), reqOccur).Add(shouldTerm, Occur.Should).Build();
             collectorManager = new TopScoreDocCollectorManager(10, 1);
             topDocs = searcher.Search(q, collectorManager);
             ScoreDoc[] actual = topDocs.scoreDocs;
             CheckHits.CheckEqual(query, expected, actual);
-            q = new BooleanQuery.Builder().Add(mustTerm, reqOccur).Add(new RandomApproximationQuery(shouldTerm, Random()), Occur.SHOULD).Build();
+            q = new BooleanQuery.Builder().Add(mustTerm, reqOccur).Add(new RandomApproximationQuery(shouldTerm, Random()), Occur.Should).Build();
             collectorManager = new TopScoreDocCollectorManager(10, 1);
             topDocs = searcher.Search(q, collectorManager);
             actual = topDocs.scoreDocs;
             CheckHits.CheckEqual(q, expected, actual);
-            q = new BooleanQuery.Builder().Add(new RandomApproximationQuery(mustTerm, Random()), reqOccur).Add(new RandomApproximationQuery(shouldTerm, Random()), Occur.SHOULD).Build();
+            q = new BooleanQuery.Builder().Add(new RandomApproximationQuery(mustTerm, Random()), reqOccur).Add(new RandomApproximationQuery(shouldTerm, Random()), Occur.Should).Build();
             collectorManager = new TopScoreDocCollectorManager(10, 1);
             topDocs = searcher.Search(q, collectorManager);
             actual = topDocs.scoreDocs;
@@ -288,9 +288,9 @@ public class TestReqOptSumScorer : LuceneTestCase
         }
 
         {
-            Query nestedQ = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new TermQuery(new Term("f", "C")), Occur.FILTER).Build();
+            Query nestedQ = new BooleanQuery.Builder().Add(query, Occur.Must).Add(new TermQuery(new Term("f", "C")), Occur.Filter).Build();
             CheckHits.CheckTopScores(Random(), nestedQ, searcher);
-            query = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new RandomApproximationQuery(new TermQuery(new Term("f", "C")), Random()), Occur.FILTER).Build();
+            query = new BooleanQuery.Builder().Add(query, Occur.Must).Add(new RandomApproximationQuery(new TermQuery(new Term("f", "C")), Random()), Occur.Filter).Build();
             collectorManager = new TopScoreDocCollectorManager(10, 1);
             topDocs = searcher.Search(nestedQ, collectorManager);
             ScoreDoc[] actualFiltered = topDocs.scoreDocs;
@@ -298,9 +298,9 @@ public class TestReqOptSumScorer : LuceneTestCase
         }
 
         {
-            query = new BooleanQuery.Builder().Add(query, reqOccur).Add(new TermQuery(new Term("f", "C")), Occur.SHOULD).Build();
+            query = new BooleanQuery.Builder().Add(query, reqOccur).Add(new TermQuery(new Term("f", "C")), Occur.Should).Build();
             CheckHits.CheckTopScores(Random(), query, searcher);
-            query = new BooleanQuery.Builder().Add(new TermQuery(new Term("f", "C")), reqOccur).Add(query, Occur.SHOULD).Build();
+            query = new BooleanQuery.Builder().Add(new TermQuery(new Term("f", "C")), reqOccur).Add(query, Occur.Should).Build();
             CheckHits.CheckTopScores(Random(), query, searcher);
         }
 
@@ -310,15 +310,15 @@ public class TestReqOptSumScorer : LuceneTestCase
 
     private static Scorer ReqOptScorer(IndexSearcher searcher, Query reqQ, Query optQ, bool withBlockScore)
     {
-        Scorer reqScorer = searcher.CreateWeight(reqQ, ScoreMode.TOP_SCORES, 1).Scorer(searcher.GetIndexReader().Leaves()[0]);
-        Scorer optScorer = searcher.CreateWeight(optQ, ScoreMode.TOP_SCORES, 1).Scorer(searcher.GetIndexReader().Leaves()[0]);
+        Scorer reqScorer = searcher.CreateWeight(reqQ, ScoreMode.TopScores, 1).Scorer(searcher.GetIndexReader().Leaves()[0]);
+        Scorer optScorer = searcher.CreateWeight(optQ, ScoreMode.TopScores, 1).Scorer(searcher.GetIndexReader().Leaves()[0]);
         if (withBlockScore)
         {
-            return new ReqOptSumScorer(reqScorer, optScorer, ScoreMode.TOP_SCORES);
+            return new ReqOptSumScorer(reqScorer, optScorer, ScoreMode.TopScores);
         }
         else
         {
-            return new AnonymousReqOptSumScorer(reqScorer, optScorer, ScoreMode.TOP_SCORES);
+            return new AnonymousReqOptSumScorer(reqScorer, optScorer, ScoreMode.TopScores);
         }
     }
 

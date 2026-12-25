@@ -336,7 +336,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
     public virtual void TestSurrogatesWithOneCharReads()
     {
         string input = "hello wor\uD83D\uDE00ld \uD83D\uDE00\uD83D\uDE00 \uD83D end\uD83D";
-        foreach (int maxTokenLength in new int[] { 2, 3, 4, 5, StandardAnalyzer.DEFAULT_MAX_TOKEN_LENGTH })
+        foreach (int maxTokenLength in new int[] { 2, 3, 4, 5, StandardAnalyzer.DefaultMaxTokenLength })
         {
             StandardTokenizer expected = new StandardTokenizer();
             expected.SetMaxTokenLength(maxTokenLength);
@@ -674,7 +674,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
     public virtual void TestRandomStrings()
     {
         Analyzer analyzer = new StandardAnalyzer();
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
         analyzer.Dispose();
     }
 
@@ -684,7 +684,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
     public virtual void TestRandomHugeStrings()
     {
         Analyzer analyzer = new StandardAnalyzer();
-        CheckRandomData(Random(), analyzer, 20 * RANDOM_MULTIPLIER, 8192);
+        CheckRandomData(Random(), analyzer, 20 * RandomMultiplier, 8192);
         analyzer.Dispose();
     }
 
@@ -693,7 +693,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
     {
         Random random = Random();
         Analyzer analyzer = new AnonymousAnalyzer1();
-        CheckRandomData(random, analyzer, 20 * RANDOM_MULTIPLIER, 8192);
+        CheckRandomData(random, analyzer, 20 * RandomMultiplier, 8192);
         analyzer.Dispose();
     }
 
@@ -717,7 +717,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
     {
         StandardAnalyzer a = new StandardAnalyzer();
         // exact max length:
-        string bString = "b".Repeat(StandardAnalyzer.DEFAULT_MAX_TOKEN_LENGTH);
+        string bString = "b".Repeat(StandardAnalyzer.DefaultMaxTokenLength);
         // first bString is exact max default length; next one is 1 too long
         string input = "x " + bString + " " + bString + "b";
         AssertAnalyzesTo(a, input, new string[] { "x", bString, bString, "b" });

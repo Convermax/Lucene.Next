@@ -73,11 +73,11 @@ public class OrdToDocDISIReaderConfiguration
             long offset = vectorData.GetFilePointer();
             // docsWithFieldOffset
             outputMeta.WriteLong(offset);
-            short jumpTableEntryCount = IndexedDISI.WriteBitSet(docsWithField.GetEnumerator(), vectorData, IndexedDISI.DEFAULT_DENSE_RANK_POWER);
+            short jumpTableEntryCount = IndexedDISI.WriteBitSet(docsWithField.GetEnumerator(), vectorData, IndexedDISI.DefaultDenseRankPower);
             // docsWithFieldLength
             outputMeta.WriteLong(vectorData.GetFilePointer() - offset);
             outputMeta.WriteShort(jumpTableEntryCount);
-            outputMeta.WriteByte(IndexedDISI.DEFAULT_DENSE_RANK_POWER);
+            outputMeta.WriteByte(IndexedDISI.DefaultDenseRankPower);
             // write ordToDoc mapping
             long start = vectorData.GetFilePointer();
             outputMeta.WriteLong(start);
@@ -85,7 +85,7 @@ public class OrdToDocDISIReaderConfiguration
             // dense case and empty case do not need to store ordToMap mapping
             DirectMonotonicWriter ordToDocWriter = DirectMonotonicWriter.GetInstance(outputMeta, vectorData, count, directMonotonicBlockShift);
             DocIdSetIterator iterator = docsWithField.GetEnumerator();
-            for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iterator.NextDoc())
+            for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = iterator.NextDoc())
             {
                 ordToDocWriter.Add(doc);
             }

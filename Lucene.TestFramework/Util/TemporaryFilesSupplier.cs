@@ -11,7 +11,7 @@ public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
     /// <summary>
     /// Retry to create temporary file name this many times.
     /// </summary>
-    private static readonly int TEMP_NAME_RETRY_THRESHOLD = 9999;
+    private static readonly int TempNameRetryThreshold = 9999;
     /// <summary>
     /// Writable temporary base folder.
     /// </summary>
@@ -63,7 +63,7 @@ public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
     {
         if (Asserts.Enabled && !(f != null))
             throw new InvalidOperationException("f!=null");
-        if (LuceneTestCase.LEAVE_TEMPORARY)
+        if (LuceneTestCase.LeaveTemporary)
         {
             JavaSystem.Err.Println("INFO: Will leave temporary file: " + f.ToAbsolutePath());
             return;
@@ -113,7 +113,7 @@ public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
         }
 
         FileSystem fs = FileSystems.GetDefault();
-        if (LuceneTestCase.INFOSTREAM && Allowed(avoid, typeof(VerboseFS)))
+        if (LuceneTestCase.Infostream && Allowed(avoid, typeof(VerboseFS)))
         {
             fs = new VerboseFS(fs, new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(JavaSystem.Out)).GetFileSystem(null);
         }
@@ -148,7 +148,7 @@ public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
 
             if (Allowed(avoid, typeof(HandleLimitFS)))
             {
-                int limit = HandleLimitFS.MaxOpenHandlesAttribute.MAX_OPEN_FILES;
+                int limit = HandleLimitFS.MaxOpenHandlesAttribute.MaxOpenFiles;
                 if (targetClass.IsAnnotationPresent(typeof(HandleLimitFS.MaxOpenHandlesAttribute)))
                 {
                     limit = targetClass.GetAnnotation<HandleLimitFS.MaxOpenHandlesAttribute>(typeof(HandleLimitFS.MaxOpenHandlesAttribute)).limit;
@@ -169,7 +169,7 @@ public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
             }
         }
 
-        if (LuceneTestCase.VERBOSE)
+        if (LuceneTestCase.Verbose)
         {
             JavaSystem.Out.Println("filesystem: " + fs.Provider());
         }
@@ -252,12 +252,12 @@ public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
             bool success = false;
             do
             {
-                if (attempt++ >= TEMP_NAME_RETRY_THRESHOLD)
+                if (attempt++ >= TempNameRetryThreshold)
                 {
                     throw new Exception("Failed to get a temporary name too many times, check your temp directory and consider manually cleaning it: " + javaTempDir.ToAbsolutePath());
                 }
 
-                f = javaTempDir.Resolve(prefix + "_" + String.Format(Locale.ENGLISH, "{0:###}", attempt));
+                f = javaTempDir.Resolve(prefix + "_" + String.Format(Locale.English, "{0:###}", attempt));
                 try
                 {
                     Files.CreateDirectory(f);
@@ -286,12 +286,12 @@ public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
         bool success = false;
         do
         {
-            if (attempt++ >= TEMP_NAME_RETRY_THRESHOLD)
+            if (attempt++ >= TempNameRetryThreshold)
             {
                 throw new Exception("Failed to get a temporary name too many times, check your temp directory and consider manually cleaning it: " + @base.ToAbsolutePath());
             }
 
-            f = (FileSystemInfo)@base.Resolve(prefix + "-" + String.Format(Locale.ENGLISH, "{0:###}", attempt));
+            f = (FileSystemInfo)@base.Resolve(prefix + "-" + String.Format(Locale.English, "{0:###}", attempt));
             try
             {
                 Files.CreateDirectory(f);
@@ -317,12 +317,12 @@ public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
         bool success = false;
         do
         {
-            if (attempt++ >= TEMP_NAME_RETRY_THRESHOLD)
+            if (attempt++ >= TempNameRetryThreshold)
             {
                 throw new Exception("Failed to get a temporary name too many times, check your temp directory and consider manually cleaning it: " + @base.ToAbsolutePath());
             }
 
-            f = @base.Resolve(prefix + "-" + String.Format(Locale.ENGLISH, "{0:###}", attempt) + suffix);
+            f = @base.Resolve(prefix + "-" + String.Format(Locale.English, "{0:###}", attempt) + suffix);
             try
             {
                 Files.CreateFile(f);

@@ -11,7 +11,7 @@ public class FieldsQuery : SrndQuery
     private SrndQuery q;
     private IList<string> fieldNames;
     private readonly char fieldOp;
-    private static readonly string OR_OPERATOR_NAME = "OR";
+    private static readonly string OrOperatorName = "OR";
     public FieldsQuery(SrndQuery q, IList<string> fieldNames, char fieldOp)
     {
         this.q = q;
@@ -51,7 +51,7 @@ public class FieldsQuery : SrndQuery
                 queries.Add(new FieldsQuery(qc, fni.Current, fieldOp));
             }
 
-            OrQuery oq = new OrQuery(queries, true, OR_OPERATOR_NAME);
+            OrQuery oq = new OrQuery(queries, true, OrOperatorName);
             // System.out.println(getClass().toString() + ", fields expanded: " + oq.toString()); /* needs
             // testing */
             return oq.MakeLuceneQueryField(null, qf);

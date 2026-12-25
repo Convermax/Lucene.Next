@@ -17,7 +17,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         Directory dir = NewDirectory();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptySet<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         AssertEquals(0, cfs.ListAll().Length);
         cfs.Dispose();
@@ -44,7 +44,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
             SegmentInfo si = NewSegmentInfo(dir, "_" + i);
             CreateSequenceFile(dir, testfile, (byte)0, data[i], si.GetId(), "suffix");
             si.SetFiles(Collections.Singleton(testfile));
-            si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+            si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
             Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
             IndexInput expected = dir.OpenInput(testfile, NewIOContext(Random()));
             IndexInput actual = cfs.OpenInput(testfile, NewIOContext(Random()));
@@ -72,7 +72,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         CreateSequenceFile(dir, files[0], (byte)0, 15, si.GetId(), "suffix");
         CreateSequenceFile(dir, files[1], (byte)0, 114, si.GetId(), "suffix");
         si.SetFiles(Arrays.AsList(files));
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         foreach (string file in files)
         {
@@ -94,7 +94,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         string testfile = "_123.test";
         Directory dir = NewDirectory();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
-        using (IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput(testfile, IOContext.Default))
         {
             CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.GetId(), "suffix");
             @out.WriteInt(3);
@@ -102,7 +102,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         si.SetFiles(Collections.Singleton(testfile));
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         AssertEquals(1, cfs.ListAll().Length);
         cfs.Dispose();
@@ -115,7 +115,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestPassIOContext()
     {
         string testfile = "_123.test";
-        IOContext myContext = IOContext.DEFAULT;
+        IOContext myContext = IOContext.Default;
         Directory dir = new AnonymousFilterDirectory(NewDirectory(), myContext);
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         using (IndexOutput @out = dir.CreateOutput(testfile, myContext))
@@ -179,8 +179,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         // these fields should sometimes get term vectors, etc
-        Field idField = NewStringField("id", "", Field.Store.NO);
-        Field bodyField = NewTextField("body", "", Field.Store.NO);
+        Field idField = NewStringField("id", "", Field.Store.No);
+        Field bodyField = NewTextField("body", "", Field.Store.No);
         doc.Add(idField);
         doc.Add(bodyField);
         for (int i = 0; i < 100; i++)
@@ -204,7 +204,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     foreach (string cfsFile in cfsDir.ListAll())
                     {
-                        using (IndexInput cfsIn = cfsDir.OpenInput(cfsFile, IOContext.DEFAULT))
+                        using (IndexInput cfsIn = cfsDir.OpenInput(cfsFile, IOContext.Default))
                         {
                             if (Asserts.Enabled && !(cfsIn != null))
                                 throw new InvalidOperationException("cfsIn!=null");
@@ -223,11 +223,11 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         Directory dir = NewDirectory();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), () =>
         {
-            cfs.CreateOutput("bogus", IOContext.DEFAULT);
+            cfs.CreateOutput("bogus", IOContext.Default);
         });
         cfs.Dispose();
         dir.Dispose();
@@ -238,12 +238,12 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     {
         string testfile = "_123.test";
         Directory dir = NewDirectory();
-        IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput(testfile, IOContext.Default);
         @out.WriteInt(3);
         @out.Dispose();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), () =>
         {
@@ -258,12 +258,12 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     {
         string testfile = "_123.test";
         Directory dir = NewDirectory();
-        IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput(testfile, IOContext.Default);
         @out.WriteInt(3);
         @out.Dispose();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), () =>
         {
@@ -278,12 +278,12 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     {
         string testfile = "_123.test";
         Directory dir = NewDirectory();
-        IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput(testfile, IOContext.Default);
         @out.WriteInt(3);
         @out.Dispose();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), () =>
         {
@@ -298,12 +298,12 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     {
         string testfile = "_123.test";
         Directory dir = NewDirectory();
-        IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput(testfile, IOContext.Default);
         @out.WriteInt(3);
         @out.Dispose();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), () =>
         {
@@ -349,7 +349,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         si.SetFiles(files);
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         foreach (string file in files)
         {
@@ -387,7 +387,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
         AssertEquals(0, dir.GetFileHandleCount());
         si.SetFiles(files);
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         IndexInput[] ins = new IndexInput[FILE_COUNT];
         for (int fileIdx = 0; fileIdx < FILE_COUNT; fileIdx++)
@@ -616,8 +616,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     protected static SegmentInfo NewSegmentInfo(Directory dir, string name)
     {
-        Version minVersion = Random().NextBoolean() ? null : Version.LATEST;
-        return new SegmentInfo(dir, Version.LATEST, minVersion, name, 10000, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        Version minVersion = Random().NextBoolean() ? null : Version.Latest;
+        return new SegmentInfo(dir, Version.Latest, minVersion, name, 10000, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
     }
 
     /// <summary>
@@ -736,7 +736,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         si.SetFiles(files);
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         return cfs;
     }
@@ -760,9 +760,9 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         CreateSequenceFile(dir, subFile, (byte)0, 10, si.GetId(), "suffix");
         si.SetFiles(Collections.SingletonList(subFile));
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
         Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
-        IndexInput @in = cfs.OpenInput(subFile, IOContext.DEFAULT);
+        IndexInput @in = cfs.OpenInput(subFile, IOContext.Default);
         string desc = @in.ToString();
         AssertTrue("resource description hides that it's inside a compound file: " + desc, desc.Contains("[slice=" + subFile + "]"));
         cfs.Dispose();
@@ -784,7 +784,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.SingletonList(subFile));
-        Exception e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT));
+        Exception e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default));
         AssertTrue(e.GetMessage().Contains("codec header mismatch"));
         dir.Dispose();
     }
@@ -804,14 +804,14 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             // write footer w/ wrong checksum
-            CodecUtil.WriteBEInt(os, CodecUtil.FOOTER_MAGIC);
+            CodecUtil.WriteBEInt(os, CodecUtil.FooterMagic);
             CodecUtil.WriteBEInt(os, 0);
             long checksum = os.GetChecksum();
             CodecUtil.WriteBELong(os, checksum + 1);
         }
 
         si.SetFiles(Collections.SingletonList(subFile));
-        Exception e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT));
+        Exception e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default));
         AssertTrue(e.GetMessage().Contains("checksum failed (hardware problem?)"));
         dir.Dispose();
     }
@@ -829,7 +829,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
                 os.WriteByte((byte)i);
             }
 
-            CodecUtil.WriteBEInt(os, CodecUtil.FOOTER_MAGIC);
+            CodecUtil.WriteBEInt(os, CodecUtil.FooterMagic);
             CodecUtil.WriteBEInt(os, 0);
             long checksum = os.GetChecksum();
             CodecUtil.WriteBELong(os, checksum);
@@ -837,7 +837,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
         si.SetFiles(Collections.SingletonList(subFile));
         FileTrackingDirectoryWrapper writeTrackingDir = new FileTrackingDirectoryWrapper(dir);
-        si.GetCodec().CompoundFormat().Write(writeTrackingDir, si, IOContext.DEFAULT);
+        si.GetCodec().CompoundFormat().Write(writeTrackingDir, si, IOContext.Default);
         ISet<string> createdFiles = writeTrackingDir.GetFiles();
         ReadBytesDirectoryWrapper readTrackingDir = new ReadBytesDirectoryWrapper(dir);
         CompoundDirectory compoundDir = si.GetCodec().CompoundFormat().GetCompoundReader(readTrackingDir, si);
@@ -850,7 +850,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
             FixedBitSet set = entry.GetValue().Clone();
             set.Flip(0, set.Length());
             int next = set.NextSetBit(0);
-            AssertEquals("Byte at offset " + next + " of " + file + " was not read", DocIdSetIterator.NO_MORE_DOCS, next);
+            AssertEquals("Byte at offset " + next + " of " + file + " was not read", DocIdSetIterator.NoMoreDocs, next);
         }
 
         compoundDir.Dispose();

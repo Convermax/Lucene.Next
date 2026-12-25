@@ -18,7 +18,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
-        FieldType customType = new FieldType(StringField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(StringField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
         customType.SetStoreTermVectorOffsets(true);
@@ -38,17 +38,17 @@ public class TestTermVectorsWriter : LuceneTestCase
         AssertEquals("", termsEnum.Term().Utf8ToString());
         // Token "" occurred once
         AssertEquals(1, termsEnum.TotalTermFreq());
-        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.All);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(8, dpEnum.StartOffset());
         AssertEquals(8, dpEnum.EndOffset());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum.NextDoc());
         // Token "abcd" occurred three times
         AssertEquals(new BytesRef("abcd"), termsEnum.Next());
-        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.ALL);
+        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
         AssertEquals(3, termsEnum.TotalTermFreq());
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(0, dpEnum.StartOffset());
         AssertEquals(4, dpEnum.EndOffset());
@@ -58,7 +58,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         dpEnum.NextPosition();
         AssertEquals(8, dpEnum.StartOffset());
         AssertEquals(12, dpEnum.EndOffset());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum.NextDoc());
         AssertNull(termsEnum.Next());
         r.Dispose();
         dir.Dispose();
@@ -70,7 +70,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
         customType.SetStoreTermVectorOffsets(true);
@@ -82,16 +82,16 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexReader r = DirectoryReader.Open(dir);
         TermsEnum termsEnum = r.TermVectors()[0].Terms("field").GetEnumerator();
         AssertNotNull(termsEnum.Next());
-        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
+        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.All);
         AssertEquals(2, termsEnum.TotalTermFreq());
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(0, dpEnum.StartOffset());
         AssertEquals(4, dpEnum.EndOffset());
         dpEnum.NextPosition();
         AssertEquals(5, dpEnum.StartOffset());
         AssertEquals(9, dpEnum.EndOffset());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum.NextDoc());
         r.Dispose();
         dir.Dispose();
     }
@@ -102,7 +102,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
         customType.SetStoreTermVectorOffsets(true);
@@ -114,16 +114,16 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexReader r = DirectoryReader.Open(dir);
         TermsEnum termsEnum = r.TermVectors()[0].Terms("field").GetEnumerator();
         AssertNotNull(termsEnum.Next());
-        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
+        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.All);
         AssertEquals(2, termsEnum.TotalTermFreq());
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(0, dpEnum.StartOffset());
         AssertEquals(4, dpEnum.EndOffset());
         dpEnum.NextPosition();
         AssertEquals(8, dpEnum.StartOffset());
         AssertEquals(12, dpEnum.EndOffset());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum.NextDoc());
         r.Dispose();
         dir.Dispose();
     }
@@ -137,7 +137,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         Document doc = new Document();
         using (TokenStream stream = new CachingTokenFilter(analyzer.TokenStream("field", "abcd   ")))
         {
-            FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+            FieldType customType = new FieldType(TextField.TypeNotStored);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
             customType.SetStoreTermVectorOffsets(true);
@@ -151,16 +151,16 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexReader r = DirectoryReader.Open(dir);
         TermsEnum termsEnum = r.TermVectors()[0].Terms("field").GetEnumerator();
         AssertNotNull(termsEnum.Next());
-        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
+        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.All);
         AssertEquals(2, termsEnum.TotalTermFreq());
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(0, dpEnum.StartOffset());
         AssertEquals(4, dpEnum.EndOffset());
         dpEnum.NextPosition();
         AssertEquals(8, dpEnum.StartOffset());
         AssertEquals(12, dpEnum.EndOffset());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum.NextDoc());
         r.Dispose();
         dir.Dispose();
     }
@@ -169,9 +169,9 @@ public class TestTermVectorsWriter : LuceneTestCase
     public virtual void TestEndOffsetPositionStopFilter()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET)));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Simple, true, MockTokenFilter.EnglishStopset)));
         Document doc = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
         customType.SetStoreTermVectorOffsets(true);
@@ -183,16 +183,16 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexReader r = DirectoryReader.Open(dir);
         TermsEnum termsEnum = r.TermVectors()[0].Terms("field").GetEnumerator();
         AssertNotNull(termsEnum.Next());
-        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
+        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.All);
         AssertEquals(2, termsEnum.TotalTermFreq());
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(0, dpEnum.StartOffset());
         AssertEquals(4, dpEnum.EndOffset());
         dpEnum.NextPosition();
         AssertEquals(9, dpEnum.StartOffset());
         AssertEquals(13, dpEnum.EndOffset());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, dpEnum.NextDoc());
         r.Dispose();
         dir.Dispose();
     }
@@ -203,7 +203,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
         customType.SetStoreTermVectorOffsets(true);
@@ -216,20 +216,20 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexReader r = DirectoryReader.Open(dir);
         TermsEnum termsEnum = r.TermVectors()[0].Terms("field").GetEnumerator();
         AssertNotNull(termsEnum.Next());
-        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.All);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(0, dpEnum.StartOffset());
         AssertEquals(4, dpEnum.EndOffset());
         AssertNotNull(termsEnum.Next());
-        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.ALL);
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(11, dpEnum.StartOffset());
         AssertEquals(17, dpEnum.EndOffset());
         AssertNotNull(termsEnum.Next());
-        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.ALL);
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(18, dpEnum.StartOffset());
         AssertEquals(21, dpEnum.EndOffset());
@@ -243,7 +243,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
         customType.SetStoreTermVectorOffsets(true);
@@ -256,15 +256,15 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexReader r = DirectoryReader.Open(dir);
         TermsEnum termsEnum = r.TermVectors()[0].Terms("field").GetEnumerator();
         AssertNotNull(termsEnum.Next());
-        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
+        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.All);
         AssertEquals(1, (int)termsEnum.TotalTermFreq());
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(1, dpEnum.StartOffset());
         AssertEquals(7, dpEnum.EndOffset());
         AssertNotNull(termsEnum.Next());
-        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.ALL);
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(8, dpEnum.StartOffset());
         AssertEquals(11, dpEnum.EndOffset());
@@ -278,7 +278,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
         customType.SetStoreTermVectorOffsets(true);
@@ -292,15 +292,15 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexReader r = DirectoryReader.Open(dir);
         TermsEnum termsEnum = r.TermVectors()[0].Terms("field").GetEnumerator();
         AssertNotNull(termsEnum.Next());
-        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
+        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.All);
         AssertEquals(1, (int)termsEnum.TotalTermFreq());
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(0, dpEnum.StartOffset());
         AssertEquals(4, dpEnum.EndOffset());
         AssertNotNull(termsEnum.Next());
-        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.ALL);
-        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
+        AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
         dpEnum.NextPosition();
         AssertEquals(6, dpEnum.StartOffset());
         AssertEquals(12, dpEnum.EndOffset());
@@ -314,7 +314,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         for (int iter = 0; iter < 2; iter++)
         {
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
+            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
             Document document = new Document();
             FieldType customType = new FieldType();
             customType.SetStored(true);
@@ -324,7 +324,7 @@ public class TestTermVectorsWriter : LuceneTestCase
             writer.AddDocument(document);
             document = new Document();
             document.Add(storedField);
-            FieldType customType2 = new FieldType(StringField.TYPE_NOT_STORED);
+            FieldType customType2 = new FieldType(StringField.TypeNotStored);
             customType2.SetStoreTermVectors(true);
             customType2.SetStoreTermVectorPositions(true);
             customType2.SetStoreTermVectorOffsets(true);
@@ -343,7 +343,7 @@ public class TestTermVectorsWriter : LuceneTestCase
             }
 
             reader.Dispose();
-            writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
+            writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
             Directory[] indexDirs = new[]
             {
                 new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(dir))
@@ -362,7 +362,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         for (int iter = 0; iter < 2; iter++)
         {
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
+            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
             Document document = new Document();
             FieldType customType = new FieldType();
             customType.SetStored(true);
@@ -372,7 +372,7 @@ public class TestTermVectorsWriter : LuceneTestCase
             writer.AddDocument(document);
             document = new Document();
             document.Add(storedField);
-            FieldType customType2 = new FieldType(StringField.TYPE_NOT_STORED);
+            FieldType customType2 = new FieldType(StringField.TypeNotStored);
             customType2.SetStoreTermVectors(true);
             customType2.SetStoreTermVectorPositions(true);
             customType2.SetStoreTermVectorOffsets(true);
@@ -395,13 +395,13 @@ public class TestTermVectorsWriter : LuceneTestCase
     public virtual void TestTermVectorCorruption3()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
         Document document = new Document();
         FieldType customType = new FieldType();
         customType.SetStored(true);
         Field storedField = NewField("stored", "stored", customType);
         document.Add(storedField);
-        FieldType customType2 = new FieldType(StringField.TYPE_NOT_STORED);
+        FieldType customType2 = new FieldType(StringField.TypeNotStored);
         customType2.SetStoreTermVectors(true);
         customType2.SetStoreTermVectorPositions(true);
         customType2.SetStoreTermVectorOffsets(true);
@@ -410,7 +410,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         for (int i = 0; i < 10; i++)
             writer.AddDocument(document);
         writer.Dispose();
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
         for (int i = 0; i < 6; i++)
             writer.AddDocument(document);
         writer.ForceMerge(1);
@@ -434,18 +434,18 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document document = new Document();
-        FieldType customType2 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType2 = new FieldType(TextField.TypeNotStored);
         customType2.SetStoreTermVectors(true);
         customType2.SetStoreTermVectorPositions(true);
         customType2.SetStoreTermVectorOffsets(true);
         document.Add(NewField("tvtest", "a b c", customType2));
         iw.AddDocument(document);
         document = new Document();
-        document.Add(NewTextField("tvtest", "x y z", Field.Store.NO));
+        document.Add(NewTextField("tvtest", "x y z", Field.Store.No));
         iw.AddDocument(document);
         // Make first segment
         iw.Commit();
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         document = new Document();
         document.Add(NewField("tvtest", "a b c", customType));
@@ -463,18 +463,18 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document document = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         document.Add(NewField("tvtest", "a b c", customType));
         iw.AddDocument(document);
         iw.Commit();
         document = new Document();
-        document.Add(NewTextField("tvtest", "x y z", Field.Store.NO));
+        document.Add(NewTextField("tvtest", "x y z", Field.Store.No));
         iw.AddDocument(document);
         // Make first segment
         iw.Commit();
         iw.ForceMerge(1);
-        FieldType customType2 = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType2 = new FieldType(TextField.TypeNotStored);
         customType2.SetStoreTermVectors(true);
         document.Add(NewField("tvtest", "a b c", customType2));
         document = new Document();
@@ -493,38 +493,38 @@ public class TestTermVectorsWriter : LuceneTestCase
     {
         FieldType a, b;
         // no vectors + vectors
-        a = new FieldType(TextField.TYPE_NOT_STORED);
-        b = new FieldType(TextField.TYPE_NOT_STORED);
+        a = new FieldType(TextField.TypeNotStored);
+        b = new FieldType(TextField.TypeNotStored);
         b.SetStoreTermVectors(true);
         DoTestMixup(a, b);
         // vectors + vectors with pos
-        a = new FieldType(TextField.TYPE_NOT_STORED);
+        a = new FieldType(TextField.TypeNotStored);
         a.SetStoreTermVectors(true);
-        b = new FieldType(TextField.TYPE_NOT_STORED);
+        b = new FieldType(TextField.TypeNotStored);
         b.SetStoreTermVectors(true);
         b.SetStoreTermVectorPositions(true);
         DoTestMixup(a, b);
         // vectors + vectors with off
-        a = new FieldType(TextField.TYPE_NOT_STORED);
+        a = new FieldType(TextField.TypeNotStored);
         a.SetStoreTermVectors(true);
-        b = new FieldType(TextField.TYPE_NOT_STORED);
+        b = new FieldType(TextField.TypeNotStored);
         b.SetStoreTermVectors(true);
         b.SetStoreTermVectorOffsets(true);
         DoTestMixup(a, b);
         // vectors with pos + vectors with pos + off
-        a = new FieldType(TextField.TYPE_NOT_STORED);
+        a = new FieldType(TextField.TypeNotStored);
         a.SetStoreTermVectors(true);
         a.SetStoreTermVectorPositions(true);
-        b = new FieldType(TextField.TYPE_NOT_STORED);
+        b = new FieldType(TextField.TypeNotStored);
         b.SetStoreTermVectors(true);
         b.SetStoreTermVectorPositions(true);
         b.SetStoreTermVectorOffsets(true);
         DoTestMixup(a, b);
         // vectors with pos + vectors with pos + pay
-        a = new FieldType(TextField.TYPE_NOT_STORED);
+        a = new FieldType(TextField.TypeNotStored);
         a.SetStoreTermVectors(true);
         a.SetStoreTermVectorPositions(true);
-        b = new FieldType(TextField.TYPE_NOT_STORED);
+        b = new FieldType(TextField.TypeNotStored);
         b.SetStoreTermVectors(true);
         b.SetStoreTermVectorPositions(true);
         b.SetStoreTermVectorPayloads(true);
@@ -539,7 +539,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         for (int i = 0; i < 3; i++)
         {
             Document subdoc = new Document();
-            subdoc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+            subdoc.Add(new StringField("id", Convert.ToString(i), Field.Store.No));
             iw.AddDocument(subdoc);
         }
 
@@ -568,7 +568,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         iw.AddDocument(doc);
-        FieldType ft = new FieldType(StoredField.TYPE);
+        FieldType ft = new FieldType(StoredField.Type);
         ft.SetStoreTermVectors(true);
         ft.Freeze();
         doc.Add(new Field("field", "value", ft));

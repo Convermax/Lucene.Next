@@ -8,9 +8,9 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class LSBRadixSorter
 {
-    private static readonly int INSERTION_SORT_THRESHOLD = 30;
-    private static readonly int HISTOGRAM_SIZE = 256;
-    private readonly int[] histogram = new int[HISTOGRAM_SIZE];
+    private static readonly int InsertionSortThreshold = 30;
+    private static readonly int HistogramSize = 256;
+    private readonly int[] histogram = new int[HistogramSize];
     private int[] buffer = new int[0];
     private static void BuildHistogram(int[] array, int len, int[] histogram, int shift)
     {
@@ -24,7 +24,7 @@ public sealed class LSBRadixSorter
     private static void SumHistogram(int[] histogram)
     {
         int accum = 0;
-        for (int i = 0; i < HISTOGRAM_SIZE; ++i)
+        for (int i = 0; i < HistogramSize; ++i)
         {
             int count = histogram[i];
             histogram[i] = accum;
@@ -91,7 +91,7 @@ public sealed class LSBRadixSorter
     ///     Pass <c>32</c> if unknown.</param>
     public void Sort(int numBits, int[] array, int len)
     {
-        if (len < INSERTION_SORT_THRESHOLD)
+        if (len < InsertionSortThreshold)
         {
             InsertionSort(array, 0, len);
             return;

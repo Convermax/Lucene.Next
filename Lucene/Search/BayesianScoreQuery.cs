@@ -156,7 +156,7 @@ public sealed class BayesianScoreQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        query.Visit(visitor.GetSubVisitor(Occur.MUST, this));
+        query.Visit(visitor.GetSubVisitor(Occur.Must, this));
     }
 
     public override string ToString(string field)

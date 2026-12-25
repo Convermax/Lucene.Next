@@ -8,7 +8,7 @@ namespace Lucene.Tests.Codecs.BlockTerms;
 public sealed class LuceneFixedGap : PostingsFormat
 {
     internal readonly int termIndexInterval;
-    public LuceneFixedGap() : this(FixedGapTermsIndexWriter.DEFAULT_TERM_INDEX_INTERVAL)
+    public LuceneFixedGap() : this(FixedGapTermsIndexWriter.DefaultTermIndexInterval)
     {
     }
 
@@ -108,9 +108,9 @@ public sealed class LuceneFixedGap : PostingsFormat
     /// <summary>
     /// Extension of freq postings file
     /// </summary>
-    internal static readonly string FREQ_EXTENSION = "frq";
+    internal static readonly string FreqExtension = "frq";
     /// <summary>
     /// Extension of prox postings file
     /// </summary>
-    internal static readonly string PROX_EXTENSION = "prx";
+    internal static readonly string ProxExtension = "prx";
 }

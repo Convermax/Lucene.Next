@@ -28,19 +28,19 @@ public class TokenMgrError : Exception
     /// <summary>
     /// Lexical error occurred.
     /// </summary>
-    public static readonly int LEXICAL_ERROR = 0;
+    public static readonly int LexicalError = 0;
     /// <summary>
     /// An attempt was made to create a second instance of a static token manager.
     /// </summary>
-    public static readonly int STATIC_LEXER_ERROR = 1;
+    public static readonly int StaticLexerError = 1;
     /// <summary>
     /// Tried to change to an invalid lexical state.
     /// </summary>
-    public static readonly int INVALID_LEXICAL_STATE = 2;
+    public static readonly int InvalidLexicalState = 2;
     /// <summary>
     /// Detected (and bailed out of) an infinite loop in the token manager.
     /// </summary>
-    public static readonly int LOOP_DETECTED = 3;
+    public static readonly int LoopDetected = 3;
     /// <summary>
     /// Indicates the reason why the exception is thrown. It will have one of the above 4 values.
     /// </summary>
@@ -116,7 +116,7 @@ public class TokenMgrError : Exception
     /// <summary>
     /// <para>
     /// You can also modify the body of this method to customize your error messages. For example,
-    /// cases like LOOP_DETECTED and INVALID_LEXICAL_STATE are not of end-users concern, so you can
+    /// cases like LoopDetected and InvalidLexicalState are not of end-users concern, so you can
     /// return something like :
     /// </para>
     /// <para>

@@ -320,7 +320,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
                 return new BitDocIdSet(CopyOf(set, numBits), set.Cardinality());
             case 2:
                 RoaringDocIdSet.Builder builder = new RoaringDocIdSet.Builder(numBits);
-                for (int i = set.NextSetBit(0); i != DocIdSetIterator.NO_MORE_DOCS; i = i + 1 >= numBits ? DocIdSetIterator.NO_MORE_DOCS : set.NextSetBit(i + 1))
+                for (int i = set.NextSetBit(0); i != DocIdSetIterator.NoMoreDocs; i = i + 1 >= numBits ? DocIdSetIterator.NoMoreDocs : set.NextSetBit(i + 1))
                 {
                     builder.Add(i);
                 }
@@ -466,7 +466,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
             int next = bitSet.NextSetBit(start);
             if (next == -1 || next >= upperBound)
             {
-                next = DocIdSetIterator.NO_MORE_DOCS;
+                next = DocIdSetIterator.NoMoreDocs;
             }
 
             return next;
@@ -477,7 +477,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
             int next = bitSet.NextClearBit(start);
             if (next == -1 || next >= upperBound)
             {
-                next = DocIdSetIterator.NO_MORE_DOCS;
+                next = DocIdSetIterator.NoMoreDocs;
             }
 
             return next;

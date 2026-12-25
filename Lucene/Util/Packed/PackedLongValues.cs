@@ -8,12 +8,12 @@ namespace Lucene.Util.Packed;
 /// </summary>
 public class PackedLongValues : LongValues, IAccountable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PackedLongValues));
-    public static readonly int DEFAULT_PAGE_SIZE = 256;
-    internal static readonly int MIN_PAGE_SIZE = 64;
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(PackedLongValues));
+    public static readonly int DefaultPageSize = 256;
+    internal static readonly int MinPageSize = 64;
     // More than 1M doesn't really makes sense with these appending buffers
     // since their goal is to try to have small numbers of bits per value
-    internal static readonly int MAX_PAGE_SIZE = 1 << 20;
+    internal static readonly int MaxPageSize = 1 << 20;
     /// <summary>
     /// Return a new <see cref="Builder"/> that will compress efficiently positive integers.
     /// </summary>
@@ -25,7 +25,7 @@ public class PackedLongValues : LongValues, IAccountable
     /// <seealso cref="PackedBuilder(int, float)"/>
     public static PackedLongValues.Builder PackedBuilder(float acceptableOverheadRatio)
     {
-        return PackedBuilder(DEFAULT_PAGE_SIZE, acceptableOverheadRatio);
+        return PackedBuilder(DefaultPageSize, acceptableOverheadRatio);
     }
 
     /// <summary>
@@ -40,7 +40,7 @@ public class PackedLongValues : LongValues, IAccountable
     /// <seealso cref="DeltaPackedBuilder(int, float)"/>
     public static PackedLongValues.Builder DeltaPackedBuilder(float acceptableOverheadRatio)
     {
-        return DeltaPackedBuilder(DEFAULT_PAGE_SIZE, acceptableOverheadRatio);
+        return DeltaPackedBuilder(DefaultPageSize, acceptableOverheadRatio);
     }
 
     /// <summary>
@@ -55,7 +55,7 @@ public class PackedLongValues : LongValues, IAccountable
     /// <seealso cref="MonotonicBuilder(int, float)"/>
     public static PackedLongValues.Builder MonotonicBuilder(float acceptableOverheadRatio)
     {
-        return MonotonicBuilder(DEFAULT_PAGE_SIZE, acceptableOverheadRatio);
+        return MonotonicBuilder(DefaultPageSize, acceptableOverheadRatio);
     }
 
     internal readonly PackedInts.Reader[] values;
@@ -182,8 +182,8 @@ public class PackedLongValues : LongValues, IAccountable
     /// </summary>
     public class Builder : IAccountable
     {
-        private static readonly int INITIAL_PAGE_COUNT = 16;
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));
+        private static readonly int InitialPageCount = 16;
+        private static readonly long baseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));
         internal readonly int pageShift, pageMask;
         internal readonly float acceptableOverheadRatio;
         internal long[] pending;
@@ -194,10 +194,10 @@ public class PackedLongValues : LongValues, IAccountable
         internal int pendingOff;
         internal Builder(int pageSize, float acceptableOverheadRatio)
         {
-            pageShift = CheckBlockSize(pageSize, MIN_PAGE_SIZE, MAX_PAGE_SIZE);
+            pageShift = CheckBlockSize(pageSize, MinPageSize, MaxPageSize);
             pageMask = pageSize - 1;
             this.acceptableOverheadRatio = acceptableOverheadRatio;
-            values = new PackedInts.Reader[INITIAL_PAGE_COUNT];
+            values = new PackedInts.Reader[InitialPageCount];
             pending = new long[pageSize];
             valuesOff = 0;
             pendingOff = 0;
@@ -214,13 +214,13 @@ public class PackedLongValues : LongValues, IAccountable
             Finish();
             pending = null;
             PackedInts.Reader[] values = ArrayUtil.CopyOfSubArray(this.values, 0, valuesOff);
-            long ramBytesUsed = PackedLongValues.BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(values);
+            long ramBytesUsed = PackedLongValues.BaseRamBytesUsed + RamUsageEstimator.SizeOf(values);
             return new PackedLongValues(pageShift, pageMask, values, size, ramBytesUsed);
         }
 
         internal virtual long BaseRamBytesUsed()
         {
-            return BASE_RAM_BYTES_USED;
+            return baseRamBytesUsed;
         }
 
         public long RamBytesUsed()

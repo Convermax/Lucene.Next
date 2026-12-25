@@ -35,7 +35,7 @@ public sealed class SimpleFSLockFactory : FSLockFactory
     /// <summary>
     /// Singleton instance
     /// </summary>
-    public static readonly SimpleFSLockFactory INSTANCE = new SimpleFSLockFactory();
+    public static readonly SimpleFSLockFactory Instance = new SimpleFSLockFactory();
     private SimpleFSLockFactory()
     {
     }

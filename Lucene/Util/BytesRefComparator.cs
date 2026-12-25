@@ -9,7 +9,7 @@ public abstract class BytesRefComparator : IComparer<BytesRef>
     /// <summary>
     /// Comparing ByteRefs in natural order.
     /// </summary>
-    public static readonly BytesRefComparator NATURAL = new AnonymousBytesRefComparator(int.MaxValue);
+    public static readonly BytesRefComparator Natural = new AnonymousBytesRefComparator(int.MaxValue);
     private sealed class AnonymousBytesRefComparator : BytesRefComparator
     {
         public AnonymousBytesRefComparator(int comparedBytesCount) : base(comparedBytesCount)

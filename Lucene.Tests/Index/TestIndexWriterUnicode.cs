@@ -166,7 +166,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
         while (it.MoveNext())
         {
             BytesRef tr = new BytesRef(it.Current);
-            AssertEquals("seek failed for term=" + TermDesc(tr.Utf8ToString()), TermsEnum.SeekStatus.FOUND, terms.SeekCeil(tr));
+            AssertEquals("seek failed for term=" + TermDesc(tr.Utf8ToString()), TermsEnum.SeekStatus.Found, terms.SeekCeil(tr));
         }
     }
 
@@ -213,8 +213,8 @@ public class TestIndexWriterUnicode : LuceneTestCase
             }
             else
             {
-                chars[len++] = (char)(((ch - 0x0010000) >> 10) + UnicodeUtil.UNI_SUR_HIGH_START);
-                chars[len++] = (char)(((ch - 0x0010000) & 0x3FFL) + UnicodeUtil.UNI_SUR_LOW_START);
+                chars[len++] = (char)(((ch - 0x0010000) >> 10) + UnicodeUtil.UniSurHighStart);
+                chars[len++] = (char)(((ch - 0x0010000) & 0x3FFL) + UnicodeUtil.UniSurLowStart);
             }
 
             BytesRef utf8 = new BytesRef(CharBuffer.Wrap(chars, 0, len));
@@ -235,10 +235,10 @@ public class TestIndexWriterUnicode : LuceneTestCase
         Directory d = NewDirectory();
         IndexWriter w = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
-        doc.Add(NewTextField("field", "a a\uffffb", Field.Store.NO));
+        doc.Add(NewTextField("field", "a a\uffffb", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewTextField("field", "a", Field.Store.NO));
+        doc.Add(NewTextField("field", "a", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.DocFreq(new Term("field", "a\uffffb")));
@@ -255,7 +255,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
         Document doc = new Document();
         int count = utf8Data.Length / 2;
         for (int i = 0; i < count; i++)
-            doc.Add(NewTextField("f" + i, utf8Data[2 * i], Field.Store.YES));
+            doc.Add(NewTextField("f" + i, utf8Data[2 * i], Field.Store.Yes));
         w.AddDocument(doc);
         w.Dispose();
         IndexReader ir = DirectoryReader.Open(dir);
@@ -279,7 +279,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(rnd, dir);
         Document d = new Document();
         // Single segment
-        Field f = NewStringField("f", "", Field.Store.NO);
+        Field f = NewStringField("f", "", Field.Store.No);
         d.Add(f);
         char[] chars = new char[2];
         HashSet<string> allTerms = new HashSet<string>();
@@ -293,12 +293,12 @@ public class TestIndexWriterUnicode : LuceneTestCase
                 if (rnd.NextBoolean())
                 {
                     // Above surrogates
-                    chars[0] = (char)GetInt(rnd, 1 + UnicodeUtil.UNI_SUR_LOW_END, 0xffff);
+                    chars[0] = (char)GetInt(rnd, 1 + UnicodeUtil.UniSurLowEnd, 0xffff);
                 }
                 else
                 {
                     // Below surrogates
-                    chars[0] = (char)GetInt(rnd, 0, UnicodeUtil.UNI_SUR_HIGH_START - 1);
+                    chars[0] = (char)GetInt(rnd, 0, UnicodeUtil.UniSurHighStart - 1);
                 }
 
                 s = new string(chars, 0, 1);
@@ -306,9 +306,9 @@ public class TestIndexWriterUnicode : LuceneTestCase
             else
             {
                 // Surrogate pair
-                chars[0] = (char)GetInt(rnd, UnicodeUtil.UNI_SUR_HIGH_START, UnicodeUtil.UNI_SUR_HIGH_END);
-                AssertTrue(((int)chars[0]) >= UnicodeUtil.UNI_SUR_HIGH_START && ((int)chars[0]) <= UnicodeUtil.UNI_SUR_HIGH_END);
-                chars[1] = (char)GetInt(rnd, UnicodeUtil.UNI_SUR_LOW_START, UnicodeUtil.UNI_SUR_LOW_END);
+                chars[0] = (char)GetInt(rnd, UnicodeUtil.UniSurHighStart, UnicodeUtil.UniSurHighEnd);
+                AssertTrue(((int)chars[0]) >= UnicodeUtil.UniSurHighStart && ((int)chars[0]) <= UnicodeUtil.UniSurHighEnd);
+                chars[1] = (char)GetInt(rnd, UnicodeUtil.UniSurLowStart, UnicodeUtil.UniSurLowEnd);
                 s = new string(chars, 0, 2);
             }
 

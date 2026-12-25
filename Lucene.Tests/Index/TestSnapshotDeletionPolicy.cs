@@ -8,7 +8,7 @@ namespace Lucene.Index;
 
 public class TestSnapshotDeletionPolicy : LuceneTestCase
 {
-    public static readonly string INDEX_PATH = "test.snapshots";
+    public static readonly string IndexPath = "test.snapshots";
     protected virtual IndexWriterConfig GetConfig(Random random, IndexDeletionPolicy dp)
     {
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
@@ -84,7 +84,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     [SuppressForbidden(reason: "Thread sleep")]
     private void RunTest(Random random, Directory dir)
     {
-        int maxIterations = TEST_NIGHTLY ? 100 : 10;
+        int maxIterations = TestNightly ? 100 : 10;
         SnapshotDeletionPolicy dp = GetDeletionPolicy();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetIndexDeletionPolicy(dp).SetMaxBufferedDocs(2));
         // Verify we catch misuse:
@@ -108,7 +108,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // final segment, so deletion policy has a chance to
         // delete again:
         Document doc = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_STORED);
+        FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
         customType.SetStoreTermVectorOffsets(true);
@@ -127,7 +127,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         {
             int iterations = 0;
             Document doc = new Document();
-            FieldType customType = new FieldType(TextField.TYPE_STORED);
+            FieldType customType = new FieldType(TextField.TypeStored);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
             customType.SetStoreTermVectorOffsets(true);
@@ -224,7 +224,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     [SuppressForbidden(reason: "Thread sleep")]
     private void ReadFile(Directory dir, string name)
     {
-        IndexInput input = dir.OpenInput(name, IOContext.READONCE);
+        IndexInput input = dir.OpenInput(name, IOContext.Readonce);
         try
         {
             long size = dir.FileLength(name);

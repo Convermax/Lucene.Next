@@ -36,7 +36,7 @@ internal class PhraseScorer : Scorer
     {
         public override bool Matches()
         {
-            if (this.pclass.scoreMode == ScoreMode.TOP_SCORES && this.pclass.minCompetitiveScore > 0)
+            if (this.pclass.scoreMode == ScoreMode.TopScores && this.pclass.minCompetitiveScore > 0)
             {
                 float maxFreq = this.pclass.matcher.MaxFreq();
                 long norm = 1L;

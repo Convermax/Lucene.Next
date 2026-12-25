@@ -14,7 +14,7 @@ public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, IResou
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "conditional";
+    public static readonly string Name = "conditional";
     private IList<TokenFilterFactory> innerFilters;
     protected ConditionalTokenFilterFactory(IDictionary<string, string> args) : base(args)
     {

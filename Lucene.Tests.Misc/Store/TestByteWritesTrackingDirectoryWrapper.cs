@@ -82,7 +82,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         int expectedMergeBytes = 1 + Random().NextInt(100);
         using (Directory srcDir = new ByteBuffersDirectory())
         {
-            using (IndexOutput @out = srcDir.CreateOutput("src", IOContext.DEFAULT))
+            using (IndexOutput @out = srcDir.CreateOutput("src", IOContext.Default))
             {
                 @out.WriteBytes(new byte[expectedMergeBytes], expectedMergeBytes);
             }

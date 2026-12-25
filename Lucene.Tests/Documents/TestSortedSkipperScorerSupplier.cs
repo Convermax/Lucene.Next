@@ -21,7 +21,7 @@ public class TestSortedSkipperScorerSupplier : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(skipIntervalSize))).SetIndexSort(new Sort(new SortField("dv", SortFieldType.LONG, reverse)));
+            IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(skipIntervalSize))).SetIndexSort(new Sort(new SortField("dv", SortFieldType.Long, reverse)));
             using (IndexWriter iw = new IndexWriter(dir, config))
             {
                 // not RandomIndexWriter so we stay deterministic
@@ -49,7 +49,7 @@ public class TestSortedSkipperScorerSupplier : LuceneTestCase
                     Query q = NumericDocValuesField.NewSlowRangeQuery("dv", i, i);
                     AssertEquals(blockSizes[i], searcher.Count(q));
                     Query rewritten = searcher.Rewrite(q);
-                    Weight weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1.0F);
+                    Weight weight = rewritten.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1.0F);
                     ScorerSupplier supplier = weight.ScorerSupplier(ctx);
                     costs[i] = supplier.Cost();
                 }

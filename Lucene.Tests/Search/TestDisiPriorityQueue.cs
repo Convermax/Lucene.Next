@@ -41,7 +41,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
     public virtual void TestRandom()
     {
         Random r = Random();
-        int size = r.NextInt(1, TEST_NIGHTLY ? 1000 : 10);
+        int size = r.NextInt(1, TestNightly ? 1000 : 10);
         DisiWrapper[] all = new DisiWrapper[size];
         for (int i = 0; i < size; i++)
         {
@@ -82,7 +82,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
             DisiWrapper top = pq.Top();
             AssertEquals(all[0].doc, top.doc);
             top.doc = top.iterator.NextDoc();
-            if (top.doc == DocIdSetIterator.NO_MORE_DOCS)
+            if (top.doc == DocIdSetIterator.NoMoreDocs)
             {
                 pq.Pop();
             }
@@ -96,14 +96,14 @@ public class TestDisiPriorityQueue : LuceneTestCase
     private static DisiWrapper Wrapper(DocIdSetIterator iterator)
     {
         Query q = new DummyQuery(iterator);
-        Scorer s = q.CreateWeight(null, ScoreMode.COMPLETE_NO_SCORES, 1.0F).Scorer(null);
+        Scorer s = q.CreateWeight(null, ScoreMode.CompleteNoScores, 1.0F).Scorer(null);
         return new DisiWrapper(s, Random().NextBoolean());
     }
 
     private static DocIdSetIterator RandomDisi(Random r)
     {
         int maxSize = r.NextInt(50);
-        IEnumerator<int> randomInts = r.Ints(maxSize, 0, DocIdSetIterator.NO_MORE_DOCS - 1).Sorted().Distinct().GetEnumerator();
+        IEnumerator<int> randomInts = r.Ints(maxSize, 0, DocIdSetIterator.NoMoreDocs - 1).Sorted().Distinct().GetEnumerator();
         return new AnonymousDocIdSetIterator(randomInts, maxSize);
     }
 
@@ -123,7 +123,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
             }
             else
             {
-                return doc = DocIdSetIterator.NO_MORE_DOCS;
+                return doc = DocIdSetIterator.NoMoreDocs;
             }
         }
 
@@ -153,7 +153,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
 
     private class DummyQuery : Query
     {
-        private static readonly AnonymousIntSupplier COUNTER = new AnonymousIntSupplier();
+        private static readonly AnonymousIntSupplier counter = new AnonymousIntSupplier();
         private sealed class AnonymousIntSupplier : IntSupplier
         {
             internal int counter = 0;
@@ -167,7 +167,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
         private readonly DocIdSetIterator disi;
         internal DummyQuery(DocIdSetIterator disi)
         {
-            id = COUNTER.GetAsInt();
+            id = counter.GetAsInt();
             this.disi = disi;
         }
 

@@ -142,7 +142,7 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
         {
             SortField field = fields[i];
             reverseMul[i] = field.reverse ? -1 : 1;
-            comparators[i] = field.GetComparator(size, i == 0 ? (numComparators > 1 ? Pruning.GREATER_THAN : Pruning.GREATER_THAN_OR_EQUAL_TO) : Pruning.NONE);
+            comparators[i] = field.GetComparator(size, i == 0 ? (numComparators > 1 ? Pruning.GreaterThan : Pruning.GreaterThanOrEqualTo) : Pruning.None);
         }
 
         return new FieldValueHitQueue<T>(fields, size, fields.Length == 1 ? new FieldValueHitQueue.OneComparatorEntryLessThan(comparators, reverseMul) : new FieldValueHitQueue.EntryLessThan(comparators, reverseMul));
@@ -200,7 +200,7 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
         if (reader.GetMetaData().hasBlocks)
         {
             // index sorting only orders parent documents, so child documents break the index sort order
-            return SortField.FIELD_DOC.Equals(Unwrap(searchSort[0]));
+            return SortField.FieldDoc.Equals(Unwrap(searchSort[0]));
         }
 
         if (CanEarlyTerminate(new Sort(searchSort), reader.GetMetaData().sort))
@@ -220,7 +220,7 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
     internal static bool CanEarlyTerminate(Sort searchSort, Sort indexSort)
     {
         SortField[] searchFields = searchSort.GetSort();
-        if (SortField.FIELD_DOC.Equals(Unwrap(searchFields[0])))
+        if (SortField.FieldDoc.Equals(Unwrap(searchFields[0])))
         {
             return true;
         }

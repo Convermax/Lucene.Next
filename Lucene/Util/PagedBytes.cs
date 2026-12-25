@@ -10,7 +10,7 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class PagedBytes : IAccountable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PagedBytes));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(PagedBytes));
     private byte[][] blocks = new byte[16][];
     private int numBlocks;
     // TODO: these are unused?
@@ -22,14 +22,14 @@ public sealed class PagedBytes : IAccountable
     private int upto;
     private byte[] currentBlock;
     private readonly long bytesUsedPerBlock;
-    private static readonly byte[] EMPTY_BYTES = new byte[0];
+    private static readonly byte[] EmptyBytes = new byte[0];
     /// <summary>
     /// Provides methods to read BytesRefs from a frozen PagedBytes.
     /// </summary>
     /// <seealso cref="Freeze"/>
     public sealed class Reader : IAccountable
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Reader));
+        private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(Reader));
         private readonly byte[][] blocks;
         private readonly int blockBits;
         private readonly int blockMask;
@@ -118,7 +118,7 @@ public sealed class PagedBytes : IAccountable
             }
             else
             {
-                b.length = ((short)BitUtil.VH_BE_SHORT.Get(block, offset)) & 0x7FFF;
+                b.length = ((short)BitUtil.VhBeShort.Get(block, offset)) & 0x7FFF;
                 b.offset = offset + 2;
                 if (Asserts.Enabled && !(b.length > 0))
                     throw new InvalidOperationException("b.length>0");
@@ -127,7 +127,7 @@ public sealed class PagedBytes : IAccountable
 
         public long RamBytesUsed()
         {
-            long size = BASE_RAM_BYTES_USED + RamUsageEstimator.ShallowSizeOf(blocks);
+            long size = BaseRamBytesUsed + RamUsageEstimator.ShallowSizeOf(blocks);
             if (blocks.Length > 0)
             {
                 size += (blocks.Length - 1) * bytesUsedPerBlock;
@@ -154,7 +154,7 @@ public sealed class PagedBytes : IAccountable
         this.blockBits = blockBits;
         blockMask = blockSize - 1;
         upto = blockSize;
-        bytesUsedPerBlock = RamUsageEstimator.AlignObjectSize(blockSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER);
+        bytesUsedPerBlock = RamUsageEstimator.AlignObjectSize(blockSize + RamUsageEstimator.NumBytesArrayHeader);
         numBlocks = 0;
     }
 
@@ -250,7 +250,7 @@ public sealed class PagedBytes : IAccountable
 
         if (currentBlock == null)
         {
-            currentBlock = EMPTY_BYTES;
+            currentBlock = EmptyBytes;
         }
 
         AddBlock(currentBlock);
@@ -273,7 +273,7 @@ public sealed class PagedBytes : IAccountable
 
     public long RamBytesUsed()
     {
-        long size = BASE_RAM_BYTES_USED + RamUsageEstimator.ShallowSizeOf(blocks);
+        long size = BaseRamBytesUsed + RamUsageEstimator.ShallowSizeOf(blocks);
         if (numBlocks > 0)
         {
             size += (numBlocks - 1) * bytesUsedPerBlock;
@@ -322,7 +322,7 @@ public sealed class PagedBytes : IAccountable
         }
         else
         {
-            BitUtil.VH_BE_SHORT.Set(currentBlock, upto, (short)(bytes.length | 0x8000));
+            BitUtil.VhBeShort.Set(currentBlock, upto, (short)(bytes.length | 0x8000));
             upto += 2;
         }
 

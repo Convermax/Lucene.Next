@@ -6,12 +6,12 @@ namespace Lucene.Util.Hnsw;
 /// </summary>
 internal sealed class HnswLock
 {
-    private static readonly int NUM_LOCKS = 512;
+    private static readonly int NumLocks = 512;
     private readonly ReentrantReadWriteLock[] locks;
     internal HnswLock()
     {
-        locks = new ReentrantReadWriteLock[NUM_LOCKS];
-        for (int i = 0; i < NUM_LOCKS; i++)
+        locks = new ReentrantReadWriteLock[NumLocks];
+        for (int i = 0; i < NumLocks; i++)
         {
             locks[i] = new ReentrantReadWriteLock();
         }
@@ -19,7 +19,7 @@ internal sealed class HnswLock
 
     internal ReentrantReadWriteLock.Lock Read(int level, int node)
     {
-        int lockid = Hash(level, node) % NUM_LOCKS;
+        int lockid = Hash(level, node) % NumLocks;
         ReentrantReadWriteLock.ReadLock @lock = locks[lockid].GetReadLock();
         @lock.Lock();
         return @lock;
@@ -27,7 +27,7 @@ internal sealed class HnswLock
 
     internal ReentrantReadWriteLock.Lock Write(int level, int node)
     {
-        int lockid = Hash(level, node) % NUM_LOCKS;
+        int lockid = Hash(level, node) % NumLocks;
         ReentrantReadWriteLock.WriteLock @lock = locks[lockid].GetWriteLock();
         @lock.Lock();
         return @lock;

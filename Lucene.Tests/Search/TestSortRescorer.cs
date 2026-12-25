@@ -18,18 +18,18 @@ public class TestSortRescorer : LuceneTestCase
         dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetSimilarity(new ClassicSimilarity()));
         Document doc = new Document();
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
-        doc.Add(NewTextField("body", "some contents and more contents", Field.Store.NO));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
+        doc.Add(NewTextField("body", "some contents and more contents", Field.Store.No));
         doc.Add(new NumericDocValuesField("popularity", 5));
         iw.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
-        doc.Add(NewTextField("body", "another document with different contents", Field.Store.NO));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
+        doc.Add(NewTextField("body", "another document with different contents", Field.Store.No));
         doc.Add(new NumericDocValuesField("popularity", 20));
         iw.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("id", "3", Field.Store.YES));
-        doc.Add(NewTextField("body", "crappy contents", Field.Store.NO));
+        doc.Add(NewStringField("id", "3", Field.Store.Yes));
+        doc.Add(NewTextField("body", "crappy contents", Field.Store.No));
         doc.Add(new NumericDocValuesField("popularity", 2));
         iw.AddDocument(doc);
         reader = iw.GetReader();
@@ -58,7 +58,7 @@ public class TestSortRescorer : LuceneTestCase
         AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         AssertEquals("2", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);
         // Now, rescore:
-        Sort sort = new Sort(new SortField("popularity", SortFieldType.INT, true));
+        Sort sort = new Sort(new SortField("popularity", SortFieldType.Int, true));
         Rescorer rescorer = new SortRescorer(sort);
         hits = rescorer.Rescore(searcher, hits, 10);
         AssertEquals(3, hits.totalHits.value);
@@ -113,7 +113,7 @@ public class TestSortRescorer : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", "" + i, Field.Store.YES));
+            doc.Add(NewStringField("id", "" + i, Field.Store.Yes));
             int numTokens = TestUtil.NextInt(Random(), 1, 10);
             StringBuilder b = new StringBuilder();
             for (int j = 0; j < numTokens; j++)
@@ -121,7 +121,7 @@ public class TestSortRescorer : LuceneTestCase
                 b.Append("a ");
             }
 
-            doc.Add(NewTextField("field", b.ToString(), Field.Store.NO));
+            doc.Add(NewTextField("field", b.ToString(), Field.Store.No));
             idToNum[i] = Random().NextInt(maxValue);
             doc.Add(new NumericDocValuesField("num", idToNum[i]));
             w.AddDocument(doc);
@@ -133,7 +133,7 @@ public class TestSortRescorer : LuceneTestCase
         int numHits = TestUtil.NextInt(Random(), 1, numDocs);
         bool reverse = Random().NextBoolean();
         TopDocs hits = s.Search(new TermQuery(new Term("field", "a")), numHits);
-        Rescorer rescorer = new SortRescorer(new Sort(new SortField("num", SortFieldType.INT, reverse)));
+        Rescorer rescorer = new SortRescorer(new Sort(new SortField("num", SortFieldType.Int, reverse)));
         TopDocs hits2 = rescorer.Rescore(s, hits, numHits);
         int[] expected = new int[numHits];
         for (int i = 0; i < numHits; i++)

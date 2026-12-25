@@ -40,7 +40,7 @@ public class TestLimitTokenPositionFilter : BaseTokenStreamTestCase
 
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             // if we are consuming all tokens, we can use the checks, otherwise we can't
             tokenizer.SetEnableChecks(consumeAll);
             return new TokenStreamComponents(tokenizer, new LimitTokenPositionFilter(tokenizer, 2, consumeAll));

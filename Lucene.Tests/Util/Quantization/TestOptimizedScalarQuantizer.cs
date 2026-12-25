@@ -6,7 +6,7 @@ namespace Lucene.Util.Quantization;
 
 public class TestOptimizedScalarQuantizer : LuceneTestCase
 {
-    internal static readonly byte[] ALL_BITS = new byte[]
+    internal static readonly byte[] AllBits = new byte[]
     {
         1,
         2,
@@ -39,9 +39,9 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
         }
 
         // similarity doesn't matter for this test
-        OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(VectorSimilarityFunction.DOT_PRODUCT);
+        OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(VectorSimilarityFunction.DotProduct);
         float[] scratch = new float[dims];
-        foreach (byte bit in ALL_BITS)
+        foreach (byte bit in AllBits)
         {
             float eps = (1F / (float)(1 << bit));
             byte[] destination = new byte[dims];
@@ -86,9 +86,9 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
             centroid[j] /= numVectors;
         }
 
-        OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(VectorSimilarityFunction.DOT_PRODUCT);
+        OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(VectorSimilarityFunction.DotProduct);
         float[] scratch = new float[dims];
-        foreach (byte bit in ALL_BITS)
+        foreach (byte bit in AllBits)
         {
             byte[] destination = new byte[dims];
             for (int i = 0; i < numVectors; ++i)
@@ -113,7 +113,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
         // large zero array
         foreach (VectorSimilarityFunction vectorSimilarityFunction in Enum.GetValues<VectorSimilarityFunction>())
         {
-            if (vectorSimilarityFunction == VectorSimilarityFunction.COSINE)
+            if (vectorSimilarityFunction == VectorSimilarityFunction.Cosine)
             {
                 continue;
             }
@@ -121,14 +121,14 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
             float[] vector = new float[4096];
             float[] centroid = new float[4096];
             OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(vectorSimilarityFunction);
-            byte[][] destinations = new byte[MINIMUM_MSE_GRID.Length][];
+            byte[][] destinations = new byte[MinimumMseGrid.Length][];
             for (int i = 0; i < destinations.Length; i++)
             {
                 destinations[i] = new byte[4096];
             }
 
-            OptimizedScalarQuantizer.QuantizationResult[] results = osq.MultiScalarQuantize(vector, destinations, ALL_BITS, centroid);
-            AssertEquals(MINIMUM_MSE_GRID.Length, results.Length);
+            OptimizedScalarQuantizer.QuantizationResult[] results = osq.MultiScalarQuantize(vector, destinations, AllBits, centroid);
+            AssertEquals(MinimumMseGrid.Length, results.Length);
             AssertValidResults(results);
             foreach (byte[] dest in destinations)
             {
@@ -136,7 +136,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
             }
 
             byte[] destination = new byte[4096];
-            foreach (byte bit in ALL_BITS)
+            foreach (byte bit in AllBits)
             {
                 OptimizedScalarQuantizer.QuantizationResult result = osq.ScalarQuantize(vector, destination, bit, centroid);
                 AssertValidResults(result);
@@ -155,27 +155,27 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
             {
                 RandomFloat()
             };
-            if (vectorSimilarityFunction == VectorSimilarityFunction.COSINE)
+            if (vectorSimilarityFunction == VectorSimilarityFunction.Cosine)
             {
                 VectorUtil.L2normalize(vector);
                 VectorUtil.L2normalize(centroid);
             }
 
             OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(vectorSimilarityFunction);
-            byte[][] destinations = new byte[MINIMUM_MSE_GRID.Length][];
+            byte[][] destinations = new byte[MinimumMseGrid.Length][];
             for (int i = 0; i < destinations.Length; i++)
             {
                 destinations[i] = new byte[1];
             }
-            OptimizedScalarQuantizer.QuantizationResult[] results = osq.MultiScalarQuantize(vector, destinations, ALL_BITS, centroid);
-            AssertEquals(MINIMUM_MSE_GRID.Length, results.Length);
+            OptimizedScalarQuantizer.QuantizationResult[] results = osq.MultiScalarQuantize(vector, destinations, AllBits, centroid);
+            AssertEquals(MinimumMseGrid.Length, results.Length);
             AssertValidResults(results);
-            for (int i = 0; i < ALL_BITS.Length; i++)
+            for (int i = 0; i < AllBits.Length; i++)
             {
-                AssertValidQuantizedRange(destinations[i], ALL_BITS[i]);
+                AssertValidQuantizedRange(destinations[i], AllBits[i]);
             }
 
-            foreach (byte bit in ALL_BITS)
+            foreach (byte bit in AllBits)
             {
                 vector = new float[]
                 {
@@ -185,7 +185,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
                 {
                     RandomFloat()
                 };
-                if (vectorSimilarityFunction == VectorSimilarityFunction.COSINE)
+                if (vectorSimilarityFunction == VectorSimilarityFunction.Cosine)
                 {
                     VectorUtil.L2normalize(vector);
                     VectorUtil.L2normalize(centroid);
@@ -219,31 +219,31 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
         {
             // copy the vector to avoid modifying it
             Array.Copy(vector, 0, copy, 0, dims);
-            if (vectorSimilarityFunction == VectorSimilarityFunction.COSINE)
+            if (vectorSimilarityFunction == VectorSimilarityFunction.Cosine)
             {
                 VectorUtil.L2normalize(copy);
                 VectorUtil.L2normalize(centroid);
             }
 
             OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(vectorSimilarityFunction);
-            byte[][] destinations = new byte[MINIMUM_MSE_GRID.Length][];
+            byte[][] destinations = new byte[MinimumMseGrid.Length][];
             for (int i = 0; i < destinations.Length; i++)
             {
                 destinations[i] = new byte[dims];
             }
-            OptimizedScalarQuantizer.QuantizationResult[] results = osq.MultiScalarQuantize(copy, destinations, ALL_BITS, centroid);
-            AssertEquals(MINIMUM_MSE_GRID.Length, results.Length);
+            OptimizedScalarQuantizer.QuantizationResult[] results = osq.MultiScalarQuantize(copy, destinations, AllBits, centroid);
+            AssertEquals(MinimumMseGrid.Length, results.Length);
             AssertValidResults(results);
-            for (int i = 0; i < ALL_BITS.Length; i++)
+            for (int i = 0; i < AllBits.Length; i++)
             {
-                AssertValidQuantizedRange(destinations[i], ALL_BITS[i]);
+                AssertValidQuantizedRange(destinations[i], AllBits[i]);
             }
 
-            foreach (byte bit in ALL_BITS)
+            foreach (byte bit in AllBits)
             {
                 byte[] destination = new byte[dims];
                 Array.Copy(vector, 0, copy, 0, dims);
-                if (vectorSimilarityFunction == VectorSimilarityFunction.COSINE)
+                if (vectorSimilarityFunction == VectorSimilarityFunction.Cosine)
                 {
                     VectorUtil.L2normalize(copy);
                     VectorUtil.L2normalize(centroid);
@@ -280,7 +280,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
                 Array.Copy(vector, 0, scratch, 0, dims);
                 float[] centroidCopy = new float[dims];
                 Array.Copy(centroid, 0, centroidCopy, 0, dims);
-                if (similarityFunction == VectorSimilarityFunction.COSINE)
+                if (similarityFunction == VectorSimilarityFunction.Cosine)
                 {
                     VectorUtil.L2normalize(scratch);
                     VectorUtil.L2normalize(centroidCopy);
@@ -297,7 +297,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
                     // each single-width call gets its own copy: both center the vector in place
                     OptimizedScalarQuantizer.QuantizationResult low = osq.ScalarQuantize((float[])scratch.Clone(), singleLow, bits[0], centroidCopy);
                     OptimizedScalarQuantizer.QuantizationResult high = osq.ScalarQuantize((float[])scratch.Clone(), singleHigh, bits[1], centroidCopy);
-                    string where = similarityFunction + " dims=" + dims + " bits=" + bits[0] + "/" + bits[1];
+                    string where = similarityFunction.Name() + " dims=" + dims + " bits=" + bits[0] + "/" + bits[1];
                     AssertArrayEquals(where, singleLow, multiLow);
                     AssertArrayEquals(where, singleHigh, multiHigh);
                     AssertIdenticalResults(where, low, multi[0]);
@@ -318,7 +318,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
     public virtual void TestUnpackBinary()
     {
         int dim = RandomIntBetween(1, 4096);
-        ScalarEncoding encoding = ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE;
+        ScalarEncoding encoding = ScalarEncoding.SingleBitQueryNibble;
         byte[] scratch = new byte[encoding.GetDiscreteDimensions(dim)];
         for (int i = 0; i < scratch.Length; i++)
         {
@@ -335,7 +335,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
     public virtual void TestPackTransposeDibit()
     {
         int dim = RandomIntBetween(1, 4096);
-        ScalarEncoding encoding = ScalarEncoding.DIBIT_QUERY_NIBBLE;
+        ScalarEncoding encoding = ScalarEncoding.DibitQueryNibble;
         byte[] scratch = new byte[encoding.GetDiscreteDimensions(dim)];
         for (int i = 0; i < scratch.Length; i++)
         {

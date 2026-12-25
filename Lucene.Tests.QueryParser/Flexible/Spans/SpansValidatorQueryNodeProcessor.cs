@@ -30,7 +30,7 @@ public class SpansValidatorQueryNodeProcessor : QueryNodeProcessorImpl
     {
         if (!((node is BooleanQueryNode && !(node is AndQueryNode)) || node.GetType() == typeof(FieldQueryNode)))
         {
-            throw new QueryNodeException(new MessageImpl(QueryParserMessages.NODE_ACTION_NOT_SUPPORTED));
+            throw new QueryNodeException(new MessageImpl(QueryParserMessages.NodeActionNotSupported));
         }
 
         return node;

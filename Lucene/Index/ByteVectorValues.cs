@@ -31,9 +31,9 @@ public abstract class ByteVectorValues : KnnVectorValues
     public static void CheckField(LeafReader @in, string field)
     {
         FieldInfo fi = @in.GetFieldInfos().FieldInfo(field);
-        if (fi != null && fi.HasVectorValues() && fi.GetVectorEncoding() != VectorEncoding.BYTE)
+        if (fi != null && fi.HasVectorValues() && fi.GetVectorEncoding() != VectorEncoding.Byte)
         {
-            throw new InvalidOperationException("Unexpected vector encoding (" + fi.GetVectorEncoding() + ") for field " + field + "(expected=" + VectorEncoding.BYTE + ")");
+            throw new InvalidOperationException("Unexpected vector encoding (" + fi.GetVectorEncoding().Name() + ") for field " + field + "(expected=" + VectorEncoding.Byte.Name() + ")");
         }
     }
 
@@ -66,7 +66,7 @@ public abstract class ByteVectorValues : KnnVectorValues
 
     public override VectorEncoding GetEncoding()
     {
-        return VectorEncoding.BYTE;
+        return VectorEncoding.Byte;
     }
 
     /// <summary>

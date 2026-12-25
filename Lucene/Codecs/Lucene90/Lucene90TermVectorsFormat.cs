@@ -44,7 +44,7 @@ namespace Lucene.Codecs.Lucene90;
 ///        Notes:
 /// </para>
 /// <list type="bullet">
-/// <item><description>PackedIntsVersion is <see cref="Lucene.Util.Packed.PackedInts.VERSION_CURRENT"/>.</description></item>
+/// <item><description>PackedIntsVersion is <see cref="Lucene.Util.Packed.PackedInts.VersionCurrent"/>.</description></item>
 /// <item><description>ChunkSize is the number of bytes of terms to accumulate before flushing.</description></item>
 /// <item><description>ChunkCount is not known in advance and is the number of chunks necessary to store all
 ///             document of the segment.</description></item>
@@ -152,7 +152,7 @@ public sealed class Lucene90TermVectorsFormat : Lucene90CompressingTermVectorsFo
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public Lucene90TermVectorsFormat() : base("Lucene90TermVectorsData", "", CompressionMode.FAST, 1 << 12, 128, 10)
+    public Lucene90TermVectorsFormat() : base("Lucene90TermVectorsData", "", CompressionMode.Fast, 1 << 12, 128, 10)
     {
     }
 }

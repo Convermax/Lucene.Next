@@ -20,7 +20,7 @@ public class TestPoint2D : LuceneTestCase
         AssertFalse(point2D.IntersectsLine(ax, ay, bx, by));
         AssertFalse(point2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertFalse(point2D.ContainsLine(ax, ay, bx, by));
-        AssertEquals(IComponent2D.WithinRelation.DISJOINT, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
+        AssertEquals(IComponent2D.WithinRelation.Disjoint, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
     }
 
     public virtual void TestTriangleIntersects()
@@ -36,7 +36,7 @@ public class TestPoint2D : LuceneTestCase
         AssertTrue(point2D.IntersectsLine(ax, ay, bx, by));
         AssertFalse(point2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertFalse(point2D.ContainsLine(ax, ay, bx, by));
-        AssertEquals(IComponent2D.WithinRelation.CANDIDATE, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
+        AssertEquals(IComponent2D.WithinRelation.Candidate, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
     }
 
     public virtual void TestTriangleContains()
@@ -45,7 +45,7 @@ public class TestPoint2D : LuceneTestCase
         double ax = 0.0;
         double ay = 0.0;
         AssertTrue(point2D.Contains(ax, ay));
-        AssertEquals(IComponent2D.WithinRelation.CANDIDATE, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), ax, ay, Random().NextBoolean(), ax, ay, Random().NextBoolean()));
+        AssertEquals(IComponent2D.WithinRelation.Candidate, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), ax, ay, Random().NextBoolean(), ax, ay, Random().NextBoolean()));
     }
 
     public virtual void TestRandomTriangles()
@@ -64,13 +64,13 @@ public class TestPoint2D : LuceneTestCase
             double tMinY = StrictMath.Min(StrictMath.Min(ay, by), cy);
             double tMaxY = StrictMath.Max(StrictMath.Max(ay, by), cy);
             PointValues.Relation r = point2D.Relate(tMinX, tMaxX, tMinY, tMaxY);
-            if (r == Relation.CELL_OUTSIDE_QUERY)
+            if (r == Relation.CellOutsideQuery)
             {
                 AssertFalse(point2D.IntersectsTriangle(ax, ay, bx, by, cx, cy));
                 AssertFalse(point2D.IntersectsLine(ax, ay, bx, by));
                 AssertFalse(point2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
                 AssertFalse(point2D.ContainsLine(ax, ay, bx, by));
-                AssertEquals(IComponent2D.WithinRelation.DISJOINT, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
+                AssertEquals(IComponent2D.WithinRelation.Disjoint, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
             }
         }
     }

@@ -34,12 +34,12 @@ public class TestSegmentTermDocs : LuceneTestCase
     public virtual void TestTermDocs()
     {
         // After adding the document, we should be able to read it back in
-        SegmentReader reader = new SegmentReader(info, Version.LATEST.major, NewIOContext(Random()));
+        SegmentReader reader = new SegmentReader(info, Version.Latest.major, NewIOContext(Random()));
         AssertTrue(reader != null);
-        TermsEnum terms = reader.Terms(DocHelper.TEXT_FIELD_2_KEY).GetEnumerator();
+        TermsEnum terms = reader.Terms(DocHelper.TextField2Key).GetEnumerator();
         terms.SeekCeil(new BytesRef("field"));
-        PostingsEnum termDocs = TestUtil.Docs(Random(), terms, null, PostingsEnum.FREQS);
-        if (termDocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+        PostingsEnum termDocs = TestUtil.Docs(Random(), terms, null, PostingsEnum.Freqs);
+        if (termDocs.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
             int docId = termDocs.DocID();
             AssertTrue(docId == 0);
@@ -54,7 +54,7 @@ public class TestSegmentTermDocs : LuceneTestCase
     {
         {
             // After adding the document, we should be able to read it back in
-            SegmentReader reader = new SegmentReader(info, Version.LATEST.major, NewIOContext(Random()));
+            SegmentReader reader = new SegmentReader(info, Version.Latest.major, NewIOContext(Random()));
             AssertTrue(reader != null);
             PostingsEnum termDocs = TestUtil.Docs(Random(), reader, "textField2", new BytesRef("bad"), null, 0);
             AssertNull(termDocs);
@@ -63,7 +63,7 @@ public class TestSegmentTermDocs : LuceneTestCase
 
         {
             // After adding the document, we should be able to read it back in
-            SegmentReader reader = new SegmentReader(info, Version.LATEST.major, NewIOContext(Random()));
+            SegmentReader reader = new SegmentReader(info, Version.Latest.major, NewIOContext(Random()));
             AssertTrue(reader != null);
             PostingsEnum termDocs = TestUtil.Docs(Random(), reader, "junk", new BytesRef("bad"), null, 0);
             AssertNull(termDocs);
@@ -88,93 +88,93 @@ public class TestSegmentTermDocs : LuceneTestCase
         writer.ForceMerge(1);
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        PostingsEnum tdocs = TestUtil.Docs(Random(), reader, ta.Field(), new BytesRef(ta.Text()), null, PostingsEnum.FREQS);
+        PostingsEnum tdocs = TestUtil.Docs(Random(), reader, ta.Field(), new BytesRef(ta.Text()), null, PostingsEnum.Freqs);
         // without optimization (assumption skipInterval == 16)
         // with next
-        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NoMoreDocs);
         AssertEquals(0, tdocs.DocID());
         AssertEquals(4, tdocs.Freq());
-        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NoMoreDocs);
         AssertEquals(1, tdocs.DocID());
         AssertEquals(4, tdocs.Freq());
-        AssertTrue(tdocs.Advance(2) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(2) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(2, tdocs.DocID());
-        AssertTrue(tdocs.Advance(4) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(4) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(4, tdocs.DocID());
-        AssertTrue(tdocs.Advance(9) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(9) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(9, tdocs.DocID());
-        AssertFalse(tdocs.Advance(10) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertFalse(tdocs.Advance(10) != DocIdSetIterator.NoMoreDocs);
         // without next
         tdocs = TestUtil.Docs(Random(), reader, ta.Field(), new BytesRef(ta.Text()), null, 0);
-        AssertTrue(tdocs.Advance(0) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(0) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(0, tdocs.DocID());
-        AssertTrue(tdocs.Advance(4) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(4) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(4, tdocs.DocID());
-        AssertTrue(tdocs.Advance(9) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(9) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(9, tdocs.DocID());
-        AssertFalse(tdocs.Advance(10) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertFalse(tdocs.Advance(10) != DocIdSetIterator.NoMoreDocs);
         // exactly skipInterval documents and therefore with optimization
         // with next
-        tdocs = TestUtil.Docs(Random(), reader, tb.Field(), new BytesRef(tb.Text()), null, PostingsEnum.FREQS);
-        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        tdocs = TestUtil.Docs(Random(), reader, tb.Field(), new BytesRef(tb.Text()), null, PostingsEnum.Freqs);
+        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NoMoreDocs);
         AssertEquals(10, tdocs.DocID());
         AssertEquals(4, tdocs.Freq());
-        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NoMoreDocs);
         AssertEquals(11, tdocs.DocID());
         AssertEquals(4, tdocs.Freq());
-        AssertTrue(tdocs.Advance(12) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(12) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(12, tdocs.DocID());
-        AssertTrue(tdocs.Advance(15) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(15) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(15, tdocs.DocID());
-        AssertTrue(tdocs.Advance(24) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(24) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(24, tdocs.DocID());
-        AssertTrue(tdocs.Advance(25) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(25) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(25, tdocs.DocID());
-        AssertFalse(tdocs.Advance(26) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertFalse(tdocs.Advance(26) != DocIdSetIterator.NoMoreDocs);
         // without next
-        tdocs = TestUtil.Docs(Random(), reader, tb.Field(), new BytesRef(tb.Text()), null, PostingsEnum.FREQS);
-        AssertTrue(tdocs.Advance(5) != DocIdSetIterator.NO_MORE_DOCS);
+        tdocs = TestUtil.Docs(Random(), reader, tb.Field(), new BytesRef(tb.Text()), null, PostingsEnum.Freqs);
+        AssertTrue(tdocs.Advance(5) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(10, tdocs.DocID());
-        AssertTrue(tdocs.Advance(15) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(15) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(15, tdocs.DocID());
-        AssertTrue(tdocs.Advance(24) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(24) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(24, tdocs.DocID());
-        AssertTrue(tdocs.Advance(25) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(25) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(25, tdocs.DocID());
-        AssertFalse(tdocs.Advance(26) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertFalse(tdocs.Advance(26) != DocIdSetIterator.NoMoreDocs);
         // much more than skipInterval documents and therefore with optimization
         // with next
-        tdocs = TestUtil.Docs(Random(), reader, tc.Field(), new BytesRef(tc.Text()), null, PostingsEnum.FREQS);
-        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        tdocs = TestUtil.Docs(Random(), reader, tc.Field(), new BytesRef(tc.Text()), null, PostingsEnum.Freqs);
+        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NoMoreDocs);
         AssertEquals(26, tdocs.DocID());
         AssertEquals(4, tdocs.Freq());
-        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NoMoreDocs);
         AssertEquals(27, tdocs.DocID());
         AssertEquals(4, tdocs.Freq());
-        AssertTrue(tdocs.Advance(28) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(28) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(28, tdocs.DocID());
-        AssertTrue(tdocs.Advance(40) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(40) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(40, tdocs.DocID());
-        AssertTrue(tdocs.Advance(57) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(57) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(57, tdocs.DocID());
-        AssertTrue(tdocs.Advance(74) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(74) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(74, tdocs.DocID());
-        AssertTrue(tdocs.Advance(75) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(75) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(75, tdocs.DocID());
-        AssertFalse(tdocs.Advance(76) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertFalse(tdocs.Advance(76) != DocIdSetIterator.NoMoreDocs);
         // without next
         tdocs = TestUtil.Docs(Random(), reader, tc.Field(), new BytesRef(tc.Text()), null, 0);
-        AssertTrue(tdocs.Advance(5) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(5) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(26, tdocs.DocID());
-        AssertTrue(tdocs.Advance(40) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(40) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(40, tdocs.DocID());
-        AssertTrue(tdocs.Advance(57) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(57) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(57, tdocs.DocID());
-        AssertTrue(tdocs.Advance(74) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(74) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(74, tdocs.DocID());
-        AssertTrue(tdocs.Advance(75) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(tdocs.Advance(75) != DocIdSetIterator.NoMoreDocs);
         AssertEquals(75, tdocs.DocID());
-        AssertFalse(tdocs.Advance(76) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertFalse(tdocs.Advance(76) != DocIdSetIterator.NoMoreDocs);
         reader.Dispose();
         dir.Dispose();
     }
@@ -182,7 +182,7 @@ public class TestSegmentTermDocs : LuceneTestCase
     private void AddDoc(IndexWriter writer, string value)
     {
         Document doc = new Document();
-        doc.Add(NewTextField("content", value, Field.Store.NO));
+        doc.Add(NewTextField("content", value, Field.Store.No));
         writer.AddDocument(doc);
     }
 }

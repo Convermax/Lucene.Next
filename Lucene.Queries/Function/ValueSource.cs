@@ -59,7 +59,7 @@ public abstract class ValueSource : IEquatable<object>
 
         public ScorableView(DoubleValues scores)
         {
-            this.scores = scores == null ? DoubleValues.EMPTY : scores;
+            this.scores = scores == null ? DoubleValues.Empty : scores;
         }
 
         public override float Score()
@@ -395,7 +395,7 @@ public abstract class ValueSource : IEquatable<object>
 
     internal class ValueSourceSortField : SortField
     {
-        public ValueSourceSortField(ValueSource pclass, bool reverse) : base(pclass.Description(), SortFieldType.REWRITEABLE, reverse)
+        public ValueSourceSortField(ValueSource pclass, bool reverse) : base(pclass.Description(), SortFieldType.Rewriteable, reverse)
         {
             this.pclass = pclass;
         }

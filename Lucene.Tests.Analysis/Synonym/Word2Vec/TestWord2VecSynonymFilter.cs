@@ -81,7 +81,7 @@ public class TestWord2VecSynonymFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             // Make a local variable so testRandomHuge doesn't share it across threads!
             Word2VecSynonymFilter synFilter = new Word2VecSynonymFilter(tokenizer, synonymProvider, maxSynonymsPerTerm, minAcceptedSimilarity);
             return new TokenStreamComponents(tokenizer, synFilter);

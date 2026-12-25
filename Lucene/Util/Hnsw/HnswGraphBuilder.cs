@@ -22,24 +22,24 @@ public class HnswGraphBuilder : IHnswBuilder
     /// <summary>
     /// Default number of maximum connections per node
     /// </summary>
-    public static readonly int DEFAULT_MAX_CONN = 16;
+    public static readonly int DefaultMaxConn = 16;
     /// <summary>
     /// Default number of the size of the queue maintained while searching during a graph construction.
     /// </summary>
-    public static readonly int DEFAULT_BEAM_WIDTH = 100;
+    public static readonly int DefaultBeamWidth = 100;
     /// <summary>
     /// Default random seed for level generation *
     /// </summary>
-    private static readonly long DEFAULT_RAND_SEED = 42;
+    private static readonly long DefaultRandSeed = 42;
     /// <summary>
     /// A name for the HNSW component for the info-stream *
     /// </summary>
-    public static readonly string HNSW_COMPONENT = "HNSW";
+    public static readonly string HnswComponent = "HNSW";
     /// <summary>
     /// Random seed for level generation; public to expose for testing *
     /// </summary>
-    public static long randSeed = DEFAULT_RAND_SEED;
-    private static readonly int MAX_BULK_SCORE_NODES = 8;
+    public static long randSeed = DefaultRandSeed;
+    private static readonly int MaxBulkScoreNodes = 8;
     // max number of connections on upper layers
     protected readonly int M;
     private readonly double ml;
@@ -146,8 +146,8 @@ public class HnswGraphBuilder : IHnswBuilder
         this.graphSearcher = graphSearcher;
         // pick a number that keeps us from scoring TOO much for diversity checking
         // but enough to take advantage of bulk scoring
-        this.bulkScoreNodes = new int[MAX_BULK_SCORE_NODES];
-        this.bulkScores = new float[MAX_BULK_SCORE_NODES];
+        this.bulkScoreNodes = new int[MaxBulkScoreNodes];
+        this.bulkScores = new float[MaxBulkScoreNodes];
         entryCandidates = new GraphBuilderKnnCollector(1);
         beamCandidates = new GraphBuilderKnnCollector(beamWidth);
         beamCandidates0 = new GraphBuilderKnnCollector(Math.Min(beamWidth / 2, M * 3));
@@ -160,9 +160,9 @@ public class HnswGraphBuilder : IHnswBuilder
             throw new InvalidOperationException("This HnswGraphBuilder is frozen and cannot be updated");
         }
 
-        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        if (infoStream.IsEnabled(HnswComponent))
         {
-            infoStream.Message(HNSW_COMPONENT, "build graph from " + maxOrd + " vectors");
+            infoStream.Message(HnswComponent, "build graph from " + maxOrd + " vectors");
         }
 
         AddVectors(maxOrd);
@@ -227,7 +227,7 @@ public class HnswGraphBuilder : IHnswBuilder
         for (int node = minOrd; node < maxOrd; node++)
         {
             AddGraphNode(node);
-            if ((node % 10000 == 0) && infoStream.IsEnabled(HNSW_COMPONENT))
+            if ((node % 10000 == 0) && infoStream.IsEnabled(HnswComponent))
             {
                 PrintGraphBuildStatus(node, progressStartNs);
             }
@@ -239,10 +239,10 @@ public class HnswGraphBuilder : IHnswBuilder
             cumulativeWorkTimeNs.AddAndGet(chunkedElapsedNs);
         }
 
-        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        if (infoStream.IsEnabled(HnswComponent))
         {
             double elapsedMs = chunkedElapsedNs / 1000000.0;
-            infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "addVectors [{0} {1}): {2} vectors in {3:F2} ms", minOrd, maxOrd, maxOrd - minOrd, elapsedMs));
+            infoStream.Message(HnswComponent, String.Format(Locale.Root, "addVectors [{0} {1}): {2} vectors in {3:F2} ms", minOrd, maxOrd, maxOrd - minOrd, elapsedMs));
         }
     }
 
@@ -392,7 +392,7 @@ public class HnswGraphBuilder : IHnswBuilder
     private void PrintGraphBuildStatus(int node, long startNs)
     {
         double elapsedMs = (JavaSystem.NanoTime() - startNs) / 1000000.0;
-        infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "built {0} in {1:F2} ms", node, elapsedMs));
+        infoStream.Message(HnswComponent, String.Format(Locale.Root, "built {0} in {1:F2} ms", node, elapsedMs));
     }
 
     internal virtual void AddDiverseNeighbors(int level, int node, NeighborArray candidates, IUpdateableRandomVectorScorer scorer, bool isLinkRepair)
@@ -594,16 +594,16 @@ public class HnswGraphBuilder : IHnswBuilder
         {
             if (ConnectComponents(level) == false)
             {
-                if (infoStream.IsEnabled(HNSW_COMPONENT))
+                if (infoStream.IsEnabled(HnswComponent))
                 {
-                    infoStream.Message(HNSW_COMPONENT, "connectComponents failed on level " + level);
+                    infoStream.Message(HnswComponent, "connectComponents failed on level " + level);
                 }
             }
         }
 
-        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        if (infoStream.IsEnabled(HnswComponent))
         {
-            infoStream.Message(HNSW_COMPONENT, "connectComponents " + (JavaSystem.NanoTime() - start) / 1000000 + " ms");
+            infoStream.Message(HnswComponent, "connectComponents " + (JavaSystem.NanoTime() - start) / 1000000 + " ms");
         }
     }
 
@@ -617,9 +617,9 @@ public class HnswGraphBuilder : IHnswBuilder
         }
 
         IList<Component> components = HnswUtil.Components(hnsw, level, notFullyConnected, maxConn);
-        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        if (infoStream.IsEnabled(HnswComponent))
         {
-            infoStream.Message(HNSW_COMPONENT, "connect " + components.Count + " components on level=" + level);
+            infoStream.Message(HnswComponent, "connect " + components.Count + " components on level=" + level);
         }
 
         // System.out.println("HnswGraphBuilder. level=" + level + ": " + components);
@@ -628,7 +628,7 @@ public class HnswGraphBuilder : IHnswBuilder
         {
             // connect other components to the largest one
             Component c0 = components.Stream().Max(Comparator.ComparingInt((Component v) => v.size)).Get();
-            if (c0.start == NO_MORE_DOCS)
+            if (c0.start == NoMoreDocs)
             {
                 // the component is already fully connected - no room for new connections
                 return false;
@@ -642,14 +642,14 @@ public class HnswGraphBuilder : IHnswBuilder
             {
                 if (c != c0)
                 {
-                    if (c.start == NO_MORE_DOCS)
+                    if (c.start == NoMoreDocs)
                     {
                         continue;
                     }
 
-                    if (infoStream.IsEnabled(HNSW_COMPONENT))
+                    if (infoStream.IsEnabled(HnswComponent))
                     {
-                        infoStream.Message(HNSW_COMPONENT, "connect component " + c + " to " + c0);
+                        infoStream.Message(HnswComponent, "connect component " + c + " to " + c0);
                     }
 
                     beam.Clear();
@@ -674,17 +674,17 @@ public class HnswGraphBuilder : IHnswBuilder
                         // System.out.println("link " + c0 + "." + c0node + " to " + c + "." + c.start());
                         Link(level, c0node, c.start, score, notFullyConnected);
                         linked = true;
-                        if (infoStream.IsEnabled(HNSW_COMPONENT))
+                        if (infoStream.IsEnabled(HnswComponent))
                         {
-                            infoStream.Message(HNSW_COMPONENT, "connected ok " + c0node + " -> " + c.start);
+                            infoStream.Message(HnswComponent, "connected ok " + c0node + " -> " + c.start);
                         }
                     }
 
                     if (!linked)
                     {
-                        if (infoStream.IsEnabled(HNSW_COMPONENT))
+                        if (infoStream.IsEnabled(HnswComponent))
                         {
-                            infoStream.Message(HNSW_COMPONENT, "not connected; no free nodes found");
+                            infoStream.Message(HnswComponent, "not connected; no free nodes found");
                         }
 
                         result = false;

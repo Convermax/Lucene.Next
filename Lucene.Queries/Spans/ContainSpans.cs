@@ -14,12 +14,12 @@ internal abstract class ContainSpans : ConjunctionSpans
 
     public override int StartPosition()
     {
-        return atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NO_MORE_POSITIONS : sourceSpans.StartPosition();
+        return atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NoMorePositions : sourceSpans.StartPosition();
     }
 
     public override int EndPosition()
     {
-        return atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NO_MORE_POSITIONS : sourceSpans.EndPosition();
+        return atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NoMorePositions : sourceSpans.EndPosition();
     }
 
     public override int Width()

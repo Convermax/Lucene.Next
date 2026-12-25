@@ -121,7 +121,7 @@ public class TestLongHeap : LuceneTestCase
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new LongHeap(-1));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new LongHeap(0));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new LongHeap(ArrayUtil.MAX_ARRAY_LENGTH));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new LongHeap(ArrayUtil.MaxArrayLength));
     }
 
     public virtual void TestUnbounded()

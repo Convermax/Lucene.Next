@@ -29,7 +29,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 
@@ -61,7 +61,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
     public virtual void TestInvalidAnalyzesToNothingOutput()
     {
         string testFile = "a => 1";
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, false);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Simple, false);
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
         ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
@@ -76,7 +76,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
     public virtual void TestInvalidAnalyzesToNothingInput()
     {
         string testFile = "1 => a";
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, false);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Simple, false);
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
         ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
@@ -121,7 +121,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
     public virtual void TestEscapedStuff()
     {
         string testFile = "a\\=>a => b\\=>b\n" + "a\\,a => b\\,b";
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Keyword, false);
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
         parser.Parse(new StringReader(testFile));
         SynonymMap map = parser.Build();
@@ -137,7 +137,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.KEYWORD, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Keyword, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, false));
         }
 
@@ -167,7 +167,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 
@@ -197,7 +197,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
         }
 

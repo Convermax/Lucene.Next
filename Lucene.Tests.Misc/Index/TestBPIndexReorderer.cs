@@ -39,7 +39,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         Document doc = new Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);
-        StringField bodyField = new StringField("body", "", Field.Store.NO);
+        StringField bodyField = new StringField("body", "", Field.Store.No);
         doc.Add(bodyField);
         idField.SetStringValue("1");
         bodyField.SetStringValue("lucene");
@@ -188,13 +188,13 @@ public class TestBPIndexReorderer : LuceneTestCase
             Document doc = new Document();
             doc.Add(new StoredField("parent_id", parentID));
             doc.Add(new StoredField("child_id", Convert.ToString(i)));
-            doc.Add(new StringField("body", values[i], Field.Store.NO));
+            doc.Add(new StringField("body", values[i], Field.Store.No));
             docs.Add(doc);
         }
 
         Document parentDoc = new Document();
         parentDoc.Add(new StoredField("id", parentID));
-        parentDoc.Add(new StringField("body", values[values.Length - 1], Field.Store.NO));
+        parentDoc.Add(new StringField("body", values[values.Length - 1], Field.Store.No));
         docs.Add(parentDoc);
         return docs;
     }
@@ -207,7 +207,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         Document doc = new Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);
-        TextField bodyField = new TextField("body", "", Field.Store.NO);
+        TextField bodyField = new TextField("body", "", Field.Store.No);
         doc.Add(bodyField);
         idField.SetStringValue("1");
         bodyField.SetStringValue("apache lucene");
@@ -328,7 +328,7 @@ public class TestBPIndexReorderer : LuceneTestCase
                 int termNum = AtLeast(100);
                 IList<Entry> entryList = new List<Entry>();
                 string fileName;
-                using (IndexOutput @out = directory.CreateTempOutput("testForwardIndexSorter", "sort", IOContext.DEFAULT))
+                using (IndexOutput @out = directory.CreateTempOutput("testForwardIndexSorter", "sort", IOContext.Default))
                 {
                     for (int termId = 0; termId < termNum; termId++)
                     {

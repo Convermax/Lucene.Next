@@ -17,7 +17,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
 
-[Execution(value: ExecutionMode.SAME_THREAD, reason: "single-threaded.")]
+[Execution(value: ExecutionMode.SameThread, reason: "single-threaded.")]
 public class TestLuceneTestCaseJupiter
 {
     /// <summary>
@@ -28,13 +28,13 @@ public class TestLuceneTestCaseJupiter
     {
         internal enum Pointcut
         {
-            BEFORE_ALL,
-            BEFORE_EACH,
-            TEST_NORMAL,
-            TEST_DYNAMIC,
-            TEST_PARAMETERIZED,
-            AFTER_EACH,
-            AFTER_ALL
+            BeforeAll,
+            BeforeEach,
+            TestNormal,
+            TestDynamic,
+            TestParameterized,
+            AfterEach,
+            AfterAll
         }
 
         internal static Dictionary<Pointcut, Executable> pointcuts;
@@ -49,19 +49,19 @@ public class TestLuceneTestCaseJupiter
         [BeforeAll]
         internal static void BeforeAll()
         {
-            Call(Pointcut.BEFORE_ALL);
+            Call(Pointcut.BeforeAll);
         }
 
         [BeforeEach]
         internal virtual void BeforeEach()
         {
-            Call(Pointcut.BEFORE_EACH);
+            Call(Pointcut.BeforeEach);
         }
 
         [Test]
         internal virtual void NormalTestMethod()
         {
-            Call(Pointcut.TEST_NORMAL);
+            Call(Pointcut.TestNormal);
         }
 
         [TestFactory]
@@ -69,7 +69,7 @@ public class TestLuceneTestCaseJupiter
         {
             return Stream.Of(DynamicTest.DynamicTest("dynamicTest", (() =>
             {
-                Call(Pointcut.TEST_DYNAMIC);
+                Call(Pointcut.TestDynamic);
             })));
         }
 
@@ -77,19 +77,19 @@ public class TestLuceneTestCaseJupiter
         [ValueSource(strings: new[] { "a" })]
         internal virtual void TemplateTest(string unused)
         {
-            Call(Pointcut.TEST_PARAMETERIZED);
+            Call(Pointcut.TestParameterized);
         }
 
         [AfterEach]
         internal virtual void AfterEach()
         {
-            Call(Pointcut.AFTER_EACH);
+            Call(Pointcut.AfterEach);
         }
 
         [AfterAll]
         internal static void AfterAll()
         {
-            Call(Pointcut.AFTER_ALL);
+            Call(Pointcut.AfterAll);
         }
     }
 
@@ -103,7 +103,7 @@ public class TestLuceneTestCaseJupiter
         [Test]
         public virtual void TestRandomParameterInjected()
         {
-            TestKitBuilder(typeof(T1)).ConfigurationParameter(SysProps.TESTS_SEED.propertyKey, "dead:beef:cafe").Execute().AllEvents().AssertThatEvents().DoNotHave(Event(FinishedWithFailure()));
+            TestKitBuilder(typeof(T1)).ConfigurationParameter(SysProps.TestsSeed.propertyKey, "dead:beef:cafe").Execute().AllEvents().AssertThatEvents().DoNotHave(Event(FinishedWithFailure()));
         }
 
         internal class T1 : LuceneTestCaseJupiter
@@ -275,7 +275,7 @@ public class TestLuceneTestCaseJupiter
         [Test]
         internal virtual void TestFailIfDirectoryNotClosed()
         {
-            TestKitBuilder(typeof(LeakyDirectorySuite)).Execute().AllEvents().AssertThatEvents().HaveAtLeast(1, Event(FinishedWithFailure(InstanceOf(typeof(InvalidOperationException)), Message(((msg) => msg.Contains(AssertDirectoryClosed.MSG_PREFIX))))));
+            TestKitBuilder(typeof(LeakyDirectorySuite)).Execute().AllEvents().AssertThatEvents().HaveAtLeast(1, Event(FinishedWithFailure(InstanceOf(typeof(InvalidOperationException)), Message(((msg) => msg.Contains(AssertDirectoryClosed.MsgPrefix))))));
         }
 
         internal class LeakyDirectorySuite : LuceneTestCaseJupiter
@@ -299,7 +299,7 @@ public class TestLuceneTestCaseJupiter
                 return DynamicTest.DynamicTest(pointcut.Name(), (() =>
                 {
                     string testOutput = CollectOutputFrom(Map.Of(pointcut, Assertions.Fail()));
-                    Assertions.AssertThat(testOutput).Contains(LuceneTestCaseJupiter.PrintReproduceInfoExtension.TEST_REPRO_LEAD).Contains(LuceneTestCaseJupiter.PrintReproduceInfoExtension.TEST_ENV_LEAD);
+                    Assertions.AssertThat(testOutput).Contains(LuceneTestCaseJupiter.PrintReproduceInfoExtension.TestReproLead).Contains(LuceneTestCaseJupiter.PrintReproduceInfoExtension.TestEnvLead);
                 }));
             }));
         }
@@ -315,7 +315,7 @@ public class TestLuceneTestCaseJupiter
                     {
                         Assumptions.AssumeTrue(false);
                     })));
-                    Assertions.AssertThat(testOutput).DoesNotContain(LuceneTestCaseJupiter.PrintReproduceInfoExtension.TEST_REPRO_LEAD).DoesNotContain(LuceneTestCaseJupiter.PrintReproduceInfoExtension.TEST_ENV_LEAD);
+                    Assertions.AssertThat(testOutput).DoesNotContain(LuceneTestCaseJupiter.PrintReproduceInfoExtension.TestReproLead).DoesNotContain(LuceneTestCaseJupiter.PrintReproduceInfoExtension.TestEnvLead);
                 }));
             }));
         }
@@ -326,13 +326,13 @@ public class TestLuceneTestCaseJupiter
             try
             {
                 using (var baos = new System.IO.MemoryStream())
-                using (var pw = new System.IO.Stream(baos, true, StandardCharsets.UTF_8))
+                using (var pw = new System.IO.Stream(baos, true, StandardCharsets.Utf8))
                 {
                     CallAtPointcut.pointcuts = callables;
                     LuceneTestCaseJupiter.PrintReproduceInfoExtension.debugStream = pw;
                     TestKitBuilder(typeof(CallAtPointcut)).Execute();
                     pw.Flush();
-                    testOutput = baos.ToString(StandardCharsets.UTF_8);
+                    testOutput = baos.ToString(StandardCharsets.Utf8);
                 }
             }
             finally

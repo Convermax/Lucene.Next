@@ -34,7 +34,7 @@ internal sealed class MultiSorter
                 parents[j] = BitSet.Of(parentDocs, codecReader.MaxDoc());
             }
 
-            if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Version.LUCENE_10_0_0.major)
+            if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Version.Lucene10_0_0.major)
             {
                 throw new CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + metaData.createdVersionMajor, "IndexingChain");
             }
@@ -70,7 +70,7 @@ internal sealed class MultiSorter
         PackedLongValues.Builder[] builders = new PackedLongValues.Builder[leafCount];
         for (int i = 0; i < leafCount; i++)
         {
-            builders[i] = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
+            builders[i] = PackedLongValues.MonotonicBuilder(PackedInts.Compact);
         }
 
         // Only live documents take part in the ordering. A deleted document keeps its slot in the

@@ -21,7 +21,7 @@ public class ClassicFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "classic";
+    public static readonly string Name = "classic";
     /// <summary>
     /// Creates a new ClassicFilterFactory
     /// </summary>

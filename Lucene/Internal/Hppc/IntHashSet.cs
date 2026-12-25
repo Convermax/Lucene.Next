@@ -19,7 +19,7 @@ namespace Lucene.Internal.Hppc;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class IntHashSet : IEnumerable<IntCursor>, IAccountable, ICloneable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntHashSet));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntHashSet));
     /// <summary>
     /// The hash array holding keys.
     /// </summary>
@@ -53,7 +53,7 @@ public class IntHashSet : IEnumerable<IntCursor>, IAccountable, ICloneable
     /// <summary>
     /// New instance with sane defaults.
     /// </summary>
-    public IntHashSet() : this(DEFAULT_EXPECTED_ELEMENTS)
+    public IntHashSet() : this(DefaultExpectedElements)
     {
     }
 
@@ -62,7 +62,7 @@ public class IntHashSet : IEnumerable<IntCursor>, IAccountable, ICloneable
     /// </summary>
     /// <param name = "expectedElements">The expected number of elements guaranteed not to cause a rehash
     ///     (inclusive).</param>
-    public IntHashSet(int expectedElements) : this(expectedElements, DEFAULT_LOAD_FACTOR)
+    public IntHashSet(int expectedElements) : this(expectedElements, DefaultLoadFactor)
     {
     }
 
@@ -76,7 +76,7 @@ public class IntHashSet : IEnumerable<IntCursor>, IAccountable, ICloneable
     public IntHashSet(int expectedElements, double loadFactor)
     {
         this.loadFactor = VerifyLoadFactor(loadFactor);
-        iterationSeed = ITERATION_SEED.IncrementAndGet();
+        iterationSeed = IterationSeed.IncrementAndGet();
         EnsureCapacity(expectedElements);
     }
 
@@ -334,7 +334,7 @@ public class IntHashSet : IEnumerable<IntCursor>, IAccountable, ICloneable
         assigned = 0;
         hasEmptyKey = false;
         keys = null;
-        EnsureCapacity(DEFAULT_EXPECTED_ELEMENTS);
+        EnsureCapacity(DefaultExpectedElements);
     }
 
     public virtual bool IsEmpty()
@@ -415,7 +415,7 @@ public class IntHashSet : IEnumerable<IntCursor>, IAccountable, ICloneable
             IntHashSet cloned = (IntHashSet)base.MemberwiseClone();
             cloned.keys = (int[])keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
-            cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
+            cloned.iterationSeed = IterationSeed.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
@@ -431,7 +431,7 @@ public class IntHashSet : IEnumerable<IntCursor>, IAccountable, ICloneable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(keys);
+        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys);
     }
 
     /// <summary>
@@ -689,7 +689,7 @@ public class IntHashSet : IEnumerable<IntCursor>, IAccountable, ICloneable
     /// </summary>
     protected virtual double VerifyLoadFactor(double loadFactor)
     {
-        CheckLoadFactor(loadFactor, MIN_LOAD_FACTOR, MAX_LOAD_FACTOR);
+        CheckLoadFactor(loadFactor, MinLoadFactor, MaxLoadFactor);
         return loadFactor;
     }
 

@@ -176,8 +176,8 @@ internal static class Group4TextsTime
     private static void CheckStringUtilsFormat(CheckOut @out)
     {
         @out.Section("StringUtilsFormat");
-        var root = Locale.ROOT;
-        var us = Locale.US;
+        var root = Locale.Root;
+        var us = Locale.Us;
         var tr = CultureInfo.GetCultureInfo("tr-TR");
 
         string[][] eqPairs =
@@ -351,8 +351,8 @@ internal static class Group4TextsTime
     private static void CheckDecimalNumberFormat(CheckOut @out)
     {
         @out.Section("DecimalNumberFormat");
-        var root = Locale.ROOT;
-        var us = Locale.US;
+        var root = Locale.Root;
+        var us = Locale.Us;
         DecimalFormatSymbols rootSym = DecimalFormatSymbols.GetInstance(root);
 
         string[] patterns = ["000000", "00000000000000000000", "0.00", "#,##0.##", "0.###"];
@@ -410,7 +410,7 @@ internal static class Group4TextsTime
         TimeZoneInfo gmt = TimeZoneInfo.FindSystemTimeZoneById("GMT");
         TimeZoneInfo p2 = TimeZoneInfo.CreateCustomTimeZone("GMT+02:00", TimeSpan.FromHours(2), "GMT+02:00", "GMT+02:00");
 
-        var sdfGmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT);
+        var sdfGmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.Root);
         sdfGmt.SetTimeZone(gmt);
         DateTime d0 = 1700000000000L.AsMsDateTime();
         @out.Line("sdf.gmtFmt", sdfGmt.Format(d0));
@@ -423,20 +423,20 @@ internal static class Group4TextsTime
         @out.Line("sdf.p2Parse", @out.CatchVal(() => sdfClone.Parse("2023-11-15 00:13:20"), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
         @out.Line("sdf.origUnchanged", sdfGmt.Format(d0));
 
-        var sdfMs = new SimpleDateFormat("yyyyMMddHHmmssfff", Locale.ROOT);
+        var sdfMs = new SimpleDateFormat("yyyyMMddHHmmssfff", Locale.Root);
         sdfMs.SetTimeZone(gmt);
         @out.Line("sdf.msFmt", sdfMs.Format(1075846136333L.AsMsDateTime()));
         @out.Count(4);
 
-        Calendar cal = Calendar.GetInstance(gmt, Locale.ROOT);
+        Calendar cal = Calendar.GetInstance(gmt, Locale.Root);
         cal.Clear();
         @out.Line("cal.clear", cal.GetTimeInMillis());
         cal.Set(2024, 2, 31, 14, 15, 16);
-        cal[Calendar.MILLISECOND] = 789;
+        cal[Calendar.Millisecond] = 789;
         @out.Line("cal.set", cal.GetTimeInMillis());
-        cal[Calendar.MONTH] = 1;
+        cal[Calendar.Month] = 1;
         @out.Line("cal.rolloverFeb", cal.GetTimeInMillis());
-        cal[Calendar.DAY_OF_MONTH] = 1;
+        cal[Calendar.DayOfMonth] = 1;
         @out.Line("cal.day1", cal.GetTimeInMillis());
         @out.Count(4);
 
@@ -446,17 +446,17 @@ internal static class Group4TextsTime
         {
             long t = Math.Abs(rng.NextLong() % maxMs);
             cal.SetTimeInMillis(t);
-            cal[Calendar.MILLISECOND] = 0;
+            cal[Calendar.Millisecond] = 0;
             @out.Mix(cal.GetTimeInMillis());
-            cal[Calendar.SECOND] = 0;
+            cal[Calendar.Second] = 0;
             @out.Mix(cal.GetTimeInMillis());
-            cal[Calendar.MINUTE] = 0;
+            cal[Calendar.Minute] = 0;
             @out.Mix(cal.GetTimeInMillis());
-            cal[Calendar.HOUR_OF_DAY] = 0;
+            cal[Calendar.HourOfDay] = 0;
             @out.Mix(cal.GetTimeInMillis());
-            cal[Calendar.DAY_OF_MONTH] = 1;
+            cal[Calendar.DayOfMonth] = 1;
             @out.Mix(cal.GetTimeInMillis());
-            cal[Calendar.MONTH] = 0;
+            cal[Calendar.Month] = 0;
             @out.Mix(cal.GetTimeInMillis());
             @out.Count(6);
         }
@@ -515,8 +515,8 @@ internal static class Group4TextsTime
 
         TimeUnit[] units =
         [
-            TimeUnit.NANOSECONDS, TimeUnit.MILLISECONDS, TimeUnit.SECONDS,
-            TimeUnit.MINUTES, TimeUnit.HOURS, TimeUnit.DAYS,
+            TimeUnit.Nanoseconds, TimeUnit.Milliseconds, TimeUnit.Seconds,
+            TimeUnit.Minutes, TimeUnit.Hours, TimeUnit.Days,
         ];
         long[] edges =
         [
@@ -552,7 +552,7 @@ internal static class Group4TextsTime
             @out.Mix(dst.Convert(rng.NextLong(), src));
             @out.Count();
         }
-        @out.Line("tu.nullSrc", @out.Catch(() => TimeUnit.SECONDS.Convert(1, null!)));
+        @out.Line("tu.nullSrc", @out.Catch(() => TimeUnit.Seconds.Convert(1, null!)));
         @out.DigestLine("timeUnit");
 
         @out.Line("tu.str", string.Join(",", units.Select(u => u.ToString())));
@@ -564,8 +564,8 @@ internal static class Group4TextsTime
         @out.Line("ft.trim2", new FileTime(DateTimeOffset.FromUnixTimeMilliseconds(1700000000120L).UtcDateTime).ToString());
         @out.Line("ft.ns", new FileTime(DateTimeOffset.FromUnixTimeSeconds(1700000000L).UtcDateTime.AddTicks(1234567)).ToString());
         @out.Line("cs.utf8", new Charset(Encoding.UTF8).ToString());
-        @out.Line("loc.us", new Locale(Locale.US).ToString());
-        @out.Line("loc.root", new Locale(Locale.ROOT).ToString());
+        @out.Line("loc.us", new Locale(Locale.Us).ToString());
+        @out.Line("loc.root", new Locale(Locale.Root).ToString());
         @out.Count(11);
 
         @out.EndSection("DurationTimeUnit");
@@ -574,9 +574,9 @@ internal static class Group4TextsTime
     private sealed class SimpleCharIter(string s) : CharacterIterator
     {
         private int idx;
-        public override char Current() => idx >= s.Length ? DONE : s[idx];
-        public override char First() { idx = 0; return s.Length == 0 ? DONE : s[0]; }
-        public override char Next() { idx++; return idx >= s.Length ? DONE : s[idx]; }
+        public override char Current() => idx >= s.Length ? Done : s[idx];
+        public override char First() { idx = 0; return s.Length == 0 ? Done : s[0]; }
+        public override char Next() { idx++; return idx >= s.Length ? Done : s[idx]; }
         public override int GetBeginIndex() => 0;
         public override int GetEndIndex() => s.Length;
     }
@@ -586,7 +586,7 @@ internal static class Group4TextsTime
         bi.SetText(text);
         var sb = new StringBuilder();
         sb.Append(bi.Current());
-        for (int b = bi.Next(); b != BreakIterator.DONE; b = bi.Next())
+        for (int b = bi.Next(); b != BreakIterator.Done; b = bi.Next())
             sb.Append(',').Append(b);
         return sb.ToString();
     }
@@ -594,8 +594,8 @@ internal static class Group4TextsTime
     private static void CheckBreakIterator(CheckOut @out)
     {
         @out.Section("BreakIterator");
-        BreakIterator sent = BreakIterator.GetSentenceInstance(Locale.ROOT);
-        BreakIterator word = BreakIterator.GetWordInstance(Locale.ROOT);
+        BreakIterator sent = BreakIterator.GetSentenceInstance(Locale.Root);
+        BreakIterator word = BreakIterator.GetWordInstance(Locale.Root);
 
         string[] sTests =
         [
@@ -626,7 +626,7 @@ internal static class Group4TextsTime
         sent.SetText(new SimpleCharIter("A. B."));
         var cib = new StringBuilder();
         cib.Append(sent.Current());
-        for (int b = sent.Next(); b != BreakIterator.DONE; b = sent.Next()) cib.Append(',').Append(b);
+        for (int b = sent.Next(); b != BreakIterator.Done; b = sent.Next()) cib.Append(',').Append(b);
         @out.Line("sent.charIter", cib.ToString());
 
         string[] wTests = ["", "hello world", "foo123 bar!", "a+b=c\r\nd"];

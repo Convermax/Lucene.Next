@@ -20,9 +20,9 @@ namespace Lucene.Search;
 /// </summary>
 public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
 {
-    private static readonly string FIELD = "vector";
-    private static readonly int DIMS = 8;
-    private static readonly VectorSimilarityFunction SIMILARITY = VectorSimilarityFunction.DOT_PRODUCT;
+    private static readonly string FieldName = "vector";
+    private static readonly int Dims = 8;
+    private static readonly VectorSimilarityFunction similarity = VectorSimilarityFunction.DotProduct;
 
     public virtual void TestFloat16RescoringPrefetchesRawVectors()
     {
@@ -44,10 +44,10 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
                     for (int i = 0; i < perSegment; i++)
                     {
                         int id = s * perSegment + i;
-                        short[] vector = TestVectorUtil.RandomVectorFloat16(DIMS);
+                        short[] vector = TestVectorUtil.RandomVectorFloat16(Dims);
                         Document doc = new Document();
-                        doc.Add(new IntField("id", id, Field.Store.YES));
-                        doc.Add(new KnnFloat16VectorField(FIELD, vector, SIMILARITY));
+                        doc.Add(new IntField("id", id, Field.Store.Yes));
+                        doc.Add(new KnnFloat16VectorField(FieldName, vector, similarity));
                         writer.AddDocument(doc);
                         vectors.Put(id, vector);
                     }
@@ -59,16 +59,16 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                short[] target = TestVectorUtil.RandomVectorFloat16(DIMS);
+                short[] target = TestVectorUtil.RandomVectorFloat16(Dims);
                 int k = 10;
                 int shortlist = k * 5;
 
                 // Baseline: the first-phase query alone must not touch the raw vectors at all.
-                KnnFloat16VectorQuery knnQuery = new KnnFloat16VectorQuery(FIELD, target, shortlist);
+                KnnFloat16VectorQuery knnQuery = new KnnFloat16VectorQuery(FieldName, target, shortlist);
                 searcher.Search(knnQuery, shortlist);
                 int afterFirstPhase = dir.PrefetchCount(".vec");
 
-                Query rescored = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, target, FIELD, k);
+                Query rescored = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, target, FieldName, k);
                 TopDocs topDocs = searcher.Search(rescored, k);
 
                 int prefetched = dir.PrefetchCount(".vec") - afterFirstPhase;
@@ -85,7 +85,7 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
                     int id = doc.GetField("id").NumericValue().IntValue();
                     short[] docVector = vectors.GetValueOrDefault(id);
                     AssertNotNull("vector for id " + id + " not found", docVector);
-                    AssertEquals("score does not match full-precision similarity for id " + id, SIMILARITY.Compare(target, docVector), scoreDoc.score, 1e-5);
+                    AssertEquals("score does not match full-precision similarity for id " + id, similarity.Compare(target, docVector), scoreDoc.score, 1e-5);
                 }
             }
         }

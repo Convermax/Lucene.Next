@@ -22,13 +22,13 @@ public class FSTTermsReader : FieldsProducer
     private readonly IndexInput fstTermsInput;
     public FSTTermsReader(SegmentReadState state, PostingsReaderBase postingsReader)
     {
-        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, FSTTermsWriter.TERMS_EXTENSION);
+        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, FSTTermsWriter.TermsExtension);
         this.postingsReader = postingsReader;
-        this.fstTermsInput = state.directory.OpenInput(termsFileName, state.context.WithHints(FileTypeHint.DATA, PreloadHint.INSTANCE));
+        this.fstTermsInput = state.directory.OpenInput(termsFileName, state.context.WithHints(FileTypeHint.Data, PreloadHint.Instance));
         IndexInput @in = this.fstTermsInput;
         try
         {
-            CodecUtil.CheckIndexHeader(@in, FSTTermsWriter.TERMS_CODEC_NAME, FSTTermsWriter.TERMS_VERSION_START, FSTTermsWriter.TERMS_VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.CheckIndexHeader(@in, FSTTermsWriter.TermsCodecName, FSTTermsWriter.TermsVersionStart, FSTTermsWriter.TermsVersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
             CodecUtil.ChecksumEntireFile(@in);
             this.postingsReader.Init(@in, state);
             SeekDir(@in);
@@ -41,7 +41,7 @@ public class FSTTermsReader : FieldsProducer
                 long numTerms = @in.ReadVLong();
                 long sumTotalTermFreq = @in.ReadVLong();
                 // if frequencies are omitted, sumTotalTermFreq=sumDocFreq and we only write one value
-                long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.DOCS ? sumTotalTermFreq : @in.ReadVLong();
+                long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.Docs ? sumTotalTermFreq : @in.ReadVLong();
                 int docCount = @in.ReadVInt();
                 TermsReader current = new TermsReader(fieldInfo, @in, numTerms, sumTotalTermFreq, sumDocFreq, docCount, this);
                 TermsReader previous = fields.Put(fieldInfo.name, current);
@@ -146,17 +146,17 @@ public class FSTTermsReader : FieldsProducer
 
         public override bool HasFreqs()
         {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
         }
 
         public override bool HasOffsets()
         {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         }
 
         public override bool HasPositions()
         {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         }
 
         public override bool HasPayloads()
@@ -191,7 +191,7 @@ public class FSTTermsReader : FieldsProducer
 
         public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
-            if (compiled.type != CompiledAutomaton.AutomatonType.NORMAL)
+            if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
             {
                 throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
             }
@@ -325,7 +325,7 @@ public class FSTTermsReader : FieldsProducer
                     seekPending = false;
                     TermsEnum.SeekStatus status = SeekCeil(term);
                     // must positioned on valid term
-                    if (Asserts.Enabled && !(status == SeekStatus.FOUND))
+                    if (Asserts.Enabled && !(status == SeekStatus.Found))
                         throw new InvalidOperationException("status==SeekStatus.FOUND");
                 }
 
@@ -344,11 +344,11 @@ public class FSTTermsReader : FieldsProducer
                 UpdateEnum(fstEnum.SeekCeil(target));
                 if (term == null)
                 {
-                    return SeekStatus.END;
+                    return SeekStatus.End;
                 }
                 else
                 {
-                    return term.Equals(target) ? SeekStatus.FOUND : SeekStatus.NOT_FOUND;
+                    return term.Equals(target) ? SeekStatus.Found : SeekStatus.NotFound;
                 }
             }
 
@@ -497,11 +497,11 @@ public class FSTTermsReader : FieldsProducer
                 LoadMetaData();
                 if (term == null)
                 {
-                    return SeekStatus.END;
+                    return SeekStatus.End;
                 }
                 else
                 {
-                    return term.Get().Equals(target) ? SeekStatus.FOUND : SeekStatus.NOT_FOUND;
+                    return term.Get().Equals(target) ? SeekStatus.Found : SeekStatus.NotFound;
                 }
             }
 
@@ -757,7 +757,7 @@ public class FSTTermsReader : FieldsProducer
             {
                 if (level + 1 == stack.Length)
                 {
-                    Frame[] temp = new Frame[ArrayUtil.Oversize(level + 2, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+                    Frame[] temp = new Frame[ArrayUtil.Oversize(level + 2, RamUsageEstimator.NumBytesObjectRef)];
                     Array.Copy(stack, 0, temp, 0, stack.Length);
                     for (int i = stack.Length; i < temp.Length; i++)
                     {

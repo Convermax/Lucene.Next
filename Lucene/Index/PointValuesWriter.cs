@@ -21,14 +21,14 @@ internal class PointValuesWriter
     private int numDocs;
     private int lastDocID = -1;
     private readonly int packedBytesLength;
-    private static readonly int POINTS_BUFFER_INT_VALUES = SharedIndexingScratch.BYTES_SCRATCH_SIZE / sizeof(int);
-    private static readonly int POINTS_BUFFER_LONG_VALUES = SharedIndexingScratch.BYTES_SCRATCH_SIZE / sizeof(long);
+    private static readonly int PointsBufferIntValues = SharedIndexingScratch.BytesScratchSize / sizeof(int);
+    private static readonly int PointsBufferLongValues = SharedIndexingScratch.BytesScratchSize / sizeof(long);
     static PointValuesWriter()
     {
-        // If Lucene ever supports packed points > BYTES_SCRATCH_SIZE either the buffer needs to be
+        // If Lucene ever supports packed points > BytesScratchSize either the buffer needs to be
         // increased or a fallback indexing code-path bypassing the buffer needs to be added.
-        if (Asserts.Enabled && !(SharedIndexingScratch.BYTES_SCRATCH_SIZE >= PointValues.MAX_NUM_BYTES * BKDConfig.MAX_DIMS))
-            throw new InvalidOperationException("BYTES_SCRATCH_SIZE=" + SharedIndexingScratch.BYTES_SCRATCH_SIZE + " must be >= MAX_NUM_BYTES * MAX_DIMS=" + (PointValues.MAX_NUM_BYTES * BKDConfig.MAX_DIMS));
+        if (Asserts.Enabled && !(SharedIndexingScratch.BytesScratchSize >= PointValues.MaxNumBytes * BKDConfig.MaxDims))
+            throw new InvalidOperationException("BYTES_SCRATCH_SIZE=" + SharedIndexingScratch.BytesScratchSize + " must be >= MAX_NUM_BYTES * MAX_DIMS=" + (PointValues.MaxNumBytes * BKDConfig.MaxDims));
     }
 
     internal PointValuesWriter(Counter bytesUsed, FieldInfo fieldInfo, SharedIndexingScratch sharedScratch)
@@ -89,7 +89,7 @@ internal class PointValuesWriter
         int remaining = size;
         while (remaining > 0)
         {
-            int chunk = Math.Min(POINTS_BUFFER_INT_VALUES, remaining);
+            int chunk = Math.Min(PointsBufferIntValues, remaining);
             cursor.FillIntPoints(buffer, 0, chunk);
             bytesOut.WriteBytes(buffer, 0, chunk * sizeof(int));
             remaining -= chunk;
@@ -112,7 +112,7 @@ internal class PointValuesWriter
         int remaining = size;
         while (remaining > 0)
         {
-            int chunk = Math.Min(POINTS_BUFFER_LONG_VALUES, remaining);
+            int chunk = Math.Min(PointsBufferLongValues, remaining);
             cursor.FillLongPoints(buffer, 0, chunk);
             bytesOut.WriteBytes(buffer, 0, chunk * sizeof(long));
             remaining -= chunk;
@@ -131,7 +131,7 @@ internal class PointValuesWriter
 
         long ramBefore = ReserveDenseRange(firstDocID, size);
         int width = packedBytesLength;
-        int perChunk = SharedIndexingScratch.BYTES_SCRATCH_SIZE / width;
+        int perChunk = SharedIndexingScratch.BytesScratchSize / width;
         byte[] buffer = sharedScratch.BytesScratch();
         int remaining = size;
         while (remaining > 0)

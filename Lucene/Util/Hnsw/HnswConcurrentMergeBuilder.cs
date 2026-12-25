@@ -17,13 +17,13 @@ namespace Lucene.Util.Hnsw;
 public class HnswConcurrentMergeBuilder : IHnswBuilder
 {
     // Number of vectors the worker handles sequentially at one batch.
-    private static readonly int DEFAULT_BATCH_SIZE = 2048;
+    private static readonly int DefaultBatchSize = 2048;
 
     // Number of disconnected nodes a repair worker claims at a time.
-    private static readonly int REPAIR_BATCH_SIZE = 64;
+    private static readonly int RepairBatchSize = 64;
 
     // number of batches each worker should get, at least, in a phase of a join
-    private static readonly int MIN_JOIN_BATCHES = 16;
+    private static readonly int MinJoinBatches = 16;
 
     private readonly TaskExecutor taskExecutor;
     private readonly ConcurrentMergeWorker[] workers;
@@ -94,9 +94,9 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
         }
 
         long mergeStartTimeNs = JavaSystem.NanoTime();
-        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        if (infoStream.IsEnabled(HnswComponent))
         {
-            infoStream.Message(HNSW_COMPONENT, "build graph from " + maxOrd + " vectors, with " + workers.Length + " workers");
+            infoStream.Message(HnswComponent, "build graph from " + maxOrd + " vectors, with " + workers.Length + " workers");
         }
 
         AtomicInt64 cumulativeWorkTimeNs = new AtomicInt64();
@@ -137,16 +137,16 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
 
         long plansStartNs = JavaSystem.NanoTime();
         JoinPlan[] plans = tasks.IsEmpty() ? new JoinPlan[0] : taskExecutor.InvokeAll(tasks).SubList(firstPlan, tasks.Count).ToArray();
-        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        if (infoStream.IsEnabled(HnswComponent))
         {
             if (prunedGraph != null)
             {
-                infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "repaired reused graph: {0} nodes in {1:F2} ms with {2} workers, {3:F2} ms rebalance", repairedNodes, repairNs / 1_000_000.0, workers.Length, rebalanceNs.Get() / 1_000_000.0));
+                infoStream.Message(HnswComponent, String.Format(Locale.Root, "repaired reused graph: {0} nodes in {1:F2} ms with {2} workers, {3:F2} ms rebalance", repairedNodes, repairNs / 1_000_000.0, workers.Length, rebalanceNs.Get() / 1_000_000.0));
             }
 
             if (plans.Length > 0)
             {
-                infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "computed the join sets of {0} graphs in {1:F2} ms", plans.Length, (JavaSystem.NanoTime() - plansStartNs) / 1_000_000.0));
+                infoStream.Message(HnswComponent, String.Format(Locale.Root, "computed the join sets of {0} graphs in {1:F2} ms", plans.Length, (JavaSystem.NanoTime() - plansStartNs) / 1_000_000.0));
             }
         }
         // join the other graphs into the base graph once it is repaired, as MergingHnswGraphBuilder
@@ -168,12 +168,12 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
         }
 
         taskExecutor.InvokeAll(futures);
-        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        if (infoStream.IsEnabled(HnswComponent))
         {
             double wallClockMs = (JavaSystem.NanoTime() - mergeStartTimeNs) / 1000000.0;
             double totalWorkerMs = cumulativeWorkTimeNs.Get() / 1000000.0;
             double effectiveConcurrency = wallClockMs > 0 ? totalWorkerMs / wallClockMs : 0;
-            infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "merge completed: {0} vectors, {1:F2} ms wall clock, {2:F2} ms cumulative worker time, {3:F2}x effective concurrency", maxOrd, wallClockMs, totalWorkerMs, effectiveConcurrency));
+            infoStream.Message(HnswComponent, String.Format(Locale.Root, "merge completed: {0} vectors, {1:F2} ms wall clock, {2:F2} ms cumulative worker time, {3:F2}x effective concurrency", maxOrd, wallClockMs, totalWorkerMs, effectiveConcurrency));
         }
 
         return GetCompletedGraph();
@@ -196,7 +196,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
             int size = joinSet.Length();
             RunInBatches(size, cumulativeWorkTimeNs, (worker, start, end) =>
             {
-                for (int u = joinSet.NextSetBit(start, end); u != NO_MORE_DOCS; u = u + 1 < end ? joinSet.NextSetBit(u + 1, end) : NO_MORE_DOCS)
+                for (int u = joinSet.NextSetBit(start, end); u != NoMoreDocs; u = u + 1 < end ? joinSet.NextSetBit(u + 1, end) : NoMoreDocs)
                 {
                     worker.AddJoinSetNode(plan.ordMap[u], inserted);
                 }
@@ -294,7 +294,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
     {
         // The phases of a join are short, so a worker that picks the last full-size batch would keep
         // the others idle for most of a phase. Smaller batches keep all workers busy until the end.
-        int batchSize = Math.Max(1, Math.Min(workers[0].batchSize, count / (workers.Length * MIN_JOIN_BATCHES)));
+        int batchSize = Math.Max(1, Math.Min(workers[0].batchSize, count / (workers.Length * MinJoinBatches)));
         AtomicInt32 progress = new AtomicInt32(0);
         IList<Callable<JavaVoid>> futures = new List<Callable<JavaVoid>>();
         foreach (ConcurrentMergeWorker worker in workers)
@@ -337,7 +337,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
             repairedNodes += total;
             // Use at most one task per worker and no more tasks than repair batches; each task
             // dynamically claims batches below.
-            int taskCount = Math.Min(workers.Length, MathUtils.CeilDiv(total, REPAIR_BATCH_SIZE));
+            int taskCount = Math.Min(workers.Length, MathUtils.CeilDiv(total, RepairBatchSize));
             AtomicInt32 repairProgress = new AtomicInt32(0);
             int repairLevel = level;
             IList<Callable<JavaVoid>> tasks = new List<Callable<JavaVoid>>(taskCount);
@@ -347,9 +347,9 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
                 tasks.Add(() =>
                 {
                     int from;
-                    while ((from = repairProgress.GetAndAdd(REPAIR_BATCH_SIZE)) < total)
+                    while ((from = repairProgress.GetAndAdd(RepairBatchSize)) < total)
                     {
-                        int length = Math.Min(REPAIR_BATCH_SIZE, total - from);
+                        int length = Math.Min(RepairBatchSize, total - from);
                         worker.FixDisconnectedNodes(new IntsRef(disconnectedNodes.ints, disconnectedNodes.offset + from, length), repairLevel, worker.scorer);
                     }
 
@@ -430,7 +430,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
         /// </summary>
         private readonly AtomicInt32 workProgress;
         private readonly BitSet initializedNodes;
-        internal int batchSize = DEFAULT_BATCH_SIZE;
+        internal int batchSize = DefaultBatchSize;
 
         /// <summary>
         /// The entry points of the search on level 0 for <see cref="AddJoinedNode"/>, reused
@@ -514,7 +514,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
         {
             eps.Clear();
             joinedGraph.Seek(0, u);
-            for (int v = joinedGraph.NextNeighbor(); v != NO_MORE_DOCS; v = joinedGraph.NextNeighbor())
+            for (int v = joinedGraph.NextNeighbor(); v != NoMoreDocs; v = joinedGraph.NextNeighbor())
             {
                 int neighbor = ordMap[v];
                 if (inserted.Contains(neighbor) == false)
@@ -588,7 +588,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
                 return nodeBuffer[upto];
             }
 
-            return NO_MORE_DOCS;
+            return NoMoreDocs;
         }
     }
 }

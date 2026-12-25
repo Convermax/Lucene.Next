@@ -305,13 +305,13 @@ public class TestSpellChecking : LuceneTestCase
         try
         {
             Dictionary dictionary = new Dictionary(affixStream, new List<Stream> { dictStream }, false, strategy);
-            speller = new Hunspell(dictionary, TimeoutPolicy.NO_TIMEOUT, () =>
+            speller = new Hunspell(dictionary, TimeoutPolicy.NoTimeout, () =>
             {
             });
             Suggester suggester = new Suggester(dictionary);
             suggesters.Put("default", suggester);
             suggesters.Put("caching", suggester.WithSuggestibleEntryCache());
-            if (dictionary.compoundRules == null && dictionary.compoundBegin == FLAG_UNSET && dictionary.compoundFlag == FLAG_UNSET)
+            if (dictionary.compoundRules == null && dictionary.compoundBegin == FlagUnset && dictionary.compoundFlag == FlagUnset)
             {
                 for (int n = 2; n <= 4; n++)
                 {
@@ -392,7 +392,7 @@ public class TestSpellChecking : LuceneTestCase
                 }
 
                 IList<AffixedWord> expanded = CheckExpansionGeneratesCorrectWords(speller, word, dic.ToString());
-                expanded.ForEach((w) => everythingGenerated.Add(w.GetWord().ToLowerCase(Locale.ROOT)));
+                expanded.ForEach((w) => everythingGenerated.Add(w.GetWord().ToLowerCase(Locale.Root)));
             }
         }
 
@@ -413,7 +413,7 @@ public class TestSpellChecking : LuceneTestCase
         }
 
         goodWords.RemoveAll(everythingGenerated);
-        goodWords.RemoveIf((s) => !s.Equals(s.ToLowerCase(Locale.ROOT)));
+        goodWords.RemoveIf((s) => !s.Equals(s.ToLowerCase(Locale.Root)));
         goodWords.RemoveIf((s) => speller.AnalyzeSimpleWord(s).IsEmpty());
         AssertTrue("Some *.good/sug words weren't generated: " + JavaText.Format(goodWords), goodWords.IsEmpty());
     }

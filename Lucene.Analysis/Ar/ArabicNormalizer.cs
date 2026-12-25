@@ -22,23 +22,23 @@ namespace Lucene.Analysis.Ar;
 /// </summary>
 internal class ArabicNormalizer
 {
-    internal const char ALEF = 'ا';
-    internal const char ALEF_MADDA = 'آ';
-    internal const char ALEF_HAMZA_ABOVE = 'أ';
-    internal const char ALEF_HAMZA_BELOW = 'إ';
-    internal const char YEH = 'ي';
-    internal const char DOTLESS_YEH = 'ى';
-    internal const char TEH_MARBUTA = 'ة';
-    internal const char HEH = 'ه';
-    internal const char TATWEEL = 'ـ';
-    internal const char FATHATAN = 'ً';
-    internal const char DAMMATAN = 'ٌ';
-    internal const char KASRATAN = 'ٍ';
-    internal const char FATHA = 'َ';
-    internal const char DAMMA = 'ُ';
-    internal const char KASRA = 'ِ';
-    internal const char SHADDA = 'ّ';
-    internal const char SUKUN = 'ْ';
+    internal const char Alef = 'ا';
+    internal const char AlefMadda = 'آ';
+    internal const char AlefHamzaAbove = 'أ';
+    internal const char AlefHamzaBelow = 'إ';
+    internal const char Yeh = 'ي';
+    internal const char DotlessYeh = 'ى';
+    internal const char TehMarbuta = 'ة';
+    internal const char Heh = 'ه';
+    internal const char Tatweel = 'ـ';
+    internal const char Fathatan = 'ً';
+    internal const char Dammatan = 'ٌ';
+    internal const char Kasratan = 'ٍ';
+    internal const char Fatha = 'َ';
+    internal const char Damma = 'ُ';
+    internal const char Kasra = 'ِ';
+    internal const char Shadda = 'ّ';
+    internal const char Sukun = 'ْ';
     /// <summary>
     /// Normalize an input buffer of Arabic text
     /// </summary>
@@ -51,26 +51,26 @@ internal class ArabicNormalizer
         {
             switch (s[i])
             {
-                case ALEF_MADDA:
-                case ALEF_HAMZA_ABOVE:
-                case ALEF_HAMZA_BELOW:
-                    s[i] = ALEF;
+                case AlefMadda:
+                case AlefHamzaAbove:
+                case AlefHamzaBelow:
+                    s[i] = Alef;
                     break;
-                case DOTLESS_YEH:
-                    s[i] = YEH;
+                case DotlessYeh:
+                    s[i] = Yeh;
                     break;
-                case TEH_MARBUTA:
-                    s[i] = HEH;
+                case TehMarbuta:
+                    s[i] = Heh;
                     break;
-                case TATWEEL:
-                case KASRATAN:
-                case DAMMATAN:
-                case FATHATAN:
-                case FATHA:
-                case DAMMA:
-                case KASRA:
-                case SHADDA:
-                case SUKUN:
+                case Tatweel:
+                case Kasratan:
+                case Dammatan:
+                case Fathatan:
+                case Fatha:
+                case Damma:
+                case Kasra:
+                case Shadda:
+                case Sukun:
                     len = Delete(s, i, len);
                     i--;
                     break;

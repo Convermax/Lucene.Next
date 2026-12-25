@@ -1471,7 +1471,7 @@ public class QueryParserTokenManager : IQueryParserConstants
                 error_after = curPos <= 1 ? "" : input_stream.GetImage();
             }
 
-            throw new TokenMgrError(EOFSeen, curLexState, error_line, error_column, error_after, curChar, TokenMgrError.LEXICAL_ERROR);
+            throw new TokenMgrError(EOFSeen, curLexState, error_line, error_column, error_after, curChar, TokenMgrError.LexicalError);
         }
     }
 
@@ -1589,7 +1589,7 @@ public class QueryParserTokenManager : IQueryParserConstants
     public virtual void SwitchTo(int lexState)
     {
         if (lexState >= 3 || lexState < 0)
-            throw new TokenMgrError("Error: Ignoring invalid lexical state : " + lexState + ". State unchanged.", TokenMgrError.INVALID_LEXICAL_STATE);
+            throw new TokenMgrError("Error: Ignoring invalid lexical state : " + lexState + ". State unchanged.", TokenMgrError.InvalidLexicalState);
         else
             curLexState = lexState;
     }

@@ -21,10 +21,10 @@ public class PatternParser
     internal List<object> exception;
     internal char hyphenChar;
     internal string errMsg;
-    internal const int ELEM_CLASSES = 1;
-    internal const int ELEM_EXCEPTIONS = 2;
-    internal const int ELEM_PATTERNS = 3;
-    internal const int ELEM_HYPHEN = 4;
+    internal const int ElemClasses = 1;
+    internal const int ElemExceptions = 2;
+    internal const int ElemPatterns = 3;
+    internal const int ElemHyphen = 4;
     public PatternParser()
     {
         token = new StringBuilder();
@@ -193,7 +193,7 @@ public class PatternParser
                     ?? throw new IOException("Missing embedded hyphenation.dtd");
             }
 
-            throw new SAXException(String.Format(Locale.ENGLISH, "External Entity resolving unsupported:  publicId=\"{0}\" systemId=\"{1}\"", null, absoluteUri?.AbsoluteUri));
+            throw new SAXException(String.Format(Locale.English, "External Entity resolving unsupported:  publicId=\"{0}\" systemId=\"{1}\"", null, absoluteUri?.AbsoluteUri));
         }
     }
 
@@ -374,7 +374,7 @@ public class PatternParser
             return new InputSource(typeof(PatternParser).GetResourceAsStream("hyphenation.dtd")!);
         }
 
-        throw new SAXException(String.Format(Locale.ENGLISH, "External Entity resolving unsupported:  publicId=\"{0}\" systemId=\"{1}\"", publicId, systemId));
+        throw new SAXException(String.Format(Locale.English, "External Entity resolving unsupported:  publicId=\"{0}\" systemId=\"{1}\"", publicId, systemId));
     }
 
     //
@@ -398,15 +398,15 @@ public class PatternParser
         }
         else if (local.Equals("classes"))
         {
-            currElement = ELEM_CLASSES;
+            currElement = ElemClasses;
         }
         else if (local.Equals("patterns"))
         {
-            currElement = ELEM_PATTERNS;
+            currElement = ElemPatterns;
         }
         else if (local.Equals("exceptions"))
         {
-            currElement = ELEM_EXCEPTIONS;
+            currElement = ElemExceptions;
             exception = new List<object>();
         }
         else if (local.Equals("hyphen"))
@@ -417,7 +417,7 @@ public class PatternParser
             }
 
             exception.Add(new Hyphen(attrs.GetValueOrDefaultNullable("pre"), attrs.GetValueOrDefaultNullable("no"), attrs.GetValueOrDefaultNullable("post")));
-            currElement = ELEM_HYPHEN;
+            currElement = ElemHyphen;
         }
 
         token.Length = 0;
@@ -436,31 +436,31 @@ public class PatternParser
             string word = token.ToString();
             switch (currElement)
             {
-                case ELEM_CLASSES:
+                case ElemClasses:
                     consumer.AddClass(word);
                     break;
-                case ELEM_EXCEPTIONS:
+                case ElemExceptions:
                     exception.Add(word);
                     exception = NormalizeException(exception);
                     consumer.AddException(GetExceptionWord(exception), new List<object>(exception));
                     break;
-                case ELEM_PATTERNS:
+                case ElemPatterns:
                     consumer.AddPattern(GetPattern(word), GetInterletterValues(word));
                     break;
-                case ELEM_HYPHEN:
+                case ElemHyphen:
                     // nothing to do
                     break;
             }
 
-            if (currElement != ELEM_HYPHEN)
+            if (currElement != ElemHyphen)
             {
                 token.Length = 0;
             }
         }
 
-        if (currElement == ELEM_HYPHEN)
+        if (currElement == ElemHyphen)
         {
-            currElement = ELEM_EXCEPTIONS;
+            currElement = ElemExceptions;
         }
         else
         {
@@ -481,16 +481,16 @@ public class PatternParser
             // System.out.println("\"" + word + "\"");
             switch (currElement)
             {
-                case ELEM_CLASSES:
+                case ElemClasses:
                     consumer.AddClass(word);
                     break;
-                case ELEM_EXCEPTIONS:
+                case ElemExceptions:
                     exception.Add(word);
                     exception = NormalizeException(exception);
                     consumer.AddException(GetExceptionWord(exception), new List<object>(exception));
                     exception.Clear();
                     break;
-                case ELEM_PATTERNS:
+                case ElemPatterns:
                     consumer.AddPattern(GetPattern(word), GetInterletterValues(word));
                     break;
             }

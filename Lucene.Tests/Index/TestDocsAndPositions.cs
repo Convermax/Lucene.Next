@@ -27,7 +27,7 @@ public class TestDocsAndPositions : LuceneTestCase
         for (int i = 0; i < 39; i++)
         {
             Document doc = new Document();
-            FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+            FieldType customType = new FieldType(TextField.TypeNotStored);
             customType.SetOmitNorms(true);
             doc.Add(NewField(fieldName, "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10", customType));
             writer.AddDocument(doc);
@@ -62,7 +62,7 @@ public class TestDocsAndPositions : LuceneTestCase
                     AssertEquals(msg, 4, docsAndPosEnum.Freq());
                     AssertEquals(msg, 30, docsAndPosEnum.NextPosition());
                 }
-                while (docsAndPosEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+                while (docsAndPosEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
             }
         }
 
@@ -78,7 +78,7 @@ public class TestDocsAndPositions : LuceneTestCase
             TermsEnum te = terms.GetEnumerator();
             if (te.SeekExact(bytes))
             {
-                return te.Postings(null, PostingsEnum.ALL);
+                return te.Postings(null, PostingsEnum.All);
             }
         }
 
@@ -98,7 +98,7 @@ public class TestDocsAndPositions : LuceneTestCase
         int max = 1051;
         int term = Random().NextInt(max);
         int[][] positionsInDoc = new int[numDocs][];
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetOmitNorms(true);
         for (int i = 0; i < numDocs; i++)
         {
@@ -154,7 +154,7 @@ public class TestDocsAndPositions : LuceneTestCase
                 do
                 {
                     int docID = docsAndPosEnum.DocID();
-                    if (docID == DocIdSetIterator.NO_MORE_DOCS)
+                    if (docID == DocIdSetIterator.NoMoreDocs)
                     {
                         break;
                     }
@@ -172,13 +172,13 @@ public class TestDocsAndPositions : LuceneTestCase
                     if (Random().NextInt(10) == 0)
                     {
                         // once is a while advance
-                        if (docsAndPosEnum.Advance(docID + 1 + Random().NextInt(maxDoc - docID)) == DocIdSetIterator.NO_MORE_DOCS)
+                        if (docsAndPosEnum.Advance(docID + 1 + Random().NextInt(maxDoc - docID)) == DocIdSetIterator.NoMoreDocs)
                         {
                             break;
                         }
                     }
                 }
-                while (docsAndPosEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+                while (docsAndPosEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
             }
         }
 
@@ -194,7 +194,7 @@ public class TestDocsAndPositions : LuceneTestCase
         int max = 15678;
         int term = Random().NextInt(max);
         int[] freqInDoc = new int[numDocs];
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetOmitNorms(true);
         for (int i = 0; i < numDocs; i++)
         {
@@ -224,7 +224,7 @@ public class TestDocsAndPositions : LuceneTestCase
             foreach (LeafReaderContext context in topReaderContext.Leaves())
             {
                 int maxDoc = context.Reader().MaxDoc();
-                PostingsEnum postingsEnum = TestUtil.Docs(Random(), context.Reader(), fieldName, bytes, null, PostingsEnum.FREQS);
+                PostingsEnum postingsEnum = TestUtil.Docs(Random(), context.Reader(), fieldName, bytes, null, PostingsEnum.Freqs);
                 if (FindNext(freqInDoc, context.docBase, context.docBase + maxDoc) == int.MaxValue)
                 {
                     AssertNull(postingsEnum);
@@ -245,7 +245,7 @@ public class TestDocsAndPositions : LuceneTestCase
                             int advancedTo = postingsEnum.Advance(next);
                             if (next >= maxDoc)
                             {
-                                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, advancedTo);
+                                AssertEquals(DocIdSetIterator.NoMoreDocs, advancedTo);
                             }
                             else
                             {
@@ -259,7 +259,7 @@ public class TestDocsAndPositions : LuceneTestCase
                     }
                 }
 
-                AssertEquals("docBase: " + context.docBase + " maxDoc: " + maxDoc + " " + postingsEnum.GetType(), DocIdSetIterator.NO_MORE_DOCS, postingsEnum.DocID());
+                AssertEquals("docBase: " + context.docBase + " maxDoc: " + maxDoc + " " + postingsEnum.GetType(), DocIdSetIterator.NoMoreDocs, postingsEnum.DocID());
             }
         }
 
@@ -289,7 +289,7 @@ public class TestDocsAndPositions : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         int howMany = 1000;
-        FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetOmitNorms(true);
         for (int i = 0; i < 39; i++)
         {
@@ -353,21 +353,21 @@ public class TestDocsAndPositions : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewStringField("foo", "bar", Field.Store.NO));
+        doc.Add(NewStringField("foo", "bar", Field.Store.No));
         writer.AddDocument(doc);
         DirectoryReader reader = writer.GetReader();
         LeafReader r = GetOnlyLeafReader(reader);
-        PostingsEnum disi = TestUtil.Docs(Random(), r, "foo", NewBytesRef("bar"), null, PostingsEnum.NONE);
+        PostingsEnum disi = TestUtil.Docs(Random(), r, "foo", NewBytesRef("bar"), null, PostingsEnum.None);
         int docid = disi.DocID();
         AssertEquals(-1, docid);
-        AssertTrue(disi.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(disi.NextDoc() != DocIdSetIterator.NoMoreDocs);
         // now reuse and check again
         TermsEnum te = r.Terms("foo").GetEnumerator();
         AssertTrue(te.SeekExact(NewBytesRef("bar")));
-        disi = TestUtil.Docs(Random(), te, disi, PostingsEnum.NONE);
+        disi = TestUtil.Docs(Random(), te, disi, PostingsEnum.None);
         docid = disi.DocID();
         AssertEquals(-1, docid);
-        AssertTrue(disi.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(disi.NextDoc() != DocIdSetIterator.NoMoreDocs);
         writer.Dispose();
         r.Dispose();
         dir.Dispose();
@@ -378,21 +378,21 @@ public class TestDocsAndPositions : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(NewTextField("foo", "bar", Field.Store.NO));
+        doc.Add(NewTextField("foo", "bar", Field.Store.No));
         writer.AddDocument(doc);
         DirectoryReader reader = writer.GetReader();
         LeafReader r = GetOnlyLeafReader(reader);
-        PostingsEnum disi = r.Postings(new Term("foo", "bar"), PostingsEnum.ALL);
+        PostingsEnum disi = r.Postings(new Term("foo", "bar"), PostingsEnum.All);
         int docid = disi.DocID();
         AssertEquals(-1, docid);
-        AssertTrue(disi.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(disi.NextDoc() != DocIdSetIterator.NoMoreDocs);
         // now reuse and check again
         TermsEnum te = r.Terms("foo").GetEnumerator();
         AssertTrue(te.SeekExact(NewBytesRef("bar")));
-        disi = te.Postings(disi, PostingsEnum.ALL);
+        disi = te.Postings(disi, PostingsEnum.All);
         docid = disi.DocID();
         AssertEquals(-1, docid);
-        AssertTrue(disi.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(disi.NextDoc() != DocIdSetIterator.NoMoreDocs);
         writer.Dispose();
         r.Dispose();
         dir.Dispose();

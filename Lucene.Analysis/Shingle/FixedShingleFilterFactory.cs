@@ -22,7 +22,7 @@ public class FixedShingleFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "fixedShingle";
+    public static readonly string Name = "fixedShingle";
     private readonly int shingleSize;
     private readonly string tokenSeparator;
     private readonly string fillerToken;

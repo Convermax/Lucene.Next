@@ -134,10 +134,10 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
 
     /// <summary>
     /// Expert: returns an IndexReader reading the index on the given <see cref="IndexCommit"/>. This method
-    /// allows to open indices that were created with a Lucene version older than <c>Lucene.Util.Version.MIN_SUPPORTED_MAJOR</c> provided that all codecs for this index are
+    /// allows to open indices that were created with a Lucene version older than <c>Lucene.Util.Version.MinSupportedMajor</c> provided that all codecs for this index are
     /// available in the classpath and the segment file format used was created with Lucene 7 or newer.
     /// Users of this API must be aware that Lucene doesn't guarantee semantic compatibility for
-    /// indices created with versions older than <c>Lucene.Util.Version.MIN_SUPPORTED_MAJOR</c>. All backwards compatibility aside from the
+    /// indices created with versions older than <c>Lucene.Util.Version.MinSupportedMajor</c>. All backwards compatibility aside from the
     /// file format is optional and applied on a best effort basis.
     /// </summary>
     /// <param name="commit">the commit point to open</param>
@@ -155,10 +155,10 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
 
     /// <summary>
     /// Expert: returns an IndexReader reading the index on the given <see cref="IndexCommit"/>. This method
-    /// allows to open indices that were created with a Lucene version older than <c>Lucene.Util.Version.MIN_SUPPORTED_MAJOR</c> provided that all codecs for this index are
+    /// allows to open indices that were created with a Lucene version older than <c>Lucene.Util.Version.MinSupportedMajor</c> provided that all codecs for this index are
     /// available in the classpath and the segment file format used was created with Lucene 7 or newer.
     /// Users of this API must be aware that Lucene doesn't guarantee semantic compatibility for
-    /// indices created with versions older than <c>Lucene.Util.Version.MIN_SUPPORTED_MAJOR</c>. All backwards compatibility aside from the
+    /// indices created with versions older than <c>Lucene.Util.Version.MinSupportedMajor</c>. All backwards compatibility aside from the
     /// file format is optional and applied on a best effort basis.
     /// </summary>
     /// <param name="commit">the commit point to open</param>
@@ -411,7 +411,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
         for (int i = 0; i < files.Length; i++)
         {
             string fileName = files[i];
-            if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) && SegmentInfos.GenerationFromSegmentsFileName(fileName) < currentGen)
+            if (fileName.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal) && SegmentInfos.GenerationFromSegmentsFileName(fileName) < currentGen)
             {
                 SegmentInfos sis = null;
                 try
@@ -459,7 +459,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
         // throw an exception on such indices and the app must
         // resolve the situation manually:
         string[] files = directory.ListAll();
-        string prefix = IndexFileNames.SEGMENTS + "_";
+        string prefix = IndexFileNames.Segments + "_";
         foreach (string file in files)
         {
             if (file.StartsWith(prefix, StringComparison.Ordinal))

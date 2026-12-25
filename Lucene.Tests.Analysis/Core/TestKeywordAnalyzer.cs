@@ -21,8 +21,8 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
         analyzer = new SimpleAnalyzer();
         IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(analyzer));
         Document doc = new Document();
-        doc.Add(new StringField("partnum", "Q36", Field.Store.YES));
-        doc.Add(new TextField("description", "Illidium Space Modulator", Field.Store.YES));
+        doc.Add(new StringField("partnum", "Q36", Field.Store.Yes));
+        doc.Add(new TextField("description", "Illidium Space Modulator", Field.Store.Yes));
         writer.AddDocument(doc);
         writer.Dispose();
         reader = DirectoryReader.Open(directory);
@@ -40,17 +40,17 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
         Analyzer analyzer = new KeywordAnalyzer();
         IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(analyzer));
         Document doc = new Document();
-        doc.Add(new TextField("partnum", "Q36", Field.Store.YES));
+        doc.Add(new TextField("partnum", "Q36", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new TextField("partnum", "Q37", Field.Store.YES));
+        doc.Add(new TextField("partnum", "Q37", Field.Store.Yes));
         writer.AddDocument(doc);
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
         PostingsEnum td = TestUtil.Docs(Random(), reader, "partnum", new BytesRef("Q36"), null, 0);
-        AssertTrue(td.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(td.NextDoc() != DocIdSetIterator.NoMoreDocs);
         td = TestUtil.Docs(Random(), reader, "partnum", new BytesRef("Q37"), null, 0);
-        AssertTrue(td.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        AssertTrue(td.NextDoc() != DocIdSetIterator.NoMoreDocs);
         analyzer.Dispose();
     }
 
@@ -76,7 +76,7 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer analyzer = new KeywordAnalyzer();
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
         analyzer.Dispose();
     }
 }

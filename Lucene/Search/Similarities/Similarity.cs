@@ -144,7 +144,7 @@ public abstract class Similarity
     public virtual long ComputeNorm(FieldInvertState state)
     {
         int numTerms;
-        if (state.GetIndexOptions() == IndexOptions.DOCS)
+        if (state.GetIndexOptions() == IndexOptions.Docs)
         {
             numTerms = state.GetUniqueTermCount();
         }

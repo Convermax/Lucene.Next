@@ -61,13 +61,13 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
     public virtual void TestEndOffsetPositionWithTeeSinkTokenFilter()
     {
         Directory dir = NewDirectory();
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(analyzer));
         Document doc = new Document();
         TokenStream tokenStream = analyzer.TokenStream("field", "abcd   ");
         TeeSinkTokenFilter tee = new TeeSinkTokenFilter(tokenStream);
         TokenStream sink = tee.NewSinkTokenStream();
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
         ft.SetStoreTermVectorPositions(true);
@@ -83,8 +83,8 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         TermsEnum termsEnum = vector.GetEnumerator();
         termsEnum.Next();
         AssertEquals(2, termsEnum.TotalTermFreq());
-        PostingsEnum positions = termsEnum.Postings(null, PostingsEnum.ALL);
-        AssertTrue(positions.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+        PostingsEnum positions = termsEnum.Postings(null, PostingsEnum.All);
+        AssertTrue(positions.NextDoc() != DocIdSetIterator.NoMoreDocs);
         AssertEquals(2, positions.Freq());
         positions.NextPosition();
         AssertEquals(0, positions.StartOffset());
@@ -92,7 +92,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         positions.NextPosition();
         AssertEquals(8, positions.StartOffset());
         AssertEquals(12, positions.EndOffset());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, positions.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, positions.NextDoc());
         r.Dispose();
         dir.Dispose();
         analyzer.Dispose();
@@ -113,7 +113,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         TeeSinkTokenFilter tee1 = new TeeSinkTokenFilter(WhitespaceMockTokenizer(buffer1.ToString()));
         TokenStream source1 = new CachingTokenFilter(tee1);
         tee1.AddAttribute<ICheckClearAttributesAttribute>(typeof(ICheckClearAttributesAttribute));
-        MockTokenizer tokenizer = new MockTokenizer(tee1.GetAttributeFactory(), MockTokenizer.WHITESPACE, false);
+        MockTokenizer tokenizer = new MockTokenizer(tee1.GetAttributeFactory(), MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader(buffer2.ToString()));
         TeeSinkTokenFilter tee2 = new TeeSinkTokenFilter(tokenizer);
         TokenStream source2 = tee2;
@@ -122,7 +122,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         TokenStream lowerCasing = new LowerCaseFilter(source1);
         string[] lowerCaseTokens = new string[tokens1.Length];
         for (int i = 0; i < tokens1.Length; i++)
-            lowerCaseTokens[i] = tokens1[i].ToLowerCase(Locale.ROOT);
+            lowerCaseTokens[i] = tokens1[i].ToLowerCase(Locale.Root);
         AssertTokenStreamContents(lowerCasing, lowerCaseTokens);
     }
 
@@ -165,7 +165,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
             JavaSystem.Out.Println("-----Tokens: " + tokCount[k] + "-----");
             for (int i = 0; i < tokCount[k]; i++)
             {
-                buffer.Append(English.IntToEnglish(i).ToUpperCase(Locale.ROOT)).Append(' ');
+                buffer.Append(English.IntToEnglish(i).ToUpperCase(Locale.Root)).Append(' ');
             }
 
             // make sure we produce the same tokens
@@ -204,7 +204,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                 }
 
                 long finish = JavaSystem.NanoTime();
-                JavaSystem.Out.Println(("ModCount: " + modCounts[j]) + (" Two fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
+                JavaSystem.Out.Println(("ModCount: " + modCounts[j]) + (" Two fields took " + TimeUnit.Nanoseconds.ToMillis(finish - start) + " ms"));
                 int sinkPos = 0;
                 // simulate one field with one sink
                 start = JavaSystem.NanoTime();
@@ -227,7 +227,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                 }
 
                 finish = JavaSystem.NanoTime();
-                JavaSystem.Out.Println(("ModCount: " + modCounts[j]) + (" Tee fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
+                JavaSystem.Out.Println(("ModCount: " + modCounts[j]) + (" Tee fields took " + TimeUnit.Nanoseconds.ToMillis(finish - start) + " ms"));
                 AssertTrue(sinkPos + " does not equal: " + tfPos, sinkPos == tfPos);
             }
 

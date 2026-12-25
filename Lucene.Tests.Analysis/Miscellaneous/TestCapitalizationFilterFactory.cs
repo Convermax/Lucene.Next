@@ -144,7 +144,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
     /// <summary>
     /// Test CapitalizationFilterFactory's minWordLength option.
     ///
-    /// <p>This is very weird when combined with ONLY_FIRST_WORD!!!
+    /// <p>This is very weird when combined with OnlyFirstWord!!!
     /// </summary>
     public virtual void TestMinWordLength()
     {

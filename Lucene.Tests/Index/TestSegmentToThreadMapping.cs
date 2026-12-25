@@ -34,7 +34,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
         public override FieldInfos GetFieldInfos()
         {
-            return FieldInfos.EMPTY;
+            return FieldInfos.Empty;
         }
 
         public override IBits GetLiveDocs()
@@ -49,7 +49,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
         public override TermVectors TermVectors()
         {
-            return Index.TermVectors.EMPTY;
+            return Index.TermVectors.Empty;
         }
 
         public override NumericDocValues GetNumericDocValues(string field)
@@ -134,7 +134,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
         public override LeafMetaData GetMetaData()
         {
-            return new LeafMetaData(Version.LATEST.major, Version.LATEST, null, false);
+            return new LeafMetaData(Version.Latest.major, Version.Latest, null, false);
         }
 
         public override ICacheHelper GetCoreCacheHelper()

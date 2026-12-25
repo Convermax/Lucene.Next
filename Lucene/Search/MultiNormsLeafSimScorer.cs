@@ -22,19 +22,19 @@ internal sealed class MultiNormsLeafSimScorer
     /// <summary>
     /// Cache of decoded norms.
     /// </summary>
-    private static readonly float[] LENGTH_TABLE = new float[256];
+    private static readonly float[] LengthTable = new float[256];
     static MultiNormsLeafSimScorer()
     {
         for (int i = 0; i < 256; i++)
         {
-            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)i);
+            LengthTable[i] = SmallFloat.Byte4ToInt((byte)i);
         }
     }
 
     private readonly Similarity.SimScorer scorer;
     private readonly IBulkSimScorer bulkScorer;
     private readonly NumericDocValues norms;
-    private long[] normValues = LongsRef.EMPTY_LONGS;
+    private long[] normValues = LongsRef.EmptyLongs;
     /// <summary>
     /// Sole constructor: Score documents of <c>reader</c> with <c>scorer</c>.
     /// </summary>
@@ -145,7 +145,7 @@ internal sealed class MultiNormsLeafSimScorer
     private class MultiFieldNormValues : NumericDocValues
     {
         private readonly NumericDocValues[] normsArr;
-        private float[] accBuf = FloatArrayList.EMPTY_ARRAY;
+        private float[] accBuf = FloatArrayList.EmptyArray;
         private readonly float[] weightArr;
         private long current;
         private int docID = -1;
@@ -168,7 +168,7 @@ internal sealed class MultiNormsLeafSimScorer
             {
                 if (normsArr[i].AdvanceExact(target))
                 {
-                    normValue += weightArr[i] * LENGTH_TABLE[(uint)(byte)normsArr[i].LongValue()];
+                    normValue += weightArr[i] * LengthTable[(uint)(byte)normsArr[i].LongValue()];
                     found = true;
                 }
             }
@@ -216,7 +216,7 @@ internal sealed class MultiNormsLeafSimScorer
                 float weight = weightArr[i];
                 for (int j = 0; j < size; j++)
                 {
-                    accBuf[j] += weight * LENGTH_TABLE[(uint)(byte)values[j]];
+                    accBuf[j] += weight * LengthTable[(uint)(byte)values[j]];
                 }
             }
 

@@ -16,7 +16,7 @@ public sealed class FieldInfo
     /// Internal field number
     /// </summary>
     public readonly int number;
-    private DocValuesType docValuesType = DocValuesType.NONE;
+    private DocValuesType docValuesType = DocValuesType.None;
     private readonly DocValuesSkipIndexType docValuesSkipIndex;
     // True if any document indexed term vectors
     private bool storeTermVector;
@@ -51,7 +51,7 @@ public sealed class FieldInfo
         this.docValuesType = Objects.RequireNonNull(docValues, "DocValuesType must not be null (field: \"" + name + "\")");
         this.docValuesSkipIndex = docValuesSkipIndex;
         this.indexOptions = Objects.RequireNonNull(indexOptions, "IndexOptions must not be null (field: \"" + name + "\")");
-        if (indexOptions != IndexOptions.NONE)
+        if (indexOptions != IndexOptions.None)
         {
             this.storeTermVector = storeTermVector;
             this.storePayloads = storePayloads;
@@ -84,10 +84,10 @@ public sealed class FieldInfo
     /// <exception cref="ArgumentException">if some options are incorrect</exception>
     public void CheckConsistency()
     {
-        if (indexOptions != IndexOptions.NONE)
+        if (indexOptions != IndexOptions.None)
         {
             // Cannot store payloads unless positions are indexed:
-            if (!indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) && storePayloads)
+            if (!indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions) && storePayloads)
             {
                 throw new ArgumentException("indexed field '" + name + "' cannot have payloads without positions");
             }
@@ -112,10 +112,10 @@ public sealed class FieldInfo
 
         if (docValuesSkipIndex.IsCompatibleWith(docValuesType) == false)
         {
-            throw new ArgumentException("field '" + name + "' cannot have docValuesSkipIndexType=" + docValuesSkipIndex + " with doc values type " + docValuesType);
+            throw new ArgumentException("field '" + name + "' cannot have docValuesSkipIndexType=" + docValuesSkipIndex.Name() + " with doc values type " + docValuesType.Name());
         }
 
-        if (dvGen != -1 && docValuesType == DocValuesType.NONE)
+        if (dvGen != -1 && docValuesType == DocValuesType.None)
         {
             throw new ArgumentException("field '" + name + "' cannot have a docvalues update generation without having docvalues");
         }
@@ -170,7 +170,7 @@ public sealed class FieldInfo
     {
         string fieldName = this.name;
         VerifySameIndexOptions(fieldName, this.indexOptions, o.GetIndexOptions());
-        if (this.indexOptions != IndexOptions.NONE)
+        if (this.indexOptions != IndexOptions.None)
         {
             VerifySameOmitNorms(fieldName, this.omitNorms, o.omitNorms);
             VerifySameStoreTermVectors(fieldName, this.storeTermVector, o.storeTermVector);
@@ -190,7 +190,7 @@ public sealed class FieldInfo
     {
         if (indexOptions1 != indexOptions2)
         {
-            throw new ArgumentException("cannot change field \"" + fieldName + "\" from index options=" + indexOptions1 + " to inconsistent index options=" + indexOptions2);
+            throw new ArgumentException("cannot change field \"" + fieldName + "\" from index options=" + indexOptions1.Name() + " to inconsistent index options=" + indexOptions2.Name());
         }
     }
 
@@ -202,7 +202,7 @@ public sealed class FieldInfo
     {
         if (docValuesType1 != docValuesType2)
         {
-            throw new ArgumentException("cannot change field \"" + fieldName + "\" from doc values type=" + docValuesType1 + " to inconsistent doc values type=" + docValuesType2);
+            throw new ArgumentException("cannot change field \"" + fieldName + "\" from doc values type=" + docValuesType1.Name() + " to inconsistent doc values type=" + docValuesType2.Name());
         }
     }
 
@@ -214,7 +214,7 @@ public sealed class FieldInfo
     {
         if (hasDocValuesSkipIndex1 != hasDocValuesSkipIndex2)
         {
-            throw new ArgumentException("cannot change field \"" + fieldName + "\" from docValuesSkipIndexType=" + hasDocValuesSkipIndex1 + " to inconsistent docValuesSkipIndexType=" + hasDocValuesSkipIndex2);
+            throw new ArgumentException("cannot change field \"" + fieldName + "\" from docValuesSkipIndexType=" + hasDocValuesSkipIndex1.Name() + " to inconsistent docValuesSkipIndexType=" + hasDocValuesSkipIndex2.Name());
         }
     }
 
@@ -262,7 +262,7 @@ public sealed class FieldInfo
     {
         if (vd1 != vd2 || vsf1 != vsf2 || ve1 != ve2)
         {
-            throw new ArgumentException("cannot change field \"" + fieldName + "\" from vector dimension=" + vd1 + ", vector encoding=" + ve1 + ", vector similarity function=" + vsf1 + " to inconsistent vector dimension=" + vd2 + ", vector encoding=" + ve2 + ", vector similarity function=" + vsf2);
+            throw new ArgumentException("cannot change field \"" + fieldName + "\" from vector dimension=" + vd1 + ", vector encoding=" + ve1.Name() + ", vector similarity function=" + vsf1.Name() + " to inconsistent vector dimension=" + vd2 + ", vector encoding=" + ve2.Name() + ", vector similarity function=" + vsf2.Name());
         }
     }
 
@@ -277,9 +277,9 @@ public sealed class FieldInfo
             throw new ArgumentException("point dimension count must be >= 0; got " + dimensionCount + " for field=\"" + name + "\"");
         }
 
-        if (indexDimensionCount > PointValues.MAX_INDEX_DIMENSIONS)
+        if (indexDimensionCount > PointValues.MaxIndexDimensions)
         {
-            throw new ArgumentException("point index dimension count must be < PointValues.MAX_INDEX_DIMENSIONS (= " + PointValues.MAX_INDEX_DIMENSIONS + "); got " + indexDimensionCount + " for field=\"" + name + "\"");
+            throw new ArgumentException("point index dimension count must be < PointValues.MAX_INDEX_DIMENSIONS (= " + PointValues.MaxIndexDimensions + "); got " + indexDimensionCount + " for field=\"" + name + "\"");
         }
 
         if (indexDimensionCount > dimensionCount)
@@ -292,9 +292,9 @@ public sealed class FieldInfo
             throw new ArgumentException("point numBytes must be >= 0; got " + numBytes + " for field=\"" + name + "\"");
         }
 
-        if (numBytes > PointValues.MAX_NUM_BYTES)
+        if (numBytes > PointValues.MaxNumBytes)
         {
-            throw new ArgumentException("point numBytes must be <= PointValues.MAX_NUM_BYTES (= " + PointValues.MAX_NUM_BYTES + "); got " + numBytes + " for field=\"" + name + "\"");
+            throw new ArgumentException("point numBytes must be <= PointValues.MAX_NUM_BYTES (= " + PointValues.MaxNumBytes + "); got " + numBytes + " for field=\"" + name + "\"");
         }
 
         if (pointDimensionCount != 0 && pointDimensionCount != dimensionCount)
@@ -371,9 +371,9 @@ public sealed class FieldInfo
     /// </summary>
     public void SetDocValuesType(DocValuesType type)
     {
-        if (docValuesType != DocValuesType.NONE && type != DocValuesType.NONE && docValuesType != type)
+        if (docValuesType != DocValuesType.None && type != DocValuesType.None && docValuesType != type)
         {
-            throw new ArgumentException("cannot change DocValues type from " + docValuesType + " to " + type + " for field \"" + name + "\"");
+            throw new ArgumentException("cannot change DocValues type from " + docValuesType.Name() + " to " + type.Name() + " for field \"" + name + "\"");
         }
 
         docValuesType = type;
@@ -448,7 +448,7 @@ public sealed class FieldInfo
 
     internal void SetStorePayloads()
     {
-        if (indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS))
+        if (indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions))
         {
             storePayloads = true;
         }
@@ -469,7 +469,7 @@ public sealed class FieldInfo
     /// </summary>
     public void SetOmitsNorms()
     {
-        if (indexOptions == IndexOptions.NONE)
+        if (indexOptions == IndexOptions.None)
         {
             throw new InvalidOperationException("cannot omit norms: this field is not indexed");
         }
@@ -483,7 +483,7 @@ public sealed class FieldInfo
     /// </summary>
     public bool HasNorms()
     {
-        return indexOptions != IndexOptions.NONE && omitNorms == false;
+        return indexOptions != IndexOptions.None && omitNorms == false;
     }
 
     /// <summary>
@@ -603,6 +603,6 @@ public sealed class FieldInfo
     /// </summary>
     public bool IsTermDocField()
     {
-        return indexOptions == IndexOptions.DOCS_AND_CUSTOM_FREQS;
+        return indexOptions == IndexOptions.DocsAndCustomFreqs;
     }
 }

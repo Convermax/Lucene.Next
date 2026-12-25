@@ -342,7 +342,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         {
             double lat = Random().NextDouble() * 180 - 90;
             double lon = Random().NextDouble() * 360 - 180;
-            double pivotDistance = Random().NextDouble() * Random().NextDouble() * Math.PI * GeoUtils.EARTH_MEAN_RADIUS_METERS;
+            double pivotDistance = Random().NextDouble() * Random().NextDouble() * Math.PI * GeoUtils.EarthMeanRadiusMeters;
             float boost = (1 + Random().NextInt(10)) / 3F;
             Query q = LatLonPoint.NewDistanceFeatureQuery("foo", boost, lat, lon, pivotDistance);
             CheckHits.CheckTopScores(Random(), q, searcher);
@@ -377,11 +377,11 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         double lat = Random().NextDouble() * 180 - 90;
         double lon = Random().NextDouble() * 360 - 180;
-        double pivotDistance = Random().NextDouble() * Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI;
+        double pivotDistance = Random().NextDouble() * Random().NextDouble() * GeoUtils.EarthMeanRadiusMeters * Math.PI;
         float boost = (1 + Random().NextInt(10)) / 3F;
         Query query1 = LatLonPoint.NewDistanceFeatureQuery("foo", boost, lat, lon, pivotDistance);
-        Sort sort1 = new Sort(SortField.FIELD_SCORE, LatLonDocValuesField.NewDistanceSort("foo", lat, lon));
-        Query query2 = MatchAllDocsQuery.INSTANCE;
+        Sort sort1 = new Sort(SortField.FieldScore, LatLonDocValuesField.NewDistanceSort("foo", lat, lon));
+        Query query2 = MatchAllDocsQuery.Instance;
         Sort sort2 = new Sort(LatLonDocValuesField.NewDistanceSort("foo", lat, lon));
         TopDocs topDocs1 = searcher.Search(query1, 10, sort1);
         TopDocs topDocs2 = searcher.Search(query2, 10, sort2);

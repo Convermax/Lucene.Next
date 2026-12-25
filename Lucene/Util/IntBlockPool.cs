@@ -6,9 +6,9 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class IntBlockPool
 {
-    public static readonly int INT_BLOCK_SHIFT = 13;
-    public static readonly int INT_BLOCK_SIZE = 1 << INT_BLOCK_SHIFT;
-    public static readonly int INT_BLOCK_MASK = INT_BLOCK_SIZE - 1;
+    public static readonly int IntBlockShift = 13;
+    public static readonly int IntBlockSize = 1 << IntBlockShift;
+    public static readonly int IntBlockMask = IntBlockSize - 1;
     /// <summary>
     /// Abstract class for allocating and freeing int blocks.
     /// </summary>
@@ -35,7 +35,7 @@ public class IntBlockPool
         /// <summary>
         /// Creates a new <see cref="DirectAllocator"/> with a default block size
         /// </summary>
-        public DirectAllocator() : base(INT_BLOCK_SIZE)
+        public DirectAllocator() : base(IntBlockSize)
         {
         }
 
@@ -56,7 +56,7 @@ public class IntBlockPool
     /// <summary>
     /// Pointer to the current position in head buffer
     /// </summary>
-    public int intUpto = INT_BLOCK_SIZE;
+    public int intUpto = IntBlockSize;
     /// <summary>
     /// Current head buffer
     /// </summary>
@@ -64,7 +64,7 @@ public class IntBlockPool
     /// <summary>
     /// Current head offset
     /// </summary>
-    public int intOffset = -INT_BLOCK_SIZE;
+    public int intOffset = -IntBlockSize;
     private readonly Allocator allocator;
     /// <summary>
     /// Creates a new <see cref="Lucene.Util.IntBlockPool"/> with a default <see cref="Allocator"/>.
@@ -127,8 +127,8 @@ public class IntBlockPool
             else
             {
                 bufferUpto = -1;
-                intUpto = INT_BLOCK_SIZE;
-                intOffset = -INT_BLOCK_SIZE;
+                intUpto = IntBlockSize;
+                intOffset = -IntBlockSize;
                 buffer = null;
             }
         }
@@ -150,6 +150,6 @@ public class IntBlockPool
         buffer = buffers[1 + bufferUpto] = allocator.GetIntBlock();
         bufferUpto++;
         intUpto = 0;
-        intOffset = checked(intOffset + INT_BLOCK_SIZE);
+        intOffset = checked(intOffset + IntBlockSize);
     }
 }

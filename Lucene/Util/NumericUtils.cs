@@ -116,8 +116,8 @@ public sealed class NumericUtils
 
         for (i -= 3; i >= start; i -= 4)
         {
-            int aInt = (int)BitUtil.VH_BE_INT.Get(a, i);
-            int bInt = (int)BitUtil.VH_BE_INT.Get(b, i);
+            int aInt = (int)BitUtil.VhBeInt.Get(a, i);
+            int bInt = (int)BitUtil.VhBeInt.Get(b, i);
             long diff = (long)(uint)aInt - (uint)bInt - borrow;
             if (diff < 0)
             {
@@ -128,7 +128,7 @@ public sealed class NumericUtils
                 borrow = 0;
             }
 
-            BitUtil.VH_BE_INT.Set(result, i - start, (int)diff);
+            BitUtil.VhBeInt.Set(result, i - start, (int)diff);
         }
 
         if (borrow != 0)
@@ -164,8 +164,8 @@ public sealed class NumericUtils
 
         for (i -= 3; i >= start; i -= 4)
         {
-            int aInt = (int)BitUtil.VH_BE_INT.Get(a, i);
-            int bInt = (int)BitUtil.VH_BE_INT.Get(b, i);
+            int aInt = (int)BitUtil.VhBeInt.Get(a, i);
+            int bInt = (int)BitUtil.VhBeInt.Get(b, i);
             long digitSum = (long)(uint)aInt + (uint)bInt + carry;
             if (digitSum >= 0x100000000L)
             {
@@ -176,7 +176,7 @@ public sealed class NumericUtils
                 carry = 0;
             }
 
-            BitUtil.VH_BE_INT.Set(result, i - start, (int)digitSum);
+            BitUtil.VhBeInt.Set(result, i - start, (int)digitSum);
         }
 
         if (carry != 0)
@@ -194,7 +194,7 @@ public sealed class NumericUtils
     {
         // Flip the sign bit, so negative ints sort before positive ints correctly:
         value ^= unchecked((int)0x80000000);
-        BitUtil.VH_BE_INT.Set(result, offset, value);
+        BitUtil.VhBeInt.Set(result, offset, value);
     }
 
     /// <summary>
@@ -203,7 +203,7 @@ public sealed class NumericUtils
     /// <seealso cref="IntToSortableBytes(int, byte[], int)"/>
     public static int SortableBytesToInt(byte[] encoded, int offset)
     {
-        int x = (int)BitUtil.VH_BE_INT.Get(encoded, offset);
+        int x = (int)BitUtil.VhBeInt.Get(encoded, offset);
         // Re-flip the sign bit to restore the original value:
         return unchecked((int)(x ^ unchecked((int)0x80000000)));
     }
@@ -217,7 +217,7 @@ public sealed class NumericUtils
     {
         // Flip the sign bit so negative longs sort before positive longs:
         value ^= unchecked((long)0x8000000000000000L);
-        BitUtil.VH_BE_LONG.Set(result, offset, value);
+        BitUtil.VhBeLong.Set(result, offset, value);
     }
 
     /// <summary>
@@ -226,7 +226,7 @@ public sealed class NumericUtils
     /// <seealso cref="LongToSortableBytes(long, byte[], int)"/>
     public static long SortableBytesToLong(byte[] encoded, int offset)
     {
-        long v = (long)BitUtil.VH_BE_LONG.Get(encoded, offset);
+        long v = (long)BitUtil.VhBeLong.Get(encoded, offset);
         // Flip the sign bit back
         v ^= unchecked((long)0x8000000000000000L);
         return v;

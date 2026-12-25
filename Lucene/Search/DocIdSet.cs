@@ -11,7 +11,7 @@ public abstract class DocIdSet : IAccountable
     /// <summary>
     /// An empty <c>DocIdSet</c> instance
     /// </summary>
-    public static readonly DocIdSet EMPTY = new AnonymousDocIdSet();
+    public static readonly DocIdSet Empty = new AnonymousDocIdSet();
     private sealed class AnonymousDocIdSet : DocIdSet
     {
         public override DocIdSetIterator GetEnumerator()

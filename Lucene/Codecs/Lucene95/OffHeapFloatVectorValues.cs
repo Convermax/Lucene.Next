@@ -75,7 +75,7 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, IHasIndexSli
 
     public static OffHeapFloatVectorValues Load(VectorSimilarityFunction vectorSimilarityFunction, IFlatVectorsScorer flatVectorsScorer, OrdToDocDISIReaderConfiguration configuration, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, IndexInput vectorData)
     {
-        if (configuration.docsWithFieldOffset == -2 || vectorEncoding != VectorEncoding.FLOAT32)
+        if (configuration.docsWithFieldOffset == -2 || vectorEncoding != VectorEncoding.Float32)
         {
             return new EmptyOffHeapVectorValues(dimension, flatVectorsScorer, vectorSimilarityFunction);
         }

@@ -10,7 +10,7 @@ public class ByteVector
     /// <summary>
     /// Capacity increment size
     /// </summary>
-    private static readonly int DEFAULT_BLOCK_SIZE = 2048;
+    private static readonly int DefaultBlockSize = 2048;
     private int blockSize;
     /// <summary>
     /// The encapsulated array
@@ -20,7 +20,7 @@ public class ByteVector
     /// Points to next free item
     /// </summary>
     private int n;
-    public ByteVector() : this(DEFAULT_BLOCK_SIZE)
+    public ByteVector() : this(DefaultBlockSize)
     {
     }
 
@@ -32,7 +32,7 @@ public class ByteVector
         }
         else
         {
-            blockSize = DEFAULT_BLOCK_SIZE;
+            blockSize = DefaultBlockSize;
         }
 
         array = new byte[blockSize];
@@ -41,7 +41,7 @@ public class ByteVector
 
     public ByteVector(byte[] a)
     {
-        blockSize = DEFAULT_BLOCK_SIZE;
+        blockSize = DefaultBlockSize;
         array = a;
         n = 0;
     }
@@ -54,7 +54,7 @@ public class ByteVector
         }
         else
         {
-            blockSize = DEFAULT_BLOCK_SIZE;
+            blockSize = DefaultBlockSize;
         }
 
         array = a;

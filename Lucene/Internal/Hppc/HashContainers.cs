@@ -8,26 +8,26 @@ namespace Lucene.Internal.Hppc;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal class HashContainers
 {
-    internal static readonly int DEFAULT_EXPECTED_ELEMENTS = 4;
-    internal static readonly float DEFAULT_LOAD_FACTOR = 0.75F;
+    internal static readonly int DefaultExpectedElements = 4;
+    internal static readonly float DefaultLoadFactor = 0.75F;
     /// <summary>
     /// Minimal sane load factor (99 empty slots per 100).
     /// </summary>
-    internal static readonly float MIN_LOAD_FACTOR = 1 / 100.0F;
+    internal static readonly float MinLoadFactor = 1 / 100.0F;
     /// <summary>
     /// Maximum sane load factor (1 empty slot per 100).
     /// </summary>
-    internal static readonly float MAX_LOAD_FACTOR = 99 / 100.0F;
+    internal static readonly float MaxLoadFactor = 99 / 100.0F;
     /// <summary>
     /// Minimum hash buffer size.
     /// </summary>
-    internal static readonly int MIN_HASH_ARRAY_LENGTH = 4;
+    internal static readonly int MinHashArrayLength = 4;
     /// <summary>
     /// Maximum array size for hash containers (power-of-two and still allocable in Java, not a
     /// negative int).
     /// </summary>
-    internal static readonly int MAX_HASH_ARRAY_LENGTH = unchecked((int)0x80000000 >>> 1);
-    internal static readonly AtomicInt32 ITERATION_SEED = new AtomicInt32();
+    internal static readonly int MaxHashArrayLength = unchecked((int)0x80000000 >>> 1);
+    internal static readonly AtomicInt32 IterationSeed = new AtomicInt32();
     internal static int IterationIncrement(int seed)
     {
         // Small odd integer.
@@ -38,7 +38,7 @@ internal class HashContainers
     {
         if (Asserts.Enabled && !CheckPowerOfTwo(arraySize))
             throw new InvalidOperationException("CheckPowerOfTwo(arraySize)");
-        if (arraySize == MAX_HASH_ARRAY_LENGTH)
+        if (arraySize == MaxHashArrayLength)
         {
             throw new BufferAllocationException("Maximum array size exceeded for this load factor (elements: %d, load factor: %f)", elements, loadFactor);
         }
@@ -78,8 +78,8 @@ internal class HashContainers
             length++;
         }
 
-        length = Math.Max(MIN_HASH_ARRAY_LENGTH, NextHighestPowerOfTwo(length));
-        if (length > MAX_HASH_ARRAY_LENGTH)
+        length = Math.Max(MinHashArrayLength, NextHighestPowerOfTwo(length));
+        if (length > MaxHashArrayLength)
         {
             throw new BufferAllocationException("Maximum array size exceeded for this load factor (elements: %d, load factor: %f)", elements, loadFactor);
         }

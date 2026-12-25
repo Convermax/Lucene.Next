@@ -21,11 +21,11 @@ namespace Lucene.Analysis.Compound;
 /// </remarks>
 public class DictionaryCompoundWordTokenFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
-    private static readonly Logger LOG = Logger.GetLogger(typeof(DictionaryCompoundWordTokenFilterFactory).GetName());
+    private static readonly Logger Log = Logger.GetLogger(typeof(DictionaryCompoundWordTokenFilterFactory).GetName());
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "dictionaryCompoundWord";
+    public static readonly string Name = "dictionaryCompoundWord";
     private CharArraySet dictionary;
     private readonly string dictFile;
     private readonly int minWordSize;
@@ -38,12 +38,12 @@ public class DictionaryCompoundWordTokenFilterFactory : TokenFilterFactory, IRes
     public DictionaryCompoundWordTokenFilterFactory(Dictionary<string, string> args) : base(args)
     {
         dictFile = Require(args, "dictionary");
-        minWordSize = GetInt(args, "minWordSize", CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE);
-        minSubwordSize = GetInt(args, "minSubwordSize", CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE);
-        maxSubwordSize = GetInt(args, "maxSubwordSize", CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE);
+        minWordSize = GetInt(args, "minWordSize", CompoundWordTokenFilterBase.DefaultMinWordSize);
+        minSubwordSize = GetInt(args, "minSubwordSize", CompoundWordTokenFilterBase.DefaultMinSubwordSize);
+        maxSubwordSize = GetInt(args, "maxSubwordSize", CompoundWordTokenFilterBase.DefaultMaxSubwordSize);
         bool onlyLongestMatch = GetBoolean(args, "onlyLongestMatch", true);
         if (onlyLongestMatch)
-            LOG.Warning("onlyLongestMatch has been removed and replaced by onlyLongestMatchIgnoreSubwords");
+            Log.Warning("onlyLongestMatch has been removed and replaced by onlyLongestMatchIgnoreSubwords");
         onlyLongestMatchIgnoreSubwords = GetBoolean(args, "onlyLongestMatchIgnoreSubwords", true);
         if (!args.IsEmpty())
         {

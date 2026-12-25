@@ -16,14 +16,14 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     {
         Directory dir = NewDirectory();
         Document doc = new Document();
-        doc.Add(NewStringField("content", "aaa", Field.Store.NO));
-        int incrMin = TEST_NIGHTLY ? 15 : 40;
+        doc.Add(NewStringField("content", "aaa", Field.Store.No));
+        int incrMin = TestNightly ? 15 : 40;
         for (int numDocs = 10; numDocs < 500; numDocs += TestUtil.NextInt(Random(), incrMin, 5 * incrMin))
         {
             LogDocMergePolicy ldmp = new LogDocMergePolicy();
             ldmp.SetMinMergeDocs(1);
             ldmp.SetMergeFactor(5);
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(ldmp));
+            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(2).SetMergePolicy(ldmp));
             for (int j = 0; j < numDocs; j++)
                 writer.AddDocument(doc);
             writer.Dispose();
@@ -49,7 +49,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     {
         Directory dir = NewDirectory();
         Document doc = new Document();
-        doc.Add(NewStringField("content", "aaa", Field.Store.NO));
+        doc.Add(NewStringField("content", "aaa", Field.Store.No));
         LogDocMergePolicy ldmp = new LogDocMergePolicy();
         ldmp.SetMinMergeDocs(1);
         ldmp.SetMergeFactor(4);
@@ -90,7 +90,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         // (it might have other problems too)
         Analyzer analyzer = new AnonymousAnalyzer();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: config1=" + writer.GetConfig());
         }
@@ -109,13 +109,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         foreach (string f in dir.ListAll())
         {
             startDiskUsage += dir.FileLength(f);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(f + ": " + dir.FileLength(f));
             }
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: start disk usage = " + startDiskUsage);
         }
@@ -123,8 +123,8 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         string startListing = ListFiles(dir);
         dir.ResetMaxUsedSizeInBytes();
         dir.SetTrackDiskUsage(true);
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
-        if (VERBOSE)
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMergePolicy(NewLogMergePolicy()));
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: config2=" + writer.GetConfig());
         }
@@ -135,13 +135,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         foreach (string f in dir.ListAll())
         {
             finalDiskUsage += dir.FileLength(f);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println(f + ": " + dir.FileLength(f));
             }
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: final disk usage = " + finalDiskUsage);
         }
@@ -160,7 +160,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.WHITESPACE, true));
+            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.Whitespace, true));
         }
     }
 
@@ -174,7 +174,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         {
             foreach (string file in info.Files())
             {
-                sb.Append(String.Format(Locale.ROOT, "{0,-20}{1}\n", file, dir.FileLength(file)));
+                sb.Append(String.Format(Locale.Root, "{0,-20}{1}\n", file, dir.FileLength(file)));
             }
 
             if (info.info.GetUseCompoundFile())
@@ -183,7 +183,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
                 {
                     foreach (string file in cfs.ListAll())
                     {
-                        sb.Append(String.Format(Locale.ROOT, " |- (inside compound file) {0,-20}{1}\n", file, cfs.FileLength(file)));
+                        sb.Append(String.Format(Locale.Root, " |- (inside compound file) {0,-20}{1}\n", file, cfs.FileLength(file)));
                     }
                 }
             }
@@ -201,9 +201,9 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         Directory dir = NewDirectory();
         for (int pass = 0; pass < 2; pass++)
         {
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(51)));
+            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(51)));
             Document doc = new Document();
-            doc.Add(NewStringField("field", "aaa", Field.Store.NO));
+            doc.Add(NewStringField("field", "aaa", Field.Store.No));
             for (int i = 0; i < 100; i++)
             {
                 writer.AddDocument(doc);
@@ -259,7 +259,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
                     string value = "v-" + Random().NextInt(100);
                     if (f % 2 == 0)
                     {
-                        doc.Add(new StringField(field, value, Field.Store.NO));
+                        doc.Add(new StringField(field, value, Field.Store.No));
                     }
                     else
                     {
@@ -370,7 +370,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             {
                 try
                 {
-                    this.pclass.barrier.Await(1, TimeUnit.SECONDS);
+                    this.pclass.barrier.Await(1, TimeUnit.Seconds);
                 }
                 catch (Exception e)
                 {
@@ -447,7 +447,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             {
                 try
                 {
-                    this.pclass.barrier.Await(1, TimeUnit.SECONDS);
+                    this.pclass.barrier.Await(1, TimeUnit.Seconds);
                 }
                 catch (Exception e)
                 {

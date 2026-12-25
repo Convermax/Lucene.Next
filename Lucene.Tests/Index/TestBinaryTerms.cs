@@ -22,7 +22,7 @@ public class TestBinaryTerms : LuceneTestCase
             FieldType customType = new FieldType();
             customType.SetStored(true);
             doc.Add(NewField("id", "" + i, customType));
-            doc.Add(NewStringField("bytes", bytes, Field.Store.NO));
+            doc.Add(NewStringField("bytes", bytes, Field.Store.No));
             iw.AddDocument(doc);
         }
 

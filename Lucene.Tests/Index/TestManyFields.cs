@@ -9,7 +9,7 @@ namespace Lucene.Index;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestManyFields : LuceneTestCase
 {
-    private static readonly FieldType storedTextType = new FieldType(TextField.TYPE_NOT_STORED);
+    private static readonly FieldType storedTextType = new FieldType(TextField.TypeNotStored);
     public virtual void DoTestManyFields()
     {
         Directory dir = NewDirectory();
@@ -109,7 +109,7 @@ public class TestManyFields : LuceneTestCase
         iwc.SetMaxBufferedDocs(-1);
         IndexWriter w = new IndexWriter(dir, iwc);
         int upto = 0;
-        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetOmitNorms(true);
         int firstDocCount = -1;
         for (int iter = 0; iter < 10; iter++)
@@ -128,7 +128,7 @@ public class TestManyFields : LuceneTestCase
                 docCount++;
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: iter=" + iter + " flushed after docCount=" + docCount);
             }

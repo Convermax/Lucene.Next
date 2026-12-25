@@ -17,12 +17,12 @@ internal abstract class DocValuesUpdate
      * String: 2*OBJ_HEADER + 4*INT + PTR + string.length*CHAR
      * T: OBJ_HEADER
      */
-    private static readonly int RAW_SIZE_IN_BYTES = 8 * NUM_BYTES_OBJECT_HEADER + 8 * NUM_BYTES_OBJECT_REF + 8 * sizeof(int);
+    private static readonly int RawSizeInBytes = 8 * NumBytesObjectHeader + 8 * NumBytesObjectRef + 8 * sizeof(int);
     internal readonly DocValuesType type;
     internal readonly Term term;
     internal readonly string field;
     // used in BufferedDeletes to apply this update only to a slice of docs. It's initialized to
-    // BufferedUpdates.MAX_INT
+    // BufferedUpdates.MaxInt
     // since it's safe and most often used this way we save object creations.
     internal readonly int docIDUpTo;
     internal readonly bool hasValue;
@@ -45,7 +45,7 @@ internal abstract class DocValuesUpdate
     internal abstract long ValueSizeInBytes();
     internal long SizeInBytes()
     {
-        long sizeInBytes = RAW_SIZE_IN_BYTES;
+        long sizeInBytes = RawSizeInBytes;
         sizeInBytes += term.field.Length * (long)sizeof(char);
         sizeInBytes += term.bytes.bytes.Length;
         sizeInBytes += field.Length * (long)sizeof(char);
@@ -74,12 +74,12 @@ internal abstract class DocValuesUpdate
     {
         private readonly BytesRef value;
         /* Size of BytesRef: 2*INT + ARRAY_HEADER + PTR */
-        private static readonly long RAW_VALUE_SIZE_IN_BYTES = 2L * sizeof(int) + NUM_BYTES_ARRAY_HEADER + NUM_BYTES_OBJECT_REF;
-        internal BinaryDocValuesUpdate(Term term, string field, BytesRef value) : this(term, field, value, BufferedUpdates.MAX_INT)
+        private static readonly long RawValueSizeInBytes = 2L * sizeof(int) + NumBytesArrayHeader + NumBytesObjectRef;
+        internal BinaryDocValuesUpdate(Term term, string field, BytesRef value) : this(term, field, value, BufferedUpdates.MaxInt)
         {
         }
 
-        private BinaryDocValuesUpdate(Term term, string field, BytesRef value, int docIDUpTo) : base(DocValuesType.BINARY, term, field, docIDUpTo, value != null)
+        private BinaryDocValuesUpdate(Term term, string field, BytesRef value, int docIDUpTo) : base(DocValuesType.Binary, term, field, docIDUpTo, value != null)
         {
             this.value = value;
         }
@@ -97,7 +97,7 @@ internal abstract class DocValuesUpdate
 
         internal override long ValueSizeInBytes()
         {
-            return RAW_VALUE_SIZE_IN_BYTES + (value == null ? 0 : value.bytes.Length);
+            return RawValueSizeInBytes + (value == null ? 0 : value.bytes.Length);
         }
 
         internal override string ValueToString()
@@ -138,7 +138,7 @@ internal abstract class DocValuesUpdate
     /// An in-place update to a numeric DocValues field.
     /// </para>
     /// <para>
-    /// Also used for <c>Lucene.Documents.SortedNumericDocValuesField</c> updates (<c>type == SORTED_NUMERIC</c>): such an update sets a single value per matched document, so its
+    /// Also used for <c>Lucene.Documents.SortedNumericDocValuesField</c> updates (<c>type == SortedNumeric</c>): such an update sets a single value per matched document, so its
     /// payload is identical to a numeric update — only the doc-values type differs, which drives the
     /// singleton wrapping at write/read time. The updated field may itself be single- or multi-valued:
     /// a single-valued column is physically stored as a <see cref="NumericDocValues"/> column (the codec
@@ -149,25 +149,25 @@ internal abstract class DocValuesUpdate
     internal sealed class NumericDocValuesUpdate : DocValuesUpdate
     {
         private readonly long value;
-        internal NumericDocValuesUpdate(Term term, string field, long value) : this(DocValuesType.NUMERIC, term, field, value, BufferedUpdates.MAX_INT, true)
+        internal NumericDocValuesUpdate(Term term, string field, long value) : this(DocValuesType.Numeric, term, field, value, BufferedUpdates.MaxInt, true)
         {
         }
 
-        internal NumericDocValuesUpdate(Term term, string field, long? value) : this(DocValuesType.NUMERIC, term, field, value)
+        internal NumericDocValuesUpdate(Term term, string field, long? value) : this(DocValuesType.Numeric, term, field, value)
         {
         }
 
         /// <summary>
         /// Creates a numeric or sorted-numeric update, depending on <c>type</c>.
         /// </summary>
-        internal NumericDocValuesUpdate(DocValuesType type, Term term, string field, long? value) : this(type, term, field, value != null ? value.Value : -1, BufferedUpdates.MAX_INT, value != null)
+        internal NumericDocValuesUpdate(DocValuesType type, Term term, string field, long? value) : this(type, term, field, value != null ? value.Value : -1, BufferedUpdates.MaxInt, value != null)
         {
         }
 
         private NumericDocValuesUpdate(DocValuesType type, Term term, string field, long value, int docIDUpTo, bool hasValue) : base(type, term, field, docIDUpTo, hasValue)
         {
-            if (Asserts.Enabled && !(type == DocValuesType.NUMERIC || type == DocValuesType.SORTED_NUMERIC))
-                throw new InvalidOperationException("unexpected type: " + type);
+            if (Asserts.Enabled && !(type == DocValuesType.Numeric || type == DocValuesType.SortedNumeric))
+                throw new InvalidOperationException("unexpected type: " + type.Name());
             this.value = value;
         }
 

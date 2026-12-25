@@ -51,8 +51,8 @@ public class TestAtomicUpdate : LuceneTestCase
             for (int i = 0; i < 100; i++)
             {
                 Document d = new Document();
-                d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
-                d.Add(NewTextField("contents", English.IntToEnglish(i + 10 * currentIteration), Field.Store.NO));
+                d.Add(NewStringField("id", Convert.ToString(i), Field.Store.Yes));
+                d.Add(NewTextField("contents", English.IntToEnglish(i + 10 * currentIteration), Field.Store.No));
                 d.Add(new IntPoint("doc", i));
                 d.Add(new IntPoint("doc2d", i, i));
                 writer.UpdateDocument(new Term("id", Convert.ToString(i)), d);
@@ -82,10 +82,10 @@ public class TestAtomicUpdate : LuceneTestCase
      */
     public virtual void RunTest(Directory directory)
     {
-        int indexThreads = TEST_NIGHTLY ? 2 : 1;
-        int searchThreads = TEST_NIGHTLY ? 2 : 1;
-        int indexIterations = TEST_NIGHTLY ? 10 : 1;
-        int searchIterations = TEST_NIGHTLY ? 10 : 1;
+        int indexThreads = TestNightly ? 2 : 1;
+        int searchThreads = TestNightly ? 2 : 1;
+        int indexIterations = TestNightly ? 10 : 1;
+        int searchIterations = TestNightly ? 10 : 1;
         IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(7);
         ((TieredMergePolicy)conf.GetMergePolicy()).SetSegmentsPerTier(3);
         IndexWriter writer = RandomIndexWriter.MockIndexWriter(directory, conf, Random());
@@ -93,8 +93,8 @@ public class TestAtomicUpdate : LuceneTestCase
         for (int i = 0; i < 100; i++)
         {
             Document d = new Document();
-            d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
-            d.Add(NewTextField("contents", English.IntToEnglish(i), Field.Store.NO));
+            d.Add(NewStringField("id", Convert.ToString(i), Field.Store.Yes));
+            d.Add(NewTextField("contents", English.IntToEnglish(i), Field.Store.No));
             if ((i - 1) % 7 == 0)
             {
                 writer.Commit();

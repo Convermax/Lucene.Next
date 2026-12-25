@@ -34,7 +34,7 @@ public class TestExternalCodecs : LuceneTestCase
     public virtual void TestPerFieldCodec()
     {
         int NUM_DOCS = AtLeast(173);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: NUM_DOCS=" + NUM_DOCS);
         }
@@ -45,11 +45,11 @@ public class TestExternalCodecs : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(new CustomPerFieldCodec()).SetMergePolicy(NewLogMergePolicy(3)));
         Document doc = new Document();
         // uses default codec:
-        doc.Add(NewTextField("field1", "this field uses the standard codec as the test", Field.Store.NO));
+        doc.Add(NewTextField("field1", "this field uses the standard codec as the test", Field.Store.No));
         // uses memory codec:
-        Field field2 = NewTextField("field2", "this field uses the memory codec as the test", Field.Store.NO);
+        Field field2 = NewTextField("field2", "this field uses the memory codec as the test", Field.Store.No);
         doc.Add(field2);
-        Field idField = NewStringField("id", "", Field.Store.NO);
+        Field idField = NewStringField("id", "", Field.Store.No);
         doc.Add(idField);
         for (int i = 0; i < NUM_DOCS; i++)
         {
@@ -61,7 +61,7 @@ public class TestExternalCodecs : LuceneTestCase
             }
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: now delete id=77");
         }
@@ -73,19 +73,19 @@ public class TestExternalCodecs : LuceneTestCase
         AssertEquals(NUM_DOCS - 1, s.Count(new TermQuery(new Term("field1", "standard"))));
         AssertEquals(NUM_DOCS - 1, s.Count(new TermQuery(new Term("field2", "memory"))));
         r.Dispose();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: now delete 2nd doc");
         }
 
         w.DeleteDocuments(new Term("id", "44"));
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: now force merge");
         }
 
         w.ForceMerge(1);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: now open reader");
         }
@@ -99,7 +99,7 @@ public class TestExternalCodecs : LuceneTestCase
         AssertEquals(1, s.Count(new TermQuery(new Term("id", "76"))));
         AssertEquals(0, s.Count(new TermQuery(new Term("id", "77"))));
         AssertEquals(0, s.Count(new TermQuery(new Term("id", "44"))));
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: now close NRT reader");
         }

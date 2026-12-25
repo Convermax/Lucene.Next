@@ -139,17 +139,17 @@ public class RandomStrings
         return new String(chars);
     }
 
-    private static int SURROGATE_RANGE = Character.MaxSurrogate - Character.MinSurrogate + 1;
-    private static int CODEPOINT_RANGE = Character.MaxCodePoint - SURROGATE_RANGE;
+    private static int SurrogateRange = Character.MaxSurrogate - Character.MinSurrogate + 1;
+    private static int CodepointRange = Character.MaxCodePoint - SurrogateRange;
     public static String OfCodePointsLength(Random r, int minCodePoints, int maxCodePoints)
     {
         int length = RandomNumbers.RandomIntBetween(r, minCodePoints, maxCodePoints);
         int[] chars = new int[length];
         for (int i = 0; i < chars.Length; i++)
         {
-            int v = RandomNumbers.RandomIntBetween(r, 0, CODEPOINT_RANGE);
+            int v = RandomNumbers.RandomIntBetween(r, 0, CodepointRange);
             if (v >= Character.MinSurrogate)
-                v += SURROGATE_RANGE;
+                v += SurrogateRange;
             chars[i] = v;
         }
         return CodePointsToString(chars);

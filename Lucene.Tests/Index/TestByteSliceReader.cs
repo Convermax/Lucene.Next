@@ -5,45 +5,45 @@ namespace Lucene.Index;
 
 public class TestByteSliceReader : LuceneTestCase, IDisposable
 {
-    private static byte[] RANDOM_DATA;
-    private static ByteBlockPool BLOCK_POOL;
-    private static int BLOCK_POOL_END;
+    private static byte[] RandomData;
+    private static ByteBlockPool BlockPool;
+    private static int BlockPoolEnd;
     public TestByteSliceReader()
     {
         int len = AtLeast(100);
-        RANDOM_DATA = new byte[len];
-        Random().NextBytes(RANDOM_DATA);
-        BLOCK_POOL = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
-        BLOCK_POOL.NextBuffer();
-        ByteSlicePool slicePool = new ByteSlicePool(BLOCK_POOL);
-        byte[] buffer = BLOCK_POOL.buffer;
-        int upto = slicePool.NewSlice(ByteSlicePool.FIRST_LEVEL_SIZE);
-        foreach (byte randomByte in RANDOM_DATA)
+        RandomData = new byte[len];
+        Random().NextBytes(RandomData);
+        BlockPool = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
+        BlockPool.NextBuffer();
+        ByteSlicePool slicePool = new ByteSlicePool(BlockPool);
+        byte[] buffer = BlockPool.buffer;
+        int upto = slicePool.NewSlice(ByteSlicePool.FirstLevelSize);
+        foreach (byte randomByte in RandomData)
         {
             if ((buffer[upto] & 16) != 0)
             {
                 upto = slicePool.AllocSlice(buffer, upto);
-                buffer = BLOCK_POOL.buffer;
+                buffer = BlockPool.buffer;
             }
 
             buffer[upto++] = randomByte;
         }
 
-        BLOCK_POOL_END = upto;
+        BlockPoolEnd = upto;
     }
 
     public override void Dispose()
     {
-        RANDOM_DATA = null;
-        BLOCK_POOL = null;
+        RandomData = null;
+        BlockPool = null;
         base.Dispose();
     }
 
     public virtual void TestReadByte()
     {
         ByteSliceReader sliceReader = new ByteSliceReader();
-        sliceReader.Init(BLOCK_POOL, 0, BLOCK_POOL_END);
-        foreach (byte expected in RANDOM_DATA)
+        sliceReader.Init(BlockPool, 0, BlockPoolEnd);
+        foreach (byte expected in RandomData)
         {
             AssertEquals(expected, sliceReader.ReadByte());
         }
@@ -53,18 +53,18 @@ public class TestByteSliceReader : LuceneTestCase, IDisposable
     {
         Random random = Random();
         ByteSliceReader sliceReader = new ByteSliceReader();
-        int maxSkipTo = RANDOM_DATA.Length - 1;
+        int maxSkipTo = RandomData.Length - 1;
         int iterations = AtLeast(random, 10);
         for (int i = 0; i < iterations; i++)
         {
-            sliceReader.Init(BLOCK_POOL, 0, BLOCK_POOL_END);
+            sliceReader.Init(BlockPool, 0, BlockPoolEnd);
             // skip random chunks of bytes until exhausted
             for (int curr = 0; curr < maxSkipTo;)
             {
                 int skipTo = TestUtil.NextInt(random, curr, maxSkipTo);
                 int step = skipTo - curr;
                 sliceReader.SkipBytes(step);
-                AssertEquals(RANDOM_DATA[skipTo], sliceReader.ReadByte());
+                AssertEquals(RandomData[skipTo], sliceReader.ReadByte());
                 // +1 for read byte
                 curr = skipTo + 1;
             }

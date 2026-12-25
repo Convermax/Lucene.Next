@@ -12,21 +12,21 @@ public sealed class KeywordTokenizer : Tokenizer
     /// <summary>
     /// Default read buffer size
     /// </summary>
-    public static readonly int DEFAULT_BUFFER_SIZE = 256;
+    public static readonly int DefaultBufferSize = 256;
     private bool done = false;
     private int finalOffset;
     private ICharTermAttribute termAtt;
     private IOffsetAttribute offsetAtt;
-    public KeywordTokenizer() : this(DEFAULT_BUFFER_SIZE)
+    public KeywordTokenizer() : this(DefaultBufferSize)
     {
     }
 
     public KeywordTokenizer(int bufferSize)
     {
         Init();
-        if (bufferSize > MAX_TOKEN_LENGTH_LIMIT || bufferSize <= 0)
+        if (bufferSize > MaxTokenLengthLimit || bufferSize <= 0)
         {
-            throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MAX_TOKEN_LENGTH_LIMIT + " passed: " + bufferSize);
+            throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MaxTokenLengthLimit + " passed: " + bufferSize);
         }
 
         termAtt.ResizeBuffer(bufferSize);
@@ -35,9 +35,9 @@ public sealed class KeywordTokenizer : Tokenizer
     public KeywordTokenizer(AttributeFactory factory, int bufferSize) : base(factory)
     {
         Init();
-        if (bufferSize > MAX_TOKEN_LENGTH_LIMIT || bufferSize <= 0)
+        if (bufferSize > MaxTokenLengthLimit || bufferSize <= 0)
         {
-            throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MAX_TOKEN_LENGTH_LIMIT + " passed: " + bufferSize);
+            throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MaxTokenLengthLimit + " passed: " + bufferSize);
         }
 
         termAtt.ResizeBuffer(bufferSize);

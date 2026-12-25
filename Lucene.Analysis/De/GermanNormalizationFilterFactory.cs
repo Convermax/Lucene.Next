@@ -22,7 +22,7 @@ public class GermanNormalizationFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "germanNormalization";
+    public static readonly string Name = "germanNormalization";
     /// <summary>
     /// Creates a new GermanNormalizationFilterFactory
     /// </summary>

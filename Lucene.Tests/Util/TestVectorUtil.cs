@@ -7,7 +7,7 @@ namespace Lucene.Util;
 
 public class TestVectorUtil : LuceneTestCase
 {
-    public static readonly double DELTA = 1E-4;
+    public static readonly double Delta = 1E-4;
     public virtual void TestBasicDotProduct()
     {
         AssertEquals(5, VectorUtil.DotProduct(new float[] { 1, 2, 3 }, new float[] { -10, 0, 5 }), 0);
@@ -17,7 +17,7 @@ public class TestVectorUtil : LuceneTestCase
     {
         // the dot product of a vector with itself is equal to the sum of the squares of its components
         float[] v = RandomVector();
-        AssertEquals(L2(v), VectorUtil.DotProduct(v, v), DELTA);
+        AssertEquals(L2(v), VectorUtil.DotProduct(v, v), Delta);
     }
 
     public virtual void TestOrthogonalDotProduct()
@@ -29,7 +29,7 @@ public class TestVectorUtil : LuceneTestCase
         float[] u = new float[2];
         u[0] = v[1];
         u[1] = -v[0];
-        AssertEquals(0, VectorUtil.DotProduct(u, v), DELTA);
+        AssertEquals(0, VectorUtil.DotProduct(u, v), Delta);
     }
 
     public virtual void TestDotProductThrowsForDimensionMismatch()
@@ -51,7 +51,7 @@ public class TestVectorUtil : LuceneTestCase
     {
         // the l2 distance of a vector with itself is zero
         float[] v = RandomVector();
-        AssertEquals(0, VectorUtil.SquareDistance(v, v), DELTA);
+        AssertEquals(0, VectorUtil.SquareDistance(v, v), Delta);
     }
 
     public virtual void TestBasicSquareDistance()
@@ -80,12 +80,12 @@ public class TestVectorUtil : LuceneTestCase
         // its components
         float[] v = RandomVector();
         float[] u = Negative(v);
-        AssertEquals(4 * L2(v), VectorUtil.SquareDistance(u, v), DELTA);
+        AssertEquals(4 * L2(v), VectorUtil.SquareDistance(u, v), Delta);
     }
 
     public virtual void TestBasicCosine()
     {
-        AssertEquals(0.11952F, VectorUtil.Cosine(new float[] { 1, 2, 3 }, new float[] { -10, 0, 5 }), DELTA);
+        AssertEquals(0.11952F, VectorUtil.Cosine(new float[] { 1, 2, 3 }, new float[] { -10, 0, 5 }), Delta);
     }
 
     public virtual void TestSelfCosine()
@@ -94,7 +94,7 @@ public class TestVectorUtil : LuceneTestCase
         float[] v = RandomVector();
         // ensure the vector is non-zero so that cosine is defined
         v[0] = Random().NextFloat() + 0.01F;
-        AssertEquals(1.0F, VectorUtil.Cosine(v, v), DELTA);
+        AssertEquals(1.0F, VectorUtil.Cosine(v, v), Delta);
     }
 
     public virtual void TestOrthogonalCosine()
@@ -107,7 +107,7 @@ public class TestVectorUtil : LuceneTestCase
         float[] u = new float[2];
         u[0] = v[1];
         u[1] = -v[0];
-        AssertEquals(0, VectorUtil.Cosine(u, v), DELTA);
+        AssertEquals(0, VectorUtil.Cosine(u, v), Delta);
     }
 
     public virtual void TestCosineThrowsForDimensionMismatch()
@@ -131,7 +131,7 @@ public class TestVectorUtil : LuceneTestCase
         // ensure vector is not all zeroes
         v[Random().NextInt(v.Length)] = 1;
         VectorUtil.L2normalize(v);
-        AssertEquals(1F, L2(v), DELTA);
+        AssertEquals(1F, L2(v), Delta);
     }
 
     public virtual void TestNormalizeZeroThrows()
@@ -188,7 +188,7 @@ public class TestVectorUtil : LuceneTestCase
         foreach (VectorSimilarityFunction vectorSimilarityFunction in Enum.GetValues<VectorSimilarityFunction>())
         {
             float v = vectorSimilarityFunction.Compare(v1, v2);
-            AssertTrue(vectorSimilarityFunction + " expected >=0 got:" + v, v >= 0);
+            AssertTrue(vectorSimilarityFunction.Name() + " expected >=0 got:" + v, v >= 0);
         }
     }
 
@@ -325,7 +325,7 @@ public class TestVectorUtil : LuceneTestCase
         };
         AssertEquals(5, VectorUtil.DotProduct(a, b), 0);
         float denom = a.Length * (1 << 15);
-        AssertEquals(0.5 + 5 / denom, VectorUtil.DotProductScore(a, b), DELTA);
+        AssertEquals(0.5 + 5 / denom, VectorUtil.DotProductScore(a, b), Delta);
         // dot product 0 maps to dotProductScore 0.5
         byte[] zero = new byte[]
         {
@@ -333,7 +333,7 @@ public class TestVectorUtil : LuceneTestCase
             0,
             0
         };
-        AssertEquals(0.5, VectorUtil.DotProductScore(a, zero), DELTA);
+        AssertEquals(0.5, VectorUtil.DotProductScore(a, zero), Delta);
         byte[] min = new byte[]
         {
             unchecked((byte)-128),
@@ -345,16 +345,16 @@ public class TestVectorUtil : LuceneTestCase
             127
         };
         // minimum dot product score is not quite zero because 127 < 128
-        AssertEquals(0.0039, VectorUtil.DotProductScore(min, max), DELTA);
+        AssertEquals(0.0039, VectorUtil.DotProductScore(min, max), Delta);
         // maximum dot product score
-        AssertEquals(1, VectorUtil.DotProductScore(min, min), DELTA);
+        AssertEquals(1, VectorUtil.DotProductScore(min, min), Delta);
     }
 
     public virtual void TestSelfDotProductBytes()
     {
         // the dot product of a vector with itself is equal to the sum of the squares of its components
         byte[] v = RandomVectorBytes();
-        AssertEquals(L2(v), VectorUtil.DotProduct(v, v), DELTA);
+        AssertEquals(L2(v), VectorUtil.DotProduct(v, v), Delta);
     }
 
     public virtual void TestOrthogonalDotProductBytes()
@@ -366,14 +366,14 @@ public class TestVectorUtil : LuceneTestCase
         byte[] b = new byte[2];
         b[0] = a[1];
         b[1] = (byte)-a[0];
-        AssertEquals(0, VectorUtil.DotProduct(a, b), DELTA);
+        AssertEquals(0, VectorUtil.DotProduct(a, b), Delta);
     }
 
     public virtual void TestSelfSquareDistanceBytes()
     {
         // the l2 distance of a vector with itself is zero
         byte[] v = RandomVectorBytes();
-        AssertEquals(0, VectorUtil.SquareDistance(v, v), DELTA);
+        AssertEquals(0, VectorUtil.SquareDistance(v, v), Delta);
     }
 
     public virtual void TestBasicSquareDistanceBytes()
@@ -387,7 +387,7 @@ public class TestVectorUtil : LuceneTestCase
         // its components
         byte[] v = RandomVectorBytes();
         byte[] u = Negative(v);
-        AssertEquals(4 * L2(v), VectorUtil.SquareDistance(u, v), DELTA);
+        AssertEquals(4 * L2(v), VectorUtil.SquareDistance(u, v), Delta);
     }
 
     public virtual void TestBasicDotProductUint8()
@@ -415,21 +415,21 @@ public class TestVectorUtil : LuceneTestCase
             127,
             127
         };
-        AssertEquals(32512, VectorUtil.Uint8DotProduct(min, max), DELTA);
+        AssertEquals(32512, VectorUtil.Uint8DotProduct(min, max), Delta);
     }
 
     public virtual void TestSelfDotProductUint8()
     {
         // the dot product of a vector with itself is equal to the sum of the squares of its components
         byte[] v = RandomVectorBytes();
-        AssertEquals(Uint8L2(v), VectorUtil.Uint8DotProduct(v, v), DELTA);
+        AssertEquals(Uint8L2(v), VectorUtil.Uint8DotProduct(v, v), Delta);
     }
 
     public virtual void TestSelfSquareDistanceUint8()
     {
         // the l2 distance of a vector with itself is zero
         byte[] v = RandomVectorBytes();
-        AssertEquals(0, VectorUtil.Uint8SquareDistance(v, v), DELTA);
+        AssertEquals(0, VectorUtil.Uint8SquareDistance(v, v), Delta);
     }
 
     public virtual void TestBasicSquareDistanceUint8()
@@ -439,7 +439,7 @@ public class TestVectorUtil : LuceneTestCase
 
     public virtual void TestBasicCosineBytes()
     {
-        AssertEquals(0.11952F, VectorUtil.Cosine(new byte[] { 1, 2, 3 }, new byte[] { unchecked((byte)-10), 0, 5 }), DELTA);
+        AssertEquals(0.11952F, VectorUtil.Cosine(new byte[] { 1, 2, 3 }, new byte[] { unchecked((byte)-10), 0, 5 }), Delta);
     }
 
     public virtual void TestSelfCosineBytes()
@@ -448,7 +448,7 @@ public class TestVectorUtil : LuceneTestCase
         byte[] v = RandomVectorBytes();
         // ensure the vector is non-zero so that cosine is defined
         v[0] = (byte)(Random().NextInt(126) + 1);
-        AssertEquals(1.0F, VectorUtil.Cosine(v, v), DELTA);
+        AssertEquals(1.0F, VectorUtil.Cosine(v, v), Delta);
     }
 
     public virtual void TestOrthogonalCosineBytes()
@@ -461,7 +461,7 @@ public class TestVectorUtil : LuceneTestCase
         float[] u = new float[2];
         u[0] = v[1];
         u[1] = -v[0];
-        AssertEquals(0, VectorUtil.Cosine(u, v), DELTA);
+        AssertEquals(0, VectorUtil.Cosine(u, v), Delta);
     }
 
     public delegate int ToIntBiFunction(byte[] a, byte[] b);

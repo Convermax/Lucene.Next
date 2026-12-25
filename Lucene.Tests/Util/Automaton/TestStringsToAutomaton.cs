@@ -50,7 +50,7 @@ public class TestStringsToAutomaton : LuceneTestCase
             }
 
             IList<BytesRef> sortedTerms = terms.Stream().Sorted().ToList();
-            Automaton expected = MinimizationOperations.Minimize(Operations.Union(automatonList), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+            Automaton expected = MinimizationOperations.Minimize(Operations.Union(automatonList), Operations.DefaultDeterminizeWorkLimit);
             Automaton actual = Build(sortedTerms, buildBinary);
             AssertSameAutomaton(expected, actual);
         }
@@ -71,7 +71,7 @@ public class TestStringsToAutomaton : LuceneTestCase
         byte[] b10k = new byte[10000];
         Arrays.Fill(b10k, (byte)'a');
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Build(Collections.Singleton(new BytesRef(b10k)), false));
-        AssertTrue(e.GetMessage().StartsWith("This builder doesn't allow terms that are larger than " + Automata.MAX_STRING_UNION_TERM_LENGTH + " UTF-8 bytes"));
+        AssertTrue(e.GetMessage().StartsWith("This builder doesn't allow terms that are larger than " + Automata.MaxStringUnionTermLength + " UTF-8 bytes"));
         byte[] b1k = ArrayUtil.CopyOfSubArray(b10k, 0, 1000);
         // no exception
         Build(Collections.Singleton(new BytesRef(b1k)), false);
@@ -126,7 +126,7 @@ public class TestStringsToAutomaton : LuceneTestCase
 
     private void CheckMinimized(Automaton a)
     {
-        Automaton minimized = MinimizationOperations.Minimize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton minimized = MinimizationOperations.Minimize(a, Operations.DefaultDeterminizeWorkLimit);
         AssertSameAutomaton(minimized, a);
     }
 

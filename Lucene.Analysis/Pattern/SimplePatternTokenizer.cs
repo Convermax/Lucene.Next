@@ -29,14 +29,14 @@ public sealed class SimplePatternTokenizer : Tokenizer
     /// <summary>
     /// See <see cref="RegExp"/> for the accepted syntax.
     /// </summary>
-    public SimplePatternTokenizer(string regexp) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, new RegExp(regexp).ToAutomaton())
+    public SimplePatternTokenizer(string regexp) : this(DefaultTokenAttributeFactory, new RegExp(regexp).ToAutomaton())
     {
     }
 
     /// <summary>
     /// Runs a pre-built automaton.
     /// </summary>
-    public SimplePatternTokenizer(Automaton automaton) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, automaton)
+    public SimplePatternTokenizer(Automaton automaton) : this(DefaultTokenAttributeFactory, automaton)
     {
     }
 

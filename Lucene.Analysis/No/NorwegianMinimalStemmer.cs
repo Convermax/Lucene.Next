@@ -18,16 +18,16 @@ internal class NorwegianMinimalStemmer
     /// <summary>
     /// Creates a new NorwegianMinimalStemmer
     /// </summary>
-    /// <param name="flags">set to <see cref="NorwegianLightStemmer.BOKMAAL"/>, <see cref="NorwegianLightStemmer.NYNORSK"/>, or both.</param>
+    /// <param name="flags">set to <see cref="NorwegianLightStemmer.Bokmaal"/>, <see cref="NorwegianLightStemmer.Nynorsk"/>, or both.</param>
     internal NorwegianMinimalStemmer(int flags)
     {
-        if (flags <= 0 || flags > BOKMAAL + NYNORSK)
+        if (flags <= 0 || flags > Bokmaal + Nynorsk)
         {
             throw new ArgumentException("invalid flags");
         }
 
-        useBokmaal = (flags & BOKMAAL) != 0;
-        useNynorsk = (flags & NYNORSK) != 0;
+        useBokmaal = (flags & Bokmaal) != 0;
+        useNynorsk = (flags & Nynorsk) != 0;
     }
 
     internal virtual int Stem(char[] s, int len)

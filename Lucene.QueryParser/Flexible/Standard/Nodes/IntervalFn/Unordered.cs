@@ -32,6 +32,6 @@ public class Unordered : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:unordered({0})", sources.Stream().Map(IntervalFunction.ToString()).Collect(Collectors.Joining(" ")));
+        return String.Format(Locale.Root, "fn:unordered({0})", sources.Stream().Map(IntervalFunction.ToString()).Collect(Collectors.Joining(" ")));
     }
 }

@@ -9,10 +9,10 @@ namespace Lucene.Util.Automaton;
 
 public class TestNFARunAutomaton : LuceneTestCase
 {
-    private static readonly string FIELD = "field";
+    private static readonly string FieldName = "field";
     public virtual void TestRamUsageEstimation()
     {
-        RegExp regExp = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE);
+        RegExp regExp = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.None);
         Automaton nfa = regExp.ToAutomaton();
         NFARunAutomaton runAutomaton = new NFARunAutomaton(nfa);
         long estimation = runAutomaton.RamBytesUsed();
@@ -24,7 +24,7 @@ public class TestNFARunAutomaton : LuceneTestCase
     {
         for (int i = 0; i < 100; i++)
         {
-            RegExp regExp = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE);
+            RegExp regExp = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.None);
             Automaton nfa = regExp.ToAutomaton();
             if (nfa.IsDeterministic())
             {
@@ -32,7 +32,7 @@ public class TestNFARunAutomaton : LuceneTestCase
                 continue;
             }
 
-            Automaton dfa = Operations.Determinize(nfa, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+            Automaton dfa = Operations.Determinize(nfa, Operations.DefaultDeterminizeWorkLimit);
             NFARunAutomaton candidate = new NFARunAutomaton(nfa);
             AutomatonTestUtil.RandomAcceptedStrings randomStringGen;
             try
@@ -66,10 +66,10 @@ public class TestNFARunAutomaton : LuceneTestCase
 
     public virtual void TestRandomAccessTransition()
     {
-        Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE).ToAutomaton();
+        Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.None).ToAutomaton();
         while (nfa.IsDeterministic())
         {
-            nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE).ToAutomaton();
+            nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.None).ToAutomaton();
         }
 
         NFARunAutomaton runAutomaton1, runAutomaton2;
@@ -131,7 +131,7 @@ public class TestNFARunAutomaton : LuceneTestCase
             }
 
             Document document = new Document();
-            document.Add(NewTextField(FIELD, perDocVocab.Stream().Reduce("", (s1, s2) => s1 + " " + s2), Field.Store.NO));
+            document.Add(NewTextField(FieldName, perDocVocab.Stream().Reduce("", (s1, s2) => s1 + " " + s2), Field.Store.No));
             writer.AddDocument(document);
         }
 
@@ -187,8 +187,8 @@ public class TestNFARunAutomaton : LuceneTestCase
                 continue;
             }
 
-            AutomatonQuery dfaQuery = new AutomatonQuery(new Term(FIELD), Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
-            AutomatonQuery nfaQuery = new AutomatonQuery(new Term(FIELD), a);
+            AutomatonQuery dfaQuery = new AutomatonQuery(new Term(FieldName), Operations.Determinize(a, Operations.DefaultDeterminizeWorkLimit));
+            AutomatonQuery nfaQuery = new AutomatonQuery(new Term(FieldName), a);
             AssertNotNull(nfaQuery.GetCompiled().nfaRunAutomaton);
             AssertEquals(searcher.Count(dfaQuery), searcher.Count(nfaQuery));
         }

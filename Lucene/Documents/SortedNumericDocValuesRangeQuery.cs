@@ -54,21 +54,21 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         if (lowerValue > upperValue)
         {
-            return MatchNoDocsQuery.INSTANCE;
+            return MatchNoDocsQuery.Instance;
         }
 
         long globalMin = DocValuesSkipper.GlobalMinValue(indexSearcher.GetIndexReader(), field);
         long globalMax = DocValuesSkipper.GlobalMaxValue(indexSearcher.GetIndexReader(), field);
         if (lowerValue > globalMax || upperValue < globalMin)
         {
-            return MatchNoDocsQuery.INSTANCE;
+            return MatchNoDocsQuery.Instance;
         }
 
         if (lowerValue <= globalMin && upperValue >= globalMax)
         {
             if (DocValuesSkipper.GlobalDocCount(indexSearcher.GetIndexReader(), field) == indexSearcher.GetIndexReader().MaxDoc())
             {
-                return MatchAllDocsQuery.INSTANCE;
+                return MatchAllDocsQuery.Instance;
             }
             else
             {
@@ -104,7 +104,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 doc = singleton.Advance(startDocId);
             }
 
-            for (; doc < DocIdSetIterator.NO_MORE_DOCS; doc = singleton.NextDoc())
+            for (; doc < DocIdSetIterator.NoMoreDocs; doc = singleton.NextDoc())
             {
                 if (predicate(singleton.LongValue()))
                 {

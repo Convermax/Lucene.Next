@@ -30,7 +30,7 @@ public class TestLatLonPointQueries : BaseGeoPointTestCase
 
     protected override Query NewGeometryQuery(string field, params LatLonGeometry[] geometry)
     {
-        return LatLonPoint.NewGeometryQuery(field, ShapeField.QueryRelation.INTERSECTS, geometry);
+        return LatLonPoint.NewGeometryQuery(field, ShapeField.QueryRelation.Intersects, geometry);
     }
 
     protected override double QuantizeLat(double latRaw)
@@ -45,7 +45,7 @@ public class TestLatLonPointQueries : BaseGeoPointTestCase
 
     public virtual void TestDistanceQueryWithInvertedIntersection()
     {
-        int numMatchingDocs = AtLeast(10 * BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        int numMatchingDocs = AtLeast(10 * BKDConfig.DefaultMaxPointsInLeafNode);
         using (Directory dir = NewDirectory())
         {
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))

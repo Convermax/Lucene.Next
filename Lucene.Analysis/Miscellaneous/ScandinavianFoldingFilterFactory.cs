@@ -21,7 +21,7 @@ public class ScandinavianFoldingFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "scandinavianFolding";
+    public static readonly string Name = "scandinavianFolding";
     public ScandinavianFoldingFilterFactory(Dictionary<string, string> args) : base(args)
     {
         if (!args.IsEmpty())

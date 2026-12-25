@@ -16,7 +16,7 @@ namespace Lucene.Tests.Geo;
 
 public abstract class BaseGeoPointTestCase : LuceneTestCase
 {
-    protected static readonly string FIELD_NAME = "point";
+    protected static readonly string FieldName = "point";
     protected virtual double NextLongitude()
     {
         return GeoTestUtil.NextLongitude();
@@ -439,7 +439,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             {
                 // Some docs don't have a point:
                 lats[docID] = double.NaN;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " is missing");
                 }
@@ -461,7 +461,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
                 // Fully identical point:
                 lons[docID] = lons[oldDocID];
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " lat=" + lat + " lon=" + lons[docID] + " (same lat/lon as doc=" + oldDocID + ")");
                 }
@@ -470,7 +470,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             {
                 lons[docID] = NextLongitude();
                 haveRealDoc = true;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " lat=" + lat + " lon=" + lons[docID]);
                 }
@@ -496,7 +496,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             {
                 // Some docs don't have a point:
                 lats[docID] = double.NaN;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " is missing");
                 }
@@ -518,7 +518,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
                 // Fully identical point:
                 lats[docID] = lats[oldDocID];
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " lat=" + lats[docID] + " lon=" + theLon + " (same lat/lon as doc=" + oldDocID + ")");
                 }
@@ -527,7 +527,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             {
                 lats[docID] = NextLatitude();
                 haveRealDoc = true;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " lat=" + lats[docID] + " lon=" + theLon);
                 }
@@ -557,12 +557,12 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             Document doc = new Document();
             lats[2 * id] = QuantizeLat(NextLatitude());
             lons[2 * id] = QuantizeLon(NextLongitude());
-            doc.Add(new StringField("id", "" + id, Field.Store.YES));
-            AddPointToDoc(FIELD_NAME, doc, lats[2 * id], lons[2 * id]);
+            doc.Add(new StringField("id", "" + id, Field.Store.Yes));
+            AddPointToDoc(FieldName, doc, lats[2 * id], lons[2 * id]);
             lats[2 * id + 1] = QuantizeLat(NextLatitude());
             lons[2 * id + 1] = QuantizeLon(NextLongitude());
-            AddPointToDoc(FIELD_NAME, doc, lats[2 * id + 1], lons[2 * id + 1]);
-            if (VERBOSE)
+            AddPointToDoc(FieldName, doc, lats[2 * id + 1], lons[2 * id + 1]);
+            if (Verbose)
             {
                 JavaSystem.Out.Println("id=" + id);
                 JavaSystem.Out.Println("  lat=" + lats[2 * id] + " lon=" + lons[2 * id]);
@@ -585,12 +585,12 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         for (int iter = 0; iter < iters; iter++)
         {
             Rectangle rect = NextBox();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " rect=" + rect);
             }
 
-            Query query = NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
+            Query query = NewRectQuery(FieldName, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
             FixedBitSet hits = SearchIndex(s, query, r.MaxDoc());
             bool fail = false;
             StoredFields storedFields = s.StoredFields();
@@ -646,14 +646,14 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     [Nightly]
     public virtual void TestRandomBig()
     {
-        AssumeFalse("Direct codec can OOME on this test", TestUtil.GetDocValuesFormat(FIELD_NAME).Equals("Direct"));
+        AssumeFalse("Direct codec can OOME on this test", TestUtil.GetDocValuesFormat(FieldName).Equals("Direct"));
         DoTestRandom(200000);
     }
 
     private void DoTestRandom(int count)
     {
         int numPoints = AtLeast(count);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numPoints=" + numPoints);
         }
@@ -668,7 +668,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             {
                 // Some docs don't have a point:
                 lats[id] = double.NaN;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  id=" + id + " is missing");
                 }
@@ -693,7 +693,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     // Identical lat to old point
                     lats[id] = lats[oldID];
                     lons[id] = NextLongitude();
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id] + " (same lat as doc=" + oldID + ")");
                     }
@@ -703,7 +703,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     // Identical lon to old point
                     lats[id] = NextLatitude();
                     lons[id] = lons[oldID];
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id] + " (same lon as doc=" + oldID + ")");
                     }
@@ -715,7 +715,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     // Fully identical point:
                     lats[id] = lats[oldID];
                     lons[id] = lons[oldID];
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id] + " (same lat/lon as doc=" + oldID + ")");
                     }
@@ -726,7 +726,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 lats[id] = NextLatitude();
                 lons[id] = NextLongitude();
                 haveRealDoc = true;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id]);
                 }
@@ -841,14 +841,14 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             Rectangle rect = NextBox();
-            Query query = NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
-            if (VERBOSE)
+            Query query = NewRectQuery(FieldName, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  query=" + query);
             }
@@ -927,7 +927,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
@@ -936,15 +936,15 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             double centerLat = NextLatitude();
             double centerLon = NextLongitude();
             // So the query can cover at most 50% of the earth's surface:
-            double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2.0 + 1.0;
-            if (VERBOSE)
+            double radiusMeters = Random().NextDouble() * GeoUtils.EarthMeanRadiusMeters * Math.PI / 2.0 + 1.0;
+            if (Verbose)
             {
-                DecimalFormat df = new DecimalFormat("#,###.00", DecimalFormatSymbols.GetInstance(Locale.ENGLISH));
+                DecimalFormat df = new DecimalFormat("#,###.00", DecimalFormatSymbols.GetInstance(Locale.English));
                 JavaSystem.Out.Println("  radiusMeters = " + df.Format(radiusMeters));
             }
 
-            Query query = NewDistanceQuery(FIELD_NAME, centerLat, centerLon, radiusMeters);
-            if (VERBOSE)
+            Query query = NewDistanceQuery(FieldName, centerLat, centerLon, radiusMeters);
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  query=" + query);
             }
@@ -1032,15 +1032,15 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             // Polygon
             Polygon polygon = NextPolygon();
-            Query query = NewPolygonQuery(FIELD_NAME, polygon);
-            if (VERBOSE)
+            Query query = NewPolygonQuery(FieldName, polygon);
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  query=" + query);
             }
@@ -1120,15 +1120,15 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             // Polygon
             LatLonGeometry[] geometries = NextGeometry();
-            Query query = NewGeometryQuery(FIELD_NAME, geometries);
-            if (VERBOSE)
+            Query query = NewGeometryQuery(FieldName, geometries);
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  query=" + query);
             }
@@ -1177,11 +1177,11 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         for (int id = 0; id < lats.Length; id++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "" + id, Field.Store.NO));
+            doc.Add(new StringField("id", "" + id, Field.Store.No));
             doc.Add(new NumericDocValuesField("id", id));
             if (double.IsNaN(lats[id]) == false)
             {
-                AddPointToDoc(FIELD_NAME, doc, lats[id], lons[id]);
+                AddPointToDoc(FieldName, doc, lats[id], lons[id]);
             }
 
             w.AddDocument(doc);
@@ -1190,7 +1190,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 int idToDelete = Random().NextInt(id);
                 w.DeleteDocuments(new Term("id", "" + idToDelete));
                 deleted.Add(idToDelete);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  delete id=" + idToDelete);
                 }
@@ -1293,7 +1293,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 }
 
                 Document doc = new Document();
-                AddPointToDoc(FIELD_NAME, doc, lat, lon);
+                AddPointToDoc(FieldName, doc, lat, lon);
                 w.AddDocument(doc);
             }
         }
@@ -1301,26 +1301,26 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r, false);
         // exact edge cases
-        AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon)));
+        AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon)));
         // expand 1 ulp in each direction if possible and test a slightly larger box!
         if (rect.minLat != -90)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, MathUtils.NextDown(rect.minLat), rect.maxLat, rect.minLon, rect.maxLon)));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, MathUtils.NextDown(rect.minLat), rect.maxLat, rect.minLon, rect.maxLon)));
         }
 
         if (rect.maxLat != 90)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minLat, MathUtils.NextUp(rect.maxLat), rect.minLon, rect.maxLon)));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minLat, MathUtils.NextUp(rect.maxLat), rect.minLon, rect.maxLon)));
         }
 
         if (rect.minLon != -180)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, MathUtils.NextDown(rect.minLon), rect.maxLon)));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minLat, rect.maxLat, MathUtils.NextDown(rect.minLon), rect.maxLon)));
         }
 
         if (rect.maxLon != 180)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, rect.minLon, MathUtils.NextUp(rect.maxLon))));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minLat, rect.maxLat, rect.minLon, MathUtils.NextUp(rect.maxLon))));
         }
 
         // now shrink 1 ulp in each direction if possible: it should not include bogus stuff
@@ -1330,7 +1330,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         {
             // note we put points on "sides" not just "corners" so we just shrink all 4 at once for now:
             // it should exclude all points!
-            AssertEquals(0, s.Count(NewRectQuery(FIELD_NAME, MathUtils.NextUp(rect.minLat), MathUtils.NextDown(rect.maxLat), MathUtils.NextUp(rect.minLon), MathUtils.NextDown(rect.maxLon))));
+            AssertEquals(0, s.Count(NewRectQuery(FieldName, MathUtils.NextUp(rect.minLat), MathUtils.NextDown(rect.maxLat), MathUtils.NextUp(rect.minLon), MathUtils.NextDown(rect.maxLon))));
         }
 
         r.Dispose();
@@ -1407,7 +1407,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 }
             }
 
-            TopDocs topDocs = searcher.Search(NewDistanceQuery("field", lat, lon, radius), reader.MaxDoc(), Sort.INDEXORDER);
+            TopDocs topDocs = searcher.Search(NewDistanceQuery("field", lat, lon, radius), reader.MaxDoc(), Sort.Indexorder);
             JavaBitSet actual = new JavaBitSet();
             foreach (ScoreDoc doc in topDocs.scoreDocs)
             {
@@ -1449,7 +1449,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
         public override PointsWriter FieldsWriter(SegmentWriteState writeState)
         {
-            return new Lucene90PointsWriter(writeState, pointsInLeaf, BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP);
+            return new Lucene90PointsWriter(writeState, pointsInLeaf, BKDWriter.DefaultMaxMbSortInHeap);
         }
 
         public override PointsReader FieldsReader(SegmentReadState readState)
@@ -1629,7 +1629,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         for (int i = 0; i < Random().NextInt(10); ++i)
         {
             Document doc = new Document();
-            doc.Add(new StringField("string", Convert.ToString(i), Field.Store.NO));
+            doc.Add(new StringField("string", Convert.ToString(i), Field.Store.No));
             writer.AddDocument(doc);
         }
 
@@ -1663,7 +1663,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
     public virtual void TestSmallSetWholeMap()
     {
-        TopDocs td = SearchSmallSet(NewRectQuery("point", GeoUtils.MIN_LAT_INCL, GeoUtils.MAX_LAT_INCL, GeoUtils.MIN_LON_INCL, GeoUtils.MAX_LON_INCL), 20);
+        TopDocs td = SearchSmallSet(NewRectQuery("point", GeoUtils.MinLatIncl, GeoUtils.MaxLatIncl, GeoUtils.MinLonIncl, GeoUtils.MaxLonIncl), 20);
         AssertEquals(24, td.totalHits.value);
     }
 
@@ -1675,7 +1675,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
     public virtual void TestSmallSetPolyWholeMap()
     {
-        TopDocs td = SearchSmallSet(NewPolygonQuery("point", new Polygon(new double[] { GeoUtils.MIN_LAT_INCL, GeoUtils.MAX_LAT_INCL, GeoUtils.MAX_LAT_INCL, GeoUtils.MIN_LAT_INCL, GeoUtils.MIN_LAT_INCL }, new double[] { GeoUtils.MIN_LON_INCL, GeoUtils.MIN_LON_INCL, GeoUtils.MAX_LON_INCL, GeoUtils.MAX_LON_INCL, GeoUtils.MIN_LON_INCL })), 20);
+        TopDocs td = SearchSmallSet(NewPolygonQuery("point", new Polygon(new double[] { GeoUtils.MinLatIncl, GeoUtils.MaxLatIncl, GeoUtils.MaxLatIncl, GeoUtils.MinLatIncl, GeoUtils.MinLatIncl }, new double[] { GeoUtils.MinLonIncl, GeoUtils.MinLonIncl, GeoUtils.MaxLonIncl, GeoUtils.MaxLonIncl, GeoUtils.MinLonIncl })), 20);
         AssertEquals("testWholeMap failed", 24, td.totalHits.value);
     }
 
@@ -1724,7 +1724,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         // index point closes to Lat 90
         Document doc = new Document();
         int @base = int.MaxValue;
-        AddPointToDoc(FIELD_NAME, doc, GeoEncodingUtils.DecodeLatitude(@base - 2), GeoEncodingUtils.DecodeLongitude(@base - 2));
+        AddPointToDoc(FieldName, doc, GeoEncodingUtils.DecodeLatitude(@base - 2), GeoEncodingUtils.DecodeLongitude(@base - 2));
         w.AddDocument(doc);
         w.Flush();
         // query testing
@@ -1734,7 +1734,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         double maxLat = GeoEncodingUtils.DecodeLatitude(@base);
         double minLon = GeoEncodingUtils.DecodeLongitude(@base - 3);
         double maxLon = GeoEncodingUtils.DecodeLongitude(@base);
-        Query query = NewPolygonQuery(FIELD_NAME, new Polygon(new double[] { minLat, minLat, maxLat, maxLat, minLat }, new double[] { minLon, maxLon, maxLon, minLon, minLon }));
+        Query query = NewPolygonQuery(FieldName, new Polygon(new double[] { minLat, minLat, maxLat, maxLat, minLat }, new double[] { minLon, maxLon, maxLon, minLon, minLon }));
         AssertEquals(1, s.Count(query));
         IOUtils.Dispose(w, reader, dir);
     }

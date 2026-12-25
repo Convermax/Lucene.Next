@@ -33,7 +33,7 @@ public class OneTimeIntervalSource : IntervalsSource
         /* only returns valid position every first time called per doc */
         public override int NextInterval()
         {
-            if (doc != NO_MORE_DOCS)
+            if (doc != NoMoreDocs)
             {
                 if (flag)
                 {
@@ -42,7 +42,7 @@ public class OneTimeIntervalSource : IntervalsSource
                 }
                 else
                 {
-                    return NO_MORE_INTERVALS;
+                    return NoMoreIntervals;
                 }
             }
 
@@ -64,7 +64,7 @@ public class OneTimeIntervalSource : IntervalsSource
             doc++;
             if (doc >= maxDoc)
             {
-                doc = NO_MORE_DOCS;
+                doc = NoMoreDocs;
             }
 
             flag = true;
@@ -76,7 +76,7 @@ public class OneTimeIntervalSource : IntervalsSource
             doc = target;
             if (doc >= maxDoc)
             {
-                doc = NO_MORE_DOCS;
+                doc = NoMoreDocs;
             }
 
             flag = true;

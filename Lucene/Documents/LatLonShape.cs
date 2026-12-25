@@ -93,7 +93,7 @@ public class LatLonShape
         foreach (Tessellator.Triangle t in tessellation)
         {
             ShapeField.DecodedTriangle dt = new ShapeField.DecodedTriangle();
-            dt.type = ShapeField.DecodedTriangle.TYPE.TRIANGLE;
+            dt.type = ShapeField.DecodedTriangle.TYPE.Triangle;
             dt.SetValues(t.GetEncodedX(0), t.GetEncodedY(0), t.IsEdgefromPolygon(0), t.GetEncodedX(1), t.GetEncodedY(1), t.IsEdgefromPolygon(0), t.GetEncodedX(2), t.GetEncodedY(2), t.IsEdgefromPolygon(2));
             triangles.Add(dt);
         }
@@ -128,7 +128,7 @@ public class LatLonShape
         for (int i = 0, j = 1; j < numPoints; ++i, ++j)
         {
             ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
-            t.type = ShapeField.DecodedTriangle.TYPE.LINE;
+            t.type = ShapeField.DecodedTriangle.TYPE.Line;
             t.SetValues(EncodeLongitude(line.GetLon(i)), EncodeLatitude(line.GetLat(i)), true, EncodeLongitude(line.GetLon(j)), EncodeLatitude(line.GetLat(j)), true, EncodeLongitude(line.GetLon(i)), EncodeLatitude(line.GetLat(i)), true);
             triangles.Add(t);
         }
@@ -154,7 +154,7 @@ public class LatLonShape
     {
         IList<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(1);
         ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
-        t.type = ShapeField.DecodedTriangle.TYPE.POINT;
+        t.type = ShapeField.DecodedTriangle.TYPE.Point;
         t.SetValues(EncodeLongitude(lon), EncodeLatitude(lat), true, EncodeLongitude(lon), EncodeLatitude(lat), true, EncodeLongitude(lon), EncodeLatitude(lat), true);
         triangles.Add(t);
         return new LatLonShapeDocValuesField(fieldName, triangles);
@@ -186,9 +186,9 @@ public class LatLonShape
         foreach (Field f in indexableFields)
         {
             BytesRef br = f.BinaryValue();
-            if (Asserts.Enabled && !(br.length == 7 * ShapeField.BYTES))
+            if (Asserts.Enabled && !(br.length == 7 * ShapeField.Bytes))
                 throw new InvalidOperationException("br.length==7*ShapeField.BYTES");
-            Array.Copy(br.bytes, br.offset, scratch, 0, 7 * ShapeField.BYTES);
+            Array.Copy(br.bytes, br.offset, scratch, 0, 7 * ShapeField.Bytes);
             ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
             ShapeField.DecodeTriangle(scratch, t);
             tess.Add(t);
@@ -202,11 +202,11 @@ public class LatLonShape
     /// </summary>
     public static Query NewBoxQuery(string field, ShapeField.QueryRelation queryRelation, double minLatitude, double maxLatitude, double minLongitude, double maxLongitude)
     {
-        if (queryRelation == QueryRelation.CONTAINS && minLongitude > maxLongitude)
+        if (queryRelation == QueryRelation.Contains && minLongitude > maxLongitude)
         {
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
-            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, minLongitude, GeoUtils.MAX_LON_INCL), Occur.MUST);
-            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, GeoUtils.MIN_LON_INCL, maxLongitude), Occur.MUST);
+            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, minLongitude, GeoUtils.MaxLonIncl), Occur.Must);
+            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, GeoUtils.MinLonIncl, maxLongitude), Occur.Must);
             return builder.Build();
         }
 
@@ -219,11 +219,11 @@ public class LatLonShape
     /// </summary>
     public static Query NewSlowDocValuesBoxQuery(string field, ShapeField.QueryRelation queryRelation, double minLatitude, double maxLatitude, double minLongitude, double maxLongitude)
     {
-        if (queryRelation == QueryRelation.CONTAINS && minLongitude > maxLongitude)
+        if (queryRelation == QueryRelation.Contains && minLongitude > maxLongitude)
         {
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
-            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, minLongitude, GeoUtils.MAX_LON_INCL), Occur.MUST);
-            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, GeoUtils.MIN_LON_INCL, maxLongitude), Occur.MUST);
+            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, minLongitude, GeoUtils.MaxLonIncl), Occur.Must);
+            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, GeoUtils.MinLonIncl, maxLongitude), Occur.Must);
             return builder.Build();
         }
 
@@ -291,7 +291,7 @@ public class LatLonShape
         }
         else
         {
-            if (queryRelation == QueryRelation.CONTAINS)
+            if (queryRelation == QueryRelation.Contains)
             {
                 return MakeContainsGeometryQuery(field, latLonGeometries);
             }
@@ -320,11 +320,11 @@ public class LatLonShape
             if (geometry is Rectangle rect)
             {
                 // this handles rectangles across the dateline
-                builder.Add(NewBoxQuery(field, QueryRelation.CONTAINS, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon), Occur.MUST);
+                builder.Add(NewBoxQuery(field, QueryRelation.Contains, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon), Occur.Must);
             }
             else
             {
-                builder.Add(new LatLonShapeQuery(field, QueryRelation.CONTAINS, geometry), Occur.MUST);
+                builder.Add(new LatLonShapeQuery(field, QueryRelation.Contains, geometry), Occur.Must);
             }
         }
 

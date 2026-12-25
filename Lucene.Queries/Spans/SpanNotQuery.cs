@@ -87,7 +87,7 @@ public sealed class SpanNotQuery : SpanQuery
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         SpanWeight includeWeight = include.CreateWeight(searcher, scoreMode, boost);
-        SpanWeight excludeWeight = exclude.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, boost);
+        SpanWeight excludeWeight = exclude.CreateWeight(searcher, ScoreMode.CompleteNoScores, boost);
         return new SpanNotWeight(this, searcher, scoreMode.NeedsScores() ? GetTermStates(includeWeight) : null, includeWeight, excludeWeight, boost);
     }
 
@@ -165,7 +165,7 @@ public sealed class SpanNotQuery : SpanQuery
 
                 if (doc != excludeSpans.DocID() || (doc == lastApproxDoc && lastApproxResult == false))
                 {
-                    return AcceptStatus.YES;
+                    return AcceptStatus.Yes;
                 }
 
                 if (excludeSpans.StartPosition() == -1)
@@ -177,21 +177,21 @@ public sealed class SpanNotQuery : SpanQuery
                 while (excludeSpans.EndPosition() <= candidate.StartPosition() - this.pclass.pclass.pre)
                 {
                     // exclude end position is before a possible exclusion
-                    if (excludeSpans.NextStartPosition() == NO_MORE_POSITIONS)
+                    if (excludeSpans.NextStartPosition() == NoMorePositions)
                     {
                         // no more exclude at current doc.
-                        return AcceptStatus.YES;
+                        return AcceptStatus.Yes;
                     }
                 }
 
                 // exclude end position far enough in current doc, check start position:
                 if (excludeSpans.StartPosition() - this.pclass.pclass.post >= candidate.EndPosition())
                 {
-                    return AcceptStatus.YES;
+                    return AcceptStatus.Yes;
                 }
                 else
                 {
-                    return AcceptStatus.NO;
+                    return AcceptStatus.No;
                 }
             }
 
@@ -232,8 +232,8 @@ public sealed class SpanNotQuery : SpanQuery
     {
         if (visitor.AcceptField(GetField()))
         {
-            include.Visit(visitor.GetSubVisitor(Occur.MUST, this));
-            exclude.Visit(visitor.GetSubVisitor(Occur.MUST_NOT, this));
+            include.Visit(visitor.GetSubVisitor(Occur.Must, this));
+            exclude.Visit(visitor.GetSubVisitor(Occur.MustNot, this));
         }
     }
 

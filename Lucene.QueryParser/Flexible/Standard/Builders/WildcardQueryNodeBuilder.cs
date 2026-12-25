@@ -30,10 +30,10 @@ public class WildcardQueryNodeBuilder : IStandardQueryBuilder
     public virtual WildcardQuery Build(IQueryNode queryNode)
     {
         WildcardQueryNode wildcardNode = (WildcardQueryNode)(queryNode);
-        RewriteMethod method = (RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TAG_ID));
+        RewriteMethod method = (RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TagId));
         if (method == null)
         {
-            method = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
+            method = MultiTermQuery.ConstantScoreBlendedRewrite;
         }
 
         return new WildcardQuery(new Term(wildcardNode.GetFieldAsString(), wildcardNode.GetTextAsString()), method);

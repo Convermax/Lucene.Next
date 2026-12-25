@@ -4,14 +4,14 @@ namespace Lucene.Util;
 
 public class SorterBenchmark
 {
-    private static readonly int ARRAY_LENGTH = 20000;
-    private static readonly int RUNS = 10;
-    private static readonly int LOOPS = 100;
+    private static readonly int ArrayLength = 20000;
+    private static readonly int Runs = 10;
+    private static readonly int Loops = 100;
     internal enum SorterFactory
     {
-        INTRO_SORTER,
-        TIM_SORTER,
-        MERGE_SORTER
+        IntroSorter,
+        TimSorter,
+        MergeSorter
     }
 
     public static void Entry(string[] args)
@@ -22,11 +22,11 @@ public class SorterBenchmark
         int seed = random.NextInt();
         JavaSystem.Out.Println("SEED: " + seed);
         JavaSystem.Out.Println("WARMUP");
-        BenchmarkSorters(Strategy.RANDOM, random, seed);
+        BenchmarkSorters(Strategy.Random, random, seed);
         JavaSystem.Out.Println();
         foreach (BaseSortTestCase.Strategy strategy in Enum.GetValues<Strategy>())
         {
-            JavaSystem.Out.Println(strategy);
+            JavaSystem.Out.Println(strategy.Name());
             BenchmarkSorters(strategy, random, seed);
         }
     }
@@ -35,7 +35,7 @@ public class SorterBenchmark
     {
         foreach (SorterFactory sorterFactory in Enum.GetValues<SorterFactory>())
         {
-            JavaSystem.Out.Printf(Locale.ROOT, "  %-12s...", sorterFactory.Name());
+            JavaSystem.Out.Printf(Locale.Root, "  %-12s...", sorterFactory.Name());
             random = new Random(seed);
             BenchmarkSorter(strategy, sorterFactory, random);
             JavaSystem.Out.Println();
@@ -44,25 +44,25 @@ public class SorterBenchmark
 
     private static void BenchmarkSorter(BaseSortTestCase.Strategy strategy, SorterFactory sorterFactory, Random random)
     {
-        for (int i = 0; i < RUNS; i++)
+        for (int i = 0; i < Runs; i++)
         {
             Entry[] original = CreateArray(strategy, random);
             Entry[] clone = (Entry[])original.Clone();
             Sorter sorter = sorterFactory.Build(clone, strategy);
             long startTimeNs = JavaSystem.NanoTime();
-            for (int j = 0; j < LOOPS; j++)
+            for (int j = 0; j < Loops; j++)
             {
                 Array.Copy(original, 0, clone, 0, original.Length);
                 sorter.Sort(0, clone.Length);
             }
 
-            JavaSystem.Out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - startTimeNs));
+            JavaSystem.Out.Printf(Locale.Root, "%5d", TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - startTimeNs));
         }
     }
 
     private static Entry[] CreateArray(BaseSortTestCase.Strategy strategy, Random random)
     {
-        Entry[] arr = new Entry[ARRAY_LENGTH];
+        Entry[] arr = new Entry[ArrayLength];
         for (int i = 0; i < arr.Length; ++i)
         {
             strategy.Set(arr, i, random);
@@ -78,17 +78,17 @@ internal static class SorterFactoryUtils
         new Dictionary<SorterBenchmark.SorterFactory, (string, Func<Entry[], Strategy, Sorter>)>
         {
             {
-                SorterBenchmark.SorterFactory.INTRO_SORTER, ("IntroSorter", (Entry[] arr,Strategy s) => {
+                SorterBenchmark.SorterFactory.IntroSorter, ("IntroSorter", (Entry[] arr,Strategy s) => {
                     return (Sorter)new ArrayIntroSorter<Entry>(arr, WrapperUtils.Create<Entry>((l, r) => l.CompareTo(r)));
                 })
             },
             {
-                SorterBenchmark.SorterFactory.TIM_SORTER, ("TimSorter", (Entry[] arr,Strategy s) => {
+                SorterBenchmark.SorterFactory.TimSorter, ("TimSorter", (Entry[] arr,Strategy s) => {
                     return (Sorter)new ArrayTimSorter<Entry>(arr, WrapperUtils.Create<Entry>((l, r) => l.CompareTo(r)), arr.Length / 64);
                 })
             },
             {
-                SorterBenchmark.SorterFactory.MERGE_SORTER, ("MergeSorter", (Entry[] arr, Strategy s) => {
+                SorterBenchmark.SorterFactory.MergeSorter, ("MergeSorter", (Entry[] arr, Strategy s) => {
                     return new AnonymousInPlaceMergeSorter(arr);
                 })
             }

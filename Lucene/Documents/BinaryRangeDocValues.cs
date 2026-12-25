@@ -32,7 +32,7 @@ public class BinaryRangeDocValues : BinaryDocValues
     public override int NextDoc()
     {
         docID = @in.NextDoc();
-        if (docID != NO_MORE_DOCS)
+        if (docID != NoMoreDocs)
         {
             DecodeRanges();
         }
@@ -53,7 +53,7 @@ public class BinaryRangeDocValues : BinaryDocValues
     public override int Advance(int target)
     {
         int res = @in.Advance(target);
-        if (res != NO_MORE_DOCS)
+        if (res != NoMoreDocs)
         {
             DecodeRanges();
         }

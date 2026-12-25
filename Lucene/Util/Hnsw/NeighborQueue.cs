@@ -10,7 +10,7 @@ public class NeighborQueue
 {
     internal enum Order
     {
-        // MIN_HEAP {
+        // MinHeap {
         //
         //     @Override
         //     long apply(long v) {
@@ -18,18 +18,18 @@ public class NeighborQueue
         //     }
         // }
         //
-        MIN_HEAP,
-        // MAX_HEAP {
+        MinHeap,
+        // MaxHeap {
         //
         //     @Override
         //     long apply(long v) {
         //         // This cannot be just `-v` since long.MinValue doesn't have a positive counterpart. It
-        //         // needs a function that returns MAX_VALUE for MIN_VALUE and vice-versa.
+        //         // needs a function that returns MaxValue for MinValue and vice-versa.
         //         return -1 - v;
         //     }
         // }
         //
-        MAX_HEAP
+        MaxHeap
         // --------------------
         // TODO enum body members
         // abstract long apply(long v);
@@ -45,7 +45,7 @@ public class NeighborQueue
     public NeighborQueue(int initialSize, bool maxHeap)
     {
         this.heap = new TernaryLongHeap(initialSize);
-        this.order = maxHeap ? Order.MAX_HEAP : Order.MIN_HEAP;
+        this.order = maxHeap ? Order.MaxHeap : Order.MinHeap;
     }
 
     /// <summary>
@@ -195,9 +195,9 @@ internal static class OrderUtils
     {
         switch (order)
         {
-            case NeighborQueue.Order.MAX_HEAP:
+            case NeighborQueue.Order.MaxHeap:
                 return -1 - v;
-            case NeighborQueue.Order.MIN_HEAP:
+            case NeighborQueue.Order.MinHeap:
                 return v;
             default:
                 throw new NotImplementedException();

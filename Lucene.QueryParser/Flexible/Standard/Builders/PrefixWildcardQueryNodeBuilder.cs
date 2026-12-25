@@ -30,10 +30,10 @@ public class PrefixWildcardQueryNodeBuilder : IStandardQueryBuilder
     public virtual PrefixQuery Build(IQueryNode queryNode)
     {
         PrefixWildcardQueryNode wildcardNode = (PrefixWildcardQueryNode)(queryNode);
-        RewriteMethod method = (RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TAG_ID));
+        RewriteMethod method = (RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TagId));
         if (method == null)
         {
-            method = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
+            method = MultiTermQuery.ConstantScoreBlendedRewrite;
         }
 
         string text = wildcardNode.GetText().SubSequence(0, wildcardNode.GetText().length() - 1).ToString();

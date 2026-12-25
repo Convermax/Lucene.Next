@@ -9,19 +9,19 @@ namespace Lucene.Index;
 
 public class TestNorms : LuceneTestCase
 {
-    internal static readonly string BYTE_TEST_FIELD = "normsTestByte";
+    internal static readonly string ByteTestField = "normsTestByte";
     public virtual void TestMaxByteNorms()
     {
         Directory dir = NewFSDirectory(CreateTempDir("TestNorms.testMaxByteNorms"));
         BuildIndex(dir);
         DirectoryReader open = DirectoryReader.Open(dir);
-        NumericDocValues normValues = MultiDocValues.GetNormValues(open, BYTE_TEST_FIELD);
+        NumericDocValues normValues = MultiDocValues.GetNormValues(open, ByteTestField);
         AssertNotNull(normValues);
         StoredFields storedFields = open.StoredFields();
         for (int i = 0; i < open.MaxDoc(); i++)
         {
             Document document = storedFields.Document(i);
-            int expected = int.Parse(document[BYTE_TEST_FIELD].Split(" ")[0]);
+            int expected = int.Parse(document[ByteTestField].Split(" ")[0]);
             AssertEquals(i, normValues.NextDoc());
             AssertEquals(expected, normValues.LongValue());
         }
@@ -35,7 +35,7 @@ public class TestNorms : LuceneTestCase
         Random random = Random();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         // we need at least 3 for maxTokenLength otherwise norms are messed up
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 3, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 3, IndexWriter.MaxTermLength));
         IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         Similarity provider = new MySimProvider();
         config.SetSimilarity(provider);
@@ -46,10 +46,10 @@ public class TestNorms : LuceneTestCase
             Document doc = new Document();
             int boost = TestUtil.NextInt(random, 1, 255);
             string value = IntStream.Range(0, boost).MapToObj((_) => Convert.ToString(boost)).Collect(Collectors.Joining(" "));
-            Field f = new TextField(BYTE_TEST_FIELD, value, Field.Store.YES);
+            Field f = new TextField(ByteTestField, value, Field.Store.Yes);
             doc.Add(f);
             writer.AddDocument(doc);
-            doc.RemoveField(BYTE_TEST_FIELD);
+            doc.RemoveField(ByteTestField);
         }
 
         writer.Commit();
@@ -61,7 +61,7 @@ public class TestNorms : LuceneTestCase
         internal Similarity @delegate = new ClassicSimilarity();
         public override Similarity Get(string field)
         {
-            if (BYTE_TEST_FIELD.Equals(field))
+            if (ByteTestField.Equals(field))
             {
                 return new ByteEncodingBoostSimilarity();
             }
@@ -92,7 +92,7 @@ public class TestNorms : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, cfg);
         Document doc = new Document();
         w.AddDocument(doc);
-        doc.Add(NewTextField("foo", "", Field.Store.NO));
+        doc.Add(NewTextField("foo", "", Field.Store.No));
         w.AddDocument(doc);
         w.ForceMerge(1);
         IndexReader reader = DirectoryReader.Open(w);

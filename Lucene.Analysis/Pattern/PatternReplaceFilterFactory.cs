@@ -25,7 +25,7 @@ public class PatternReplaceFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "patternReplace";
+    public static readonly string Name = "patternReplace";
     internal readonly Regex pattern;
     internal readonly string replacement;
     internal readonly bool replaceAll;

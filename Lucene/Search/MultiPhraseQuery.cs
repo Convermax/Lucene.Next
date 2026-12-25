@@ -175,7 +175,7 @@ public class MultiPhraseQuery : Query
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
             foreach (Term term in terms)
             {
-                builder.Add(new TermQuery(term), Occur.SHOULD);
+                builder.Add(new TermQuery(term), Occur.Should);
             }
 
             return builder.Build();
@@ -193,10 +193,10 @@ public class MultiPhraseQuery : Query
             return;
         }
 
-        QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Must, this);
         foreach (Term[] terms in termArrays)
         {
-            QueryVisitor sv = v.GetSubVisitor(Occur.SHOULD, this);
+            QueryVisitor sv = v.GetSubVisitor(Occur.Should, this);
             sv.ConsumeTerms(this, terms);
         }
     }
@@ -274,7 +274,7 @@ public class MultiPhraseQuery : Query
                     if (termState != null)
                     {
                         termsEnum.SeekExact(term.Bytes(), termState);
-                        postings.Add(termsEnum.Postings(null, exposeOffsets ? PostingsEnum.ALL : PostingsEnum.POSITIONS));
+                        postings.Add(termsEnum.Postings(null, exposeOffsets ? PostingsEnum.All : PostingsEnum.Positions));
                         totalMatchCost += PhraseQuery.TermPositionsCost(termsEnum);
                     }
                 }

@@ -31,13 +31,13 @@ public class RegexpQueryNodeBuilder : IStandardQueryBuilder
     public virtual RegexpQuery Build(IQueryNode queryNode)
     {
         RegexpQueryNode regexpNode = (RegexpQueryNode)(queryNode);
-        RewriteMethod method = (RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TAG_ID));
+        RewriteMethod method = (RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TagId));
         if (method == null)
         {
-            method = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
+            method = MultiTermQuery.ConstantScoreBlendedRewrite;
         }
 
-        return new RegexpQuery(new Term(regexpNode.GetFieldAsString(), regexpNode.TextToBytesRef()), RegExp.ALL, 0, ((_) => null), method);
+        return new RegexpQuery(new Term(regexpNode.GetFieldAsString(), regexpNode.TextToBytesRef()), RegExp.All, 0, ((_) => null), method);
     }
 
     Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

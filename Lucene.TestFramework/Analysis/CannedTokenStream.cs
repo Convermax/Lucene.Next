@@ -18,7 +18,7 @@ public sealed class CannedTokenStream : TokenStream
     /// <summary>
     /// If you want trailing holes, pass a non-zero finalPosInc.
     /// </summary>
-    public CannedTokenStream(int finalPosInc, int finalOffset, params Token[] tokens) : base(Token.TOKEN_ATTRIBUTE_FACTORY)
+    public CannedTokenStream(int finalPosInc, int finalOffset, params Token[] tokens) : base(Token.TokenAttributeFactory)
     {
         this.tokens = tokens;
         this.finalOffset = finalOffset;

@@ -15,19 +15,19 @@ public class TestRollback : LuceneTestCase
         for (int i = 0; i < 5; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("pk", Convert.ToString(i), Field.Store.YES));
+            doc.Add(NewStringField("pk", Convert.ToString(i), Field.Store.Yes));
             rw.AddDocument(doc);
         }
 
         rw.Dispose();
         // If buffer size is small enough to cause a flush, errors ensue...
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetOpenMode(OpenMode.APPEND));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetOpenMode(OpenMode.Append));
         for (int i = 0; i < 3; i++)
         {
             Document doc = new Document();
             string value = Convert.ToString(i);
-            doc.Add(NewStringField("pk", value, Field.Store.YES));
-            doc.Add(NewStringField("text", "foo", Field.Store.YES));
+            doc.Add(NewStringField("pk", value, Field.Store.Yes));
+            doc.Add(NewStringField("text", "foo", Field.Store.Yes));
             w.UpdateDocument(new Term("pk", value), doc);
         }
 

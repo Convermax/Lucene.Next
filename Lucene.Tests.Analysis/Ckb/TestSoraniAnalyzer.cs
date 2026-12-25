@@ -21,7 +21,7 @@ public class TestSoraniAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestCustomStopwords()
     {
-        Analyzer a = new SoraniAnalyzer(CharArraySet.EMPTY_SET);
+        Analyzer a = new SoraniAnalyzer(CharArraySet.EmptySet);
         AssertAnalyzesTo(a, "ئەم پیاوە", new string[] { "ئەم", "پیاو" });
         a.Dispose();
     }
@@ -38,7 +38,7 @@ public class TestSoraniAnalyzer : BaseTokenStreamTestCase
     {
         CharArraySet set = new CharArraySet(1, true);
         set.Add("پیاوە");
-        Analyzer a = new SoraniAnalyzer(CharArraySet.EMPTY_SET, set);
+        Analyzer a = new SoraniAnalyzer(CharArraySet.EmptySet, set);
         AssertAnalyzesTo(a, "پیاوە", new string[] { "پیاوە" });
         a.Dispose();
     }
@@ -59,7 +59,7 @@ public class TestSoraniAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new SoraniAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 }

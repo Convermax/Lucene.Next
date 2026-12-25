@@ -30,7 +30,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             Exception priorE = null;
             try
             {
-                version = CodecUtil.CheckIndexHeader(@in, metaCodec, VERSION_START, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+                version = CodecUtil.CheckIndexHeader(@in, metaCodec, VersionStart, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
                 ReadFields(@in, state.fieldInfos);
             }
             catch (Exception exception)
@@ -45,10 +45,10 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
         string dataName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, dataExtension);
         // Norms have a forward-only access pattern
-        data = state.directory.OpenInput(dataName, state.context.WithHints(FileTypeHint.DATA));
+        data = state.directory.OpenInput(dataName, state.context.WithHints(FileTypeHint.Data));
         try
         {
-            int version2 = CodecUtil.CheckIndexHeader(data, dataCodec, VERSION_START, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            int version2 = CodecUtil.CheckIndexHeader(data, dataCodec, VersionStart, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
             if (version != version2)
             {
                 throw new CorruptIndexException("Format versions mismatch: meta=" + version + ",data=" + version2, data);
@@ -56,7 +56,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
             // NOTE: data file is too costly to verify checksum against all the bytes on open,
             // but for now we at least verify proper structure of the checksum footer: which looks
-            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
+            // for FooterMagic + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(data);
         }
@@ -122,7 +122,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         {
             if (target >= maxDoc)
             {
-                return doc = NO_MORE_DOCS;
+                return doc = NoMoreDocs;
             }
 
             return doc = target;

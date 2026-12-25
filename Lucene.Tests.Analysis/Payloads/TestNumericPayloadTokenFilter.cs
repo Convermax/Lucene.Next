@@ -8,7 +8,7 @@ public class TestNumericPayloadTokenFilter : BaseTokenStreamTestCase
     public virtual void Test()
     {
         string test = "The quick red fox jumped over the lazy brown dogs";
-        MockTokenizer input = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        MockTokenizer input = new MockTokenizer(MockTokenizer.Whitespace, false);
         input.SetReader(new StringReader(test));
         NumericPayloadTokenFilter nptf = new NumericPayloadTokenFilter(new WordTokenFilter(input), 3, "D");
         bool seenDogs = false;

@@ -12,41 +12,41 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class ByteBlockPool : IAccountable
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(ByteBlockPool));
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(ByteBlockPool));
     /// <summary>
     /// <para>
     /// Use this to find the index of the buffer containing a byte, given an offset to that byte.
     /// </para>
     /// <para>
-    /// bufferUpto = globalOffset &gt; &gt; BYTE_BLOCK_SHIFT
+    /// bufferUpto = globalOffset &gt; &gt; ByteBlockShift
     /// </para>
     /// <para>
-    /// bufferUpto = globalOffset / BYTE_BLOCK_SIZE
+    /// bufferUpto = globalOffset / ByteBlockSize
     /// </para>
     /// </summary>
-    public static readonly int BYTE_BLOCK_SHIFT = 15;
+    public static readonly int ByteBlockShift = 15;
     /// <summary>
     /// The size of each buffer in the pool.
     /// </summary>
-    public static readonly int BYTE_BLOCK_SIZE = 1 << BYTE_BLOCK_SHIFT;
+    public static readonly int ByteBlockSize = 1 << ByteBlockShift;
     /// <summary>
     /// <para>
     /// Use this to find the position of a global offset in a particular buffer.
     /// </para>
     /// <para>
-    /// positionInCurrentBuffer = globalOffset &amp; BYTE_BLOCK_MASK
+    /// positionInCurrentBuffer = globalOffset &amp; ByteBlockMask
     /// </para>
     /// <para>
-    /// positionInCurrentBuffer = globalOffset % BYTE_BLOCK_SIZE
+    /// positionInCurrentBuffer = globalOffset % ByteBlockSize
     /// </para>
     /// </summary>
-    public static readonly int BYTE_BLOCK_MASK = BYTE_BLOCK_SIZE - 1;
+    public static readonly int ByteBlockMask = ByteBlockSize - 1;
     /// <summary>
     /// Abstract class for allocating and freeing byte blocks.
     /// </summary>
     public abstract class Allocator
     {
-        // TODO: ByteBlockPool assume the blockSize is always {@link BYTE_BLOCK_SIZE}, but this class
+        // TODO: ByteBlockPool assume the blockSize is always {@link ByteBlockSize}, but this class
         // allow arbitrary value of blockSize. We should make them consistent.
         internal readonly int blockSize;
         protected Allocator(int blockSize)
@@ -66,7 +66,7 @@ public sealed class ByteBlockPool : IAccountable
     /// </summary>
     public sealed class DirectAllocator : Allocator
     {
-        public DirectAllocator() : base(BYTE_BLOCK_SIZE)
+        public DirectAllocator() : base(ByteBlockSize)
         {
         }
 
@@ -81,7 +81,7 @@ public sealed class ByteBlockPool : IAccountable
     public class DirectTrackingAllocator : Allocator
     {
         private readonly Counter bytesUsed;
-        public DirectTrackingAllocator(Counter bytesUsed) : base(BYTE_BLOCK_SIZE)
+        public DirectTrackingAllocator(Counter bytesUsed) : base(ByteBlockSize)
         {
             this.bytesUsed = bytesUsed;
         }
@@ -114,17 +114,17 @@ public sealed class ByteBlockPool : IAccountable
     /// <summary>
     /// Where we are in the head buffer.
     /// </summary>
-    public int byteUpto = BYTE_BLOCK_SIZE;
+    public int byteUpto = ByteBlockSize;
     /// <summary>
     /// Current head buffer.
     /// </summary>
     public byte[] buffer;
     /// <summary>
     /// Offset from the start of the first buffer to the start of the current buffer, which is
-    /// bufferUpto * BYTE_BLOCK_SIZE. The buffer pool maintains this offset because it is the first to
+    /// bufferUpto * ByteBlockSize. The buffer pool maintains this offset because it is the first to
     /// overflow if there are too many allocated blocks.
     /// </summary>
-    public int byteOffset = -BYTE_BLOCK_SIZE;
+    public int byteOffset = -ByteBlockSize;
     private readonly Allocator allocator;
     public ByteBlockPool(Allocator allocator)
     {
@@ -176,8 +176,8 @@ public sealed class ByteBlockPool : IAccountable
             else
             {
                 bufferUpto = -1;
-                byteUpto = BYTE_BLOCK_SIZE;
-                byteOffset = -BYTE_BLOCK_SIZE;
+                byteUpto = ByteBlockSize;
+                byteOffset = -ByteBlockSize;
                 buffer = null;
             }
         }
@@ -193,7 +193,7 @@ public sealed class ByteBlockPool : IAccountable
         if (1 + bufferUpto == buffers.Length)
         {
             // The buffer array is full - expand it
-            byte[][] newBuffers = new byte[ArrayUtil.Oversize(buffers.Length + 1, NUM_BYTES_OBJECT_REF)][];
+            byte[][] newBuffers = new byte[ArrayUtil.Oversize(buffers.Length + 1, NumBytesObjectRef)][];
             Array.Copy(buffers, 0, newBuffers, 0, buffers.Length);
             buffers = newBuffers;
         }
@@ -202,7 +202,7 @@ public sealed class ByteBlockPool : IAccountable
         buffer = buffers[1 + bufferUpto] = allocator.GetByteBlock();
         bufferUpto++;
         byteUpto = 0;
-        byteOffset = checked(byteOffset + BYTE_BLOCK_SIZE);
+        byteOffset = checked(byteOffset + ByteBlockSize);
     }
 
     /// <summary>
@@ -213,10 +213,10 @@ public sealed class ByteBlockPool : IAccountable
     internal void SetBytesRef(BytesRefBuilder builder, BytesRef result, long offset, int length)
     {
         result.length = length;
-        int bufferIndex = checked((int)(offset >> BYTE_BLOCK_SHIFT));
+        int bufferIndex = checked((int)(offset >> ByteBlockShift));
         byte[] buffer = buffers[bufferIndex];
-        int pos = (int)(offset & BYTE_BLOCK_MASK);
-        if (pos + length <= BYTE_BLOCK_SIZE)
+        int pos = (int)(offset & ByteBlockMask);
+        if (pos + length <= ByteBlockSize)
         {
             // Common case: The slice lives in a single block. Reference the buffer directly.
             result.bytes = buffer;
@@ -251,7 +251,7 @@ public sealed class ByteBlockPool : IAccountable
         int bytesLeft = length;
         while (bytesLeft > 0)
         {
-            int bufferLeft = BYTE_BLOCK_SIZE - byteUpto;
+            int bufferLeft = ByteBlockSize - byteUpto;
             if (bytesLeft < bufferLeft)
             {
                 // fits within current buffer
@@ -276,14 +276,14 @@ public sealed class ByteBlockPool : IAccountable
     // copy from source pool until no bytes left. length must be fit within the current head buffer
     private void AppendBytesSingleBuffer(ByteBlockPool srcPool, long srcOffset, int length)
     {
-        if (Asserts.Enabled && !(length <= BYTE_BLOCK_SIZE - byteUpto))
+        if (Asserts.Enabled && !(length <= ByteBlockSize - byteUpto))
             throw new InvalidOperationException("length<=BYTE_BLOCK_SIZE-byteUpto");
         // doing a loop as the bytes to copy might span across multiple byte[] in srcPool
         while (length > 0)
         {
-            byte[] srcBytes = srcPool.buffers[checked((int)(srcOffset >> BYTE_BLOCK_SHIFT))];
-            int srcPos = checked((int)(srcOffset & BYTE_BLOCK_MASK));
-            int bytesToCopy = Math.Min(length, BYTE_BLOCK_SIZE - srcPos);
+            byte[] srcBytes = srcPool.buffers[checked((int)(srcOffset >> ByteBlockShift))];
+            int srcPos = checked((int)(srcOffset & ByteBlockMask));
+            int bytesToCopy = Math.Min(length, ByteBlockSize - srcPos);
             Array.Copy(srcBytes, srcPos, buffer, byteUpto, bytesToCopy);
             length -= bytesToCopy;
             srcOffset += bytesToCopy;
@@ -311,7 +311,7 @@ public sealed class ByteBlockPool : IAccountable
         int bytesLeft = length;
         while (bytesLeft > 0)
         {
-            int bufferLeft = BYTE_BLOCK_SIZE - byteUpto;
+            int bufferLeft = ByteBlockSize - byteUpto;
             if (bytesLeft < bufferLeft)
             {
                 // fits within current buffer
@@ -346,14 +346,14 @@ public sealed class ByteBlockPool : IAccountable
     public void ReadBytes(long offset, byte[] bytes, int bytesOffset, int bytesLength)
     {
         int bytesLeft = bytesLength;
-        int bufferIndex = checked((int)(offset >> BYTE_BLOCK_SHIFT));
-        int pos = (int)(offset & BYTE_BLOCK_MASK);
+        int bufferIndex = checked((int)(offset >> ByteBlockShift));
+        int pos = (int)(offset & ByteBlockMask);
         while (bytesLeft > 0)
         {
             byte[] buffer = buffers[bufferIndex++];
             if (Asserts.Enabled && !(buffer != null))
                 throw new InvalidOperationException("buffer!=null");
-            int chunk = Math.Min(bytesLeft, BYTE_BLOCK_SIZE - pos);
+            int chunk = Math.Min(bytesLeft, ByteBlockSize - pos);
             Array.Copy(buffer, pos, bytes, bytesOffset, chunk);
             bytesOffset += chunk;
             bytesLeft -= chunk;
@@ -368,14 +368,14 @@ public sealed class ByteBlockPool : IAccountable
     /// <returns>the byte</returns>
     public byte ReadByte(long offset)
     {
-        int bufferIndex = (int)(offset >> BYTE_BLOCK_SHIFT);
-        int pos = (int)(offset & BYTE_BLOCK_MASK);
+        int bufferIndex = (int)(offset >> ByteBlockShift);
+        int pos = (int)(offset & ByteBlockMask);
         return buffers[bufferIndex][pos];
     }
 
     public long RamBytesUsed()
     {
-        long size = BASE_RAM_BYTES;
+        long size = BaseRamBytes;
         size += RamUsageEstimator.ShallowSizeOf(buffers);
         foreach (byte[] buf in buffers)
         {

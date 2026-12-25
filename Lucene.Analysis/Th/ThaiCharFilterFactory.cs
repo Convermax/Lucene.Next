@@ -9,7 +9,7 @@ public class ThaiCharFilterFactory : CharFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "thai";
+    public static readonly string Name = "thai";
 
     /// <summary>
     /// Default constructor for SPI

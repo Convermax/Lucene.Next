@@ -20,15 +20,15 @@ namespace Lucene.Analysis.Fa;
 /// </summary>
 internal class PersianNormalizer
 {
-    internal const char YEH = 'ي';
-    internal const char FARSI_YEH = 'ی';
-    internal const char YEH_BARREE = 'ے';
-    internal const char KEHEH = 'ک';
-    internal const char KAF = 'ك';
-    internal const char HAMZA_ABOVE = 'ٔ';
-    internal const char HEH_YEH = 'ۀ';
-    internal const char HEH_GOAL = 'ہ';
-    internal const char HEH = 'ه';
+    internal const char Yeh = 'ي';
+    internal const char FarsiYeh = 'ی';
+    internal const char YehBarree = 'ے';
+    internal const char Keheh = 'ک';
+    internal const char Kaf = 'ك';
+    internal const char HamzaAbove = 'ٔ';
+    internal const char HehYeh = 'ۀ';
+    internal const char HehGoal = 'ہ';
+    internal const char Heh = 'ه';
     /// <summary>
     /// Normalize an input buffer of Persian text
     /// </summary>
@@ -41,18 +41,18 @@ internal class PersianNormalizer
         {
             switch (s[i])
             {
-                case FARSI_YEH:
-                case YEH_BARREE:
-                    s[i] = YEH;
+                case FarsiYeh:
+                case YehBarree:
+                    s[i] = Yeh;
                     break;
-                case KEHEH:
-                    s[i] = KAF;
+                case Keheh:
+                    s[i] = Kaf;
                     break;
-                case HEH_YEH:
-                case HEH_GOAL:
-                    s[i] = HEH;
+                case HehYeh:
+                case HehGoal:
+                    s[i] = Heh;
                     break;
-                case HAMZA_ABOVE:
+                case HamzaAbove:
                     len = Delete(s, i, len);
                     i--;
                     break;

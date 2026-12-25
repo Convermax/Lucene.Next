@@ -7,20 +7,20 @@ public class TestLatLonPointShapeDVQueries : BaseLatLonShapeDocValueTestCase
 {
     protected override ShapeType GetShapeType()
     {
-        return ShapeType.POINT;
+        return ShapeType.Point;
     }
 
     protected override Field[] CreateIndexableFields(string field, object shape)
     {
         Point point = (Point)shape;
         Field[] fields = new Field[1];
-        fields[0] = LatLonShape.CreateDocValueField(FIELD_NAME, point.GetLat(), point.GetLon());
+        fields[0] = LatLonShape.CreateDocValueField(FieldName, point.GetLat(), point.GetLon());
         return fields;
     }
 
     protected override Validator GetValidator()
     {
-        return new TestLatLonPointShapeQueries.PointValidator(this.ENCODER);
+        return new TestLatLonPointShapeQueries.PointValidator(this.encoder);
     }
 
     /// <summary>

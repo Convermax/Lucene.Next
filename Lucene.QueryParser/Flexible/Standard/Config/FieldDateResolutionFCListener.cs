@@ -17,12 +17,12 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
 /// <summary>
-/// This listener listens for every field configuration request and assign a <c>ConfigurationKeys.DATE_RESOLUTION</c> to the equivalent <see cref="FieldConfig"/> based on a defined map:
-/// fieldName -&gt; <see cref="Resolution"/> stored in <c>ConfigurationKeys.FIELD_DATE_RESOLUTION_MAP</c>.
+/// This listener listens for every field configuration request and assign a <c>ConfigurationKeys.DateResolution</c> to the equivalent <see cref="FieldConfig"/> based on a defined map:
+/// fieldName -&gt; <see cref="Resolution"/> stored in <c>ConfigurationKeys.FieldDateResolutionMap</c>.
 /// </summary>
 /// <remarks>
-/// <para>See <c>ConfigurationKeys.DATE_RESOLUTION</c></para>
-/// <para>See <c>ConfigurationKeys.FIELD_DATE_RESOLUTION_MAP</c></para>
+/// <para>See <c>ConfigurationKeys.DateResolution</c></para>
+/// <para>See <c>ConfigurationKeys.FieldDateResolutionMap</c></para>
 /// </remarks>
 /// <seealso cref="FieldConfig"/>
 /// <seealso cref="IFieldConfigListener"/>
@@ -37,7 +37,7 @@ public class FieldDateResolutionFCListener : IFieldConfigListener
     public virtual void BuildFieldConfig(FieldConfig fieldConfig)
     {
         DateTools.Resolution dateRes = null;
-        Dictionary<ICharSequence, DateTools.Resolution> dateResMap = this.config[ConfigurationKeys.FIELD_DATE_RESOLUTION_MAP];
+        Dictionary<ICharSequence, DateTools.Resolution> dateResMap = this.config[ConfigurationKeys.FieldDateResolutionMap];
         if (dateResMap != null)
         {
             dateRes = dateResMap[fieldConfig.GetField()];
@@ -45,12 +45,12 @@ public class FieldDateResolutionFCListener : IFieldConfigListener
 
         if (dateRes == null)
         {
-            dateRes = this.config[ConfigurationKeys.DATE_RESOLUTION];
+            dateRes = this.config[ConfigurationKeys.DateResolution];
         }
 
         if (dateRes != null)
         {
-            fieldConfig[ConfigurationKeys.DATE_RESOLUTION] = dateRes;
+            fieldConfig[ConfigurationKeys.DateResolution] = dateRes;
         }
     }
 }

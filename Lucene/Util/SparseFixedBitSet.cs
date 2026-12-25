@@ -17,9 +17,9 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class SparseFixedBitSet : BitSet, IBits
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(SparseFixedBitSet));
-    private static readonly long SINGLE_ELEMENT_ARRAY_BYTES_USED = RamUsageEstimator.SizeOf(new long[1]);
-    private static readonly int MASK_4096 = (1 << 12) - 1;
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(SparseFixedBitSet));
+    private static readonly long SingleElementArrayBytesUsed = RamUsageEstimator.SizeOf(new long[1]);
+    private static readonly int Mask4096 = (1 << 12) - 1;
     internal static int BlockCount(int length)
     {
         int blockCount = length >>> 12;
@@ -53,7 +53,7 @@ public class SparseFixedBitSet : BitSet, IBits
         int blockCount = BlockCount(length);
         indices = new long[blockCount];
         bits = new long[blockCount][];
-        ramBytesUsed = BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(indices) + RamUsageEstimator.ShallowSizeOf(bits);
+        ramBytesUsed = BaseRamBytesUsed + RamUsageEstimator.SizeOf(indices) + RamUsageEstimator.ShallowSizeOf(bits);
     }
 
     public override void Clear()
@@ -61,7 +61,7 @@ public class SparseFixedBitSet : BitSet, IBits
         Arrays.Fill(bits, null);
         Arrays.Fill(indices, 0L);
         nonZeroLongCount = 0;
-        ramBytesUsed = BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(indices) + RamUsageEstimator.ShallowSizeOf(bits);
+        ramBytesUsed = BaseRamBytesUsed + RamUsageEstimator.SizeOf(indices) + RamUsageEstimator.ShallowSizeOf(bits);
     }
 
     public override int Length()
@@ -225,7 +225,7 @@ public class SparseFixedBitSet : BitSet, IBits
             1L << i
         };
         ++nonZeroLongCount;
-        ramBytesUsed += SINGLE_ELEMENT_ARRAY_BYTES_USED;
+        ramBytesUsed += SingleElementArrayBytesUsed;
     }
 
     private void InsertLong(int i4096, long i64bit, int i, long index)
@@ -283,17 +283,17 @@ public class SparseFixedBitSet : BitSet, IBits
         int lastBlock = (endIndex - 1) >>> 12;
         if (firstBlock == lastBlock)
         {
-            SetWithinBlock(firstBlock, startIndex & MASK_4096, (endIndex - 1) & MASK_4096);
+            SetWithinBlock(firstBlock, startIndex & Mask4096, (endIndex - 1) & Mask4096);
         }
         else
         {
-            SetWithinBlock(firstBlock, startIndex & MASK_4096, MASK_4096);
+            SetWithinBlock(firstBlock, startIndex & Mask4096, Mask4096);
             for (int i = firstBlock + 1; i < lastBlock; ++i)
             {
-                SetWithinBlock(i, 0, MASK_4096);
+                SetWithinBlock(i, 0, Mask4096);
             }
 
-            SetWithinBlock(lastBlock, 0, (endIndex - 1) & MASK_4096);
+            SetWithinBlock(lastBlock, 0, (endIndex - 1) & Mask4096);
         }
     }
 
@@ -352,7 +352,7 @@ public class SparseFixedBitSet : BitSet, IBits
                 newBits
             };
             ++nonZeroLongCount;
-            ramBytesUsed += SINGLE_ELEMENT_ARRAY_BYTES_USED;
+            ramBytesUsed += SingleElementArrayBytesUsed;
         }
         else
         {
@@ -395,11 +395,11 @@ public class SparseFixedBitSet : BitSet, IBits
         int lastBlock = (to - 1) >>> 12;
         if (firstBlock == lastBlock)
         {
-            ClearWithinBlock(firstBlock, from & MASK_4096, (to - 1) & MASK_4096);
+            ClearWithinBlock(firstBlock, from & Mask4096, (to - 1) & Mask4096);
         }
         else
         {
-            ClearWithinBlock(firstBlock, from & MASK_4096, MASK_4096);
+            ClearWithinBlock(firstBlock, from & Mask4096, Mask4096);
             for (int i = firstBlock + 1; i < lastBlock; ++i)
             {
                 nonZeroLongCount -= LongUtils.BitCount(indices[i]);
@@ -407,7 +407,7 @@ public class SparseFixedBitSet : BitSet, IBits
                 bits[i] = null;
             }
 
-            ClearWithinBlock(lastBlock, 0, (to - 1) & MASK_4096);
+            ClearWithinBlock(lastBlock, 0, (to - 1) & Mask4096);
         }
     }
 
@@ -481,7 +481,7 @@ public class SparseFixedBitSet : BitSet, IBits
             i4096 += 1;
         }
 
-        return DocIdSetIterator.NO_MORE_DOCS;
+        return DocIdSetIterator.NoMoreDocs;
     }
 
     public override int NextSetBit(int i)
@@ -494,23 +494,23 @@ public class SparseFixedBitSet : BitSet, IBits
     public override int NextSetBit(int start, int upperBound)
     {
         int res = NextSetBitInRange(start, upperBound);
-        return res < upperBound ? res : DocIdSetIterator.NO_MORE_DOCS;
+        return res < upperBound ? res : DocIdSetIterator.NoMoreDocs;
     }
 
     public override int NextClearBit(int index)
     {
         int res = NextClearBitInRange(index, length);
-        return res < length ? res : DocIdSetIterator.NO_MORE_DOCS;
+        return res < length ? res : DocIdSetIterator.NoMoreDocs;
     }
 
     public override int NextClearBit(int start, int upperBound)
     {
         int res = NextClearBitInRange(start, upperBound);
-        return res < upperBound ? res : DocIdSetIterator.NO_MORE_DOCS;
+        return res < upperBound ? res : DocIdSetIterator.NoMoreDocs;
     }
 
     /// <summary>
-    /// First unset bit in <c>[fromGlobal, upperBound)</c> within block <c>i4096</c>, or <c>DocIdSetIterator.NO_MORE_DOCS</c> if none.
+    /// First unset bit in <c>[fromGlobal, upperBound)</c> within block <c>i4096</c>, or <c>DocIdSetIterator.NoMoreDocs</c> if none.
     /// </summary>
     private int FirstClearInBlock(int i4096, int fromGlobal, int upperBound)
     {
@@ -520,7 +520,7 @@ public class SparseFixedBitSet : BitSet, IBits
         int blockCap = Math.Min(upperBound, blockEnd);
         if (from >= blockCap)
         {
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
 
         if (indices[i4096] == 0)
@@ -571,11 +571,11 @@ public class SparseFixedBitSet : BitSet, IBits
             pos = wStart + 64;
         }
 
-        return DocIdSetIterator.NO_MORE_DOCS;
+        return DocIdSetIterator.NoMoreDocs;
     }
 
     /// <summary>
-    /// Returns the next unset bit in <c>[start, upperBound)</c>, or <c>DocIdSetIterator.NO_MORE_DOCS</c> if there is none.
+    /// Returns the next unset bit in <c>[start, upperBound)</c>, or <c>DocIdSetIterator.NoMoreDocs</c> if there is none.
     /// </summary>
     private int NextClearBitInRange(int start, int upperBound)
     {
@@ -589,7 +589,7 @@ public class SparseFixedBitSet : BitSet, IBits
         while (i4096 < i4096Upper)
         {
             int res = FirstClearInBlock(i4096, from, upperBound);
-            if (res != DocIdSetIterator.NO_MORE_DOCS)
+            if (res != DocIdSetIterator.NoMoreDocs)
             {
                 return res;
             }
@@ -598,7 +598,7 @@ public class SparseFixedBitSet : BitSet, IBits
             from = i4096 << 12;
         }
 
-        return DocIdSetIterator.NO_MORE_DOCS;
+        return DocIdSetIterator.NoMoreDocs;
     }
 
     /// <summary>
@@ -730,7 +730,7 @@ public class SparseFixedBitSet : BitSet, IBits
             long[] cnewBits = ArrayUtil.CopyOfSubArray(bits, 0, nonZeroLongCount);
             this.bits[i4096] = cnewBits;
             // we may slightly overestimate size here, but keep it cheap
-            this.ramBytesUsed += SINGLE_ELEMENT_ARRAY_BYTES_USED + ((long)cnewBits.Length - 1L << 3);
+            this.ramBytesUsed += SingleElementArrayBytesUsed + ((long)cnewBits.Length - 1L << 3);
             this.nonZeroLongCount += nonZeroLongCount;
             return;
         }
@@ -789,7 +789,7 @@ public class SparseFixedBitSet : BitSet, IBits
         // to build the data-structure more efficiently
         // NOTE: this heavily relies on the fact that shifts are mod 64
         int firstDoc = it.NextDoc();
-        if (firstDoc == DocIdSetIterator.NO_MORE_DOCS)
+        if (firstDoc == DocIdSetIterator.NoMoreDocs)
         {
             return;
         }
@@ -801,7 +801,7 @@ public class SparseFixedBitSet : BitSet, IBits
         // we store at most 64 longs per block so preallocate in order never to have to resize
         long[] longs = new long[64];
         int numLongs = 0;
-        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
             int doc64 = doc >>> 6;
             if (doc64 == i64)

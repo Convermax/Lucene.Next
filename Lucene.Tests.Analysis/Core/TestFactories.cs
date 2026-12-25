@@ -14,13 +14,13 @@ public class TestFactories : BaseTokenStreamTestCase
     /// <summary>
     /// Factories that are excluded from testing it with random data
     /// </summary>
-    private static readonly HashSet<Type> EXCLUDE_FACTORIES_RANDOM_DATA = Set.Of(typeof(DelimitedTermFrequencyTokenFilterFactory), typeof(DelimitedBoostTokenFilterFactory));
+    private static readonly HashSet<Type> ExcludeFactoriesRandomData = Set.Of(typeof(DelimitedTermFrequencyTokenFilterFactory), typeof(DelimitedBoostTokenFilterFactory));
     public virtual void Test()
     {
         foreach (string tokenizer in TokenizerFactory.AvailableTokenizers())
         {
             // BreakIterator has no Thai dictionary segmentation (see docs/java-to-csharp.md).
-            if ("thai".Equals(tokenizer) && !ThaiTokenizer.DBBI_AVAILABLE)
+            if ("thai".Equals(tokenizer) && !ThaiTokenizer.DbbiAvailable)
                 continue;
             DoTestTokenizer(tokenizer);
         }
@@ -43,7 +43,7 @@ public class TestFactories : BaseTokenStreamTestCase
         if (factory != null)
         {
             // we managed to fully create an instance. check a few more things:
-            if (!EXCLUDE_FACTORIES_RANDOM_DATA.Contains(factory.GetType()))
+            if (!ExcludeFactoriesRandomData.Contains(factory.GetType()))
             {
                 // beast it just a little, it shouldnt throw exceptions:
                 // (it should have thrown them in initialize)
@@ -61,7 +61,7 @@ public class TestFactories : BaseTokenStreamTestCase
         if (factory != null)
         {
             // we managed to fully create an instance. check a few more things:
-            if (!EXCLUDE_FACTORIES_RANDOM_DATA.Contains(factory.GetType()))
+            if (!ExcludeFactoriesRandomData.Contains(factory.GetType()))
             {
                 // beast it just a little, it shouldnt throw exceptions:
                 // (it should have thrown them in initialize)
@@ -79,7 +79,7 @@ public class TestFactories : BaseTokenStreamTestCase
         if (factory != null)
         {
             // we managed to fully create an instance. check a few more things:
-            if (!EXCLUDE_FACTORIES_RANDOM_DATA.Contains(factory.GetType()))
+            if (!ExcludeFactoriesRandomData.Contains(factory.GetType()))
             {
                 // beast it just a little, it shouldnt throw exceptions:
                 // (it should have thrown them in initialize)
@@ -96,7 +96,7 @@ public class TestFactories : BaseTokenStreamTestCase
     private AbstractAnalysisFactory Initialize(Type factoryClazz)
     {
         Dictionary<string, string> args = new Dictionary<string, string>();
-        args.Put("luceneMatchVersion", Version.LATEST.ToString());
+        args.Put("luceneMatchVersion", Version.Latest.ToString());
         ConstructorInfo ctor;
         try
         {

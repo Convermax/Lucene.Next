@@ -33,11 +33,11 @@ public class HunspellStemFilterFactory : TokenFilterFactory, IResourceLoaderAwar
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "hunspellStem";
-    private static readonly string PARAM_DICTIONARY = "dictionary";
-    private static readonly string PARAM_AFFIX = "affix";
-    private static readonly string PARAM_IGNORE_CASE = "ignoreCase";
-    private static readonly string PARAM_LONGEST_ONLY = "longestOnly";
+    public static readonly string Name = "hunspellStem";
+    private static readonly string ParamDictionary = "dictionary";
+    private static readonly string ParamAffix = "affix";
+    private static readonly string ParamIgnoreCase = "ignoreCase";
+    private static readonly string ParamLongestOnly = "longestOnly";
     private readonly string dictionaryFiles;
     private readonly string affixFile;
     private readonly bool ignoreCase;
@@ -48,10 +48,10 @@ public class HunspellStemFilterFactory : TokenFilterFactory, IResourceLoaderAwar
     /// </summary>
     public HunspellStemFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        dictionaryFiles = Require(args, PARAM_DICTIONARY);
-        affixFile = Get(args, PARAM_AFFIX);
-        ignoreCase = GetBoolean(args, PARAM_IGNORE_CASE, false);
-        longestOnly = GetBoolean(args, PARAM_LONGEST_ONLY, false);
+        dictionaryFiles = Require(args, ParamDictionary);
+        affixFile = Get(args, ParamAffix);
+        ignoreCase = GetBoolean(args, ParamIgnoreCase, false);
+        longestOnly = GetBoolean(args, ParamLongestOnly, false);
         // this isnt necessary: we properly load all dictionaries.
         // but recognize and ignore for back compat
         GetBoolean(args, "strictAffixParsing", true);

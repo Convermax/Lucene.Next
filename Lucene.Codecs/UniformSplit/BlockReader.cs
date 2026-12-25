@@ -18,9 +18,9 @@ namespace Lucene.Codecs.UniformSplit;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BlockReader : BaseTermsEnum, IAccountable
 {
-    private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockReader)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(IndexInput)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(ByteArrayDataInput)) * 2;
+    private static readonly long BaseRamUsage = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockReader)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(IndexInput)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(ByteArrayDataInput)) * 2;
     /// <summary>
-    /// <see cref="IndexInput"/> on the <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see>.
+    /// <see cref="IndexInput"/> on the <see cref="UniformSplitPostingsFormat.TermsBlocksExtension">block file</see>.
     /// </summary>
     protected IndexInput blockInput;
     protected readonly PostingsReaderBase postingsReader;
@@ -47,7 +47,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
     /// </summary>
     protected IIndexDictionary.BrowserInterface dictionaryBrowser;
     /// <summary>
-    /// Current block start file pointer, absolute in the <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see>.
+    /// Current block start file pointer, absolute in the <see cref="UniformSplitPostingsFormat.TermsBlocksExtension">block file</see>.
     /// </summary>
     protected long blockStartFP;
     /// <summary>
@@ -109,7 +109,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
     {
         if (IsCurrentTerm(searchedTerm))
         {
-            return SeekStatus.FOUND;
+            return SeekStatus.Found;
         }
 
         ClearTermState();
@@ -117,17 +117,17 @@ public class BlockReader : BaseTermsEnum, IAccountable
         blockStartFP = Math.Max(blockStartFP, fieldMetadata.GetFirstBlockStartFP());
         if (IsBeyondLastTerm(searchedTerm, blockStartFP))
         {
-            return SeekStatus.END;
+            return SeekStatus.End;
         }
 
         TermsEnum.SeekStatus seekStatus = SeekInBlock(searchedTerm, blockStartFP);
-        if (seekStatus != SeekStatus.END)
+        if (seekStatus != SeekStatus.End)
         {
             return seekStatus;
         }
 
         // Go to next block.
-        return NextTerm() == null ? SeekStatus.END : SeekStatus.NOT_FOUND;
+        return NextTerm() == null ? SeekStatus.End : SeekStatus.NotFound;
     }
 
     public override bool SeekExact(BytesRef searchedTerm)
@@ -144,7 +144,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
             return false;
         }
 
-        return SeekInBlock(searchedTerm, blockStartFP) == SeekStatus.FOUND;
+        return SeekInBlock(searchedTerm, blockStartFP) == SeekStatus.Found;
     }
 
     protected virtual bool IsCurrentTerm(BytesRef searchedTerm)
@@ -199,7 +199,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
     {
         if (CompareToMiddleAndJump(searchedTerm) == 0)
         {
-            return SeekStatus.FOUND;
+            return SeekStatus.Found;
         }
 
         int comparisonOffset = 0;
@@ -208,7 +208,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
             if (ReadLineInBlock() == null)
             {
                 // No more terms for the block.
-                return SeekStatus.END;
+                return SeekStatus.End;
             }
 
             TermBytes lineTermBytes = blockLine.GetTermBytes();
@@ -236,11 +236,11 @@ public class BlockReader : BaseTermsEnum, IAccountable
 
             if (comparison == 0)
             {
-                return SeekStatus.FOUND;
+                return SeekStatus.Found;
             }
             else if (comparison < 0)
             {
-                return SeekStatus.NOT_FOUND;
+                return SeekStatus.NotFound;
             }
         }
     }
@@ -564,7 +564,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_USAGE + (blockLineReader == null ? 0 : blockLineReader.RamBytesUsed()) + (blockReadBuffer == null ? 0 : RamUsageUtil.RamBytesUsedByByteArrayOfLength(blockReadBuffer.Length())) + (termStateSerializer == null ? 0 : termStateSerializer.RamBytesUsed()) + (forcedTerm == null ? 0 : RamUsageUtil.RamBytesUsed(forcedTerm)) + (blockHeader == null ? 0 : blockHeader.RamBytesUsed()) + (blockLine == null ? 0 : blockLine.RamBytesUsed()) + (termState == null ? 0 : RamUsageUtil.RamBytesUsed(termState));
+        return BaseRamUsage + (blockLineReader == null ? 0 : blockLineReader.RamBytesUsed()) + (blockReadBuffer == null ? 0 : RamUsageUtil.RamBytesUsedByByteArrayOfLength(blockReadBuffer.Length())) + (termStateSerializer == null ? 0 : termStateSerializer.RamBytesUsed()) + (forcedTerm == null ? 0 : RamUsageUtil.RamBytesUsed(forcedTerm)) + (blockHeader == null ? 0 : blockHeader.RamBytesUsed()) + (blockLine == null ? 0 : blockLine.RamBytesUsed()) + (termState == null ? 0 : RamUsageUtil.RamBytesUsed(termState));
     }
 
     protected virtual IIndexDictionary.BrowserInterface GetOrCreateDictionaryBrowser()

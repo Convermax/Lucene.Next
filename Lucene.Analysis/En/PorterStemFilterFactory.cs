@@ -22,7 +22,7 @@ public class PorterStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "porterStem";
+    public static readonly string Name = "porterStem";
     /// <summary>
     /// Creates a new PorterStemFilterFactory
     /// </summary>

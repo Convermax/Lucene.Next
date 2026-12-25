@@ -31,12 +31,12 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// <seealso cref="PrefixWildcardQueryNode"/>
 public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
 {
-    private static readonly Regex WILDCARD_PATTERN = Pattern.Compile("(\\.)|([?*]+)");
+    private static readonly Regex WildcardPattern = Pattern.Compile("(\\.)|([?*]+)");
     // because we call utf8ToString, this will only work with the default TermToBytesRefAttribute
     private static string AnalyzeWildcard(Analyzer a, string field, string wildcard)
     {
         // best effort to not pass the wildcard characters through #normalize
-        Matcher wildcardMatcher = WILDCARD_PATTERN.Matcher(wildcard);
+        Matcher wildcardMatcher = WildcardPattern.Matcher(wildcard);
         StringBuilder sb = new StringBuilder();
         int last = 0;
         while (wildcardMatcher.Find())
@@ -92,7 +92,7 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
 
             if (IsWildcard(text))
             {
-                Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.ANALYZER];
+                Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
                 if (analyzer != null)
                 {
                     text = AnalyzeWildcard(analyzer, fqn.GetFieldAsString(), text.ToString());

@@ -3,8 +3,6 @@ using Lucene.Index;
 using Lucene.Util;
 using Lucene.Util.Hnsw;
 using Lucene.Util.Quantization;
-using static Lucene.Index.VectorSimilarityFunction;
-using static Lucene.Util.Quantization.ScalarEncoding;
 
 namespace Lucene.Codecs.Lucene104;
 
@@ -89,7 +87,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
             targetQuantized = new byte[scalarEncoding.GetQueryPackedLength(scratch.Length)];
         }
 
-        if (similarityFunction == COSINE)
+        if (similarityFunction == VectorSimilarityFunction.Cosine)
         {
             VectorUtil.L2normalize(query);
         }
@@ -97,7 +95,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
         var targetCorrectiveTerms = quantizer.ScalarQuantize(query, scratch, scalarEncoding.GetQueryBits(), qv.GetCentroid());
         // for asymmetric encodings with 4-bit query, we need to transpose the nibbles for fast
         // scoring comparisons
-        if (scalarEncoding == ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE || scalarEncoding == ScalarEncoding.DIBIT_QUERY_NIBBLE)
+        if (scalarEncoding == ScalarEncoding.SingleBitQueryNibble || scalarEncoding == ScalarEncoding.DibitQueryNibble)
         {
             OptimizedScalarQuantizer.TransposeHalfByte(scratch, targetQuantized);
         }
@@ -226,11 +224,11 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
                 var rawTargetVector = this.pclass.targetValues.VectorValue(node);
                 switch (this.pclass.values.GetScalarEncoding())
                 {
-                    case UNSIGNED_BYTE:
-                    case SEVEN_BIT:
+                    case ScalarEncoding.UnsignedByte:
+                    case ScalarEncoding.SevenBit:
                         targetVector = rawTargetVector;
                         break;
-                    case PACKED_NIBBLE:
+                    case ScalarEncoding.PackedNibble:
                         {
                             if (targetVector == null)
                             {
@@ -241,8 +239,8 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
                             break;
                         }
 
-                    case SINGLE_BIT_QUERY_NIBBLE:
-                    case DIBIT_QUERY_NIBBLE:
+                    case ScalarEncoding.SingleBitQueryNibble:
+                    case ScalarEncoding.DibitQueryNibble:
                         {
                             throw new InvalidOperationException(this.pclass.values.GetScalarEncoding().Name() + " encoding is not supported for symmetric quantization");
                         }
@@ -264,7 +262,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
         }
     }
 
-    private static readonly float[] SCALE_LUT = new float[]
+    private static readonly float[] ScaleLut = new float[]
     {
         1F,
         1F / ((1 << 2) - 1),
@@ -281,15 +279,15 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
         byte[] quantizedDoc = targetVectors.VectorValue(targetOrd);
         float qcDist = scalarEncoding switch
         {
-            UNSIGNED_BYTE => VectorUtil.Uint8DotProduct(quantizedQuery, quantizedDoc),
-            SEVEN_BIT => VectorUtil.DotProduct(quantizedQuery, quantizedDoc),
-            PACKED_NIBBLE => VectorUtil.Int4DotProductSinglePacked(quantizedQuery, quantizedDoc),
-            SINGLE_BIT_QUERY_NIBBLE => VectorUtil.Int4BitDotProduct(quantizedQuery, quantizedDoc),
-            DIBIT_QUERY_NIBBLE => VectorUtil.Int4DibitDotProduct(quantizedQuery, quantizedDoc)
+            ScalarEncoding.UnsignedByte => VectorUtil.Uint8DotProduct(quantizedQuery, quantizedDoc),
+            ScalarEncoding.SevenBit => VectorUtil.DotProduct(quantizedQuery, quantizedDoc),
+            ScalarEncoding.PackedNibble => VectorUtil.Int4DotProductSinglePacked(quantizedQuery, quantizedDoc),
+            ScalarEncoding.SingleBitQueryNibble => VectorUtil.Int4BitDotProduct(quantizedQuery, quantizedDoc),
+            ScalarEncoding.DibitQueryNibble => VectorUtil.Int4DibitDotProduct(quantizedQuery, quantizedDoc)
         };
         OptimizedScalarQuantizer.QuantizationResult indexCorrections = targetVectors.GetCorrectiveTerms(targetOrd);
-        float queryScale = SCALE_LUT[scalarEncoding.GetQueryBits() - 1];
-        float scale = SCALE_LUT[scalarEncoding.GetBits() - 1];
+        float queryScale = ScaleLut[scalarEncoding.GetQueryBits() - 1];
+        float scale = ScaleLut[scalarEncoding.GetBits() - 1];
         float x1 = indexCorrections.quantizedComponentSum;
         float ax = indexCorrections.lowerInterval;
         // Here we must scale according to the bits
@@ -300,7 +298,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
         float score = ax * ay * targetVectors.Dimension() + ay * lx * x1 + ax * ly * y1 + lx * ly * qcDist;
         // For euclidean, we need to invert the score and apply the additional correction, which is
         // assumed to be the squared l2norm of the centroid centered vectors.
-        if (similarityFunction == EUCLIDEAN)
+        if (similarityFunction == VectorSimilarityFunction.Euclidean)
         {
             score = queryCorrections.additionalCorrection + indexCorrections.additionalCorrection - 2 * score;
             // Ensure that 'score' (the squared euclidean distance) is non-negative. The computed value
@@ -312,7 +310,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
             // For cosine and max inner product, we need to apply the additional correction, which is
             // assumed to be the non-centered dot-product between the vector and the centroid
             score += queryCorrections.additionalCorrection + indexCorrections.additionalCorrection - targetVectors.GetCentroidDP();
-            if (similarityFunction == MAXIMUM_INNER_PRODUCT)
+            if (similarityFunction == VectorSimilarityFunction.MaximumInnerProduct)
             {
                 return VectorUtil.ScaleMaxInnerProductScore(score);
             }

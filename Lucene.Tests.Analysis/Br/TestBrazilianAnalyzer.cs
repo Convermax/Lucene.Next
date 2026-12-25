@@ -142,7 +142,7 @@ public class TestBrazilianAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestStemExclusionTable()
     {
-        BrazilianAnalyzer a = new BrazilianAnalyzer(CharArraySet.EMPTY_SET, new CharArraySet(AsSet("quintessência"), false));
+        BrazilianAnalyzer a = new BrazilianAnalyzer(CharArraySet.EmptySet, new CharArraySet(AsSet("quintessência"), false));
         // excluded words will be completely unchanged.
         CheckReuse(a, "quintessência", "quintessência");
         a.Dispose();
@@ -176,7 +176,7 @@ public class TestBrazilianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         BrazilianAnalyzer a = new BrazilianAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 

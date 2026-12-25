@@ -24,15 +24,15 @@ public class SortedDocValuesField : Field
     /// <summary>
     /// Type for sorted bytes DocValues
     /// </summary>
-    public static readonly FieldType TYPE = new FieldType();
-    private static readonly FieldType INDEXED_TYPE;
+    public static readonly FieldType Type = new FieldType();
+    private static readonly FieldType IndexedType;
     static SortedDocValuesField()
     {
-        TYPE.SetDocValuesType(DocValuesType.SORTED);
-        TYPE.Freeze();
-        INDEXED_TYPE = new FieldType(TYPE);
-        INDEXED_TYPE.SetDocValuesSkipIndexType(DocValuesSkipIndexType.RANGE);
-        INDEXED_TYPE.Freeze();
+        Type.SetDocValuesType(DocValuesType.Sorted);
+        Type.Freeze();
+        IndexedType = new FieldType(Type);
+        IndexedType.SetDocValuesSkipIndexType(DocValuesSkipIndexType.Range);
+        IndexedType.Freeze();
     }
 
     /// <summary>
@@ -44,7 +44,7 @@ public class SortedDocValuesField : Field
     /// <exception cref="ArgumentException">if the field name is null</exception>
     public static SortedDocValuesField IndexedField(string name, BytesRef bytes)
     {
-        return new SortedDocValuesField(name, bytes, INDEXED_TYPE);
+        return new SortedDocValuesField(name, bytes, IndexedType);
     }
 
     /// <summary>
@@ -53,7 +53,7 @@ public class SortedDocValuesField : Field
     /// <param name="name">field name</param>
     /// <param name="bytes">binary content</param>
     /// <exception cref="ArgumentException">if the field name is null</exception>
-    public SortedDocValuesField(string name, BytesRef bytes) : this(name, bytes, TYPE)
+    public SortedDocValuesField(string name, BytesRef bytes) : this(name, bytes, Type)
     {
     }
 
@@ -111,6 +111,6 @@ public class SortedDocValuesField : Field
     /// </summary>
     public static Query NewSlowSetQuery(string field, ICollection<BytesRef> values)
     {
-        return new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, field, values);
+        return new TermInSetQuery(MultiTermQuery.DocValuesRewrite, field, values);
     }
 }

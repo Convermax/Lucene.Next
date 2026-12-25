@@ -13,10 +13,10 @@ namespace Lucene.Codecs.Lucene104;
 /// </summary>
 public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
 {
-    private static readonly int DIMS = 4;
-    private static readonly int NUM_VECTORS = 2;
-    private static readonly ScalarEncoding ENCODING = ScalarEncoding.UNSIGNED_BYTE;
-    private static readonly VectorSimilarityFunction SIMILARITY = VectorSimilarityFunction.DOT_PRODUCT;
+    private static readonly int Dims = 4;
+    private static readonly int NumVectors = 2;
+    private static readonly ScalarEncoding encoding = ScalarEncoding.UnsignedByte;
+    private static readonly VectorSimilarityFunction similarity = VectorSimilarityFunction.DotProduct;
 
     public virtual void TestQuantizedValuesKeepCachedCorrectiveTerms()
     {
@@ -24,7 +24,7 @@ public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
         using (IndexInput data = WriteRecords(dir))
         {
             // the quantizer and the scorer are not used by the methods under test
-            OffHeapScalarQuantizedVectorValues values = new OffHeapScalarQuantizedVectorValues.DenseOffHeapVectorValues(DIMS, NUM_VECTORS, new float[DIMS], 0F, null, ENCODING, SIMILARITY, null, data);
+            OffHeapScalarQuantizedVectorValues values = new OffHeapScalarQuantizedVectorValues.DenseOffHeapVectorValues(Dims, NumVectors, new float[Dims], 0F, null, encoding, similarity, null, data);
             values.VectorValue(0);
             AssertEquals(Corrections(1), values.GetCorrectiveTerms(1));
             AssertEquals(Corrections(0), values.GetCorrectiveTerms(0));
@@ -36,7 +36,7 @@ public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
         using (Directory dir = NewDirectory())
         using (IndexInput data = WriteRecords(dir))
         {
-            OffHeapScalarQuantizedFloatVectorValues values = OffHeapScalarQuantizedFloatVectorValues.Load(DenseConfiguration(dir), DIMS, NUM_VECTORS, ENCODING, SIMILARITY, null, new float[DIMS], 0, data.Length(), data);
+            OffHeapScalarQuantizedFloatVectorValues values = OffHeapScalarQuantizedFloatVectorValues.Load(DenseConfiguration(dir), Dims, NumVectors, encoding, similarity, null, new float[Dims], 0, data.Length(), data);
             values.VectorValue(0);
             AssertEquals(Corrections(1), values.GetCorrectiveTerms(1));
             AssertEquals(Corrections(0), values.GetCorrectiveTerms(0));
@@ -48,7 +48,7 @@ public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
         using (Directory dir = NewDirectory())
         using (IndexInput data = WriteRecords(dir))
         {
-            OffHeapScalarQuantizedFloat16VectorValues values = OffHeapScalarQuantizedFloat16VectorValues.Load(DenseConfiguration(dir), DIMS, NUM_VECTORS, ENCODING, SIMILARITY, null, new float[DIMS], 0, data.Length(), data);
+            OffHeapScalarQuantizedFloat16VectorValues values = OffHeapScalarQuantizedFloat16VectorValues.Load(DenseConfiguration(dir), Dims, NumVectors, encoding, similarity, null, new float[Dims], 0, data.Length(), data);
             values.VectorValue(0);
             AssertEquals(Corrections(1), values.GetCorrectiveTerms(1));
             AssertEquals(Corrections(0), values.GetCorrectiveTerms(0));
@@ -68,11 +68,11 @@ public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
     /// </summary>
     private static IndexInput WriteRecords(Directory dir)
     {
-        using (IndexOutput @out = dir.CreateOutput("vectors", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("vectors", IOContext.Default))
         {
-            for (int ord = 0; ord < NUM_VECTORS; ord++)
+            for (int ord = 0; ord < NumVectors; ord++)
             {
-                for (int i = 0; i < ENCODING.GetDocPackedLength(DIMS); i++)
+                for (int i = 0; i < encoding.GetDocPackedLength(Dims); i++)
                 {
                     @out.WriteByte((byte)(ord + 1));
                 }
@@ -85,7 +85,7 @@ public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
             }
         }
 
-        return dir.OpenInput("vectors", IOContext.DEFAULT);
+        return dir.OpenInput("vectors", IOContext.Default);
     }
 
     /// <summary>
@@ -93,14 +93,14 @@ public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
     /// </summary>
     private static OrdToDocDISIReaderConfiguration DenseConfiguration(Directory dir)
     {
-        using (IndexOutput meta = dir.CreateOutput("meta", IOContext.DEFAULT))
+        using (IndexOutput meta = dir.CreateOutput("meta", IOContext.Default))
         {
-            OrdToDocDISIReaderConfiguration.WriteStoredMeta(16, meta, null, NUM_VECTORS, NUM_VECTORS, null);
+            OrdToDocDISIReaderConfiguration.WriteStoredMeta(16, meta, null, NumVectors, NumVectors, null);
         }
 
-        using (IndexInput meta = dir.OpenInput("meta", IOContext.DEFAULT))
+        using (IndexInput meta = dir.OpenInput("meta", IOContext.Default))
         {
-            return OrdToDocDISIReaderConfiguration.FromStoredMeta(meta, NUM_VECTORS);
+            return OrdToDocDISIReaderConfiguration.FromStoredMeta(meta, NumVectors);
         }
     }
 }

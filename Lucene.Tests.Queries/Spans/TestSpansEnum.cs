@@ -21,7 +21,7 @@ public class TestSpansEnum : LuceneTestCase
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
+            doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -29,7 +29,7 @@ public class TestSpansEnum : LuceneTestCase
         {
             // doc id 10-19 have 100-109
             Document doc = new Document();
-            doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
+            doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.Yes));
             writer.AddDocument(doc);
         }
 

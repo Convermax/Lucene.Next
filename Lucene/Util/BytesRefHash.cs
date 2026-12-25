@@ -12,15 +12,15 @@ namespace Lucene.Util;
 /// </para>
 /// <para>
 /// Note: The maximum capacity <see cref="BytesRef"/> instance passed to <c>Add(BytesRef)</c> must not
-/// be longer than <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/>-2. The internal storage is limited to 2GB
+/// be longer than <see cref="ByteBlockPool.ByteBlockSize"/>-2. The internal storage is limited to 2GB
 /// total byte storage.
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class BytesRefHash : IAccountable
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.primitiveSizes[typeof(long)];
-    public static readonly int DEFAULT_CAPACITY = 16;
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.primitiveSizes[typeof(long)];
+    public static readonly int DefaultCapacity = 16;
     // the following fields are needed by comparator,
     // so package private to prevent access$-methods:
     internal readonly BytesRefBlockPool pool;
@@ -94,7 +94,7 @@ public sealed class BytesRefHash : IAccountable
     /// <summary>
     /// Creates a new <see cref="Lucene.Util.BytesRefHash"/>
     /// </summary>
-    public BytesRefHash(ByteBlockPool pool) : this(pool, DEFAULT_CAPACITY, new BytesRefHash.DirectBytesStartArray(DEFAULT_CAPACITY))
+    public BytesRefHash(ByteBlockPool pool) : this(pool, DefaultCapacity, new BytesRefHash.DirectBytesStartArray(DefaultCapacity))
     {
     }
 
@@ -197,7 +197,7 @@ public sealed class BytesRefHash : IAccountable
         if (Asserts.Enabled && !(count * 2 <= compact.Length))
             throw new InvalidOperationException("We need load factor <= 0.5f to speed up this sort");
         int tmpOffset = count;
-        new AnonymousStringSorter(BytesRefComparator.NATURAL, this, compact, tmpOffset).Sort(0, count);
+        new AnonymousStringSorter(BytesRefComparator.Natural, this, compact, tmpOffset).Sort(0, count);
         Arrays.Fill(compact, tmpOffset, compact.Length, -1);
         return compact;
     }
@@ -230,7 +230,7 @@ public sealed class BytesRefHash : IAccountable
         protected override bool ShouldFallback(int from, int to, int l)
         {
             // We lower the fallback threshold because the bucket cache speeds up the reorder
-            return to - from <= LENGTH_THRESHOLD / 2 || l >= LEVEL_THRESHOLD;
+            return to - from <= LengthThreshold / 2 || l >= LevelThreshold;
         }
 
         private void SwapBucketCache(int i, int j)
@@ -245,7 +245,7 @@ public sealed class BytesRefHash : IAccountable
         {
             if (Asserts.Enabled && !(this.k == k))
                 throw new InvalidOperationException("this.k==k");
-            for (int i = 0; i < HISTOGRAM_SIZE; ++i)
+            for (int i = 0; i < HistogramSize; ++i)
             {
                 int limit = endOffsets[i];
                 for (int h1 = startOffsets[i]; h1 < limit; h1 = startOffsets[i])
@@ -348,7 +348,7 @@ public sealed class BytesRefHash : IAccountable
     /// <returns>the id the given bytes are hashed if there was no mapping for the given bytes,
     ///     otherwise <c>(-(id)-1)</c>. This guarantees that the return value will always be
     ///     &gt;= 0 if the given bytes haven't been hashed before.</returns>
-    /// <exception cref="MaxBytesLengthExceededException">if the given bytes are <c>&gt; 2 +</c> <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/></exception>
+    /// <exception cref="MaxBytesLengthExceededException">if the given bytes are <c>&gt; 2 +</c> <see cref="ByteBlockPool.ByteBlockSize"/></exception>
     public int Add(BytesRef bytes)
     {
         if (Asserts.Enabled && !(bytesStart != null))
@@ -516,7 +516,7 @@ public sealed class BytesRefHash : IAccountable
     // TODO: maybe use long?  But our keys are typically short...
     internal static int DoHash(byte[] bytes, int offset, int length)
     {
-        return StringHelper.Murmurhash3_x86_32(bytes, offset, length, StringHelper.GOOD_FAST_HASH_SEED);
+        return StringHelper.Murmurhash3_x86_32(bytes, offset, length, StringHelper.GoodFastHashSeed);
     }
 
     /// <summary>
@@ -553,12 +553,12 @@ public sealed class BytesRefHash : IAccountable
 
     public long RamBytesUsed()
     {
-        long size = BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(bytesStart) + RamUsageEstimator.SizeOfObject(ids) + RamUsageEstimator.SizeOfObject(pool);
+        long size = BaseRamBytes + RamUsageEstimator.SizeOfObject(bytesStart) + RamUsageEstimator.SizeOfObject(ids) + RamUsageEstimator.SizeOfObject(pool);
         return size;
     }
 
     /// <summary>
-    /// Thrown if a <see cref="BytesRef"/> exceeds the <see cref="Lucene.Util.BytesRefHash"/> limit of <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/>-2.
+    /// Thrown if a <see cref="BytesRef"/> exceeds the <see cref="Lucene.Util.BytesRefHash"/> limit of <see cref="ByteBlockPool.ByteBlockSize"/>-2.
     /// </summary>
     public class MaxBytesLengthExceededException : Exception
     {

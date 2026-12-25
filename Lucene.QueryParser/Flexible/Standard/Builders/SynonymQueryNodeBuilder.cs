@@ -37,11 +37,11 @@ public class SynonymQueryNodeBuilder : IStandardQueryBuilder
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         foreach (IQueryNode child in node.GetChildren())
         {
-            object obj = child.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID);
+            object obj = child.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid);
             if (obj != null)
             {
                 Query query = (Query)(obj);
-                builder.Add(query, Occur.SHOULD);
+                builder.Add(query, Occur.Should);
             }
         }
 

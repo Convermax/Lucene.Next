@@ -15,7 +15,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
     public virtual void TestBasic()
     {
         HashSet<string> fileExtensions = new HashSet<string>();
-        fileExtensions.Add(Lucene90CompressingStoredFieldsWriter.FIELDS_EXTENSION);
+        fileExtensions.Add(Lucene90CompressingStoredFieldsWriter.FieldsExtension);
         fileExtensions.Add("fdx");
         fileExtensions.Add("fdm");
         MockDirectoryWrapper primaryDir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
@@ -90,7 +90,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         using (Directory directory = GetDirectory(CreateTempDir()))
         {
             string name;
-            using (IndexOutput @out = directory.CreateTempOutput("foo.cfs", "", IOContext.DEFAULT))
+            using (IndexOutput @out = directory.CreateTempOutput("foo.cfs", "", IOContext.Default))
             {
                 @out.WriteInt(1);
                 name = @out.GetName();
@@ -106,7 +106,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         using (Directory directory = NewFSSwitchDirectory(Collections.Singleton("bar")))
         {
             string brokenName;
-            using (IndexOutput @out = directory.CreateTempOutput("foo", "bar", IOContext.DEFAULT))
+            using (IndexOutput @out = directory.CreateTempOutput("foo", "bar", IOContext.Default))
             {
                 @out.WriteInt(1);
                 brokenName = @out.GetName();
@@ -161,9 +161,9 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         FileSystemInfo indexPath = provider.WrapPath(path);
         using (FileSwitchDirectory dir = new FileSwitchDirectory(Collections.Singleton("tim"), new NIOFSDirectory(indexPath), new NIOFSDirectory(indexPath), true))
         {
-            dir.CreateOutput("foo.tim", IOContext.DEFAULT).Dispose();
+            dir.CreateOutput("foo.tim", IOContext.Default).Dispose();
             Func<string[], long> stripExtra = (array) => Arrays.Stream(array).Filter((f) => f.StartsWith("extra") == false).Count();
-            using (IndexInput indexInput = dir.OpenInput("foo.tim", IOContext.DEFAULT))
+            using (IndexInput indexInput = dir.OpenInput("foo.tim", IOContext.Default))
             {
                 if (Asserts.Enabled && !(indexInput != null))
                     throw new InvalidOperationException("indexInput!=null");

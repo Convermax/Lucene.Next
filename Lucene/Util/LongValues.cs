@@ -9,7 +9,7 @@ public abstract class LongValues
     /// <summary>
     /// An instance that returns the provided value.
     /// </summary>
-    public static readonly LongValues IDENTITY = new AnonymousLongValues();
+    public static readonly LongValues Identity = new AnonymousLongValues();
     private sealed class AnonymousLongValues : LongValues
     {
         public override long Get(long index)
@@ -18,7 +18,7 @@ public abstract class LongValues
         }
     }
 
-    public static readonly LongValues ZEROES = new AnonymousLongValues1();
+    public static readonly LongValues Zeroes = new AnonymousLongValues1();
     private sealed class AnonymousLongValues1 : LongValues
     {
         public override long Get(long index)

@@ -31,10 +31,10 @@ public record TermAndVector(BytesRef term, float[] vector)
         {
             for (int i = 0; i < vector.Length - 1; i++)
             {
-                builder.Append(String.Format(Locale.ROOT, "{0:F3},", vector[i]));
+                builder.Append(String.Format(Locale.Root, "{0:F3},", vector[i]));
             }
 
-            builder.Append(String.Format(Locale.ROOT, "{0:F3}]", vector[vector.Length - 1]));
+            builder.Append(String.Format(Locale.Root, "{0:F3}]", vector[vector.Length - 1]));
         }
 
         return builder.ToString();

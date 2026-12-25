@@ -3,8 +3,8 @@ namespace Lucene.Support;
 /// <summary>The names of the runner's own settings, as the randomized test runner has them.</summary>
 public static class SysGlobals
 {
-    public const string SYSPROP_ITERATIONS = "tests.iters";
-    public const string SYSPROP_TESTCLASS = "tests.class";
-    public const string SYSPROP_TESTMETHOD = "tests.method";
-    public const string SYSPROP_TESTFILTER = "tests.filter";
+    public const string SyspropIterations = "tests.iters";
+    public const string SyspropTestclass = "tests.class";
+    public const string SyspropTestmethod = "tests.method";
+    public const string SyspropTestfilter = "tests.filter";
 }

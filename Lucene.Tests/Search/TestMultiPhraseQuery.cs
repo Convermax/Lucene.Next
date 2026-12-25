@@ -156,7 +156,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
     private void Add(string s, RandomIndexWriter writer)
     {
         Document doc = new Document();
-        doc.Add(NewTextField("body", s, Field.Store.YES));
+        doc.Add(NewTextField("body", s, Field.Store.Yes));
         writer.AddDocument(doc);
     }
 
@@ -175,10 +175,10 @@ public class TestMultiPhraseQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         // This query will be equivalent to +body:pie +body:"blue*"
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        q.Add(new TermQuery(new Term("body", "pie")), Occur.MUST);
+        q.Add(new TermQuery(new Term("body", "pie")), Occur.Must);
         MultiPhraseQuery.Builder troubleBuilder = new MultiPhraseQuery.Builder();
         troubleBuilder.Add(new Term[] { new Term("body", "blueberry"), new Term("body", "blue") });
-        q.Add(troubleBuilder.Build(), Occur.MUST);
+        q.Add(troubleBuilder.Build(), Occur.Must);
         // exception will be thrown here without fix
         ScoreDoc[] hits = searcher.Search(q.Build(), 1000).scoreDocs;
         AssertEquals("Wrong number of hits", 2, hits.Length);
@@ -199,11 +199,11 @@ public class TestMultiPhraseQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         // This query will be equivalent to +type:note +body:"a t*"
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        q.Add(new TermQuery(new Term("type", "note")), Occur.MUST);
+        q.Add(new TermQuery(new Term("type", "note")), Occur.Must);
         MultiPhraseQuery.Builder troubleBuilder = new MultiPhraseQuery.Builder();
         troubleBuilder.Add(new Term("body", "a"));
         troubleBuilder.Add(new Term[] { new Term("body", "test"), new Term("body", "this") });
-        q.Add(troubleBuilder.Build(), Occur.MUST);
+        q.Add(troubleBuilder.Build(), Occur.Must);
         // exception will be thrown here without fix for #35626:
         ScoreDoc[] hits = searcher.Search(q.Build(), 1000).scoreDocs;
         AssertEquals("Wrong number of hits", 0, hits.Length);
@@ -260,8 +260,8 @@ public class TestMultiPhraseQuery : LuceneTestCase
     private void Add(string s, string type, RandomIndexWriter writer)
     {
         Document doc = new Document();
-        doc.Add(NewTextField("body", s, Field.Store.YES));
-        doc.Add(NewStringField("type", type, Field.Store.NO));
+        doc.Add(NewTextField("body", s, Field.Store.Yes));
+        doc.Add(NewStringField("type", type, Field.Store.No));
         writer.AddDocument(doc);
     }
 
@@ -334,7 +334,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         return t;
     }
 
-    private static readonly Token[] INCR_0_DOC_TOKENS = new Token[]
+    private static readonly Token[] Incr0DocTokens = new Token[]
     {
         MakeToken("x", 1),
         MakeToken("a", 1),
@@ -346,7 +346,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         MakeToken("c", 1),
         MakeToken("y", 1)
     };
-    private static readonly Token[] INCR_0_QUERY_TOKENS_AND = new Token[]
+    private static readonly Token[] Incr0QueryTokensAnd = new Token[]
     {
         MakeToken("a", 1),
         MakeToken("1", 0),
@@ -354,7 +354,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         MakeToken("1", 0),
         MakeToken("c", 1)
     };
-    private static readonly Token[][] INCR_0_QUERY_TOKENS_AND_OR_MATCH = new Token[][]
+    private static readonly Token[][] Incr0QueryTokensAndOrMatch = new Token[][]
     {
         new[]
         {
@@ -379,7 +379,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
             MakeToken("c", 3)
         }
     };
-    private static readonly Token[][] INCR_0_QUERY_TOKENS_AND_OR_NO_MATCHN = new Token[][]
+    private static readonly Token[][] Incr0QueryTokensAndOrNoMatchn = new Token[][]
     {
         new[]
         {
@@ -428,19 +428,19 @@ public class TestMultiPhraseQuery : LuceneTestCase
         IndexWriterConfig cfg = NewIndexWriterConfig();
         IndexWriter writer = new IndexWriter(dir, cfg);
         Document doc = new Document();
-        doc.Add(new TextField("field", new CannedTokenStream(INCR_0_DOC_TOKENS)));
+        doc.Add(new TextField("field", new CannedTokenStream(Incr0DocTokens)));
         writer.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher s = NewSearcher(r);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("QUERY=" + q);
         }
 
         TopDocs hits = s.Search(q, 1);
         AssertEquals("wrong number of results", nExpected, hits.totalHits.value);
-        if (VERBOSE)
+        if (Verbose)
         {
             for (int hit = 0; hit < hits.totalHits.value; hit++)
             {
@@ -460,7 +460,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
     {
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         int pos = -1;
-        foreach (Token tap in INCR_0_QUERY_TOKENS_AND)
+        foreach (Token tap in Incr0QueryTokensAnd)
         {
             pos += tap.GetPositionIncrement();
             builder.Add(new Term("field", tap.ToString()), pos);
@@ -481,7 +481,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
     {
         MultiPhraseQuery.Builder mpqb = new MultiPhraseQuery.Builder();
         int pos = -1;
-        foreach (Token tap in INCR_0_QUERY_TOKENS_AND)
+        foreach (Token tap in Incr0QueryTokensAnd)
         {
             pos += tap.GetPositionIncrement();
             // AND logic
@@ -501,7 +501,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
     public virtual void TestZeroPosIncrSloppyMpqAndOrMatch()
     {
         MultiPhraseQuery.Builder mpqb = new MultiPhraseQuery.Builder();
-        foreach (Token[] tap in INCR_0_QUERY_TOKENS_AND_OR_MATCH)
+        foreach (Token[] tap in Incr0QueryTokensAndOrMatch)
         {
             Term[] terms = TapTerms(tap);
             int pos = tap[0].GetPositionIncrement() - 1;
@@ -522,7 +522,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
     public virtual void TestZeroPosIncrSloppyMpqAndOrNoMatch()
     {
         MultiPhraseQuery.Builder mpqb = new MultiPhraseQuery.Builder();
-        foreach (Token[] tap in INCR_0_QUERY_TOKENS_AND_OR_NO_MATCHN)
+        foreach (Token[] tap in Incr0QueryTokensAndOrNoMatchn)
         {
             Term[] terms = TapTerms(tap);
             int pos = tap[0].GetPositionIncrement() - 1;

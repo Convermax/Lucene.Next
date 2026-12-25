@@ -34,6 +34,6 @@ public class Containing : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:containing({0} {1})", big, small);
+        return String.Format(Locale.Root, "fn:containing({0} {1})", big, small);
     }
 }

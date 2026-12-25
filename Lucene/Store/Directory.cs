@@ -139,7 +139,7 @@ public abstract class Directory : IDisposable
     /// <exception cref="IOException">in case of I/O error</exception>
     public virtual ChecksumIndexInput OpenChecksumInput(string name)
     {
-        return new BufferedChecksumIndexInput(OpenInput(name, IOContext.READONCE));
+        return new BufferedChecksumIndexInput(OpenInput(name, IOContext.Readonce));
     }
 
     /// <summary>
@@ -173,7 +173,7 @@ public abstract class Directory : IDisposable
     {
         try
         {
-            using (IndexInput @is = from.OpenInput(src, IOContext.READONCE))
+            using (IndexInput @is = from.OpenInput(src, IOContext.Readonce))
             using (IndexOutput os = CreateOutput(dest, context))
             {
                 os.CopyBytes(@is, @is.Length());

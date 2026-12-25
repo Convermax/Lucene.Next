@@ -23,7 +23,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
             allocations.IncrementAndGet();
             return ByteBuffer.Allocate(size);
         });
-        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, reuser.Allocate, reuser.Reuse);
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DefaultMinBitsPerBlock, ByteBuffersDataOutput.DefaultMaxBitsPerBlock, reuser.Allocate, reuser.Reuse);
         // Add some random data first.
         int genSeed = Random().NextInt();
         int addCount = TestUtil.NextInt(Random(), 1000, 5000);
@@ -42,7 +42,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         {
             ByteBuffersDataOutput o = new ByteBuffersDataOutput(0);
             o.WriteByte((byte)0);
-            AssertEquals(1 << ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, o.ToBufferList()[0].Capacity);
+            AssertEquals(1 << ByteBuffersDataOutput.DefaultMinBitsPerBlock, o.ToBufferList()[0].Capacity);
         }
 
         {
@@ -51,8 +51,8 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
             ByteBuffersDataOutput o = new ByteBuffersDataOutput(expectedSize);
             o.WriteByte((byte)0);
             int cap = o.ToBufferList()[0].Capacity;
-            AssertTrue((cap >> 1) * ByteBuffersDataOutput.MAX_BLOCKS_BEFORE_BLOCK_EXPANSION < expectedSize);
-            AssertTrue("cap=" + cap + ", exp=" + expectedSize, cap * ByteBuffersDataOutput.MAX_BLOCKS_BEFORE_BLOCK_EXPANSION >= expectedSize);
+            AssertTrue((cap >> 1) * ByteBuffersDataOutput.MaxBlocksBeforeBlockExpansion < expectedSize);
+            AssertTrue("cap=" + cap + ", exp=" + expectedSize, cap * ByteBuffersDataOutput.MaxBlocksBeforeBlockExpansion >= expectedSize);
         }
     }
 
@@ -60,7 +60,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new ByteBuffersDataOutput(ByteBuffersDataOutput.LIMIT_MIN_BITS_PER_BLOCK - 1, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP, ByteBuffersDataOutput.NO_REUSE);
+            new ByteBuffersDataOutput(ByteBuffersDataOutput.LimitMinBitsPerBlock - 1, ByteBuffersDataOutput.DefaultMaxBitsPerBlock, ByteBuffersDataOutput.AllocateBbOnHeap, ByteBuffersDataOutput.NoReuse);
         });
     }
 
@@ -68,7 +68,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.LIMIT_MAX_BITS_PER_BLOCK + 1, ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP, ByteBuffersDataOutput.NO_REUSE);
+            new ByteBuffersDataOutput(ByteBuffersDataOutput.DefaultMinBitsPerBlock, ByteBuffersDataOutput.LimitMaxBitsPerBlock + 1, ByteBuffersDataOutput.AllocateBbOnHeap, ByteBuffersDataOutput.NoReuse);
         });
     }
 
@@ -76,7 +76,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new ByteBuffersDataOutput(20, 19, ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP, ByteBuffersDataOutput.NO_REUSE);
+            new ByteBuffersDataOutput(20, 19, ByteBuffersDataOutput.AllocateBbOnHeap, ByteBuffersDataOutput.NoReuse);
         });
     }
 
@@ -84,7 +84,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     {
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () =>
         {
-            new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, null, ByteBuffersDataOutput.NO_REUSE);
+            new ByteBuffersDataOutput(ByteBuffersDataOutput.DefaultMinBitsPerBlock, ByteBuffersDataOutput.DefaultMaxBitsPerBlock, null, ByteBuffersDataOutput.NoReuse);
         });
     }
 
@@ -92,7 +92,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     {
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () =>
         {
-            new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP, null);
+            new ByteBuffersDataOutput(ByteBuffersDataOutput.DefaultMinBitsPerBlock, ByteBuffersDataOutput.DefaultMaxBitsPerBlock, ByteBuffersDataOutput.AllocateBbOnHeap, null);
         });
     }
 
@@ -131,7 +131,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         ByteBuffersDataOutput o = new ByteBuffersDataOutput();
         int MB = 1024 * 1024;
         byte[] bytes;
-        if (LuceneTestCase.TEST_NIGHTLY)
+        if (LuceneTestCase.TestNightly)
         {
             bytes = new byte[TestUtil.NextInt(Random(), 5 * MB, 15 * MB)];
         }
@@ -187,7 +187,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         int offset = TestUtil.NextInt(Random(), 0, 100);
         int len = bytes.Length - offset;
         ByteArrayDataInput @in = new ByteArrayDataInput(bytes, offset, len);
-        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP, ByteBuffersDataOutput.NO_REUSE);
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DefaultMinBitsPerBlock, ByteBuffersDataOutput.DefaultMaxBitsPerBlock, ByteBuffersDataOutput.AllocateBbOnHeap, ByteBuffersDataOutput.NoReuse);
         o.CopyBytes(@in, len);
         JUnitAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
     }
@@ -199,7 +199,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         int offset = TestUtil.NextInt(Random(), 0, 100);
         int len = bytes.Length - offset;
         ByteArrayDataInput @in = new ByteArrayDataInput(bytes, offset, len);
-        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, ByteBuffer.Allocate, ByteBuffersDataOutput.NO_REUSE);
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DefaultMinBitsPerBlock, ByteBuffersDataOutput.DefaultMaxBitsPerBlock, ByteBuffer.Allocate, ByteBuffersDataOutput.NoReuse);
         o.CopyBytes(@in, len);
         JUnitAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
     }
@@ -230,7 +230,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
             ByteBuffer block = shared.Duplicate();
             block.Limit = size;
             return block;
-        }, ByteBuffersDataOutput.NO_REUSE);
+        }, ByteBuffersDataOutput.NoReuse);
 
         long[] bytesRead = new long[1];
         DataInput @in = new AnonymousDataInput(bytesRead);
@@ -332,6 +332,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }
 
         IList<ByteBuffer> buffers = @out.ToBufferList();
-        return buffers.Stream().MapToLong(v => v.Capacity).Sum() + buffers.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+        return buffers.Stream().MapToLong(v => v.Capacity).Sum() + buffers.Count * RamUsageEstimator.NumBytesObjectRef;
     }
 }

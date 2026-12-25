@@ -2,8 +2,8 @@ namespace Lucene.Tests.MockFile;
 
 internal class WindowsPath : FilterPath
 {
-    internal static readonly HashSet<char> RESERVED_CHARACTERS = new HashSet<char>(Arrays.AsList('<', '>', ':', '"', '\\', '|', '?', '*'));
-    internal static readonly HashSet<string> RESERVED_NAMES = new HashSet<string>(Arrays.AsList("CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"));
+    internal static readonly HashSet<char> ReservedCharacters = new HashSet<char>(Arrays.AsList('<', '>', ':', '"', '\\', '|', '?', '*'));
+    internal static readonly HashSet<string> ReservedNames = new HashSet<string>(Arrays.AsList("CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"));
     internal WindowsPath(FileSystemInfo path, FilterFileSystem fileSystem) : base(path, fileSystem)
     {
     }
@@ -17,14 +17,14 @@ internal class WindowsPath : FilterPath
     private void CheckInvalidPath(FileSystemInfo other)
     {
         string fileName = other.GetFileName().ToString();
-        if (RESERVED_NAMES.Contains(fileName))
+        if (ReservedNames.Contains(fileName))
         {
             throw new InvalidPathException(fileName, "File name: " + fileName + " is one of the reserved file names");
         }
 
         for (int i = 0; i < fileName.Length; i++)
         {
-            if (RESERVED_CHARACTERS.Contains(fileName.CharAt(i)))
+            if (ReservedCharacters.Contains(fileName.CharAt(i)))
             {
                 throw new InvalidPathException(fileName, "File name: " + fileName + " contains a reserved character: " + fileName.CharAt(i));
             }

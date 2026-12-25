@@ -7,7 +7,7 @@ public class TestLatvianStemFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestStemming()
     {
         TextReader reader = new StringReader("tirgiem tirgus");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("LatvianStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "tirg", "tirg" });

@@ -32,7 +32,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         /// <summary>
         /// Increasing function
         /// </summary>
-        INCREASING, /** Decreasing function */ DECREASING, /** Non-monotonic or unknown direction function */ NONE
+        Increasing, /** Decreasing function */ Decreasing, /** Non-monotonic or unknown direction function */ None
     }
 
     /// <summary>
@@ -307,7 +307,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// <param name = "decoder">a function to convert the long-valued doc values to doubles</param>
     public static DoubleValuesSource FromField(string field, Func<long, double> decoder)
     {
-        return FromField(field, decoder, Monotonicity.NONE);
+        return FromField(field, decoder, Monotonicity.None);
     }
 
     /// <summary>
@@ -326,7 +326,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// </summary>
     public static DoubleValuesSource FromDoubleField(string field)
     {
-        return FromField(field, BitConverter.Int64BitsToDouble, Monotonicity.INCREASING);
+        return FromField(field, BitConverter.Int64BitsToDouble, Monotonicity.Increasing);
     }
 
     /// <summary>
@@ -334,7 +334,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// </summary>
     public static DoubleValuesSource FromFloatField(string field)
     {
-        return FromField(field, (v) => (double)FloatUtils.IntBitsToFloat((int)v), Monotonicity.INCREASING);
+        return FromField(field, (v) => (double)FloatUtils.IntBitsToFloat((int)v), Monotonicity.Increasing);
     }
 
     /// <summary>
@@ -342,7 +342,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// </summary>
     public static DoubleValuesSource FromLongField(string field)
     {
-        return FromField(field, (v) => (double)v, Monotonicity.INCREASING);
+        return FromField(field, (v) => (double)v, Monotonicity.Increasing);
     }
 
     /// <summary>
@@ -361,10 +361,10 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// If this source is used as part of a values calculation, then callers must not pass <c>null</c> as the <see cref="DoubleValues"/> parameter on <see cref="GetValues(LeafReaderContext, DoubleValues)"/>
     /// </para>
     /// </summary>
-    public static readonly DoubleValuesSource SCORES;
+    public static readonly DoubleValuesSource Scores;
     static DoubleValuesSource()
     {
-        SCORES = new AnonymousDoubleValuesSource();
+        Scores = new AnonymousDoubleValuesSource();
     }
 
     private sealed class AnonymousDoubleValuesSource : DoubleValuesSource
@@ -593,7 +593,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                     return skipper.MaxDocID(0);
                 }
 
-                return DocIdSetIterator.NO_MORE_DOCS;
+                return DocIdSetIterator.NoMoreDocs;
             }
 
             /// <summary>
@@ -603,7 +603,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             private int GetLevel(int upTo)
             {
                 int maxDocID = skipper.MaxDocID(0);
-                if (maxDocID == -1 || maxDocID == DocIdSetIterator.NO_MORE_DOCS)
+                if (maxDocID == -1 || maxDocID == DocIdSetIterator.NoMoreDocs)
                 {
                     // the skipper's values may not be read before it is advanced or after it is exhausted
                     return -1;
@@ -623,12 +623,12 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
             public override float GetMaxScore(int upTo)
             {
-                if (skipper != null && this.pclass.monotonicity != Monotonicity.NONE)
+                if (skipper != null && this.pclass.monotonicity != Monotonicity.None)
                 {
                     int level = GetLevel(upTo);
                     if (level >= 0)
                     {
-                        long rawBound = (this.pclass.monotonicity == Monotonicity.INCREASING) ? skipper.MaxValue(level) : skipper.MinValue(level);
+                        long rawBound = (this.pclass.monotonicity == Monotonicity.Increasing) ? skipper.MaxValue(level) : skipper.MinValue(level);
                         double bound = this.pclass.decoder(rawBound);
                         // Ahead of Java: #17051, the nearest float may be less than the bound
                         float maxScore = (float)bound;
@@ -641,12 +641,12 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
             public override float GetMinScore(int upTo)
             {
-                if (skipper != null && this.pclass.monotonicity != Monotonicity.NONE)
+                if (skipper != null && this.pclass.monotonicity != Monotonicity.None)
                 {
                     int level = GetLevel(upTo);
                     if (level >= 0)
                     {
-                        long rawBound = (this.pclass.monotonicity == Monotonicity.INCREASING) ? skipper.MinValue(level) : skipper.MaxValue(level);
+                        long rawBound = (this.pclass.monotonicity == Monotonicity.Increasing) ? skipper.MinValue(level) : skipper.MaxValue(level);
                         return (float)this.pclass.decoder(rawBound);
                     }
                 }
@@ -773,7 +773,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         {
             private readonly DoubleValuesComparatorSource pclass;
 
-            public AnonymousDoubleComparator(int numHits, string fieldname, double missingValue, bool reversed, DoubleValuesComparatorSource pclass) : base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
+            public AnonymousDoubleComparator(int numHits, string fieldname, double missingValue, bool reversed, DoubleValuesComparatorSource pclass) : base(numHits, fieldname, missingValue, reversed, Pruning.None)
             {
                 this.pclass = pclass;
             }
@@ -875,7 +875,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
         public override DoubleValuesSource Rewrite(IndexSearcher searcher)
         {
-            return new WeightDoubleValuesSource(searcher.Rewrite(query).CreateWeight(searcher, ScoreMode.COMPLETE, 1F));
+            return new WeightDoubleValuesSource(searcher.Rewrite(query).CreateWeight(searcher, ScoreMode.Complete, 1F));
         }
 
         public override string ToString()
@@ -901,7 +901,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         {
             Scorer scorer = weight.Scorer(ctx);
             if (scorer == null)
-                return DoubleValues.EMPTY;
+                return DoubleValues.Empty;
             return new AnonymousDoubleValues3(scorer);
         }
 

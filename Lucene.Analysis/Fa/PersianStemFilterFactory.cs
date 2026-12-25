@@ -12,7 +12,7 @@ public class PersianStemFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "persianStem";
+    public static readonly string Name = "persianStem";
     /// <summary>
     /// Creates a new PersianStemFilterFactory
     /// </summary>

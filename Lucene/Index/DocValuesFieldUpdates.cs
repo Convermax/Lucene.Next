@@ -11,11 +11,11 @@ namespace Lucene.Index;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal abstract class DocValuesFieldUpdates : IAccountable
 {
-    protected static readonly int PAGE_SIZE = 1024;
-    private static readonly long HAS_VALUE_MASK = 1;
-    private static readonly long HAS_NO_VALUE_MASK = 0;
+    protected static readonly int PageSize = 1024;
+    private static readonly long HasValueMask = 1;
+    private static readonly long HasNoValueMask = 0;
     // we use the first bit of each value to mark if the doc has a value or not
-    private static readonly int SHIFT = 1;
+    private static readonly int Shift = 1;
     /// <summary>
     /// An iterator over documents and their updated values. Only documents with updates are returned
     /// by this iterator, and the documents are returned in increasing order.
@@ -164,7 +164,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
         PriorityQueue<Iterator> queue = PriorityQueue<Iterator>.UsingComparator(subs.Length, Comparator.ComparingInt<Iterator>(v => v.DocID()).ThenComparing(Comparator.ComparingLong<Iterator>(v => v.DelGen()).Reversed()));
         foreach (Iterator sub in subs)
         {
-            if (sub.NextDoc() != NO_MORE_DOCS)
+            if (sub.NextDoc() != NoMoreDocs)
             {
                 queue.Add(sub);
             }
@@ -188,7 +188,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
             {
                 if (queue.Size() == 0)
                 {
-                    doc = NO_MORE_DOCS;
+                    doc = NoMoreDocs;
                     break;
                 }
 
@@ -201,7 +201,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
                     break;
                 }
 
-                if (queue.Top().NextDoc() == NO_MORE_DOCS)
+                if (queue.Top().NextDoc() == NoMoreDocs)
                 {
                     queue.Pop();
                 }
@@ -267,8 +267,8 @@ internal abstract class DocValuesFieldUpdates : IAccountable
         this.delGen = delGen;
         this.field = field;
         this.type = type;
-        bitsPerValue = PackedInts.BitsRequired(maxDoc - 1) + SHIFT;
-        docs = new PagedMutable(1, PAGE_SIZE, bitsPerValue, PackedInts.DEFAULT);
+        bitsPerValue = PackedInts.BitsRequired(maxDoc - 1) + Shift;
+        docs = new PagedMutable(1, PageSize, bitsPerValue, PackedInts.Default);
     }
 
     internal bool GetFinished()
@@ -314,7 +314,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
                 // Another option would be TimSorter, but it needs additional API (copy to
                 // temp storage, compare with item in temp storage, etc.) so we instead
                 // use quicksort and record ords of each update to guarantee stability.
-                PackedInts.Mutable ords = PackedInts.GetMutable(size, PackedInts.BitsRequired(size - 1), PackedInts.DEFAULT);
+                PackedInts.Mutable ords = PackedInts.GetMutable(size, PackedInts.BitsRequired(size - 1), PackedInts.Default);
                 for (int i = 0; i < size; ++i)
                 {
                     ords[i] = i;
@@ -416,7 +416,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
         lock (this)
         {
             anyReset = true;
-            AddInternal(doc, HAS_NO_VALUE_MASK);
+            AddInternal(doc, HasNoValueMask);
         }
     }
 
@@ -435,7 +435,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
     {
         lock (this)
         {
-            return AddInternal(doc, HAS_VALUE_MASK);
+            return AddInternal(doc, HasValueMask);
         }
     }
 
@@ -462,7 +462,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
                 Grow(size + 1);
             }
 
-            docs[size] = (((long)doc) << SHIFT) | hasValueMask;
+            docs[size] = (((long)doc) << Shift) | hasValueMask;
             ++size;
             return size - 1;
         }
@@ -495,7 +495,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
 
     public virtual long RamBytesUsed()
     {
-        return docs.RamBytesUsed() + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int) + 2 + sizeof(long) + RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+        return docs.RamBytesUsed() + RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(int) + 2 + sizeof(long) + RamUsageEstimator.NumBytesObjectRef;
     }
 
     // TODO: can't this just be NumericDocValues now?  avoid boxing the long value...
@@ -519,7 +519,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
         {
             if (idx >= size)
             {
-                return doc = DocIdSetIterator.NO_MORE_DOCS;
+                return doc = DocIdSetIterator.NoMoreDocs;
             }
 
             long longDoc = docs[idx];
@@ -536,13 +536,13 @@ internal abstract class DocValuesFieldUpdates : IAccountable
                 longDoc = nextLongDoc;
             }
 
-            hasValue = (longDoc & HAS_VALUE_MASK) > 0;
+            hasValue = (longDoc & HasValueMask) > 0;
             if (hasValue)
             {
                 Set(idx - 1);
             }
 
-            doc = (int)(longDoc >> SHIFT);
+            doc = (int)(longDoc >> Shift);
             return doc;
         }
 

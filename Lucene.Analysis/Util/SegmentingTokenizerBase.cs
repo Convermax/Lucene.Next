@@ -20,7 +20,7 @@ namespace Lucene.Analysis.Util;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class SegmentingTokenizerBase : Tokenizer
 {
-    public static readonly int BUFFERMAX = 1024;
+    public static readonly int Buffermax = 1024;
     protected readonly char[] buffer;
     /// <summary>
     /// true length of text in the buffer
@@ -46,7 +46,7 @@ public abstract class SegmentingTokenizerBase : Tokenizer
     /// newly created or cloned one should always be provided to this constructor.
     /// </para>
     /// </summary>
-    public SegmentingTokenizerBase(BreakIterator iterator) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, iterator, BUFFERMAX)
+    public SegmentingTokenizerBase(BreakIterator iterator) : this(DefaultTokenAttributeFactory, iterator, Buffermax)
     {
     }
 
@@ -55,14 +55,14 @@ public abstract class SegmentingTokenizerBase : Tokenizer
     /// </summary>
     /// <param name="iterator">BreakIterator for sentence segmentation</param>
     /// <param name="bufferSize">internal buffer size in characters</param>
-    public SegmentingTokenizerBase(BreakIterator iterator, int bufferSize) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, iterator, bufferSize)
+    public SegmentingTokenizerBase(BreakIterator iterator, int bufferSize) : this(DefaultTokenAttributeFactory, iterator, bufferSize)
     {
     }
 
     /// <summary>
     /// Construct a new SegmenterBase, also supplying the AttributeFactory
     /// </summary>
-    public SegmentingTokenizerBase(AttributeFactory factory, BreakIterator iterator) : this(factory, iterator, BUFFERMAX)
+    public SegmentingTokenizerBase(AttributeFactory factory, BreakIterator iterator) : this(factory, iterator, Buffermax)
     {
     }
 
@@ -209,12 +209,12 @@ public abstract class SegmentingTokenizerBase : Tokenizer
         {
             int start = iterator.Current();
             // BreakIterator exhausted
-            if (start == BreakIterator.DONE)
+            if (start == BreakIterator.Done)
                 return false;
             // find the next set of boundaries
             int end = iterator.Next();
             // BreakIterator exhausted
-            if (end == BreakIterator.DONE)
+            if (end == BreakIterator.Done)
                 return false;
             SetNextSentence(start, end);
             if (IncrementWord())

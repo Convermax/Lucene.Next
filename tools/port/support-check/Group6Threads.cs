@@ -32,12 +32,12 @@ internal static class Group6Threads
         @out.Line("cf.complete2", cf.Complete(8));
         @out.Line("cf.done", cf.IsDone());
         @out.Line("cf.get", @out.CatchVal(() => cf.Get(), v => v.ToString(CultureInfo.InvariantCulture)));
-        @out.Line("cf.getTimeoutNeg", @out.CatchVal(() => cf.Get(-1, TimeUnit.MILLISECONDS), v => v.ToString(CultureInfo.InvariantCulture)));
+        @out.Line("cf.getTimeoutNeg", @out.CatchVal(() => cf.Get(-1, TimeUnit.Milliseconds), v => v.ToString(CultureInfo.InvariantCulture)));
         @out.Line("cf.getNowDone", cf.GetNow<int>(99)!.Value);
         @out.Line("cf.cancelAfterDone", cf.Cancel(false));
 
         var cfPending = new CompletableFuture<int>();
-        @out.Line("cf.getTimeout", @out.Catch(() => cfPending.Get(0L, TimeUnit.MILLISECONDS)));
+        @out.Line("cf.getTimeout", @out.Catch(() => cfPending.Get(0L, TimeUnit.Milliseconds)));
         @out.Line("cf.getTimeoutNullUnit", @out.Catch(() => cf.Get(1L, null!)));
         @out.Line("cf.getTimeoutIntNullUnit", @out.Catch(() => cf.Get(1, null!)));
 
@@ -103,7 +103,7 @@ internal static class Group6Threads
         int ftRuns = 0;
         var ft = new FutureTask<string>(() => { ftRuns++; return "val"; });
         @out.Line("ft.initDone", ft.IsDone());
-        @out.Line("ft.timeout", @out.Catch(() => ft.Get(0, TimeUnit.MILLISECONDS)));
+        @out.Line("ft.timeout", @out.Catch(() => ft.Get(0, TimeUnit.Milliseconds)));
         ft.Run();
         ft.Run();
         @out.Line("ft.runOnce", ftRuns + ":" + @out.CatchVal(() => ft.Get(), s => s));
@@ -129,19 +129,19 @@ internal static class Group6Threads
         var tf = new ThreadFactory();
         @out.Line("tpe.badZero", @out.Catch(() => Executors.NewFixedThreadPool(0, tf)));
         @out.Line("tpe.badNeg", @out.Catch(() => Executors.NewFixedThreadPool(-1, tf)));
-        @out.Line("tpe.badCoreMax", @out.Catch(() => new ThreadPoolExecutor(3, 2, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), tf)));
-        @out.Line("tpe.badKeep", @out.Catch(() => new ThreadPoolExecutor(1, 2, -1L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), tf)));
+        @out.Line("tpe.badCoreMax", @out.Catch(() => new ThreadPoolExecutor(3, 2, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Runnable>(), tf)));
+        @out.Line("tpe.badKeep", @out.Catch(() => new ThreadPoolExecutor(1, 2, -1L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Runnable>(), tf)));
         @out.Line("tpe.nullUnit", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, null!, new LinkedBlockingQueue<Runnable>(), tf)));
-        @out.Line("tpe.nullQueue", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, TimeUnit.MILLISECONDS, null!, tf)));
-        @out.Line("tpe.nullSyncQ", @out.Catch(() => new ThreadPoolExecutor(0, 2, 1L, TimeUnit.SECONDS, (SynchronousQueue)null!, tf)));
-        @out.Line("tpe.nullFactory", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), null!)));
+        @out.Line("tpe.nullQueue", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, TimeUnit.Milliseconds, null!, tf)));
+        @out.Line("tpe.nullSyncQ", @out.Catch(() => new ThreadPoolExecutor(0, 2, 1L, TimeUnit.Seconds, (SynchronousQueue)null!, tf)));
+        @out.Line("tpe.nullFactory", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Runnable>(), null!)));
 
         ExecutorService @fixed = Executors.NewFixedThreadPool(2, tf)!;
         try
         {
             var both = new CountDownLatch(2);
-            IFuture<bool> p1 = @fixed.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
-            IFuture<bool> p2 = @fixed.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
+            IFuture<bool> p1 = @fixed.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.Seconds); });
+            IFuture<bool> p2 = @fixed.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.Seconds); });
             @out.Line("fixed.parallel", p1.Get() && p2.Get());
             IFuture<int> ok = @fixed.Submit(() => 123);
             @out.Line("fixed.submitVal", ok.Get());
@@ -156,7 +156,7 @@ internal static class Group6Threads
             @out.Line("fixed.nullSub", @out.Catch(() => @fixed.Submit((Action)null!)));
             @fixed.Shutdown();
             @out.Line("fixed.afterShut", @out.Catch(() => @fixed.Submit(() => 1)));
-            @out.Line("fixed.await", @fixed.AwaitTermination(5, TimeUnit.SECONDS));
+            @out.Line("fixed.await", @fixed.AwaitTermination(5, TimeUnit.Seconds));
         }
         catch (Exception t)
         {
@@ -167,11 +167,11 @@ internal static class Group6Threads
         try
         {
             var both = new CountDownLatch(2);
-            IFuture<bool> c1 = cached.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
-            IFuture<bool> c2 = cached.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
+            IFuture<bool> c1 = cached.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.Seconds); });
+            IFuture<bool> c2 = cached.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.Seconds); });
             @out.Line("cached.parallel", c1.Get() && c2.Get());
             cached.Shutdown();
-            @out.Line("cached.await", cached.AwaitTermination(5, TimeUnit.SECONDS));
+            @out.Line("cached.await", cached.AwaitTermination(5, TimeUnit.Seconds));
         }
         catch (Exception t)
         {
@@ -186,14 +186,14 @@ internal static class Group6Threads
             single.Execute(() =>
             {
                 started.CountDown();
-                try { gate.Await(5, TimeUnit.SECONDS); } catch (ThreadInterruptedException) { }
+                try { gate.Await(5, TimeUnit.Seconds); } catch (ThreadInterruptedException) { }
             });
-            started.Await(5, TimeUnit.SECONDS);
+            started.Await(5, TimeUnit.Seconds);
             single.Execute(() => { });
             single.Execute(() => { });
             IList<Runnable> drained = single.ShutdownNow();
             @out.Line("shutNow.drained", drained.Count);
-            @out.Line("shutNow.await", single.AwaitTermination(5, TimeUnit.SECONDS));
+            @out.Line("shutNow.await", single.AwaitTermination(5, TimeUnit.Seconds));
         }
         catch (Exception t)
         {
@@ -208,13 +208,13 @@ internal static class Group6Threads
             busy.Execute(() =>
             {
                 started.CountDown();
-                try { release.Await(5, TimeUnit.SECONDS); } catch (ThreadInterruptedException) { }
+                try { release.Await(5, TimeUnit.Seconds); } catch (ThreadInterruptedException) { }
             });
-            started.Await(5, TimeUnit.SECONDS);
+            started.Await(5, TimeUnit.Seconds);
             busy.Shutdown();
-            @out.Line("busy.await0", busy.AwaitTermination(0, TimeUnit.MILLISECONDS));
+            @out.Line("busy.await0", busy.AwaitTermination(0, TimeUnit.Milliseconds));
             release.CountDown();
-            @out.Line("busy.awaitDone", busy.AwaitTermination(5, TimeUnit.SECONDS));
+            @out.Line("busy.awaitDone", busy.AwaitTermination(5, TimeUnit.Seconds));
         }
         catch (Exception t)
         {
@@ -226,12 +226,12 @@ internal static class Group6Threads
         var sched = new ScheduledThreadPoolExecutor(1, tf);
         try
         {
-            @out.Line("sched.badDelay", @out.Catch(() => sched.ScheduleWithFixedDelay(() => { }, 0, 0, TimeUnit.MILLISECONDS)));
-            @out.Line("sched.nullCmd", @out.Catch(() => sched.ScheduleWithFixedDelay(null!, 0, 10, TimeUnit.MILLISECONDS)));
+            @out.Line("sched.badDelay", @out.Catch(() => sched.ScheduleWithFixedDelay(() => { }, 0, 0, TimeUnit.Milliseconds)));
+            @out.Line("sched.nullCmd", @out.Catch(() => sched.ScheduleWithFixedDelay(null!, 0, 10, TimeUnit.Milliseconds)));
             @out.Line("sched.nullUnit", @out.Catch(() => sched.ScheduleWithFixedDelay(() => { }, 0, 10, null!)));
             var ticks = new CountDownLatch(2);
-            sched.ScheduleWithFixedDelay(() => ticks.CountDown(), 0, 5, TimeUnit.MILLISECONDS);
-            @out.Line("sched.ran2", ticks.Await(5, TimeUnit.SECONDS));
+            sched.ScheduleWithFixedDelay(() => ticks.CountDown(), 0, 5, TimeUnit.Milliseconds);
+            @out.Line("sched.ran2", ticks.Await(5, TimeUnit.Seconds));
         }
         catch (Exception t)
         {
@@ -241,7 +241,7 @@ internal static class Group6Threads
         {
             sched.Shutdown();
         }
-        @out.Line("sched.afterShut", @out.Catch(() => sched.ScheduleWithFixedDelay(() => { }, 0, 10, TimeUnit.MILLISECONDS)));
+        @out.Line("sched.afterShut", @out.Catch(() => sched.ScheduleWithFixedDelay(() => { }, 0, 10, TimeUnit.Milliseconds)));
         @out.Count(18);
 
         @out.EndSection("ExecutorsFutures");
@@ -253,10 +253,10 @@ internal static class Group6Threads
 
         @out.Line("latch.neg", @out.Catch(() => new CountDownLatch(-1)));
         var l0 = new CountDownLatch(0);
-        @out.Line("latch.zero", l0.GetCount() + ":" + @out.CatchVal(() => l0.Await(0, TimeUnit.MILLISECONDS), b => b ? "true" : "false"));
+        @out.Line("latch.zero", l0.GetCount() + ":" + @out.CatchVal(() => l0.Await(0, TimeUnit.Milliseconds), b => b ? "true" : "false"));
         var l1 = new CountDownLatch(1);
-        @out.Line("latch.await0", @out.CatchVal(() => l1.Await(0, TimeUnit.MILLISECONDS), b => b ? "true" : "false"));
-        @out.Line("latch.awaitNeg", @out.CatchVal(() => l1.Await(-5, TimeUnit.MILLISECONDS), b => b ? "true" : "false"));
+        @out.Line("latch.await0", @out.CatchVal(() => l1.Await(0, TimeUnit.Milliseconds), b => b ? "true" : "false"));
+        @out.Line("latch.awaitNeg", @out.CatchVal(() => l1.Await(-5, TimeUnit.Milliseconds), b => b ? "true" : "false"));
         @out.Line("latch.nullUnit", @out.Catch(() => l1.Await(1, null!)));
         l1.CountDown();
         l1.CountDown();
@@ -264,13 +264,13 @@ internal static class Group6Threads
         var lw = new CountDownLatch(1);
         var lwt = new Thread(() => lw.CountDown());
         lwt.Start();
-        @out.Line("latch.wake", @out.CatchVal(() => lw.Await(5000, TimeUnit.MILLISECONDS), b => b ? "true" : "false"));
+        @out.Line("latch.wake", @out.CatchVal(() => lw.Await(5000, TimeUnit.Milliseconds), b => b ? "true" : "false"));
         lwt.Join();
 
         var sPos = new Semaphore(2);
         @out.Line("sem.pos", sPos.AvailablePermits() + ":" + sPos.TryAcquire().ToString().ToLowerInvariant() + ":" + sPos.AvailablePermits());
-        @out.Line("sem.try0", @out.CatchVal(() => sPos.TryAcquire(0, TimeUnit.MILLISECONDS), b => b ? "true" : "false"));
-        @out.Line("sem.tryNeg", @out.CatchVal(() => sPos.TryAcquire(-5, TimeUnit.MILLISECONDS), b => b ? "true" : "false"));
+        @out.Line("sem.try0", @out.CatchVal(() => sPos.TryAcquire(0, TimeUnit.Milliseconds), b => b ? "true" : "false"));
+        @out.Line("sem.tryNeg", @out.CatchVal(() => sPos.TryAcquire(-5, TimeUnit.Milliseconds), b => b ? "true" : "false"));
         @out.Line("sem.tryEmpty", sPos.TryAcquire());
         @out.Line("sem.nullUnit", @out.Catch(() => sPos.TryAcquire(1, null!)));
         @out.Line("sem.negAcq", @out.Catch(() => sPos.Acquire(-1)));
@@ -282,7 +282,7 @@ internal static class Group6Threads
             sBig.Release(2);
         });
         sRel.Start();
-        @out.Line("sem.maxTimeout", @out.CatchVal(() => sBig.TryAcquire(long.MaxValue, TimeUnit.SECONDS), b => b ? "true" : "false"));
+        @out.Line("sem.maxTimeout", @out.CatchVal(() => sBig.TryAcquire(long.MaxValue, TimeUnit.Seconds), b => b ? "true" : "false"));
         sRel.Join();
         @out.Line("sem.drainPos", sBig.DrainPermits() + ":" + sBig.AvailablePermits());
         var sNeg = new Semaphore(-2);
@@ -318,7 +318,7 @@ internal static class Group6Threads
             try
             {
                 twoReaders.CountDown();
-                readersOk[0] = twoReaders.Await(5, TimeUnit.SECONDS);
+                readersOk[0] = twoReaders.Await(5, TimeUnit.Seconds);
             }
             finally { rl.Unlock(); }
         });
@@ -328,7 +328,7 @@ internal static class Group6Threads
             try
             {
                 twoReaders.CountDown();
-                readersOk[1] = twoReaders.Await(5, TimeUnit.SECONDS);
+                readersOk[1] = twoReaders.Await(5, TimeUnit.Seconds);
             }
             finally { rl.Unlock(); }
         });
@@ -372,7 +372,7 @@ internal static class Group6Threads
             }
         });
         waiter.Start();
-        waiting.Await(5, TimeUnit.SECONDS);
+        waiting.Await(5, TimeUnit.Seconds);
         lk.Lock();
         try
         {

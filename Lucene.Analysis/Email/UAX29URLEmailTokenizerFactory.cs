@@ -23,14 +23,14 @@ public class UAX29URLEmailTokenizerFactory : TokenizerFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "uax29UrlEmail";
+    public static readonly string Name = "uax29UrlEmail";
     private readonly int maxTokenLength;
     /// <summary>
     /// Creates a new UAX29URLEmailTokenizerFactory
     /// </summary>
     public UAX29URLEmailTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
-        maxTokenLength = GetInt(args, "maxTokenLength", StandardAnalyzer.DEFAULT_MAX_TOKEN_LENGTH);
+        maxTokenLength = GetInt(args, "maxTokenLength", StandardAnalyzer.DefaultMaxTokenLength);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

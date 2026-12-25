@@ -9,27 +9,27 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// <summary>
     /// Default minimum segment size. See <c>SetMinMergeMB</c>.
     /// </summary>
-    public static readonly double DEFAULT_MIN_MERGE_MB = 16;
+    public static readonly double DefaultMinMergeMb = 16;
     /// <summary>
     /// Default maximum segment size. A segment of this size or larger will never be merged. See
     /// <c>SetMaxMergeMB</c>.
     /// </summary>
-    public static readonly double DEFAULT_MAX_MERGE_MB = 2048;
+    public static readonly double DefaultMaxMergeMb = 2048;
     /// <summary>
     /// Default maximum segment size. A segment of this size or larger will never be merged during
     /// forceMerge. See <c>SetMaxMergeMBForForceMerge</c>.
     /// </summary>
-    public static readonly double DEFAULT_MAX_MERGE_MB_FOR_FORCED_MERGE = long.MaxValue;
+    public static readonly double DefaultMaxMergeMbForForcedMerge = long.MaxValue;
     /// <summary>
     /// Sole constructor, setting all settings to their defaults.
     /// </summary>
     public LogByteSizeMergePolicy()
     {
-        minMergeSize = (long)(DEFAULT_MIN_MERGE_MB * 1024 * 1024);
-        maxMergeSize = (long)(DEFAULT_MAX_MERGE_MB * 1024 * 1024);
+        minMergeSize = (long)(DefaultMinMergeMb * 1024 * 1024);
+        maxMergeSize = (long)(DefaultMaxMergeMb * 1024 * 1024);
         // NOTE: in Java, if you cast a too-large double to long, as we are doing here, then it becomes
         // long.MaxValue
-        maxMergeSizeForForcedMerge = (long)(DEFAULT_MAX_MERGE_MB_FOR_FORCED_MERGE * 1024 * 1024);
+        maxMergeSizeForForcedMerge = (long)(DefaultMaxMergeMbForForcedMerge * 1024 * 1024);
     }
 
     protected internal override long Size(SegmentCommitInfo info, IMergeContext mergeContext)

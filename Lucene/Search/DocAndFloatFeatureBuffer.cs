@@ -9,15 +9,15 @@ namespace Lucene.Search;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class DocAndFloatFeatureBuffer
 {
-    private static readonly float[] EMPTY_FLOATS = new float[0];
+    private static readonly float[] EmptyFloats = new float[0];
     /// <summary>
     /// Doc IDs
     /// </summary>
-    public int[] docs = IntsRef.EMPTY_INTS;
+    public int[] docs = IntsRef.EmptyInts;
     /// <summary>
     /// Float-valued features
     /// </summary>
-    public float[] features = EMPTY_FLOATS;
+    public float[] features = EmptyFloats;
     /// <summary>
     /// Number of valid entries in the doc ID and float-valued feature arrays.
     /// </summary>

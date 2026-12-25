@@ -4,12 +4,12 @@ namespace Lucene.Util;
 
 public class TestCloseableThreadLocal : LuceneTestCase
 {
-    public static readonly string TEST_VALUE = "initvaluetest";
+    public static readonly string TestValue = "initvaluetest";
     public virtual void TestInitValue()
     {
         InitValueThreadLocal tl = new InitValueThreadLocal();
         string str = (string)tl.Get();
-        AssertEquals(TEST_VALUE, str);
+        AssertEquals(TestValue, str);
     }
 
     public virtual void TestNullValue()
@@ -33,7 +33,7 @@ public class TestCloseableThreadLocal : LuceneTestCase
     {
         protected override object InitialValue()
         {
-            return TEST_VALUE;
+            return TestValue;
         }
     }
 }

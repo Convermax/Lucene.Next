@@ -6,21 +6,21 @@ public sealed class EmojiTokenizationTestUnicode_12_1
 {
     public static void Test(Analyzer analyzer)
     {
-        for (int i = 0; i < TESTS.Length; i += 2)
+        for (int i = 0; i < Tests.Length; i += 2)
         {
-            string test = TESTS[i + 1];
+            string test = Tests[i + 1];
             try
             {
                 BaseTokenStreamTestCase.AssertAnalyzesTo(analyzer, test, new string[] { test }, new string[] { "<EMOJI>" });
             }
             catch (Exception t)
             {
-                throw new Exception("Failed to tokenize \"" + TESTS[i] + "\":", t);
+                throw new Exception("Failed to tokenize \"" + Tests[i] + "\":", t);
             }
         }
     }
 
-    private static readonly string[] TESTS = new string[]
+    private static readonly string[] Tests = new string[]
     {
         "1F600                                      ; fully-qualified     # 😀 E2.0 grinning face",
         "😀",

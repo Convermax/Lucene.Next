@@ -143,10 +143,10 @@ public class PriorityQueue<T> : IEnumerable<T>
         }
         else
         {
-            if ((maxSize < 0) || (maxSize >= ArrayUtil.MAX_ARRAY_LENGTH))
+            if ((maxSize < 0) || (maxSize >= ArrayUtil.MaxArrayLength))
             {
                 // Throw exception to prevent confusing OOME:
-                throw new ArgumentException("maxSize must be >= 0 and < " + ArrayUtil.MAX_ARRAY_LENGTH + "; got: " + maxSize);
+                throw new ArgumentException("maxSize must be >= 0 and < " + ArrayUtil.MaxArrayLength + "; got: " + maxSize);
             }
 
             // NOTE: we add +1 because all access to heap is

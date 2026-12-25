@@ -8,23 +8,23 @@ public enum WordCase
     /// <summary>
     /// e.g. WORD
     /// </summary>
-    UPPER,
+    Upper,
     /// <summary>
     /// e.g. Word
     /// </summary>
-    TITLE,
+    Title,
     /// <summary>
     /// e.g. word
     /// </summary>
-    LOWER,
+    Lower,
     /// <summary>
     /// e.g. WoRd or wOrd
     /// </summary>
-    MIXED,
+    Mixed,
     /// <summary>
     /// e.g "-" or "/" or "42"
     /// </summary>
-    NEUTRAL
+    Neutral
 }
 
 public static class WordCaseUtils
@@ -41,7 +41,7 @@ public static class WordCaseUtils
             {
                 seenUpper = true;
             }
-            else if (!seenLower && ToCharCase(c) == CharCase.LOWER)
+            else if (!seenLower && ToCharCase(c) == CharCase.Lower)
             {
                 seenLower = true;
             }
@@ -54,16 +54,16 @@ public static class WordCaseUtils
     private static WordCase Get(CharCase startCase, bool seenUpper, bool seenLower)
     {
         if (seenLower && seenUpper)
-            return WordCase.MIXED;
+            return WordCase.Mixed;
         switch (startCase)
         {
-            case CharCase.LOWER:
-                return seenUpper ? WordCase.MIXED : WordCase.LOWER;
-            case CharCase.UPPER:
-                return !seenLower ? WordCase.UPPER : WordCase.TITLE;
-            case CharCase.NEUTRAL:
+            case CharCase.Lower:
+                return seenUpper ? WordCase.Mixed : WordCase.Lower;
+            case CharCase.Upper:
+                return !seenLower ? WordCase.Upper : WordCase.Title;
+            case CharCase.Neutral:
             default:
-                return seenLower ? WordCase.LOWER : seenUpper ? WordCase.UPPER : WordCase.NEUTRAL;
+                return seenLower ? WordCase.Lower : seenUpper ? WordCase.Upper : WordCase.Neutral;
         }
     }
 
@@ -89,7 +89,7 @@ public static class WordCaseUtils
             {
                 seenUpper = true;
             }
-            else if (!seenLower && ToCharCase(c) == CharCase.LOWER)
+            else if (!seenLower && ToCharCase(c) == CharCase.Lower)
             {
                 seenLower = true;
             }
@@ -103,17 +103,17 @@ public static class WordCaseUtils
     {
         if (Char.IsUpper(c))
         {
-            return CharCase.UPPER;
+            return CharCase.Upper;
         }
         if (Character.IsLower(c) && CharUtils.ToUpper(c) != c)
         {
-            return CharCase.LOWER;
+            return CharCase.Lower;
         }
-        return CharCase.NEUTRAL;
+        return CharCase.Neutral;
     }
 
     private enum CharCase
     {
-        UPPER, LOWER, NEUTRAL
+        Upper, Lower, Neutral
     }
 }

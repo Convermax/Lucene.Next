@@ -47,14 +47,14 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
 
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.ANALYZER];
+        Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
         if (analyzer != null)
         {
             this.analyzer = analyzer;
             this.positionIncrementsEnabled = false;
-            bool positionIncrementsEnabled = GetQueryConfigHandler()[ConfigurationKeys.ENABLE_POSITION_INCREMENTS];
-            Operator defaultOperator = GetQueryConfigHandler()[ConfigurationKeys.DEFAULT_OPERATOR];
-            this.defaultOperator = defaultOperator != null ? defaultOperator : Operator.OR;
+            bool positionIncrementsEnabled = GetQueryConfigHandler()[ConfigurationKeys.EnablePositionIncrements];
+            Operator defaultOperator = GetQueryConfigHandler()[ConfigurationKeys.DefaultOperator];
+            this.defaultOperator = defaultOperator != null ? defaultOperator : Operator.Or;
             if (positionIncrementsEnabled != null)
             {
                 this.positionIncrementsEnabled = positionIncrementsEnabled;
@@ -213,7 +213,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                 {
                                     if (currentQuery != null)
                                     {
-                                        if (this.defaultOperator == Operator.OR)
+                                        if (this.defaultOperator == Operator.Or)
                                         {
                                             q.Add(currentQuery);
                                         }
@@ -227,7 +227,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                 }
                             }
 
-                            if (this.defaultOperator == Operator.OR)
+                            if (this.defaultOperator == Operator.Or)
                             {
                                 q.Add(currentQuery);
                             }

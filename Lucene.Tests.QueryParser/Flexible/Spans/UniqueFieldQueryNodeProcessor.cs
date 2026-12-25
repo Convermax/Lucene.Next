@@ -35,12 +35,12 @@ public class UniqueFieldQueryNodeProcessor : QueryNodeProcessorImpl
                 throw new ArgumentException("A config handler is expected by the processor UniqueFieldQueryNodeProcessor!");
             }
 
-            if (!queryConfig.Has(SpansQueryConfigHandler.UNIQUE_FIELD))
+            if (!queryConfig.Has(SpansQueryConfigHandler.UniqueField))
             {
                 throw new ArgumentException("UniqueFieldAttribute should be defined in the config handler!");
             }
 
-            string uniqueField = queryConfig[SpansQueryConfigHandler.UNIQUE_FIELD];
+            string uniqueField = queryConfig[SpansQueryConfigHandler.UniqueField];
             fieldNode.SetField(uniqueField);
         }
 

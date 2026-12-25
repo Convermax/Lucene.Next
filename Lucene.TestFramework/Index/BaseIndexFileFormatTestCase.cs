@@ -17,29 +17,29 @@ namespace Lucene.Tests.Index;
 
 public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 {
-    private static readonly IIndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
+    private static readonly IIndexWriterAccess IndexWriterAccess = TestSecrets.GetIndexWriterAccess();
     // metadata or Directory-level objects
-    private static readonly HashSet<Type> EXCLUDED_CLASSES = Collections.NewSetFromMap(new IdentityHashMap<Type, Type>());
+    private static readonly HashSet<Type> ExcludedClasses = Collections.NewSetFromMap(new IdentityHashMap<Type, Type>());
     static BaseIndexFileFormatTestCase()
     {
         // Directory objects, don't take into account, e.g. the NIO buffers
-        EXCLUDED_CLASSES.Add(typeof(Directory));
-        EXCLUDED_CLASSES.Add(typeof(IndexInput));
+        ExcludedClasses.Add(typeof(Directory));
+        ExcludedClasses.Add(typeof(IndexInput));
         // used for thread management, not by the index
-        EXCLUDED_CLASSES.Add(typeof(CloseableThreadLocal<>));
-        EXCLUDED_CLASSES.Add(typeof(ThreadLocal<>));
+        ExcludedClasses.Add(typeof(CloseableThreadLocal<>));
+        ExcludedClasses.Add(typeof(ThreadLocal<>));
         // don't follow references to the top-level reader
-        EXCLUDED_CLASSES.Add(typeof(IndexReader));
-        EXCLUDED_CLASSES.Add(typeof(IndexReaderContext));
+        ExcludedClasses.Add(typeof(IndexReader));
+        ExcludedClasses.Add(typeof(IndexReaderContext));
         // usually small but can bump memory usage for
         // memory-efficient things like stored fields
-        EXCLUDED_CLASSES.Add(typeof(FieldInfos));
-        EXCLUDED_CLASSES.Add(typeof(SegmentInfo));
-        EXCLUDED_CLASSES.Add(typeof(SegmentCommitInfo));
-        EXCLUDED_CLASSES.Add(typeof(FieldInfo));
+        ExcludedClasses.Add(typeof(FieldInfos));
+        ExcludedClasses.Add(typeof(SegmentInfo));
+        ExcludedClasses.Add(typeof(SegmentCommitInfo));
+        ExcludedClasses.Add(typeof(FieldInfo));
         // constant overhead is typically due to strings
         // TODO: can we remove this and still pass the test consistently
-        EXCLUDED_CLASSES.Add(typeof(string));
+        ExcludedClasses.Add(typeof(string));
     }
 
     internal class Accumulator : RamUsageTester.Accumulator
@@ -54,7 +54,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         {
             for (Type clazz = o.GetType(); clazz != null; clazz = clazz.GetSuperclass())
             {
-                if (EXCLUDED_CLASSES.Contains(clazz) && o != root)
+                if (ExcludedClasses.Contains(clazz) && o != root)
                 {
                     return 0;
                 }
@@ -69,14 +69,14 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             {
                 ICollection<object> coll = (ICollection<object>)o;
                 queue.AddAll((ICollection<object>)o);
-                v = (long)coll.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+                v = (long)coll.Count * RamUsageEstimator.NumBytesObjectRef;
             }
             else if (o is Dictionary<object, object>)
             {
                 Dictionary<object, object> map = (Dictionary<object, object>)o;
                 queue.AddAll(map.KeySet());
                 queue.AddAll(map.Values());
-                v = 2L * map.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+                v = 2L * map.Count * RamUsageEstimator.NumBytesObjectRef;
             }
             else
             {
@@ -113,7 +113,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     /// </summary>
     protected virtual int GetCreatedVersionMajor()
     {
-        return Version.LATEST.major;
+        return Version.Latest.major;
     }
 
     /// <summary>
@@ -127,7 +127,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             throw new ArgumentException("Cannot set the created version on a Directory that already has segments");
         }
 
-        if (GetCreatedVersionMajor() != Version.LATEST.major || Random().NextBoolean())
+        if (GetCreatedVersionMajor() != Version.Latest.major || Random().NextBoolean())
         {
             new SegmentInfos(GetCreatedVersionMajor()).Commit(d);
         }
@@ -159,7 +159,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         Dictionary<string, long> bytesUsedByExtension = new Dictionary<string, long>();
         foreach (string file in d.ListAll())
         {
-            if (IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
+            if (IndexFileNames.CodecFilePattern.Matcher(file).Matches())
             {
                 string ext = IndexFileNames.GetExtension(file);
                 long previousLength = bytesUsedByExtension.ContainsKey(ext) ? bytesUsedByExtension[ext] : 0;
@@ -193,7 +193,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         MergePolicy mp = NewTieredMergePolicy();
         IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(mp);
         cfg.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        if (VERBOSE)
+        if (Verbose)
         {
             cfg.SetInfoStream(JavaSystem.Out);
         }
@@ -239,7 +239,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         Directory oneDocIndex = ApplyCreatedVersionMajor(NewDirectory());
         IndexWriter iw = new IndexWriter(oneDocIndex, new IndexWriterConfig(new MockAnalyzer(Random())));
         Document oneDoc = new Document();
-        FieldType customType = new FieldType(TextField.TYPE_STORED);
+        FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetStoreTermVectors(true);
         Field customField = new Field("field", "contents", customType);
         oneDoc.Add(customField);
@@ -252,12 +252,12 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         // close(), etc
         Directory dir = NewFSDirectory(CreateTempDir("justSoYouGetSomeChannelErrors"));
         Codec codec = GetCodec();
-        SegmentInfo segmentInfo = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", 1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        SegmentInfo segmentInfo = new SegmentInfo(dir, Version.Latest, Version.Latest, "_0", 1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         FieldInfo proto = oneDocReader.GetFieldInfos().FieldInfo("field");
         FieldInfo field = new FieldInfo(proto.name, proto.number, proto.HasTermVectors(), proto.OmitsNorms(), proto.HasPayloads(), proto.GetIndexOptions(), proto.GetDocValuesType(), proto.DocValuesSkipIndexType(), proto.GetDocValuesGen(), new Dictionary<string, string>(), proto.GetPointDimensionCount(), proto.GetPointIndexDimensionCount(), proto.GetPointNumBytes(), proto.GetVectorDimension(), proto.GetVectorEncoding(), proto.GetVectorSimilarityFunction(), proto.IsSoftDeletesField(), proto.IsParentField());
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[] { field });
         SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, fieldInfos, null, IOContext.Flush(new FlushInfo(1, 20)));
-        SegmentReadState readState = new SegmentReadState(dir, segmentInfo, fieldInfos, IOContext.DEFAULT);
+        SegmentReadState readState = new SegmentReadState(dir, segmentInfo, fieldInfos, IOContext.Default);
         // PostingsFormat
         NormsProducer fakeNorms = new AnonymousNormsProducer(oneDocReader);
         using (FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(writeState))
@@ -329,25 +329,25 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             StoredValue value = customField.StoredValue();
             switch (value.GetType())
             {
-                case StoredValueType.INTEGER:
+                case StoredValueType.Integer:
                     consumer.WriteField(field, value.GetIntValue());
                     break;
-                case StoredValueType.LONG:
+                case StoredValueType.Long:
                     consumer.WriteField(field, value.GetLongValue());
                     break;
-                case StoredValueType.FLOAT:
+                case StoredValueType.Float:
                     consumer.WriteField(field, value.GetFloatValue());
                     break;
-                case StoredValueType.DOUBLE:
+                case StoredValueType.Double:
                     consumer.WriteField(field, value.GetDoubleValue());
                     break;
-                case StoredValueType.BINARY:
+                case StoredValueType.Binary:
                     consumer.WriteField(field, value.GetBinaryValue());
                     break;
-                case StoredValueType.DATA_INPUT:
+                case StoredValueType.DataInput:
                     consumer.WriteField(field, value.GetDataInputValue());
                     break;
-                case StoredValueType.STRING:
+                case StoredValueType.String:
                     consumer.WriteField(field, value.GetStringValue());
                     break;
                 default:
@@ -435,7 +435,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             docID++;
             if (docID == 1)
             {
-                docID = NO_MORE_DOCS;
+                docID = NoMoreDocs;
             }
 
             return docID;
@@ -449,7 +449,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             }
             else
             {
-                docID = NO_MORE_DOCS;
+                docID = NoMoreDocs;
             }
 
             return docID;
@@ -493,7 +493,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             docID++;
             if (docID == 1)
             {
-                docID = NO_MORE_DOCS;
+                docID = NoMoreDocs;
             }
 
             return docID;
@@ -507,7 +507,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             }
             else
             {
-                docID = NO_MORE_DOCS;
+                docID = NoMoreDocs;
             }
 
             return docID;
@@ -556,7 +556,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     {
         // disable slow things: we don't rely upon sleeps here.
         MockDirectoryWrapper dir = ApplyCreatedVersionMajor(NewMockDirectory());
-        dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+        dir.SetThrottling(MockDirectoryWrapper.Throttling.Never);
         dir.SetUseSlowOpenClosers(false);
         // more rare
         dir.SetRandomIOExceptionRate(0.001);
@@ -579,7 +579,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 // turn on exceptions for openInput/createOutput
                 dir.SetRandomIOExceptionRateOnOpen(0.02);
                 Document doc = new Document();
-                doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
+                doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.No));
                 AddRandomFields(doc);
                 // single doc
                 try
@@ -592,7 +592,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 {
                     // OK: writer was closed by abort; we just reopen now:
                     dir.SetRandomIOExceptionRateOnOpen(0.0); // disable exceptions on openInput until next iteration
-                    AssertTrue(INDEX_WRITER_ACCESS.IsDeleterClosed(iw));
+                    AssertTrue(IndexWriterAccess.IsDeleterClosed(iw));
                     AssertTrue(allowAlreadyClosed);
                     allowAlreadyClosed = false;
                     conf = NewIndexWriterConfig(analyzer);
@@ -642,7 +642,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                     {
                         // OK: writer was closed by abort; we just reopen now:
                         dir.SetRandomIOExceptionRateOnOpen(0.0); // disable exceptions on openInput until next iteration
-                        AssertTrue(INDEX_WRITER_ACCESS.IsDeleterClosed(iw));
+                        AssertTrue(IndexWriterAccess.IsDeleterClosed(iw));
                         AssertTrue(allowAlreadyClosed);
                         allowAlreadyClosed = false;
                         conf = NewIndexWriterConfig(analyzer);
@@ -688,7 +688,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             Rethrow.DoRethrow(t);
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST PASSED: dumping fake-exception-log:...");
             JavaSystem.Out.Println(exceptionLog.ToString(Encoding.UTF8));
@@ -947,7 +947,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         HashSet<string> unreadFiles = new HashSet<string>(dir.GetFiles());
         JavaSystem.Out.Println(Arrays.ToString(dir.ListAll()));
         unreadFiles.RemoveAll(readBytesMap.KeySet());
-        unreadFiles.Remove(IndexWriter.WRITE_LOCK_NAME);
+        unreadFiles.Remove(IndexWriter.WriteLockName);
         AssertTrue("Some files have not been open: " + JavaText.Format(unreadFiles), unreadFiles.IsEmpty());
         IList<string> messages = new List<string>();
         foreach (KeyValuePair<string, FixedBitSet> entry in readBytesMap.EntrySet())

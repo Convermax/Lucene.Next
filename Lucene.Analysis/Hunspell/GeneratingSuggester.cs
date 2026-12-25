@@ -10,10 +10,10 @@ namespace Lucene.Analysis.Hunspell;
 /// </summary>
 internal class GeneratingSuggester
 {
-    private static readonly int MAX_ROOTS = 100;
-    private static readonly int MAX_WORDS = 100;
-    private static readonly int MAX_GUESSES = 200;
-    private static readonly int MAX_ROOT_LENGTH_DIFF = 4;
+    private static readonly int MaxRoots = 100;
+    private static readonly int MaxWords = 100;
+    private static readonly int MaxGuesses = 200;
+    private static readonly int MaxRootLengthDiff = 4;
     private readonly Dictionary dictionary;
     private readonly Hunspell speller;
     private readonly SuggestibleEntryCache entryCache;
@@ -35,9 +35,9 @@ internal class GeneratingSuggester
     private IList<Weighted<Root<string>>> FindSimilarDictionaryEntries(string word, WordCase originalCase)
     {
         JavaPriorityQueue<Weighted<Root<string>>> roots = new JavaPriorityQueue<Weighted<Root<string>>>(Comparator.ReverseOrder<Weighted<Root<string>>>());
-        bool ignoreTitleCaseRoots = originalCase == WordCase.LOWER && !dictionary.HasLanguage("de");
+        bool ignoreTitleCaseRoots = originalCase == WordCase.Lower && !dictionary.HasLanguage("de");
         TrigramAutomaton automaton = new TrigramAutomaton(word);
-        ProcessSuggestibleWords(Math.Max(1, word.Length - MAX_ROOT_LENGTH_DIFF), word.Length + MAX_ROOT_LENGTH_DIFF, (entry) =>
+        ProcessSuggestibleWords(Math.Max(1, word.Length - MaxRootLengthDiff), word.Length + MaxRootLengthDiff, (entry) =>
         {
             if (ignoreTitleCaseRoots && entry.HasTitleCase())
             {
@@ -53,7 +53,7 @@ internal class GeneratingSuggester
 
             CharsRef rootChars = entry.Root();
             sc += CommonPrefix(CharBuffer.Wrap(word), rootChars) - LongerWorsePenalty(word.Length, rootChars.length);
-            if (roots.Count() == MAX_ROOTS && IsWorseThan(sc, rootChars, roots.Peek()))
+            if (roots.Count() == MaxRoots && IsWorseThan(sc, rootChars, roots.Peek()))
             {
                 return;
             }
@@ -65,7 +65,7 @@ internal class GeneratingSuggester
             {
                 int form = forms.ints[forms.offset + i];
                 roots.Offer(new Weighted<Root<string>>(new Root<string>(root, form), sc));
-                if (roots.Count() > MAX_ROOTS)
+                if (roots.Count() > MaxRoots)
                 {
                     roots.Poll();
                 }
@@ -108,7 +108,7 @@ internal class GeneratingSuggester
             }
         }
 
-        return expanded.Stream().Limit(MAX_GUESSES).ToList();
+        return expanded.Stream().Limit(MaxGuesses).ToList();
     }
 
     // find minimum threshold for a passable suggestion
@@ -161,7 +161,7 @@ internal class GeneratingSuggester
         // cross-product prefixes
         ProcessAffixes(true, misspelled, (prefixLength, prefixId) =>
         {
-            if (!dictionary.HasFlag(root.entryId, dictionary.AffixData(prefixId, AFFIX_FLAG)) || !dictionary.IsCrossProduct(prefixId))
+            if (!dictionary.HasFlag(root.entryId, dictionary.AffixData(prefixId, AffixFlag)) || !dictionary.IsCrossProduct(prefixId))
             {
                 return;
             }
@@ -188,7 +188,7 @@ internal class GeneratingSuggester
                 result.Add(prefix + root.word.Substring(stripLength));
             }
         });
-        return result.Stream().Limit(MAX_WORDS).ToList();
+        return result.Stream().Limit(MaxWords).ToList();
     }
 
     private void ProcessAffixes(bool prefixes, string word, AffixProcessor processor)
@@ -235,12 +235,12 @@ internal class GeneratingSuggester
 
     private bool HasCompatibleFlags(Root<string> root, int affixId)
     {
-        if (!dictionary.HasFlag(root.entryId, dictionary.AffixData(affixId, AFFIX_FLAG)))
+        if (!dictionary.HasFlag(root.entryId, dictionary.AffixData(affixId, AffixFlag)))
         {
             return false;
         }
 
-        int append = dictionary.AffixData(affixId, AFFIX_APPEND);
+        int append = dictionary.AffixData(affixId, AffixAppend);
         return !dictionary.HasFlag(append, dictionary.needaffix) && !dictionary.HasFlag(append, dictionary.circumfix) && !dictionary.HasFlag(append, dictionary.onlyincompound);
     }
 
@@ -254,7 +254,7 @@ internal class GeneratingSuggester
 
     private int AffixStripLength(int affixId)
     {
-        char stripOrd = dictionary.AffixData(affixId, AFFIX_STRIP_ORD);
+        char stripOrd = dictionary.AffixData(affixId, AffixStripOrd);
         return dictionary.stripOffsets[stripOrd + 1] - dictionary.stripOffsets[stripOrd];
     }
 

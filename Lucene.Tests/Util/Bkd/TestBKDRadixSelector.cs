@@ -11,7 +11,7 @@ public class TestBKDRadixSelector : LuceneTestCase
         int middle = 2;
         int dimensions = 1;
         int bytesPerDimensions = sizeof(int);
-        BKDConfig config = new BKDConfig(dimensions, dimensions, bytesPerDimensions, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        BKDConfig config = new BKDConfig(dimensions, dimensions, bytesPerDimensions, BKDConfig.DefaultMaxPointsInLeafNode);
         IPointWriter points = GetRandomPointWriter(config, dir, values);
         byte[] value = new byte[config.PackedBytesLength()];
         NumericUtils.IntToSortableBytes(1, value, 0);
@@ -79,9 +79,9 @@ public class TestBKDRadixSelector : LuceneTestCase
 
     public virtual void TestRandomAllDimensionsEquals()
     {
-        int dimensions = TestUtil.NextInt(Random(), 1, BKDConfig.MAX_INDEX_DIMS);
+        int dimensions = TestUtil.NextInt(Random(), 1, BKDConfig.MaxIndexDims);
         int bytesPerDimensions = TestUtil.NextInt(Random(), 2, 30);
-        BKDConfig config = new BKDConfig(dimensions, dimensions, bytesPerDimensions, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        BKDConfig config = new BKDConfig(dimensions, dimensions, bytesPerDimensions, BKDConfig.DefaultMaxPointsInLeafNode);
         int values = TestUtil.NextInt(Random(), 15000, 20000);
         Directory dir = GetDirectory(values);
         int partitionPoint = Random().NextInt(values);
@@ -452,8 +452,8 @@ public class TestBKDRadixSelector : LuceneTestCase
 
     private BKDConfig GetRandomConfig()
     {
-        int numIndexDims = TestUtil.NextInt(Random(), 1, BKDConfig.MAX_INDEX_DIMS);
-        int numDims = TestUtil.NextInt(Random(), numIndexDims, BKDConfig.MAX_DIMS);
+        int numIndexDims = TestUtil.NextInt(Random(), 1, BKDConfig.MaxIndexDims);
+        int numDims = TestUtil.NextInt(Random(), numIndexDims, BKDConfig.MaxDims);
         int bytesPerDim = TestUtil.NextInt(Random(), 2, 30);
         int maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 2000);
         return new BKDConfig(numDims, numIndexDims, bytesPerDim, maxPointsInLeafNode);

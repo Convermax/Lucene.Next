@@ -27,7 +27,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
 
     internal static DirectoryReader Open(Directory directory, IndexCommit commit, IComparer<LeafReader> leafSorter, ExecutorService executor)
     {
-        return Open(directory, Version.MIN_SUPPORTED_MAJOR, commit, leafSorter, executor);
+        return Open(directory, Version.MinSupportedMajor, commit, leafSorter, executor);
     }
 
     /// <summary>
@@ -42,9 +42,9 @@ public sealed class StandardDirectoryReader : DirectoryReader
     {
         protected override DirectoryReader DoBody(string segmentFileName)
         {
-            if (minSupportedMajorVersion > Version.LATEST.major || minSupportedMajorVersion < 0)
+            if (minSupportedMajorVersion > Version.Latest.major || minSupportedMajorVersion < 0)
             {
-                throw new ArgumentException("minSupportedMajorVersion must be positive and <= " + Version.LATEST.major + " but was: " + minSupportedMajorVersion);
+                throw new ArgumentException("minSupportedMajorVersion must be positive and <= " + Version.Latest.major + " but was: " + minSupportedMajorVersion);
             }
 
             SegmentInfos sis = SegmentInfos.ReadCommit(directory, segmentFileName, minSupportedMajorVersion);
@@ -262,14 +262,14 @@ public sealed class StandardDirectoryReader : DirectoryReader
         if (oldReader == null || commitInfo.info.GetUseCompoundFile() != oldReader.GetSegmentInfo().info.GetUseCompoundFile())
         {
             // this is a new reader; in case we hit an exception we can decRef it safely
-            newReader = new SegmentReader(commitInfo, indexCreatedVersionMajor, IOContext.DEFAULT);
+            newReader = new SegmentReader(commitInfo, indexCreatedVersionMajor, IOContext.Default);
         }
         else
         {
             if (oldReader.isNRT)
             {
                 // We must load liveDocs/DV updates from disk:
-                IBits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.READONCE) : null;
+                IBits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.Readonce) : null;
                 newReader = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.info.MaxDoc() - commitInfo.GetDelCount(), false);
             }
             else
@@ -295,7 +295,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
                     else
                     {
                         // both DV and liveDocs have changed
-                        IBits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.READONCE) : null;
+                        IBits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.Readonce) : null;
                         newReader = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.info.MaxDoc() - commitInfo.GetDelCount(), false);
                     }
                 }

@@ -34,19 +34,19 @@ public sealed class ClassicTokenizer : Tokenizer
     /// A private instance of the JFlex-constructed scanner
     /// </summary>
     private ClassicTokenizerImpl scanner;
-    public static readonly int ALPHANUM = 0;
-    public static readonly int APOSTROPHE = 1;
-    public static readonly int ACRONYM = 2;
-    public static readonly int COMPANY = 3;
-    public static readonly int EMAIL = 4;
-    public static readonly int HOST = 5;
-    public static readonly int NUM = 6;
-    public static readonly int CJ = 7;
-    public static readonly int ACRONYM_DEP = 8;
+    public static readonly int Alphanum = 0;
+    public static readonly int Apostrophe = 1;
+    public static readonly int Acronym = 2;
+    public static readonly int Company = 3;
+    public static readonly int Email = 4;
+    public static readonly int Host = 5;
+    public static readonly int Num = 6;
+    public static readonly int Cj = 7;
+    public static readonly int AcronymDep = 8;
     /// <summary>
     /// String token types that correspond to token type int constants
     /// </summary>
-    public static readonly string[] TOKEN_TYPES = new string[]
+    public static readonly string[] TokenTypes = new string[]
     {
         "<ALPHANUM>",
         "<APOSTROPHE>",
@@ -59,7 +59,7 @@ public sealed class ClassicTokenizer : Tokenizer
         "<ACRONYM_DEP>"
     };
     private int skippedPositions;
-    private int maxTokenLength = StandardAnalyzer.DEFAULT_MAX_TOKEN_LENGTH;
+    private int maxTokenLength = StandardAnalyzer.DefaultMaxTokenLength;
     /// <summary>
     /// Set the max allowed token length. Any token longer than this is skipped.
     /// </summary>
@@ -128,7 +128,7 @@ public sealed class ClassicTokenizer : Tokenizer
         while (true)
         {
             int tokenType = scanner.GetNextToken();
-            if (tokenType == ClassicTokenizerImpl.YYEOF)
+            if (tokenType == ClassicTokenizerImpl.Yyeof)
             {
                 return false;
             }
@@ -139,15 +139,15 @@ public sealed class ClassicTokenizer : Tokenizer
                 scanner.GetText(termAtt);
                 int start = scanner.Yychar();
                 offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.Length));
-                if (tokenType == ClassicTokenizer.ACRONYM_DEP)
+                if (tokenType == ClassicTokenizer.AcronymDep)
                 {
-                    typeAtt.SetType(ClassicTokenizer.TOKEN_TYPES[ClassicTokenizer.HOST]);
+                    typeAtt.SetType(ClassicTokenizer.TokenTypes[ClassicTokenizer.Host]);
                     // remove extra '.'
                     termAtt.SetLength(termAtt.Length - 1);
                 }
                 else
                 {
-                    typeAtt.SetType(ClassicTokenizer.TOKEN_TYPES[tokenType]);
+                    typeAtt.SetType(ClassicTokenizer.TokenTypes[tokenType]);
                 }
 
                 return true;

@@ -77,7 +77,7 @@ internal class ConjunctionScorer : Scorer
 
     public override void SetMinCompetitiveScore(float minScore)
     {
-        // This scorer is only used for TOP_SCORES when there is a single scoring clause
+        // This scorer is only used for TopScores when there is a single scoring clause
         if (scorers.Length == 1)
         {
             scorers[0].SetMinCompetitiveScore(minScore);

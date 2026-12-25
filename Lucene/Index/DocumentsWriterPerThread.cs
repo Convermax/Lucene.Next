@@ -77,7 +77,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         }
     }
 
-    private static readonly bool INFO_VERBOSE = false;
+    private static readonly bool InfoVerbose = false;
     internal readonly Codec codec;
     internal readonly TrackingDirectoryWrapper directory;
     private readonly IndexingChain indexingChain;
@@ -95,7 +95,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
     private int numDocsInRAM;
     internal readonly DocumentsWriterDeleteQueue deleteQueue;
     private readonly DocumentsWriterDeleteQueue.DeleteSlice deleteSlice;
-    private readonly NumberFormat nf = NumberFormat.GetInstance(Locale.ROOT);
+    private readonly NumberFormat nf = NumberFormat.GetInstance(Locale.Root);
     private readonly AtomicInt64 pendingNumDocs;
     private readonly LiveIndexWriterConfig indexWriterConfig;
     private readonly bool enableTestPoints;
@@ -118,10 +118,10 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         if (Asserts.Enabled && !(numDocsInRAM == 0))
             throw new InvalidOperationException("num docs " + numDocsInRAM);
         deleteSlice = deleteQueue.NewSlice();
-        segmentInfo = new SegmentInfo(directoryOrig, Version.LATEST, Version.LATEST, segmentName, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), indexWriterConfig.GetIndexSort());
+        segmentInfo = new SegmentInfo(directoryOrig, Version.Latest, Version.Latest, segmentName, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), indexWriterConfig.GetIndexSort());
         if (Asserts.Enabled && !(numDocsInRAM == 0))
             throw new InvalidOperationException("numDocsInRAM==0");
-        if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
+        if (InfoVerbose && infoStream.IsEnabled("DWPT"))
         {
             infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " init seg=" + segmentName + " delQueue=" + deleteQueue);
         }
@@ -193,7 +193,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
             TestPoint("DocumentsWriterPerThread addDocuments start");
             if (Asserts.Enabled && !(abortingException == null))
                 throw new InvalidOperationException("DWPT has hit aborting exception but is still indexing");
-            if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
+            if (InfoVerbose && infoStream.IsEnabled("DWPT"))
             {
                 infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " update delTerm=" + deleteNode + " docID=" + numDocsInRAM + " seg=" + segmentInfo.name);
             }
@@ -207,7 +207,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
                 {
                     IEnumerable<IIndexableField> doc = iterator.Next();
                     bool isLastDoc = iterator.HasNext() == false;
-                    if (hasParentField == false && segmentInfo.GetIndexSort() != null && isLastDoc == false && indexMajorVersionCreated >= Version.LUCENE_10_0_0.major)
+                    if (hasParentField == false && segmentInfo.GetIndexSort() != null && isLastDoc == false && indexMajorVersionCreated >= Version.Lucene10_0_0.major)
                     {
                         // sort is configured but parent field is missing, yet we have a doc-block
                         // yet we must not fail if this index was created in an earlier version where this
@@ -264,7 +264,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
             TestPoint("DocumentsWriterPerThread addBatch start");
             if (Asserts.Enabled && !(abortingException == null))
                 throw new InvalidOperationException("DWPT has hit aborting exception but is still indexing");
-            if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
+            if (InfoVerbose && infoStream.IsEnabled("DWPT"))
             {
                 infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " update batch" + " docID=" + numDocsInRAM + " seg=" + segmentInfo.name);
             }
@@ -506,7 +506,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
             SealFlushedSegment(fs, packableSortMap, flushNotifications);
             if (infoStream.IsEnabled("DWPT"))
             {
-                infoStream.Message("DWPT", "flush time " + ((JavaSystem.NanoTime() - t0) / (double)TimeUnit.MILLISECONDS.ToNanos(1)) + " ms");
+                infoStream.Message("DWPT", "flush time " + ((JavaSystem.NanoTime() - t0) / (double)TimeUnit.Milliseconds.ToNanos(1)) + " ms");
             }
 
             return fs;
@@ -572,7 +572,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         if (Asserts.Enabled && !(flushedSegment != null))
             throw new InvalidOperationException("flushedSegment!=null");
         SegmentCommitInfo newSegment = flushedSegment.segmentInfo;
-        IndexWriter.SetDiagnostics(newSegment.info, IndexWriter.SOURCE_FLUSH);
+        IndexWriter.SetDiagnostics(newSegment.info, IndexWriter.SourceFlush);
         IOContext context = IOContext.Flush(new FlushInfo(newSegment.info.MaxDoc(), newSegment.SizeInBytes()));
         try
         {

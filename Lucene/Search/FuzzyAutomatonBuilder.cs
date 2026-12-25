@@ -16,9 +16,9 @@ internal class FuzzyAutomatonBuilder
     private readonly int termLength;
     internal FuzzyAutomatonBuilder(string term, int maxEdits, int prefixLength, bool transpositions)
     {
-        if (maxEdits < 0 || maxEdits > LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE)
+        if (maxEdits < 0 || maxEdits > LevenshteinAutomata.MaximumSupportedDistance)
         {
-            throw new ArgumentException("max edits must be 0.." + LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE + ", inclusive; got: " + maxEdits);
+            throw new ArgumentException("max edits must be 0.." + LevenshteinAutomata.MaximumSupportedDistance + ", inclusive; got: " + maxEdits);
         }
 
         if (prefixLength < 0)

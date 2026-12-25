@@ -18,7 +18,7 @@ namespace Lucene.Documents;
 /// </para>
 /// <para>
 /// Multiple values for the same field in one document is supported, and open ended ranges can be
-/// defined using <c>Long.MIN_VALUE</c> and <c>Long.MAX_VALUE</c>.
+/// defined using <c>Long.MinValue</c> and <c>Long.MaxValue</c>.
 /// </para>
 /// <para>
 /// This field defines the following static factory methods for common search operations over long
@@ -38,7 +38,7 @@ public class LongRange : Field
     /// <summary>
     /// stores long values so number of bytes is 8
     /// </summary>
-    public static readonly int BYTES = sizeof(long);
+    public static readonly int Bytes = sizeof(long);
     /// <summary>
     /// Create a new LongRange type, from min/max parallel arrays
     /// </summary>
@@ -62,7 +62,7 @@ public class LongRange : Field
 
         FieldType ft = new FieldType();
         // dimensions is set as 2*dimension size (min/max per dimension)
-        ft.SetDimensions(dimensions * 2, BYTES);
+        ft.SetDimensions(dimensions * 2, Bytes);
         ft.Freeze();
         return ft;
     }
@@ -84,7 +84,7 @@ public class LongRange : Field
         byte[] bytes;
         if (fieldsData == null)
         {
-            bytes = new byte[BYTES * 2 * min.Length];
+            bytes = new byte[Bytes * 2 * min.Length];
             fieldsData = new BytesRef(bytes);
         }
         else
@@ -122,7 +122,7 @@ public class LongRange : Field
     internal static byte[] Encode(long[] min, long[] max)
     {
         CheckArgs(min, max);
-        byte[] b = new byte[BYTES * 2 * min.Length];
+        byte[] b = new byte[Bytes * 2 * min.Length];
         VerifyAndEncode(min, max, b);
         return b;
     }
@@ -137,7 +137,7 @@ public class LongRange : Field
     /// </summary>
     public static void VerifyAndEncode(long[] min, long[] max, byte[] bytes)
     {
-        for (int d = 0, i = 0, j = min.Length * BYTES; d < min.Length; ++d, i += BYTES, j += BYTES)
+        for (int d = 0, i = 0, j = min.Length * Bytes; d < min.Length; ++d, i += Bytes, j += Bytes)
         {
             if (min[d] > max[d])
             {
@@ -184,7 +184,7 @@ public class LongRange : Field
     /// </summary>
     internal static long DecodeMin(byte[] b, int dimension)
     {
-        int offset = dimension * BYTES;
+        int offset = dimension * Bytes;
         return NumericUtils.SortableBytesToLong(b, offset);
     }
 
@@ -193,7 +193,7 @@ public class LongRange : Field
     /// </summary>
     internal static long DecodeMax(byte[] b, int dimension)
     {
-        int offset = b.Length / 2 + dimension * BYTES;
+        int offset = b.Length / 2 + dimension * Bytes;
         return NumericUtils.SortableBytesToLong(b, offset);
     }
 
@@ -208,7 +208,7 @@ public class LongRange : Field
     ///     invalid</exception>
     public static Query NewIntersectsQuery(string field, long[] min, long[] max)
     {
-        return NewRelationQuery(field, min, max, QueryType.INTERSECTS);
+        return NewRelationQuery(field, min, max, QueryType.Intersects);
     }
 
     /// <summary>
@@ -222,7 +222,7 @@ public class LongRange : Field
     ///     invalid</exception>
     public static Query NewContainsQuery(string field, long[] min, long[] max)
     {
-        return NewRelationQuery(field, min, max, QueryType.CONTAINS);
+        return NewRelationQuery(field, min, max, QueryType.Contains);
     }
 
     /// <summary>
@@ -236,7 +236,7 @@ public class LongRange : Field
     ///     invalid</exception>
     public static Query NewWithinQuery(string field, long[] min, long[] max)
     {
-        return NewRelationQuery(field, min, max, QueryType.WITHIN);
+        return NewRelationQuery(field, min, max, QueryType.Within);
     }
 
     /// <summary>
@@ -252,7 +252,7 @@ public class LongRange : Field
     ///     invalid</exception>
     public static Query NewCrossesQuery(string field, long[] min, long[] max)
     {
-        return NewRelationQuery(field, min, max, QueryType.CROSSES);
+        return NewRelationQuery(field, min, max, QueryType.Crosses);
     }
 
     /// <summary>

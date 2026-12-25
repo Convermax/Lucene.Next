@@ -23,7 +23,7 @@ namespace Lucene.Store;
 [SuppressForbidden(reason: "System.out required: command line tool")]
 public class LockVerifyServer
 {
-    public static readonly int START_GUN_SIGNAL = 43;
+    public static readonly int StartGunSignal = 43;
     // method pkg-private for tests
     internal static void Run(string hostname, int maxClients, Action<InetSocketAddress> startClients)
     {
@@ -77,7 +77,7 @@ public class LockVerifyServer
                     }
 
                     startingGun.Await();
-                    os.Write(START_GUN_SIGNAL);
+                    os.Write(StartGunSignal);
                     os.Flush();
                     while (true)
                     {
@@ -99,7 +99,7 @@ public class LockVerifyServer
 
                             switch (command)
                             {
-                                case VerifyingLockFactory.MSG_LOCK_ACQUIRED:
+                                case VerifyingLockFactory.MsgLockAcquired:
                                     // Locked
                                     if (currentLock != -1)
                                     {
@@ -109,7 +109,7 @@ public class LockVerifyServer
 
                                     lockedID[0] = id;
                                     break;
-                                case VerifyingLockFactory.MSG_LOCK_RELEASED:
+                                case VerifyingLockFactory.MsgLockReleased:
                                     // Unlocked
                                     if (currentLock != id)
                                     {

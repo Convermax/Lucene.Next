@@ -19,7 +19,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     {
         Analyzer analyzer = new MockAnalyzer(Random());
         SimpleQueryParser parser = new SimpleQueryParser(analyzer, "field");
-        parser.SetDefaultOperator(Occur.MUST);
+        parser.SetDefaultOperator(Occur.Must);
         return parser.Parse(text);
     }
 
@@ -31,7 +31,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     {
         Analyzer analyzer = new MockAnalyzer(Random());
         SimpleQueryParser parser = new SimpleQueryParser(analyzer, Collections.SingletonMap("field", 1F), flags);
-        parser.SetDefaultOperator(Occur.MUST);
+        parser.SetDefaultOperator(Occur.Must);
         return parser.Parse(text);
     }
 
@@ -56,10 +56,10 @@ public class TestSimpleQueryParser : LuceneTestCase
         AssertEquals(regular, Parse("foobar~a"));
         AssertEquals(regular, Parse("foobar~1a"));
         BooleanQuery.Builder @bool = new BooleanQuery.Builder();
-        FuzzyQuery fuzzy = new FuzzyQuery(new Term("field", "foo"), LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
-        @bool.Add(fuzzy, Occur.MUST);
-        @bool.Add(new TermQuery(new Term("field", "bar")), Occur.MUST);
-        AssertEquals(@bool.Build(), Parse("foo~" + (LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE + 1) + " bar"));
+        FuzzyQuery fuzzy = new FuzzyQuery(new Term("field", "foo"), LevenshteinAutomata.MaximumSupportedDistance);
+        @bool.Add(fuzzy, Occur.Must);
+        @bool.Add(new TermQuery(new Term("field", "bar")), Occur.Must);
+        AssertEquals(@bool.Build(), Parse("foo~" + (LevenshteinAutomata.MaximumSupportedDistance + 1) + " bar"));
     }
 
     /// <summary>
@@ -87,8 +87,8 @@ public class TestSimpleQueryParser : LuceneTestCase
         AssertEquals("Ignore negative trailing slop", expectedNoSlop, Parse("\"foo bar\"~-1"));
         PhraseQuery pq = new PhraseQuery(12, "field", "foo", "bar");
         BooleanQuery.Builder expectedBoolean = new BooleanQuery.Builder();
-        expectedBoolean.Add(pq, Occur.MUST);
-        expectedBoolean.Add(new TermQuery(new Term("field", "baz")), Occur.MUST);
+        expectedBoolean.Add(pq, Occur.Must);
+        expectedBoolean.Add(new TermQuery(new Term("field", "baz")), Occur.Must);
         AssertEquals(expectedBoolean.Build(), Parse("\"foo bar\"~12 baz"));
     }
 
@@ -107,8 +107,8 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestAND()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "foo")), Occur.MUST);
-        expected.Add(new TermQuery(new Term("field", "bar")), Occur.MUST);
+        expected.Add(new TermQuery(new Term("field", "foo")), Occur.Must);
+        expected.Add(new TermQuery(new Term("field", "bar")), Occur.Must);
         AssertEquals(expected.Build(), Parse("foo+bar"));
     }
 
@@ -120,8 +120,8 @@ public class TestSimpleQueryParser : LuceneTestCase
         PhraseQuery phrase1 = new PhraseQuery("field", "foo", "bar");
         PhraseQuery phrase2 = new PhraseQuery("field", "star", "wars");
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(phrase1, Occur.MUST);
-        expected.Add(phrase2, Occur.MUST);
+        expected.Add(phrase1, Occur.Must);
+        expected.Add(phrase2, Occur.Must);
         AssertEquals(expected.Build(), Parse("\"foo bar\"+\"star wars\""));
     }
 
@@ -131,8 +131,8 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestANDImplicit()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "foo")), Occur.MUST);
-        expected.Add(new TermQuery(new Term("field", "bar")), Occur.MUST);
+        expected.Add(new TermQuery(new Term("field", "foo")), Occur.Must);
+        expected.Add(new TermQuery(new Term("field", "bar")), Occur.Must);
         AssertEquals(expected.Build(), Parse("foo bar"));
     }
 
@@ -142,8 +142,8 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestOR()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "foo")), Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "bar")), Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "foo")), Occur.Should);
+        expected.Add(new TermQuery(new Term("field", "bar")), Occur.Should);
         AssertEquals(expected.Build(), Parse("foo|bar"));
         AssertEquals(expected.Build(), Parse("foo||bar"));
     }
@@ -154,8 +154,8 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestORImplicit()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "foo")), Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "bar")), Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "foo")), Occur.Should);
+        expected.Add(new TermQuery(new Term("field", "bar")), Occur.Should);
         SimpleQueryParser parser = new SimpleQueryParser(new MockAnalyzer(Random()), "field");
         AssertEquals(expected.Build(), parser.Parse("foo bar"));
     }
@@ -168,8 +168,8 @@ public class TestSimpleQueryParser : LuceneTestCase
         PhraseQuery phrase1 = new PhraseQuery("field", "foo", "bar");
         PhraseQuery phrase2 = new PhraseQuery("field", "star", "wars");
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(phrase1, Occur.SHOULD);
-        expected.Add(phrase2, Occur.SHOULD);
+        expected.Add(phrase1, Occur.Should);
+        expected.Add(phrase2, Occur.Should);
         AssertEquals(expected.Build(), Parse("\"foo bar\"|\"star wars\""));
     }
 
@@ -179,8 +179,8 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestNOT()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "foo")), Occur.MUST_NOT);
-        expected.Add(MatchAllDocsQuery.INSTANCE, Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "foo")), Occur.MustNot);
+        expected.Add(MatchAllDocsQuery.Instance, Occur.Should);
         AssertEquals(expected.Build(), Parse("-foo"));
         AssertEquals(expected.Build(), Parse("-(foo)"));
         AssertEquals(expected.Build(), Parse("---foo"));
@@ -229,7 +229,7 @@ public class TestSimpleQueryParser : LuceneTestCase
 
     public virtual void TestGarbageEmpty()
     {
-        MatchNoDocsQuery expected = MatchNoDocsQuery.INSTANCE;
+        MatchNoDocsQuery expected = MatchNoDocsQuery.Instance;
         AssertEquals(expected, Parse(""));
         AssertEquals(expected, Parse("  "));
         AssertEquals(expected, Parse("  "));
@@ -246,8 +246,8 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestGarbageAND()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "star")), Occur.MUST);
-        expected.Add(new TermQuery(new Term("field", "wars")), Occur.MUST);
+        expected.Add(new TermQuery(new Term("field", "star")), Occur.Must);
+        expected.Add(new TermQuery(new Term("field", "wars")), Occur.Must);
         AssertEquals(expected.Build(), Parse("star wars"));
         AssertEquals(expected.Build(), Parse("star+wars"));
         AssertEquals(expected.Build(), Parse("     star     wars   "));
@@ -259,8 +259,8 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestGarbageOR()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "star")), Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "wars")), Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "star")), Occur.Should);
+        expected.Add(new TermQuery(new Term("field", "wars")), Occur.Should);
         AssertEquals(expected.Build(), Parse("star|wars"));
         AssertEquals(expected.Build(), Parse("     star |    wars   "));
         AssertEquals(expected.Build(), Parse("  |     star | + |   wars   "));
@@ -270,8 +270,8 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestGarbageNOT()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "star")), Occur.MUST_NOT);
-        expected.Add(MatchAllDocsQuery.INSTANCE, Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "star")), Occur.MustNot);
+        expected.Add(MatchAllDocsQuery.Instance, Occur.Should);
         AssertEquals(expected.Build(), Parse("-star"));
         AssertEquals(expected.Build(), Parse("---star"));
         AssertEquals(expected.Build(), Parse("- -star -"));
@@ -299,9 +299,9 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestCompoundAnd()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "star")), Occur.MUST);
-        expected.Add(new TermQuery(new Term("field", "wars")), Occur.MUST);
-        expected.Add(new TermQuery(new Term("field", "empire")), Occur.MUST);
+        expected.Add(new TermQuery(new Term("field", "star")), Occur.Must);
+        expected.Add(new TermQuery(new Term("field", "wars")), Occur.Must);
+        expected.Add(new TermQuery(new Term("field", "empire")), Occur.Must);
         AssertEquals(expected.Build(), Parse("star wars empire"));
         AssertEquals(expected.Build(), Parse("star+wars + empire"));
         AssertEquals(expected.Build(), Parse(" | --star wars empire \n\\"));
@@ -310,9 +310,9 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestCompoundOr()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "star")), Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "wars")), Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "empire")), Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "star")), Occur.Should);
+        expected.Add(new TermQuery(new Term("field", "wars")), Occur.Should);
+        expected.Add(new TermQuery(new Term("field", "empire")), Occur.Should);
         AssertEquals(expected.Build(), Parse("star|wars|empire"));
         AssertEquals(expected.Build(), Parse("star|wars | empire"));
         AssertEquals(expected.Build(), Parse(" | --star|wars|empire \n\\"));
@@ -322,10 +322,10 @@ public class TestSimpleQueryParser : LuceneTestCase
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
         BooleanQuery.Builder inner = new BooleanQuery.Builder();
-        inner.Add(new TermQuery(new Term("field", "star")), Occur.SHOULD);
-        inner.Add(new TermQuery(new Term("field", "wars")), Occur.SHOULD);
-        expected.Add(inner.Build(), Occur.MUST);
-        expected.Add(new TermQuery(new Term("field", "empire")), Occur.MUST);
+        inner.Add(new TermQuery(new Term("field", "star")), Occur.Should);
+        inner.Add(new TermQuery(new Term("field", "wars")), Occur.Should);
+        expected.Add(inner.Build(), Occur.Must);
+        expected.Add(new TermQuery(new Term("field", "empire")), Occur.Must);
         AssertEquals(expected.Build(), Parse("star|wars empire"));
         AssertEquals(expected.Build(), Parse("star|wars + empire"));
         AssertEquals(expected.Build(), Parse("star| + wars + ----empire |"));
@@ -335,10 +335,10 @@ public class TestSimpleQueryParser : LuceneTestCase
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
         BooleanQuery.Builder inner = new BooleanQuery.Builder();
-        inner.Add(new TermQuery(new Term("field", "star")), Occur.MUST);
-        inner.Add(new TermQuery(new Term("field", "wars")), Occur.MUST);
-        expected.Add(inner.Build(), Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "empire")), Occur.SHOULD);
+        inner.Add(new TermQuery(new Term("field", "star")), Occur.Must);
+        inner.Add(new TermQuery(new Term("field", "wars")), Occur.Must);
+        expected.Add(inner.Build(), Occur.Should);
+        expected.Add(new TermQuery(new Term("field", "empire")), Occur.Should);
         AssertEquals(expected.Build(), Parse("star wars | empire"));
         AssertEquals(expected.Build(), Parse("star + wars|empire"));
         AssertEquals(expected.Build(), Parse("star + | wars | ----empire +"));
@@ -348,11 +348,11 @@ public class TestSimpleQueryParser : LuceneTestCase
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
         BooleanQuery.Builder inner = new BooleanQuery.Builder();
-        inner.Add(new TermQuery(new Term("field", "star")), Occur.MUST);
-        inner.Add(new TermQuery(new Term("field", "wars")), Occur.MUST);
-        expected.Add(inner.Build(), Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "empire")), Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "strikes")), Occur.SHOULD);
+        inner.Add(new TermQuery(new Term("field", "star")), Occur.Must);
+        inner.Add(new TermQuery(new Term("field", "wars")), Occur.Must);
+        expected.Add(inner.Build(), Occur.Should);
+        expected.Add(new TermQuery(new Term("field", "empire")), Occur.Should);
+        expected.Add(new TermQuery(new Term("field", "strikes")), Occur.Should);
         AssertEquals(expected.Build(), Parse("star wars | empire | strikes"));
         AssertEquals(expected.Build(), Parse("star + wars|empire | strikes"));
         AssertEquals(expected.Build(), Parse("star + | wars | ----empire | + --strikes \\"));
@@ -363,13 +363,13 @@ public class TestSimpleQueryParser : LuceneTestCase
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
         BooleanQuery.Builder inner = new BooleanQuery.Builder();
         BooleanQuery.Builder inner2 = new BooleanQuery.Builder();
-        inner2.Add(new TermQuery(new Term("field", "star")), Occur.MUST);
-        inner2.Add(new TermQuery(new Term("field", "wars")), Occur.MUST);
-        inner.Add(inner2.Build(), Occur.SHOULD);
-        inner.Add(new TermQuery(new Term("field", "empire")), Occur.SHOULD);
-        inner.Add(new TermQuery(new Term("field", "strikes")), Occur.SHOULD);
-        expected.Add(inner.Build(), Occur.MUST);
-        expected.Add(new TermQuery(new Term("field", "back")), Occur.MUST);
+        inner2.Add(new TermQuery(new Term("field", "star")), Occur.Must);
+        inner2.Add(new TermQuery(new Term("field", "wars")), Occur.Must);
+        inner.Add(inner2.Build(), Occur.Should);
+        inner.Add(new TermQuery(new Term("field", "empire")), Occur.Should);
+        inner.Add(new TermQuery(new Term("field", "strikes")), Occur.Should);
+        expected.Add(inner.Build(), Occur.Must);
+        expected.Add(new TermQuery(new Term("field", "back")), Occur.Must);
         AssertEquals(expected.Build(), Parse("star wars | empire | strikes back"));
         AssertEquals(expected.Build(), Parse("star + wars|empire | strikes + back"));
         AssertEquals(expected.Build(), Parse("star + | wars | ----empire | + --strikes + | --back \\"));
@@ -380,13 +380,13 @@ public class TestSimpleQueryParser : LuceneTestCase
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
         BooleanQuery.Builder inner = new BooleanQuery.Builder();
         BooleanQuery.Builder inner2 = new BooleanQuery.Builder();
-        inner.Add(new TermQuery(new Term("field", "star")), Occur.MUST);
-        inner.Add(new TermQuery(new Term("field", "wars")), Occur.MUST);
-        inner2.Add(new TermQuery(new Term("field", "strikes")), Occur.MUST);
-        inner2.Add(new TermQuery(new Term("field", "back")), Occur.MUST);
-        expected.Add(inner.Build(), Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "empire")), Occur.SHOULD);
-        expected.Add(inner2.Build(), Occur.SHOULD);
+        inner.Add(new TermQuery(new Term("field", "star")), Occur.Must);
+        inner.Add(new TermQuery(new Term("field", "wars")), Occur.Must);
+        inner2.Add(new TermQuery(new Term("field", "strikes")), Occur.Must);
+        inner2.Add(new TermQuery(new Term("field", "back")), Occur.Must);
+        expected.Add(inner.Build(), Occur.Should);
+        expected.Add(new TermQuery(new Term("field", "empire")), Occur.Should);
+        expected.Add(inner2.Build(), Occur.Should);
         AssertEquals(expected.Build(), Parse("(star wars) | empire | (strikes back)"));
         AssertEquals(expected.Build(), Parse("(star + wars) |empire | (strikes + back)"));
         AssertEquals(expected.Build(), Parse("(star + | wars |) | ----empire | + --(strikes + | --back) \\"));
@@ -399,17 +399,17 @@ public class TestSimpleQueryParser : LuceneTestCase
         BooleanQuery.Builder inner2 = new BooleanQuery.Builder();
         BooleanQuery.Builder inner3 = new BooleanQuery.Builder();
         BooleanQuery.Builder inner4 = new BooleanQuery.Builder();
-        inner1.Add(new TermQuery(new Term("field", "star")), Occur.MUST);
-        inner1.Add(new TermQuery(new Term("field", "wars")), Occur.MUST);
-        inner2.Add(new TermQuery(new Term("field", "empire")), Occur.SHOULD);
-        inner3.Add(new TermQuery(new Term("field", "strikes")), Occur.MUST);
-        inner3.Add(new TermQuery(new Term("field", "back")), Occur.MUST);
-        inner4.Add(new TermQuery(new Term("field", "jarjar")), Occur.MUST_NOT);
-        inner4.Add(MatchAllDocsQuery.INSTANCE, Occur.SHOULD);
-        inner3.Add(inner4.Build(), Occur.MUST);
-        inner2.Add(inner3.Build(), Occur.SHOULD);
-        expected.Add(inner1.Build(), Occur.SHOULD);
-        expected.Add(inner2.Build(), Occur.SHOULD);
+        inner1.Add(new TermQuery(new Term("field", "star")), Occur.Must);
+        inner1.Add(new TermQuery(new Term("field", "wars")), Occur.Must);
+        inner2.Add(new TermQuery(new Term("field", "empire")), Occur.Should);
+        inner3.Add(new TermQuery(new Term("field", "strikes")), Occur.Must);
+        inner3.Add(new TermQuery(new Term("field", "back")), Occur.Must);
+        inner4.Add(new TermQuery(new Term("field", "jarjar")), Occur.MustNot);
+        inner4.Add(MatchAllDocsQuery.Instance, Occur.Should);
+        inner3.Add(inner4.Build(), Occur.Must);
+        inner2.Add(inner3.Build(), Occur.Should);
+        expected.Add(inner1.Build(), Occur.Should);
+        expected.Add(inner2.Build(), Occur.Should);
         AssertEquals(expected.Build(), Parse("(star wars) | (empire | (strikes back -jarjar))"));
         AssertEquals(expected.Build(), Parse("(star + wars) |(empire | (strikes + back -jarjar) () )"));
         AssertEquals(expected.Build(), Parse("(star + | wars |) | --(--empire | + --(strikes + | --back + -jarjar) \"\" ) \""));
@@ -421,15 +421,15 @@ public class TestSimpleQueryParser : LuceneTestCase
         BooleanQuery.Builder inner1 = new BooleanQuery.Builder();
         BooleanQuery.Builder inner2 = new BooleanQuery.Builder();
         BooleanQuery.Builder inner3 = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "star")), Occur.MUST);
-        inner1.Add(new TermQuery(new Term("field", "wars")), Occur.SHOULD);
-        inner3.Add(new TermQuery(new Term("field", "empire")), Occur.SHOULD);
-        inner3.Add(new TermQuery(new Term("field", "strikes")), Occur.SHOULD);
-        inner2.Add(inner3.Build(), Occur.MUST);
-        inner2.Add(new TermQuery(new Term("field", "back")), Occur.MUST);
-        inner2.Add(new TermQuery(new Term("field", "jar+|jar")), Occur.MUST);
-        inner1.Add(inner2.Build(), Occur.SHOULD);
-        expected.Add(inner1.Build(), Occur.MUST);
+        expected.Add(new TermQuery(new Term("field", "star")), Occur.Must);
+        inner1.Add(new TermQuery(new Term("field", "wars")), Occur.Should);
+        inner3.Add(new TermQuery(new Term("field", "empire")), Occur.Should);
+        inner3.Add(new TermQuery(new Term("field", "strikes")), Occur.Should);
+        inner2.Add(inner3.Build(), Occur.Must);
+        inner2.Add(new TermQuery(new Term("field", "back")), Occur.Must);
+        inner2.Add(new TermQuery(new Term("field", "jar+|jar")), Occur.Must);
+        inner1.Add(inner2.Build(), Occur.Should);
+        expected.Add(inner1.Build(), Occur.Must);
         AssertEquals(expected.Build(), Parse("star (wars | (empire | strikes back jar\\+\\|jar))"));
         AssertEquals(expected.Build(), Parse("star + (wars |(empire | strikes + back jar\\+\\|jar) () )"));
         AssertEquals(expected.Build(), Parse("star + (| wars | | --(--empire | + --strikes + | --back + jar\\+\\|jar) \"\" ) \""));
@@ -446,10 +446,10 @@ public class TestSimpleQueryParser : LuceneTestCase
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
         Query field0 = new TermQuery(new Term("field0", "foo"));
         field0 = new BoostQuery(field0, 5F);
-        expected.Add(field0, Occur.SHOULD);
+        expected.Add(field0, Occur.Should);
         Query field1 = new TermQuery(new Term("field1", "foo"));
         field1 = new BoostQuery(field1, 10F);
-        expected.Add(field1, Occur.SHOULD);
+        expected.Add(field1, Occur.Should);
         Analyzer analyzer = new MockAnalyzer(Random());
         SimpleQueryParser parser = new SimpleQueryParser(analyzer, weights);
         AssertEquals(expected.Build(), parser.Parse("foo"));
@@ -467,19 +467,19 @@ public class TestSimpleQueryParser : LuceneTestCase
         BooleanQuery.Builder foo = new BooleanQuery.Builder();
         Query field0 = new TermQuery(new Term("field0", "foo"));
         field0 = new BoostQuery(field0, 5F);
-        foo.Add(field0, Occur.SHOULD);
+        foo.Add(field0, Occur.Should);
         Query field1 = new TermQuery(new Term("field1", "foo"));
         field1 = new BoostQuery(field1, 10F);
-        foo.Add(field1, Occur.SHOULD);
-        expected.Add(foo.Build(), Occur.SHOULD);
+        foo.Add(field1, Occur.Should);
+        expected.Add(foo.Build(), Occur.Should);
         BooleanQuery.Builder bar = new BooleanQuery.Builder();
         field0 = new TermQuery(new Term("field0", "bar"));
         field0 = new BoostQuery(field0, 5F);
-        bar.Add(field0, Occur.SHOULD);
+        bar.Add(field0, Occur.Should);
         field1 = new TermQuery(new Term("field1", "bar"));
         field1 = new BoostQuery(field1, 10F);
-        bar.Add(field1, Occur.SHOULD);
-        expected.Add(bar.Build(), Occur.SHOULD);
+        bar.Add(field1, Occur.Should);
+        expected.Add(bar.Build(), Occur.Should);
         Analyzer analyzer = new MockAnalyzer(Random());
         SimpleQueryParser parser = new SimpleQueryParser(analyzer, weights);
         AssertEquals(expected.Build(), parser.Parse("foo|bar"));
@@ -490,7 +490,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     /// </summary>
     private Query ParseKeyword(string text, int flags)
     {
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Keyword, false);
         SimpleQueryParser parser = new SimpleQueryParser(analyzer, Collections.SingletonMap("field", 1F), flags);
         return parser.Parse(text);
     }
@@ -501,7 +501,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestDisablePhrase()
     {
         Query expected = new TermQuery(new Term("field", "\"test\""));
-        AssertEquals(expected, ParseKeyword("\"test\"", ~PHRASE_OPERATOR));
+        AssertEquals(expected, ParseKeyword("\"test\"", ~PhraseOperator));
     }
 
     /// <summary>
@@ -510,7 +510,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestDisablePrefix()
     {
         Query expected = new TermQuery(new Term("field", "test*"));
-        AssertEquals(expected, ParseKeyword("test*", ~PREFIX_OPERATOR));
+        AssertEquals(expected, ParseKeyword("test*", ~PrefixOperator));
     }
 
     /// <summary>
@@ -519,9 +519,9 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestDisableAND()
     {
         Query expected = new TermQuery(new Term("field", "foo+bar"));
-        AssertEquals(expected, ParseKeyword("foo+bar", ~AND_OPERATOR));
+        AssertEquals(expected, ParseKeyword("foo+bar", ~AndOperator));
         expected = new TermQuery(new Term("field", "+foo+bar"));
-        AssertEquals(expected, ParseKeyword("+foo+bar", ~AND_OPERATOR));
+        AssertEquals(expected, ParseKeyword("+foo+bar", ~AndOperator));
     }
 
     /// <summary>
@@ -530,9 +530,9 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestDisableOR()
     {
         Query expected = new TermQuery(new Term("field", "foo|bar"));
-        AssertEquals(expected, ParseKeyword("foo|bar", ~OR_OPERATOR));
+        AssertEquals(expected, ParseKeyword("foo|bar", ~OrOperator));
         expected = new TermQuery(new Term("field", "|foo|bar"));
-        AssertEquals(expected, ParseKeyword("|foo|bar", ~OR_OPERATOR));
+        AssertEquals(expected, ParseKeyword("|foo|bar", ~OrOperator));
     }
 
     /// <summary>
@@ -541,7 +541,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestDisableNOT()
     {
         Query expected = new TermQuery(new Term("field", "-foo"));
-        AssertEquals(expected, ParseKeyword("-foo", ~NOT_OPERATOR));
+        AssertEquals(expected, ParseKeyword("-foo", ~NotOperator));
     }
 
     /// <summary>
@@ -550,9 +550,9 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestDisablePrecedence()
     {
         Query expected = new TermQuery(new Term("field", "(foo)"));
-        AssertEquals(expected, ParseKeyword("(foo)", ~PRECEDENCE_OPERATORS));
+        AssertEquals(expected, ParseKeyword("(foo)", ~PrecedenceOperators));
         expected = new TermQuery(new Term("field", ")foo("));
-        AssertEquals(expected, ParseKeyword(")foo(", ~PRECEDENCE_OPERATORS));
+        AssertEquals(expected, ParseKeyword(")foo(", ~PrecedenceOperators));
     }
 
     /// <summary>
@@ -561,34 +561,34 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestDisableEscape()
     {
         Query expected = new TermQuery(new Term("field", "foo\\bar"));
-        AssertEquals(expected, ParseKeyword("foo\\bar", ~ESCAPE_OPERATOR));
-        AssertEquals(expected, ParseKeyword("(foo\\bar)", ~ESCAPE_OPERATOR));
-        AssertEquals(expected, ParseKeyword("\"foo\\bar\"", ~ESCAPE_OPERATOR));
+        AssertEquals(expected, ParseKeyword("foo\\bar", ~EscapeOperator));
+        AssertEquals(expected, ParseKeyword("(foo\\bar)", ~EscapeOperator));
+        AssertEquals(expected, ParseKeyword("\"foo\\bar\"", ~EscapeOperator));
     }
 
     public virtual void TestDisableWhitespace()
     {
         Query expected = new TermQuery(new Term("field", "foo foo"));
-        AssertEquals(expected, ParseKeyword("foo foo", ~WHITESPACE_OPERATOR));
+        AssertEquals(expected, ParseKeyword("foo foo", ~WhitespaceOperator));
         expected = new TermQuery(new Term("field", " foo foo\n "));
-        AssertEquals(expected, ParseKeyword(" foo foo\n ", ~WHITESPACE_OPERATOR));
+        AssertEquals(expected, ParseKeyword(" foo foo\n ", ~WhitespaceOperator));
         expected = new TermQuery(new Term("field", "\t\tfoo foo foo"));
-        AssertEquals(expected, ParseKeyword("\t\tfoo foo foo", ~WHITESPACE_OPERATOR));
+        AssertEquals(expected, ParseKeyword("\t\tfoo foo foo", ~WhitespaceOperator));
     }
 
     public virtual void TestDisableFuzziness()
     {
         Query expected = new TermQuery(new Term("field", "foo~1"));
-        AssertEquals(expected, ParseKeyword("foo~1", ~FUZZY_OPERATOR));
+        AssertEquals(expected, ParseKeyword("foo~1", ~FuzzyOperator));
     }
 
     public virtual void TestDisableSlop()
     {
         PhraseQuery expectedPhrase = new PhraseQuery("field", "foo", "bar");
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(expectedPhrase, Occur.MUST);
-        expected.Add(new TermQuery(new Term("field", "~2")), Occur.MUST);
-        AssertEquals(expected.Build(), Parse("\"foo bar\"~2", ~NEAR_OPERATOR));
+        expected.Add(expectedPhrase, Occur.Must);
+        expected.Add(new TermQuery(new Term("field", "~2")), Occur.Must);
+        AssertEquals(expected.Build(), Parse("\"foo bar\"~2", ~NearOperator));
     }
 
     // we aren't supposed to barf on any input...
@@ -639,8 +639,8 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestStarBecomesMatchAll()
     {
         Query q = Parse("*");
-        AssertEquals(q, MatchAllDocsQuery.INSTANCE);
+        AssertEquals(q, MatchAllDocsQuery.Instance);
         q = Parse(" *   ");
-        AssertEquals(q, MatchAllDocsQuery.INSTANCE);
+        AssertEquals(q, MatchAllDocsQuery.Instance);
     }
 }

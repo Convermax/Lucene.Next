@@ -19,21 +19,21 @@ public class TestBayesianScoreQuery : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig());
         // doc0: high tf for "alpha"
         Document doc0 = new Document();
-        doc0.Add(new TextField("body", "alpha alpha alpha alpha alpha beta", Field.Store.NO));
+        doc0.Add(new TextField("body", "alpha alpha alpha alpha alpha beta", Field.Store.No));
         writer.AddDocument(doc0);
         // doc1: low tf for "alpha"
         Document doc1 = new Document();
-        doc1.Add(new TextField("body", "alpha gamma delta epsilon", Field.Store.NO));
+        doc1.Add(new TextField("body", "alpha gamma delta epsilon", Field.Store.No));
         writer.AddDocument(doc1);
         // doc2: no "alpha"
         Document doc2 = new Document();
-        doc2.Add(new TextField("body", "beta gamma delta epsilon zeta", Field.Store.NO));
+        doc2.Add(new TextField("body", "beta gamma delta epsilon zeta", Field.Store.No));
         writer.AddDocument(doc2);
         // Filler docs for meaningful IDF
         for (int i = 0; i < 50; i++)
         {
             Document filler = new Document();
-            filler.Add(new TextField("body", "filler content number " + i, Field.Store.NO));
+            filler.Add(new TextField("body", "filler content number " + i, Field.Store.No));
             writer.AddDocument(filler);
         }
 
@@ -82,7 +82,7 @@ public class TestBayesianScoreQuery : LuceneTestCase
     public virtual void TestMultiTermQueryRankingPreserved()
     {
         // Multi-term BooleanQuery
-        BooleanQuery bm25Query = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "alpha")), Occur.SHOULD).Add(new TermQuery(new Term("body", "beta")), Occur.SHOULD).Build();
+        BooleanQuery bm25Query = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "alpha")), Occur.Should).Add(new TermQuery(new Term("body", "beta")), Occur.Should).Build();
         ScoreDoc[] bm25Hits = searcher.Search(bm25Query, 10).scoreDocs;
         // Wrap with BayesianScoreQuery
         BayesianScoreQuery bsq = new BayesianScoreQuery(bm25Query, 0.3F, 8.0F);
@@ -128,7 +128,7 @@ public class TestBayesianScoreQuery : LuceneTestCase
         Query q = new TermQuery(new Term("body", "alpha"));
         ExpectThrows(typeof(ArgumentException), () => new BayesianScoreQuery(q, -1F, 5F));
         ExpectThrows(typeof(ArgumentException), () => new BayesianScoreQuery(q, 0F, 5F));
-        ExpectThrows(typeof(ArgumentException), () => new BayesianScoreQuery(q, Float.POSITIVE_INFINITY, 5F));
+        ExpectThrows(typeof(ArgumentException), () => new BayesianScoreQuery(q, Float.PositiveInfinity, 5F));
         ExpectThrows(typeof(ArgumentException), () => new BayesianScoreQuery(q, 1F, Float.NaN));
     }
 
@@ -159,7 +159,7 @@ public class TestBayesianScoreQuery : LuceneTestCase
     {
         Query inner = new TermQuery(new Term("body", "alpha"));
         BayesianScoreQuery bsq = new BayesianScoreQuery(inner, 0.5F, 5.0F);
-        Weight w = searcher.CreateWeight(searcher.Rewrite(bsq), ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(bsq), ScoreMode.Complete, 1);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
         // doc0 matches
         Explanation expl = w.Explain(context, 0);
@@ -199,14 +199,14 @@ public class TestBayesianScoreQuery : LuceneTestCase
     {
         Query inner = new TermQuery(new Term("body", "alpha"));
         BayesianScoreQuery bsq = new BayesianScoreQuery(inner, 0.5F, 5.0F);
-        Weight w = searcher.CreateWeight(searcher.Rewrite(bsq), ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(bsq), ScoreMode.Complete, 1);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
         // BayesianScoreQuery only transforms scores; matching docs are unchanged.
         // count() should delegate to the inner weight.
         int count = w.Count(context);
         AssertEquals(2, count);
         // Verify it matches the inner query's count
-        Weight innerW = searcher.CreateWeight(inner, ScoreMode.COMPLETE, 1);
+        Weight innerW = searcher.CreateWeight(inner, ScoreMode.Complete, 1);
         AssertEquals(innerW.Count(context), count);
     }
 
@@ -215,7 +215,7 @@ public class TestBayesianScoreQuery : LuceneTestCase
         // When scoreMode.needsScores() == false, createWeight returns innerWeight directly
         Query inner = new TermQuery(new Term("body", "alpha"));
         BayesianScoreQuery bsq = new BayesianScoreQuery(inner, 0.5F, 5.0F);
-        Weight w = searcher.CreateWeight(searcher.Rewrite(bsq), ScoreMode.COMPLETE_NO_SCORES, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(bsq), ScoreMode.CompleteNoScores, 1);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
         // Should delegate to inner weight's count
         int count = w.Count(context);
@@ -288,7 +288,7 @@ public class TestBayesianScoreQuery : LuceneTestCase
     {
         Query inner = new TermQuery(new Term("body", "alpha"));
         BayesianScoreQuery bsq = new BayesianScoreQuery(inner, 0.5F, 3.0F, 0.05F);
-        Weight w = searcher.CreateWeight(searcher.Rewrite(bsq), ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(bsq), ScoreMode.Complete, 1);
         LeafReaderContext ctx = searcher.GetIndexReader().Leaves()[0];
         Explanation expl = w.Explain(ctx, 0);
         AssertTrue("should match", expl.IsMatch());
@@ -338,7 +338,7 @@ public class TestBayesianScoreQuery : LuceneTestCase
         for (int i = 0; i < 20; i++)
         {
             Document doc = new Document();
-            doc.Add(new TextField("body", "license header boilerplate sharedprefix topic" + i, Field.Store.NO));
+            doc.Add(new TextField("body", "license header boilerplate sharedprefix topic" + i, Field.Store.No));
             writer.AddDocument(doc);
         }
 

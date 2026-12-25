@@ -10,25 +10,25 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
 {
     private Analyzer tokenized;
     private Analyzer keyword;
-    private static SparseFixedBitSet DECIMAL_DIGIT_CODEPOINTS;
+    private static SparseFixedBitSet DecimalDigitCodepoints;
     public TestDecimalDigitFilter()
     {
-        DECIMAL_DIGIT_CODEPOINTS = new SparseFixedBitSet(Character.MaxCodePoint);
+        DecimalDigitCodepoints = new SparseFixedBitSet(Character.MaxCodePoint);
         for (int codepoint = Character.MinCodePoint; codepoint < Character.MaxCodePoint; codepoint++)
         {
             if (Character.IsDigit(codepoint))
             {
-                DECIMAL_DIGIT_CODEPOINTS.Set(codepoint);
+                DecimalDigitCodepoints.Set(codepoint);
             }
         }
 
-        if (Asserts.Enabled && !(0 < DECIMAL_DIGIT_CODEPOINTS.Cardinality()))
+        if (Asserts.Enabled && !(0 < DecimalDigitCodepoints.Cardinality()))
             throw new InvalidOperationException("0<DECIMAL_DIGIT_CODEPOINTS.Cardinality()");
     }
 
     public void Destroy_DECIMAL_DIGIT_CODEPOINTS()
     {
-        DECIMAL_DIGIT_CODEPOINTS = null;
+        DecimalDigitCodepoints = null;
     }
 
     public override void SetUp()
@@ -42,7 +42,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new DecimalDigitFilter(tokenizer));
         }
     }
@@ -125,7 +125,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
     {
         // sanity check
         int numCodePointsChecked = 0;
-        for (int codepoint = DECIMAL_DIGIT_CODEPOINTS.NextSetBit(0); codepoint != DocIdSetIterator.NO_MORE_DOCS; codepoint = DECIMAL_DIGIT_CODEPOINTS.NextSetBit(codepoint + 1))
+        for (int codepoint = DecimalDigitCodepoints.NextSetBit(0); codepoint != DocIdSetIterator.NoMoreDocs; codepoint = DecimalDigitCodepoints.NextSetBit(codepoint + 1))
         {
             if (Asserts.Enabled && !Character.IsDigit(codepoint))
                 throw new InvalidOperationException("Character.IsDigit(codepoint)");
@@ -147,7 +147,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
             numCodePointsChecked++;
         }
 
-        if (Asserts.Enabled && !(DECIMAL_DIGIT_CODEPOINTS.Cardinality() == numCodePointsChecked))
+        if (Asserts.Enabled && !(DecimalDigitCodepoints.Cardinality() == numCodePointsChecked))
             throw new InvalidOperationException("DECIMAL_DIGIT_CODEPOINTS.Cardinality()==numCodePointsChecked");
     }
 
@@ -164,7 +164,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        CheckRandomData(Random(), tokenized, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), tokenized, 200 * RandomMultiplier);
     }
 
     /// <summary>
@@ -172,8 +172,8 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
     /// </summary>
     public static int GetRandomDecimalDigit(Random r)
     {
-        int approx = TestUtil.NextInt(r, 0, DECIMAL_DIGIT_CODEPOINTS.Length() - 1);
-        if (DECIMAL_DIGIT_CODEPOINTS[approx])
+        int approx = TestUtil.NextInt(r, 0, DecimalDigitCodepoints.Length() - 1);
+        if (DecimalDigitCodepoints[approx])
         {
             // lucky guess
             if (Asserts.Enabled && !Character.IsDigit(approx))
@@ -182,19 +182,19 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         }
 
         // seek up and down for closest set bit
-        int lower = DECIMAL_DIGIT_CODEPOINTS.PrevSetBit(approx);
-        int higher = DECIMAL_DIGIT_CODEPOINTS.NextSetBit(approx);
+        int lower = DecimalDigitCodepoints.PrevSetBit(approx);
+        int higher = DecimalDigitCodepoints.NextSetBit(approx);
         // sanity check edge cases
         if (lower < 0)
         {
-            if (Asserts.Enabled && !(higher != DocIdSetIterator.NO_MORE_DOCS))
+            if (Asserts.Enabled && !(higher != DocIdSetIterator.NoMoreDocs))
                 throw new InvalidOperationException("higher!=DocIdSetIterator.NO_MORE_DOCS");
             if (Asserts.Enabled && !Character.IsDigit(higher))
                 throw new InvalidOperationException("Character.IsDigit(higher)");
             return higher;
         }
 
-        if (higher == DocIdSetIterator.NO_MORE_DOCS)
+        if (higher == DocIdSetIterator.NoMoreDocs)
         {
             if (Asserts.Enabled && !(0 <= lower))
                 throw new InvalidOperationException("0<=lower");

@@ -43,7 +43,7 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class CombinedFieldQuery : Query, IAccountable
 {
-    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(CombinedFieldQuery));
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(CombinedFieldQuery));
     /// <summary>
     /// A builder for <see cref="CombinedFieldQuery"/>.
     /// </summary>
@@ -133,7 +133,7 @@ public sealed class CombinedFieldQuery : Query, IAccountable
             fieldTerms[pos++] = new Term(field, term);
         }
 
-        this.ramBytesUsed = BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(fieldAndWeights) + RamUsageEstimator.SizeOfObject(fieldTerms) + RamUsageEstimator.SizeOfObject(term);
+        this.ramBytesUsed = BaseRamBytes + RamUsageEstimator.SizeOfObject(fieldAndWeights) + RamUsageEstimator.SizeOfObject(fieldTerms) + RamUsageEstimator.SizeOfObject(term);
     }
 
     public override string ToString(string field)
@@ -197,7 +197,7 @@ public sealed class CombinedFieldQuery : Query, IAccountable
         Term[] selectedTerms = Arrays.Stream(fieldTerms).Filter((t) => visitor.AcceptField(t.Field())).ToArray();
         if (selectedTerms.Length > 0)
         {
-            QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
+            QueryVisitor v = visitor.GetSubVisitor(Occur.Should, this);
             v.ConsumeTerms(this, selectedTerms);
         }
     }
@@ -208,7 +208,7 @@ public sealed class CombinedFieldQuery : Query, IAccountable
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         foreach (Term term in fieldTerms)
         {
-            bq.Add(new TermQuery(term), Occur.SHOULD);
+            bq.Add(new TermQuery(term), Occur.Should);
         }
 
         return bq.Build();
@@ -225,7 +225,7 @@ public sealed class CombinedFieldQuery : Query, IAccountable
         {
             // rewrite to a simple disjunction if the score is not needed.
             Query bq = RewriteToBoolean();
-            return searcher.Rewrite(bq).CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, boost);
+            return searcher.Rewrite(bq).CreateWeight(searcher, ScoreMode.CompleteNoScores, boost);
         }
     }
 
@@ -315,7 +315,7 @@ public sealed class CombinedFieldQuery : Query, IAccountable
 
         public override IMatches Matches(LeafReaderContext context, int doc)
         {
-            Weight weight = searcher.Rewrite(this.pclass.RewriteToBoolean()).CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+            Weight weight = searcher.Rewrite(this.pclass.RewriteToBoolean()).CreateWeight(searcher, ScoreMode.Complete, 1F);
             return weight.Matches(context, doc);
         }
 
@@ -353,7 +353,7 @@ public sealed class CombinedFieldQuery : Query, IAccountable
                 {
                     TermsEnum termsEnum = context.Reader().Terms(this.pclass.fieldTerms[i].Field()).GetEnumerator();
                     termsEnum.SeekExact(this.pclass.fieldTerms[i].Bytes(), state);
-                    PostingsEnum postingsEnum = termsEnum.Postings(null, PostingsEnum.FREQS);
+                    PostingsEnum postingsEnum = termsEnum.Postings(null, PostingsEnum.Freqs);
                     iterators.Add(postingsEnum);
                     fields.Add(this.pclass.fieldAndWeights[this.pclass.fieldTerms[i].Field()]);
                     cost += postingsEnum.Cost();

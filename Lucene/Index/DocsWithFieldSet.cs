@@ -9,7 +9,7 @@ namespace Lucene.Index;
 /// </summary>
 public sealed class DocsWithFieldSet : DocIdSet
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(DocsWithFieldSet));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(DocsWithFieldSet));
     private FixedBitSet set;
     private int cardinality = 0;
     private int lastDocId = -1;
@@ -90,7 +90,7 @@ public sealed class DocsWithFieldSet : DocIdSet
 
     public override long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + (set == null ? 0 : set.RamBytesUsed());
+        return BaseRamBytesUsed + (set == null ? 0 : set.RamBytesUsed());
     }
 
     public override DocIdSetIterator GetEnumerator()

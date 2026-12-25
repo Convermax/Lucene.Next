@@ -25,7 +25,7 @@ public class SimpleMergedSegmentWarmer /*: Lucene.Index.IndexWriter.IndexReaderW
         int normsCount = 0;
         foreach (FieldInfo info in reader.GetFieldInfos())
         {
-            if (info.GetIndexOptions() != IndexOptions.NONE)
+            if (info.GetIndexOptions() != IndexOptions.None)
             {
                 reader.Terms(info.name);
                 indexedCount++;
@@ -36,26 +36,26 @@ public class SimpleMergedSegmentWarmer /*: Lucene.Index.IndexWriter.IndexReaderW
                 }
             }
 
-            if (info.GetDocValuesType() != DocValuesType.NONE)
+            if (info.GetDocValuesType() != DocValuesType.None)
             {
                 switch (info.GetDocValuesType())
                 {
-                    case DocValuesType.NUMERIC:
+                    case DocValuesType.Numeric:
                         reader.GetNumericDocValues(info.name);
                         break;
-                    case DocValuesType.BINARY:
+                    case DocValuesType.Binary:
                         reader.GetBinaryDocValues(info.name);
                         break;
-                    case DocValuesType.SORTED:
+                    case DocValuesType.Sorted:
                         reader.GetSortedDocValues(info.name);
                         break;
-                    case DocValuesType.SORTED_NUMERIC:
+                    case DocValuesType.SortedNumeric:
                         reader.GetSortedNumericDocValues(info.name);
                         break;
-                    case DocValuesType.SORTED_SET:
+                    case DocValuesType.SortedSet:
                         reader.GetSortedSetDocValues(info.name);
                         break;
-                    case DocValuesType.NONE:
+                    case DocValuesType.None:
                     default:
                         // unknown dv type
                         if (Asserts.Enabled && !false)

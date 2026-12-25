@@ -28,39 +28,39 @@ namespace Lucene.Analysis.Path;
 [IgnoreRandomChains(reason: "broken offsets")]
 public class ReversePathHierarchyTokenizer : Tokenizer
 {
-    public ReversePathHierarchyTokenizer() : this(DEFAULT_BUFFER_SIZE, DEFAULT_DELIMITER, DEFAULT_DELIMITER, DEFAULT_SKIP)
+    public ReversePathHierarchyTokenizer() : this(DefaultBufferSize, DefaultDelimiter, DefaultDelimiter, DefaultSkip)
     {
     }
 
-    public ReversePathHierarchyTokenizer(int skip) : this(DEFAULT_BUFFER_SIZE, DEFAULT_DELIMITER, DEFAULT_DELIMITER, skip)
+    public ReversePathHierarchyTokenizer(int skip) : this(DefaultBufferSize, DefaultDelimiter, DefaultDelimiter, skip)
     {
     }
 
-    public ReversePathHierarchyTokenizer(int bufferSize, char delimiter) : this(bufferSize, delimiter, delimiter, DEFAULT_SKIP)
+    public ReversePathHierarchyTokenizer(int bufferSize, char delimiter) : this(bufferSize, delimiter, delimiter, DefaultSkip)
     {
     }
 
-    public ReversePathHierarchyTokenizer(char delimiter, char replacement) : this(DEFAULT_BUFFER_SIZE, delimiter, replacement, DEFAULT_SKIP)
+    public ReversePathHierarchyTokenizer(char delimiter, char replacement) : this(DefaultBufferSize, delimiter, replacement, DefaultSkip)
     {
     }
 
-    public ReversePathHierarchyTokenizer(int bufferSize, char delimiter, char replacement) : this(bufferSize, delimiter, replacement, DEFAULT_SKIP)
+    public ReversePathHierarchyTokenizer(int bufferSize, char delimiter, char replacement) : this(bufferSize, delimiter, replacement, DefaultSkip)
     {
     }
 
-    public ReversePathHierarchyTokenizer(char delimiter, int skip) : this(DEFAULT_BUFFER_SIZE, delimiter, delimiter, skip)
+    public ReversePathHierarchyTokenizer(char delimiter, int skip) : this(DefaultBufferSize, delimiter, delimiter, skip)
     {
     }
 
-    public ReversePathHierarchyTokenizer(char delimiter, char replacement, int skip) : this(DEFAULT_BUFFER_SIZE, delimiter, replacement, skip)
+    public ReversePathHierarchyTokenizer(char delimiter, char replacement, int skip) : this(DefaultBufferSize, delimiter, replacement, skip)
     {
     }
 
-    public ReversePathHierarchyTokenizer(AttributeFactory factory, char delimiter, char replacement, int skip) : this(factory, DEFAULT_BUFFER_SIZE, delimiter, replacement, skip)
+    public ReversePathHierarchyTokenizer(AttributeFactory factory, char delimiter, char replacement, int skip) : this(factory, DefaultBufferSize, delimiter, replacement, skip)
     {
     }
 
-    public ReversePathHierarchyTokenizer(int bufferSize, char delimiter, char replacement, int skip) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, bufferSize, delimiter, replacement, skip)
+    public ReversePathHierarchyTokenizer(int bufferSize, char delimiter, char replacement, int skip) : this(DefaultTokenAttributeFactory, bufferSize, delimiter, replacement, skip)
     {
     }
 
@@ -88,9 +88,9 @@ public class ReversePathHierarchyTokenizer : Tokenizer
         delimiterPositions = new IntArrayList(bufferSize / 10);
     }
 
-    private static readonly int DEFAULT_BUFFER_SIZE = 1024;
-    public static readonly char DEFAULT_DELIMITER = '/';
-    public static readonly int DEFAULT_SKIP = 0;
+    private static readonly int DefaultBufferSize = 1024;
+    public static readonly char DefaultDelimiter = '/';
+    public static readonly int DefaultSkip = 0;
     private readonly char delimiter;
     private readonly char replacement;
     private readonly int skip;

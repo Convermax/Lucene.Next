@@ -34,8 +34,8 @@ namespace Lucene.Analysis.En;
 /// </summary>
 public abstract class AbstractWordsFileFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
-    public static readonly string FORMAT_WORDSET = "wordset";
-    public static readonly string FORMAT_SNOWBALL = "snowball";
+    public static readonly string FormatWordset = "wordset";
+    public static readonly string FormatSnowball = "snowball";
     private CharArraySet words;
     private readonly string wordFiles;
     private readonly string format;
@@ -54,7 +54,7 @@ public abstract class AbstractWordsFileFilterFactory : TokenFilterFactory, IReso
     public AbstractWordsFileFilterFactory(Dictionary<string, string> args) : base(args)
     {
         wordFiles = Get(args, "words");
-        format = Get(args, "format", null == wordFiles ? null : FORMAT_WORDSET);
+        format = Get(args, "format", null == wordFiles ? null : FormatWordset);
         ignoreCase = GetBoolean(args, "ignoreCase", false);
         if (!args.IsEmpty())
         {
@@ -69,11 +69,11 @@ public abstract class AbstractWordsFileFilterFactory : TokenFilterFactory, IReso
     {
         if (wordFiles != null)
         {
-            if (FORMAT_WORDSET.EqualsIgnoreCase(format))
+            if (FormatWordset.EqualsIgnoreCase(format))
             {
                 words = GetWordSet(loader, wordFiles, ignoreCase);
             }
-            else if (FORMAT_SNOWBALL.EqualsIgnoreCase(format))
+            else if (FormatSnowball.EqualsIgnoreCase(format))
             {
                 words = GetSnowballWordSet(loader, wordFiles, ignoreCase);
             }

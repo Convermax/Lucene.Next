@@ -6,7 +6,7 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
 {
     public virtual void TestPollFromSameThread()
     {
-        ConcurrentApproximatePriorityQueue<int> pq = new ConcurrentApproximatePriorityQueue<int>(TestUtil.NextInt(Random(), ConcurrentApproximatePriorityQueue<int>.MIN_CONCURRENCY, ConcurrentApproximatePriorityQueue<int>.MAX_CONCURRENCY));
+        ConcurrentApproximatePriorityQueue<int> pq = new ConcurrentApproximatePriorityQueue<int>(TestUtil.NextInt(Random(), ConcurrentApproximatePriorityQueue<int>.MinConcurrency, ConcurrentApproximatePriorityQueue<int>.MaxConcurrency));
         pq.Add(3, 3);
         pq.Add(10, 10);
         pq.Add(7, 7);
@@ -18,7 +18,7 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
 
     public virtual void TestPollFromDifferentThread()
     {
-        ConcurrentApproximatePriorityQueue<int> pq = new ConcurrentApproximatePriorityQueue<int>(TestUtil.NextInt(Random(), ConcurrentApproximatePriorityQueue<int>.MIN_CONCURRENCY, ConcurrentApproximatePriorityQueue<int>.MAX_CONCURRENCY));
+        ConcurrentApproximatePriorityQueue<int> pq = new ConcurrentApproximatePriorityQueue<int>(TestUtil.NextInt(Random(), ConcurrentApproximatePriorityQueue<int>.MinConcurrency, ConcurrentApproximatePriorityQueue<int>.MaxConcurrency));
         pq.Add(3, 3);
         pq.Add(10, 10);
         pq.Add(7, 7);
@@ -47,7 +47,7 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
     public virtual void TestCurrentLockIsBusy()
     {
         // This test needs a concurrency of 2 or more.
-        ConcurrentApproximatePriorityQueue<int> pq = new ConcurrentApproximatePriorityQueue<int>(TestUtil.NextInt(Random(), 2, ConcurrentApproximatePriorityQueue<int>.MAX_CONCURRENCY));
+        ConcurrentApproximatePriorityQueue<int> pq = new ConcurrentApproximatePriorityQueue<int>(TestUtil.NextInt(Random(), 2, ConcurrentApproximatePriorityQueue<int>.MaxConcurrency));
         pq.Add(3, 3);
         CountDownLatch takeLock = new CountDownLatch(1);
         CountDownLatch releaseLock = new CountDownLatch(1);

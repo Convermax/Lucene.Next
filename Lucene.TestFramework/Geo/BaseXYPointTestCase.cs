@@ -16,7 +16,7 @@ namespace Lucene.Tests.Geo;
 
 public abstract class BaseXYPointTestCase : LuceneTestCase
 {
-    protected static readonly string FIELD_NAME = "point";
+    protected static readonly string FieldName = "point";
     protected virtual float NextX()
     {
         return ShapeTestUtil.NextFloat(Random());
@@ -400,7 +400,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             {
                 // Some docs don't have a point:
                 ys[docID] = float.NaN;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " is missing");
                 }
@@ -422,7 +422,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
 
                 // Fully identical point:
                 ys[docID] = xs[oldDocID];
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " y=" + y + " x=" + xs[docID] + " (same x/y as doc=" + oldDocID + ")");
                 }
@@ -431,7 +431,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             {
                 xs[docID] = NextX();
                 haveRealDoc = true;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " y=" + y + " x=" + xs[docID]);
                 }
@@ -457,7 +457,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             {
                 // Some docs don't have a point:
                 ys[docID] = float.NaN;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " is missing");
                 }
@@ -479,7 +479,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
 
                 // Fully identical point:
                 ys[docID] = ys[oldDocID];
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " y=" + ys[docID] + " x=" + theX + " (same X/y as doc=" + oldDocID + ")");
                 }
@@ -488,7 +488,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             {
                 ys[docID] = NextY();
                 haveRealDoc = true;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  doc=" + docID + " y=" + ys[docID] + " x=" + theX);
                 }
@@ -518,12 +518,12 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             Document doc = new Document();
             xs[2 * id] = NextX();
             ys[2 * id] = NextY();
-            doc.Add(new StringField("id", "" + id, Field.Store.YES));
-            AddPointToDoc(FIELD_NAME, doc, xs[2 * id], ys[2 * id]);
+            doc.Add(new StringField("id", "" + id, Field.Store.Yes));
+            AddPointToDoc(FieldName, doc, xs[2 * id], ys[2 * id]);
             xs[2 * id + 1] = NextX();
             ys[2 * id + 1] = NextY();
-            AddPointToDoc(FIELD_NAME, doc, xs[2 * id + 1], ys[2 * id + 1]);
-            if (VERBOSE)
+            AddPointToDoc(FieldName, doc, xs[2 * id + 1], ys[2 * id + 1]);
+            if (Verbose)
             {
                 JavaSystem.Out.Println("id=" + id);
                 JavaSystem.Out.Println("  x=" + xs[2 * id] + " y=" + ys[2 * id]);
@@ -546,12 +546,12 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         for (int iter = 0; iter < iters; iter++)
         {
             XYRectangle rect = NextBox();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " rect=" + rect);
             }
 
-            Query query = NewRectQuery(FIELD_NAME, rect.minX, rect.maxX, rect.minY, rect.maxY);
+            Query query = NewRectQuery(FieldName, rect.minX, rect.maxX, rect.minY, rect.maxY);
             FixedBitSet hits = SearchIndex(s, query, r.MaxDoc());
             bool fail = false;
             StoredFields storedFields = s.StoredFields();
@@ -607,14 +607,14 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     [Nightly]
     public virtual void TestRandomBig()
     {
-        AssumeFalse("Direct codec can OOME on this test", TestUtil.GetDocValuesFormat(FIELD_NAME).Equals("Direct"));
+        AssumeFalse("Direct codec can OOME on this test", TestUtil.GetDocValuesFormat(FieldName).Equals("Direct"));
         DoTestRandom(200000);
     }
 
     private void DoTestRandom(int count)
     {
         int numPoints = AtLeast(count);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numPoints=" + numPoints);
         }
@@ -629,7 +629,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             {
                 // Some docs don't have a point:
                 ys[id] = float.NaN;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  id=" + id + " is missing");
                 }
@@ -654,7 +654,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                     // Identical x to old point
                     ys[id] = ys[oldID];
                     xs[id] = NextX();
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  id=" + id + " x=" + xs[id] + " y=" + ys[id] + " (same x as doc=" + oldID + ")");
                     }
@@ -664,7 +664,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                     // Identical y to old point
                     ys[id] = NextY();
                     xs[id] = xs[oldID];
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  id=" + id + " x=" + xs[id] + " y=" + ys[id] + " (same y as doc=" + oldID + ")");
                     }
@@ -676,7 +676,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                     // Fully identical point:
                     xs[id] = xs[oldID];
                     ys[id] = ys[oldID];
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  id=" + id + " x=" + xs[id] + " y=" + ys[id] + " (same X/y as doc=" + oldID + ")");
                     }
@@ -687,7 +687,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 xs[id] = NextX();
                 ys[id] = NextY();
                 haveRealDoc = true;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  id=" + id + " x=" + xs[id] + " y=" + ys[id]);
                 }
@@ -764,14 +764,14 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             XYRectangle rect = NextBox();
-            Query query = NewRectQuery(FIELD_NAME, rect.minX, rect.maxX, rect.minY, rect.maxY);
-            if (VERBOSE)
+            Query query = NewRectQuery(FieldName, rect.minX, rect.maxX, rect.minY, rect.maxY);
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  query=" + query);
             }
@@ -850,7 +850,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
@@ -865,14 +865,14 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 radius = Random().NextFloat() * float.MaxValue / 2;
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
-                DecimalFormat df = new DecimalFormat("#,###.00", DecimalFormatSymbols.GetInstance(Locale.ENGLISH));
+                DecimalFormat df = new DecimalFormat("#,###.00", DecimalFormatSymbols.GetInstance(Locale.English));
                 JavaSystem.Out.Println("  radius = " + df.Format(radius));
             }
 
-            Query query = NewDistanceQuery(FIELD_NAME, centerX, centerY, radius);
-            if (VERBOSE)
+            Query query = NewDistanceQuery(FieldName, centerX, centerY, radius);
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  query=" + query);
             }
@@ -961,15 +961,15 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             // Polygon
             XYPolygon polygon = NextPolygon();
-            Query query = NewPolygonQuery(FIELD_NAME, polygon);
-            if (VERBOSE)
+            Query query = NewPolygonQuery(FieldName, polygon);
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  query=" + query);
             }
@@ -1049,16 +1049,16 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             // geometries
             XYGeometry[] geometries = NextGeometry();
-            Query query = NewGeometryQuery(FIELD_NAME, geometries);
+            Query query = NewGeometryQuery(FieldName, geometries);
             IComponent2D component2D = XYGeometry.Create(geometries);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  query=" + query);
             }
@@ -1106,11 +1106,11 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         for (int id = 0; id < xs.Length; id++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", "" + id, Field.Store.NO));
+            doc.Add(new StringField("id", "" + id, Field.Store.No));
             doc.Add(new NumericDocValuesField("id", id));
             if (float.IsNaN(xs[id]) == false && float.IsNaN(ys[id]) == false)
             {
-                AddPointToDoc(FIELD_NAME, doc, xs[id], ys[id]);
+                AddPointToDoc(FieldName, doc, xs[id], ys[id]);
             }
 
             w.AddDocument(doc);
@@ -1119,7 +1119,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 int idToDelete = Random().NextInt(id);
                 w.DeleteDocuments(new Term("id", "" + idToDelete));
                 deleted.Add(idToDelete);
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  delete id=" + idToDelete);
                 }
@@ -1209,7 +1209,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 }
 
                 Document doc = new Document();
-                AddPointToDoc(FIELD_NAME, doc, x, y);
+                AddPointToDoc(FieldName, doc, x, y);
                 w.AddDocument(doc);
             }
         }
@@ -1217,26 +1217,26 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r, false);
         // exact edge cases
-        AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minX, rect.maxX, rect.minY, rect.maxY)));
+        AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minX, rect.maxX, rect.minY, rect.maxY)));
         // expand 1 ulp in each direction if possible and test a slightly larger box!
         if (rect.minX != -float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, MathUtils.NextDown(rect.minX), rect.maxX, rect.minY, rect.maxY)));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, MathUtils.NextDown(rect.minX), rect.maxX, rect.minY, rect.maxY)));
         }
 
         if (rect.maxX != float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minX, MathUtils.NextUp(rect.maxX), rect.minY, rect.maxY)));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minX, MathUtils.NextUp(rect.maxX), rect.minY, rect.maxY)));
         }
 
         if (rect.minY != -float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minX, rect.maxX, MathUtils.NextDown(rect.minY), rect.maxY)));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minX, rect.maxX, MathUtils.NextDown(rect.minY), rect.maxY)));
         }
 
         if (rect.maxY != float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minX, rect.maxX, rect.minY, MathUtils.NextUp(rect.maxY))));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minX, rect.maxX, rect.minY, MathUtils.NextUp(rect.maxY))));
         }
 
         r.Dispose();
@@ -1310,7 +1310,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 }
             }
 
-            TopDocs topDocs = searcher.Search(NewDistanceQuery("field", x, y, radius), reader.MaxDoc(), Sort.INDEXORDER);
+            TopDocs topDocs = searcher.Search(NewDistanceQuery("field", x, y, radius), reader.MaxDoc(), Sort.Indexorder);
             JavaBitSet actual = new JavaBitSet();
             foreach (ScoreDoc doc in topDocs.scoreDocs)
             {
@@ -1352,7 +1352,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
 
         public override PointsWriter FieldsWriter(SegmentWriteState writeState)
         {
-            return new Lucene90PointsWriter(writeState, pointsInLeaf, BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP);
+            return new Lucene90PointsWriter(writeState, pointsInLeaf, BKDWriter.DefaultMaxMbSortInHeap);
         }
 
         public override PointsReader FieldsReader(SegmentReadState readState)
@@ -1524,7 +1524,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         for (int i = 0; i < Random().NextInt(10); ++i)
         {
             Document doc = new Document();
-            doc.Add(new StringField("string", Convert.ToString(i), Field.Store.NO));
+            doc.Add(new StringField("string", Convert.ToString(i), Field.Store.No));
             writer.AddDocument(doc);
         }
 

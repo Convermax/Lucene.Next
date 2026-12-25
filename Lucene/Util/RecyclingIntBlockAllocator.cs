@@ -16,7 +16,7 @@ public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
     private readonly int maxBufferedBlocks;
     private int freeBlocks = 0;
     private readonly Counter bytesUsed;
-    public static readonly int DEFAULT_BUFFERED_BLOCKS = 64;
+    public static readonly int DefaultBufferedBlocks = 64;
     /// <summary>
     /// Creates a new <see cref="Lucene.Util.RecyclingIntBlockAllocator"/>
     /// </summary>
@@ -40,10 +40,10 @@ public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
     }
 
     /// <summary>
-    /// Creates a new <see cref="Lucene.Util.RecyclingIntBlockAllocator"/> with a block size of <see cref="IntBlockPool.INT_BLOCK_SIZE"/>, upper buffered docs limit of <see cref="DEFAULT_BUFFERED_BLOCKS"/>
-    /// (<see cref="DEFAULT_BUFFERED_BLOCKS"/>).
+    /// Creates a new <see cref="Lucene.Util.RecyclingIntBlockAllocator"/> with a block size of <see cref="IntBlockPool.IntBlockSize"/>, upper buffered docs limit of <see cref="DefaultBufferedBlocks"/>
+    /// (<see cref="DefaultBufferedBlocks"/>).
     /// </summary>
-    public RecyclingIntBlockAllocator() : this(IntBlockPool.INT_BLOCK_SIZE, 64, Counter.NewCounter(false))
+    public RecyclingIntBlockAllocator() : this(IntBlockPool.IntBlockSize, 64, Counter.NewCounter(false))
     {
     }
 
@@ -66,7 +66,7 @@ public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
         int size = freeBlocks + numBlocks;
         if (size >= freeByteBlocks.Length)
         {
-            int[][] newBlocks = new int[ArrayUtil.Oversize(size, RamUsageEstimator.NUM_BYTES_OBJECT_REF)][];
+            int[][] newBlocks = new int[ArrayUtil.Oversize(size, RamUsageEstimator.NumBytesObjectRef)][];
             Array.Copy(freeByteBlocks, 0, newBlocks, 0, freeBlocks);
             freeByteBlocks = newBlocks;
         }

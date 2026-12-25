@@ -8,8 +8,8 @@ namespace Lucene.Search;
 /// </summary>
 internal class ScorerUtil
 {
-    private static readonly Type DEFAULT_IMPACTS_ENUM_CLASS = Lucene104PostingsFormat.GetImpactsEnumImpl();
-    private static readonly Type DEFAULT_ACCEPT_DOCS_CLASS = new FixedBitSet(1).AsReadOnlyBits().GetType();
+    private static readonly Type DefaultImpactsEnumClass = Lucene104PostingsFormat.GetImpactsEnumImpl();
+    private static readonly Type DefaultAcceptDocsClass = new FixedBitSet(1).AsReadOnlyBits().GetType();
     internal static long CostWithMinShouldMatch(LongStream costs, int numScorers, int minShouldMatch)
     {
         // the idea here is the following: a boolean query c1,c2,...cn with minShouldMatch=m
@@ -36,7 +36,7 @@ internal class ScorerUtil
     /// </summary>
     internal static DocIdSetIterator LikelyImpactsEnum(DocIdSetIterator it)
     {
-        if (it.GetType() != DEFAULT_IMPACTS_ENUM_CLASS && it.GetType() != typeof(FilterDocIdSetIterator))
+        if (it.GetType() != DefaultImpactsEnumClass && it.GetType() != typeof(FilterDocIdSetIterator))
         {
             it = new FilterDocIdSetIterator(it);
         }
@@ -70,7 +70,7 @@ internal class ScorerUtil
         {
             return acceptDocs;
         }
-        else if (acceptDocs.GetType() == DEFAULT_ACCEPT_DOCS_CLASS)
+        else if (acceptDocs.GetType() == DefaultAcceptDocsClass)
         {
             return acceptDocs;
         }

@@ -15,9 +15,9 @@ public enum FileTypeHint
     /// The file contains indexes. It is small (~1% or less of the data size) and generally fits in the
     /// page cache.
     /// </summary>
-    INDEX,
+    Index,
     /// <summary>
     /// The file contains field data.
     /// </summary>
-    DATA
+    Data
 }

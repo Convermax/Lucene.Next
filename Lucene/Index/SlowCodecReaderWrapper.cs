@@ -454,7 +454,7 @@ public sealed class SlowCodecReaderWrapper
         List<string> indexedFields = new List<string>();
         foreach (FieldInfo fieldInfo in reader.GetFieldInfos())
         {
-            if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)
+            if (fieldInfo.GetIndexOptions() != IndexOptions.None)
             {
                 indexedFields.Add(fieldInfo.name);
             }

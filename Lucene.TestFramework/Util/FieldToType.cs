@@ -54,7 +54,7 @@ internal class FieldToType : IBeforeAfterCallback
                 newType.SetStored(true);
             }
 
-            if (newType.IndexOptions != IndexOptions.NONE && newType.IndexOptions != IndexOptions.DOCS_AND_CUSTOM_FREQS)
+            if (newType.IndexOptions != IndexOptions.None && newType.IndexOptions != IndexOptions.DocsAndCustomFreqs)
             {
                 if (!newType.StoreTermVectors && random.NextBoolean())
                 {
@@ -77,7 +77,7 @@ internal class FieldToType : IBeforeAfterCallback
                         newType.SetStoreTermVectorOffsets(random.NextBoolean());
                     }
 
-                    if (LuceneTestCaseParent.VERBOSE)
+                    if (LuceneTestCaseParent.Verbose)
                     {
                         JavaSystem.Out.Println("NOTE: LuceneTestCase: upgrade name=" + name + " type=" + newType);
                     }

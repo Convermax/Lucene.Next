@@ -69,7 +69,7 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
 
     internal sealed class CosineSupplier : Lucene99MemorySegmentFloatVectorScorerSupplier
     {
-        internal static readonly MemorySegmentBulkVectorOps.Cosine COS_OPS = MemorySegmentBulkVectorOps.COS_INSTANCE;
+        internal static readonly MemorySegmentBulkVectorOps.Cosine CosOps = MemorySegmentBulkVectorOps.CosInstance;
         internal CosineSupplier(MemorySegment seg, FloatVectorValues values) : base(seg, values)
         {
         }
@@ -83,12 +83,12 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
         {
             internal override float VectorOp(MemorySegment seg, long q, long d, int elementCount)
             {
-                return COS_OPS.Cosine(seg, q, d, this.pclass.pclass.dims);
+                return CosOps.Cosine(seg, q, d, this.pclass.pclass.dims);
             }
 
             internal override void VectorOp(MemorySegment seg, float[] scores, long queryOffset, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
             {
-                COS_OPS.CosineBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.pclass.dims);
+                CosOps.CosineBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.pclass.dims);
             }
 
             internal override float NormalizeRawScore(float rawScore)
@@ -112,7 +112,7 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
 
     internal sealed class DotProductSupplier : Lucene99MemorySegmentFloatVectorScorerSupplier
     {
-        internal static readonly MemorySegmentBulkVectorOps.DotProduct DOT_OPS = MemorySegmentBulkVectorOps.DOT_INSTANCE;
+        internal static readonly MemorySegmentBulkVectorOps.DotProduct DotOps = MemorySegmentBulkVectorOps.DotInstance;
         internal DotProductSupplier(MemorySegment seg, FloatVectorValues values) : base(seg, values)
         {
         }
@@ -126,12 +126,12 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
         {
             internal override float VectorOp(MemorySegment seg, long q, long d, int elementCount)
             {
-                return DOT_OPS.DotProduct(seg, q, d, this.pclass.pclass.dims);
+                return DotOps.DotProduct(seg, q, d, this.pclass.pclass.dims);
             }
 
             internal override void VectorOp(MemorySegment seg, float[] scores, long queryOffset, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
             {
-                DOT_OPS.DotProductBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.pclass.dims);
+                DotOps.DotProductBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.pclass.dims);
             }
 
             internal override float NormalizeRawScore(float rawScore)
@@ -154,7 +154,7 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
 
     internal sealed class EuclideanSupplier : Lucene99MemorySegmentFloatVectorScorerSupplier
     {
-        internal static readonly MemorySegmentBulkVectorOps.SqrDistance SQR_OPS = MemorySegmentBulkVectorOps.SQR_INSTANCE;
+        internal static readonly MemorySegmentBulkVectorOps.SqrDistance SqrOps = MemorySegmentBulkVectorOps.SqrInstance;
         internal EuclideanSupplier(MemorySegment seg, FloatVectorValues values) : base(seg, values)
         {
         }
@@ -168,12 +168,12 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
         {
             internal override float VectorOp(MemorySegment seg, long q, long d, int elementCount)
             {
-                return SQR_OPS.SqrDistance(seg, q, d, this.pclass.dims);
+                return SqrOps.SqrDistance(seg, q, d, this.pclass.dims);
             }
 
             internal override void VectorOp(MemorySegment seg, float[] scores, long queryOffset, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
             {
-                SQR_OPS.SqrDistanceBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.dims);
+                SqrOps.SqrDistanceBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.dims);
             }
 
             internal override float NormalizeRawScore(float rawScore)
@@ -197,7 +197,7 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
 
     internal sealed class MaxInnerProductSupplier : Lucene99MemorySegmentFloatVectorScorerSupplier
     {
-        internal static readonly MemorySegmentBulkVectorOps.DotProduct DOT_OPS = MemorySegmentBulkVectorOps.DOT_INSTANCE;
+        internal static readonly MemorySegmentBulkVectorOps.DotProduct DotOps = MemorySegmentBulkVectorOps.DotInstance;
         internal MaxInnerProductSupplier(MemorySegment seg, FloatVectorValues values) : base(seg, values)
         {
         }
@@ -211,12 +211,12 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
         {
             internal override float VectorOp(MemorySegment seg, long q, long d, int elementCount)
             {
-                return DOT_OPS.DotProduct(seg, q, d, this.pclass.pclass.dims);
+                return DotOps.DotProduct(seg, q, d, this.pclass.pclass.dims);
             }
 
             internal override void VectorOp(MemorySegment seg, float[] scores, long queryOffset, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
             {
-                DOT_OPS.DotProductBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.pclass.dims);
+                DotOps.DotProductBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.pclass.dims);
             }
 
             internal override float NormalizeRawScore(float rawScore)
@@ -271,7 +271,7 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
         {
             int i = 0;
             long queryAddr = (long)(queryOrd) * this.pclass.vectorByteSize;
-            float maxScore = Float.NEGATIVE_INFINITY;
+            float maxScore = Float.NegativeInfinity;
             int limit = numNodes & ~3;
             for (; i < limit; i += 4)
             {

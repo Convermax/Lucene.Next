@@ -11,28 +11,28 @@ public class TestSortedNumericSortField : LuceneTestCase
     {
         IndexSearcher empty = NewSearcher(new MultiReader());
         Query query = new TermQuery(new Term("contents", "foo"));
-        TopDocs td = empty.Search(query, 10, new Sort(new SortedNumericSortField("sortednumeric", SortFieldType.LONG)), true);
+        TopDocs td = empty.Search(query, 10, new Sort(new SortedNumericSortField("sortednumeric", SortFieldType.Long)), true);
         AssertEquals(0, td.totalHits.value);
         // for an empty index, any selector should work
         foreach (SortedNumericSelector.Type v in Enum.GetValues<SortedNumericSelector.Type>())
         {
-            td = empty.Search(query, 10, new Sort(new SortedNumericSortField("sortednumeric", SortFieldType.LONG, false, v)), true);
+            td = empty.Search(query, 10, new Sort(new SortedNumericSortField("sortednumeric", SortFieldType.Long, false, v)), true);
             AssertEquals(0, td.totalHits.value);
         }
     }
 
     public virtual void TestEquals()
     {
-        SortField sf = new SortedNumericSortField("a", SortFieldType.LONG);
+        SortField sf = new SortedNumericSortField("a", SortFieldType.Long);
         AssertFalse(sf.Equals(null));
         AssertEquals(sf, sf);
-        SortField sf2 = new SortedNumericSortField("a", SortFieldType.LONG);
+        SortField sf2 = new SortedNumericSortField("a", SortFieldType.Long);
         AssertEquals(sf, sf2);
         AssertEquals(sf.GetHashCode(), sf2.GetHashCode());
-        AssertFalse(sf.Equals(new SortedNumericSortField("a", SortFieldType.LONG, true)));
-        AssertFalse(sf.Equals(new SortedNumericSortField("a", SortFieldType.FLOAT)));
-        AssertFalse(sf.Equals(new SortedNumericSortField("b", SortFieldType.LONG)));
-        AssertFalse(sf.Equals(new SortedNumericSortField("a", SortFieldType.LONG, false, SortedNumericSelector.Type.MAX)));
+        AssertFalse(sf.Equals(new SortedNumericSortField("a", SortFieldType.Long, true)));
+        AssertFalse(sf.Equals(new SortedNumericSortField("a", SortFieldType.Float)));
+        AssertFalse(sf.Equals(new SortedNumericSortField("b", SortFieldType.Long)));
+        AssertFalse(sf.Equals(new SortedNumericSortField("a", SortFieldType.Long, false, SortedNumericSelector.Type.Max)));
         AssertFalse(sf.Equals("foo"));
     }
 
@@ -41,19 +41,19 @@ public class TestSortedNumericSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new IntField("value", 5, Field.Store.NO));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new IntField("value", 5, Field.Store.No));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new IntField("value", 3, Field.Store.NO));
-        doc.Add(new IntField("value", 7, Field.Store.NO));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new IntField("value", 3, Field.Store.No));
+        doc.Add(new IntField("value", 7, Field.Store.No));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.INT));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.Int));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 3 comes before 5
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -67,19 +67,19 @@ public class TestSortedNumericSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new IntField("value", 3, Field.Store.NO));
-        doc.Add(new IntField("value", 7, Field.Store.NO));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new IntField("value", 3, Field.Store.No));
+        doc.Add(new IntField("value", 7, Field.Store.No));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new IntField("value", 5, Field.Store.NO));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new IntField("value", 5, Field.Store.No));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.INT, true));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.Int, true));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 'bar' comes before 'baz'
         AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -93,23 +93,23 @@ public class TestSortedNumericSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new IntField("value", 5, Field.Store.NO));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new IntField("value", 5, Field.Store.No));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new IntField("value", 3, Field.Store.NO));
-        doc.Add(new IntField("value", 7, Field.Store.NO));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new IntField("value", 3, Field.Store.No));
+        doc.Add(new IntField("value", 7, Field.Store.No));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("id", "3", Field.Store.YES));
+        doc.Add(NewStringField("id", "3", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        SortField sortField = new SortedNumericSortField("value", SortFieldType.INT, false, SortedNumericSelector.Type.MIN, int.MinValue);
+        SortField sortField = new SortedNumericSortField("value", SortFieldType.Int, false, SortedNumericSelector.Type.Min, int.MinValue);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // 3 comes before 5
         // null comes first
@@ -125,23 +125,23 @@ public class TestSortedNumericSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new IntField("value", 5, Field.Store.NO));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new IntField("value", 5, Field.Store.No));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new IntField("value", 3, Field.Store.NO));
-        doc.Add(new IntField("value", 7, Field.Store.NO));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new IntField("value", 3, Field.Store.No));
+        doc.Add(new IntField("value", 7, Field.Store.No));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("id", "3", Field.Store.YES));
+        doc.Add(NewStringField("id", "3", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        SortField sortField = new SortedNumericSortField("value", SortFieldType.INT, false, SortedNumericSelector.Type.MIN, int.MaxValue);
+        SortField sortField = new SortedNumericSortField("value", SortFieldType.Int, false, SortedNumericSelector.Type.Min, int.MaxValue);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(3, td.totalHits.value);
         // 3 comes before 5
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -157,18 +157,18 @@ public class TestSortedNumericSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new IntField("value", 5, Field.Store.NO));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new IntField("value", 5, Field.Store.No));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new IntField("value", 3, Field.Store.NO));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new IntField("value", 3, Field.Store.No));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.INT));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.Int));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // 3 comes before 5
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -182,19 +182,19 @@ public class TestSortedNumericSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new FloatField("value", -3F, Field.Store.NO));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new FloatField("value", -3F, Field.Store.No));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new FloatField("value", -5F, Field.Store.NO));
-        doc.Add(new FloatField("value", 7F, Field.Store.NO));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new FloatField("value", -5F, Field.Store.No));
+        doc.Add(new FloatField("value", 7F, Field.Store.No));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.FLOAT));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.Float));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // -5 comes before -3
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -208,19 +208,19 @@ public class TestSortedNumericSortField : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new DoubleField("value", -3D, Field.Store.YES));
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(new DoubleField("value", -3D, Field.Store.Yes));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         writer.AddDocument(doc);
         doc = new Document();
-        doc.Add(new DoubleField("value", -5D, Field.Store.YES));
-        doc.Add(new DoubleField("value", 7D, Field.Store.YES));
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(new DoubleField("value", -5D, Field.Store.Yes));
+        doc.Add(new DoubleField("value", 7D, Field.Store.Yes));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.DOUBLE));
-        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
+        Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.Double));
+        TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
         AssertEquals(2, td.totalHits.value);
         // -5 comes before -3
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);

@@ -68,7 +68,7 @@ public sealed class BlockPackedWriter : AbstractBlockPackedWriter
             min = Math.Max(0L, max - PackedInts.MaxValue(bitsRequired));
         }
 
-        int token = (bitsRequired << BPV_SHIFT) | (min == 0 ? MIN_VALUE_EQUALS_0 : 0);
+        int token = (bitsRequired << BpvShift) | (min == 0 ? MinValueEquals0 : 0);
         @out.WriteByte((byte)token);
         if (min != 0)
         {

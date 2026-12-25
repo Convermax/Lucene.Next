@@ -40,7 +40,7 @@ public sealed class DirectWriter
         this.output = output;
         this.numValues = numValues;
         this.bitsPerValue = bitsPerValue;
-        int memoryBudgetInBits = ((sizeof(byte) * 8) * PackedInts.DEFAULT_BUFFER_SIZE);
+        int memoryBudgetInBits = ((sizeof(byte) * 8) * PackedInts.DefaultBufferSize);
         // For every value we need 64 bits for the value and bitsPerValue for the encoded value
         int bufferSize = memoryBudgetInBits / ((sizeof(long) * 8) + bitsPerValue);
         if (Asserts.Enabled && !(bufferSize > 0))
@@ -85,7 +85,7 @@ public sealed class DirectWriter
         // Avoid writing bits from values that are outside of the range we need to encode
         Arrays.Fill(nextValues, off, nextValues.Length, 0L);
         Encode(nextValues, off, nextBlocks, bitsPerValue);
-        int blockCount = (int)PackedInts.Format.PACKED.ByteCount(PackedInts.VERSION_CURRENT, off, bitsPerValue);
+        int blockCount = (int)PackedInts.Format.Packed.ByteCount(PackedInts.VersionCurrent, off, bitsPerValue);
         output.WriteBytes(nextBlocks, blockCount);
         off = 0;
     }
@@ -101,15 +101,15 @@ public sealed class DirectWriter
                 long l = nextValues[i];
                 if (bitsPerValue > (sizeof(int) * 8))
                 {
-                    BitUtil.VH_LE_LONG.Set(nextBlocks, o, l);
+                    BitUtil.VhLeLong.Set(nextBlocks, o, l);
                 }
                 else if (bitsPerValue > (sizeof(short) * 8))
                 {
-                    BitUtil.VH_LE_INT.Set(nextBlocks, o, (int)l);
+                    BitUtil.VhLeInt.Set(nextBlocks, o, (int)l);
                 }
                 else if (bitsPerValue > (sizeof(byte) * 8))
                 {
-                    BitUtil.VH_LE_SHORT.Set(nextBlocks, o, (short)l);
+                    BitUtil.VhLeShort.Set(nextBlocks, o, (short)l);
                 }
                 else
                 {
@@ -129,7 +129,7 @@ public sealed class DirectWriter
                     v |= nextValues[i + j] << (bitsPerValue * j);
                 }
 
-                BitUtil.VH_LE_LONG.Set(nextBlocks, o, v);
+                BitUtil.VhLeLong.Set(nextBlocks, o, v);
             }
         }
         else
@@ -144,11 +144,11 @@ public sealed class DirectWriter
                 long merged = l1 | (l2 << bitsPerValue);
                 if (bitsPerValue <= (sizeof(int) * 8) / 2)
                 {
-                    BitUtil.VH_LE_INT.Set(nextBlocks, o, (int)merged);
+                    BitUtil.VhLeInt.Set(nextBlocks, o, (int)merged);
                 }
                 else
                 {
-                    BitUtil.VH_LE_LONG.Set(nextBlocks, o, merged);
+                    BitUtil.VhLeLong.Set(nextBlocks, o, merged);
                 }
             }
         }
@@ -219,7 +219,7 @@ public sealed class DirectWriter
 
     private static void CheckBitsPerValue(int bitsPerValue)
     {
-        if (Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) < 0)
+        if (Arrays.BinarySearch(SupportedBitsPerValue, bitsPerValue) < 0)
         {
             throw new ArgumentException("Unsupported bitsPerValue " + bitsPerValue + ". Did you use bitsRequired?");
         }
@@ -234,10 +234,10 @@ public sealed class DirectWriter
     ///     writer</returns>
     private static int RoundBits(int bitsRequired)
     {
-        int index = Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsRequired);
+        int index = Arrays.BinarySearch(SupportedBitsPerValue, bitsRequired);
         if (index < 0)
         {
-            return SUPPORTED_BITS_PER_VALUE[-index - 1];
+            return SupportedBitsPerValue[-index - 1];
         }
         else
         {
@@ -268,7 +268,7 @@ public sealed class DirectWriter
         return RoundBits(PackedInts.UnsignedBitsRequired(maxValue));
     }
 
-    internal static readonly int[] SUPPORTED_BITS_PER_VALUE = new int[]
+    internal static readonly int[] SupportedBitsPerValue = new int[]
     {
         1,
         2,

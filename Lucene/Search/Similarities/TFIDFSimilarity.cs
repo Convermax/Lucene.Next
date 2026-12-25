@@ -422,7 +422,7 @@ public abstract class TFIDFSimilarity : Similarity
     /// <summary>
     /// Cache of decoded bytes.
     /// </summary>
-    private static readonly int[] LENGTH_TABLE = new int[256];
+    private static readonly int[] LengthTable = new int[256];
     /// <summary>
     /// Default constructor: parameter-free
     /// </summary>
@@ -430,7 +430,7 @@ public abstract class TFIDFSimilarity : Similarity
     {
         for (int i = 0; i < 256; i++)
         {
-            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)i);
+            LengthTable[i] = SmallFloat.Byte4ToInt((byte)i);
         }
     }
 
@@ -440,7 +440,7 @@ public abstract class TFIDFSimilarity : Similarity
         float[] normTable = new float[256];
         for (int i = 1; i < 256; ++i)
         {
-            float norm = LengthNorm(LENGTH_TABLE[i]);
+            float norm = LengthNorm(LengthTable[i]);
             normTable[i] = norm;
         }
 

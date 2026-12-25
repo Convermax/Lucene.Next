@@ -66,9 +66,9 @@ public class Lucene99ScalarQuantizedVectorScorer : IFlatVectorsScorer
         IFlatVectorsScorer.CheckDimensions(values.Dimension(), targetBytes.Length);
         return sim switch
         {
-            VectorSimilarityFunction.EUCLIDEAN => new Euclidean(values, constMultiplier, targetBytes),
-            VectorSimilarityFunction.COSINE or VectorSimilarityFunction.DOT_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, (f) => Math.Max((1 + f) / 2, 0)),
-            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, VectorUtil.ScaleMaxInnerProductScore)
+            VectorSimilarityFunction.Euclidean => new Euclidean(values, constMultiplier, targetBytes),
+            VectorSimilarityFunction.Cosine or VectorSimilarityFunction.DotProduct => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, (f) => Math.Max((1 + f) / 2, 0)),
+            VectorSimilarityFunction.MaximumInnerProduct => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, VectorUtil.ScaleMaxInnerProductScore)
         };
     }
 
@@ -260,7 +260,7 @@ public class Lucene99ScalarQuantizedVectorScorer : IFlatVectorsScorer
 
         public override string ToString()
         {
-            return "ScalarQuantizedRandomVectorScorerSupplier(vectorSimilarityFunction=" + vectorSimilarityFunction + ")";
+            return "ScalarQuantizedRandomVectorScorerSupplier(vectorSimilarityFunction=" + vectorSimilarityFunction.Name() + ")";
         }
 
         IRandomVectorScorerSupplier IRandomVectorScorerSupplier.Copy()

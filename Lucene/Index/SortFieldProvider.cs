@@ -11,15 +11,15 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.INam
 {
     private class Holder
     {
-        private static readonly NamedSPILoader<SortFieldProvider> LOADER = new NamedSPILoader<SortFieldProvider>(typeof(SortFieldProvider));
+        private static readonly NamedSPILoader<SortFieldProvider> loader = new NamedSPILoader<SortFieldProvider>(typeof(SortFieldProvider));
         internal static NamedSPILoader<SortFieldProvider> GetLoader()
         {
-            if (LOADER == null)
+            if (loader == null)
             {
                 throw new InvalidOperationException("You tried to lookup a SortFieldProvider by name before all SortFieldProviders could be initialized. " + "This likely happens if you call SortFieldProvider#forName from a SortFieldProviders's ctor.");
             }
 
-            return LOADER;
+            return loader;
         }
     }
 

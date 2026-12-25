@@ -10,60 +10,60 @@ namespace Lucene.Analysis.Miscellaneous;
 [Obsolete("Obsolete")]
 public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 {
-    private static readonly int CATENATE_ALL = WordDelimiterFilter.CATENATE_ALL;
-    private static readonly int CATENATE_NUMBERS = WordDelimiterFilter.CATENATE_NUMBERS;
-    private static readonly int CATENATE_WORDS = WordDelimiterFilter.CATENATE_WORDS;
-    private static readonly int GENERATE_NUMBER_PARTS = WordDelimiterFilter.GENERATE_NUMBER_PARTS;
-    private static readonly int GENERATE_WORD_PARTS = WordDelimiterFilter.GENERATE_WORD_PARTS;
-    private static readonly int IGNORE_KEYWORDS = WordDelimiterFilter.IGNORE_KEYWORDS;
-    private static readonly int PRESERVE_ORIGINAL = WordDelimiterFilter.PRESERVE_ORIGINAL;
-    private static readonly int SPLIT_ON_CASE_CHANGE = WordDelimiterFilter.SPLIT_ON_CASE_CHANGE;
-    private static readonly int SPLIT_ON_NUMERICS = WordDelimiterFilter.SPLIT_ON_NUMERICS;
-    private static readonly int STEM_ENGLISH_POSSESSIVE = WordDelimiterFilter.STEM_ENGLISH_POSSESSIVE;
-    private static readonly byte[] DEFAULT_WORD_DELIM_TABLE = WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE;
+    private static readonly int CatenateAll = WordDelimiterFilter.CatenateAll;
+    private static readonly int CatenateNumbers = WordDelimiterFilter.CatenateNumbers;
+    private static readonly int CatenateWords = WordDelimiterFilter.CatenateWords;
+    private static readonly int GenerateNumberParts = WordDelimiterFilter.GenerateNumberParts;
+    private static readonly int GenerateWordParts = WordDelimiterFilter.GenerateWordParts;
+    private static readonly int IgnoreKeywords = WordDelimiterFilter.IgnoreKeywords;
+    private static readonly int PreserveOriginal = WordDelimiterFilter.PreserveOriginal;
+    private static readonly int SplitOnCaseChange = WordDelimiterFilter.SplitOnCaseChange;
+    private static readonly int SplitOnNumerics = WordDelimiterFilter.SplitOnNumerics;
+    private static readonly int StemEnglishPossessive = WordDelimiterFilter.StemEnglishPossessive;
+    private static readonly byte[] DefaultWordDelimTable = WordDelimiterIterator.DefaultWordDelimTable;
     public virtual void TestOffsets()
     {
-        int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
+        int flags = GenerateWordParts | GenerateNumberParts | CatenateAll | SplitOnCaseChange | SplitOnNumerics | StemEnglishPossessive;
         // test that subwords and catenated subwords have
         // the correct offsets.
-        WordDelimiterFilter wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("foo-bar", 5, 12)), DEFAULT_WORD_DELIM_TABLE, flags, null);
+        WordDelimiterFilter wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("foo-bar", 5, 12)), DefaultWordDelimTable, flags, null);
         AssertTokenStreamContents(wdf, new string[] { "foo", "foobar", "bar" }, new int[] { 5, 5, 9 }, new int[] { 8, 12, 12 });
-        wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("foo-bar", 5, 6)), DEFAULT_WORD_DELIM_TABLE, flags, null);
+        wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("foo-bar", 5, 6)), DefaultWordDelimTable, flags, null);
         AssertTokenStreamContents(wdf, new string[] { "foo", "bar", "foobar" }, new int[] { 5, 5, 5 }, new int[] { 6, 6, 6 });
     }
 
     public virtual void TestOffsetChange()
     {
-        int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
-        WordDelimiterFilter wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("übelkeit)", 7, 16)), DEFAULT_WORD_DELIM_TABLE, flags, null);
+        int flags = GenerateWordParts | GenerateNumberParts | CatenateAll | SplitOnCaseChange | SplitOnNumerics | StemEnglishPossessive;
+        WordDelimiterFilter wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("übelkeit)", 7, 16)), DefaultWordDelimTable, flags, null);
         AssertTokenStreamContents(wdf, new string[] { "übelkeit" }, new int[] { 7 }, new int[] { 15 });
     }
 
     public virtual void TestOffsetChange2()
     {
-        int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
-        WordDelimiterFilter wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("(übelkeit", 7, 17)), DEFAULT_WORD_DELIM_TABLE, flags, null);
+        int flags = GenerateWordParts | GenerateNumberParts | CatenateAll | SplitOnCaseChange | SplitOnNumerics | StemEnglishPossessive;
+        WordDelimiterFilter wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("(übelkeit", 7, 17)), DefaultWordDelimTable, flags, null);
         AssertTokenStreamContents(wdf, new string[] { "übelkeit" }, new int[] { 8 }, new int[] { 17 });
     }
 
     public virtual void TestOffsetChange3()
     {
-        int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
-        WordDelimiterFilter wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("(übelkeit", 7, 16)), DEFAULT_WORD_DELIM_TABLE, flags, null);
+        int flags = GenerateWordParts | GenerateNumberParts | CatenateAll | SplitOnCaseChange | SplitOnNumerics | StemEnglishPossessive;
+        WordDelimiterFilter wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("(übelkeit", 7, 16)), DefaultWordDelimTable, flags, null);
         AssertTokenStreamContents(wdf, new string[] { "übelkeit" }, new int[] { 8 }, new int[] { 16 });
     }
 
     public virtual void TestOffsetChange4()
     {
-        int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
-        WordDelimiterFilter wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("(foo,bar)", 7, 16)), DEFAULT_WORD_DELIM_TABLE, flags, null);
+        int flags = GenerateWordParts | GenerateNumberParts | CatenateAll | SplitOnCaseChange | SplitOnNumerics | StemEnglishPossessive;
+        WordDelimiterFilter wdf = new WordDelimiterFilter(new CannedTokenStream(new Token("(foo,bar)", 7, 16)), DefaultWordDelimTable, flags, null);
         AssertTokenStreamContents(wdf, new string[] { "foo", "foobar", "bar" }, new int[] { 8, 8, 12 }, new int[] { 11, 15, 15 });
     }
 
     public virtual void DoSplit(string input, params string[] output)
     {
-        int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
-        WordDelimiterFilter wdf = new WordDelimiterFilter(KeywordMockTokenizer(input), WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE, flags, null);
+        int flags = GenerateWordParts | GenerateNumberParts | SplitOnCaseChange | SplitOnNumerics | StemEnglishPossessive;
+        WordDelimiterFilter wdf = new WordDelimiterFilter(KeywordMockTokenizer(input), WordDelimiterIterator.DefaultWordDelimTable, flags, null);
         AssertTokenStreamContents(wdf, output);
     }
 
@@ -96,8 +96,8 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     public virtual void DoSplitPossessive(int stemPossessive, string input, params string[] output)
     {
-        int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS;
-        flags |= (stemPossessive == 1) ? STEM_ENGLISH_POSSESSIVE : 0;
+        int flags = GenerateWordParts | GenerateNumberParts | SplitOnCaseChange | SplitOnNumerics;
+        flags |= (stemPossessive == 1) ? StemEnglishPossessive : 0;
         WordDelimiterFilter wdf = new WordDelimiterFilter(KeywordMockTokenizer(input), flags, null);
         AssertTokenStreamContents(wdf, output);
     }
@@ -141,7 +141,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     public virtual void TestPositionIncrements()
     {
-        int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
+        int flags = GenerateWordParts | GenerateNumberParts | CatenateAll | SplitOnCaseChange | SplitOnNumerics | StemEnglishPossessive;
         CharArraySet protWords = new CharArraySet(new HashSet<string>(Arrays.AsList("NUTCH")), false);
         /* analyzer that uses whitespace + wdf */
         Analyzer a = new AnonymousAnalyzer(flags, protWords);
@@ -170,7 +170,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string field)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, protWords));
         }
 
@@ -187,7 +187,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string field)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(new LargePosIncTokenFilter(tokenizer), flags, protWords));
         }
 
@@ -204,8 +204,8 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string field)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            StopFilter filter = new StopFilter(tokenizer, EnglishAnalyzer.ENGLISH_STOP_WORDS_SET);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
+            StopFilter filter = new StopFilter(tokenizer, EnglishAnalyzer.EnglishStopWordsSet);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(filter, flags, protWords));
         }
 
@@ -220,8 +220,8 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     public virtual void TestKeywordFilter()
     {
-        AssertAnalyzesTo(KeywordTestAnalyzer(GENERATE_WORD_PARTS), "abc-def klm-nop kpop", new string[] { "abc", "def", "klm", "nop", "kpop" });
-        AssertAnalyzesTo(KeywordTestAnalyzer(GENERATE_WORD_PARTS | IGNORE_KEYWORDS), "abc-def klm-nop kpop", new string[] { "abc", "def", "klm-nop", "kpop" }, new int[] { 0, 4, 8, 16 }, new int[] { 3, 7, 15, 20 }, null, new int[] { 1, 1, 1, 1 }, null, false);
+        AssertAnalyzesTo(KeywordTestAnalyzer(GenerateWordParts), "abc-def klm-nop kpop", new string[] { "abc", "def", "klm", "nop", "kpop" });
+        AssertAnalyzesTo(KeywordTestAnalyzer(GenerateWordParts | IgnoreKeywords), "abc-def klm-nop kpop", new string[] { "abc", "def", "klm-nop", "kpop" }, new int[] { 0, 4, 8, 16 }, new int[] { 3, 7, 15, 20 }, null, new int[] { 1, 1, 1, 1 }, null, false);
     }
 
     private Analyzer KeywordTestAnalyzer(int flags)
@@ -249,7 +249,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string field)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             KeywordMarkerFilter kFilter = new AnonymousKeywordMarkerFilter(tokenizer);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(kFilter, flags, null));
         }
@@ -266,7 +266,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestLotsOfConcatenating()
     {
-        int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_WORDS | CATENATE_NUMBERS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
+        int flags = GenerateWordParts | GenerateNumberParts | CatenateWords | CatenateNumbers | CatenateAll | SplitOnCaseChange | SplitOnNumerics | StemEnglishPossessive;
         /* analyzer that uses whitespace + wdf */
         Analyzer a = new AnonymousAnalyzer4(flags);
         AssertAnalyzesTo(a, "abc-def-123-456", new string[] { "abc", "abcdef", "abcdef123456", "def", "123", "123456", "456" }, new int[] { 0, 0, 0, 4, 8, 8, 12 }, new int[] { 3, 7, 15, 7, 11, 15, 15 }, null, new int[] { 1, 0, 0, 1, 1, 0, 1 }, null, false);
@@ -277,7 +277,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string field)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, null));
         }
 
@@ -293,7 +293,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestLotsOfConcatenating2()
     {
-        int flags = PRESERVE_ORIGINAL | GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_WORDS | CATENATE_NUMBERS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
+        int flags = PreserveOriginal | GenerateWordParts | GenerateNumberParts | CatenateWords | CatenateNumbers | CatenateAll | SplitOnCaseChange | SplitOnNumerics | StemEnglishPossessive;
         /* analyzer that uses whitespace + wdf */
         Analyzer a = new AnonymousAnalyzer5(flags);
         AssertAnalyzesTo(a, "abc-def-123-456", new string[] { "abc-def-123-456", "abc", "abcdef", "abcdef123456", "def", "123", "123456", "456" }, new int[] { 0, 0, 0, 0, 4, 8, 8, 12 }, new int[] { 15, 3, 7, 15, 7, 11, 15, 15 }, null, new int[] { 1, 0, 0, 0, 1, 1, 0, 1 }, null, false);
@@ -304,7 +304,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string field)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, null));
         }
 
@@ -336,7 +336,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
             Analyzer a = new AnonymousAnalyzer6(flags, protectedWords);
             // TODO: properly support positionLengthAttribute
-            CheckRandomData(Random(), a, 100 * RANDOM_MULTIPLIER, 20, false, false);
+            CheckRandomData(Random(), a, 100 * RandomMultiplier, 20, false, false);
             a.Dispose();
         }
     }
@@ -345,7 +345,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, protectedWords));
         }
 
@@ -379,7 +379,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
             Analyzer a = new AnonymousAnalyzer7(flags, protectedWords);
             // TODO: properly support positionLengthAttribute
-            CheckRandomData(Random(), a, 10 * RANDOM_MULTIPLIER, 8192, false, false);
+            CheckRandomData(Random(), a, 10 * RandomMultiplier, 8192, false, false);
             a.Dispose();
         }
     }
@@ -388,7 +388,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false, IndexWriter.MAX_TERM_LENGTH / 2);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false, IndexWriter.MaxTermLength / 2);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, protectedWords));
         }
 
@@ -443,7 +443,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     public virtual void TestOnlyNumbers()
     {
-        int flags = GENERATE_WORD_PARTS | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS;
+        int flags = GenerateWordParts | SplitOnCaseChange | SplitOnNumerics;
         Analyzer a = new AnonymousAnalyzer9(flags);
         AssertAnalyzesTo(a, "7-586", new string[] { }, new int[] { }, new int[] { }, null, new int[] { }, null, false);
     }
@@ -452,7 +452,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, null));
         }
 
@@ -465,7 +465,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     public virtual void TestNumberPunct()
     {
-        int flags = GENERATE_WORD_PARTS | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS;
+        int flags = GenerateWordParts | SplitOnCaseChange | SplitOnNumerics;
         Analyzer a = new AnonymousAnalyzer10(flags);
         AssertAnalyzesTo(a, "6-", new string[] { "6" }, new int[] { 0 }, new int[] { 1 }, null, new int[] { 1 }, null, false);
     }
@@ -474,7 +474,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, null));
         }
 

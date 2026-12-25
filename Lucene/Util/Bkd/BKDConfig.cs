@@ -8,16 +8,16 @@ public record BKDConfig : ValidatedRecord
     /// <summary>
     /// Default maximum number of point in each leaf block
     /// </summary>
-    public static readonly int DEFAULT_MAX_POINTS_IN_LEAF_NODE = 512;
+    public static readonly int DefaultMaxPointsInLeafNode = 512;
     /// <summary>
     /// Maximum number of index dimensions (2 * max index dimensions)
     /// </summary>
-    public static readonly int MAX_DIMS = 16;
+    public static readonly int MaxDims = 16;
     /// <summary>
     /// Maximum number of index dimensions
     /// </summary>
-    public static readonly int MAX_INDEX_DIMS = 8;
-    private static readonly IList<BKDConfig> DEFAULT_CONFIGS = new List<BKDConfig> { new BKDConfig(1, 1, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(7, 4, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE) };
+    public static readonly int MaxIndexDims = 8;
+    private static readonly IList<BKDConfig> DefaultConfigs = new List<BKDConfig> { new BKDConfig(1, 1, 2, DefaultMaxPointsInLeafNode), new BKDConfig(1, 1, 4, DefaultMaxPointsInLeafNode), new BKDConfig(1, 1, 8, DefaultMaxPointsInLeafNode), new BKDConfig(1, 1, 16, DefaultMaxPointsInLeafNode), new BKDConfig(2, 2, 2, DefaultMaxPointsInLeafNode), new BKDConfig(2, 2, 4, DefaultMaxPointsInLeafNode), new BKDConfig(2, 2, 8, DefaultMaxPointsInLeafNode), new BKDConfig(2, 2, 16, DefaultMaxPointsInLeafNode), new BKDConfig(7, 4, 4, DefaultMaxPointsInLeafNode) };
     public int numDims;
     public int numIndexDims;
     public int bytesPerDim;
@@ -33,14 +33,14 @@ public record BKDConfig : ValidatedRecord
     public BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode)
     {
         // Check inputs are on bounds
-        if (numDims < 1 || numDims > MAX_DIMS)
+        if (numDims < 1 || numDims > MaxDims)
         {
-            throw new ArgumentException("numDims must be 1 .. " + MAX_DIMS + " (got: " + numDims + ")");
+            throw new ArgumentException("numDims must be 1 .. " + MaxDims + " (got: " + numDims + ")");
         }
 
-        if (numIndexDims < 1 || numIndexDims > MAX_INDEX_DIMS)
+        if (numIndexDims < 1 || numIndexDims > MaxIndexDims)
         {
-            throw new ArgumentException("numIndexDims must be 1 .. " + MAX_INDEX_DIMS + " (got: " + numIndexDims + ")");
+            throw new ArgumentException("numIndexDims must be 1 .. " + MaxIndexDims + " (got: " + numIndexDims + ")");
         }
 
         if (numIndexDims > numDims)
@@ -58,9 +58,9 @@ public record BKDConfig : ValidatedRecord
             throw new ArgumentException("maxPointsInLeafNode must be > 0; got " + maxPointsInLeafNode);
         }
 
-        if (maxPointsInLeafNode > ArrayUtil.MAX_ARRAY_LENGTH)
+        if (maxPointsInLeafNode > ArrayUtil.MaxArrayLength)
         {
-            throw new ArgumentException("maxPointsInLeafNode must be <= ArrayUtil.MAX_ARRAY_LENGTH (= " + ArrayUtil.MAX_ARRAY_LENGTH + "); got " + maxPointsInLeafNode);
+            throw new ArgumentException("maxPointsInLeafNode must be <= ArrayUtil.MAX_ARRAY_LENGTH (= " + ArrayUtil.MaxArrayLength + "); got " + maxPointsInLeafNode);
         }
 
         this.numDims = numDims;
@@ -72,10 +72,10 @@ public record BKDConfig : ValidatedRecord
     public static BKDConfig Of(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode)
     {
         BKDConfig config = new BKDConfig(numDims, numIndexDims, bytesPerDim, maxPointsInLeafNode);
-        int defaultConfigIndex = BKDConfig.DEFAULT_CONFIGS.IndexOf(config);
+        int defaultConfigIndex = BKDConfig.DefaultConfigs.IndexOf(config);
         if (defaultConfigIndex != -1)
         {
-            return BKDConfig.DEFAULT_CONFIGS[defaultConfigIndex];
+            return BKDConfig.DefaultConfigs[defaultConfigIndex];
         }
         else
         {

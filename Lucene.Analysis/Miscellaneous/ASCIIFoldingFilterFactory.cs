@@ -21,15 +21,15 @@ public class ASCIIFoldingFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "asciiFolding";
-    private static readonly string PRESERVE_ORIGINAL = "preserveOriginal";
+    public static readonly string Name = "asciiFolding";
+    private static readonly string PreserveOriginal = "preserveOriginal";
     private readonly bool preserveOriginal;
     /// <summary>
     /// Creates a new ASCIIFoldingFilterFactory
     /// </summary>
     public ASCIIFoldingFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        preserveOriginal = GetBoolean(args, PRESERVE_ORIGINAL, false);
+        preserveOriginal = GetBoolean(args, PreserveOriginal, false);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));

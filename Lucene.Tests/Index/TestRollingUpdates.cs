@@ -22,14 +22,14 @@ public class TestRollingUpdates : LuceneTestCase
         }
 
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(analyzer));
         int SIZE = AtLeast(20);
         int id = 0;
         IndexReader r = null;
         IndexSearcher s = null;
-        int numUpdates = (int)(SIZE * (2 + (TEST_NIGHTLY ? 200 * Random().NextDouble() : 5 * Random().NextDouble())));
-        if (VERBOSE)
+        int numUpdates = (int)(SIZE * (2 + (TestNightly ? 200 * Random().NextDouble() : 5 * Random().NextDouble())));
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: numUpdates=" + numUpdates);
         }
@@ -49,7 +49,7 @@ public class TestRollingUpdates : LuceneTestCase
                 id++;
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  docIter=" + docIter + " id=" + id);
             }
@@ -62,7 +62,7 @@ public class TestRollingUpdates : LuceneTestCase
                 TopDocs hits = s.Search(new TermQuery(idTerm), 1);
                 AssertEquals(1, hits.totalHits.value);
                 doUpdate = w.TryDeleteDocument(r, hits.scoreDocs[0].doc) == -1;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     if (doUpdate)
                     {
@@ -77,7 +77,7 @@ public class TestRollingUpdates : LuceneTestCase
             else
             {
                 doUpdate = true;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  no searcher: doUpdate=true");
                 }
@@ -110,7 +110,7 @@ public class TestRollingUpdates : LuceneTestCase
                 }
 
                 bool applyDeletions = Random().NextBoolean();
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: reopen applyDeletions=" + applyDeletions);
                 }
@@ -151,7 +151,7 @@ public class TestRollingUpdates : LuceneTestCase
         long totalBytes2 = 0;
         foreach (string fileName in dir.ListAll())
         {
-            if (IndexFileNames.CODEC_FILE_PATTERN.Matcher(fileName).Matches())
+            if (IndexFileNames.CodecFilePattern.Matcher(fileName).Matches())
             {
                 totalBytes2 += dir.FileLength(fileName);
             }
@@ -214,7 +214,7 @@ public class TestRollingUpdates : LuceneTestCase
                     // docs.nextDoc();
                     Document doc = new Document();
                     BytesRef br = new BytesRef("test");
-                    doc.Add(NewStringField("id", br, Field.Store.NO));
+                    doc.Add(NewStringField("id", br, Field.Store.No));
                     writer.UpdateDocument(new Term("id", br), doc);
                     if (Random().NextInt(3) == 0)
                     {

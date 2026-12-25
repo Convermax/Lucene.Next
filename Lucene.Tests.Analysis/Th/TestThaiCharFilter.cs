@@ -87,7 +87,7 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestBreakIteratorSegmentationWithCharFilter()
     {
-        AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DBBI_AVAILABLE);
+        AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DbbiAvailable);
         TextReader reader = new ThaiCharFilter(new StringReader("ฉันรักเเมวมาก"));
         Tokenizer tokenizer = new ThaiTokenizer();
         tokenizer.SetReader(reader);
@@ -104,7 +104,7 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
     public virtual void TestRandom()
     {
         Analyzer analyzer = new AnonymousAnalyzer();
-        CheckRandomData(Random(), analyzer, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), analyzer, 200 * RandomMultiplier);
         analyzer.Dispose();
     }
 
@@ -112,7 +112,7 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 

@@ -61,7 +61,7 @@ public sealed class CharacterDefinitionWriter<T>
 
     public void Write(DirectoryInfo baseDir, string charDefCodecHeader, int charDefCodecVersion)
     {
-        DirectoryInfo path = (DirectoryInfo)baseDir.Resolve(GetBaseFileName() + CharacterDefinition.FILENAME_SUFFIX);
+        DirectoryInfo path = (DirectoryInfo)baseDir.Resolve(GetBaseFileName() + CharacterDefinition.FilenameSuffix);
         Files.CreateDirectories(path.GetParent());
         using (Stream os = new BufferedStream(Files.NewOutputStream(path)))
         {

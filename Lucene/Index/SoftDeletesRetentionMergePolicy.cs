@@ -65,7 +65,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         if (scorer != null)
         {
             DocIdSetIterator iterator = scorer.GetEnumerator();
-            bool atLeastOneHit = iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS;
+            bool atLeastOneHit = iterator.NextDoc() != DocIdSetIterator.NoMoreDocs;
             return atLeastOneHit;
         }
 
@@ -84,15 +84,15 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
 
         CodecReader wrappedReader = FilterCodecReader.WrapLiveDocs(reader, new AnonymousBits(liveDocs), reader.MaxDoc() - reader.NumDocs());
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
-        builder.Add(new FieldExistsQuery(softDeleteField), Occur.FILTER);
-        builder.Add(retentionQuery, Occur.FILTER);
+        builder.Add(new FieldExistsQuery(softDeleteField), Occur.Filter);
+        builder.Add(retentionQuery, Occur.Filter);
         Scorer scorer = GetScorer(builder.Build(), wrappedReader);
         if (scorer != null)
         {
             FixedBitSet cloneLiveDocs = FixedBitSet.CopyOf(liveDocs);
             DocIdSetIterator iterator = scorer.GetEnumerator();
             int numExtraLiveDocs = 0;
-            while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
                 if (cloneLiveDocs.GetAndSet(iterator.DocID()) == false)
                 {
@@ -135,7 +135,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
     {
         IndexSearcher s = new IndexSearcher(reader);
         s.SetQueryCache(null);
-        Weight weight = s.CreateWeight(s.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1.0F);
+        Weight weight = s.CreateWeight(s.Rewrite(query), ScoreMode.CompleteNoScores, 1.0F);
         return weight.Scorer(reader.GetContext());
     }
 
@@ -148,15 +148,15 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
             if (reader.GetLiveDocs() != null)
             {
                 BooleanQuery.Builder builder = new BooleanQuery.Builder();
-                builder.Add(new FieldExistsQuery(field), Occur.FILTER);
-                builder.Add(retentionQuerySupplier.Get(), Occur.FILTER);
+                builder.Add(new FieldExistsQuery(field), Occur.Filter);
+                builder.Add(retentionQuerySupplier.Get(), Occur.Filter);
                 Scorer scorer = GetScorer(builder.Build(), FilterCodecReader.WrapLiveDocs(reader, null, reader.MaxDoc()));
                 if (scorer != null)
                 {
                     DocIdSetIterator iterator = scorer.GetEnumerator();
                     IBits liveDocs = reader.GetLiveDocs();
                     int numDeletedDocs = reader.NumDeletedDocs();
-                    while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                    while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
                     {
                         if (liveDocs[iterator.DocID()] == false)
                         {

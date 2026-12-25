@@ -49,7 +49,7 @@ public class TestSimplifications : LuceneTestCase
 
     public virtual void TestUnorderedOverlaps()
     {
-        // UNORDERED_NO_OVERLAPS(term, term) => ORDERED(term, term)
+        // unorderedNoOverlaps(term, term) => ORDERED(term, term)
         IntervalsSource actual = Intervals.UnorderedNoOverlaps(Intervals.Term("term"), Intervals.Term("term"));
         AssertEquals(Intervals.Ordered(Intervals.Term("term"), Intervals.Term("term")), actual);
     }

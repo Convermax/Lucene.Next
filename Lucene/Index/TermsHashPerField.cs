@@ -12,7 +12,7 @@ namespace Lucene.Index;
 /// </summary>
 internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
 {
-    private static readonly int HASH_INIT_SIZE = 4;
+    private static readonly int HashInitSize = 4;
     private readonly TermsHashPerField nextPerField;
     private readonly IntBlockPool intPool;
     internal readonly ByteBlockPool bytePool;
@@ -47,11 +47,11 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         this.streamCount = streamCount;
         this.fieldName = fieldName;
         this.nextPerField = nextPerField;
-        if (Asserts.Enabled && !(indexOptions != IndexOptions.NONE))
+        if (Asserts.Enabled && !(indexOptions != IndexOptions.None))
             throw new InvalidOperationException("indexOptions!=IndexOptions.NONE");
         this.indexOptions = indexOptions;
         PostingsBytesStartArray byteStarts = new PostingsBytesStartArray(this, bytesUsed);
-        bytesHash = new BytesRefHash(termBytePool, HASH_INIT_SIZE, byteStarts);
+        bytesHash = new BytesRefHash(termBytePool, HashInitSize, byteStarts);
     }
 
     internal virtual void Reset()
@@ -69,9 +69,9 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         if (Asserts.Enabled && !(stream < streamCount))
             throw new InvalidOperationException("stream<streamCount");
         int streamStartOffset = postingsArray.addressOffset[termID];
-        int[] streamAddressBuffer = intPool.buffers[streamStartOffset >> IntBlockPool.INT_BLOCK_SHIFT];
-        int offsetInAddressBuffer = streamStartOffset & IntBlockPool.INT_BLOCK_MASK;
-        reader.Init(bytePool, postingsArray.byteStarts[termID] + stream * ByteSlicePool.FIRST_LEVEL_SIZE, streamAddressBuffer[offsetInAddressBuffer + stream]);
+        int[] streamAddressBuffer = intPool.buffers[streamStartOffset >> IntBlockPool.IntBlockShift];
+        int offsetInAddressBuffer = streamStartOffset & IntBlockPool.IntBlockMask;
+        reader.Init(bytePool, postingsArray.byteStarts[termID] + stream * ByteSlicePool.FirstLevelSize, streamAddressBuffer[offsetInAddressBuffer + stream]);
     }
 
     private int[] sortedTermIDs;
@@ -131,14 +131,14 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     private void InitStreamSlices(int termID, int docID)
     {
         // Init stream slices
-        if (streamCount + intPool.intUpto > IntBlockPool.INT_BLOCK_SIZE)
+        if (streamCount + intPool.intUpto > IntBlockPool.IntBlockSize)
         {
             // not enough space remaining in this buffer -- jump to next buffer and lose this remaining
             // piece
             intPool.NextBuffer();
         }
 
-        if (ByteBlockPool.BYTE_BLOCK_SIZE - bytePool.byteUpto < (2 * streamCount) * ByteSlicePool.FIRST_LEVEL_SIZE)
+        if (ByteBlockPool.ByteBlockSize - bytePool.byteUpto < (2 * streamCount) * ByteSlicePool.FirstLevelSize)
         {
             // can we fit at least one byte per stream in the current buffer, if not allocate a new one
             bytePool.NextBuffer();
@@ -151,9 +151,9 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         postingsArray.addressOffset[termID] = streamAddressOffset + intPool.intOffset;
         for (int i = 0; i < streamCount; i++)
         {
-            // initialize each stream with a slice we start with ByteBlockPool.FIRST_LEVEL_SIZE)
-            // and grow as we need more space. see ByteBlockPool.LEVEL_SIZE_ARRAY
-            int upto = slicePool.NewSlice(ByteSlicePool.FIRST_LEVEL_SIZE);
+            // initialize each stream with a slice we start with ByteBlockPool.FirstLevelSize)
+            // and grow as we need more space. see ByteBlockPool.LevelSizeArray
+            int upto = slicePool.NewSlice(ByteSlicePool.FirstLevelSize);
             termStreamAddressBuffer[streamAddressOffset + i] = upto + bytePool.byteOffset;
         }
 
@@ -209,8 +209,8 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     {
         termID = (-termID) - 1;
         int intStart = postingsArray.addressOffset[termID];
-        termStreamAddressBuffer = intPool.buffers[intStart >> IntBlockPool.INT_BLOCK_SHIFT];
-        streamAddressOffset = intStart & IntBlockPool.INT_BLOCK_MASK;
+        termStreamAddressBuffer = intPool.buffers[intStart >> IntBlockPool.IntBlockShift];
+        streamAddressOffset = intStart & IntBlockPool.IntBlockMask;
         AddTerm(termID, docID);
         return termID;
     }
@@ -219,10 +219,10 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     {
         int streamAddress = streamAddressOffset + stream;
         int upto = termStreamAddressBuffer[streamAddress];
-        byte[] bytes = bytePool.GetBuffer(upto >> ByteBlockPool.BYTE_BLOCK_SHIFT);
+        byte[] bytes = bytePool.GetBuffer(upto >> ByteBlockPool.ByteBlockShift);
         if (Asserts.Enabled && !(bytes != null))
             throw new InvalidOperationException("bytes!=null");
-        int offset = upto & ByteBlockPool.BYTE_BLOCK_MASK;
+        int offset = upto & ByteBlockPool.ByteBlockMask;
         if (bytes[offset] != 0)
         {
             // End of slice; allocate a new one
@@ -240,10 +240,10 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         int end = offset + len;
         int streamAddress = streamAddressOffset + stream;
         int upto = termStreamAddressBuffer[streamAddress];
-        byte[] slice = bytePool.GetBuffer(upto >> ByteBlockPool.BYTE_BLOCK_SHIFT);
+        byte[] slice = bytePool.GetBuffer(upto >> ByteBlockPool.ByteBlockShift);
         if (Asserts.Enabled && !(slice != null))
             throw new InvalidOperationException("slice!=null");
-        int sliceOffset = upto & ByteBlockPool.BYTE_BLOCK_MASK;
+        int sliceOffset = upto & ByteBlockPool.ByteBlockMask;
         while (slice[sliceOffset] == 0 && offset < end)
         {
             slice[sliceOffset++] = b[offset++];

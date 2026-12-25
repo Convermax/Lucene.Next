@@ -21,9 +21,9 @@ namespace Lucene.Util.Packed;
 /// <seealso cref="DirectWriter"/>
 public class DirectReader
 {
-    internal static readonly int MERGE_BUFFER_SHIFT = 7;
-    private static readonly int MERGE_BUFFER_SIZE = 1 << MERGE_BUFFER_SHIFT;
-    private static readonly int MERGE_BUFFER_MASK = MERGE_BUFFER_SIZE - 1;
+    internal static readonly int MergeBufferShift = 7;
+    private static readonly int MergeBufferSize = 1 << MergeBufferShift;
+    private static readonly int MergeBufferMask = MergeBufferSize - 1;
     /// <summary>
     /// Retrieves an instance from the specified slice written decoding <c>bitsPerValue</c> for each
     /// value
@@ -93,18 +93,18 @@ public class DirectReader
 
     private sealed class AnonymousLongValues : LongValues
     {
-        private readonly long[] buffer = new long[MERGE_BUFFER_SIZE];
+        private readonly long[] buffer = new long[MergeBufferSize];
         private long blockIndex = -1;
         public override long Get(long index)
         {
             if (Asserts.Enabled && !(index < numValues))
                 throw new InvalidOperationException("index<numValues");
-            long blockIndex = index >>> MERGE_BUFFER_SHIFT;
+            long blockIndex = index >>> MergeBufferShift;
             if (this.blockIndex != blockIndex)
             {
                 try
                 {
-                    FillBuffer(blockIndex << MERGE_BUFFER_SHIFT);
+                    FillBuffer(blockIndex << MergeBufferShift);
                 }
                 catch (IOException e)
                 {
@@ -114,13 +114,13 @@ public class DirectReader
                 this.blockIndex = blockIndex;
             }
 
-            return buffer[(int)(index & MERGE_BUFFER_MASK)];
+            return buffer[(int)(index & MergeBufferMask)];
         }
 
         private void FillBuffer(long index)
         {
             // NOTE: we're not allowed to read more than 3 bytes past the last value
-            if (index >= numValues - MERGE_BUFFER_SIZE)
+            if (index >= numValues - MergeBufferSize)
             {
                 // 128 values left or less
                 LongValues slowInstance = GetInstance(slice, bitsPerValue, baseOffset);
@@ -136,7 +136,7 @@ public class DirectReader
                 int bytesPerValue = bitsPerValue / (sizeof(byte) * 8);
                 long mask = bitsPerValue == 64 ? ~0L : (1L << bitsPerValue) - 1;
                 long offset = baseOffset + (index * bitsPerValue) / 8;
-                for (int i = 0; i < MERGE_BUFFER_SIZE; ++i)
+                for (int i = 0; i < MergeBufferSize; ++i)
                 {
                     if (bitsPerValue > (sizeof(int) * 8))
                     {
@@ -183,7 +183,7 @@ public class DirectReader
                 int numBytesFor2Values = bitsPerValue * 2 / (sizeof(byte) * 8);
                 long mask = (1L << bitsPerValue) - 1;
                 long offset = baseOffset + (index * bitsPerValue) / 8;
-                for (int i = 0; i < MERGE_BUFFER_SIZE; i += 2)
+                for (int i = 0; i < MergeBufferSize; i += 2)
                 {
                     long l;
                     if (numBytesFor2Values > sizeof(int))

@@ -13,7 +13,7 @@ internal class SimpleTermRewriteQuery : RewriteQuery<SimpleTerm>
     {
         IList<Lucene.Search.Query> luceneSubQueries = new List<Lucene.Search.Query>();
         srndQuery.VisitMatchingTerms(indexSearcher.GetIndexReader(), fieldName, new AnonymousMatchingTermVisitor(this, luceneSubQueries));
-        return (luceneSubQueries.Count == 0) ? MatchNoDocsQuery.INSTANCE : (luceneSubQueries.Count == 1) ? luceneSubQueries[0] : SrndBooleanQuery.MakeBooleanQuery(luceneSubQueries, Occur.SHOULD); /* OR the subquery terms */
+        return (luceneSubQueries.Count == 0) ? MatchNoDocsQuery.Instance : (luceneSubQueries.Count == 1) ? luceneSubQueries[0] : SrndBooleanQuery.MakeBooleanQuery(luceneSubQueries, Occur.Should); /* OR the subquery terms */
     }
 
     private sealed class AnonymousMatchingTermVisitor : SimpleTerm.IMatchingTermVisitor

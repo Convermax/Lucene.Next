@@ -9,7 +9,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
     public virtual void TestUpdateDeleteSlices()
     {
         DocumentsWriterDeleteQueue queue = new DocumentsWriterDeleteQueue(null);
-        int size = 200 + Random().NextInt(500) * RANDOM_MULTIPLIER;
+        int size = 200 + Random().NextInt(500) * RandomMultiplier;
         int[] ids = new int[size];
         for (int i = 0; i < ids.Length; i++)
         {
@@ -83,7 +83,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         AssertFalse(queue.AnyChanges());
         queue.Clear();
         AssertFalse(queue.AnyChanges());
-        int size = 200 + Random().NextInt(500) * RANDOM_MULTIPLIER;
+        int size = 200 + Random().NextInt(500) * RandomMultiplier;
         for (int i = 0; i < size; i++)
         {
             Term term = new Term("id", "" + i);
@@ -109,7 +109,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
     public virtual void TestAnyChanges()
     {
         DocumentsWriterDeleteQueue queue = new DocumentsWriterDeleteQueue(null);
-        int size = 200 + Random().NextInt(500) * RANDOM_MULTIPLIER;
+        int size = 200 + Random().NextInt(500) * RandomMultiplier;
         int termsSinceFreeze = 0;
         int queriesSinceFreeze = 0;
         for (int i = 0; i < size; i++)
@@ -175,7 +175,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
     {
         DocumentsWriterDeleteQueue queue = new DocumentsWriterDeleteQueue(null);
         HashSet<Term> uniqueValues = new HashSet<Term>();
-        int size = 10000 + Random().NextInt(500) * RANDOM_MULTIPLIER;
+        int size = 10000 + Random().NextInt(500) * RandomMultiplier;
         int[] ids = new int[size];
         for (int i = 0; i < ids.Length; i++)
         {
@@ -204,7 +204,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
             DocumentsWriterDeleteQueue.DeleteSlice slice = updateThread.slice;
             queue.UpdateSlice(slice);
             BufferedUpdates deletes = updateThread.deletes;
-            slice.Apply(deletes, BufferedUpdates.MAX_INT);
+            slice.Apply(deletes, BufferedUpdates.MaxInt);
             AssertEquals(uniqueValues, deletes.deleteTerms.KeySet());
         }
 
@@ -237,7 +237,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
 
             ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.AddDelete(new Term("foo", "bar")));
             ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.FreezeGlobalBuffer(null));
-            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.AddDelete(MatchNoDocsQuery.INSTANCE));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.AddDelete(MatchNoDocsQuery.Instance));
             ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.AddDocValuesUpdates(new DocValuesUpdate.NumericDocValuesUpdate(new Term("foo", "bar"), "foo", 1)));
             ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.Add(null));
             // this is fine
@@ -293,7 +293,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
                 DocumentsWriterDeleteQueue.Node<Term> termNode = DocumentsWriterDeleteQueue.NewNode(term);
                 queue.Add(termNode, slice);
                 AssertTrue(slice.IsTail(termNode));
-                slice.Apply(deletes, BufferedUpdates.MAX_INT);
+                slice.Apply(deletes, BufferedUpdates.MaxInt);
             }
         }
     }

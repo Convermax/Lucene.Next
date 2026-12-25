@@ -7,7 +7,7 @@ namespace Lucene.Index;
 
 public class TestOverlaySortedNumericDocValues : LuceneTestCase
 {
-    private static readonly int MAX_DOC = 10;
+    private static readonly int MaxDoc = 10;
 
     /// <summary>
     /// Position of an array-backed layer over ascending docs.
@@ -26,7 +26,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
         internal int Advance(int target)
         {
             Seek(target);
-            docID = index < docs.Length ? docs[index] : NO_MORE_DOCS;
+            docID = index < docs.Length ? docs[index] : NoMoreDocs;
             return docID;
         }
 
@@ -55,7 +55,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
     {
         DocCursor cursor = new DocCursor(docs);
         SortedNumericDocValues layer = new AnonymousSortedNumericDocValues(cursor, values, docs);
-        return AssertingSortedNumericDocValues.Create(layer, MAX_DOC);
+        return AssertingSortedNumericDocValues.Create(layer, MaxDoc);
     }
 
     private sealed class AnonymousSortedNumericDocValues(DocCursor cursor, long[][] values, int[] docs) : SortedNumericDocValues
@@ -108,7 +108,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
     {
         DocCursor cursor = new DocCursor(docs);
         NumericDocValues numeric = new AnonymousNumericDocValues(values, cursor, docs);
-        return AssertingSortedNumericDocValues.Create(DocValues.Singleton(numeric), MAX_DOC);
+        return AssertingSortedNumericDocValues.Create(DocValues.Singleton(numeric), MaxDoc);
     }
 
     private sealed class AnonymousNumericDocValues(long[] values, DocCursor cursor, int[] docs) : NumericDocValues
@@ -150,9 +150,9 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
     /// </summary>
     private static SortedNumericDocValues Overlay()
     {
-        int[] docs = new int[MAX_DOC];
-        long[][] values = new long[MAX_DOC][];
-        for (int d = 0; d < MAX_DOC; d++)
+        int[] docs = new int[MaxDoc];
+        long[][] values = new long[MaxDoc][];
+        for (int d = 0; d < MaxDoc; d++)
         {
             docs[d] = d;
             values[d] = new long[] { 100 + d, 200 + d, 300 + d };
@@ -209,7 +209,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
     {
         SortedNumericDocValues overlay = Overlay();
         IList<int> seen = new List<int>();
-        for (int doc = overlay.NextDoc(); doc != NO_MORE_DOCS; doc = overlay.NextDoc())
+        for (int doc = overlay.NextDoc(); doc != NoMoreDocs; doc = overlay.NextDoc())
         {
             seen.Add(doc);
             AssertValues(overlay, Expected(doc));
@@ -225,7 +225,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
     public virtual void TestAdvanceExactSameDoc()
     {
         SortedNumericDocValues overlay = Overlay();
-        for (int doc = 0; doc < MAX_DOC; doc++)
+        for (int doc = 0; doc < MaxDoc; doc++)
         {
             for (int pass = 0; pass < 3; pass++)
             {
@@ -276,7 +276,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
         AssertEquals(9, overlay.Advance(9));
         AssertValues(overlay, Expected(9));
         AssertAdvanceExact(overlay, 9, Expected(9));
-        AssertEquals(NO_MORE_DOCS, overlay.NextDoc());
+        AssertEquals(NoMoreDocs, overlay.NextDoc());
     }
 
     /// <summary>
@@ -310,7 +310,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
 
         AssertEquals(8, overlay.NextDoc());
         AssertValues(overlay, 6);
-        AssertEquals(NO_MORE_DOCS, overlay.NextDoc());
+        AssertEquals(NoMoreDocs, overlay.NextDoc());
     }
 
     /// <summary>
@@ -321,19 +321,19 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
     {
         foreach (SortedNumericSelector.Type type in Enum.GetValues<SortedNumericSelector.Type>())
         {
-            NumericDocValues selected = SortedNumericSelector.Wrap(Overlay(), type, SortFieldType.LONG);
-            for (int doc = 0; doc < MAX_DOC; doc++)
+            NumericDocValues selected = SortedNumericSelector.Wrap(Overlay(), type, SortFieldType.Long);
+            for (int doc = 0; doc < MaxDoc; doc++)
             {
                 long[] values = Expected(doc);
                 long expected = type switch
                 {
-                    SortedNumericSelector.Type.MIN => values[0],
-                    SortedNumericSelector.Type.MAX => values[values.Length - 1]
+                    SortedNumericSelector.Type.Min => values[0],
+                    SortedNumericSelector.Type.Max => values[values.Length - 1]
                 };
                 for (int pass = 0; pass < 2; pass++)
                 {
                     AssertTrue(selected.AdvanceExact(doc));
-                    AssertEquals(type + " doc " + doc + " pass " + pass, expected, selected.LongValue());
+                    AssertEquals(type.Name() + " doc " + doc + " pass " + pass, expected, selected.LongValue());
                 }
             }
         }
@@ -350,17 +350,17 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
         {
             int numLayers = TestUtil.NextInt(Random(), 1, 5);
             SortedNumericDocValues[] layers = new SortedNumericDocValues[numLayers]; // newest first
-            long[][] model = new long[MAX_DOC][]; // merged values per doc, null if no value
+            long[][] model = new long[MaxDoc][]; // merged values per doc, null if no value
             for (int l = numLayers - 1; l >= 0; l--)
             { // oldest first, so newer layers overwrite model
                 // update deltas are single-valued; also cover multi-valued newer layers
                 bool single = l != numLayers - 1 && Random().NextInt(4) != 0;
                 IList<int> docs = new List<int>();
                 IList<long[]> values = new List<long[]>();
-                int density = Random().NextInt(MAX_DOC + 1);
-                for (int d = 0; d < MAX_DOC; d++)
+                int density = Random().NextInt(MaxDoc + 1);
+                for (int d = 0; d < MaxDoc; d++)
                 {
-                    if (Random().NextInt(MAX_DOC) < density)
+                    if (Random().NextInt(MaxDoc) < density)
                     {
                         long[] v = new long[single ? 1 : TestUtil.NextInt(Random(), 1, 4)];
                         for (int j = 0; j < v.Length; j++)
@@ -380,10 +380,10 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
             }
 
             // assert that the test itself calls the overlay legally
-            SortedNumericDocValues overlay = AssertingSortedNumericDocValues.Create(new OverlaySortedNumericDocValues(layers), MAX_DOC);
+            SortedNumericDocValues overlay = AssertingSortedNumericDocValues.Create(new OverlaySortedNumericDocValues(layers), MaxDoc);
             int doc = -1;
             bool hasValue = false;
-            for (int step = 0; step < 4 * MAX_DOC && doc != NO_MORE_DOCS; step++)
+            for (int step = 0; step < 4 * MaxDoc && doc != NoMoreDocs; step++)
             {
                 switch (Random().NextInt(4))
                 {
@@ -392,24 +392,24 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
                             int expected = NextDocWithValue(model, doc + 1);
                             doc = overlay.NextDoc();
                             AssertEquals(expected, doc);
-                            hasValue = doc != NO_MORE_DOCS;
+                            hasValue = doc != NoMoreDocs;
                         }
 
                         break;
                     case 1:
                         {
-                            int target = TestUtil.NextInt(Random(), doc + 1, MAX_DOC);
+                            int target = TestUtil.NextInt(Random(), doc + 1, MaxDoc);
                             int expected = NextDocWithValue(model, target);
                             doc = overlay.Advance(target);
                             AssertEquals(expected, doc);
-                            hasValue = doc != NO_MORE_DOCS;
+                            hasValue = doc != NoMoreDocs;
                         }
 
                         break;
                     default:
                         {
                             // advanceExact, half the time on the doc the iterator is already on
-                            int target = doc >= 0 && Random().NextBoolean() ? doc : TestUtil.NextInt(Random(), Math.Max(doc, 0), MAX_DOC - 1);
+                            int target = doc >= 0 && Random().NextBoolean() ? doc : TestUtil.NextInt(Random(), Math.Max(doc, 0), MaxDoc - 1);
                             hasValue = overlay.AdvanceExact(target);
                             doc = target;
                             AssertEquals("doc " + doc, model[doc] != null, hasValue);
@@ -429,11 +429,11 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
     }
 
     /// <summary>
-    /// The first doc >= target that has a value in the model, or NO_MORE_DOCS.
+    /// The first doc >= target that has a value in the model, or NoMoreDocs.
     /// </summary>
     private static int NextDocWithValue(long[][] model, int target)
     {
-        for (int d = Math.Max(target, 0); d < MAX_DOC; d++)
+        for (int d = Math.Max(target, 0); d < MaxDoc; d++)
         {
             if (model[d] != null)
             {
@@ -441,6 +441,6 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
             }
         }
 
-        return NO_MORE_DOCS;
+        return NoMoreDocs;
     }
 }

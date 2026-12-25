@@ -101,7 +101,7 @@ public abstract class SortingStrategy
 
         private string SortWordsOffline()
         {
-            var sorter = new OfflineSorter(tempDir, tempFileNamePrefix, BytesRefComparator.NATURAL);
+            var sorter = new OfflineSorter(tempDir, tempFileNamePrefix, BytesRefComparator.Natural);
             string sorted;
             try
             {
@@ -135,7 +135,7 @@ public abstract class SortingStrategy
     {
         internal override IEntryAccumulator Start()
         {
-            IndexOutput output = tempDir.CreateTempOutput(tempFileNamePrefix, "dat", IOContext.DEFAULT);
+            IndexOutput output = tempDir.CreateTempOutput(tempFileNamePrefix, "dat", IOContext.Default);
             ByteSequencesWriter writer = new ByteSequencesWriter(output);
             return new AnonymousEntryAccumulator(writer, output, tempDir, tempFileNamePrefix);
         }

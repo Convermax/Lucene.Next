@@ -36,7 +36,7 @@ internal class TermIntervalsSource : IntervalsSource
 
     internal static IntervalIterator Intervals(BytesRef term, TermsEnum te)
     {
-        PostingsEnum pe = te.Postings(null, PostingsEnum.POSITIONS);
+        PostingsEnum pe = te.Postings(null, PostingsEnum.Positions);
         float cost = TermPositionsCost(te);
         return new AnonymousIntervalIterator(term, pe, cost);
     }
@@ -87,7 +87,7 @@ internal class TermIntervalsSource : IntervalsSource
         {
             if (upto <= 0)
             {
-                return pos = NO_MORE_INTERVALS;
+                return pos = NoMoreIntervals;
             }
 
             upto--;
@@ -101,10 +101,10 @@ internal class TermIntervalsSource : IntervalsSource
 
         private void Reset()
         {
-            if (pe.DocID() == NO_MORE_DOCS)
+            if (pe.DocID() == NoMoreDocs)
             {
                 upto = -1;
-                pos = NO_MORE_INTERVALS;
+                pos = NoMoreIntervals;
             }
             else
             {
@@ -154,7 +154,7 @@ internal class TermIntervalsSource : IntervalsSource
     internal static IIntervalMatchesIterator Matches(TermsEnum te, int doc, string field)
     {
         TermQuery query = new TermQuery(new Term(field, te.Term()));
-        PostingsEnum pe = te.Postings(null, PostingsEnum.OFFSETS);
+        PostingsEnum pe = te.Postings(null, PostingsEnum.Offsets);
         if (pe.Advance(doc) != doc)
         {
             return null;
@@ -181,7 +181,7 @@ internal class TermIntervalsSource : IntervalsSource
         {
             if (upto <= 0)
             {
-                pos = IntervalIterator.NO_MORE_INTERVALS;
+                pos = IntervalIterator.NoMoreIntervals;
                 return false;
             }
 
@@ -276,17 +276,17 @@ internal class TermIntervalsSource : IntervalsSource
     /// document for the positions of a term. See also <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.NextPosition()"/>.
     /// </para>
     /// <para>
-    /// Aside: Instead of being constant this could depend among others on <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsFormat.BLOCK_SIZE"/>, <c>TermsEnum.DocFreq()</c>, <c>TermsEnum.TotalTermFreq()</c>, <c>DocIdSetIterator.Cost()</c> (expected number of matching docs),
+    /// Aside: Instead of being constant this could depend among others on <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsFormat.BlockSize"/>, <c>TermsEnum.DocFreq()</c>, <c>TermsEnum.TotalTermFreq()</c>, <c>DocIdSetIterator.Cost()</c> (expected number of matching docs),
     /// <c>LeafReader.MaxDoc()</c> (total number of docs in the segment), and the seek time and block
     /// size of the device storing the index.
     /// </para>
     /// </summary>
-    private static readonly int TERM_POSNS_SEEK_OPS_PER_DOC = 256;
+    private static readonly int TermPosnsSeekOpsPerDoc = 256;
     /// <summary>
     /// Number of simple operations in <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.NextPosition()"/>
     /// when no seek or buffer refill is done.
     /// </summary>
-    private static readonly int TERM_OPS_PER_POS = 7;
+    private static readonly int TermOpsPerPos = 7;
     /// <summary>
     /// Returns an expected cost in simple operations of processing the occurrences of a term in a
     /// document that contains the term. This is for use by <c>TwoPhaseIterator.MatchCost</c>
@@ -301,6 +301,6 @@ internal class TermIntervalsSource : IntervalsSource
             throw new InvalidOperationException("docFreq>0");
         long totalTermFreq = termsEnum.TotalTermFreq();
         float expOccurrencesInMatchingDoc = totalTermFreq / (float)docFreq;
-        return TERM_POSNS_SEEK_OPS_PER_DOC + expOccurrencesInMatchingDoc * TERM_OPS_PER_POS;
+        return TermPosnsSeekOpsPerDoc + expOccurrencesInMatchingDoc * TermOpsPerPos;
     }
 }

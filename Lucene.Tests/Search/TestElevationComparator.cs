@@ -51,9 +51,9 @@ public class TestElevationComparator : LuceneTestCase
     {
         BooleanQuery.Builder newq = new BooleanQuery.Builder();
         TermQuery query = new TermQuery(new Term("title", "ipod"));
-        newq.Add(query, Occur.SHOULD);
-        newq.Add(GetElevatedQuery(new string[] { "id", "a", "id", "x" }), Occur.SHOULD);
-        Sort sort = new Sort(new SortField("id", new ElevationComparatorSource(priority), false), new SortField(null, SortFieldType.SCORE, reversed));
+        newq.Add(query, Occur.Should);
+        newq.Add(GetElevatedQuery(new string[] { "id", "a", "id", "x" }), Occur.Should);
+        Sort sort = new Sort(new SortField("id", new ElevationComparatorSource(priority), false), new SortField(null, SortFieldType.Score, reversed));
         TopDocs topDocs = searcher.Search(newq.Build(), new TopFieldCollectorManager(sort, 50, null, int.MaxValue));
         int nDocsReturned = topDocs.scoreDocs.Length;
         AssertEquals(4, nDocsReturned);
@@ -89,7 +89,7 @@ public class TestElevationComparator : LuceneTestCase
         int max = (vals.Length / 2) + 5;
         for (int i = 0; i < vals.Length - 1; i += 2)
         {
-            b.Add(new TermQuery(new Term(vals[i], vals[i + 1])), Occur.SHOULD);
+            b.Add(new TermQuery(new Term(vals[i], vals[i + 1])), Occur.Should);
             priority.Put(new BytesRef(vals[i + 1]), max--);// System.out.println(" pri doc=" + vals[i+1] + " pri=" + (1+max));
         }
 
@@ -102,7 +102,7 @@ public class TestElevationComparator : LuceneTestCase
         Document doc = new Document();
         for (int i = 0; i < vals.Length - 2; i += 2)
         {
-            doc.Add(NewTextField(vals[i], vals[i + 1], Field.Store.YES));
+            doc.Add(NewTextField(vals[i], vals[i + 1], Field.Store.Yes));
             if (vals[i].Equals("id"))
             {
                 doc.Add(new SortedDocValuesField(vals[i], new BytesRef(vals[i + 1])));

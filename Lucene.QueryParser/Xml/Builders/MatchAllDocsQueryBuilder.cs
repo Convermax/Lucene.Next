@@ -22,6 +22,6 @@ public class MatchAllDocsQueryBuilder : IQueryBuilder
 {
     public virtual Query GetQuery(Element e)
     {
-        return MatchAllDocsQuery.INSTANCE;
+        return MatchAllDocsQuery.Instance;
     }
 }

@@ -23,24 +23,24 @@ public abstract class CompoundFormat
     /// <summary>
     /// Default document count threshold for using compound files with LogDocMergePolicy
     /// </summary>
-    internal static readonly int DEFAULT_CFS_THRESHOLD_DOC_SIZE = 65536;
+    internal static readonly int DefaultCfsThresholdDocSize = 65536;
     // 64MB
     /// <summary>
     /// Default byte size threshold for using compound files with other merge policies (64MB)
     /// </summary>
-    internal static readonly long DEFAULT_CFS_THRESHOLD_BYTE_SIZE = 64L * 1024 * 1024;
+    internal static readonly long DefaultCfsThresholdByteSize = 64L * 1024 * 1024;
     /// <summary>
     /// Default maximum segment size allowed for compound files (no limit)
     /// </summary>
-    internal static readonly long DEFAULT_MAX_CFS_SEGMENT_SIZE = long.MaxValue;
+    internal static readonly long DefaultMaxCfsSegmentSize = long.MaxValue;
     /// <summary>
     /// Document count threshold for LogDocMergePolicy
     /// </summary>
-    private int cfsThresholdDocSize = DEFAULT_CFS_THRESHOLD_DOC_SIZE;
+    private int cfsThresholdDocSize = DefaultCfsThresholdDocSize;
     /// <summary>
     /// Byte size threshold for other merge policies
     /// </summary>
-    private long cfsThresholdByteSize = DEFAULT_CFS_THRESHOLD_BYTE_SIZE;
+    private long cfsThresholdByteSize = DefaultCfsThresholdByteSize;
     /// <summary>
     /// Whether compound files should be used at all
     /// </summary>
@@ -48,7 +48,7 @@ public abstract class CompoundFormat
     /// <summary>
     /// Maximum segment size that can be stored as compound file
     /// </summary>
-    private long maxCFSSegmentSize = DEFAULT_MAX_CFS_SEGMENT_SIZE;
+    private long maxCFSSegmentSize = DefaultMaxCfsSegmentSize;
     /// <summary>
     /// Sets the document count threshold for using compound files with LogDocMergePolicy. Segments
     /// with document count less than or equal to this threshold will use compound files.
@@ -172,7 +172,7 @@ public abstract class CompoundFormat
         }
 
         // Apply appropriate threshold based on merge policy's size unit
-        if (mergePolicy.GetSizeUnit() == SizeUnit.DOCS)
+        if (mergePolicy.GetSizeUnit() == SizeUnit.Docs)
         {
             return mergedInfoSize <= this.cfsThresholdDocSize;
         }

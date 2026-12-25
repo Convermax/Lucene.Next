@@ -13,7 +13,7 @@ namespace Lucene.Index;
 [SuppressCodecs("SimpleText")]
 public class TestIndexWriterReader : LuceneTestCase
 {
-    private readonly int numThreads = TEST_NIGHTLY ? 5 : 2;
+    private readonly int numThreads = TestNightly ? 5 : 2;
     public static int Count(Term t, IndexReader r)
     {
         int count = 0;
@@ -21,7 +21,7 @@ public class TestIndexWriterReader : LuceneTestCase
         if (td != null)
         {
             IBits liveDocs = MultiBits.GetLiveDocs(r);
-            while (td.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            while (td.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
                 td.DocID();
                 if (liveDocs == null || liveDocs[td.DocID()])
@@ -102,14 +102,14 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         bool doFullMerge = true;
         Directory dir1 = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         if (iwc.GetMaxBufferedDocs() < 20)
         {
             iwc.SetMaxBufferedDocs(20);
         }
 
         // no merging
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: make index");
         }
@@ -124,14 +124,14 @@ public class TestIndexWriterReader : LuceneTestCase
         string id10 = r1.StoredFields().Document(10).GetField("id").StringValue();
         Document newDoc = r1.StoredFields().Document(10);
         newDoc.RemoveField("id");
-        newDoc.Add(new Field("id", Convert.ToString(8000), DocHelper.STRING_TYPE_STORED_WITH_TVS));
+        newDoc.Add(new Field("id", Convert.ToString(8000), DocHelper.StringTypeStoredWithTvs));
         writer.UpdateDocument(new Term("id", id10), newDoc);
         AssertFalse(r1.IsCurrent());
         JavaSystem.Out.Println("TEST: now get reader");
         DirectoryReader r2 = DirectoryReader.Open(writer);
         AssertTrue(r2.IsCurrent());
         AssertEquals(0, Count(new Term("id", id10), r2));
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: verify id");
         }
@@ -149,7 +149,7 @@ public class TestIndexWriterReader : LuceneTestCase
         AssertEquals(1, Count(new Term("id", Convert.ToString(8000)), r3));
         writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
-        doc.Add(NewTextField("field", "a b c", Field.Store.NO));
+        doc.Add(NewTextField("field", "a b c", Field.Store.No));
         writer.AddDocument(doc);
         AssertFalse(r2.IsCurrent());
         AssertTrue(r3.IsCurrent());
@@ -167,13 +167,13 @@ public class TestIndexWriterReader : LuceneTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        doc.Add(NewTextField("field", "a b c", Field.Store.NO));
+        doc.Add(NewTextField("field", "a b c", Field.Store.No));
         writer.AddDocument(doc);
         writer.Dispose();
         iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         writer = new IndexWriter(dir, iwc);
         doc = new Document();
-        doc.Add(NewTextField("field", "a b c", Field.Store.NO));
+        doc.Add(NewTextField("field", "a b c", Field.Store.No));
         DirectoryReader nrtReader = DirectoryReader.Open(writer);
         AssertTrue(nrtReader.IsCurrent());
         writer.AddDocument(doc);
@@ -207,7 +207,7 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         bool doFullMerge = false;
         Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetMaxFullFlushMergeWaitMillis(0);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance).SetMaxFullFlushMergeWaitMillis(0);
         if (iwc.GetMaxBufferedDocs() < 20)
         {
             iwc.SetMaxBufferedDocs(20);
@@ -315,8 +315,8 @@ public class TestIndexWriterReader : LuceneTestCase
 
     public virtual void TestAddIndexesAndDoDeletesThreads()
     {
-        int numIter = TEST_NIGHTLY ? 2 : 1;
-        int numDirs = TEST_NIGHTLY ? 3 : 2;
+        int numIter = TestNightly ? 2 : 1;
+        int numDirs = TestNightly ? 3 : 2;
         Directory mainDir = GetAssertNoDeletesDirectory(NewDirectory());
         IndexWriter mainWriter = new IndexWriter(mainDir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetMaxFullFlushMergeWaitMillis(0));
         TestUtil.ReduceOpenFiles(mainWriter);
@@ -324,7 +324,7 @@ public class TestIndexWriterReader : LuceneTestCase
         addDirThreads.LaunchThreads(numDirs);
         addDirThreads.JoinThreads();
         // assertEquals(100 + numDirs * (3 * numIter / 4) * addDirThreads.numThreads
-        //    * addDirThreads.NUM_INIT_DOCS, addDirThreads.mainwriter.getDocStats().numDocs);
+        //    * addDirThreads.NumInitDocs, addDirThreads.mainwriter.getDocStats().numDocs);
         AssertEquals(addDirThreads.count.IntValue(), addDirThreads.mainWriter.GetDocStats().numDocs);
         addDirThreads.Dispose(true);
         AssertTrue(addDirThreads.failures.IsEmpty());
@@ -332,7 +332,7 @@ public class TestIndexWriterReader : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(mainDir);
         AssertEquals(addDirThreads.count.IntValue(), reader.NumDocs());
         // assertEquals(100 + numDirs * (3 * numIter / 4) * addDirThreads.numThreads
-        //    * addDirThreads.NUM_INIT_DOCS, reader.numDocs());
+        //    * addDirThreads.NumInitDocs, reader.numDocs());
         reader.Dispose();
         addDirThreads.CloseDir();
         mainDir.Dispose();
@@ -341,7 +341,7 @@ public class TestIndexWriterReader : LuceneTestCase
     private class AddDirectoriesThreads
     {
         internal Directory addDir;
-        internal static readonly int NUM_INIT_DOCS = 100;
+        internal static readonly int NumInitDocs = 100;
         internal int numDirs;
         internal readonly ThreadWrapper[] threads;
         internal IndexWriter mainWriter;
@@ -358,7 +358,7 @@ public class TestIndexWriterReader : LuceneTestCase
             addDir = NewDirectory();
             IndexWriter writer = new IndexWriter(addDir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0).SetMaxBufferedDocs(2));
             TestUtil.ReduceOpenFiles(writer);
-            for (int i = 0; i < NUM_INIT_DOCS; i++)
+            for (int i = 0; i < NumInitDocs; i++)
             {
                 Document doc = DocHelper.CreateDocument(i, "addindex", 4);
                 writer.AddDocument(doc);
@@ -483,7 +483,7 @@ public class TestIndexWriterReader : LuceneTestCase
                     break;
             }
 
-            count.AddAndGet(dirs.Length * NUM_INIT_DOCS);
+            count.AddAndGet(dirs.Length * NumInitDocs);
         }
 
         private readonly TestIndexWriterReader pclass;
@@ -588,7 +588,7 @@ public class TestIndexWriterReader : LuceneTestCase
         // get a reader to put writer into near real-time mode
         IndexReader r1 = DirectoryReader.Open(writer);
         ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(2);
-        int num = TEST_NIGHTLY ? AtLeast(100) : AtLeast(10);
+        int num = TestNightly ? AtLeast(100) : AtLeast(10);
         for (int i = 0; i < num; i++)
         {
             writer.AddDocument(DocHelper.CreateDocument(i, "test", 4));
@@ -784,12 +784,12 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         Directory dir1 = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(2));
-        if (TEST_NIGHTLY)
+        if (TestNightly)
         {
             // if we have a ton of iterations we need to make sure we don't do unnecessary
             // extra flushing otherwise we will time out on nightly
-            iwc.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
-            iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+            iwc.SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb);
+            iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         }
 
         IndexWriter writer = new IndexWriter(dir1, iwc);
@@ -797,7 +797,7 @@ public class TestIndexWriterReader : LuceneTestCase
         CreateIndexNoClose(false, "test", writer);
         writer.Commit();
         DirectoryReader r = DirectoryReader.Open(writer);
-        int iters = TEST_NIGHTLY ? 1000 : 10;
+        int iters = TestNightly ? 1000 : 10;
         IList<Exception> excs = Collections.SynchronizedList(new List<Exception>());
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
         AtomicInt32 remainingThreads = new AtomicInt32(numThreads);
@@ -896,8 +896,8 @@ public class TestIndexWriterReader : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         Document doc = new Document();
-        doc.Add(NewTextField("field", "a b c", Field.Store.NO));
-        Field id = NewStringField("id", "", Field.Store.NO);
+        doc.Add(NewTextField("field", "a b c", Field.Store.No));
+        Field id = NewStringField("id", "", Field.Store.No);
         doc.Add(id);
         id.SetStringValue("0");
         w.AddDocument(doc);
@@ -920,8 +920,8 @@ public class TestIndexWriterReader : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
-        doc.Add(NewTextField("field", "a b c", Field.Store.NO));
-        Field id = NewStringField("id", "", Field.Store.NO);
+        doc.Add(NewTextField("field", "a b c", Field.Store.No));
+        Field id = NewStringField("id", "", Field.Store.No);
         doc.Add(id);
         id.SetStringValue("0");
         w.AddDocument(doc);
@@ -968,7 +968,7 @@ public class TestIndexWriterReader : LuceneTestCase
             didWarm.Set(true);
         }).SetMergePolicy(mp));
         Document doc = new Document();
-        doc.Add(NewStringField("foo", "bar", Field.Store.NO));
+        doc.Add(NewStringField("foo", "bar", Field.Store.No));
         for (int i = 0; i < 20; i++)
         {
             w.AddDocument(doc);
@@ -989,7 +989,7 @@ public class TestIndexWriterReader : LuceneTestCase
         mp.SetTargetSearchConcurrency(1);
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetReaderPooling(true).SetInfoStream(infoStream).SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(infoStream).Warm).SetMergePolicy(mp));
         Document doc = new Document();
-        doc.Add(NewStringField("foo", "bar", Field.Store.NO));
+        doc.Add(NewStringField("foo", "bar", Field.Store.No));
         for (int i = 0; i < 20; i++)
         {
             w.AddDocument(doc);
@@ -1062,7 +1062,7 @@ public class TestIndexWriterReader : LuceneTestCase
         MockDirectoryWrapper dir = (MockDirectoryWrapper)GetAssertNoDeletesDirectory(NewMockDirectory());
         AtomicBoolean shouldFail = new AtomicBoolean();
         dir.FailOn(new AnonymousFailure(shouldFail));
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetMaxFullFlushMergeWaitMillis(0);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance).SetMaxFullFlushMergeWaitMillis(0);
         // prevent merges from getting in the way
         IndexWriter writer = new IndexWriter(dir, conf);
         // create a segment and open an NRT reader
@@ -1098,7 +1098,7 @@ public class TestIndexWriterReader : LuceneTestCase
             {
                 if (CallStackContainsAnyOf("GetReadOnlyClone"))
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: now fail; exc:");
                         new Exception().PrintStackTrace(JavaSystem.Out);
@@ -1125,7 +1125,7 @@ public class TestIndexWriterReader : LuceneTestCase
         for (int i = 0; i < 500; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", "" + i, Field.Store.NO));
+            doc.Add(NewStringField("id", "" + i, Field.Store.No));
             w.AddDocument(doc);
             IndexReader r = DirectoryReader.Open(w);
             // Make sure segment count never exceeds 100:
@@ -1275,7 +1275,7 @@ public class TestIndexWriterReader : LuceneTestCase
         {
             IList<IndexCommit> commits = DirectoryReader.ListCommits(dir);
             IndexCommit latestCommit = commits[commits.Count - 1];
-            using (DirectoryReader reader = DirectoryReader.Open(latestCommit, Version.MIN_SUPPORTED_MAJOR, leafSorter))
+            using (DirectoryReader reader = DirectoryReader.Open(latestCommit, Version.MinSupportedMajor, leafSorter))
             {
                 AssertLeavesSorted(reader, leafSorter);
                 // add more documents that should be sorted first

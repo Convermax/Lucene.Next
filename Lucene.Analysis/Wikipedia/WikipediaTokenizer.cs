@@ -13,39 +13,39 @@ namespace Lucene.Analysis.Wikipedia;
 [IgnoreRandomChains(reason: "TODO: it seems to mess up offsets!?")]
 public sealed class WikipediaTokenizer : Tokenizer
 {
-    public static readonly string INTERNAL_LINK = "il";
-    public static readonly string EXTERNAL_LINK = "el";
+    public static readonly string InternalLink = "il";
+    public static readonly string ExternalLink = "el";
     // The URL part of the link, i.e. the first token
-    public static readonly string EXTERNAL_LINK_URL = "elu";
-    public static readonly string CITATION = "ci";
-    public static readonly string CATEGORY = "c";
-    public static readonly string BOLD = "b";
-    public static readonly string ITALICS = "i";
-    public static readonly string BOLD_ITALICS = "bi";
-    public static readonly string HEADING = "h";
-    public static readonly string SUB_HEADING = "sh";
-    public static readonly int ALPHANUM_ID = 0;
-    public static readonly int APOSTROPHE_ID = 1;
-    public static readonly int ACRONYM_ID = 2;
-    public static readonly int COMPANY_ID = 3;
-    public static readonly int EMAIL_ID = 4;
-    public static readonly int HOST_ID = 5;
-    public static readonly int NUM_ID = 6;
-    public static readonly int CJ_ID = 7;
-    public static readonly int INTERNAL_LINK_ID = 8;
-    public static readonly int EXTERNAL_LINK_ID = 9;
-    public static readonly int CITATION_ID = 10;
-    public static readonly int CATEGORY_ID = 11;
-    public static readonly int BOLD_ID = 12;
-    public static readonly int ITALICS_ID = 13;
-    public static readonly int BOLD_ITALICS_ID = 14;
-    public static readonly int HEADING_ID = 15;
-    public static readonly int SUB_HEADING_ID = 16;
-    public static readonly int EXTERNAL_LINK_URL_ID = 17;
+    public static readonly string ExternalLinkUrl = "elu";
+    public static readonly string Citation = "ci";
+    public static readonly string Category = "c";
+    public static readonly string Bold = "b";
+    public static readonly string Italics = "i";
+    public static readonly string BoldItalics = "bi";
+    public static readonly string Heading = "h";
+    public static readonly string SubHeading = "sh";
+    public static readonly int AlphanumId = 0;
+    public static readonly int ApostropheId = 1;
+    public static readonly int AcronymId = 2;
+    public static readonly int CompanyId = 3;
+    public static readonly int EmailId = 4;
+    public static readonly int HostId = 5;
+    public static readonly int NumId = 6;
+    public static readonly int CjId = 7;
+    public static readonly int InternalLinkId = 8;
+    public static readonly int ExternalLinkId = 9;
+    public static readonly int CitationId = 10;
+    public static readonly int CategoryId = 11;
+    public static readonly int BoldId = 12;
+    public static readonly int ItalicsId = 13;
+    public static readonly int BoldItalicsId = 14;
+    public static readonly int HeadingId = 15;
+    public static readonly int SubHeadingId = 16;
+    public static readonly int ExternalLinkUrlId = 17;
     /// <summary>
     /// String token types that correspond to token type int constants
     /// </summary>
-    public static readonly string[] TOKEN_TYPES = new string[]
+    public static readonly string[] TokenTypes = new string[]
     {
         "<ALPHANUM>",
         "<APOSTROPHE>",
@@ -55,40 +55,40 @@ public sealed class WikipediaTokenizer : Tokenizer
         "<HOST>",
         "<NUM>",
         "<CJ>",
-        INTERNAL_LINK,
-        EXTERNAL_LINK,
-        CITATION,
-        CATEGORY,
-        BOLD,
-        ITALICS,
-        BOLD_ITALICS,
-        HEADING,
-        SUB_HEADING,
-        EXTERNAL_LINK_URL
+        InternalLink,
+        ExternalLink,
+        Citation,
+        Category,
+        Bold,
+        Italics,
+        BoldItalics,
+        Heading,
+        SubHeading,
+        ExternalLinkUrl
     };
     /// <summary>
     /// Only output tokens
     /// </summary>
-    public static readonly int TOKENS_ONLY = 0;
+    public static readonly int TokensOnly = 0;
     /// <summary>
     /// Only output untokenized tokens, which are tokens that would normally be split into several
     /// tokens
     /// </summary>
-    public static readonly int UNTOKENIZED_ONLY = 1;
+    public static readonly int UntokenizedOnly = 1;
     /// <summary>
     /// Output the both the untokenized token and the splits
     /// </summary>
-    public static readonly int BOTH = 2;
+    public static readonly int Both = 2;
     /// <summary>
-    /// This flag is used to indicate that the produced "Token" would, if <see cref="TOKENS_ONLY"/> was
+    /// This flag is used to indicate that the produced "Token" would, if <see cref="TokensOnly"/> was
     /// used, produce multiple tokens.
     /// </summary>
-    public static readonly int UNTOKENIZED_TOKEN_FLAG = 1;
+    public static readonly int UntokenizedTokenFlag = 1;
     /// <summary>
     /// A private instance of the JFlex-constructed scanner
     /// </summary>
     private readonly WikipediaTokenizerImpl scanner;
-    private int tokenOutput = TOKENS_ONLY;
+    private int tokenOutput = TokensOnly;
     private ISet<string> untokenizedTypes = Collections.EmptySet<string>();
     private IEnumerator<AttributeSource.State> tokens = null;
     private IOffsetAttribute offsetAtt;
@@ -101,7 +101,7 @@ public sealed class WikipediaTokenizer : Tokenizer
     /// Creates a new instance of the <see cref="Lucene.Analysis.Wikipedia.WikipediaTokenizer"/>. Attaches the <c>input</c> to a
     /// newly created JFlex scanner.
     /// </summary>
-    public WikipediaTokenizer() : this(TOKENS_ONLY, Collections.EmptySet<string>())
+    public WikipediaTokenizer() : this(TokensOnly, Collections.EmptySet<string>())
     {
     }
 
@@ -109,7 +109,7 @@ public sealed class WikipediaTokenizer : Tokenizer
     /// Creates a new instance of the <c>Lucene.Analysis.Wikipedia.WikipediaTokenizer</c>.
     /// Attaches the <c>input</c> to the newly created JFlex scanner.
     /// </summary>
-    /// <param name="tokenOutput">One of <see cref="TOKENS_ONLY"/>, <see cref="UNTOKENIZED_ONLY"/>, <see cref="BOTH"/></param>
+    /// <param name="tokenOutput">One of <see cref="TokensOnly"/>, <see cref="UntokenizedOnly"/>, <see cref="Both"/></param>
     public WikipediaTokenizer(int tokenOutput, ISet<string> untokenizedTypes)
     {
         this.scanner = new WikipediaTokenizerImpl(this.input);
@@ -120,7 +120,7 @@ public sealed class WikipediaTokenizer : Tokenizer
     /// Creates a new instance of the <c>Lucene.Analysis.Wikipedia.WikipediaTokenizer</c>.
     /// Attaches the <c>input</c> to the newly created JFlex scanner. Uses the given <c>Lucene.Util.AttributeFactory</c>.
     /// </summary>
-    /// <param name="tokenOutput">One of <see cref="TOKENS_ONLY"/>, <see cref="UNTOKENIZED_ONLY"/>, <see cref="BOTH"/></param>
+    /// <param name="tokenOutput">One of <see cref="TokensOnly"/>, <see cref="UntokenizedOnly"/>, <see cref="Both"/></param>
     public WikipediaTokenizer(AttributeFactory factory, int tokenOutput, ISet<string> untokenizedTypes) : base(factory)
     {
         this.scanner = new WikipediaTokenizerImpl(this.input);
@@ -136,7 +136,7 @@ public sealed class WikipediaTokenizer : Tokenizer
         flagsAtt = AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
 
         // TODO: cutover to enum
-        if (tokenOutput != TOKENS_ONLY && tokenOutput != UNTOKENIZED_ONLY && tokenOutput != BOTH)
+        if (tokenOutput != TokensOnly && tokenOutput != UntokenizedOnly && tokenOutput != Both)
         {
             throw new ArgumentException("tokenOutput must be TOKENS_ONLY, UNTOKENIZED_ONLY or BOTH");
         }
@@ -161,21 +161,21 @@ public sealed class WikipediaTokenizer : Tokenizer
 
         ClearAttributes();
         int tokenType = scanner.GetNextToken();
-        if (tokenType == WikipediaTokenizerImpl.YYEOF)
+        if (tokenType == WikipediaTokenizerImpl.Yyeof)
         {
             return false;
         }
 
-        string type = WikipediaTokenizerImpl.TOKEN_TYPES[tokenType];
-        if (tokenOutput == TOKENS_ONLY || untokenizedTypes.Contains(type) == false)
+        string type = WikipediaTokenizerImpl.TokenTypes[tokenType];
+        if (tokenOutput == TokensOnly || untokenizedTypes.Contains(type) == false)
         {
             SetupToken();
         }
-        else if (tokenOutput == UNTOKENIZED_ONLY && untokenizedTypes.Contains(type) == true)
+        else if (tokenOutput == UntokenizedOnly && untokenizedTypes.Contains(type) == true)
         {
             CollapseTokens(tokenType);
         }
-        else if (tokenOutput == BOTH)
+        else if (tokenOutput == Both)
         {
             // collapse into a single token, add it to tokens AND output the individual tokens
             // output the untokenized Token first
@@ -210,7 +210,7 @@ public sealed class WikipediaTokenizer : Tokenizer
         tmp.Add(CaptureState());
         // while we can get a token and that token is the same type and we have not transitioned to a
         // new wiki-item of the same type
-        while ((tmpTokType = scanner.GetNextToken()) != WikipediaTokenizerImpl.YYEOF && tmpTokType == tokenType && scanner.GetNumWikiTokensSeen() > numSeen)
+        while ((tmpTokType = scanner.GetNextToken()) != WikipediaTokenizerImpl.Yyeof && tmpTokType == tokenType && scanner.GetNumWikiTokensSeen() > numSeen)
         {
             int currPos = scanner.Yychar();
             // append whitespace
@@ -231,10 +231,10 @@ public sealed class WikipediaTokenizer : Tokenizer
         string s = buffer.ToString().Trim();
         termAtt.SetEmpty().Append(s);
         offsetAtt.SetOffset(CorrectOffset(theStart), CorrectOffset(theStart + s.Length));
-        flagsAtt.SetFlags(UNTOKENIZED_TOKEN_FLAG);
+        flagsAtt.SetFlags(UntokenizedTokenFlag);
         // The way the loop is written, we will have proceeded to the next token.  We need to pushback
         // the scanner to lastPos
-        if (tmpTokType != WikipediaTokenizerImpl.YYEOF)
+        if (tmpTokType != WikipediaTokenizerImpl.Yyeof)
         {
             scanner.Yypushback(scanner.Yylength());
         }
@@ -261,7 +261,7 @@ public sealed class WikipediaTokenizer : Tokenizer
         int numSeen = 0;
         // while we can get a token and that token is the same type and we have not transitioned to a
         // new wiki-item of the same type
-        while ((tmpTokType = scanner.GetNextToken()) != WikipediaTokenizerImpl.YYEOF && tmpTokType == tokenType && scanner.GetNumWikiTokensSeen() > numSeen)
+        while ((tmpTokType = scanner.GetNextToken()) != WikipediaTokenizerImpl.Yyeof && tmpTokType == tokenType && scanner.GetNumWikiTokensSeen() > numSeen)
         {
             int currPos = scanner.Yychar();
             // append whitespace
@@ -280,10 +280,10 @@ public sealed class WikipediaTokenizer : Tokenizer
         string s = buffer.ToString().Trim();
         termAtt.SetEmpty().Append(s);
         offsetAtt.SetOffset(CorrectOffset(theStart), CorrectOffset(theStart + s.Length));
-        flagsAtt.SetFlags(UNTOKENIZED_TOKEN_FLAG);
+        flagsAtt.SetFlags(UntokenizedTokenFlag);
         // The way the loop is written, we will have proceeded to the next token.  We need to pushback
         // the scanner to lastPos
-        if (tmpTokType != WikipediaTokenizerImpl.YYEOF)
+        if (tmpTokType != WikipediaTokenizerImpl.Yyeof)
         {
             scanner.Yypushback(scanner.Yylength());
         }

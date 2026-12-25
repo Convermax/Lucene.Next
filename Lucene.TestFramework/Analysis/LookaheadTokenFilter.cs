@@ -8,7 +8,7 @@ namespace Lucene.Tests.Analysis;
 public abstract partial class LookaheadTokenFilter<T> : TokenFilter
     where T : LookaheadTokenFilter.Position
 {
-    private static readonly bool DEBUG = false;
+    private static readonly bool Debug = false;
     protected readonly IPositionIncrementAttribute posIncAtt;
     protected readonly IPositionLengthAttribute posLenAtt;
     protected readonly IOffsetAttribute offsetAtt;
@@ -110,7 +110,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
     /// </summary>
     protected virtual bool PeekToken()
     {
-        if (DEBUG)
+        if (Debug)
         {
             JavaSystem.Out.Println("LTF.peekToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
         }
@@ -126,7 +126,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
         }
 
         bool gotToken = input.IncrementToken();
-        if (DEBUG)
+        if (Debug)
         {
             JavaSystem.Out.Println("  input.incrToken() returned " + gotToken);
         }
@@ -136,7 +136,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
             inputPos += posIncAtt.GetPositionIncrement();
             if (Asserts.Enabled && !(inputPos >= 0))
                 throw new InvalidOperationException("inputPos>=0");
-            if (DEBUG)
+            if (Debug)
             {
                 JavaSystem.Out.Println("  now inputPos=" + inputPos);
             }
@@ -184,7 +184,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
     protected virtual bool NextToken()
     {
         // System.out.println("  nextToken: tokenPending=" + tokenPending);
-        if (DEBUG)
+        if (Debug)
         {
             JavaSystem.Out.Println("LTF.nextToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
         }
@@ -202,7 +202,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
             // return at the current position:
             if (posData.nextRead < posData.inputTokens.Count)
             {
-                if (DEBUG)
+                if (Debug)
                 {
                     JavaSystem.Out.Println("  return previously buffered token");
                 }
@@ -228,7 +228,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
                 {
                     // Fast path: just return token we had just incr'd,
                     // without having captured/restored its state:
-                    if (DEBUG)
+                    if (Debug)
                     {
                         JavaSystem.Out.Println("  pass-through: return pending token");
                     }
@@ -238,7 +238,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
                 }
                 else if (end || !PeekToken())
                 {
-                    if (DEBUG)
+                    if (Debug)
                     {
                         JavaSystem.Out.Println("  END");
                     }
@@ -248,7 +248,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
                     {
                         // Subclass inserted a token at this same
                         // position:
-                        if (DEBUG)
+                        if (Debug)
                         {
                             JavaSystem.Out.Println("  return inserted token");
                         }
@@ -267,7 +267,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
                 if (posData.startOffset != -1)
                 {
                     // This position had at least one token leaving
-                    if (DEBUG)
+                    if (Debug)
                     {
                         JavaSystem.Out.Println("  call afterPosition");
                     }
@@ -277,7 +277,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
                     {
                         // Subclass inserted a token at this same
                         // position:
-                        if (DEBUG)
+                        if (Debug)
                         {
                             JavaSystem.Out.Println("  return inserted token");
                         }
@@ -291,7 +291,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
 
                 // Done with this position; move on:
                 outputPos++;
-                if (DEBUG)
+                if (Debug)
                 {
                     JavaSystem.Out.Println("  next position: outputPos=" + outputPos);
                 }

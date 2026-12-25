@@ -180,10 +180,10 @@ internal class NearestNeighbor
             if (cellMaxLat < minLat || maxLat < cellMinLat || ((cellMaxLon < minLon || maxLon < cellMinLon) && cellMaxLon < minLon2))
             {
                 // this cell is outside our search bbox; don't bother exploring any more
-                return Relation.CELL_OUTSIDE_QUERY;
+                return Relation.CellOutsideQuery;
             }
 
-            return Relation.CELL_CROSSES_QUERY;
+            return Relation.CellCrossesQuery;
         }
     }
 
@@ -226,7 +226,7 @@ internal class NearestNeighbor
         {
             Cell cell = cellQueue.Poll();
             // System.out.println("  visit " + cell);
-            if (visitor.Compare(cell.minPacked, cell.maxPacked) == Relation.CELL_OUTSIDE_QUERY)
+            if (visitor.Compare(cell.minPacked, cell.maxPacked) == Relation.CellOutsideQuery)
             {
                 continue;
             }

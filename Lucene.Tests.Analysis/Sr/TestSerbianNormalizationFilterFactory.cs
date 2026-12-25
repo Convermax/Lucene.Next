@@ -7,7 +7,7 @@ public class TestSerbianNormalizationFilterFactory : BaseTokenStreamFactoryTestC
     public virtual void TestStemming()
     {
         TextReader reader = new StringReader("đura");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("SerbianNormalization").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "djura" });
@@ -16,7 +16,7 @@ public class TestSerbianNormalizationFilterFactory : BaseTokenStreamFactoryTestC
     public virtual void TestRegularStemming()
     {
         TextReader reader = new StringReader("ђура");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("SerbianNormalization", "haircut", "regular").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "đura" });

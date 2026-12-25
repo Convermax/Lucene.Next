@@ -203,7 +203,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     {
         string regexp = "(a|b)*a(a|b){20}";
         ExpectThrows<TooComplexToDeterminizeException>(typeof(TooComplexToDeterminizeException), () =>
-            Operations.Determinize(new RegExp(regexp).ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+            Operations.Determinize(new RegExp(regexp).ToAutomaton(), Operations.DefaultDeterminizeWorkLimit));
         string separator = "a" + new string('b', 20);
         Tokenizer t = new SimplePatternSplitTokenizer(regexp);
         t.SetReader(new StringReader("c" + separator + "c"));
@@ -263,14 +263,14 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new AnonymousAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
         Analyzer b = new AnonymousAnalyzer1();
-        CheckRandomData(Random(), b, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), b, 200 * RandomMultiplier);
         b.Dispose();
         AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic());
         Analyzer c = new AnonymousAnalyzer2();
-        CheckRandomData(Random(), c, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), c, 200 * RandomMultiplier);
         c.Dispose();
     }
 

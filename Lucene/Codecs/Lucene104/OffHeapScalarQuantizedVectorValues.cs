@@ -400,7 +400,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
 
     private class EmptyOffHeapVectorValues : OffHeapScalarQuantizedVectorValues
     {
-        internal EmptyOffHeapVectorValues(int dimension, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer) : base(dimension, 0, null, float.NaN, null, ScalarEncoding.UNSIGNED_BYTE, similarityFunction, vectorsScorer, null)
+        internal EmptyOffHeapVectorValues(int dimension, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer) : base(dimension, 0, null, float.NaN, null, ScalarEncoding.UnsignedByte, similarityFunction, vectorsScorer, null)
         {
             if (Asserts.Enabled && !(isQuerySide == false))
                 throw new InvalidOperationException("isQuerySide==false");

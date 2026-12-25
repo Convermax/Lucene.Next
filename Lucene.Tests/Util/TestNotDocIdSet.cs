@@ -32,7 +32,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
 
     public virtual void TestRandomDocIDRunEnd()
     {
-        int iters = TEST_NIGHTLY ? 50 : 5;
+        int iters = TestNightly ? 50 : 5;
         for (int iter = 0; iter < iters; iter++)
         {
             int maxDoc = Random().NextInt(50, 1 << 18);
@@ -87,7 +87,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
     {
         DocIdSetIterator it = set.GetEnumerator();
         AssertNotNull(it);
-        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
             AssertTrue(bs[doc]);
             AssertEquals(ExpectedDocIDRunEnd(bs, maxDoc, doc), it.DocIDRunEnd());

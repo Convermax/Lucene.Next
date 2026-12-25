@@ -46,16 +46,16 @@ public class CommonTermsQuery : Query
     /// <param name="lowFreqOccur"><see cref="Occur"/> used for low frequency terms</param>
     /// <param name="maxTermFrequency">a value in [0..1) (or absolute number &gt;=1) representing the maximum
     ///     threshold of a terms document frequency to be considered a low frequency term.</param>
-    /// <exception cref="ArgumentException">if <c>Occur.MUST_NOT</c> is pass as lowFreqOccur or
+    /// <exception cref="ArgumentException">if <c>Occur.MustNot</c> is pass as lowFreqOccur or
     ///     highFreqOccur</exception>
     public CommonTermsQuery(Occur highFreqOccur, Occur lowFreqOccur, float maxTermFrequency)
     {
-        if (highFreqOccur == Occur.MUST_NOT)
+        if (highFreqOccur == Occur.MustNot)
         {
             throw new ArgumentException("highFreqOccur should be MUST or SHOULD but was MUST_NOT");
         }
 
-        if (lowFreqOccur == Occur.MUST_NOT)
+        if (lowFreqOccur == Occur.MustNot)
         {
             throw new ArgumentException("lowFreqOccur should be MUST or SHOULD but was MUST_NOT");
         }
@@ -104,7 +104,7 @@ public class CommonTermsQuery : Query
         Term[] selectedTerms = terms.Stream().Filter((t) => visitor.AcceptField(t.Field())).ToArray();
         if (selectedTerms.Length > 0)
         {
-            QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
+            QueryVisitor v = visitor.GetSubVisitor(Occur.Should, this);
             v.ConsumeTerms(this, selectedTerms);
         }
     }
@@ -159,12 +159,12 @@ public class CommonTermsQuery : Query
         Occur highFreqOccur = this.highFreqOccur;
         int lowFreqMinShouldMatch = 0;
         int highFreqMinShouldMatch = 0;
-        if (lowFreqOccur == Occur.SHOULD && numLowFreqClauses > 0)
+        if (lowFreqOccur == Occur.Should && numLowFreqClauses > 0)
         {
             lowFreqMinShouldMatch = CalcLowFreqMinimumNumberShouldMatch(numLowFreqClauses);
         }
 
-        if (highFreqOccur == Occur.SHOULD && numHighFreqClauses > 0)
+        if (highFreqOccur == Occur.Should && numHighFreqClauses > 0)
         {
             highFreqMinShouldMatch = CalcHighFreqMinimumNumberShouldMatch(numHighFreqClauses);
         }
@@ -175,9 +175,9 @@ public class CommonTermsQuery : Query
              * if lowFreq is empty we rewrite the high freq terms in a conjunction to
              * prevent slow queries.
              */
-            if (highFreqMinShouldMatch == 0 && highFreqOccur != Occur.MUST)
+            if (highFreqMinShouldMatch == 0 && highFreqOccur != Occur.Must)
             {
-                highFreqOccur = Occur.MUST;
+                highFreqOccur = Occur.Must;
             }
         }
 
@@ -192,7 +192,7 @@ public class CommonTermsQuery : Query
 
             lowFreq.SetMinimumNumberShouldMatch(lowFreqMinShouldMatch);
             Query lowFreqQuery = lowFreq.Build();
-            builder.Add(new BoostQuery(lowFreqQuery, lowFreqBoost), Occur.MUST);
+            builder.Add(new BoostQuery(lowFreqQuery, lowFreqBoost), Occur.Must);
         }
 
         if (highFreqQueries.IsEmpty() == false)
@@ -205,7 +205,7 @@ public class CommonTermsQuery : Query
 
             highFreq.SetMinimumNumberShouldMatch(highFreqMinShouldMatch);
             Query highFreqQuery = highFreq.Build();
-            builder.Add(new BoostQuery(highFreqQuery, highFreqBoost), Occur.SHOULD);
+            builder.Add(new BoostQuery(highFreqQuery, highFreqBoost), Occur.Should);
         }
 
         return builder.Build();
@@ -230,7 +230,7 @@ public class CommonTermsQuery : Query
                 termsEnum = terms.GetEnumerator();
                 if (Asserts.Enabled && !(termsEnum != null))
                     throw new InvalidOperationException("termsEnum!=null");
-                if (termsEnum == TermsEnum.EMPTY)
+                if (termsEnum == TermsEnum.Empty)
                     continue;
                 if (termsEnum.SeekExact(term.Bytes()))
                 {

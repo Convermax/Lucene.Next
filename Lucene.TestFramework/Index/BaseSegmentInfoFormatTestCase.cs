@@ -36,8 +36,8 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         byte[] id = StringHelper.RandomId();
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.Default);
         AssertEquals(info.Files(), info2.Files());
         dir.Dispose();
     }
@@ -50,8 +50,8 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         byte[] id = StringHelper.RandomId();
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, Random().NextBoolean(), codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.Default);
         AssertEquals(info.GetHasBlocks(), info2.GetHasBlocks());
         dir.Dispose();
     }
@@ -67,11 +67,11 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         ISet<string> originalFiles = Collections.Singleton("_123.a");
         info.SetFiles(originalFiles);
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
         ISet<string> modifiedFiles = info.Files();
         AssertTrue(modifiedFiles.ContainsAll(originalFiles));
         AssertTrue("did you forget to add yourself to files()", modifiedFiles.Count > originalFiles.Count);
-        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.Default);
         AssertEquals(info.Files(), info2.Files());
         // files set should be immutable
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
@@ -94,8 +94,8 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         diagnostics.Put("key2", "value2");
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, diagnostics, id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.Default);
         AssertEquals(diagnostics, info2.GetDiagnostics());
         // diagnostics map should be immutable
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
@@ -118,8 +118,8 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         attributes.Put("key2", "value2");
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, attributes, null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.Default);
         AssertEquals(attributes, info2.GetAttributes());
         // attributes map should be immutable
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
@@ -139,8 +139,8 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         byte[] id = StringHelper.RandomId();
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.Default);
         AssertArrayEquals(id, info2.GetId());
         dir.Dispose();
     }
@@ -165,8 +165,8 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
                 byte[] id = StringHelper.RandomId();
                 SegmentInfo info = new SegmentInfo(dir, v, minV, "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
                 info.SetFiles(Collections.EmptySet<string>());
-                codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-                SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+                codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+                SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.Default);
                 AssertEquals(info2.GetVersion(), v);
                 if (SupportsMinVersion())
                 {
@@ -197,16 +197,16 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         bool reversed = Random().NextBoolean();
         return Random().NextInt(10) switch
         {
-            0 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.INT, reversed, Random().NextBoolean() ? Random().NextInt() : null),
-            1 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.INT, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextInt() : null),
-            2 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.LONG, reversed, Random().NextBoolean() ? Random().NextLong() : null),
-            3 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.LONG, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextLong() : null),
-            4 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.FLOAT, reversed, Random().NextBoolean() ? Random().NextFloat() : null),
-            5 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.FLOAT, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextFloat() : null),
-            6 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.DOUBLE, reversed, Random().NextBoolean() ? Random().NextDouble() : null),
-            7 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.DOUBLE, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextDouble() : null),
-            8 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.STRING, reversed, Random().NextBoolean() ? SortField.STRING_LAST : null),
-            9 => new SortedSetSortField(TestUtil.RandomSimpleString(Random()), reversed, SortedSetSelector.Type.MIN, Random().NextBoolean() ? SortField.STRING_LAST : null),
+            0 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.Int, reversed, Random().NextBoolean() ? Random().NextInt() : null),
+            1 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.Int, reversed, SortedNumericSelector.Type.Min, Random().NextBoolean() ? Random().NextInt() : null),
+            2 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.Long, reversed, Random().NextBoolean() ? Random().NextLong() : null),
+            3 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.Long, reversed, SortedNumericSelector.Type.Min, Random().NextBoolean() ? Random().NextLong() : null),
+            4 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.Float, reversed, Random().NextBoolean() ? Random().NextFloat() : null),
+            5 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.Float, reversed, SortedNumericSelector.Type.Min, Random().NextBoolean() ? Random().NextFloat() : null),
+            6 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.Double, reversed, Random().NextBoolean() ? Random().NextDouble() : null),
+            7 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.Double, reversed, SortedNumericSelector.Type.Min, Random().NextBoolean() ? Random().NextDouble() : null),
+            8 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.String, reversed, Random().NextBoolean() ? SortField.StringLast : null),
+            9 => new SortedSetSortField(TestUtil.RandomSimpleString(Random()), reversed, SortedSetSelector.Type.Min, Random().NextBoolean() ? SortField.StringLast : null),
             _ => ((Func<SortField>)(() =>
             {
                 Fail();
@@ -246,8 +246,8 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
             byte[] id = StringHelper.RandomId();
             SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), sort);
             info.SetFiles(Collections.EmptySet<string>());
-            codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-            SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+            codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+            SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.Default);
             AssertEquals(sort, info2.GetIndexSort());
             dir.Dispose();
         }
@@ -269,7 +269,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         fail.SetDoFail();
         ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
-            codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
+            codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
         });
         fail.ClearDoFail();
         dir.Dispose();
@@ -302,7 +302,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         fail.SetDoFail();
         ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
-            codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
+            codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
         });
         fail.ClearDoFail();
         dir.Dispose();
@@ -332,11 +332,11 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         byte[] id = StringHelper.RandomId();
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
         fail.SetDoFail();
         ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
-            codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+            codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.Default);
         });
         fail.ClearDoFail();
         dir.Dispose();
@@ -366,11 +366,11 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         byte[] id = StringHelper.RandomId();
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
         fail.SetDoFail();
         ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
-            codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+            codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.Default);
         });
         fail.ClearDoFail();
         dir.Dispose();
@@ -401,7 +401,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
             Version version = versions[Random().NextInt(versions.Length)];
             long randomSegmentIndex = Math.Abs(Random().NextLong());
             string name = "_" + LongUtils.ToString(randomSegmentIndex != long.MinValue ? randomSegmentIndex : Random().NextInt(int.MaxValue), Character.MaxRadix);
-            int docCount = TestUtil.NextInt(Random(), 1, IndexWriter.MAX_DOCS);
+            int docCount = TestUtil.NextInt(Random(), 1, IndexWriter.MaxDocs);
             bool isCompoundFile = Random().NextBoolean();
             HashSet<string> files = new HashSet<string>();
             int numFiles = Random().NextInt(10);
@@ -409,7 +409,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
             {
                 string file = IndexFileNames.SegmentFileName(name, "", Convert.ToString(j));
                 files.Add(file);
-                dir.CreateOutput(file, IOContext.DEFAULT).Dispose();
+                dir.CreateOutput(file, IOContext.Default).Dispose();
             }
 
             Dictionary<string, string> diagnostics = new Dictionary<string, string>();
@@ -419,7 +419,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
                 diagnostics.Put(TestUtil.RandomUnicodeString(Random()), TestUtil.RandomUnicodeString(Random()));
             }
 
-            byte[] id = new byte[StringHelper.ID_LENGTH];
+            byte[] id = new byte[StringHelper.IdLength];
             Random().NextBytes(id);
             Dictionary<string, string> attributes = new Dictionary<string, string>();
             int numAttributes = Random().NextInt(10);
@@ -430,8 +430,8 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
 
             SegmentInfo info = new SegmentInfo(dir, version, null, name, docCount, isCompoundFile, false, codec, diagnostics, id, attributes, null);
             info.SetFiles(files);
-            codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-            SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, name, id, IOContext.DEFAULT);
+            codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+            SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, name, id, IOContext.Default);
             AssertEquals(info, info2);
             dir.Dispose();
         }

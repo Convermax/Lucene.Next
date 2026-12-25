@@ -4,7 +4,7 @@ namespace Lucene.Util.Packed;
 
 internal class MonotonicLongValues : DeltaPackedLongValues
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(MonotonicLongValues));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(MonotonicLongValues));
     internal readonly float[] averages;
     internal MonotonicLongValues(int pageShift, int pageMask, PackedInts.Reader[] values, long[] mins, float[] averages, long size, long ramBytesUsed) : base(pageShift, pageMask, values, mins, size, ramBytesUsed)
     {
@@ -32,7 +32,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
 
     internal new class Builder : DeltaPackedLongValues.Builder
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));
+        private static readonly long baseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));
         internal float[] averages;
         internal Builder(int pageSize, float acceptableOverheadRatio) : base(pageSize, acceptableOverheadRatio)
         {
@@ -42,7 +42,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
 
         internal override long BaseRamBytesUsed()
         {
-            return BASE_RAM_BYTES_USED;
+            return baseRamBytesUsed;
         }
 
         public override MonotonicLongValues Build()
@@ -52,7 +52,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
             PackedInts.Reader[] values = ArrayUtil.CopyOfSubArray(this.values, 0, valuesOff);
             long[] mins = ArrayUtil.CopyOfSubArray(this.mins, 0, valuesOff);
             float[] averages = ArrayUtil.CopyOfSubArray(this.averages, 0, valuesOff);
-            long ramBytesUsed = MonotonicLongValues.BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(values) + RamUsageEstimator.SizeOf(mins) + RamUsageEstimator.SizeOf(averages);
+            long ramBytesUsed = MonotonicLongValues.BaseRamBytesUsed + RamUsageEstimator.SizeOf(values) + RamUsageEstimator.SizeOf(mins) + RamUsageEstimator.SizeOf(averages);
             return new MonotonicLongValues(pageShift, pageMask, values, mins, averages, size, ramBytesUsed);
         }
 

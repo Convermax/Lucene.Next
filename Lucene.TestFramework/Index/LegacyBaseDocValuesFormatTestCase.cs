@@ -58,7 +58,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm" + "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+        doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
         doc.Add(new NumericDocValuesField("dv", 5));
         iwriter.AddDocument(doc);
         iwriter.Dispose();
@@ -94,7 +94,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+        doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
         doc.Add(new FloatDocValuesField("dv", 5.7F));
         iwriter.AddDocument(doc);
         iwriter.Dispose();
@@ -130,7 +130,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+        doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
         doc.Add(new NumericDocValuesField("dv1", 5));
         doc.Add(new NumericDocValuesField("dv2", 17));
         iwriter.AddDocument(doc);
@@ -170,7 +170,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+        doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
         doc.Add(new BinaryDocValuesField("dv1", NewBytesRef(longTerm)));
         doc.Add(new BinaryDocValuesField("dv2", NewBytesRef(text)));
         iwriter.AddDocument(doc);
@@ -225,7 +225,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
             BytesRef bytesRef = NewBytesRef(value);
             writtenValues.Put(i, bytesRef);
-            doc.Add(NewTextField("id", Convert.ToString(i), Field.Store.YES));
+            doc.Add(NewTextField("id", Convert.ToString(i), Field.Store.Yes));
             doc.Add(new BinaryDocValuesField("dv1", bytesRef));
             iwriter.AddDocument(doc);
         }
@@ -265,7 +265,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+        doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
         doc.Add(new NumericDocValuesField("dv1", 5));
         doc.Add(new BinaryDocValuesField("dv2", NewBytesRef("hello world")));
         iwriter.AddDocument(doc);
@@ -305,7 +305,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+        doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
         doc.Add(new SortedDocValuesField("dv1", NewBytesRef("hello hello")));
         doc.Add(new NumericDocValuesField("dv2", 5));
         doc.Add(new BinaryDocValuesField("dv3", NewBytesRef("hello world")));
@@ -351,7 +351,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+        doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
         doc.Add(new BinaryDocValuesField("dv1", NewBytesRef("hello world")));
         doc.Add(new SortedDocValuesField("dv2", NewBytesRef("hello hello")));
         doc.Add(new NumericDocValuesField("dv3", 5));
@@ -427,12 +427,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
         Document doc = new Document();
-        doc.Add(NewField("id", "0", StringField.TYPE_STORED));
+        doc.Add(NewField("id", "0", StringField.TypeStored));
         doc.Add(new NumericDocValuesField("dv", -10));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         doc = new Document();
-        doc.Add(NewField("id", "1", StringField.TYPE_STORED));
+        doc.Add(NewField("id", "1", StringField.TypeStored));
         doc.Add(new NumericDocValuesField("dv", 99));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
@@ -529,7 +529,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+        doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("hello world")));
         iwriter.AddDocument(doc);
         iwriter.Dispose();
@@ -566,12 +566,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
         Document doc = new Document();
-        doc.Add(NewField("id", "0", StringField.TYPE_STORED));
+        doc.Add(NewField("id", "0", StringField.TypeStored));
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("hello world 1")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         doc = new Document();
-        doc.Add(NewField("id", "1", StringField.TYPE_STORED));
+        doc.Add(NewField("id", "1", StringField.TypeStored));
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("hello 2")));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
@@ -611,10 +611,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         iwriter.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.NO));
+        doc.Add(new StringField("id", "1", Field.Store.No));
         doc.Add(new BinaryDocValuesField("field", NewBytesRef("hi")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
@@ -623,7 +623,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         BinaryDocValues dv = GetOnlyLeafReader(ireader).GetBinaryDocValues("field");
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ireader.Dispose();
         directory.Dispose();
     }
@@ -637,7 +637,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        doc.Add(NewTextField("fieldname", text, Field.Store.YES));
+        doc.Add(NewTextField("fieldname", text, Field.Store.Yes));
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("hello world")));
         iwriter.AddDocument(doc);
         iwriter.Dispose();
@@ -745,12 +745,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
         Document doc = new Document();
-        doc.Add(NewField("id", "0", StringField.TYPE_STORED));
+        doc.Add(NewField("id", "0", StringField.TypeStored));
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("hello world 1")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         doc = new Document();
-        doc.Add(NewField("id", "1", StringField.TYPE_STORED));
+        doc.Add(NewField("id", "1", StringField.TypeStored));
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("hello world 2")));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
@@ -802,10 +802,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         iwriter.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.NO));
+        doc.Add(new StringField("id", "1", Field.Store.No));
         doc.Add(new SortedDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
@@ -814,10 +814,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
-        AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
+        AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
         ireader.Dispose();
         directory.Dispose();
@@ -866,7 +866,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(0, dv.NextDoc());
         BytesRef scratch = dv.LookupOrd(dv.OrdValue());
         AssertEquals(NewBytesRef("hello world 2"), scratch);
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ireader.Dispose();
         directory.Dispose();
     }
@@ -901,14 +901,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals("world", termsEnum.Next().Utf8ToString());
         AssertEquals(2, termsEnum.Ord());
         // seekCeil()
-        AssertEquals(SeekStatus.NOT_FOUND, termsEnum.SeekCeil(NewBytesRef("ha!")));
+        AssertEquals(SeekStatus.NotFound, termsEnum.SeekCeil(NewBytesRef("ha!")));
         AssertEquals("hello", termsEnum.Term().Utf8ToString());
         AssertEquals(1, termsEnum.Ord());
-        AssertEquals(SeekStatus.FOUND, termsEnum.SeekCeil(NewBytesRef("beer")));
+        AssertEquals(SeekStatus.Found, termsEnum.SeekCeil(NewBytesRef("beer")));
         AssertEquals("beer", termsEnum.Term().Utf8ToString());
         AssertEquals(0, termsEnum.Ord());
-        AssertEquals(SeekStatus.END, termsEnum.SeekCeil(NewBytesRef("zzz")));
-        AssertEquals(SeekStatus.NOT_FOUND, termsEnum.SeekCeil(NewBytesRef("aba")));
+        AssertEquals(SeekStatus.End, termsEnum.SeekCeil(NewBytesRef("zzz")));
+        AssertEquals(SeekStatus.NotFound, termsEnum.SeekCeil(NewBytesRef("aba")));
         AssertEquals(0, termsEnum.Ord());
         // seekExact()
         AssertTrue(termsEnum.SeekExact(NewBytesRef("beer")));
@@ -932,7 +932,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals("world", termsEnum.Term().Utf8ToString());
         AssertEquals(2, termsEnum.Ord());
         // NORMAL automaton
-        termsEnum = dv.Intersect(new CompiledAutomaton(Operations.Determinize(new RegExp(".*l.*").ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT)));
+        termsEnum = dv.Intersect(new CompiledAutomaton(Operations.Determinize(new RegExp(".*l.*").ToAutomaton(), Operations.DefaultDeterminizeWorkLimit)));
         AssertEquals("hello", termsEnum.Next().Utf8ToString());
         AssertEquals(1, termsEnum.Ord());
         AssertEquals("world", termsEnum.Next().Utf8ToString());
@@ -1115,7 +1115,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         {
             Document doc = new Document();
             doc.Add(new NumericDocValuesField("docId", i));
-            doc.Add(new TextField("docId", "" + i, Field.Store.NO));
+            doc.Add(new TextField("docId", "" + i, Field.Store.No));
             writer.AddDocument(doc);
         }
 
@@ -1126,11 +1126,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, reader.Leaves().Count);
         IndexSearcher searcher = new IndexSearcher(reader);
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term("docId", "0")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term("docId", "1")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term("docId", "2")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term("docId", "3")), Occur.SHOULD);
-        query.Add(new TermQuery(new Term("docId", "4")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term("docId", "0")), Occur.Should);
+        query.Add(new TermQuery(new Term("docId", "1")), Occur.Should);
+        query.Add(new TermQuery(new Term("docId", "2")), Occur.Should);
+        query.Add(new TermQuery(new Term("docId", "3")), Occur.Should);
+        query.Add(new TermQuery(new Term("docId", "4")), Occur.Should);
         TopDocs search = searcher.Search(query.Build(), 10);
         AssertEquals(5, search.totalHits.value);
         ScoreDoc[] scoreDocs = search.scoreDocs;
@@ -1158,7 +1158,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("id", "" + i, Field.Store.YES));
+            doc.Add(NewTextField("id", "" + i, Field.Store.Yes));
             string @string = TestUtil.RandomRealisticUnicodeString(Random(), 1, maxLength);
             BytesRef br = NewBytesRef(@string);
             doc.Add(new SortedDocValuesField("field", br));
@@ -1176,7 +1176,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < numDocsNoValue; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("id", "noValue", Field.Store.YES));
+            doc.Add(NewTextField("id", "noValue", Field.Store.Yes));
             w.AddDocument(doc);
         }
 
@@ -1189,7 +1189,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         {
             Document doc = new Document();
             string id = "" + (i + numDocs);
-            doc.Add(NewTextField("id", id, Field.Store.YES));
+            doc.Add(NewTextField("id", id, Field.Store.Yes));
             string @string = TestUtil.RandomRealisticUnicodeString(Random(), 1, maxLength);
             BytesRef br = NewBytesRef(@string);
             hash.Add(br);
@@ -1242,8 +1242,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
-        Field idField = new StringField("id", "", Field.Store.NO);
-        Field storedField = NewStringField("stored", "", Field.Store.YES);
+        Field idField = new StringField("id", "", Field.Store.No);
+        Field storedField = NewStringField("stored", "", Field.Store.Yes);
         Field dvField = new NumericDocValuesField("dv", 0);
         doc.Add(idField);
         doc.Add(storedField);
@@ -1316,7 +1316,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docValues.DocID());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID());
         }
 
         ir.Dispose();
@@ -1420,18 +1420,18 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             {
                 docValues = reader.GetSortedNumericDocValues(dvField);
                 int doc = Random().NextInt(leaf.Reader().MaxDoc());
-                while (doc != NO_MORE_DOCS)
+                while (doc != NoMoreDocs)
                 {
                     int nextDoc = docValues.Advance(doc);
                     // no stored fields in between
-                    for (int d = doc; d < (nextDoc == NO_MORE_DOCS ? reader.MaxDoc() : nextDoc); d++)
+                    for (int d = doc; d < (nextDoc == NoMoreDocs ? reader.MaxDoc() : nextDoc); d++)
                     {
                         string[] storedValues = storedFields.Document(d).GetValues(storedField);
                         AssertArrayEquals(new string[0], storedValues);
                     }
 
                     doc = nextDoc;
-                    if (doc != NO_MORE_DOCS)
+                    if (doc != NoMoreDocs)
                     {
                         string[] storedValues = storedFields.Document(doc).GetValues(storedField);
                         int repeats = 1 + Random().NextInt(3);
@@ -1472,7 +1472,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.No));
             int valueCount = (int)counts();
             long[] valueArray = new long[valueCount];
             for (int j = 0; j < valueCount; j++)
@@ -1618,7 +1618,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
-        Field idField = new StringField("id", "", Field.Store.NO);
+        Field idField = new StringField("id", "", Field.Store.No);
         Field storedField = new StoredField("stored", new byte[0]);
         Field dvField = new BinaryDocValuesField("dv", NewBytesRef());
         doc.Add(idField);
@@ -1677,7 +1677,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docValues.DocID());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID());
         }
 
         ir.Dispose();
@@ -1706,7 +1706,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docValues.DocID());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID());
         }
 
         ir.Dispose();
@@ -1770,7 +1770,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
-        Field idField = new StringField("id", "", Field.Store.NO);
+        Field idField = new StringField("id", "", Field.Store.No);
         Field storedField = new StoredField("stored", new byte[0]);
         Field dvField = new SortedDocValuesField("dv", NewBytesRef());
         doc.Add(idField);
@@ -1828,7 +1828,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docValues.DocID());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID());
         }
 
         ir.Dispose();
@@ -1857,7 +1857,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docValues.DocID());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID());
         }
 
         ir.Dispose();
@@ -2191,10 +2191,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         iwriter.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.NO));
+        doc.Add(new StringField("id", "1", Field.Store.No));
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
@@ -2206,7 +2206,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(0, dv.GetValueCount());
         TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
-        AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
+        AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
         ireader.Dispose();
         directory.Dispose();
@@ -2237,13 +2237,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals("world", termsEnum.Next().Utf8ToString());
         AssertEquals(2, termsEnum.Ord());
         // seekCeil()
-        AssertEquals(SeekStatus.NOT_FOUND, termsEnum.SeekCeil(NewBytesRef("ha!")));
+        AssertEquals(SeekStatus.NotFound, termsEnum.SeekCeil(NewBytesRef("ha!")));
         AssertEquals("hello", termsEnum.Term().Utf8ToString());
         AssertEquals(1, termsEnum.Ord());
-        AssertEquals(SeekStatus.FOUND, termsEnum.SeekCeil(NewBytesRef("beer")));
+        AssertEquals(SeekStatus.Found, termsEnum.SeekCeil(NewBytesRef("beer")));
         AssertEquals("beer", termsEnum.Term().Utf8ToString());
         AssertEquals(0, termsEnum.Ord());
-        AssertEquals(SeekStatus.END, termsEnum.SeekCeil(NewBytesRef("zzz")));
+        AssertEquals(SeekStatus.End, termsEnum.SeekCeil(NewBytesRef("zzz")));
         // seekExact()
         AssertTrue(termsEnum.SeekExact(NewBytesRef("beer")));
         AssertEquals("beer", termsEnum.Term().Utf8ToString());
@@ -2266,7 +2266,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals("world", termsEnum.Term().Utf8ToString());
         AssertEquals(2, termsEnum.Ord());
         // NORMAL automaton
-        termsEnum = dv.Intersect(new CompiledAutomaton(Operations.Determinize(new RegExp(".*l.*").ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT)));
+        termsEnum = dv.Intersect(new CompiledAutomaton(Operations.Determinize(new RegExp(".*l.*").ToAutomaton(), Operations.DefaultDeterminizeWorkLimit)));
         AssertEquals("hello", termsEnum.Next().Utf8ToString());
         AssertEquals(1, termsEnum.Ord());
         AssertEquals("world", termsEnum.Next().Utf8ToString());
@@ -2382,18 +2382,18 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             {
                 docValues = reader.GetSortedSetDocValues(dvField);
                 int doc = Random().NextInt(leaf.Reader().MaxDoc());
-                while (doc != NO_MORE_DOCS)
+                while (doc != NoMoreDocs)
                 {
                     int nextDoc = docValues.Advance(doc);
                     // no stored fields in between
-                    for (int d = doc; d < (nextDoc == NO_MORE_DOCS ? reader.MaxDoc() : nextDoc); d++)
+                    for (int d = doc; d < (nextDoc == NoMoreDocs ? reader.MaxDoc() : nextDoc); d++)
                     {
                         string[] storedValues = storedFields.Document(d).GetValues(storedField);
                         AssertArrayEquals(new string[0], storedValues);
                     }
 
                     doc = nextDoc;
-                    if (doc != NO_MORE_DOCS)
+                    if (doc != NoMoreDocs)
                     {
                         int repeats = 1 + Random().NextInt(3);
                         string[] storedValues = storedFields.Document(doc).GetValues(storedField);
@@ -2434,7 +2434,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
         string[] uniqueValues = valueSet.ToArray();
         // index some docs
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: now add numDocs=" + numDocs);
         }
@@ -2442,7 +2442,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            Field idField = new StringField("id", Convert.ToString(i), Field.Store.NO);
+            Field idField = new StringField("id", Convert.ToString(i), Field.Store.No);
             doc.Add(idField);
             int numValues = TestUtil.NextInt(Random(), 0, maxValuesPerDoc);
             // create a random set of strings
@@ -2651,7 +2651,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestZeroOrMin()
     {
         // try to make GCD compression fail if the format did not anticipate that
-        // the GCD of 0 and MIN_VALUE is negative
+        // the GCD of 0 and MinValue is negative
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
@@ -2667,11 +2667,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.YES));
+        doc.Add(new StringField("id", "0", Field.Store.Yes));
         doc.Add(new NumericDocValuesField("dv1", 0));
         iw.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
         iw.Dispose();
@@ -2681,7 +2681,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         NumericDocValues dv = ar.GetNumericDocValues("dv1");
         AssertEquals(0, dv.NextDoc());
         AssertEquals(0, dv.LongValue());
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ir.Dispose();
         directory.Dispose();
     }
@@ -2693,12 +2693,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.YES));
+        doc.Add(new StringField("id", "0", Field.Store.Yes));
         doc.Add(new NumericDocValuesField("dv1", 0));
         iw.AddDocument(doc);
         iw.Commit();
         doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
         iw.Dispose();
@@ -2708,7 +2708,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         NumericDocValues dv = ar.GetNumericDocValues("dv1");
         AssertEquals(0, dv.NextDoc());
         AssertEquals(0, dv.LongValue());
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ir.Dispose();
         directory.Dispose();
     }
@@ -2720,15 +2720,15 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.YES));
+        doc.Add(new StringField("id", "0", Field.Store.Yes));
         doc.Add(new NumericDocValuesField("dv1", 0));
         iw.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         iw.AddDocument(doc);
         iw.Commit();
         doc = new Document();
-        doc.Add(new StringField("id", "2", Field.Store.YES));
+        doc.Add(new StringField("id", "2", Field.Store.Yes));
         doc.Add(new NumericDocValuesField("dv1", 5));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
@@ -2752,11 +2752,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.YES));
+        doc.Add(new StringField("id", "0", Field.Store.Yes));
         doc.Add(new BinaryDocValuesField("dv1", NewBytesRef()));
         iw.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
         iw.Dispose();
@@ -2766,7 +2766,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         BinaryDocValues dv = ar.GetBinaryDocValues("dv1");
         AssertEquals(0, dv.NextDoc());
         AssertEquals(NewBytesRef(), dv.BinaryValue());
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ir.Dispose();
         directory.Dispose();
     }
@@ -2778,12 +2778,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.YES));
+        doc.Add(new StringField("id", "0", Field.Store.Yes));
         doc.Add(new BinaryDocValuesField("dv1", NewBytesRef()));
         iw.AddDocument(doc);
         iw.Commit();
         doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
         iw.Dispose();
@@ -2793,7 +2793,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         BinaryDocValues dv = ar.GetBinaryDocValues("dv1");
         AssertEquals(0, dv.NextDoc());
         AssertEquals(NewBytesRef(), dv.BinaryValue());
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ir.Dispose();
         directory.Dispose();
     }
@@ -2805,15 +2805,15 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.YES));
+        doc.Add(new StringField("id", "0", Field.Store.Yes));
         doc.Add(new BinaryDocValuesField("dv1", NewBytesRef()));
         iw.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.YES));
+        doc.Add(new StringField("id", "1", Field.Store.Yes));
         iw.AddDocument(doc);
         iw.Commit();
         doc = new Document();
-        doc.Add(new StringField("id", "2", Field.Store.YES));
+        doc.Add(new StringField("id", "2", Field.Store.Yes));
         doc.Add(new BinaryDocValuesField("dv1", NewBytesRef("boo")));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
@@ -2826,7 +2826,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(NewBytesRef(), dv.BinaryValue());
         AssertEquals(2, dv.NextDoc());
         AssertEquals(NewBytesRef("boo"), dv.BinaryValue());
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ir.Dispose();
         directory.Dispose();
     }
@@ -2840,7 +2840,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
-        Field idField = new StringField("id", "", Field.Store.NO);
+        Field idField = new StringField("id", "", Field.Store.No);
         Field storedBinField = new StoredField("storedBin", new byte[0]);
         Field dvBinField = new BinaryDocValuesField("dvBin", NewBytesRef());
         Field dvSortedField = new SortedDocValuesField("dvSorted", NewBytesRef());
@@ -2960,7 +2960,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Field idField = new StringField("id", "", Field.Store.NO);
+        Field idField = new StringField("id", "", Field.Store.No);
         Field storedBinField = new StoredField("storedBin", new byte[0]);
         Field dvBinField = new BinaryDocValuesField("dvBin", NewBytesRef());
         Field dvSortedField = new SortedDocValuesField("dvSorted", NewBytesRef());
@@ -3324,7 +3324,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(0, dv.NextDoc());
         AssertEquals(1, dv.DocValueCount());
         AssertEquals(5, dv.NextValue());
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         reader.Dispose();
         directory.Dispose();
     }
@@ -3337,10 +3337,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         iwriter.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.NO));
+        doc.Add(new StringField("id", "1", Field.Store.No));
         doc.Add(new NumericDocValuesField("field", 5));
         iwriter.AddDocument(doc);
         iwriter.Commit();
@@ -3349,7 +3349,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         NumericDocValues dv = GetOnlyLeafReader(ireader).GetNumericDocValues("field");
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ireader.Dispose();
         directory.Dispose();
     }
@@ -3417,7 +3417,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(2, dv.DocValueCount());
         AssertEquals(-5, dv.NextValue());
         AssertEquals(11, dv.NextValue());
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         reader.Dispose();
         directory.Dispose();
     }
@@ -3460,10 +3460,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
-        doc.Add(new StringField("id", "0", Field.Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.No));
         iwriter.AddDocument(doc);
         doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.NO));
+        doc.Add(new StringField("id", "1", Field.Store.No));
         doc.Add(new SortedNumericDocValuesField("field", 5));
         iwriter.AddDocument(doc);
         iwriter.Commit();
@@ -3472,7 +3472,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedNumericDocValues dv = GetOnlyLeafReader(ireader).GetSortedNumericDocValues("field");
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ireader.Dispose();
         directory.Dispose();
     }
@@ -3603,7 +3603,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.NO));
+        doc.Add(new StringField("id", "1", Field.Store.No));
         doc.Add(new SortedDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
@@ -3618,10 +3618,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
-        AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
+        AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
         ireader.Dispose();
         directory.Dispose();
@@ -3636,7 +3636,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.NO));
+        doc.Add(new StringField("id", "1", Field.Store.No));
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
@@ -3651,10 +3651,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
-        AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
+        AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
         ireader.Dispose();
         directory.Dispose();
@@ -3669,7 +3669,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.NO));
+        doc.Add(new StringField("id", "1", Field.Store.No));
         doc.Add(new NumericDocValuesField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
@@ -3684,7 +3684,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         NumericDocValues dv = GetOnlyLeafReader(ireader).GetNumericDocValues("field");
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ireader.Dispose();
         directory.Dispose();
     }
@@ -3699,7 +3699,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.NO));
+        doc.Add(new StringField("id", "1", Field.Store.No));
         doc.Add(new SortedNumericDocValuesField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
@@ -3714,7 +3714,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedNumericDocValues dv = GetOnlyLeafReader(ireader).GetSortedNumericDocValues("field");
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ireader.Dispose();
         directory.Dispose();
     }
@@ -3728,7 +3728,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
-        doc.Add(new StringField("id", "1", Field.Store.NO));
+        doc.Add(new StringField("id", "1", Field.Store.No));
         doc.Add(new BinaryDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
@@ -3743,7 +3743,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         BinaryDocValues dv = GetOnlyLeafReader(ireader).GetBinaryDocValues("field");
-        AssertEquals(NO_MORE_DOCS, dv.NextDoc());
+        AssertEquals(NoMoreDocs, dv.NextDoc());
         ireader.Dispose();
         directory.Dispose();
     }
@@ -3934,7 +3934,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                     docID = values.Advance(values.DocID() + inc);
                 }
 
-                if (docID == NO_MORE_DOCS)
+                if (docID == NoMoreDocs)
                 {
                     break;
                 }

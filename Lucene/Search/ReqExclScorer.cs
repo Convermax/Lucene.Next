@@ -91,7 +91,7 @@ internal class ReqExclScorer : Scorer
     /// wrong, especially given that the cost of this method usually depends on how far you want to
     /// advance, but it's probably better than nothing.
     /// </summary>
-    internal static readonly int ADVANCE_COST = 10;
+    internal static readonly int AdvanceCost = 10;
     private static float MatchCost(DocIdSetIterator reqApproximation, TwoPhaseIterator reqTwoPhaseIterator, DocIdSetIterator exclApproximation, TwoPhaseIterator exclTwoPhaseIterator)
     {
         // we perform 2 comparisons to advance exclApproximation
@@ -104,7 +104,7 @@ internal class ReqExclScorer : Scorer
 
         // match cost of the prohibited clause: we need to advance the approximation
         // and match the two-phased iterator
-        float exclMatchCost = ADVANCE_COST + (exclTwoPhaseIterator == null ? 0 : exclTwoPhaseIterator.MatchCost());
+        float exclMatchCost = AdvanceCost + (exclTwoPhaseIterator == null ? 0 : exclTwoPhaseIterator.MatchCost());
         // upper value for the ratio of documents that reqApproximation matches that
         // exclApproximation also matches
         float ratio;

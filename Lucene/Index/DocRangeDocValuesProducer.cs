@@ -66,7 +66,7 @@ internal sealed class DocRangeDocValuesProducer : DocValuesProducer
             // so stop here rather than stepping an iterator that is still behind us.
             if (doc >= end)
             {
-                return doc = DocValuesIterator.NO_MORE_DOCS;
+                return doc = DocValuesIterator.NoMoreDocs;
             }
             // The first call seeks to the range; the rest walk inside it. Reaching its end is the end of
             // the iteration, not a step to the next document.
@@ -86,7 +86,7 @@ internal sealed class DocRangeDocValuesProducer : DocValuesProducer
 
         private int Clamp(int doc)
         {
-            return doc >= end ? DocValuesIterator.NO_MORE_DOCS : doc;
+            return doc >= end ? DocValuesIterator.NoMoreDocs : doc;
         }
     }
 

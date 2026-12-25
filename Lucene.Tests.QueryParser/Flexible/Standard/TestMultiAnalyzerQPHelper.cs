@@ -59,7 +59,7 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
         AssertEquals("\"(multi multi2) foo\"~99 \"foo bar\"~2", qp.Parse("\"multi foo\" \"foo bar\"~2", "").ToString());
         qp.SetPhraseSlop(0);
         // non-default operator:
-        qp.SetDefaultOperator(StandardQueryConfigHandler.Operator.AND);
+        qp.SetDefaultOperator(StandardQueryConfigHandler.Operator.And);
         AssertEquals("+(multi multi2) +foo", qp.Parse("multi foo", "").ToString());
     }
 
@@ -81,7 +81,7 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer result = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer result = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(result, new TestFilter(result));
         }
     }
@@ -158,7 +158,7 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer result = new MockTokenizer(MockTokenizer.WHITESPACE, true);
+            Tokenizer result = new MockTokenizer(MockTokenizer.Whitespace, true);
             return new TokenStreamComponents(result, new TestPosIncrementFilter(result));
         }
     }

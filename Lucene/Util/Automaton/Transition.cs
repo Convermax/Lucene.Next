@@ -9,7 +9,7 @@ public class Transition : IAccountable
     /// <summary>
     /// static estimation of bytes used
     /// </summary>
-    public static readonly long BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Transition));
+    public static readonly long BytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(Transition));
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -45,6 +45,6 @@ public class Transition : IAccountable
 
     public virtual long RamBytesUsed()
     {
-        return BYTES_USED;
+        return BytesUsed;
     }
 }

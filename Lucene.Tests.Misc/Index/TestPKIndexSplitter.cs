@@ -11,9 +11,9 @@ public class TestPKIndexSplitter : LuceneTestCase
 {
     public virtual void TestSplit()
     {
-        NumberFormat format = new DecimalFormat("000000000", DecimalFormatSymbols.GetInstance(Locale.ROOT));
+        NumberFormat format = new DecimalFormat("000000000", DecimalFormatSymbols.GetInstance(Locale.Root));
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false), NoMergePolicy.INSTANCE).SetOpenMode(OpenMode.CREATE));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false), NoMergePolicy.Instance).SetOpenMode(OpenMode.Create));
         for (int x = 0; x < 11; x++)
         {
             Document doc = CreateDocument(x, "1", 3, format);
@@ -34,7 +34,7 @@ public class TestPKIndexSplitter : LuceneTestCase
         Term midTerm = new Term("id", format.Format(11));
         CheckSplitting(dir, midTerm, 11, 9);
         // delete some documents
-        w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false), NoMergePolicy.INSTANCE).SetOpenMode(OpenMode.APPEND));
+        w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false), NoMergePolicy.Instance).SetOpenMode(OpenMode.Append));
         w.DeleteDocuments(midTerm);
         w.DeleteDocuments(new Term("id", format.Format(2)));
         w.Dispose();
@@ -77,16 +77,16 @@ public class TestPKIndexSplitter : LuceneTestCase
         StringBuilder sb = new StringBuilder();
         Document doc = new Document();
         string id = format.Format(n);
-        doc.Add(NewStringField("id", id, Field.Store.YES));
-        doc.Add(NewStringField("indexname", indexName, Field.Store.YES));
+        doc.Add(NewStringField("id", id, Field.Store.Yes));
+        doc.Add(NewStringField("indexname", indexName, Field.Store.Yes));
         sb.Append("a");
         sb.Append(n);
-        doc.Add(NewTextField("field1", sb.ToString(), Field.Store.YES));
+        doc.Add(NewTextField("field1", sb.ToString(), Field.Store.Yes));
         sb.Append(" b");
         sb.Append(n);
         for (int i = 1; i < numFields; i++)
         {
-            doc.Add(NewTextField("field" + (i + 1), sb.ToString(), Field.Store.YES));
+            doc.Add(NewTextField("field" + (i + 1), sb.ToString(), Field.Store.Yes));
         }
 
         return doc;

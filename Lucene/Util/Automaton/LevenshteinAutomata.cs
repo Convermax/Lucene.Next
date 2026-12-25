@@ -18,7 +18,7 @@ public class LevenshteinAutomata
     /// Maximum edit distance this class can generate an automaton for.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static readonly int MAXIMUM_SUPPORTED_DISTANCE = 2;
+    public static readonly int MaximumSupportedDistance = 2;
     /* input word */
     internal readonly int[] word;
     /* the automata alphabet. */
@@ -304,7 +304,7 @@ public class LevenshteinAutomata
         /// Returns the state number for a transition from the given <c>state</c>, assuming <c>position</c> and characteristic vector <c>vector</c>
         /// </summary>
         internal abstract int Transition(int state, int position, int vector);
-        private static readonly long[] MASKS = new long[]
+        private static readonly long[] Masks = new long[]
         {
             0x1,
             0x3,
@@ -380,13 +380,13 @@ public class LevenshteinAutomata
             if (bitStart + bitsPerValue <= 64)
             {
                 // not split
-                return (int)((data[dataLoc] >> bitStart) & MASKS[bitsPerValue - 1]);
+                return (int)((data[dataLoc] >> bitStart) & Masks[bitsPerValue - 1]);
             }
             else
             {
                 // split
                 int part = 64 - bitStart;
-                return (int)(((data[dataLoc] >> bitStart) & MASKS[part - 1]) + ((data[1 + dataLoc] & MASKS[bitsPerValue - part - 1]) << part));
+                return (int)(((data[dataLoc] >> bitStart) & Masks[part - 1]) + ((data[1 + dataLoc] & Masks[bitsPerValue - part - 1]) << part));
             }
         }
     }

@@ -178,7 +178,7 @@ public class MockRandomMergePolicy : MergePolicy
             if (thingToDo == 0)
             {
                 // simple no-op FilterReader
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("NOTE: MockRandomMergePolicy now swaps in a SlowCodecReaderWrapper for merging reader=" + reader);
                 }
@@ -191,7 +191,7 @@ public class MockRandomMergePolicy : MergePolicy
                 // NOTE: currently this only "blocks" bulk merges just by
                 // being a FilterReader. But it might find bugs elsewhere,
                 // and maybe the situation can be improved in the future.
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("NOTE: MockRandomMergePolicy now swaps in a MismatchedLeafReader for merging reader=" + reader);
                 }
@@ -226,7 +226,7 @@ public class MockRandomMergePolicy : MergePolicy
         {
             if (r.NextBoolean())
             {
-                if (LuceneTestCase.VERBOSE)
+                if (LuceneTestCase.Verbose)
                 {
                     JavaSystem.Out.Println("NOTE: MockRandomMergePolicy now reverses reader=" + reader);
                 }

@@ -37,8 +37,8 @@ internal class CoreParserTestIndexData : IDisposable
             string date = line.Substring(0, endOfDate).Trim();
             string content = line.Substring(endOfDate).Trim();
             Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            doc.Add(LuceneTestCase.NewTextField("date", date, Field.Store.YES));
-            doc.Add(LuceneTestCase.NewTextField("contents", content, Field.Store.YES));
+            doc.Add(LuceneTestCase.NewTextField("date", date, Field.Store.Yes));
+            doc.Add(LuceneTestCase.NewTextField("contents", content, Field.Store.Yes));
             doc.Add(new IntPoint("date3", int.Parse(date)));
             writer.AddDocument(doc);
             line = d.ReadLine();

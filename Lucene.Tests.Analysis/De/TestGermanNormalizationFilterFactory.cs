@@ -7,7 +7,7 @@ public class TestGermanNormalizationFilterFactory : BaseTokenStreamFactoryTestCa
     public virtual void TestStemming()
     {
         TextReader reader = new StringReader("weißbier");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        TokenStream stream = new MockTokenizer(MockTokenizer.Whitespace, false);
         ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("GermanNormalization").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "weissbier" });

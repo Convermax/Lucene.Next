@@ -138,7 +138,7 @@ public sealed class SparseLiveDocs : ILiveDocs
             SparseFixedBitSet.AndNotRange(deletedDocs, offset, bitSet, 0, length);
         }
 
-        if (length < bitSet.Length() && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NO_MORE_DOCS)
+        if (length < bitSet.Length() && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NoMoreDocs)
         {
             throw new ArgumentException("Some bits are set beyond the end of live docs");
         }
@@ -170,7 +170,7 @@ public sealed class SparseLiveDocs : ILiveDocs
 
     public override string ToString()
     {
-        return "SparseLiveDocs(maxDoc=" + maxDoc + ", deleted=" + DeletedCount() + ", deletionRate=" + String.Format(Locale.ROOT, "{0:F2}%", 100.0 * DeletedCount() / maxDoc) + ")";
+        return "SparseLiveDocs(maxDoc=" + maxDoc + ", deleted=" + DeletedCount() + ", deletionRate=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * DeletedCount() / maxDoc) + ")";
     }
 
     public bool this[int index]

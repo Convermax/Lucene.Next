@@ -22,7 +22,7 @@ public class TestDocIDMerger : LuceneTestCase
             docID++;
             if (docID == maxDoc)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
             else
             {
@@ -83,7 +83,7 @@ public class TestDocIDMerger : LuceneTestCase
             docID++;
             if (docID == maxDoc)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
             else
             {
@@ -192,7 +192,7 @@ public class TestDocIDMerger : LuceneTestCase
         {
             if (count < totDocCount)
             {
-                AssertEquals(NO_MORE_DOCS, liveDocs.NextSetBit(count));
+                AssertEquals(NoMoreDocs, liveDocs.NextSetBit(count));
             }
             else
             {

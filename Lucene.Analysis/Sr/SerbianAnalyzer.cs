@@ -16,32 +16,32 @@ public class SerbianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Serbian stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Sr.stopwords.txt";
+    public static readonly string DefaultStopwordFile = "Lucene.Analysis.Sr.stopwords.txt";
     /// <summary>
     /// The comment character in the stopwords file. All lines prefixed with this will be ignored.
     /// </summary>
-    private static readonly string STOPWORDS_COMMENT = "#";
+    private static readonly string StopwordsComment = "#";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>
     /// <returns>default stop words set.</returns>
     public static CharArraySet GetDefaultStopSet()
     {
-        return SerbianAnalyzer.DefaultSetHolder.DEFAULT_STOP_SET;
+        return SerbianAnalyzer.DefaultSetHolder.DefaultStopSet;
     }
 
     /// <summary>
-    /// Atomically loads the DEFAULT_STOP_SET in a lazy fashion once the outer class accesses the
+    /// Atomically loads the DefaultStopSet in a lazy fashion once the outer class accesses the
     /// static final set the first time.;
     /// </summary>
     private class DefaultSetHolder
     {
-        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        internal static readonly CharArraySet DefaultStopSet;
         static DefaultSetHolder()
         {
             try
             {
-                DEFAULT_STOP_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(SerbianAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE), STOPWORDS_COMMENT);
+                DefaultStopSet = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(SerbianAnalyzer).GetResourceAsStream(DefaultStopwordFile), DefaultStopwordFile), StopwordsComment);
             }
             catch (IOException ex)
             {
@@ -53,9 +53,9 @@ public class SerbianAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
+    /// Builds an analyzer with the default stop words: <see cref="DefaultStopwordFile"/>.
     /// </summary>
-    public SerbianAnalyzer() : this(SerbianAnalyzer.DefaultSetHolder.DEFAULT_STOP_SET)
+    public SerbianAnalyzer() : this(SerbianAnalyzer.DefaultSetHolder.DefaultStopSet)
     {
     }
 
@@ -63,7 +63,7 @@ public class SerbianAnalyzer : StopwordAnalyzerBase
     /// Builds an analyzer with the given stop words.
     /// </summary>
     /// <param name = "stopwords">a stopword set</param>
-    public SerbianAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    public SerbianAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EmptySet)
     {
     }
 

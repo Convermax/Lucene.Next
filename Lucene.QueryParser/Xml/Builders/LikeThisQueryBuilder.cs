@@ -23,9 +23,9 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// </summary>
 public class LikeThisQueryBuilder : IQueryBuilder
 {
-    private static readonly int DEFAULT_MAX_QUERY_TERMS = 20;
-    private static readonly int DEFAULT_MIN_TERM_FREQUENCY = 1;
-    private static readonly float DEFAULT_PERCENT_TERMS_TO_MATCH = 30; // default is a 3rd of selected terms must match
+    private static readonly int DefaultMaxQueryTerms = 20;
+    private static readonly int DefaultMinTermFrequency = 1;
+    private static readonly float DefaultPercentTermsToMatch = 30; // default is a 3rd of selected terms must match
     private readonly Analyzer analyzer;
     private readonly string[] defaultFieldNames;
     public LikeThisQueryBuilder(Analyzer analyzer, string[] defaultFieldNames)
@@ -84,9 +84,9 @@ public class LikeThisQueryBuilder : IQueryBuilder
         }
 
         MoreLikeThisQuery mlt = new MoreLikeThisQuery(DOMUtils.GetText(e), fields, analyzer, fields[0]);
-        mlt.SetMaxQueryTerms(DOMUtils.GetAttribute(e, "maxQueryTerms", DEFAULT_MAX_QUERY_TERMS));
-        mlt.SetMinTermFrequency(DOMUtils.GetAttribute(e, "minTermFrequency", DEFAULT_MIN_TERM_FREQUENCY));
-        mlt.SetPercentTermsToMatch(DOMUtils.GetAttribute(e, "percentTermsToMatch", DEFAULT_PERCENT_TERMS_TO_MATCH) / 100);
+        mlt.SetMaxQueryTerms(DOMUtils.GetAttribute(e, "maxQueryTerms", DefaultMaxQueryTerms));
+        mlt.SetMinTermFrequency(DOMUtils.GetAttribute(e, "minTermFrequency", DefaultMinTermFrequency));
+        mlt.SetPercentTermsToMatch(DOMUtils.GetAttribute(e, "percentTermsToMatch", DefaultPercentTermsToMatch) / 100);
         mlt.SetStopWords(stopWordsSet);
         int minDocFreq = DOMUtils.GetAttribute(e, "minDocFreq", -1);
         if (minDocFreq >= 0)

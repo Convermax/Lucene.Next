@@ -14,17 +14,17 @@ namespace Lucene.Queries.Function;
 /// </summary>
 public sealed class FunctionMatchQuery : Query
 {
-    internal static readonly float DEFAULT_MATCH_COST = 100;
+    internal static readonly float DefaultMatchCost = 100;
     private readonly DoubleValuesSource source;
     private readonly Func<double, bool> filter;
     // not used in equals/hashCode
     private readonly float matchCost;
     /// <summary>
-    /// Create a FunctionMatchQuery with default TwoPhaseIterator matchCost - <see cref="DEFAULT_MATCH_COST"/> = <see cref="DEFAULT_MATCH_COST"/>
+    /// Create a FunctionMatchQuery with default TwoPhaseIterator matchCost - <see cref="DefaultMatchCost"/> = <see cref="DefaultMatchCost"/>
     /// </summary>
     /// <param name="source">a <see cref="DoubleValuesSource"/> to use for values</param>
     /// <param name="filter">the predicate to match against</param>
-    public FunctionMatchQuery(DoubleValuesSource source, Func<double, bool> filter) : this(source, filter, DEFAULT_MATCH_COST)
+    public FunctionMatchQuery(DoubleValuesSource source, Func<double, bool> filter) : this(source, filter, DefaultMatchCost)
     {
     }
 

@@ -46,7 +46,7 @@ internal sealed class OverlayNumericDocValues : NumericDocValues
         {
             this.deltaMerger = null;
             this.singleDelta = null;
-            this.deltaDoc = DocIdSetIterator.NO_MORE_DOCS;
+            this.deltaDoc = DocIdSetIterator.NoMoreDocs;
         }
         else
         {
@@ -112,7 +112,7 @@ internal sealed class OverlayNumericDocValues : NumericDocValues
         if (baseDoc < target)
         {
             baseDoc = @base.Advance(target);
-            baseHasValue = baseDoc != DocIdSetIterator.NO_MORE_DOCS;
+            baseHasValue = baseDoc != DocIdSetIterator.NoMoreDocs;
         }
 
         doc = Math.Min(deltaDoc, baseDoc);

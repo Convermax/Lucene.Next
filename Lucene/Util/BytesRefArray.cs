@@ -27,7 +27,7 @@ public sealed class BytesRefArray : ISortableBytesRefArray
     {
         this.pool = new ByteBlockPool(new ByteBlockPool.DirectTrackingAllocator(bytesUsed));
         pool.NextBuffer();
-        bytesUsed.AddAndGet(RamUsageEstimator.NUM_BYTES_ARRAY_HEADER * (long)sizeof(int));
+        bytesUsed.AddAndGet(RamUsageEstimator.NumBytesArrayHeader * (long)sizeof(int));
         this.bytesUsed = bytesUsed;
     }
 
@@ -296,7 +296,7 @@ public sealed class BytesRefArray : ISortableBytesRefArray
 
         public long RamBytesUsed()
         {
-            return RamUsageEstimator.NUM_BYTES_ARRAY_HEADER + indices.Length * sizeof(int);
+            return RamUsageEstimator.NumBytesArrayHeader + indices.Length * sizeof(int);
         }
     }
 

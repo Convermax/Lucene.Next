@@ -87,7 +87,7 @@ public sealed class SlowImpactsEnum : ImpactsEnum
 
         public override int GetDocIdUpTo(int level)
         {
-            return DocIdSetIterator.NO_MORE_DOCS;
+            return DocIdSetIterator.NoMoreDocs;
         }
 
         public override FreqAndNormBuffer GetImpacts(int level)

@@ -53,7 +53,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
                 for (int i = 0; i < 100; i++)
                 {
                     Document doc = new Document();
-                    doc.Add(new StringField("f", i % 2 == 0 ? "even" : "odd", Field.Store.NO));
+                    doc.Add(new StringField("f", i % 2 == 0 ? "even" : "odd", Field.Store.No));
                     w.AddDocument(doc);
                 }
             }
@@ -80,13 +80,13 @@ public class TestBulkScorerConsistency : LuceneTestCase
 
     /// <summary>
     /// Regression test for GH#16450: {@code docIDRunEnd()} over-reported for a non-contiguous ordinal
-    /// set, so on a {@code WINDOW_SIZE + 1}-doc index the trailing single-doc window looked fully
+    /// set, so on a {@code WindowSize + 1}-doc index the trailing single-doc window looked fully
     /// matching and {@code DenseConjunctionBulkScorer} collected it via {@code collectRange} without
     /// confirming {@code matches()}.
     /// </summary>
     public virtual void TestDVOrdinalSetFalsePositive()
     {
-        int maxDoc = DenseConjunctionBulkScorer.WINDOW_SIZE + 1;
+        int maxDoc = DenseConjunctionBulkScorer.WindowSize + 1;
         using (Directory dir = NewDirectory())
         {
             using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig()))
@@ -115,7 +115,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
                 // cannot prove whole-block matches and docIDRunEnd() must stay conservative.
                 Query setQuery = SortedDocValuesField.NewSlowSetQuery("dv", ListUtils.Of(new BytesRef("aaa"), new BytesRef("ccc")));
                 Query rangeQuery = SortedDocValuesField.NewSlowRangeQuery("dv", new BytesRef("aaa"), new BytesRef("ccc"), true, true);
-                Query q = new BooleanQuery.Builder().Add(setQuery, Occur.FILTER).Add(rangeQuery, Occur.FILTER).Build();
+                Query q = new BooleanQuery.Builder().Add(setQuery, Occur.Filter).Add(rangeQuery, Occur.Filter).Build();
 
                 FixedBitSet fastBits = fast.Search(q, FixedBitSetCollector.CreateManager(maxDoc));
                 FixedBitSet slowBits = slow.Search(q, FixedBitSetCollector.CreateManager(maxDoc));

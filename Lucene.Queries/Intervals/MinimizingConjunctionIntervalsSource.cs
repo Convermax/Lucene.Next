@@ -41,7 +41,7 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
             subIntervals.Add(it);
         }
 
-        return Combine(subIntervals, LimitGaps(NO_OP));
+        return Combine(subIntervals, LimitGaps(NoOp));
     }
 
     public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
@@ -64,7 +64,7 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
             return null;
         }
 
-        if (it.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
+        if (it.NextInterval() == IntervalIterator.NoMoreIntervals)
         {
             return null;
         }
@@ -75,7 +75,7 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
     public override void Visit(string field, QueryVisitor visitor)
     {
         Query parent = new IntervalQuery(field, this);
-        QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, parent);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.Must, parent);
         foreach (IntervalsSource source in subSources)
         {
             source.Visit(field, v);
@@ -89,7 +89,7 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
     /// <returns>whether to accept the candidate. An iterator that minimizes returns the narrowest
     ///     candidate that is accepted, so one that is not cannot hide a wider one that is</returns>
     internal delegate bool MatchCallback(int gaps);
-    internal static readonly MatchCallback NO_OP = (_) => true;
+    internal static readonly MatchCallback NoOp = (_) => true;
 
     internal static MatchCallback CacheIterators(IEnumerable<CachingMatchesIterator> its)
     {

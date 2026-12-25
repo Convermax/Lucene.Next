@@ -18,7 +18,7 @@ public class TestTermsEnum : LuceneTestCase
         LineFileDocs docs = new LineFileDocs(random);
         Directory d = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         RandomIndexWriter w = new RandomIndexWriter(Random(), d, analyzer);
         int numDocs = AtLeast(10);
         for (int docCount = 0; docCount < numDocs; docCount++)
@@ -36,7 +36,7 @@ public class TestTermsEnum : LuceneTestCase
             terms.Add(BytesRef.DeepCopyOf(term));
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: " + terms.Count + " terms");
         }
@@ -49,7 +49,7 @@ public class TestTermsEnum : LuceneTestCase
             if (upto != -1 && Random().NextBoolean())
             {
                 // next
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: iter next");
                 }
@@ -58,7 +58,7 @@ public class TestTermsEnum : LuceneTestCase
                 upto++;
                 if (isEnd)
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  end");
                     }
@@ -68,7 +68,7 @@ public class TestTermsEnum : LuceneTestCase
                 }
                 else
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  got term=" + termsEnum.Term().Utf8ToString() + " expected=" + terms[upto].Utf8ToString());
                     }
@@ -105,16 +105,16 @@ public class TestTermsEnum : LuceneTestCase
                 upto = Collections.BinarySearch(terms, target);
                 if (Random().NextBoolean())
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: iter seekCeil target=" + target.Utf8ToString() + " exists=" + exists);
                     }
 
                     // seekCeil
                     TermsEnum.SeekStatus status = termsEnum.SeekCeil(target);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
-                        JavaSystem.Out.Println("  got " + status);
+                        JavaSystem.Out.Println("  got " + status.Name());
                     }
 
                     if (upto < 0)
@@ -122,31 +122,31 @@ public class TestTermsEnum : LuceneTestCase
                         upto = -(upto + 1);
                         if (upto >= terms.Count)
                         {
-                            AssertEquals(TermsEnum.SeekStatus.END, status);
+                            AssertEquals(TermsEnum.SeekStatus.End, status);
                             upto = -1;
                         }
                         else
                         {
-                            AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, status);
+                            AssertEquals(TermsEnum.SeekStatus.NotFound, status);
                             AssertEquals(terms[upto], termsEnum.Term());
                         }
                     }
                     else
                     {
-                        AssertEquals(TermsEnum.SeekStatus.FOUND, status);
+                        AssertEquals(TermsEnum.SeekStatus.Found, status);
                         AssertEquals(terms[upto], termsEnum.Term());
                     }
                 }
                 else
                 {
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST: iter seekExact target=" + target.Utf8ToString() + " exists=" + exists);
                     }
 
                     // seekExact
                     bool result = termsEnum.SeekExact(target);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("  got " + result);
                     }
@@ -174,14 +174,14 @@ public class TestTermsEnum : LuceneTestCase
     {
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("id", id));
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: addDoc id:" + id + " terms=" + JavaText.Format(terms));
         }
 
         foreach (string s2 in terms)
         {
-            doc.Add(NewStringField("f", s2, Field.Store.NO));
+            doc.Add(NewStringField("f", s2, Field.Store.No));
             termToID.Put(NewBytesRef(s2), id);
         }
 
@@ -240,7 +240,7 @@ public class TestTermsEnum : LuceneTestCase
             Arrays.Sort(termsArray);
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: indexed terms (unicode order):");
             foreach (BytesRef t in termsArray)
@@ -271,7 +271,7 @@ public class TestTermsEnum : LuceneTestCase
             Automaton a;
             if (iter == 0)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: empty automaton");
                 }
@@ -280,7 +280,7 @@ public class TestTermsEnum : LuceneTestCase
             }
             else
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: keepPct=" + keepPct);
                 }
@@ -317,7 +317,7 @@ public class TestTermsEnum : LuceneTestCase
             }
 
             Arrays.Sort(acceptTermsArray);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: accept terms (unicode order):");
                 foreach (BytesRef t in acceptTermsArray)
@@ -331,7 +331,7 @@ public class TestTermsEnum : LuceneTestCase
             for (int iter2 = 0; iter2 < 100; iter2++)
             {
                 BytesRef startTerm = acceptTermsArray.Length == 0 || Random().NextBoolean() ? null : acceptTermsArray[Random().NextInt(acceptTermsArray.Length)];
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: iter2=" + iter2 + " startTerm=" + (startTerm == null ? "<null>" : startTerm.Utf8ToString()));
                     if (startTerm != null)
@@ -379,16 +379,16 @@ public class TestTermsEnum : LuceneTestCase
                 {
                     BytesRef expected = termsArray[loc];
                     BytesRef actual = te.Next();
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("TEST:   next() expected=" + expected.Utf8ToString() + " actual=" + (actual == null ? "null" : actual.Utf8ToString()));
                     }
 
                     AssertEquals(expected, actual);
                     AssertEquals(1, te.DocFreq());
-                    postingsEnum = TestUtil.Docs(Random(), te, postingsEnum, PostingsEnum.NONE);
+                    postingsEnum = TestUtil.Docs(Random(), te, postingsEnum, PostingsEnum.None);
                     int docID = postingsEnum.NextDoc();
-                    AssertTrue(docID != DocIdSetIterator.NO_MORE_DOCS);
+                    AssertTrue(docID != DocIdSetIterator.NoMoreDocs);
                     AssertEquals(docIDToID[docID], termToID[expected]);
                     do
                     {
@@ -407,7 +407,7 @@ public class TestTermsEnum : LuceneTestCase
 
     private Directory d;
     private IndexReader r;
-    private readonly string FIELD = "field";
+    private readonly string FieldName = "field";
     private IndexReader MakeIndex(params string[] terms)
     {
         d = NewDirectory();
@@ -416,7 +416,7 @@ public class TestTermsEnum : LuceneTestCase
         foreach (string term in terms)
         {
             Document doc = new Document();
-            Field f = NewStringField(FIELD, term, Field.Store.NO);
+            Field f = NewStringField(FieldName, term, Field.Store.No);
             doc.Add(f);
             w.AddDocument(doc);
         }
@@ -439,7 +439,7 @@ public class TestTermsEnum : LuceneTestCase
 
     private int DocFreq(IndexReader r, string term)
     {
-        return r.DocFreq(new Term(FIELD, term));
+        return r.DocFreq(new Term(FieldName, term));
     }
 
     public virtual void TestEasy()
@@ -524,7 +524,7 @@ public class TestTermsEnum : LuceneTestCase
         AssertEquals(1, DocFreq(r, "aa9"));
         AssertEquals(1, DocFreq(r, "xx"));
         AssertEquals(1, DocFreq(r, "aa4"));
-        TermsEnum te = MultiTerms.GetTerms(r, FIELD).GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, FieldName).GetEnumerator();
         while (te.Next() != null)
         {
         }
@@ -543,9 +543,9 @@ public class TestTermsEnum : LuceneTestCase
         d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
         Document doc = new Document();
-        doc.Add(NewTextField("field", "one two three", Field.Store.NO));
+        doc.Add(NewTextField("field", "one two three", Field.Store.No));
         doc = new Document();
-        doc.Add(NewTextField("field2", "one two three", Field.Store.NO));
+        doc.Add(NewTextField("field2", "one two three", Field.Store.No));
         w.AddDocument(doc);
         w.Commit();
         w.DeleteDocuments(new Term("field", "one"));
@@ -669,7 +669,7 @@ public class TestTermsEnum : LuceneTestCase
         }
 
         Arrays.Sort(validTerms);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: " + validTerms.Length + " terms:");
             foreach (BytesRef t in validTerms)
@@ -678,10 +678,10 @@ public class TestTermsEnum : LuceneTestCase
             }
         }
 
-        TermsEnum te = MultiTerms.GetTerms(r, FIELD).GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, FieldName).GetEnumerator();
         int END_LOC = -validTerms.Length - 1;
         IList<TermAndState> termStates = new List<TermAndState>();
-        for (int iter = 0; iter < 100 * RANDOM_MULTIPLIER; iter++)
+        for (int iter = 0; iter < 100 * RandomMultiplier; iter++)
         {
             BytesRef t;
             int loc;
@@ -691,7 +691,7 @@ public class TestTermsEnum : LuceneTestCase
                 // pick term that doesn't exist:
                 t = GetNonExistTerm(validTerms);
                 termState = null;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: invalid term=" + t.Utf8ToString());
                 }
@@ -705,7 +705,7 @@ public class TestTermsEnum : LuceneTestCase
                 loc = Arrays.BinarySearch(validTerms, t);
                 AssertTrue(loc >= 0);
                 termState = ts.state;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: valid termState term=" + t.Utf8ToString());
                 }
@@ -716,7 +716,7 @@ public class TestTermsEnum : LuceneTestCase
                 loc = Random().NextInt(validTerms.Length);
                 t = BytesRef.DeepCopyOf(validTerms[loc]);
                 termState = null;
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: valid term=" + t.Utf8ToString());
                 }
@@ -726,7 +726,7 @@ public class TestTermsEnum : LuceneTestCase
             bool doSeekExact = Random().NextBoolean();
             if (termState != null)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  seekExact termState");
                 }
@@ -735,7 +735,7 @@ public class TestTermsEnum : LuceneTestCase
             }
             else if (doSeekExact)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  seekExact");
                 }
@@ -744,30 +744,30 @@ public class TestTermsEnum : LuceneTestCase
             }
             else
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  seekCeil");
                 }
 
                 TermsEnum.SeekStatus result = te.SeekCeil(t);
-                if (VERBOSE)
+                if (Verbose)
                 {
-                    JavaSystem.Out.Println("  got " + result);
+                    JavaSystem.Out.Println("  got " + result.Name());
                 }
 
                 if (loc >= 0)
                 {
-                    AssertEquals(TermsEnum.SeekStatus.FOUND, result);
+                    AssertEquals(TermsEnum.SeekStatus.Found, result);
                 }
                 else if (loc == END_LOC)
                 {
-                    AssertEquals(TermsEnum.SeekStatus.END, result);
+                    AssertEquals(TermsEnum.SeekStatus.End, result);
                 }
                 else
                 {
                     if (Asserts.Enabled && !(loc >= -validTerms.Length))
                         throw new InvalidOperationException("loc>=-validTerms.length");
-                    AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, result);
+                    AssertEquals(TermsEnum.SeekStatus.NotFound, result);
                 }
             }
 
@@ -794,7 +794,7 @@ public class TestTermsEnum : LuceneTestCase
             int numNext = Random().NextInt(validTerms.Length);
             for (int nextCount = 0; nextCount < numNext; nextCount++)
             {
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("\nTEST: next loc=" + loc + " of " + validTerms.Length);
                 }
@@ -825,40 +825,40 @@ public class TestTermsEnum : LuceneTestCase
         iwc.SetMergePolicy(new LogDocMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
-        doc.Add(NewTextField("field", "aaa", Field.Store.NO));
+        doc.Add(NewTextField("field", "aaa", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewTextField("field", "bbb", Field.Store.NO));
+        doc.Add(NewTextField("field", "bbb", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewTextField("field", "ccc", Field.Store.NO));
+        doc.Add(NewTextField("field", "ccc", Field.Store.No));
         w.AddDocument(doc);
         w.ForceMerge(1);
         DirectoryReader r = w.GetReader();
         w.Dispose();
         LeafReader sub = GetOnlyLeafReader(r);
         Terms terms = sub.Terms("field");
-        Automaton automaton = new RegExp(".*", RegExp.NONE).ToAutomaton();
+        Automaton automaton = new RegExp(".*", RegExp.None).ToAutomaton();
         CompiledAutomaton ca = new CompiledAutomaton(automaton, false, false);
         TermsEnum te = terms.Intersect(ca, null);
         AssertEquals("aaa", te.Next().Utf8ToString());
-        AssertEquals(0, te.Postings(null, PostingsEnum.NONE).NextDoc());
+        AssertEquals(0, te.Postings(null, PostingsEnum.None).NextDoc());
         AssertEquals("bbb", te.Next().Utf8ToString());
-        AssertEquals(1, te.Postings(null, PostingsEnum.NONE).NextDoc());
+        AssertEquals(1, te.Postings(null, PostingsEnum.None).NextDoc());
         AssertEquals("ccc", te.Next().Utf8ToString());
-        AssertEquals(2, te.Postings(null, PostingsEnum.NONE).NextDoc());
+        AssertEquals(2, te.Postings(null, PostingsEnum.None).NextDoc());
         AssertNull(te.Next());
         te = terms.Intersect(ca, NewBytesRef("abc"));
         AssertEquals("bbb", te.Next().Utf8ToString());
-        AssertEquals(1, te.Postings(null, PostingsEnum.NONE).NextDoc());
+        AssertEquals(1, te.Postings(null, PostingsEnum.None).NextDoc());
         AssertEquals("ccc", te.Next().Utf8ToString());
-        AssertEquals(2, te.Postings(null, PostingsEnum.NONE).NextDoc());
+        AssertEquals(2, te.Postings(null, PostingsEnum.None).NextDoc());
         AssertNull(te.Next());
         te = terms.Intersect(ca, NewBytesRef("aaa"));
         AssertEquals("bbb", te.Next().Utf8ToString());
-        AssertEquals(1, te.Postings(null, PostingsEnum.NONE).NextDoc());
+        AssertEquals(1, te.Postings(null, PostingsEnum.None).NextDoc());
         AssertEquals("ccc", te.Next().Utf8ToString());
-        AssertEquals(2, te.Postings(null, PostingsEnum.NONE).NextDoc());
+        AssertEquals(2, te.Postings(null, PostingsEnum.None).NextDoc());
         AssertNull(te.Next());
         r.Dispose();
         dir.Dispose();
@@ -871,39 +871,39 @@ public class TestTermsEnum : LuceneTestCase
         iwc.SetMergePolicy(new LogDocMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
-        doc.Add(NewStringField("field", "abc", Field.Store.NO));
+        doc.Add(NewStringField("field", "abc", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("field", "abd", Field.Store.NO));
+        doc.Add(NewStringField("field", "abd", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("field", "acd", Field.Store.NO));
+        doc.Add(NewStringField("field", "acd", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
-        doc.Add(NewStringField("field", "bcd", Field.Store.NO));
+        doc.Add(NewStringField("field", "bcd", Field.Store.No));
         w.AddDocument(doc);
         w.ForceMerge(1);
         DirectoryReader r = w.GetReader();
         w.Dispose();
         LeafReader sub = GetOnlyLeafReader(r);
         Terms terms = sub.Terms("field");
-        Automaton automaton = new RegExp(".*d", RegExp.NONE).ToAutomaton();
-        automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton automaton = new RegExp(".*d", RegExp.None).ToAutomaton();
+        automaton = Operations.Determinize(automaton, Operations.DefaultDeterminizeWorkLimit);
         CompiledAutomaton ca = new CompiledAutomaton(automaton, false, false);
         TermsEnum te;
         // should seek to startTerm
         te = terms.Intersect(ca, NewBytesRef("aad"));
         AssertEquals("abd", te.Next().Utf8ToString());
-        AssertEquals(1, te.Postings(null, PostingsEnum.NONE).NextDoc());
+        AssertEquals(1, te.Postings(null, PostingsEnum.None).NextDoc());
         AssertEquals("acd", te.Next().Utf8ToString());
-        AssertEquals(2, te.Postings(null, PostingsEnum.NONE).NextDoc());
+        AssertEquals(2, te.Postings(null, PostingsEnum.None).NextDoc());
         AssertEquals("bcd", te.Next().Utf8ToString());
-        AssertEquals(3, te.Postings(null, PostingsEnum.NONE).NextDoc());
+        AssertEquals(3, te.Postings(null, PostingsEnum.None).NextDoc());
         AssertNull(te.Next());
         // should fail to find ceil label on second arc, rewind
         te = terms.Intersect(ca, NewBytesRef("add"));
         AssertEquals("bcd", te.Next().Utf8ToString());
-        AssertEquals(3, te.Postings(null, PostingsEnum.NONE).NextDoc());
+        AssertEquals(3, te.Postings(null, PostingsEnum.None).NextDoc());
         AssertNull(te.Next());
         // should reach end
         te = terms.Intersect(ca, NewBytesRef("bcd"));
@@ -921,15 +921,15 @@ public class TestTermsEnum : LuceneTestCase
         iwc.SetMergePolicy(new LogDocMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
-        doc.Add(NewStringField("field", "", Field.Store.NO));
-        doc.Add(NewStringField("field", "abc", Field.Store.NO));
+        doc.Add(NewStringField("field", "", Field.Store.No));
+        doc.Add(NewStringField("field", "abc", Field.Store.No));
         w.AddDocument(doc);
         doc = new Document();
         // add empty string to both documents, so that singletonDocID == -1.
         // For a FST-based term dict, we'll expect to see the first arc is
         // flagged with HAS_FINAL_OUTPUT
-        doc.Add(NewStringField("field", "abc", Field.Store.NO));
-        doc.Add(NewStringField("field", "", Field.Store.NO));
+        doc.Add(NewStringField("field", "abc", Field.Store.No));
+        doc.Add(NewStringField("field", "", Field.Store.No));
         w.AddDocument(doc);
         w.ForceMerge(1);
         DirectoryReader r = w.GetReader();
@@ -937,23 +937,23 @@ public class TestTermsEnum : LuceneTestCase
         LeafReader sub = GetOnlyLeafReader(r);
         Terms terms = sub.Terms("field");
         // accept ALL
-        Automaton automaton = new RegExp(".*", RegExp.NONE).ToAutomaton();
+        Automaton automaton = new RegExp(".*", RegExp.None).ToAutomaton();
         CompiledAutomaton ca = new CompiledAutomaton(automaton, false, false);
         TermsEnum te = terms.Intersect(ca, null);
         PostingsEnum de;
         AssertEquals("", te.Next().Utf8ToString());
-        de = te.Postings(null, PostingsEnum.NONE);
+        de = te.Postings(null, PostingsEnum.None);
         AssertEquals(0, de.NextDoc());
         AssertEquals(1, de.NextDoc());
         AssertEquals("abc", te.Next().Utf8ToString());
-        de = te.Postings(null, PostingsEnum.NONE);
+        de = te.Postings(null, PostingsEnum.None);
         AssertEquals(0, de.NextDoc());
         AssertEquals(1, de.NextDoc());
         AssertNull(te.Next());
         // pass empty string
         te = terms.Intersect(ca, NewBytesRef(""));
         AssertEquals("abc", te.Next().Utf8ToString());
-        de = te.Postings(null, PostingsEnum.NONE);
+        de = te.Postings(null, PostingsEnum.None);
         AssertEquals(0, de.NextDoc());
         AssertEquals(1, de.NextDoc());
         AssertNull(te.Next());
@@ -970,7 +970,7 @@ public class TestTermsEnum : LuceneTestCase
         // String prefix = TestUtil.randomSimpleString(random(), 1, 20);
         string prefix = TestUtil.RandomRealisticUnicodeString(Random(), 1, 20);
         int numTerms = AtLeast(100);
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("TEST: " + numTerms + " terms; prefix=" + prefix);
         }
@@ -984,12 +984,12 @@ public class TestTermsEnum : LuceneTestCase
         foreach (string term in terms)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", term, Field.Store.YES));
+            doc.Add(NewStringField("id", term, Field.Store.Yes));
             w.AddDocument(doc);
         }
 
         IndexReader r = w.GetReader();
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("\nTEST: reader=" + r);
         }
@@ -1015,7 +1015,7 @@ public class TestTermsEnum : LuceneTestCase
                 shouldExist = terms.Contains(term);
             }
 
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: try term=" + term);
                 JavaSystem.Out.Println("  shouldExist?=" + shouldExist);
@@ -1028,7 +1028,7 @@ public class TestTermsEnum : LuceneTestCase
             {
                 postingsEnum = termsEnum.Postings(postingsEnum, 0);
                 int docID = postingsEnum.NextDoc();
-                AssertTrue(docID != PostingsEnum.NO_MORE_DOCS);
+                AssertTrue(docID != PostingsEnum.NoMoreDocs);
                 AssertEquals(docID, pkLookup.Lookup(termBytesRef));
                 Document doc = storedFields.Document(docID);
                 AssertEquals(term, doc["id"]);
@@ -1047,11 +1047,11 @@ public class TestTermsEnum : LuceneTestCase
                 TermsEnum.SeekStatus status = termsEnum.SeekCeil(termBytesRef);
                 if (shouldExist)
                 {
-                    AssertEquals(TermsEnum.SeekStatus.FOUND, status);
+                    AssertEquals(TermsEnum.SeekStatus.Found, status);
                 }
                 else
                 {
-                    AssertNotSame(TermsEnum.SeekStatus.FOUND, status);
+                    AssertNotSame(TermsEnum.SeekStatus.Found, status);
                 }
             }
         }
@@ -1077,7 +1077,7 @@ public class TestTermsEnum : LuceneTestCase
         StringBuilder sb = new StringBuilder();
         for (int termCount = 0; termCount < MAX_TERMS; termCount++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: termCount=" + termCount + " add term=" + termsList[termCount].Utf8ToString());
             }
@@ -1085,10 +1085,10 @@ public class TestTermsEnum : LuceneTestCase
             sb.Append(' ');
             sb.Append(termsList[termCount].Utf8ToString());
             IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-            iwc.SetOpenMode(OpenMode.CREATE);
+            iwc.SetOpenMode(OpenMode.Create);
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
             Document doc = new Document();
-            doc.Add(NewTextField("field", sb.ToString(), Field.Store.NO));
+            doc.Add(NewTextField("field", sb.ToString(), Field.Store.No));
             w.AddDocument(doc);
             IndexReader r = w.GetReader();
             AssertEquals(1, r.Leaves().Count);
@@ -1116,7 +1116,7 @@ public class TestTermsEnum : LuceneTestCase
         Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
         Document doc = new Document();
-        doc.Add(NewStringField("field", "foobar", Field.Store.NO));
+        doc.Add(NewStringField("field", "foobar", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         Terms terms = MultiTerms.GetTerms(r, "field");
@@ -1136,7 +1136,7 @@ public class TestTermsEnum : LuceneTestCase
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            new AutomatonTermsEnum(TermsEnum.EMPTY, new CompiledAutomaton(Automata.MakeString("foo")));
+            new AutomatonTermsEnum(TermsEnum.Empty, new CompiledAutomaton(Automata.MakeString("foo")));
         });
     }
 }

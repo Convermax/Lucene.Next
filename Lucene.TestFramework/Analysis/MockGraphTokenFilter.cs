@@ -7,7 +7,7 @@ namespace Lucene.Tests.Analysis;
 
 public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter.Position>
 {
-    private static readonly bool DEBUG = false;
+    private static readonly bool Debug = false;
     private readonly ICharTermAttribute termAtt;
     private readonly long seed;
     private Random random;
@@ -24,7 +24,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
 
     protected override void AfterPosition()
     {
-        if (DEBUG)
+        if (Debug)
         {
             JavaSystem.Out.Println("MockGraphTF.afterPos");
         }
@@ -32,7 +32,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
         if (random.NextInt(7) == 5)
         {
             int posLength = TestUtil.NextInt(random, 1, 5);
-            if (DEBUG)
+            if (Debug)
             {
                 JavaSystem.Out.Println("  do insert! posLen=" + posLength);
             }
@@ -57,7 +57,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
                 termAtt.Append(TestUtil.RandomUnicodeString(random));
                 posIncAtt.SetPositionIncrement(0);
                 offsetAtt.SetOffset(positions[outputPos].startOffset, posEndData.endOffset);
-                if (DEBUG)
+                if (Debug)
                 {
                     JavaSystem.Out.Println("  inject: outputPos=" + outputPos + " startOffset=" + offsetAtt.StartOffset() + " endOffset=" + offsetAtt.EndOffset() + " posLength=" + posLenAtt.GetPositionLength());
                 } // TODO: set TypeAtt too?
@@ -85,7 +85,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
 
     public override bool IncrementToken()
     {
-        if (DEBUG)
+        if (Debug)
         {
             JavaSystem.Out.Println("MockGraphTF.incr inputPos=" + inputPos + " outputPos=" + outputPos);
         }

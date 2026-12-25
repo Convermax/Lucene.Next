@@ -5,7 +5,7 @@ namespace Lucene.Search;
 /// <summary>
 /// <para>
 /// A <see cref="SortField"/> that wraps another one and disables document skipping based on indexed data
-/// by always requesting a comparator with <see cref="Pruning.NONE"/>.
+/// by always requesting a comparator with <see cref="Pruning.None"/>.
 /// </para>
 /// <para>
 /// Create instances with <see cref="SortField.WithoutPruning(SortField)"/>.
@@ -35,7 +35,7 @@ public sealed class NonPruningSortField : SortField
 
     public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
-        return @delegate.GetComparator(numHits, Pruning.NONE);
+        return @delegate.GetComparator(numHits, Pruning.None);
     }
 
     public override SortField Rewrite(IndexSearcher searcher)

@@ -394,7 +394,7 @@ public class TestHnswUtil : LuceneTestCase
         {
             if (currentNeighbor >= nodes[currentLevel][currentNode].Length)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
             else
             {
@@ -455,7 +455,7 @@ public class TestHnswUtil : LuceneTestCase
 
         public override int MaxConn()
         {
-            return UNKNOWN_MAX_CONN;
+            return UnknownMaxConn;
         }
 
         public override HnswGraph.NodesIterator GetNodesOnLevel(int level)

@@ -11,9 +11,7 @@ using Lucene.Util.Hnsw;
 using Lucene.Util.Quantization;
 using static Lucene.Codecs.KnnVectorsWriter.MergedVectorValues;
 using static Lucene.Codecs.Lucene104.Lucene104ScalarQuantizedVectorsFormat;
-using static Lucene.Index.VectorSimilarityFunction;
 using static Lucene.Search.DocIdSetIterator;
-using static Lucene.Util.Quantization.ScalarEncoding;
 using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Codecs.Lucene104;
@@ -24,7 +22,7 @@ namespace Lucene.Codecs.Lucene104;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 {
-    private static readonly long SHALLOW_RAM_BYTES_USED = ShallowSizeOfInstance(typeof(Lucene104ScalarQuantizedVectorsWriter));
+    private static readonly long ShallowRamBytesUsed = ShallowSizeOfInstance(typeof(Lucene104ScalarQuantizedVectorsWriter));
     private readonly SegmentWriteState segmentWriteState;
     private readonly IList<IFieldWriter> fields = new List<IFieldWriter>();
     private readonly IndexOutput meta, vectorData;
@@ -55,15 +53,15 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         this.vectorScorer = vectorsScorer;
         this.encoding = encoding;
         this.segmentWriteState = state;
-        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104ScalarQuantizedVectorsFormat.META_EXTENSION);
-        string vectorDataFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104ScalarQuantizedVectorsFormat.VECTOR_DATA_EXTENSION);
+        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104ScalarQuantizedVectorsFormat.MetaExtension);
+        string vectorDataFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104ScalarQuantizedVectorsFormat.VectorDataExtension);
         this.rawVectorDelegate = rawVectorDelegate;
         try
         {
             meta = state.directory.CreateOutput(metaFileName, state.context);
-            vectorData = state.directory.CreateOutput(vectorDataFileName, state.context.Union(FileTypeHint.DATA, FileDataHint.KNN_VECTORS));
-            CodecUtil.WriteIndexHeader(meta, Lucene104ScalarQuantizedVectorsFormat.META_CODEC_NAME, Lucene104ScalarQuantizedVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
-            CodecUtil.WriteIndexHeader(vectorData, Lucene104ScalarQuantizedVectorsFormat.VECTOR_DATA_CODEC_NAME, Lucene104ScalarQuantizedVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            vectorData = state.directory.CreateOutput(vectorDataFileName, state.context.Union(FileTypeHint.Data, FileDataHint.KnnVectors));
+            CodecUtil.WriteIndexHeader(meta, Lucene104ScalarQuantizedVectorsFormat.MetaCodecName, Lucene104ScalarQuantizedVectorsFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(vectorData, Lucene104ScalarQuantizedVectorsFormat.VectorDataCodecName, Lucene104ScalarQuantizedVectorsFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
         }
         catch (Exception t)
         {
@@ -91,9 +89,9 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         foreach (IFieldWriter field in fields)
         {
             float[] clusterCenter = field.ComputeCentroid();
-            if (segmentWriteState.infoStream.IsEnabled(QUANTIZED_VECTOR_COMPONENT))
+            if (segmentWriteState.infoStream.IsEnabled(QuantizedVectorComponent))
             {
-                segmentWriteState.infoStream.Message(QUANTIZED_VECTOR_COMPONENT, "Vectors' count:" + field.GetVectors().Count);
+                segmentWriteState.infoStream.Message(QuantizedVectorComponent, "Vectors' count:" + field.GetVectors().Count);
             }
 
             OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(field.fieldInfo.GetVectorSimilarityFunction());
@@ -125,8 +123,8 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         byte[] scratch = new byte[encoding.GetDiscreteDimensions(fieldData.fieldInfo.GetVectorDimension())];
         byte[] vector = encoding switch
         {
-            UNSIGNED_BYTE or SEVEN_BIT => scratch,
-            PACKED_NIBBLE or SINGLE_BIT_QUERY_NIBBLE or DIBIT_QUERY_NIBBLE => new byte[encoding.GetDocPackedLength(scratch.Length)]
+            ScalarEncoding.UnsignedByte or ScalarEncoding.SevenBit => scratch,
+            ScalarEncoding.PackedNibble or ScalarEncoding.SingleBitQueryNibble or ScalarEncoding.DibitQueryNibble => new byte[encoding.GetDocPackedLength(scratch.Length)]
         };
         for (int i = 0; i < fieldData.GetVectors().Count; i++)
         {
@@ -156,8 +154,8 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         byte[] scratch = new byte[encoding.GetDiscreteDimensions(fieldData.fieldInfo.GetVectorDimension())];
         byte[] vector = encoding switch
         {
-            UNSIGNED_BYTE or SEVEN_BIT => scratch,
-            PACKED_NIBBLE or SINGLE_BIT_QUERY_NIBBLE or DIBIT_QUERY_NIBBLE => new byte[encoding.GetDocPackedLength(scratch.Length)]
+            ScalarEncoding.UnsignedByte or ScalarEncoding.SevenBit => scratch,
+            ScalarEncoding.PackedNibble or ScalarEncoding.SingleBitQueryNibble or ScalarEncoding.DibitQueryNibble => new byte[encoding.GetDocPackedLength(scratch.Length)]
         };
         foreach (int ordinal in ordMap)
         {
@@ -188,7 +186,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             meta.WriteInt(FloatUtils.FloatToIntBits(centroidDp));
         }
 
-        OrdToDocDISIReaderConfiguration.WriteStoredMeta(DIRECT_MONOTONIC_BLOCK_SHIFT, meta, vectorData, count, maxDoc, docsWithField);
+        OrdToDocDISIReaderConfiguration.WriteStoredMeta(DirectMonotonicBlockShift, meta, vectorData, count, maxDoc, docsWithField);
     }
 
     public override void Finish()
@@ -244,9 +242,9 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         TaskExecutor executor = MergeExecutor(mergeState);
         float[] mergedCentroid = new float[fieldInfo.GetVectorDimension()];
         int vectorCount = MergeAndRecalculateCentroids(mergeState, fieldInfo, mergedCentroid, executor, numMergeWorkers);
-        if (segmentWriteState.infoStream.IsEnabled(QUANTIZED_VECTOR_COMPONENT))
+        if (segmentWriteState.infoStream.IsEnabled(QuantizedVectorComponent))
         {
-            segmentWriteState.infoStream.Message(QUANTIZED_VECTOR_COMPONENT, "Vectors' count:" + vectorCount);
+            segmentWriteState.infoStream.Message(QuantizedVectorComponent, "Vectors' count:" + vectorCount);
         }
 
         // Only asymmetric encodings have query-side records, and both FLOAT16 and FLOAT32 fields
@@ -276,7 +274,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     /// </summary>
     private IOContext QueryDataContext()
     {
-        return segmentWriteState.context.WithHints(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, DataAccessHint.RANDOM);
+        return segmentWriteState.context.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Random);
     }
 
     /// <summary>
@@ -289,10 +287,10 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     {
         IList<SourceIterator> sources = SourceSegments(fieldInfo, mergeState);
         // one task per worker, but no more tasks than chunks of vectors
-        int numTasks = Math.Clamp(MathUtils.CeilDiv(vectorCount, MergedRecordWriter.CHUNK_SIZE), 1, numWorkers);
+        int numTasks = Math.Clamp(MathUtils.CeilDiv(vectorCount, MergedRecordWriter.ChunkSize), 1, numWorkers);
         OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction());
         bool indexIsSorted = mergeState.needsIndexSort;
-        int blockSize = Math.Clamp(vectorCount, 1, QUANTIZE_BLOCK_SIZE);
+        int blockSize = Math.Clamp(vectorCount, 1, QuantizeBlockSize);
         MergedRecordWriter records = new MergedRecordWriter(executor, numTasks, sources, indexIsSorted, quantizer, encoding, centroid, blockSize);
         IndexOutput queryOut = null;
         if (withQueries)
@@ -394,7 +392,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     /// Vectors in one block of merged records. Most of the memory this costs is the encoded records of
     /// two blocks: 5.5 MB each at 1024 dimensions with 1-bit codes and 4-bit queries.
     /// </summary>
-    internal static readonly int QUANTIZE_BLOCK_SIZE = 8192;
+    internal static readonly int QuantizeBlockSize = 8192;
 
     /// <summary>
     /// The executor that computes the centroid and quantizes a merged field. As for the HNSW graph
@@ -442,7 +440,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 continue;
             }
 
-            if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+            if (fieldInfo.GetVectorSimilarityFunction() == VectorSimilarityFunction.Cosine)
             {
                 values = new NormalizedFloatVectorValues(values);
             }
@@ -478,7 +476,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     /// <summary>
     /// Bytes of the corrective terms that follow each record.
     /// </summary>
-    private static readonly int CORRECTIONS_LENGTH = 3 * sizeof(float) + sizeof(int);
+    private static readonly int CorrectionsLength = 3 * sizeof(float) + sizeof(int);
 
     /// <summary>
     /// <para>
@@ -507,7 +505,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         /// <summary>
         /// Vectors that a task claims at a time within a block.
         /// </summary>
-        internal static readonly int CHUNK_SIZE = 16;
+        internal static readonly int ChunkSize = 16;
 
         private readonly TaskExecutor executor;
         private readonly DocIDMerger<SourceIterator> merger;
@@ -554,8 +552,8 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             this.discreteDims = encoding.GetDiscreteDimensions(centroid.Length);
             this.indexPackedLength = encoding switch
             {
-                UNSIGNED_BYTE or SEVEN_BIT => discreteDims,
-                PACKED_NIBBLE or SINGLE_BIT_QUERY_NIBBLE or DIBIT_QUERY_NIBBLE => encoding.GetDocPackedLength(discreteDims)
+                ScalarEncoding.UnsignedByte or ScalarEncoding.SevenBit => discreteDims,
+                ScalarEncoding.PackedNibble or ScalarEncoding.SingleBitQueryNibble or ScalarEncoding.DibitQueryNibble => encoding.GetDocPackedLength(discreteDims)
             };
             this.queryPackedLength = encoding.GetQueryPackedLength(discreteDims);
         }
@@ -566,11 +564,11 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         /// </summary>
         internal void Write(IndexOutput vectorData, IndexOutput queryData, DocsWithFieldSet docsWithField)
         {
-            int indexLength = indexPackedLength + CORRECTIONS_LENGTH;
+            int indexLength = indexPackedLength + CorrectionsLength;
             int queryLength = 0;
             if (queryData != null)
             {
-                queryLength = queryPackedLength + CORRECTIONS_LENGTH;
+                queryLength = queryPackedLength + CorrectionsLength;
             }
 
             Block encodingBlock = new Block(blockSize, indexLength, queryLength);
@@ -586,7 +584,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 Block toWrite = writtenBlock;
                 IORangeConsumer encode = (task, from, to) => EncodeVectorAndQueryData(toEncode, readers[task], from, to);
                 IORunnable writePrevious = () => WriteBlock(toWrite, vectorData, queryData, docsWithField);
-                ParallelFor(executor, readers.Length, toEncode.count, CHUNK_SIZE, encode, writePrevious);
+                ParallelFor(executor, readers.Length, toEncode.count, ChunkSize, encode, writePrevious);
                 encodingBlock = toWrite;
                 writtenBlock = toEncode;
             }
@@ -750,24 +748,24 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Packs a quantized index-side record from <c>scratch</c> into <c>dest</c>. <c>ScalarEncoding.UNSIGNED_BYTE</c> and <c>ScalarEncoding.SEVEN_BIT</c> write the quantized bytes as
+    /// Packs a quantized index-side record from <c>scratch</c> into <c>dest</c>. <c>ScalarEncoding.UnsignedByte</c> and <c>ScalarEncoding.SevenBit</c> write the quantized bytes as
     /// they are, so for them this is a copy, and callers that pass the same array for both save it.
     /// </summary>
     internal static void PackIndexRecord(ScalarEncoding encoding, byte[] scratch, byte[] dest)
     {
         switch (encoding)
         {
-            case PACKED_NIBBLE:
+            case ScalarEncoding.PackedNibble:
                 OffHeapScalarQuantizedVectorValues.PackNibbles(scratch, dest);
                 break;
-            case SINGLE_BIT_QUERY_NIBBLE:
+            case ScalarEncoding.SingleBitQueryNibble:
                 OptimizedScalarQuantizer.PackAsBinary(scratch, dest);
                 break;
-            case DIBIT_QUERY_NIBBLE:
+            case ScalarEncoding.DibitQueryNibble:
                 OptimizedScalarQuantizer.TransposeDibit(scratch, dest);
                 break;
-            case UNSIGNED_BYTE:
-            case SEVEN_BIT:
+            case ScalarEncoding.UnsignedByte:
+            case ScalarEncoding.SevenBit:
                 {
                     if (dest != scratch)
                     {
@@ -805,9 +803,9 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     {
         switch (fieldInfo.GetVectorEncoding())
         {
-            case VectorEncoding.FLOAT32:
+            case VectorEncoding.Float32:
                 return reader.GetFloatVectorValues(fieldInfo.name);
-            case VectorEncoding.FLOAT16:
+            case VectorEncoding.Float16:
                 Float16VectorValues f16 = reader.GetFloat16VectorValues(fieldInfo.name);
                 return f16 == null ? null : new Float16AsFloatVectorValues(f16);
             default:
@@ -876,7 +874,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 mergedCentroid[j] = mergedCentroid[j] / totalVectorCount;
             }
 
-            if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+            if (fieldInfo.GetVectorSimilarityFunction() == VectorSimilarityFunction.Cosine)
             {
                 VectorUtil.L2normalize(mergedCentroid);
             }
@@ -889,7 +887,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     /// Live vectors that one task sums when a merge recomputes the centroid. Fixed, so that the
     /// centroid does not depend on the number of workers.
     /// </summary>
-    internal static readonly int CENTROID_CHUNK_SIZE = 1024;
+    internal static readonly int CentroidChunkSize = 1024;
 
     internal static int CalculateCentroid(MergeState mergeState, FieldInfo fieldInfo, float[] centroid, TaskExecutor executor, int workers)
     {
@@ -920,7 +918,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             centroid[i] = (float)(sums[i] / count);
         }
 
-        if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+        if (fieldInfo.GetVectorSimilarityFunction() == VectorSimilarityFunction.Cosine)
         {
             VectorUtil.L2normalize(centroid);
         }
@@ -941,13 +939,13 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
     /// <summary>
     /// Adds the live vectors of <c>values</c> to <c>sums</c> and returns how many there are. The
-    /// merging thread collects the ordinals of up to <c>numWorkers</c> chunks of <see cref="CENTROID_CHUNK_SIZE"/> live vectors at a time, the tasks each sum one chunk in doubles (see
+    /// merging thread collects the ordinals of up to <c>numWorkers</c> chunks of <see cref="CentroidChunkSize"/> live vectors at a time, the tasks each sum one chunk in doubles (see
     /// <see cref="ParallelFor"/>), and the merging thread adds the chunk sums in chunk order. So the result
     /// does not depend on the number of workers.
     /// </summary>
     internal static int SumVectors(FloatVectorValues values, IBits liveDocs, double[] sums, TaskExecutor executor, int numWorkers)
     {
-        int numTasks = Math.Clamp(MathUtils.CeilDiv(values.Size(), CENTROID_CHUNK_SIZE), 1, numWorkers);
+        int numTasks = Math.Clamp(MathUtils.CeilDiv(values.Size(), CentroidChunkSize), 1, numWorkers);
         // each task reads through its own copy; a single task runs on the merging thread
         FloatVectorValues[] readers = new FloatVectorValues[numTasks];
         for (int t = 0; t < numTasks; t++)
@@ -955,7 +953,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             readers[t] = numTasks == 1 ? values : values.Copy();
         }
 
-        int[] ords = new int[numTasks * CENTROID_CHUNK_SIZE];
+        int[] ords = new int[numTasks * CentroidChunkSize];
         double[][] chunkSums = new double[numTasks][];
 
         for (int row1 = 0; row1 < chunkSums.Length; row1++)
@@ -972,9 +970,9 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             live = NextLiveOrds(iterator, liveDocs, ords);
             IORangeConsumer sumChunk = (task, from, to) =>
             {
-                if (Asserts.Enabled && !(from % CENTROID_CHUNK_SIZE == 0 && to - from <= CENTROID_CHUNK_SIZE))
+                if (Asserts.Enabled && !(from % CentroidChunkSize == 0 && to - from <= CentroidChunkSize))
                     throw new InvalidOperationException("from%CENTROID_CHUNK_SIZE==0&&to-from<=CENTROID_CHUNK_SIZE");
-                double[] chunkSum = chunkSums[from / CENTROID_CHUNK_SIZE];
+                double[] chunkSum = chunkSums[from / CentroidChunkSize];
                 Arrays.Fill(chunkSum, 0);
                 for (int i = from; i < to; i++)
                 {
@@ -985,8 +983,8 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
                     }
                 }
             };
-            ParallelFor(executor, numTasks, live, CENTROID_CHUNK_SIZE, sumChunk, null);
-            for (int c = 0; c < MathUtils.CeilDiv(live, CENTROID_CHUNK_SIZE); c++)
+            ParallelFor(executor, numTasks, live, CentroidChunkSize, sumChunk, null);
+            for (int c = 0; c < MathUtils.CeilDiv(live, CentroidChunkSize); c++)
             {
                 for (int d = 0; d < sums.Length; d++)
                 {
@@ -1010,7 +1008,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         while (count < ords.Length)
         {
             int doc = iterator.NextDoc();
-            if (doc == NO_MORE_DOCS)
+            if (doc == NoMoreDocs)
             {
                 break;
             }
@@ -1026,7 +1024,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
     public override long RamBytesUsed()
     {
-        long total = SHALLOW_RAM_BYTES_USED;
+        long total = ShallowRamBytesUsed;
         // The rawVectorDelegate tracks all vector data for both byte and float32 fields.
         // For byte vector fields (which bypass our FieldWriter), this is the only accounting.
         // For float32 fields, this covers the flat vector data; our FieldWriter adds the
@@ -1049,7 +1047,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         FieldInfo fieldInfo { get; }
         /// <summary>
         /// The ordinal's stored vector as fp32, ready for quantization. Scaled to unit length for
-        /// COSINE. DOT_PRODUCT vectors are expected to already be unit length.
+        /// COSINE. DotProduct vectors are expected to already be unit length.
         /// </summary>
         float[] FloatVectorValue(int ord);
         /// <summary>
@@ -1068,9 +1066,9 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         {
             return fieldInfo.GetVectorEncoding() switch
             {
-                VectorEncoding.BYTE => throw new NotSupportedException("Byte Vectors aren't supported"),
-                VectorEncoding.FLOAT32 => new Float32FieldWriter(fieldInfo, (FlatFieldVectorsWriter<float[]>)flatFieldVectorsWriter),
-                VectorEncoding.FLOAT16 => new Float16FieldWriter(fieldInfo, (FlatFieldVectorsWriter<short[]>)flatFieldVectorsWriter)
+                VectorEncoding.Byte => throw new NotSupportedException("Byte Vectors aren't supported"),
+                VectorEncoding.Float32 => new Float32FieldWriter(fieldInfo, (FlatFieldVectorsWriter<float[]>)flatFieldVectorsWriter),
+                VectorEncoding.Float16 => new Float16FieldWriter(fieldInfo, (FlatFieldVectorsWriter<short[]>)flatFieldVectorsWriter)
             };
         }
     }
@@ -1078,7 +1076,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     internal abstract class FieldWriter<T> : FlatFieldVectorsWriter<T>, IFieldWriter
         where T : class
     {
-        private static readonly long SHALLOW_SIZE = ShallowSizeOfInstance(typeof(FieldWriter<T>));
+        private static readonly long ShallowSize = ShallowSizeOfInstance(typeof(FieldWriter<T>));
         protected readonly FieldInfo fieldInfo;
         FieldInfo IFieldWriter.fieldInfo => fieldInfo;
         internal bool finished;
@@ -1155,7 +1153,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
         /// <summary>
         /// The ordinal's stored vector as fp32, ready for quantization. Scaled to unit length for
-        /// COSINE. DOT_PRODUCT vectors are expected to already be unit length.
+        /// COSINE. DotProduct vectors are expected to already be unit length.
         /// </summary>
         public abstract float[] FloatVectorValue(int ord);
 
@@ -1165,7 +1163,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         /// </summary>
         protected void AccumulateFloats(float[] vector)
         {
-            if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+            if (fieldInfo.GetVectorSimilarityFunction() == VectorSimilarityFunction.Cosine)
             {
                 float dp = VectorUtil.DotProduct(vector, vector);
                 float divisor = (float)Math.Sqrt(dp);
@@ -1199,7 +1197,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
                     centroid[i] = dimensionSums[i] / vectorCount;
                 }
 
-                if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+                if (fieldInfo.GetVectorSimilarityFunction() == VectorSimilarityFunction.Cosine)
                 {
                     VectorUtil.L2normalize(centroid);
                 }
@@ -1228,7 +1226,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         /// </summary>
         public virtual long QuantizationOverheadBytesUsed()
         {
-            long size = SHALLOW_SIZE;
+            long size = ShallowSize;
             size += magnitudes.RamBytesUsed();
             size += RamUsageEstimator.SizeOf(dimensionSums);
             return size;
@@ -1259,7 +1257,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         public override float[] FloatVectorValue(int ord)
         {
             float[] vector = flatFieldVectorsWriter.GetVectors()[ord];
-            if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+            if (fieldInfo.GetVectorSimilarityFunction() == VectorSimilarityFunction.Cosine)
             {
                 ScaleToUnitLength(vector, normalized, ord);
                 return normalized;
@@ -1292,7 +1290,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         public override float[] FloatVectorValue(int ord)
         {
             Inflate(flatFieldVectorsWriter.GetVectors()[ord]);
-            if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+            if (fieldInfo.GetVectorSimilarityFunction() == VectorSimilarityFunction.Cosine)
             {
                 ScaleToUnitLength(inflated, inflated, ord);
             }

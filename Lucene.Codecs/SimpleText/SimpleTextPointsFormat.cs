@@ -27,9 +27,9 @@ public sealed class SimpleTextPointsFormat : PointsFormat
     /// <summary>
     /// Extension of points data file
     /// </summary>
-    internal static readonly string POINT_EXTENSION = "dim";
+    internal static readonly string PointExtension = "dim";
     /// <summary>
     /// Extension of points index file
     /// </summary>
-    internal static readonly string POINT_INDEX_EXTENSION = "dii";
+    internal static readonly string PointIndexExtension = "dii";
 }

@@ -81,7 +81,7 @@ public sealed class CommonGramsQueryFilter : TokenFilter
         }
 
         exhausted = true;
-        if (previous == null || GRAM_TYPE.Equals(previousType))
+        if (previous == null || GramType.Equals(previousType))
         {
             return false;
         }
@@ -105,6 +105,6 @@ public sealed class CommonGramsQueryFilter : TokenFilter
     /// <returns><c>true</c> if the current type is a gram type, <c>false</c> otherwise</returns>
     public bool IsGramType()
     {
-        return GRAM_TYPE.Equals(typeAttribute.Type());
+        return GramType.Equals(typeAttribute.Type());
     }
 }

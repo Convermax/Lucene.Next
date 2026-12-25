@@ -11,7 +11,7 @@ namespace Lucene.Search;
 /// collected in doc Id order or not.
 /// </para>
 /// <para>
-/// <b>NOTE</b>: The values <c>float.NaN</c> and <c>float.NEGATIVE_INFINITY</c> are not valid
+/// <b>NOTE</b>: The values <c>float.NaN</c> and <c>float.NegativeInfinity</c> are not valid
 /// scores. This collector will not properly collect hits with such scores.
 /// </para>
 /// </summary>
@@ -24,7 +24,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
     // prevents instantiation
     internal TopScoreDocCollector(int numHits, ScoreDoc after, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(null)
     {
-        this.heap = new TernaryLongHeap(numHits, DocScoreEncoder.LEAST_COMPETITIVE_CODE);
+        this.heap = new TernaryLongHeap(numHits, DocScoreEncoder.LeastCompetitiveCode);
         this.after = after;
         this.totalHitsThreshold = totalHitsThreshold;
         this.minScoreAcc = minScoreAcc;
@@ -37,7 +37,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
 
     public override ScoreMode ScoreMode()
     {
-        return totalHitsThreshold == int.MaxValue ? Lucene.Search.ScoreMode.COMPLETE : Search.ScoreMode.TOP_SCORES;
+        return totalHitsThreshold == int.MaxValue ? Lucene.Search.ScoreMode.Complete : Search.ScoreMode.TopScores;
     }
 
     public override ILeafCollector GetLeafCollector(LeafReaderContext context)
@@ -49,7 +49,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
         if (after == null)
         {
             afterScore = float.PositiveInfinity;
-            afterDoc = DocIdSetIterator.NO_MORE_DOCS;
+            afterDoc = DocIdSetIterator.NoMoreDocs;
         }
         else
         {
@@ -91,7 +91,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
             if (this.pclass.after != null && (score > afterScore || (score == afterScore && doc <= afterDoc)))
             {
                 // hit was collected on a previous page
-                if (this.pclass.totalHitsRelation == TotalHitsRelation.EQUAL_TO)
+                if (this.pclass.totalHitsRelation == TotalHitsRelation.EqualTo)
                 {
                     // we just reached totalHitsThreshold, we can start setting the min
                     // competitive score now
@@ -144,7 +144,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
                 {
                     scorer.SetMinCompetitiveScore(score);
                     minCompetitiveScore = score;
-                    this.pclass.totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
+                    this.pclass.totalHitsRelation = TotalHitsRelation.GreaterThanOrEqualTo;
                 }
             }
         }
@@ -161,7 +161,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
                 if (localMinScore > minCompetitiveScore)
                 {
                     scorer.SetMinCompetitiveScore(localMinScore);
-                    this.pclass.totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
+                    this.pclass.totalHitsRelation = TotalHitsRelation.GreaterThanOrEqualTo;
                     minCompetitiveScore = localMinScore;
                     if (this.pclass.minScoreAcc != null)
                     {
@@ -193,7 +193,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
         int cnt = 0;
         for (int i = 1; i <= heap.Size(); i++)
         {
-            if (heap[i] != DocScoreEncoder.LEAST_COMPETITIVE_CODE)
+            if (heap[i] != DocScoreEncoder.LeastCompetitiveCode)
             {
                 cnt++;
             }

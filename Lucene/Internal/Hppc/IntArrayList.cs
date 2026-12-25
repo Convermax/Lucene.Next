@@ -18,11 +18,11 @@ namespace Lucene.Internal.Hppc;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class IntArrayList : IEnumerable<IntCursor>, ICloneable, IAccountable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntArrayList));
+    private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntArrayList));
     /// <summary>
     /// An immutable empty buffer (array).
     /// </summary>
-    public static readonly int[] EMPTY_ARRAY = new int[0];
+    public static readonly int[] EmptyArray = new int[0];
     /// <summary>
     /// Internal array for storing the list. The array may be larger than the current size (<see cref="Size()"/>).
     /// </summary>
@@ -34,7 +34,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, IAccountable
     /// <summary>
     /// New instance with sane defaults.
     /// </summary>
-    public IntArrayList() : this(DEFAULT_EXPECTED_ELEMENTS)
+    public IntArrayList() : this(DefaultExpectedElements)
     {
     }
 
@@ -365,7 +365,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, IAccountable
     /// </summary>
     public virtual void Release()
     {
-        this.buffer = EMPTY_ARRAY;
+        this.buffer = EmptyArray;
         this.elementsCount = 0;
     }
 
@@ -447,7 +447,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, IAccountable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(buffer);
+        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(buffer);
     }
 
     /// <summary>

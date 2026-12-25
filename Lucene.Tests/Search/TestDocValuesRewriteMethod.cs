@@ -21,18 +21,18 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
         base.SetUp();
         dir = NewDirectory();
         fieldName = Random().NextBoolean() ? "field" : ""; // sometimes use an empty string as field name
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Keyword, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
         IList<string> terms = new List<string>();
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
+            doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.No));
             int numTerms = Random().NextInt(4);
             for (int j = 0; j < numTerms; j++)
             {
                 string s = TestUtil.RandomUnicodeString(Random());
-                doc.Add(NewStringField(fieldName, s, Field.Store.NO));
+                doc.Add(NewStringField(fieldName, s, Field.Store.No));
                 doc.Add(new SortedSetDocValuesField(fieldName, new BytesRef(s)));
                 doc.Add(SortedSetDocValuesField.IndexedField(fieldName + "_with-skip", new BytesRef(s)));
                 terms.Add(s);
@@ -41,7 +41,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
             writer.AddDocument(doc);
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             // utf16 order
             Collections.Sort(terms);
@@ -79,7 +79,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             string reg = AutomatonTestUtil.RandomRegexp(Random());
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: regexp=" + reg);
             }
@@ -93,9 +93,9 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
     /// </summary>
     protected virtual void AssertSame(string regexp)
     {
-        RegexpQuery docValues = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
-        RegexpQuery docValuesWithSkip = new RegexpQuery(new Term(fieldName + "_with-skip", regexp), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
-        RegexpQuery inverted = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE);
+        RegexpQuery docValues = new RegexpQuery(new Term(fieldName, regexp), RegExp.None, 0, (_) => null, new DocValuesRewriteMethod());
+        RegexpQuery docValuesWithSkip = new RegexpQuery(new Term(fieldName + "_with-skip", regexp), RegExp.None, 0, (_) => null, new DocValuesRewriteMethod());
+        RegexpQuery inverted = new RegexpQuery(new Term(fieldName, regexp), RegExp.None);
         TopDocs invertedDocs = searcher.Search(inverted, 25);
         TopDocs docValuesDocs = searcher.Search(docValues, 25);
         TopDocs docValuesWithSkipDocs = searcher.Search(docValuesWithSkip, 25);
@@ -106,17 +106,17 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
     public virtual void TestEquals()
     {
         {
-            RegexpQuery a1 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE);
-            RegexpQuery a2 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE);
-            RegexpQuery b = new RegexpQuery(new Term(fieldName, "[bB]"), RegExp.NONE);
+            RegexpQuery a1 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.None);
+            RegexpQuery a2 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.None);
+            RegexpQuery b = new RegexpQuery(new Term(fieldName, "[bB]"), RegExp.None);
             AssertEquals(a1, a2);
             AssertFalse(a1.Equals(b));
         }
 
         {
-            RegexpQuery a1 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
-            RegexpQuery a2 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
-            RegexpQuery b = new RegexpQuery(new Term(fieldName, "[bB]"), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
+            RegexpQuery a1 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.None, 0, (_) => null, new DocValuesRewriteMethod());
+            RegexpQuery a2 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.None, 0, (_) => null, new DocValuesRewriteMethod());
+            RegexpQuery b = new RegexpQuery(new Term(fieldName, "[bB]"), RegExp.None, 0, (_) => null, new DocValuesRewriteMethod());
             AssertEquals(a1, a2);
             AssertFalse(a1.Equals(b));
             QueryUtils.Check(a1);
@@ -129,7 +129,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
     /// </summary>
     public virtual void TestVisitor()
     {
-        RegexpQuery query = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
+        RegexpQuery query = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.None, 0, (_) => null, new DocValuesRewriteMethod());
         CountingVisitor visitor = new CountingVisitor();
         searcher.Rewrite(query).Visit(visitor);
         AssertEquals(1, visitor.automata);

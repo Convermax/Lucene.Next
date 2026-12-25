@@ -59,7 +59,7 @@ public class QueryValueSource : ValueSource
     public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         Query rewritten = searcher.Rewrite(q);
-        Weight w = searcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+        Weight w = searcher.CreateWeight(rewritten, ScoreMode.Complete, 1);
         context.Put(this, w);
     }
 }

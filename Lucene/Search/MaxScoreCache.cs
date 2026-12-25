@@ -18,7 +18,7 @@ public sealed class MaxScoreCache
     private readonly float globalMaxScore;
     private float[] maxScoreCache;
     private int[] maxScoreCacheUpTo;
-    private float[] spare = FloatArrayList.EMPTY_ARRAY;
+    private float[] spare = FloatArrayList.EmptyArray;
     /// <summary>
     /// Sole constructor.
     /// </summary>

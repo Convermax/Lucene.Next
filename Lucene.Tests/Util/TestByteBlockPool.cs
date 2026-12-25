@@ -82,7 +82,7 @@ public class TestByteBlockPool : LuceneTestCase
             pool.Reset(Random().NextBoolean(), reuseFirst);
             if (reuseFirst)
             {
-                AssertEquals(ByteBlockPool.BYTE_BLOCK_SIZE, bytesUsed.Get());
+                AssertEquals(ByteBlockPool.ByteBlockSize, bytesUsed.Get());
             }
             else
             {
@@ -137,7 +137,7 @@ public class TestByteBlockPool : LuceneTestCase
         ByteBlockPool pool = new ByteBlockPool(new AnonymousAllocator(0));
         pool.NextBuffer();
         bool throwsException = false;
-        for (int i = 0; i < int.MaxValue / ByteBlockPool.BYTE_BLOCK_SIZE + 1; i++)
+        for (int i = 0; i < int.MaxValue / ByteBlockPool.ByteBlockSize + 1; i++)
         {
             try
             {
@@ -152,7 +152,7 @@ public class TestByteBlockPool : LuceneTestCase
         }
 
         AssertTrue(throwsException);
-        AssertTrue(pool.byteOffset + ByteBlockPool.BYTE_BLOCK_SIZE < pool.byteOffset);
+        AssertTrue(pool.byteOffset + ByteBlockPool.ByteBlockSize < pool.byteOffset);
     }
 
     private sealed class AnonymousAllocator : ByteBlockPool.Allocator

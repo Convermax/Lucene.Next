@@ -197,7 +197,7 @@ public class PendingDeletes
         try
         {
             Codec codec = info.info.GetCodec();
-            codec.LiveDocsFormat().WriteLiveDocs(liveDocs, trackingDir, info, pendingDeleteCount, IOContext.DEFAULT);
+            codec.LiveDocsFormat().WriteLiveDocs(liveDocs, trackingDir, info, pendingDeleteCount, IOContext.Default);
         }
         catch (Exception)
         {

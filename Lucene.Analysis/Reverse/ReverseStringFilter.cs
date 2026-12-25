@@ -16,23 +16,23 @@ public sealed class ReverseStringFilter : TokenFilter
 {
     private readonly ICharTermAttribute termAtt;
     private readonly char marker;
-    private static readonly char NOMARKER = '\uffff';
+    private static readonly char Nomarker = '\uffff';
     /// <summary>
     /// Example marker character: U+0001 (START OF HEADING)
     /// </summary>
-    public static readonly char START_OF_HEADING_MARKER = '\u0001';
+    public static readonly char StartOfHeadingMarker = '\u0001';
     /// <summary>
     /// Example marker character: U+001F (INFORMATION SEPARATOR ONE)
     /// </summary>
-    public static readonly char INFORMATION_SEPARATOR_MARKER = '\u001f';
+    public static readonly char InformationSeparatorMarker = '\u001f';
     /// <summary>
     /// Example marker character: U+EC00 (PRIVATE USE AREA: EC00)
     /// </summary>
-    public static readonly char PUA_EC00_MARKER = '';
+    public static readonly char PuaEc00Marker = '';
     /// <summary>
     /// Example marker character: U+200F (RIGHT-TO-LEFT MARK)
     /// </summary>
-    public static readonly char RTL_DIRECTION_MARKER = '‏';
+    public static readonly char RtlDirectionMarker = '‏';
     /// <summary>
     /// <para>
     /// Create a new ReverseStringFilter that reverses all tokens in the supplied <see cref="Lucene.Analysis.TokenStream"/>.
@@ -42,7 +42,7 @@ public sealed class ReverseStringFilter : TokenFilter
     /// </para>
     /// </summary>
     /// <param name="in"><see cref="Lucene.Analysis.TokenStream"/> to filter</param>
-    public ReverseStringFilter(TokenStream @in) : this(@in, NOMARKER)
+    public ReverseStringFilter(TokenStream @in) : this(@in, Nomarker)
     {
     }
 
@@ -67,7 +67,7 @@ public sealed class ReverseStringFilter : TokenFilter
         if (input.IncrementToken())
         {
             int len = termAtt.Length;
-            if (marker != NOMARKER)
+            if (marker != Nomarker)
             {
                 len++;
                 termAtt.ResizeBuffer(len);

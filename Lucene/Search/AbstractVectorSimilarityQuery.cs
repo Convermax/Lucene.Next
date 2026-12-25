@@ -22,17 +22,17 @@ public abstract class AbstractVectorSimilarityQuery : Query
     /// Default search strategy used by similarity-threshold vector queries. Uses <c>filteredSearchThreshold == 0</c>, which preserves this query's own filter-handling logic by never
     /// delegating to HNSW's built-in filtered-search short-circuit.
     /// </summary>
-    internal static readonly KnnSearchStrategy.Hnsw DEFAULT_STRATEGY = new KnnSearchStrategy.Hnsw(0);
-    internal static readonly float DECAY_MAX_APPROXIMATION = 0F;
-    internal static readonly float DEFAULT_DECAY = 0.5F;
-    internal static readonly float DECAY_MAX_QUALITY = 1F;
+    internal static readonly KnnSearchStrategy.Hnsw DefaultStrategy = new KnnSearchStrategy.Hnsw(0);
+    internal static readonly float DecayMaxApproximation = 0F;
+    internal static readonly float DefaultDecay = 0.5F;
+    internal static readonly float DecayMaxQuality = 1F;
     protected readonly string field;
     protected readonly float resultSimilarity;
     protected readonly float decay;
     protected readonly Query filter;
     protected readonly KnnSearchStrategy searchStrategy;
     /// <summary>
-    /// Search for all (approximate) vectors above a similarity threshold using <see cref="VectorSimilarityCollector"/>, with the <see cref="DEFAULT_STRATEGY">default search strategy</see>. If
+    /// Search for all (approximate) vectors above a similarity threshold using <see cref="VectorSimilarityCollector"/>, with the <see cref="DefaultStrategy">default search strategy</see>. If
     /// a filter is applied, it traverses as many nodes as the cost of the filter, and then falls back
     /// to exact search if results are incomplete.
     /// </summary>
@@ -40,7 +40,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
     /// <param name="resultSimilarity">similarity score for result collection.</param>
     /// <param name="decay">decay factor for graph traversal buffer.</param>
     /// <param name="filter">a filter applied before the vector search.</param>
-    internal AbstractVectorSimilarityQuery(string field, float resultSimilarity, float decay, Query filter) : this(field, resultSimilarity, decay, filter, DEFAULT_STRATEGY)
+    internal AbstractVectorSimilarityQuery(string field, float resultSimilarity, float decay, Query filter) : this(field, resultSimilarity, decay, filter, DefaultStrategy)
     {
     }
 
@@ -53,7 +53,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
     /// <param name="resultSimilarity">similarity score for result collection.</param>
     /// <param name="decay">decay factor for graph traversal buffer.</param>
     /// <param name="filter">a filter applied before the vector search.</param>
-    /// <param name="searchStrategy">the <see cref="KnnSearchStrategy"/> to use during graph search. If <c>null</c>, the <see cref="DEFAULT_STRATEGY">default strategy</see> is used. The underlying format
+    /// <param name="searchStrategy">the <see cref="KnnSearchStrategy"/> to use during graph search. If <c>null</c>, the <see cref="DefaultStrategy">default strategy</see> is used. The underlying format
     ///     may not support all strategies and is free to ignore the requested strategy.</param>
     internal AbstractVectorSimilarityQuery(string field, float resultSimilarity, float decay, Query filter, KnnSearchStrategy searchStrategy)
     {
@@ -66,7 +66,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
         {
             throw new ArgumentException("decay must have a valid value; got " + decay);
         }
-        else if (decay < DECAY_MAX_APPROXIMATION || decay > DECAY_MAX_QUALITY)
+        else if (decay < DecayMaxApproximation || decay > DecayMaxQuality)
         {
             throw new ArgumentException("decay must lie in range [DECAY_MAX_APPROXIMATION = 0, DECAY_MAX_QUALITY = 1]; got " + decay);
         }
@@ -75,7 +75,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
         this.resultSimilarity = resultSimilarity;
         this.decay = decay;
         this.filter = filter;
-        this.searchStrategy = searchStrategy == null ? DEFAULT_STRATEGY : searchStrategy;
+        this.searchStrategy = searchStrategy == null ? DefaultStrategy : searchStrategy;
     }
 
     /// <summary>
@@ -156,9 +156,9 @@ public abstract class AbstractVectorSimilarityQuery : Query
             // If there is no filter
             if (filterWeight == null)
             {
-                if (this.pclass.decay == DECAY_MAX_QUALITY)
+                if (this.pclass.decay == DecayMaxQuality)
                 {
-                    // With DECAY_MAX_QUALITY, the intent is to find all vectors above
+                    // With DecayMaxQuality, the intent is to find all vectors above
                     // resultSimilarity. The approximate graph search may miss nodes,
                     // so use exact search to guarantee completeness.
                     AcceptDocs acceptDocs = AcceptDocs.FromLiveDocs(liveDocs, leafReader.MaxDoc());
@@ -190,16 +190,16 @@ public abstract class AbstractVectorSimilarityQuery : Query
                     return null;
                 }
 
-                if (this.pclass.decay == DECAY_MAX_QUALITY)
+                if (this.pclass.decay == DecayMaxQuality)
                 {
-                    // With DECAY_MAX_QUALITY, skip approximate search and go straight
+                    // With DecayMaxQuality, skip approximate search and go straight
                     // to exact search over the filtered docs.
                     return VectorSimilarityScorerSupplier.FromAcceptDocs(boost, this.pclass.CreateVectorScorer(context), acceptDocs.GetEnumerator(), this.pclass.resultSimilarity);
                 }
 
                 // Perform an approximate search
                 TopDocs results = this.pclass.ApproximateSearch(context, acceptDocs, cardinality, timeLimitingKnnCollectorManager);
-                if (results.totalHits.relation == TotalHitsRelation.EQUAL_TO || (queryTimeout != null && queryTimeout()))
+                if (results.totalHits.relation == TotalHitsRelation.EqualTo || (queryTimeout != null && queryTimeout()))
                 {
                     // Return an iterator over the collected results
                     return VectorSimilarityScorerSupplier.FromScoreDocs(boost, results.scoreDocs);
@@ -223,7 +223,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
         {
             this.pclass = pclass;
             this.boost = boost;
-            filterWeight = this.pclass.filter == null ? null : searcher.CreateWeight(searcher.Rewrite(this.pclass.filter), ScoreMode.COMPLETE_NO_SCORES, 1);
+            filterWeight = this.pclass.filter == null ? null : searcher.CreateWeight(searcher.Rewrite(this.pclass.filter), ScoreMode.CompleteNoScores, 1);
             this.queryTimeout = searcher.GetTimeout();
             timeLimitingKnnCollectorManager = new TimeLimitingKnnCollectorManager(this.pclass.GetKnnCollectorManager(), this.queryTimeout);
         }
@@ -282,7 +282,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
                 }
                 else if (index >= scoreDocs.Length)
                 {
-                    return NO_MORE_DOCS;
+                    return NoMoreDocs;
                 }
                 else
                 {

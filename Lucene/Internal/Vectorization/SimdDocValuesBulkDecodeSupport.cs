@@ -7,7 +7,7 @@ namespace Lucene.Internal.Vectorization;
 
 internal sealed class SimdDocValuesBulkDecodeSupport : IDocValuesBulkDecodeSupport
 {
-    internal static readonly SimdDocValuesBulkDecodeSupport INSTANCE = new SimdDocValuesBulkDecodeSupport();
+    internal static readonly SimdDocValuesBulkDecodeSupport Instance = new SimdDocValuesBulkDecodeSupport();
 
     private SimdDocValuesBulkDecodeSupport()
     {
@@ -17,7 +17,7 @@ internal sealed class SimdDocValuesBulkDecodeSupport : IDocValuesBulkDecodeSuppo
     {
         if (!BitConverter.IsLittleEndian)
         {
-            DefaultDocValuesBulkDecodeSupport.INSTANCE.DecodeByteAligned(bytes, bytesOffset, bitsPerValue, values, valuesOffset, count);
+            DefaultDocValuesBulkDecodeSupport.Instance.DecodeByteAligned(bytes, bytesOffset, bitsPerValue, values, valuesOffset, count);
             return;
         }
 

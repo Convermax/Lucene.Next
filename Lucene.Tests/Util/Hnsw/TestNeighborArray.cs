@@ -9,7 +9,7 @@ public class TestNeighborArray : LuceneTestCase
         NeighborArray neighbors = new NeighborArray(10, true);
         neighbors.AddInOrder(0, 1);
         neighbors.AddInOrder(1, 0.8F);
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => neighbors.AddInOrder(2, 0.9F));
             if (Asserts.Enabled && !ex.GetMessage().StartsWith("Nodes are added in an incorrect order!"))
@@ -53,7 +53,7 @@ public class TestNeighborArray : LuceneTestCase
         NeighborArray neighbors = new NeighborArray(10, false);
         neighbors.AddInOrder(0, 0.1F);
         neighbors.AddInOrder(1, 0.3F);
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => neighbors.AddInOrder(2, 0.15F));
             if (Asserts.Enabled && !ex.GetMessage().StartsWith("Nodes are added in an incorrect order!"))
@@ -97,7 +97,7 @@ public class TestNeighborArray : LuceneTestCase
         NeighborArray neighbors = new NeighborArray(10, false);
         neighbors.AddOutOfOrder(1, 2);
         // we disallow calling addInOrder after addOutOfOrder even if they're actual in order
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(InvalidOperationException), () => neighbors.AddInOrder(1, 2));
         }
@@ -131,7 +131,7 @@ public class TestNeighborArray : LuceneTestCase
         NeighborArray neighbors = new NeighborArray(10, true);
         neighbors.AddOutOfOrder(1, 7);
         // we disallow calling addInOrder after addOutOfOrder even if they're actual in order
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(InvalidOperationException), () => neighbors.AddInOrder(1, 2));
         }
@@ -164,7 +164,7 @@ public class TestNeighborArray : LuceneTestCase
     {
         NeighborArray neighbors = new NeighborArray(10, true);
         neighbors.AddOutOfOrder(1, Float.NaN);
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(InvalidOperationException), () => neighbors.AddInOrder(1, 2));
         }
@@ -185,7 +185,7 @@ public class TestNeighborArray : LuceneTestCase
     {
         NeighborArray neighbors = new NeighborArray(10, true);
         neighbors.AddOutOfOrder(11, Float.NaN);
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(InvalidOperationException), () => neighbors.AddInOrder(1, 2));
         }
@@ -248,7 +248,7 @@ public class TestNeighborArray : LuceneTestCase
         // Add second node out of order
         neighbors.AddOutOfOrder(1, 0.8F);
         // Try to add third node in order - should fail because we used addOutOfOrder
-        if (TEST_ASSERTS_ENABLED)
+        if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(InvalidOperationException), () => neighbors.AddInOrder(2, 0.6F));
         }

@@ -50,7 +50,7 @@ public class NIOFSDirectory : FSDirectory
         EnsureOpen();
         EnsureCanRead(name);
         FileSystemInfo path = GetDirectory().Resolve(name);
-        FileChannel fc = FileChannel.Open(path, OpenOption.READ);
+        FileChannel fc = FileChannel.Open(path, OpenOption.Read);
         try
         {
             return new NIOFSIndexInput("NIOFSIndexInput(path=\"" + path + "\")", fc, context);
@@ -70,7 +70,7 @@ public class NIOFSDirectory : FSDirectory
         /// <summary>
         /// The maximum chunk size for reads of 16384 bytes.
         /// </summary>
-        private static readonly int CHUNK_SIZE = 16384;
+        private static readonly int ChunkSize = 16384;
         /// <summary>
         /// the file channel we will read from
         /// </summary>
@@ -145,7 +145,7 @@ public class NIOFSDirectory : FSDirectory
                 int readLength = b.Remaining;
                 while (readLength > 0)
                 {
-                    int toRead = Math.Min(CHUNK_SIZE, readLength);
+                    int toRead = Math.Min(ChunkSize, readLength);
                     b.Limit = b.Position + toRead;
                     if (Asserts.Enabled && !(b.Remaining == toRead))
                         throw new InvalidOperationException("b.Remaining()==toRead");

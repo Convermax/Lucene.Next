@@ -7,7 +7,7 @@ namespace Lucene.Analysis.Shingle;
 
 public class TestShingleFilter : BaseTokenStreamTestCase
 {
-    public static readonly Token[] TEST_TOKEN = new Token[]
+    public static readonly Token[] testToken = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("divide", 7, 13),
@@ -16,7 +16,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into", 28, 32),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] UNIGRAM_ONLY_POSITION_INCREMENTS = new int[]
+    public static readonly int[] UnigramOnlyPositionIncrements = new int[]
     {
         1,
         1,
@@ -25,7 +25,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         1,
         1
     };
-    public static readonly string[] UNIGRAM_ONLY_TYPES = new string[]
+    public static readonly string[] UnigramOnlyTypes = new string[]
     {
         "word",
         "word",
@@ -41,7 +41,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("sentence", 19, 27, 2),
         CreateToken("shingles", 33, 39, 2)
     };
-    public static readonly Token[] BI_GRAM_TOKENS = new Token[]
+    public static readonly Token[] BiGramTokens = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("please divide", 0, 13),
@@ -55,7 +55,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into shingles", 28, 39),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] BI_GRAM_POSITION_INCREMENTS = new int[]
+    public static readonly int[] BiGramPositionIncrements = new int[]
     {
         1,
         0,
@@ -69,7 +69,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] BI_GRAM_TYPES = new string[]
+    public static readonly string[] BiGramTypes = new string[]
     {
         "word",
         "shingle",
@@ -83,7 +83,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "word"
     };
-    public static readonly Token[] BI_GRAM_TOKENS_WITH_HOLES = new Token[]
+    public static readonly Token[] BiGramTokensWithHoles = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("please divide", 0, 13),
@@ -95,7 +95,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("_ shingles", 33, 39),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] BI_GRAM_POSITION_INCREMENTS_WITH_HOLES = new int[]
+    public static readonly int[] BiGramPositionIncrementsWithHoles = new int[]
     {
         1,
         0,
@@ -107,7 +107,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         1,
         1
     };
-    private static readonly string[] BI_GRAM_TYPES_WITH_HOLES = new[]
+    private static readonly string[] BiGramTypesWithHoles = new[]
     {
         "word",
         "shingle",
@@ -119,7 +119,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "word"
     };
-    public static readonly Token[] BI_GRAM_TOKENS_WITHOUT_UNIGRAMS = new Token[]
+    public static readonly Token[] BiGramTokensWithoutUnigrams = new Token[]
     {
         CreateToken("please divide", 0, 13),
         CreateToken("divide this", 7, 18),
@@ -127,7 +127,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("sentence into", 19, 32),
         CreateToken("into shingles", 28, 39)
     };
-    public static readonly int[] BI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS = new int[]
+    public static readonly int[] BiGramPositionIncrementsWithoutUnigrams = new int[]
     {
         1,
         1,
@@ -135,7 +135,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         1,
         1
     };
-    public static readonly string[] BI_GRAM_TYPES_WITHOUT_UNIGRAMS = new string[]
+    public static readonly string[] BiGramTypesWithoutUnigrams = new string[]
     {
         "shingle",
         "shingle",
@@ -143,7 +143,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "shingle"
     };
-    public static readonly Token[] BI_GRAM_TOKENS_WITH_HOLES_WITHOUT_UNIGRAMS = new Token[]
+    public static readonly Token[] BiGramTokensWithHolesWithoutUnigrams = new Token[]
     {
         CreateToken("please divide", 0, 13),
         CreateToken("divide _", 7, 19),
@@ -151,7 +151,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("sentence _", 19, 33),
         CreateToken("_ shingles", 33, 39)
     };
-    public static readonly int[] BI_GRAM_POSITION_INCREMENTS_WITH_HOLES_WITHOUT_UNIGRAMS = new int[]
+    public static readonly int[] BiGramPositionIncrementsWithHolesWithoutUnigrams = new int[]
     {
         1,
         1,
@@ -160,32 +160,32 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         1,
         1
     };
-    public static readonly Token[] TEST_SINGLE_TOKEN = new Token[]
+    public static readonly Token[] TestSingleToken = new Token[]
     {
         CreateToken("please", 0, 6)
     };
-    public static readonly Token[] SINGLE_TOKEN = new Token[]
+    public static readonly Token[] SingleToken = new Token[]
     {
         CreateToken("please", 0, 6)
     };
-    public static readonly int[] SINGLE_TOKEN_INCREMENTS = new int[]
+    public static readonly int[] SingleTokenIncrements = new int[]
     {
         1
     };
-    public static readonly string[] SINGLE_TOKEN_TYPES = new string[]
+    public static readonly string[] SingleTokenTypes = new string[]
     {
         "word"
     };
-    public static readonly Token[] EMPTY_TOKEN_ARRAY = new Token[]
+    public static readonly Token[] EmptyTokenArray = new Token[]
     {
     };
-    public static readonly int[] EMPTY_TOKEN_INCREMENTS_ARRAY = new int[]
+    public static readonly int[] EmptyTokenIncrementsArray = new int[]
     {
     };
-    public static readonly string[] EMPTY_TOKEN_TYPES_ARRAY = new string[]
+    public static readonly string[] EmptyTokenTypesArray = new string[]
     {
     };
-    public static readonly Token[] TRI_GRAM_TOKENS = new Token[]
+    public static readonly Token[] TriGramTokens = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("please divide", 0, 13),
@@ -203,7 +203,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into shingles", 28, 39),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS = new int[]
+    public static readonly int[] TriGramPositionIncrements = new int[]
     {
         1,
         0,
@@ -221,7 +221,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES = new string[]
+    public static readonly string[] TriGramTypes = new string[]
     {
         "word",
         "shingle",
@@ -239,7 +239,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "word"
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_WITHOUT_UNIGRAMS = new Token[]
+    public static readonly Token[] TriGramTokensWithoutUnigrams = new Token[]
     {
         CreateToken("please divide", 0, 13),
         CreateToken("please divide this", 0, 18),
@@ -251,7 +251,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("sentence into shingles", 19, 39),
         CreateToken("into shingles", 28, 39)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS = new int[]
+    public static readonly int[] TriGramPositionIncrementsWithoutUnigrams = new int[]
     {
         1,
         0,
@@ -263,7 +263,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_WITHOUT_UNIGRAMS = new string[]
+    public static readonly string[] TriGramTypesWithoutUnigrams = new string[]
     {
         "shingle",
         "shingle",
@@ -275,7 +275,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "shingle"
     };
-    public static readonly Token[] FOUR_GRAM_TOKENS = new Token[]
+    public static readonly Token[] FourGramTokens = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("please divide", 0, 13),
@@ -296,7 +296,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into shingles", 28, 39),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] FOUR_GRAM_POSITION_INCREMENTS = new int[]
+    public static readonly int[] FourGramPositionIncrements = new int[]
     {
         1,
         0,
@@ -317,7 +317,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] FOUR_GRAM_TYPES = new string[]
+    public static readonly string[] FourGramTypes = new string[]
     {
         "word",
         "shingle",
@@ -338,7 +338,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "word"
     };
-    public static readonly Token[] FOUR_GRAM_TOKENS_WITHOUT_UNIGRAMS = new Token[]
+    public static readonly Token[] FourGramTokensWithoutUnigrams = new Token[]
     {
         CreateToken("please divide", 0, 13),
         CreateToken("please divide this", 0, 18),
@@ -353,7 +353,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("sentence into shingles", 19, 39),
         CreateToken("into shingles", 28, 39)
     };
-    public static readonly int[] FOUR_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS = new int[]
+    public static readonly int[] FourGramPositionIncrementsWithoutUnigrams = new int[]
     {
         1,
         0,
@@ -368,7 +368,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] FOUR_GRAM_TYPES_WITHOUT_UNIGRAMS = new string[]
+    public static readonly string[] FourGramTypesWithoutUnigrams = new string[]
     {
         "shingle",
         "shingle",
@@ -383,7 +383,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "shingle"
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_MIN_TRI_GRAM = new Token[]
+    public static readonly Token[] TriGramTokensMinTriGram = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("please divide this", 0, 18),
@@ -396,7 +396,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into", 28, 32),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_MIN_TRI_GRAM = new int[]
+    public static readonly int[] TriGramPositionIncrementsMinTriGram = new int[]
     {
         1,
         0,
@@ -409,7 +409,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         1,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_MIN_TRI_GRAM = new string[]
+    public static readonly string[] TriGramTypesMinTriGram = new string[]
     {
         "word",
         "shingle",
@@ -422,28 +422,28 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "word",
         "word"
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_WITHOUT_UNIGRAMS_MIN_TRI_GRAM = new Token[]
+    public static readonly Token[] TriGramTokensWithoutUnigramsMinTriGram = new Token[]
     {
         CreateToken("please divide this", 0, 18),
         CreateToken("divide this sentence", 7, 27),
         CreateToken("this sentence into", 14, 32),
         CreateToken("sentence into shingles", 19, 39)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_MIN_TRI_GRAM = new int[]
+    public static readonly int[] TriGramPositionIncrementsWithoutUnigramsMinTriGram = new int[]
     {
         1,
         1,
         1,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_WITHOUT_UNIGRAMS_MIN_TRI_GRAM = new string[]
+    public static readonly string[] TriGramTypesWithoutUnigramsMinTriGram = new string[]
     {
         "shingle",
         "shingle",
         "shingle",
         "shingle"
     };
-    public static readonly Token[] FOUR_GRAM_TOKENS_MIN_TRI_GRAM = new Token[]
+    public static readonly Token[] FourGramTokensMinTriGram = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("please divide this", 0, 18),
@@ -459,7 +459,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into", 28, 32),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] FOUR_GRAM_POSITION_INCREMENTS_MIN_TRI_GRAM = new int[]
+    public static readonly int[] FourGramPositionIncrementsMinTriGram = new int[]
     {
         1,
         0,
@@ -475,7 +475,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         1,
         1
     };
-    public static readonly string[] FOUR_GRAM_TYPES_MIN_TRI_GRAM = new string[]
+    public static readonly string[] FourGramTypesMinTriGram = new string[]
     {
         "word",
         "shingle",
@@ -491,7 +491,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "word",
         "word"
     };
-    public static readonly Token[] FOUR_GRAM_TOKENS_WITHOUT_UNIGRAMS_MIN_TRI_GRAM = new Token[]
+    public static readonly Token[] FourGramTokensWithoutUnigramsMinTriGram = new Token[]
     {
         CreateToken("please divide this", 0, 18),
         CreateToken("please divide this sentence", 0, 27),
@@ -501,7 +501,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("this sentence into shingles", 14, 39),
         CreateToken("sentence into shingles", 19, 39)
     };
-    public static readonly int[] FOUR_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_MIN_TRI_GRAM = new int[]
+    public static readonly int[] FourGramPositionIncrementsWithoutUnigramsMinTriGram = new int[]
     {
         1,
         0,
@@ -511,7 +511,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] FOUR_GRAM_TYPES_WITHOUT_UNIGRAMS_MIN_TRI_GRAM = new string[]
+    public static readonly string[] FourGramTypesWithoutUnigramsMinTriGram = new string[]
     {
         "shingle",
         "shingle",
@@ -521,7 +521,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "shingle"
     };
-    public static readonly Token[] FOUR_GRAM_TOKENS_MIN_FOUR_GRAM = new Token[]
+    public static readonly Token[] FourGramTokensMinFourGram = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("please divide this sentence", 0, 27),
@@ -533,7 +533,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into", 28, 32),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] FOUR_GRAM_POSITION_INCREMENTS_MIN_FOUR_GRAM = new int[]
+    public static readonly int[] FourGramPositionIncrementsMinFourGram = new int[]
     {
         1,
         0,
@@ -545,7 +545,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         1,
         1
     };
-    public static readonly string[] FOUR_GRAM_TYPES_MIN_FOUR_GRAM = new string[]
+    public static readonly string[] FourGramTypesMinFourGram = new string[]
     {
         "word",
         "shingle",
@@ -557,25 +557,25 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "word",
         "word"
     };
-    public static readonly Token[] FOUR_GRAM_TOKENS_WITHOUT_UNIGRAMS_MIN_FOUR_GRAM = new Token[]
+    public static readonly Token[] FourGramTokensWithoutUnigramsMinFourGram = new Token[]
     {
         CreateToken("please divide this sentence", 0, 27),
         CreateToken("divide this sentence into", 7, 32),
         CreateToken("this sentence into shingles", 14, 39)
     };
-    public static readonly int[] FOUR_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_MIN_FOUR_GRAM = new int[]
+    public static readonly int[] FourGramPositionIncrementsWithoutUnigramsMinFourGram = new int[]
     {
         1,
         1,
         1
     };
-    public static readonly string[] FOUR_GRAM_TYPES_WITHOUT_UNIGRAMS_MIN_FOUR_GRAM = new string[]
+    public static readonly string[] FourGramTypesWithoutUnigramsMinFourGram = new string[]
     {
         "shingle",
         "shingle",
         "shingle"
     };
-    public static readonly Token[] BI_GRAM_TOKENS_NO_SEPARATOR = new Token[]
+    public static readonly Token[] BiGramTokensNoSeparator = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("pleasedivide", 0, 13),
@@ -589,7 +589,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("intoshingles", 28, 39),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] BI_GRAM_POSITION_INCREMENTS_NO_SEPARATOR = new int[]
+    public static readonly int[] BiGramPositionIncrementsNoSeparator = new int[]
     {
         1,
         0,
@@ -603,7 +603,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] BI_GRAM_TYPES_NO_SEPARATOR = new string[]
+    public static readonly string[] BiGramTypesNoSeparator = new string[]
     {
         "word",
         "shingle",
@@ -617,7 +617,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "word"
     };
-    public static readonly Token[] BI_GRAM_TOKENS_WITHOUT_UNIGRAMS_NO_SEPARATOR = new Token[]
+    public static readonly Token[] BiGramTokensWithoutUnigramsNoSeparator = new Token[]
     {
         CreateToken("pleasedivide", 0, 13),
         CreateToken("dividethis", 7, 18),
@@ -625,7 +625,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("sentenceinto", 19, 32),
         CreateToken("intoshingles", 28, 39)
     };
-    public static readonly int[] BI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_NO_SEPARATOR = new int[]
+    public static readonly int[] BiGramPositionIncrementsWithoutUnigramsNoSeparator = new int[]
     {
         1,
         1,
@@ -633,7 +633,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         1,
         1
     };
-    public static readonly string[] BI_GRAM_TYPES_WITHOUT_UNIGRAMS_NO_SEPARATOR = new string[]
+    public static readonly string[] BiGramTypesWithoutUnigramsNoSeparator = new string[]
     {
         "shingle",
         "shingle",
@@ -641,7 +641,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "shingle"
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_NO_SEPARATOR = new Token[]
+    public static readonly Token[] TriGramTokensNoSeparator = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("pleasedivide", 0, 13),
@@ -659,7 +659,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("intoshingles", 28, 39),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_NO_SEPARATOR = new int[]
+    public static readonly int[] TriGramPositionIncrementsNoSeparator = new int[]
     {
         1,
         0,
@@ -677,7 +677,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_NO_SEPARATOR = new string[]
+    public static readonly string[] TriGramTypesNoSeparator = new string[]
     {
         "word",
         "shingle",
@@ -695,7 +695,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "word"
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_WITHOUT_UNIGRAMS_NO_SEPARATOR = new Token[]
+    public static readonly Token[] TriGramTokensWithoutUnigramsNoSeparator = new Token[]
     {
         CreateToken("pleasedivide", 0, 13),
         CreateToken("pleasedividethis", 0, 18),
@@ -707,7 +707,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("sentenceintoshingles", 19, 39),
         CreateToken("intoshingles", 28, 39)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_NO_SEPARATOR = new int[]
+    public static readonly int[] TriGramPositionIncrementsWithoutUnigramsNoSeparator = new int[]
     {
         1,
         0,
@@ -719,7 +719,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_WITHOUT_UNIGRAMS_NO_SEPARATOR = new string[]
+    public static readonly string[] TriGramTypesWithoutUnigramsNoSeparator = new string[]
     {
         "shingle",
         "shingle",
@@ -731,7 +731,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "shingle"
     };
-    public static readonly Token[] BI_GRAM_TOKENS_ALT_SEPARATOR = new Token[]
+    public static readonly Token[] BiGramTokensAltSeparator = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("please<SEP>divide", 0, 13),
@@ -745,7 +745,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into<SEP>shingles", 28, 39),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] BI_GRAM_POSITION_INCREMENTS_ALT_SEPARATOR = new int[]
+    public static readonly int[] BiGramPositionIncrementsAltSeparator = new int[]
     {
         1,
         0,
@@ -759,7 +759,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] BI_GRAM_TYPES_ALT_SEPARATOR = new string[]
+    public static readonly string[] BiGramTypesAltSeparator = new string[]
     {
         "word",
         "shingle",
@@ -773,7 +773,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "word"
     };
-    public static readonly Token[] BI_GRAM_TOKENS_WITHOUT_UNIGRAMS_ALT_SEPARATOR = new Token[]
+    public static readonly Token[] BiGramTokensWithoutUnigramsAltSeparator = new Token[]
     {
         CreateToken("please<SEP>divide", 0, 13),
         CreateToken("divide<SEP>this", 7, 18),
@@ -781,7 +781,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("sentence<SEP>into", 19, 32),
         CreateToken("into<SEP>shingles", 28, 39)
     };
-    public static readonly int[] BI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_ALT_SEPARATOR = new int[]
+    public static readonly int[] BiGramPositionIncrementsWithoutUnigramsAltSeparator = new int[]
     {
         1,
         1,
@@ -789,7 +789,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         1,
         1
     };
-    public static readonly string[] BI_GRAM_TYPES_WITHOUT_UNIGRAMS_ALT_SEPARATOR = new string[]
+    public static readonly string[] BiGramTypesWithoutUnigramsAltSeparator = new string[]
     {
         "shingle",
         "shingle",
@@ -797,7 +797,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "shingle"
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_ALT_SEPARATOR = new Token[]
+    public static readonly Token[] TriGramTokensAltSeparator = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("please<SEP>divide", 0, 13),
@@ -815,7 +815,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into<SEP>shingles", 28, 39),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_ALT_SEPARATOR = new int[]
+    public static readonly int[] TriGramPositionIncrementsAltSeparator = new int[]
     {
         1,
         0,
@@ -833,7 +833,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_ALT_SEPARATOR = new string[]
+    public static readonly string[] TriGramTypesAltSeparator = new string[]
     {
         "word",
         "shingle",
@@ -851,7 +851,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "word"
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_WITHOUT_UNIGRAMS_ALT_SEPARATOR = new Token[]
+    public static readonly Token[] TriGramTokensWithoutUnigramsAltSeparator = new Token[]
     {
         CreateToken("please<SEP>divide", 0, 13),
         CreateToken("please<SEP>divide<SEP>this", 0, 18),
@@ -863,7 +863,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("sentence<SEP>into<SEP>shingles", 19, 39),
         CreateToken("into<SEP>shingles", 28, 39)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_ALT_SEPARATOR = new int[]
+    public static readonly int[] TriGramPositionIncrementsWithoutUnigramsAltSeparator = new int[]
     {
         1,
         0,
@@ -875,7 +875,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_WITHOUT_UNIGRAMS_ALT_SEPARATOR = new string[]
+    public static readonly string[] TriGramTypesWithoutUnigramsAltSeparator = new string[]
     {
         "shingle",
         "shingle",
@@ -887,7 +887,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "shingle"
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_NULL_SEPARATOR = new Token[]
+    public static readonly Token[] TriGramTokensNullSeparator = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("pleasedivide", 0, 13),
@@ -905,7 +905,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("intoshingles", 28, 39),
         CreateToken("shingles", 33, 39)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_NULL_SEPARATOR = new int[]
+    public static readonly int[] TriGramPositionIncrementsNullSeparator = new int[]
     {
         1,
         0,
@@ -923,7 +923,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_NULL_SEPARATOR = new string[]
+    public static readonly string[] TriGramTypesNullSeparator = new string[]
     {
         "word",
         "shingle",
@@ -941,7 +941,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "word"
     };
-    public static readonly Token[] TEST_TOKEN_POS_INCR_EQUAL_TO_N = new Token[]
+    public static readonly Token[] TestTokenPosIncrEqualToN = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("divide", 7, 13),
@@ -950,7 +950,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into", 38, 42),
         CreateToken("shingles", 43, 49)
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_POS_INCR_EQUAL_TO_N = new Token[]
+    public static readonly Token[] TriGramTokensPosIncrEqualToN = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("please divide", 0, 13),
@@ -971,7 +971,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into shingles", 38, 49),
         CreateToken("shingles", 43, 49)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_POS_INCR_EQUAL_TO_N = new int[]
+    public static readonly int[] TriGramPositionIncrementsPosIncrEqualToN = new int[]
     {
         1,
         0,
@@ -992,7 +992,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_POS_INCR_EQUAL_TO_N = new string[]
+    public static readonly string[] TriGramTypesPosIncrEqualToN = new string[]
     {
         "word",
         "shingle",
@@ -1013,7 +1013,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "word"
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_POS_INCR_EQUAL_TO_N_WITHOUT_UNIGRAMS = new Token[]
+    public static readonly Token[] TriGramTokensPosIncrEqualToNWithoutUnigrams = new Token[]
     {
         CreateToken("please divide", 0, 13),
         CreateToken("please divide this", 0, 18),
@@ -1028,7 +1028,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("sentence into shingles", 29, 49),
         CreateToken("into shingles", 38, 49)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_POS_INCR_EQUAL_TO_N_WITHOUT_UNIGRAMS = new int[]
+    public static readonly int[] TriGramPositionIncrementsPosIncrEqualToNWithoutUnigrams = new int[]
     {
         1,
         0,
@@ -1044,7 +1044,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         1,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_POS_INCR_EQUAL_TO_N_WITHOUT_UNIGRAMS = new string[]
+    public static readonly string[] TriGramTypesPosIncrEqualToNWithoutUnigrams = new string[]
     {
         "shingle",
         "shingle",
@@ -1059,7 +1059,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "shingle"
     };
-    public static readonly Token[] TEST_TOKEN_POS_INCR_GREATER_THAN_N = new Token[]
+    public static readonly Token[] TestTokenPosIncrGreaterThanN = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("divide", 57, 63, 8),
@@ -1068,7 +1068,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into", 78, 82),
         CreateToken("shingles", 83, 89)
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_POS_INCR_GREATER_THAN_N = new Token[]
+    public static readonly Token[] TriGramTokensPosIncrGreaterThanN = new Token[]
     {
         CreateToken("please", 0, 6),
         CreateToken("please _", 0, 57),
@@ -1089,7 +1089,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("into shingles", 78, 89),
         CreateToken("shingles", 83, 89)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_POS_INCR_GREATER_THAN_N = new int[]
+    public static readonly int[] TriGramPositionIncrementsPosIncrGreaterThanN = new int[]
     {
         1,
         0,
@@ -1110,7 +1110,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_POS_INCR_GREATER_THAN_N = new string[]
+    public static readonly string[] TriGramTypesPosIncrGreaterThanN = new string[]
     {
         "word",
         "shingle",
@@ -1131,7 +1131,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "word"
     };
-    public static readonly Token[] TRI_GRAM_TOKENS_POS_INCR_GREATER_THAN_N_WITHOUT_UNIGRAMS = new Token[]
+    public static readonly Token[] TriGramTokensPosIncrGreaterThanNWithoutUnigrams = new Token[]
     {
         CreateToken("please _", 0, 57),
         CreateToken("please _ _", 0, 57),
@@ -1146,7 +1146,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         CreateToken("sentence into shingles", 69, 89),
         CreateToken("into shingles", 78, 89)
     };
-    public static readonly int[] TRI_GRAM_POSITION_INCREMENTS_POS_INCR_GREATER_THAN_N_WITHOUT_UNIGRAMS = new int[]
+    public static readonly int[] TriGramPositionIncrementsPosIncrGreaterThanNWithoutUnigrams = new int[]
     {
         1,
         0,
@@ -1161,7 +1161,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         0,
         1
     };
-    public static readonly string[] TRI_GRAM_TYPES_POS_INCR_GREATER_THAN_N_WITHOUT_UNIGRAMS = new string[]
+    public static readonly string[] TriGramTypesPosIncrGreaterThanNWithoutUnigrams = new string[]
     {
         "shingle",
         "shingle",
@@ -1181,157 +1181,157 @@ public class TestShingleFilter : BaseTokenStreamTestCase
      */
     public virtual void TestBiGramFilter()
     {
-        this.ShingleFilterTest(2, TEST_TOKEN, BI_GRAM_TOKENS, BI_GRAM_POSITION_INCREMENTS, BI_GRAM_TYPES, true);
+        this.ShingleFilterTest(2, testToken, BiGramTokens, BiGramPositionIncrements, BiGramTypes, true);
     }
 
     public virtual void TestBiGramFilterWithHoles()
     {
-        this.ShingleFilterTest(2, testTokenWithHoles, BI_GRAM_TOKENS_WITH_HOLES, BI_GRAM_POSITION_INCREMENTS_WITH_HOLES, BI_GRAM_TYPES_WITH_HOLES, true);
+        this.ShingleFilterTest(2, testTokenWithHoles, BiGramTokensWithHoles, BiGramPositionIncrementsWithHoles, BiGramTypesWithHoles, true);
     }
 
     public virtual void TestBiGramFilterWithoutUnigrams()
     {
-        this.ShingleFilterTest(2, TEST_TOKEN, BI_GRAM_TOKENS_WITHOUT_UNIGRAMS, BI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS, BI_GRAM_TYPES_WITHOUT_UNIGRAMS, false);
+        this.ShingleFilterTest(2, testToken, BiGramTokensWithoutUnigrams, BiGramPositionIncrementsWithoutUnigrams, BiGramTypesWithoutUnigrams, false);
     }
 
     public virtual void TestBiGramFilterWithHolesWithoutUnigrams()
     {
-        this.ShingleFilterTest(2, testTokenWithHoles, BI_GRAM_TOKENS_WITH_HOLES_WITHOUT_UNIGRAMS, BI_GRAM_POSITION_INCREMENTS_WITH_HOLES_WITHOUT_UNIGRAMS, BI_GRAM_TYPES_WITHOUT_UNIGRAMS, false);
+        this.ShingleFilterTest(2, testTokenWithHoles, BiGramTokensWithHolesWithoutUnigrams, BiGramPositionIncrementsWithHolesWithoutUnigrams, BiGramTypesWithoutUnigrams, false);
     }
 
     public virtual void TestBiGramFilterWithSingleToken()
     {
-        this.ShingleFilterTest(2, TEST_SINGLE_TOKEN, SINGLE_TOKEN, SINGLE_TOKEN_INCREMENTS, SINGLE_TOKEN_TYPES, true);
+        this.ShingleFilterTest(2, TestSingleToken, SingleToken, SingleTokenIncrements, SingleTokenTypes, true);
     }
 
     public virtual void TestBiGramFilterWithSingleTokenWithoutUnigrams()
     {
-        this.ShingleFilterTest(2, TEST_SINGLE_TOKEN, EMPTY_TOKEN_ARRAY, EMPTY_TOKEN_INCREMENTS_ARRAY, EMPTY_TOKEN_TYPES_ARRAY, false);
+        this.ShingleFilterTest(2, TestSingleToken, EmptyTokenArray, EmptyTokenIncrementsArray, EmptyTokenTypesArray, false);
     }
 
     public virtual void TestBiGramFilterWithEmptyTokenStream()
     {
-        this.ShingleFilterTest(2, EMPTY_TOKEN_ARRAY, EMPTY_TOKEN_ARRAY, EMPTY_TOKEN_INCREMENTS_ARRAY, EMPTY_TOKEN_TYPES_ARRAY, true);
+        this.ShingleFilterTest(2, EmptyTokenArray, EmptyTokenArray, EmptyTokenIncrementsArray, EmptyTokenTypesArray, true);
     }
 
     public virtual void TestBiGramFilterWithEmptyTokenStreamWithoutUnigrams()
     {
-        this.ShingleFilterTest(2, EMPTY_TOKEN_ARRAY, EMPTY_TOKEN_ARRAY, EMPTY_TOKEN_INCREMENTS_ARRAY, EMPTY_TOKEN_TYPES_ARRAY, false);
+        this.ShingleFilterTest(2, EmptyTokenArray, EmptyTokenArray, EmptyTokenIncrementsArray, EmptyTokenTypesArray, false);
     }
 
     public virtual void TestTriGramFilter()
     {
-        this.ShingleFilterTest(3, TEST_TOKEN, TRI_GRAM_TOKENS, TRI_GRAM_POSITION_INCREMENTS, TRI_GRAM_TYPES, true);
+        this.ShingleFilterTest(3, testToken, TriGramTokens, TriGramPositionIncrements, TriGramTypes, true);
     }
 
     public virtual void TestTriGramFilterWithoutUnigrams()
     {
-        this.ShingleFilterTest(3, TEST_TOKEN, TRI_GRAM_TOKENS_WITHOUT_UNIGRAMS, TRI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS, TRI_GRAM_TYPES_WITHOUT_UNIGRAMS, false);
+        this.ShingleFilterTest(3, testToken, TriGramTokensWithoutUnigrams, TriGramPositionIncrementsWithoutUnigrams, TriGramTypesWithoutUnigrams, false);
     }
 
     public virtual void TestFourGramFilter()
     {
-        this.ShingleFilterTest(4, TEST_TOKEN, FOUR_GRAM_TOKENS, FOUR_GRAM_POSITION_INCREMENTS, FOUR_GRAM_TYPES, true);
+        this.ShingleFilterTest(4, testToken, FourGramTokens, FourGramPositionIncrements, FourGramTypes, true);
     }
 
     public virtual void TestFourGramFilterWithoutUnigrams()
     {
-        this.ShingleFilterTest(4, TEST_TOKEN, FOUR_GRAM_TOKENS_WITHOUT_UNIGRAMS, FOUR_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS, FOUR_GRAM_TYPES_WITHOUT_UNIGRAMS, false);
+        this.ShingleFilterTest(4, testToken, FourGramTokensWithoutUnigrams, FourGramPositionIncrementsWithoutUnigrams, FourGramTypesWithoutUnigrams, false);
     }
 
     public virtual void TestTriGramFilterMinTriGram()
     {
-        this.ShingleFilterTest(3, 3, TEST_TOKEN, TRI_GRAM_TOKENS_MIN_TRI_GRAM, TRI_GRAM_POSITION_INCREMENTS_MIN_TRI_GRAM, TRI_GRAM_TYPES_MIN_TRI_GRAM, true);
+        this.ShingleFilterTest(3, 3, testToken, TriGramTokensMinTriGram, TriGramPositionIncrementsMinTriGram, TriGramTypesMinTriGram, true);
     }
 
     public virtual void TestTriGramFilterWithoutUnigramsMinTriGram()
     {
-        this.ShingleFilterTest(3, 3, TEST_TOKEN, TRI_GRAM_TOKENS_WITHOUT_UNIGRAMS_MIN_TRI_GRAM, TRI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_MIN_TRI_GRAM, TRI_GRAM_TYPES_WITHOUT_UNIGRAMS_MIN_TRI_GRAM, false);
+        this.ShingleFilterTest(3, 3, testToken, TriGramTokensWithoutUnigramsMinTriGram, TriGramPositionIncrementsWithoutUnigramsMinTriGram, TriGramTypesWithoutUnigramsMinTriGram, false);
     }
 
     public virtual void TestFourGramFilterMinTriGram()
     {
-        this.ShingleFilterTest(3, 4, TEST_TOKEN, FOUR_GRAM_TOKENS_MIN_TRI_GRAM, FOUR_GRAM_POSITION_INCREMENTS_MIN_TRI_GRAM, FOUR_GRAM_TYPES_MIN_TRI_GRAM, true);
+        this.ShingleFilterTest(3, 4, testToken, FourGramTokensMinTriGram, FourGramPositionIncrementsMinTriGram, FourGramTypesMinTriGram, true);
     }
 
     public virtual void TestFourGramFilterWithoutUnigramsMinTriGram()
     {
-        this.ShingleFilterTest(3, 4, TEST_TOKEN, FOUR_GRAM_TOKENS_WITHOUT_UNIGRAMS_MIN_TRI_GRAM, FOUR_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_MIN_TRI_GRAM, FOUR_GRAM_TYPES_WITHOUT_UNIGRAMS_MIN_TRI_GRAM, false);
+        this.ShingleFilterTest(3, 4, testToken, FourGramTokensWithoutUnigramsMinTriGram, FourGramPositionIncrementsWithoutUnigramsMinTriGram, FourGramTypesWithoutUnigramsMinTriGram, false);
     }
 
     public virtual void TestFourGramFilterMinFourGram()
     {
-        this.ShingleFilterTest(4, 4, TEST_TOKEN, FOUR_GRAM_TOKENS_MIN_FOUR_GRAM, FOUR_GRAM_POSITION_INCREMENTS_MIN_FOUR_GRAM, FOUR_GRAM_TYPES_MIN_FOUR_GRAM, true);
+        this.ShingleFilterTest(4, 4, testToken, FourGramTokensMinFourGram, FourGramPositionIncrementsMinFourGram, FourGramTypesMinFourGram, true);
     }
 
     public virtual void TestFourGramFilterWithoutUnigramsMinFourGram()
     {
-        this.ShingleFilterTest(4, 4, TEST_TOKEN, FOUR_GRAM_TOKENS_WITHOUT_UNIGRAMS_MIN_FOUR_GRAM, FOUR_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_MIN_FOUR_GRAM, FOUR_GRAM_TYPES_WITHOUT_UNIGRAMS_MIN_FOUR_GRAM, false);
+        this.ShingleFilterTest(4, 4, testToken, FourGramTokensWithoutUnigramsMinFourGram, FourGramPositionIncrementsWithoutUnigramsMinFourGram, FourGramTypesWithoutUnigramsMinFourGram, false);
     }
 
     public virtual void TestBiGramFilterNoSeparator()
     {
-        this.ShingleFilterTest("", 2, 2, TEST_TOKEN, BI_GRAM_TOKENS_NO_SEPARATOR, BI_GRAM_POSITION_INCREMENTS_NO_SEPARATOR, BI_GRAM_TYPES_NO_SEPARATOR, true);
+        this.ShingleFilterTest("", 2, 2, testToken, BiGramTokensNoSeparator, BiGramPositionIncrementsNoSeparator, BiGramTypesNoSeparator, true);
     }
 
     public virtual void TestBiGramFilterWithoutUnigramsNoSeparator()
     {
-        this.ShingleFilterTest("", 2, 2, TEST_TOKEN, BI_GRAM_TOKENS_WITHOUT_UNIGRAMS_NO_SEPARATOR, BI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_NO_SEPARATOR, BI_GRAM_TYPES_WITHOUT_UNIGRAMS_NO_SEPARATOR, false);
+        this.ShingleFilterTest("", 2, 2, testToken, BiGramTokensWithoutUnigramsNoSeparator, BiGramPositionIncrementsWithoutUnigramsNoSeparator, BiGramTypesWithoutUnigramsNoSeparator, false);
     }
 
     public virtual void TestTriGramFilterNoSeparator()
     {
-        this.ShingleFilterTest("", 2, 3, TEST_TOKEN, TRI_GRAM_TOKENS_NO_SEPARATOR, TRI_GRAM_POSITION_INCREMENTS_NO_SEPARATOR, TRI_GRAM_TYPES_NO_SEPARATOR, true);
+        this.ShingleFilterTest("", 2, 3, testToken, TriGramTokensNoSeparator, TriGramPositionIncrementsNoSeparator, TriGramTypesNoSeparator, true);
     }
 
     public virtual void TestTriGramFilterWithoutUnigramsNoSeparator()
     {
-        this.ShingleFilterTest("", 2, 3, TEST_TOKEN, TRI_GRAM_TOKENS_WITHOUT_UNIGRAMS_NO_SEPARATOR, TRI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_NO_SEPARATOR, TRI_GRAM_TYPES_WITHOUT_UNIGRAMS_NO_SEPARATOR, false);
+        this.ShingleFilterTest("", 2, 3, testToken, TriGramTokensWithoutUnigramsNoSeparator, TriGramPositionIncrementsWithoutUnigramsNoSeparator, TriGramTypesWithoutUnigramsNoSeparator, false);
     }
 
     public virtual void TestBiGramFilterAltSeparator()
     {
-        this.ShingleFilterTest("<SEP>", 2, 2, TEST_TOKEN, BI_GRAM_TOKENS_ALT_SEPARATOR, BI_GRAM_POSITION_INCREMENTS_ALT_SEPARATOR, BI_GRAM_TYPES_ALT_SEPARATOR, true);
+        this.ShingleFilterTest("<SEP>", 2, 2, testToken, BiGramTokensAltSeparator, BiGramPositionIncrementsAltSeparator, BiGramTypesAltSeparator, true);
     }
 
     public virtual void TestBiGramFilterWithoutUnigramsAltSeparator()
     {
-        this.ShingleFilterTest("<SEP>", 2, 2, TEST_TOKEN, BI_GRAM_TOKENS_WITHOUT_UNIGRAMS_ALT_SEPARATOR, BI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_ALT_SEPARATOR, BI_GRAM_TYPES_WITHOUT_UNIGRAMS_ALT_SEPARATOR, false);
+        this.ShingleFilterTest("<SEP>", 2, 2, testToken, BiGramTokensWithoutUnigramsAltSeparator, BiGramPositionIncrementsWithoutUnigramsAltSeparator, BiGramTypesWithoutUnigramsAltSeparator, false);
     }
 
     public virtual void TestTriGramFilterAltSeparator()
     {
-        this.ShingleFilterTest("<SEP>", 2, 3, TEST_TOKEN, TRI_GRAM_TOKENS_ALT_SEPARATOR, TRI_GRAM_POSITION_INCREMENTS_ALT_SEPARATOR, TRI_GRAM_TYPES_ALT_SEPARATOR, true);
+        this.ShingleFilterTest("<SEP>", 2, 3, testToken, TriGramTokensAltSeparator, TriGramPositionIncrementsAltSeparator, TriGramTypesAltSeparator, true);
     }
 
     public virtual void TestTriGramFilterWithoutUnigramsAltSeparator()
     {
-        this.ShingleFilterTest("<SEP>", 2, 3, TEST_TOKEN, TRI_GRAM_TOKENS_WITHOUT_UNIGRAMS_ALT_SEPARATOR, TRI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS_ALT_SEPARATOR, TRI_GRAM_TYPES_WITHOUT_UNIGRAMS_ALT_SEPARATOR, false);
+        this.ShingleFilterTest("<SEP>", 2, 3, testToken, TriGramTokensWithoutUnigramsAltSeparator, TriGramPositionIncrementsWithoutUnigramsAltSeparator, TriGramTypesWithoutUnigramsAltSeparator, false);
     }
 
     public virtual void TestTriGramFilterNullSeparator()
     {
-        this.ShingleFilterTest(null, 2, 3, TEST_TOKEN, TRI_GRAM_TOKENS_NULL_SEPARATOR, TRI_GRAM_POSITION_INCREMENTS_NULL_SEPARATOR, TRI_GRAM_TYPES_NULL_SEPARATOR, true);
+        this.ShingleFilterTest(null, 2, 3, testToken, TriGramTokensNullSeparator, TriGramPositionIncrementsNullSeparator, TriGramTypesNullSeparator, true);
     }
 
     public virtual void TestPositionIncrementEqualToN()
     {
-        this.ShingleFilterTest(2, 3, TEST_TOKEN_POS_INCR_EQUAL_TO_N, TRI_GRAM_TOKENS_POS_INCR_EQUAL_TO_N, TRI_GRAM_POSITION_INCREMENTS_POS_INCR_EQUAL_TO_N, TRI_GRAM_TYPES_POS_INCR_EQUAL_TO_N, true);
+        this.ShingleFilterTest(2, 3, TestTokenPosIncrEqualToN, TriGramTokensPosIncrEqualToN, TriGramPositionIncrementsPosIncrEqualToN, TriGramTypesPosIncrEqualToN, true);
     }
 
     public virtual void TestPositionIncrementEqualToNWithoutUnigrams()
     {
-        this.ShingleFilterTest(2, 3, TEST_TOKEN_POS_INCR_EQUAL_TO_N, TRI_GRAM_TOKENS_POS_INCR_EQUAL_TO_N_WITHOUT_UNIGRAMS, TRI_GRAM_POSITION_INCREMENTS_POS_INCR_EQUAL_TO_N_WITHOUT_UNIGRAMS, TRI_GRAM_TYPES_POS_INCR_EQUAL_TO_N_WITHOUT_UNIGRAMS, false);
+        this.ShingleFilterTest(2, 3, TestTokenPosIncrEqualToN, TriGramTokensPosIncrEqualToNWithoutUnigrams, TriGramPositionIncrementsPosIncrEqualToNWithoutUnigrams, TriGramTypesPosIncrEqualToNWithoutUnigrams, false);
     }
 
     public virtual void TestPositionIncrementGreaterThanN()
     {
-        this.ShingleFilterTest(2, 3, TEST_TOKEN_POS_INCR_GREATER_THAN_N, TRI_GRAM_TOKENS_POS_INCR_GREATER_THAN_N, TRI_GRAM_POSITION_INCREMENTS_POS_INCR_GREATER_THAN_N, TRI_GRAM_TYPES_POS_INCR_GREATER_THAN_N, true);
+        this.ShingleFilterTest(2, 3, TestTokenPosIncrGreaterThanN, TriGramTokensPosIncrGreaterThanN, TriGramPositionIncrementsPosIncrGreaterThanN, TriGramTypesPosIncrGreaterThanN, true);
     }
 
     public virtual void TestPositionIncrementGreaterThanNWithoutUnigrams()
     {
-        this.ShingleFilterTest(2, 3, TEST_TOKEN_POS_INCR_GREATER_THAN_N, TRI_GRAM_TOKENS_POS_INCR_GREATER_THAN_N_WITHOUT_UNIGRAMS, TRI_GRAM_POSITION_INCREMENTS_POS_INCR_GREATER_THAN_N_WITHOUT_UNIGRAMS, TRI_GRAM_TYPES_POS_INCR_GREATER_THAN_N_WITHOUT_UNIGRAMS, false);
+        this.ShingleFilterTest(2, 3, TestTokenPosIncrGreaterThanN, TriGramTokensPosIncrGreaterThanNWithoutUnigrams, TriGramPositionIncrementsPosIncrGreaterThanNWithoutUnigrams, TriGramTypesPosIncrGreaterThanNWithoutUnigrams, false);
     }
 
     public virtual void TestReset()
@@ -1339,34 +1339,34 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         Tokenizer wsTokenizer = new WhitespaceTokenizer();
         wsTokenizer.SetReader(new StringReader("please divide this sentence"));
         TokenStream filter = new ShingleFilter(wsTokenizer, 2);
-        AssertTokenStreamContents(filter, new string[] { "please", "please divide", "divide", "divide this", "this", "this sentence", "sentence" }, new int[] { 0, 0, 7, 7, 14, 14, 19 }, new int[] { 6, 13, 13, 18, 18, 27, 27 }, new string[] { ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE }, new int[] { 1, 0, 1, 0, 1, 0, 1 });
+        AssertTokenStreamContents(filter, new string[] { "please", "please divide", "divide", "divide this", "this", "this sentence", "sentence" }, new int[] { 0, 0, 7, 7, 14, 14, 19 }, new int[] { 6, 13, 13, 18, 18, 27, 27 }, new string[] { ITypeAttribute.DefaultType, "shingle", ITypeAttribute.DefaultType, "shingle", ITypeAttribute.DefaultType, "shingle", ITypeAttribute.DefaultType }, new int[] { 1, 0, 1, 0, 1, 0, 1 });
         wsTokenizer.SetReader(new StringReader("please divide this sentence"));
-        AssertTokenStreamContents(filter, new string[] { "please", "please divide", "divide", "divide this", "this", "this sentence", "sentence" }, new int[] { 0, 0, 7, 7, 14, 14, 19 }, new int[] { 6, 13, 13, 18, 18, 27, 27 }, new string[] { ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE }, new int[] { 1, 0, 1, 0, 1, 0, 1 });
+        AssertTokenStreamContents(filter, new string[] { "please", "please divide", "divide", "divide this", "this", "this sentence", "sentence" }, new int[] { 0, 0, 7, 7, 14, 14, 19 }, new int[] { 6, 13, 13, 18, 18, 27, 27 }, new string[] { ITypeAttribute.DefaultType, "shingle", ITypeAttribute.DefaultType, "shingle", ITypeAttribute.DefaultType, "shingle", ITypeAttribute.DefaultType }, new int[] { 1, 0, 1, 0, 1, 0, 1 });
     }
 
     public virtual void TestOutputUnigramsIfNoShinglesSingleTokenCase()
     {
         // Single token input with outputUnigrams==false is the primary case where
         // enabling this option should alter program behavior.
-        this.ShingleFilterTest(2, 2, TEST_SINGLE_TOKEN, SINGLE_TOKEN, SINGLE_TOKEN_INCREMENTS, SINGLE_TOKEN_TYPES, false, true);
+        this.ShingleFilterTest(2, 2, TestSingleToken, SingleToken, SingleTokenIncrements, SingleTokenTypes, false, true);
     }
 
     public virtual void TestOutputUnigramsIfNoShinglesWithSimpleBigram()
     {
         // Here we expect the same result as with testBiGramFilter().
-        this.ShingleFilterTest(2, 2, TEST_TOKEN, BI_GRAM_TOKENS, BI_GRAM_POSITION_INCREMENTS, BI_GRAM_TYPES, true, true);
+        this.ShingleFilterTest(2, 2, testToken, BiGramTokens, BiGramPositionIncrements, BiGramTypes, true, true);
     }
 
     public virtual void TestOutputUnigramsIfNoShinglesWithSimpleUnigramlessBigram()
     {
         // Here we expect the same result as with testBiGramFilterWithoutUnigrams().
-        this.ShingleFilterTest(2, 2, TEST_TOKEN, BI_GRAM_TOKENS_WITHOUT_UNIGRAMS, BI_GRAM_POSITION_INCREMENTS_WITHOUT_UNIGRAMS, BI_GRAM_TYPES_WITHOUT_UNIGRAMS, false, true);
+        this.ShingleFilterTest(2, 2, testToken, BiGramTokensWithoutUnigrams, BiGramPositionIncrementsWithoutUnigrams, BiGramTypesWithoutUnigrams, false, true);
     }
 
     public virtual void TestOutputUnigramsIfNoShinglesWithMultipleInputTokens()
     {
         // Test when the minimum shingle size is greater than the number of input tokens
-        this.ShingleFilterTest(7, 7, TEST_TOKEN, TEST_TOKEN, UNIGRAM_ONLY_POSITION_INCREMENTS, UNIGRAM_ONLY_TYPES, false, true);
+        this.ShingleFilterTest(7, 7, testToken, testToken, UnigramOnlyPositionIncrements, UnigramOnlyTypes, false, true);
     }
 
     protected virtual void ShingleFilterTest(int maxSize, Token[] tokensToShingle, Token[] tokensToCompare, int[] positionIncrements, string[] types, bool outputUnigrams)
@@ -1434,7 +1434,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         Analyzer a = new AnonymousAnalyzer();
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
         a.Dispose();
     }
 
@@ -1442,7 +1442,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, new ShingleFilter(tokenizer));
         }
     }
@@ -1454,7 +1454,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
     {
         Random random = Random();
         Analyzer a = new AnonymousAnalyzer1();
-        CheckRandomData(random, a, 3 * RANDOM_MULTIPLIER, 8192);
+        CheckRandomData(random, a, 3 * RandomMultiplier, 8192);
         a.Dispose();
     }
 
@@ -1462,7 +1462,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false, IndexWriter.MAX_TERM_LENGTH / 2);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false, IndexWriter.MaxTermLength / 2);
             return new TokenStreamComponents(tokenizer, new ShingleFilter(tokenizer));
         }
     }
@@ -1574,7 +1574,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             ShingleFilter filter = new ShingleFilter(tokenizer, 4, 4);
             filter.SetOutputUnigrams(false);
             return new TokenStreamComponents(tokenizer, filter);
@@ -1585,7 +1585,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             ShingleFilter filter = new ShingleFilter(tokenizer, 2, 4);
             filter.SetOutputUnigrams(false);
             return new TokenStreamComponents(tokenizer, filter);
@@ -1596,7 +1596,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             ShingleFilter filter = new ShingleFilter(tokenizer, 3, 4);
             filter.SetOutputUnigrams(false);
             return new TokenStreamComponents(tokenizer, filter);
@@ -1607,7 +1607,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             ShingleFilter filter = new ShingleFilter(tokenizer, 3, 5);
             filter.SetOutputUnigrams(false);
             return new TokenStreamComponents(tokenizer, filter);

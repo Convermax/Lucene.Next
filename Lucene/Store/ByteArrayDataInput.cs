@@ -24,7 +24,7 @@ public sealed class ByteArrayDataInput : DataInput
 
     public ByteArrayDataInput()
     {
-        Reset(BytesRef.EMPTY_BYTES);
+        Reset(BytesRef.EmptyBytes);
     }
 
     public void Reset(byte[] bytes)
@@ -75,7 +75,7 @@ public sealed class ByteArrayDataInput : DataInput
     {
         try
         {
-            return (short)BitUtil.VH_LE_SHORT.Get(bytes, pos);
+            return (short)BitUtil.VhLeShort.Get(bytes, pos);
         }
         finally
         {
@@ -87,7 +87,7 @@ public sealed class ByteArrayDataInput : DataInput
     {
         try
         {
-            return (int)BitUtil.VH_LE_INT.Get(bytes, pos);
+            return (int)BitUtil.VhLeInt.Get(bytes, pos);
         }
         finally
         {
@@ -99,7 +99,7 @@ public sealed class ByteArrayDataInput : DataInput
     {
         try
         {
-            return (long)BitUtil.VH_LE_LONG.Get(bytes, pos);
+            return (long)BitUtil.VhLeLong.Get(bytes, pos);
         }
         finally
         {

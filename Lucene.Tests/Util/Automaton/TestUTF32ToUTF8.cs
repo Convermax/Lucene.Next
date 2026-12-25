@@ -12,7 +12,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         base.SetUp();
     }
 
-    private static readonly int MAX_UNICODE = 0x10FFFF;
+    private static readonly int MaxUnicode = 0x10FFFF;
     private bool Matches(ByteRunAutomaton a, int code)
     {
         char[] chars = Character.ToChars(code);
@@ -26,7 +26,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         // Verify correct ints are accepted
         int nonSurrogateCount;
         bool ovSurStart;
-        if (endCode < UnicodeUtil.UNI_SUR_HIGH_START || startCode > UnicodeUtil.UNI_SUR_LOW_END)
+        if (endCode < UnicodeUtil.UniSurHighStart || startCode > UnicodeUtil.UniSurLowEnd)
         {
             // no overlap w/ surrogates
             nonSurrogateCount = endCode - startCode + 1;
@@ -35,20 +35,20 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         else if (IsSurrogate(startCode))
         {
             // start of range overlaps surrogates
-            nonSurrogateCount = endCode - startCode + 1 - (UnicodeUtil.UNI_SUR_LOW_END - startCode + 1);
+            nonSurrogateCount = endCode - startCode + 1 - (UnicodeUtil.UniSurLowEnd - startCode + 1);
             ovSurStart = false;
         }
         else if (IsSurrogate(endCode))
         {
             // end of range overlaps surrogates
             ovSurStart = true;
-            nonSurrogateCount = endCode - startCode + 1 - (endCode - UnicodeUtil.UNI_SUR_HIGH_START + 1);
+            nonSurrogateCount = endCode - startCode + 1 - (endCode - UnicodeUtil.UniSurHighStart + 1);
         }
         else
         {
             // range completely subsumes surrogates
             ovSurStart = true;
-            nonSurrogateCount = endCode - startCode + 1 - (UnicodeUtil.UNI_SUR_LOW_END - UnicodeUtil.UNI_SUR_HIGH_START + 1);
+            nonSurrogateCount = endCode - startCode + 1 - (UnicodeUtil.UniSurLowEnd - UnicodeUtil.UniSurHighStart + 1);
         }
 
         if (Asserts.Enabled && !(nonSurrogateCount > 0))
@@ -60,11 +60,11 @@ public class TestUTF32ToUTF8 : LuceneTestCase
             {
                 if (ovSurStart)
                 {
-                    code = UnicodeUtil.UNI_SUR_LOW_END + 1 + (code - UnicodeUtil.UNI_SUR_HIGH_START);
+                    code = UnicodeUtil.UniSurLowEnd + 1 + (code - UnicodeUtil.UniSurHighStart);
                 }
                 else
                 {
-                    code = UnicodeUtil.UNI_SUR_LOW_END + 1 + (code - startCode);
+                    code = UnicodeUtil.UniSurLowEnd + 1 + (code - startCode);
                 }
             }
 
@@ -76,7 +76,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         }
 
         // Verify invalid ints are not accepted
-        int invalidRange = MAX_UNICODE - (endCode - startCode + 1);
+        int invalidRange = MaxUnicode - (endCode - startCode + 1);
         if (invalidRange > 0)
         {
             for (int iter = 0; iter < iters; iter++)
@@ -92,7 +92,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
                     code = x;
                 }
 
-                if ((code >= UnicodeUtil.UNI_SUR_HIGH_START && code <= UnicodeUtil.UNI_SUR_HIGH_END) || (code >= UnicodeUtil.UNI_SUR_LOW_START && code <= UnicodeUtil.UNI_SUR_LOW_END))
+                if ((code >= UnicodeUtil.UniSurHighStart && code <= UnicodeUtil.UniSurHighEnd) || (code >= UnicodeUtil.UniSurLowStart && code <= UnicodeUtil.UniSurLowEnd))
                 {
                     iter--;
                     continue;
@@ -116,13 +116,13 @@ public class TestUTF32ToUTF8 : LuceneTestCase
             case 2:
                 return TestUtil.NextInt(r, 2048, 65536);
             default:
-                return TestUtil.NextInt(r, 65536, 1 + MAX_UNICODE);
+                return TestUtil.NextInt(r, 65536, 1 + MaxUnicode);
         }
     }
 
     private static bool IsSurrogate(int code)
     {
-        return code >= UnicodeUtil.UNI_SUR_HIGH_START && code <= UnicodeUtil.UNI_SUR_LOW_END;
+        return code >= UnicodeUtil.UniSurHighStart && code <= UnicodeUtil.UniSurLowEnd;
     }
 
     public virtual void TestRandomRanges()
@@ -177,7 +177,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         RegExp re = new RegExp(".+ݵ");
         string input = "\ufadc�렋\U000a6868V\U000a6cc1��ݵ";
         Automaton automaton = re.ToAutomaton();
-        automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        automaton = Operations.Determinize(automaton, Operations.DefaultDeterminizeWorkLimit);
         CharacterRunAutomaton cra = new CharacterRunAutomaton(automaton);
         ByteRunAutomaton bra = new ByteRunAutomaton(automaton);
         AssertTrue(cra.Run(input));
@@ -191,7 +191,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         RegExp re = new RegExp("(\\鯺)*(.)*\\Ӕ");
         string input = "峽�닷3凗㚒\U000e43b3ն\U000c8862SщӔ";
         Automaton automaton = re.ToAutomaton();
-        automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        automaton = Operations.Determinize(automaton, Operations.DefaultDeterminizeWorkLimit);
         CharacterRunAutomaton cra = new CharacterRunAutomaton(automaton);
         ByteRunAutomaton bra = new ByteRunAutomaton(automaton);
         AssertTrue(cra.Run(input));
@@ -204,8 +204,8 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         int num = AtLeast(50);
         for (int i = 0; i < num; i++)
         {
-            Automaton automaton = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE).ToAutomaton();
-            automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+            Automaton automaton = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.None).ToAutomaton();
+            automaton = Operations.Determinize(automaton, Operations.DefaultDeterminizeWorkLimit);
             AssertAutomaton(automaton);
         }
     }

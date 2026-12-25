@@ -18,18 +18,18 @@ namespace Lucene.Internal.Vectorization;
 /// </summary>
 internal sealed class PanamaDocValuesRangeSupport : IDocValuesRangeSupport
 {
-    internal static readonly PanamaDocValuesRangeSupport INSTANCE = new PanamaDocValuesRangeSupport();
-    private static readonly VectorSpecies<long> LONG_SPECIES = LongVector.SPECIES_PREFERRED;
+    internal static readonly PanamaDocValuesRangeSupport Instance = new PanamaDocValuesRangeSupport();
+    private static readonly VectorSpecies<long> LongSpecies = LongVector.SPECIES_PREFERRED;
     private PanamaDocValuesRangeSupport()
     {
     }
 
     public void RangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
     {
-        int vectorLen = LONG_SPECIES.Length;
+        int vectorLen = LongSpecies.Length;
         // Scratch buffer for loading values before SIMD comparison
         long[] scratch = new long[vectorLen];
-        int loopBound = fromDoc + LONG_SPECIES.LoopBound(toDoc - fromDoc);
+        int loopBound = fromDoc + LongSpecies.LoopBound(toDoc - fromDoc);
         // SIMD loop: load vectorLen values into scratch, compare all at once
         for (int d = fromDoc; d < loopBound; d += vectorLen)
         {
@@ -38,7 +38,7 @@ internal sealed class PanamaDocValuesRangeSupport : IDocValuesRangeSupport
                 scratch[i] = values[d + i];
             }
 
-            LongVector v = LongVector.FromArray(LONG_SPECIES, scratch, 0);
+            LongVector v = LongVector.FromArray(LongSpecies, scratch, 0);
             VectorMask<long> inRange = v.Compare(VectorOperators.GE, minValue).And(v.Compare(VectorOperators.LE, maxValue));
             long maskBits = inRange.ToLong();
             if (maskBits != 0)
@@ -62,11 +62,11 @@ internal sealed class PanamaDocValuesRangeSupport : IDocValuesRangeSupport
     {
         if (!(cardinality > 0))
             throw new InvalidOperationException("cardinality must be positive: " + cardinality);
-        int vectorLen = LONG_SPECIES.Length;
+        int vectorLen = LongSpecies.Length;
         int docsPerVector = vectorLen / cardinality;
         if (docsPerVector == 0 || vectorLen % cardinality != 0)
         {
-            DefaultDocValuesRangeSupport.INSTANCE.SortedNumericRangeIntoBitSet(values, fromDoc, toDoc, cardinality, minValue, maxValue, bitSet, offset);
+            DefaultDocValuesRangeSupport.Instance.SortedNumericRangeIntoBitSet(values, fromDoc, toDoc, cardinality, minValue, maxValue, bitSet, offset);
             return;
         }
 
@@ -81,7 +81,7 @@ internal sealed class PanamaDocValuesRangeSupport : IDocValuesRangeSupport
                 scratch[lane] = values[valueOffset + lane];
             }
 
-            LongVector vector = LongVector.FromArray(LONG_SPECIES, scratch, 0);
+            LongVector vector = LongVector.FromArray(LongSpecies, scratch, 0);
             // Flat range check on all lanes. Equivalent to the scalar early-break on sorted values:
             // a value outside [min,max] that is >= min must be > max, so its lane stays unset, and
             // collapseToDocMask OR-reduces lanes per doc to match "any value in range" semantics.
@@ -93,7 +93,7 @@ internal sealed class PanamaDocValuesRangeSupport : IDocValuesRangeSupport
             }
         }
 
-        DefaultDocValuesRangeSupport.INSTANCE.SortedNumericRangeIntoBitSet(values, doc, toDoc, cardinality, minValue, maxValue, bitSet, offset);
+        DefaultDocValuesRangeSupport.Instance.SortedNumericRangeIntoBitSet(values, doc, toDoc, cardinality, minValue, maxValue, bitSet, offset);
     }
 
     private static long CollapseToDocMask(long valueMask, int cardinality, int docsPerVector)

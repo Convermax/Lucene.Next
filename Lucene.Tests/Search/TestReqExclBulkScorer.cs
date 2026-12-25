@@ -70,7 +70,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         IBits acceptDocs = Random().NextBoolean() ? null : acceptedDocs.AsReadOnlyBits();
         if (Random().NextBoolean())
         {
-            reqExcl.Score(new AnonymousLeafCollector(actualMatches), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
+            reqExcl.Score(new AnonymousLeafCollector(actualMatches), acceptDocs, 0, DocIdSetIterator.NoMoreDocs);
         }
         else
         {
@@ -225,9 +225,9 @@ public class TestReqExclBulkScorer : LuceneTestCase
         IBits acceptDocs = hasDelete ? accepted.AsReadOnlyBits() : null;
 
         BitSetIterator exclusion = new BitSetIterator(excluded, excluded.Cardinality());
-        ReqExclBulkScorer scorer = new ReqExclBulkScorer(new ConstantScoreBulkScorer(0F, ScoreMode.COMPLETE_NO_SCORES, new BitSetIterator(required, required.Cardinality())), exclusion, maxDoc);
+        ReqExclBulkScorer scorer = new ReqExclBulkScorer(new ConstantScoreBulkScorer(0F, ScoreMode.CompleteNoScores, new BitSetIterator(required, required.Cardinality())), exclusion, maxDoc);
         FixedBitSet actual = new FixedBitSet(maxDoc);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new AnonymousLeafCollector2(actual), acceptDocs, 0, maxDoc));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.Score(new AnonymousLeafCollector2(actual), acceptDocs, 0, maxDoc));
 
         AssertArrayEquals(expected.GetBits(), actual.GetBits());
     }
@@ -270,9 +270,9 @@ public class TestReqExclBulkScorer : LuceneTestCase
         }
 
         BitSetIterator exclusion = new BitSetIterator(excluded, excluded.Cardinality());
-        ReqExclBulkScorer scorer = new ReqExclBulkScorer(new ConstantScoreBulkScorer(0F, ScoreMode.COMPLETE_NO_SCORES, DocIdSetIterator.All(maxDoc)), exclusion, maxDoc);
+        ReqExclBulkScorer scorer = new ReqExclBulkScorer(new ConstantScoreBulkScorer(0F, ScoreMode.CompleteNoScores, DocIdSetIterator.All(maxDoc)), exclusion, maxDoc);
         FixedBitSet collected = new FixedBitSet(maxDoc);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new AnonymousLeafCollector3(collected), accepted != null ? accepted.AsReadOnlyBits() : null, 0, maxDoc));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.Score(new AnonymousLeafCollector3(collected), accepted != null ? accepted.AsReadOnlyBits() : null, 0, maxDoc));
 
         AssertArrayEquals(expected.GetBits(), collected.GetBits());
     }

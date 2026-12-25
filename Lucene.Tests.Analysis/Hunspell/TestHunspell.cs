@@ -1,5 +1,4 @@
 using System.Text;
-using static Lucene.Analysis.Hunspell.TimeoutPolicy;
 
 namespace Lucene.Analysis.Hunspell;
 
@@ -16,7 +15,7 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
             }
         };
         Dictionary dictionary = LoadDictionary(false, "simple.aff", "simple.dic");
-        Hunspell hunspell = new Hunspell(dictionary, NO_TIMEOUT, checkCanceled);
+        Hunspell hunspell = new Hunspell(dictionary, TimeoutPolicy.NoTimeout, checkCanceled);
         AssertTrue(hunspell.Spell("apache"));
         AssertEquals(Collections.SingletonList("apach"), hunspell.Suggest("apac"));
         canceled.Set(true);
@@ -28,7 +27,7 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
     {
         Dictionary dictionary = LoadDictionary(false, "simple.aff", "simple.dic");
         IList<string> expected = new List<string> { "apach" };
-        AssertEquals(expected, new Hunspell(dictionary, NO_TIMEOUT, () =>
+        AssertEquals(expected, new Hunspell(dictionary, TimeoutPolicy.NoTimeout, () =>
         {
         }).Suggest("apac"));
         AtomicInt32 counter = new AtomicInt32();
@@ -40,9 +39,9 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
                 throw new SuggestionTimeoutException(msg, null);
             }
         };
-        Hunspell hunspell = new Hunspell(dictionary, RETURN_PARTIAL_RESULT, checkCanceled);
+        Hunspell hunspell = new Hunspell(dictionary, TimeoutPolicy.ReturnPartialResult, checkCanceled);
         // pass a long timeout so that slower CI servers are more predictable.
-        AssertEquals(expected, hunspell.Suggest("apac", TimeUnit.DAYS.ToMillis(1)));
+        AssertEquals(expected, hunspell.Suggest("apac", TimeUnit.Days.ToMillis(1)));
         counter.Set(0);
         var e = AssertThrows<SuggestionTimeoutException>(typeof(SuggestionTimeoutException), () => new Suggester(dictionary).SuggestNoTimeout("apac", checkCanceled));
         AssertEquals(expected, e.GetPartialResult());
@@ -54,18 +53,18 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
         int timeLimitMs = 10;
         Dictionary dictionary = LoadDictionary(false, "timelimit.aff", "simple.dic");
         string word = "qazwsxedcrfvtgbyhnujm";
-        Hunspell incomplete = new Hunspell(dictionary, RETURN_PARTIAL_RESULT, () =>
+        Hunspell incomplete = new Hunspell(dictionary, TimeoutPolicy.ReturnPartialResult, () =>
         {
         });
         AssertFalse(incomplete.Spell(word));
         AssertEquals(Collections.EmptyList<string>(), incomplete.Suggest(word, timeLimitMs));
-        Hunspell throwing = new Hunspell(dictionary, THROW_EXCEPTION, () =>
+        Hunspell throwing = new Hunspell(dictionary, TimeoutPolicy.ThrowException, () =>
         {
         });
         AssertFalse(throwing.Spell(word));
         SuggestionTimeoutException exception = AssertThrows<SuggestionTimeoutException>(typeof(SuggestionTimeoutException), () => throwing.Suggest(word, timeLimitMs));
         AssertEquals(Collections.EmptyList<string>(), exception.GetPartialResult());
-        Hunspell noLimit = new Hunspell(dictionary, NO_TIMEOUT, () =>
+        Hunspell noLimit = new Hunspell(dictionary, TimeoutPolicy.NoTimeout, () =>
         {
         });
         AssertEquals(Collections.EmptyList<string>(), noLimit.Suggest(word.Substring(0, 5), timeLimitMs));
@@ -135,7 +134,7 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
 
     private static Hunspell LoadNoTimeout(Dictionary dictionary)
     {
-        return new Hunspell(dictionary, TimeoutPolicy.NO_TIMEOUT, () =>
+        return new Hunspell(dictionary, TimeoutPolicy.NoTimeout, () =>
         {
         });
     }

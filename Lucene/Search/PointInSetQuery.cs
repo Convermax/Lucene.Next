@@ -19,7 +19,7 @@ namespace Lucene.Search;
 /// <seealso cref="PointValues"/>
 public abstract class PointInSetQuery : Query, IAccountable
 {
-    protected static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(PointInSetQuery));
+    protected static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(PointInSetQuery));
     // A little bit overkill for us, since all of our "terms" are always in the same field:
     internal readonly PrefixCodedTerms sortedPackedPoints;
     internal readonly int sortedPackedPointsHashCode;
@@ -45,15 +45,15 @@ public abstract class PointInSetQuery : Query, IAccountable
     protected PointInSetQuery(string field, int numDims, int bytesPerDim, Stream packedPoints)
     {
         this.field = field;
-        if (bytesPerDim < 1 || bytesPerDim > PointValues.MAX_NUM_BYTES)
+        if (bytesPerDim < 1 || bytesPerDim > PointValues.MaxNumBytes)
         {
-            throw new ArgumentException("bytesPerDim must be > 0 and <= " + PointValues.MAX_NUM_BYTES + "; got " + bytesPerDim);
+            throw new ArgumentException("bytesPerDim must be > 0 and <= " + PointValues.MaxNumBytes + "; got " + bytesPerDim);
         }
 
         this.bytesPerDim = bytesPerDim;
-        if (numDims < 1 || numDims > PointValues.MAX_INDEX_DIMENSIONS)
+        if (numDims < 1 || numDims > PointValues.MaxIndexDimensions)
         {
-            throw new ArgumentException("numDims must be > 0 and <= " + PointValues.MAX_INDEX_DIMENSIONS + "; got " + numDims);
+            throw new ArgumentException("numDims must be > 0 and <= " + PointValues.MaxIndexDimensions + "; got " + numDims);
         }
 
         this.numDims = numDims;
@@ -108,7 +108,7 @@ public abstract class PointInSetQuery : Query, IAccountable
             Array.Copy(max.bytes, max.offset, upperPoint, 0, max.length);
         }
 
-        ramBytesUsed = BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(field) + RamUsageEstimator.SizeOfObject(sortedPackedPoints) + RamUsageEstimator.SizeOfObject(lowerPoint) + RamUsageEstimator.SizeOfObject(upperPoint);
+        ramBytesUsed = BaseRamBytes + RamUsageEstimator.SizeOfObject(field) + RamUsageEstimator.SizeOfObject(sortedPackedPoints) + RamUsageEstimator.SizeOfObject(lowerPoint) + RamUsageEstimator.SizeOfObject(upperPoint);
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -382,7 +382,7 @@ public abstract class PointInSetQuery : Query, IAccountable
                 if (cmpMax > 0)
                 {
                     // query point is after the end of this cell
-                    return Relation.CELL_OUTSIDE_QUERY;
+                    return Relation.CellOutsideQuery;
                 }
 
                 if (cmpMin == 0 && cmpMax == 0)
@@ -390,16 +390,16 @@ public abstract class PointInSetQuery : Query, IAccountable
                     // NOTE: we only hit this if we are on a cell whose min and max values are exactly equal
                     // to our point,
                     // which can easily happen if many (> 512) docs share this one value
-                    return Relation.CELL_INSIDE_QUERY;
+                    return Relation.CellInsideQuery;
                 }
                 else
                 {
-                    return Relation.CELL_CROSSES_QUERY;
+                    return Relation.CellCrossesQuery;
                 }
             }
 
             // We exhausted all points in the query:
-            return Relation.CELL_OUTSIDE_QUERY;
+            return Relation.CellOutsideQuery;
         }
 
         private readonly PointInSetQuery pclass;
@@ -477,13 +477,13 @@ public abstract class PointInSetQuery : Query, IAccountable
                 int cmpMin = comparator(minPackedValue, offset, pointBytes, offset);
                 if (cmpMin > 0)
                 {
-                    return Relation.CELL_OUTSIDE_QUERY;
+                    return Relation.CellOutsideQuery;
                 }
 
                 int cmpMax = comparator(maxPackedValue, offset, pointBytes, offset);
                 if (cmpMax < 0)
                 {
-                    return Relation.CELL_OUTSIDE_QUERY;
+                    return Relation.CellOutsideQuery;
                 }
 
                 if (cmpMin != 0 || cmpMax != 0)
@@ -494,14 +494,14 @@ public abstract class PointInSetQuery : Query, IAccountable
 
             if (crosses)
             {
-                return Relation.CELL_CROSSES_QUERY;
+                return Relation.CellCrossesQuery;
             }
             else
             {
                 // NOTE: we only hit this if we are on a cell whose min and max values are exactly equal to
                 // our point,
                 // which can easily happen if many docs share this one value
-                return Relation.CELL_INSIDE_QUERY;
+                return Relation.CellInsideQuery;
             }
         }
 

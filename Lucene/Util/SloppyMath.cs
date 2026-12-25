@@ -32,7 +32,7 @@ public class SloppyMath
     /// <returns>distance in meters.</returns>
     public static double HaversinMeters(double sortKey)
     {
-        return TO_METERS * 2 * Asin(Math.Min(1, Math.Sqrt(sortKey * 0.5)));
+        return ToMeters * 2 * Asin(Math.Min(1, Math.Sqrt(sortKey * 0.5)));
     }
 
     /// <summary>
@@ -75,22 +75,22 @@ public class SloppyMath
             a = -a;
         }
 
-        if (a > SIN_COS_MAX_VALUE_FOR_INT_MODULO)
+        if (a > SinCosMaxValueForIntModulo)
         {
             return Math.Cos(a);
         }
 
         // index: possibly outside tables range.
-        int index = (int)(a * SIN_COS_INDEXER + 0.5);
-        double delta = (a - index * SIN_COS_DELTA_HI) - index * SIN_COS_DELTA_LO;
+        int index = (int)(a * SinCosIndexer + 0.5);
+        double delta = (a - index * SinCosDeltaHi) - index * SinCosDeltaLo;
         // Making sure index is within tables range.
         // Last value of each table is the same than first, so we ignore it (tabs size minus one) for
         // modulo.
-        // index % (SIN_COS_TABS_SIZE-1)
-        index &= (SIN_COS_TABS_SIZE - 2);
+        // index % (SinCosTabsSize-1)
+        index &= (SinCosTabsSize - 2);
         double indexCos = cosTab[index];
         double indexSin = sinTab[index];
-        return indexCos + delta * (-indexSin + delta * (-indexCos * ONE_DIV_F2 + delta * (indexSin * ONE_DIV_F3 + delta * indexCos * ONE_DIV_F4)));
+        return indexCos + delta * (-indexSin + delta * (-indexCos * OneDivF2 + delta * (indexSin * OneDivF3 + delta * indexCos * OneDivF4)));
     }
 
     // because asin(-x) = -asin(x), asin(x) only needs to be computed on [0,1].
@@ -128,25 +128,25 @@ public class SloppyMath
             negateResult = false;
         }
 
-        if (a <= ASIN_MAX_VALUE_FOR_TABS)
+        if (a <= AsinMaxValueForTabs)
         {
-            int index = (int)(a * ASIN_INDEXER + 0.5);
-            double delta = a - index * ASIN_DELTA;
+            int index = (int)(a * AsinIndexer + 0.5);
+            double delta = a - index * AsinDelta;
             double result = asinTab[index] + delta * (asinDer1DivF1Tab[index] + delta * (asinDer2DivF2Tab[index] + delta * (asinDer3DivF3Tab[index] + delta * asinDer4DivF4Tab[index])));
             return negateResult ? -result : result;
         }
         else
         {
-            // value > ASIN_MAX_VALUE_FOR_TABS, or value is NaN
+            // value > AsinMaxValueForTabs, or value is NaN
             // This part is derived from fdlibm.
             if (a < 1.0)
             {
                 double t = (1.0 - a) * 0.5;
-                double p = t * (ASIN_PS0 + t * (ASIN_PS1 + t * (ASIN_PS2 + t * (ASIN_PS3 + t * (ASIN_PS4 + t * ASIN_PS5)))));
-                double q = 1.0 + t * (ASIN_QS1 + t * (ASIN_QS2 + t * (ASIN_QS3 + t * ASIN_QS4)));
+                double p = t * (AsinPs0 + t * (AsinPs1 + t * (AsinPs2 + t * (AsinPs3 + t * (AsinPs4 + t * AsinPs5)))));
+                double q = 1.0 + t * (AsinQs1 + t * (AsinQs2 + t * (AsinQs3 + t * AsinQs4)));
                 double s = Math.Sqrt(t);
                 double z = s + s * (p / q);
-                double result = ASIN_PIO2_HI - ((z + z) - ASIN_PIO2_LO);
+                double result = AsinPio2Hi - ((z + z) - AsinPio2Lo);
                 return negateResult ? -result : result;
             }
             else
@@ -167,7 +167,7 @@ public class SloppyMath
     // some sloppyish stuff, do we really need this to be done in a sloppy way?
     // unless it is performance sensitive, we should try to remove.
     // This is performance sensitive, check SloppySinBenchmark and RectangleBenchmark
-    private static readonly double PIO2 = Math.PI / 2D;
+    private static readonly double Pio2 = Math.PI / 2D;
     /// <summary>
     /// <para>
     /// Returns the trigonometric sine of an angle converted as a cos operation.
@@ -190,82 +190,82 @@ public class SloppyMath
     /// <remarks>See <c>Math.Sin(double)</c></remarks>
     public static double Sin(double a)
     {
-        return Cos(a - PIO2);
+        return Cos(a - Pio2);
     }
 
     // Earth's mean radius, in meters and kilometers; see
     // http://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf
     // equatorial radius
-    private static readonly double TO_METERS = 6371008.7714D;
+    private static readonly double ToMeters = 6371008.7714D;
     // cos/asin
-    private static readonly double ONE_DIV_F2 = 1d / 2;
-    private static readonly double ONE_DIV_F3 = 1d / 6;
-    private static readonly double ONE_DIV_F4 = 1d / 24;
+    private static readonly double OneDivF2 = 1d / 2;
+    private static readonly double OneDivF3 = 1d / 6;
+    private static readonly double OneDivF4 = 1d / 24;
     // 1.57079632673412561417e+00 first 33 bits of pi/2
-    private static readonly double PIO2_HI = BitConverter.Int64BitsToDouble(0x3FF921FB54400000L);
-    // 6.07710050650619224932e-11 pi/2 - PIO2_HI
-    private static readonly double PIO2_LO = BitConverter.Int64BitsToDouble(0x3DD0B4611A626331);
-    private static readonly double TWOPI_HI = 4d * PIO2_HI;
-    private static readonly double TWOPI_LO = 4d * PIO2_LO;
-    private static readonly int SIN_COS_TABS_SIZE = (1 << 11) + 1;
-    private static readonly double SIN_COS_DELTA_HI = TWOPI_HI / (SIN_COS_TABS_SIZE - 1);
-    private static readonly double SIN_COS_DELTA_LO = TWOPI_LO / (SIN_COS_TABS_SIZE - 1);
-    private static readonly double SIN_COS_INDEXER = 1d / (SIN_COS_DELTA_HI + SIN_COS_DELTA_LO);
-    private static readonly double[] sinTab = new double[SIN_COS_TABS_SIZE];
-    private static readonly double[] cosTab = new double[SIN_COS_TABS_SIZE];
+    private static readonly double Pio2Hi = BitConverter.Int64BitsToDouble(0x3FF921FB54400000L);
+    // 6.07710050650619224932e-11 pi/2 - Pio2Hi
+    private static readonly double Pio2Lo = BitConverter.Int64BitsToDouble(0x3DD0B4611A626331);
+    private static readonly double TwopiHi = 4d * Pio2Hi;
+    private static readonly double TwopiLo = 4d * Pio2Lo;
+    private static readonly int SinCosTabsSize = (1 << 11) + 1;
+    private static readonly double SinCosDeltaHi = TwopiHi / (SinCosTabsSize - 1);
+    private static readonly double SinCosDeltaLo = TwopiLo / (SinCosTabsSize - 1);
+    private static readonly double SinCosIndexer = 1d / (SinCosDeltaHi + SinCosDeltaLo);
+    private static readonly double[] sinTab = new double[SinCosTabsSize];
+    private static readonly double[] cosTab = new double[SinCosTabsSize];
     // Max abs value for fast modulo, above which we use regular angle normalization.
-    // This value must be < (int.MaxValue / SIN_COS_INDEXER), to stay in range of int type.
+    // This value must be < (int.MaxValue / SinCosIndexer), to stay in range of int type.
     // The higher it is, the higher the error, but also the faster it is for lower values.
-    // If you set it to ((int.MaxValue / SIN_COS_INDEXER) * 0.99), worse accuracy on double range
+    // If you set it to ((int.MaxValue / SinCosIndexer) * 0.99), worse accuracy on double range
     // is about 1e-10.
-    internal static readonly double SIN_COS_MAX_VALUE_FOR_INT_MODULO = ((int.MaxValue >> 9) / SIN_COS_INDEXER) * 0.99;
+    internal static readonly double SinCosMaxValueForIntModulo = ((int.MaxValue >> 9) / SinCosIndexer) * 0.99;
     // Supposed to be >= sin(77.2deg), as fdlibm code is supposed to work with values > 0.975,
     // but seems to work well enough as long as value >= sin(25deg).
-    private static readonly double ASIN_MAX_VALUE_FOR_TABS = StrictMath.Sin(MathUtils.ToRadians(73.0));
-    private static readonly int ASIN_TABS_SIZE = (1 << 13) + 1;
-    private static readonly double ASIN_DELTA = ASIN_MAX_VALUE_FOR_TABS / (ASIN_TABS_SIZE - 1);
-    private static readonly double ASIN_INDEXER = 1d / ASIN_DELTA;
-    private static readonly double[] asinTab = new double[ASIN_TABS_SIZE];
-    private static readonly double[] asinDer1DivF1Tab = new double[ASIN_TABS_SIZE];
-    private static readonly double[] asinDer2DivF2Tab = new double[ASIN_TABS_SIZE];
-    private static readonly double[] asinDer3DivF3Tab = new double[ASIN_TABS_SIZE];
-    private static readonly double[] asinDer4DivF4Tab = new double[ASIN_TABS_SIZE];
+    private static readonly double AsinMaxValueForTabs = StrictMath.Sin(MathUtils.ToRadians(73.0));
+    private static readonly int AsinTabsSize = (1 << 13) + 1;
+    private static readonly double AsinDelta = AsinMaxValueForTabs / (AsinTabsSize - 1);
+    private static readonly double AsinIndexer = 1d / AsinDelta;
+    private static readonly double[] asinTab = new double[AsinTabsSize];
+    private static readonly double[] asinDer1DivF1Tab = new double[AsinTabsSize];
+    private static readonly double[] asinDer2DivF2Tab = new double[AsinTabsSize];
+    private static readonly double[] asinDer3DivF3Tab = new double[AsinTabsSize];
+    private static readonly double[] asinDer4DivF4Tab = new double[AsinTabsSize];
     // 1.57079632679489655800e+00
-    private static readonly double ASIN_PIO2_HI = BitConverter.Int64BitsToDouble(0x3FF921FB54442D18L);
+    private static readonly double AsinPio2Hi = BitConverter.Int64BitsToDouble(0x3FF921FB54442D18L);
     // 6.12323399573676603587e-17
-    private static readonly double ASIN_PIO2_LO = BitConverter.Int64BitsToDouble(0x3C91A62633145C07L);
+    private static readonly double AsinPio2Lo = BitConverter.Int64BitsToDouble(0x3C91A62633145C07L);
     //  1.66666666666666657415e-01
-    private static readonly double ASIN_PS0 = BitConverter.Int64BitsToDouble(0x3fc5555555555555L);
+    private static readonly double AsinPs0 = BitConverter.Int64BitsToDouble(0x3fc5555555555555L);
     // -3.25565818622400915405e-01
-    private static readonly double ASIN_PS1 = BitConverter.Int64BitsToDouble(unchecked((long)0xbfd4d61203eb6f7dL));
+    private static readonly double AsinPs1 = BitConverter.Int64BitsToDouble(unchecked((long)0xbfd4d61203eb6f7dL));
     //  2.01212532134862925881e-01
-    private static readonly double ASIN_PS2 = BitConverter.Int64BitsToDouble(0x3fc9c1550e884455L);
+    private static readonly double AsinPs2 = BitConverter.Int64BitsToDouble(0x3fc9c1550e884455L);
     // -4.00555345006794114027e-02
-    private static readonly double ASIN_PS3 = BitConverter.Int64BitsToDouble(unchecked((long)0xbfa48228b5688f3bL));
+    private static readonly double AsinPs3 = BitConverter.Int64BitsToDouble(unchecked((long)0xbfa48228b5688f3bL));
     //  7.91534994289814532176e-04
-    private static readonly double ASIN_PS4 = BitConverter.Int64BitsToDouble(0x3f49efe07501b288L);
+    private static readonly double AsinPs4 = BitConverter.Int64BitsToDouble(0x3f49efe07501b288L);
     //  3.47933107596021167570e-05
-    private static readonly double ASIN_PS5 = BitConverter.Int64BitsToDouble(0x3f023de10dfdf709L);
+    private static readonly double AsinPs5 = BitConverter.Int64BitsToDouble(0x3f023de10dfdf709L);
     // -2.40339491173441421878e+00
-    private static readonly double ASIN_QS1 = BitConverter.Int64BitsToDouble(unchecked((long)0xc0033a271c8a2d4bL));
+    private static readonly double AsinQs1 = BitConverter.Int64BitsToDouble(unchecked((long)0xc0033a271c8a2d4bL));
     //  2.02094576023350569471e+00
-    private static readonly double ASIN_QS2 = BitConverter.Int64BitsToDouble(0x40002ae59c598ac8L);
+    private static readonly double AsinQs2 = BitConverter.Int64BitsToDouble(0x40002ae59c598ac8L);
     // -6.88283971605453293030e-01
-    private static readonly double ASIN_QS3 = BitConverter.Int64BitsToDouble(unchecked((long)0xbfe6066c1b8d0159L));
+    private static readonly double AsinQs3 = BitConverter.Int64BitsToDouble(unchecked((long)0xbfe6066c1b8d0159L));
     //  7.70381505559019352791e-02
-    private static readonly double ASIN_QS4 = BitConverter.Int64BitsToDouble(0x3fb3b8c5b12e9282L);
+    private static readonly double AsinQs4 = BitConverter.Int64BitsToDouble(0x3fb3b8c5b12e9282L);
     /* Initializes look-up tables. */
     static SloppyMath()
     {
         // sin and cos
-        int SIN_COS_PI_INDEX = (SIN_COS_TABS_SIZE - 1) / 2;
+        int SIN_COS_PI_INDEX = (SinCosTabsSize - 1) / 2;
         int SIN_COS_PI_MUL_2_INDEX = 2 * SIN_COS_PI_INDEX;
         int SIN_COS_PI_MUL_0_5_INDEX = SIN_COS_PI_INDEX / 2;
         int SIN_COS_PI_MUL_1_5_INDEX = 3 * SIN_COS_PI_INDEX / 2;
-        for (int i = 0; i < SIN_COS_TABS_SIZE; i++)
+        for (int i = 0; i < SinCosTabsSize; i++)
         {
             // angle: in [0,2*PI].
-            double angle = i * SIN_COS_DELTA_HI + i * SIN_COS_DELTA_LO;
+            double angle = i * SinCosDeltaHi + i * SinCosDeltaLo;
             double sinAngle = StrictMath.Sin(angle);
             double cosAngle = StrictMath.Cos(angle);
             // For indexes corresponding to null cosine or sine, we make sure the value is zero
@@ -292,10 +292,10 @@ public class SloppyMath
         }
 
         // asin
-        for (int i = 0; i < ASIN_TABS_SIZE; i++)
+        for (int i = 0; i < AsinTabsSize; i++)
         {
-            // x: in [0,ASIN_MAX_VALUE_FOR_TABS].
-            double x = i * ASIN_DELTA;
+            // x: in [0,AsinMaxValueForTabs].
+            double x = i * AsinDelta;
             asinTab[i] = StrictMath.Asin(x);
             double oneMinusXSqInv = 1.0 / (1 - x * x);
             double oneMinusXSqInv0_5 = StrictMath.Sqrt(oneMinusXSqInv);
@@ -303,9 +303,9 @@ public class SloppyMath
             double oneMinusXSqInv2_5 = oneMinusXSqInv1_5 * oneMinusXSqInv;
             double oneMinusXSqInv3_5 = oneMinusXSqInv2_5 * oneMinusXSqInv;
             asinDer1DivF1Tab[i] = oneMinusXSqInv0_5;
-            asinDer2DivF2Tab[i] = (x * oneMinusXSqInv1_5) * ONE_DIV_F2;
-            asinDer3DivF3Tab[i] = ((1d + 2d * x * x) * oneMinusXSqInv2_5) * ONE_DIV_F3;
-            asinDer4DivF4Tab[i] = ((5d + 2d * x * (2d + x * (5d - 2d * x))) * oneMinusXSqInv3_5) * ONE_DIV_F4;
+            asinDer2DivF2Tab[i] = (x * oneMinusXSqInv1_5) * OneDivF2;
+            asinDer3DivF3Tab[i] = ((1d + 2d * x * x) * oneMinusXSqInv2_5) * OneDivF3;
+            asinDer4DivF4Tab[i] = ((5d + 2d * x * (2d + x * (5d - 2d * x))) * oneMinusXSqInv3_5) * OneDivF4;
         }
     }
 }

@@ -167,7 +167,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
     public virtual void TestRandom()
     {
         Analyzer analyzer = new AnonymousAnalyzer(this);
-        int numRounds = RANDOM_MULTIPLIER * 1000;
+        int numRounds = RandomMultiplier * 1000;
         CheckRandomData(Random(), analyzer, numRounds);
         analyzer.Dispose();
     }
@@ -176,7 +176,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
@@ -210,7 +210,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
@@ -244,7 +244,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
@@ -288,7 +288,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
         int numIterations = AtLeast(3);
         for (int iter = 0; iter < numIterations; iter++)
         {
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST iter=" + iter);
             }
@@ -297,7 +297,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             Dictionary<string, string> map = new Dictionary<string, string>();
             NormalizeCharMap.Builder builder = new NormalizeCharMap.Builder();
             int numMappings = AtLeast(5);
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  mappings:");
             }
@@ -310,7 +310,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                     string value = TestUtil.RandomSimpleString(random);
                     map.Put(key, value);
                     builder.Add(key, value);
-                    if (VERBOSE)
+                    if (Verbose)
                     {
                         JavaSystem.Out.Println("    " + key + " -> " + value);
                     }
@@ -318,7 +318,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             }
 
             NormalizeCharMap charMap = builder.Build();
-            if (VERBOSE)
+            if (Verbose)
             {
                 JavaSystem.Out.Println("  test random documents...");
             }
@@ -326,7 +326,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             for (int iter2 = 0; iter2 < 100; iter2++)
             {
                 string content = TestUtil.RandomSimpleStringRange(random, 'a', endLetter, AtLeast(1000));
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Println("  content=" + content);
                 }
@@ -374,7 +374,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                     if (matchLen != -1)
                     {
                         // We found a match here!
-                        if (VERBOSE)
+                        if (Verbose)
                         {
                             JavaSystem.Out.Println("    match=" + content.Substring(charIdx, matchLen) + " @ off=" + charIdx + " repl=" + matchRepl);
                         }
@@ -419,7 +419,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                 }
 
                 string expected = output.ToString();
-                if (VERBOSE)
+                if (Verbose)
                 {
                     JavaSystem.Out.Print("    expected:");
                     for (int charIdx2 = 0; charIdx2 < expected.Length; charIdx2++)

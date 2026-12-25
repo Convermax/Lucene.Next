@@ -22,11 +22,11 @@ public class SortedNumericSelector
         /// <summary>
         /// Selects the minimum value in the set
         /// </summary>
-        MIN,
+        Min,
         /// <summary>
         /// Selects the maximum value in the set
         /// </summary>
-        MAX // TODO: we could do MEDIAN in constant time (at most 2 lookups)
+        Max // TODO: we could do MEDIAN in constant time (at most 2 lookups)
     }
 
     /// <summary>
@@ -35,7 +35,7 @@ public class SortedNumericSelector
     /// </summary>
     public static NumericDocValues Wrap(SortedNumericDocValues sortedNumeric, Type selector, SortFieldType numericType)
     {
-        if (numericType != SortFieldType.INT && numericType != SortFieldType.LONG && numericType != SortFieldType.FLOAT && numericType != SortFieldType.DOUBLE)
+        if (numericType != SortFieldType.Int && numericType != SortFieldType.Long && numericType != SortFieldType.Float && numericType != SortFieldType.Double)
         {
             throw new ArgumentException("numericType must be a numeric type");
         }
@@ -53,10 +53,10 @@ public class SortedNumericSelector
         {
             switch (selector)
             {
-                case Type.MIN:
+                case Type.Min:
                     view = new MinValue(sortedNumeric);
                     break;
-                case Type.MAX:
+                case Type.Max:
                     view = new MaxValue(sortedNumeric);
                     break;
                 default:
@@ -67,18 +67,18 @@ public class SortedNumericSelector
         // undo the numericutils sortability
         switch (numericType)
         {
-            case SortFieldType.FLOAT:
+            case SortFieldType.Float:
                 return new AnonymousFilterNumericDocValues(view);
-            case SortFieldType.DOUBLE:
+            case SortFieldType.Double:
                 return new AnonymousFilterNumericDocValues1(view);
-            case SortFieldType.INT:
-            case SortFieldType.LONG:
-            case SortFieldType.CUSTOM:
-            case SortFieldType.DOC:
-            case SortFieldType.REWRITEABLE:
-            case SortFieldType.STRING:
-            case SortFieldType.STRING_VAL:
-            case SortFieldType.SCORE:
+            case SortFieldType.Int:
+            case SortFieldType.Long:
+            case SortFieldType.Custom:
+            case SortFieldType.Doc:
+            case SortFieldType.Rewriteable:
+            case SortFieldType.String:
+            case SortFieldType.StringVal:
+            case SortFieldType.Score:
             default:
                 return view;
         }
@@ -128,7 +128,7 @@ public class SortedNumericSelector
         public override int NextDoc()
         {
             int docID = @in.NextDoc();
-            if (docID != NO_MORE_DOCS)
+            if (docID != NoMoreDocs)
             {
                 value = @in.NextValue();
             }
@@ -139,7 +139,7 @@ public class SortedNumericSelector
         public override int Advance(int target)
         {
             int docID = @in.Advance(target);
-            if (docID != NO_MORE_DOCS)
+            if (docID != NoMoreDocs)
             {
                 value = @in.NextValue();
             }
@@ -198,7 +198,7 @@ public class SortedNumericSelector
         public override int NextDoc()
         {
             int docID = @in.NextDoc();
-            if (docID != NO_MORE_DOCS)
+            if (docID != NoMoreDocs)
             {
                 SetValue();
             }
@@ -209,7 +209,7 @@ public class SortedNumericSelector
         public override int Advance(int target)
         {
             int docID = @in.Advance(target);
-            if (docID != NO_MORE_DOCS)
+            if (docID != NoMoreDocs)
             {
                 SetValue();
             }

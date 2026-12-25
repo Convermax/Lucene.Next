@@ -29,7 +29,7 @@ public abstract class StopwordAnalyzerBase : Analyzer
     protected StopwordAnalyzerBase(CharArraySet stopwords)
     {
         // analyzers should use char array set for stopwords!
-        this.stopwords = stopwords == null ? CharArraySet.EMPTY_SET : CharArraySet.UnmodifiableSet(CharArraySet.Copy(stopwords));
+        this.stopwords = stopwords == null ? CharArraySet.EmptySet : CharArraySet.UnmodifiableSet(CharArraySet.Copy(stopwords));
     }
 
     /// <summary>

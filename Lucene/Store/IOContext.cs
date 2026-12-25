@@ -24,27 +24,27 @@ public interface IOContext
     /// information on how the file is to be used.
     /// </para>
     /// <para>
-    /// It will use <see cref="ReadAdvice.RANDOM"/> by default, unless set by system property <c>lucene.store.defaultReadAdvice</c>.
+    /// It will use <see cref="ReadAdvice.Random"/> by default, unless set by system property <c>lucene.store.defaultReadAdvice</c>.
     /// </para>
     /// </summary>
-    public static readonly IOContext DEFAULT = new DefaultIOContext();
+    public static readonly IOContext Default = new DefaultIOContext();
     /// <summary>
     /// <para>
-    /// A default context for reads with <see cref="ReadAdvice.SEQUENTIAL"/>.
+    /// A default context for reads with <see cref="ReadAdvice.Sequential"/>.
     /// </para>
     /// <para>
     /// This context should only be used when the read operations will be performed in the same
     /// thread as the thread that opens the underlying storage.
     /// </para>
     /// </summary>
-    public static readonly IOContext READONCE = new DefaultIOContext(DataAccessHint.SEQUENTIAL, ReadOnceHint.INSTANCE);
+    public static readonly IOContext Readonce = new DefaultIOContext(DataAccessHint.Sequential, ReadOnceHint.Instance);
 
     /// <summary>
     /// A default context for reads that are all performed in the same thread as the one that opens the
     /// underlying storage, which lets the directory confine the input to that thread. It carries no
     /// <see cref="DataAccessHint"/>, so callers can set the access pattern with <c>OverrideHints</c>.
     /// </summary>
-    public static readonly IOContext READONCE_SINGLETHREAD = new DefaultIOContext(ReadOnceHint.INSTANCE);
+    public static readonly IOContext ReadonceSinglethread = new DefaultIOContext(ReadOnceHint.Instance);
 
     /// <summary>
     /// Returns an <see cref="IOContext"/> for merging with the specified <see cref="MergeInfo"/>
@@ -83,7 +83,7 @@ public interface IOContext
 
         public UsageContext DoContext()
         {
-            return UsageContext.MERGE;
+            return UsageContext.Merge;
         }
 
         public MergeInfo MergeInfo()
@@ -135,7 +135,7 @@ public interface IOContext
 
         public UsageContext DoContext()
         {
-            return UsageContext.FLUSH;
+            return UsageContext.Flush;
         }
 
         public MergeInfo MergeInfo()
@@ -164,12 +164,12 @@ public interface IOContext
     /// </summary>
     UsageContext DoContext();
     /// <summary>
-    /// Merge info, or <c>null</c> if <see cref="UsageContext"/> is not <see cref="UsageContext.MERGE"/>, or if it is but
+    /// Merge info, or <c>null</c> if <see cref="UsageContext"/> is not <see cref="UsageContext.Merge"/>, or if it is but
     /// the caller does not know how large the merge is (see <see cref="Merge()"/>).
     /// </summary>
     MergeInfo MergeInfo();
     /// <summary>
-    /// Flush info, if <see cref="UsageContext"/> is <see cref="UsageContext.FLUSH"/>
+    /// Flush info, if <see cref="UsageContext"/> is <see cref="UsageContext.Flush"/>
     /// </summary>
     FlushInfo FlushInfo();
     /// <summary>
@@ -249,13 +249,13 @@ public enum UsageContext
     /// <summary>
     /// Context for reads and writes that are associated with a merge.
     /// </summary>
-    MERGE,
+    Merge,
     /// <summary>
     /// Context for writes that are associated with a segment flush.
     /// </summary>
-    FLUSH,
+    Flush,
     /// <summary>
     /// Default context, can be used for reading or writing.
     /// </summary>
-    DEFAULT
+    Default
 }

@@ -77,7 +77,7 @@ internal sealed class DisjunctionMatchesIterator : IMatchesIterator
         {
             if (te.SeekExact(term))
             {
-                PostingsEnum pe = te.Postings(reuse, PostingsEnum.OFFSETS);
+                PostingsEnum pe = te.Postings(reuse, PostingsEnum.Offsets);
                 if (pe.Advance(doc) == doc)
                 {
                     return new TermsEnumDisjunctionMatchesIterator(new TermMatchesIterator(query, pe), terms, te, doc, query);
@@ -120,7 +120,7 @@ internal sealed class DisjunctionMatchesIterator : IMatchesIterator
             {
                 if (te.SeekExact(term))
                 {
-                    PostingsEnum pe = te.Postings(reuse, PostingsEnum.OFFSETS);
+                    PostingsEnum pe = te.Postings(reuse, PostingsEnum.Offsets);
                     if (pe.Advance(doc) == doc)
                     {
                         mis.Add(new TermMatchesIterator(query, pe));

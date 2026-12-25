@@ -29,16 +29,16 @@ internal sealed class ByteSliceReader : DataInput
         this.pool = pool;
         this.endIndex = endIndex;
         level = 0;
-        bufferUpto = startIndex / ByteBlockPool.BYTE_BLOCK_SIZE;
-        bufferOffset = bufferUpto * ByteBlockPool.BYTE_BLOCK_SIZE;
+        bufferUpto = startIndex / ByteBlockPool.ByteBlockSize;
+        bufferOffset = bufferUpto * ByteBlockPool.ByteBlockSize;
         buffer = pool.GetBuffer(bufferUpto);
-        upto = startIndex & ByteBlockPool.BYTE_BLOCK_MASK;
-        int firstSize = ByteSlicePool.LEVEL_SIZE_ARRAY[0];
+        upto = startIndex & ByteBlockPool.ByteBlockMask;
+        int firstSize = ByteSlicePool.LevelSizeArray[0];
         // Ahead of Java: #17162, startIndex + firstSize can be more than an int holds
         if (endIndex - startIndex <= firstSize)
         {
             // There is only this one slice to read
-            limit = endIndex & ByteBlockPool.BYTE_BLOCK_MASK;
+            limit = endIndex & ByteBlockPool.ByteBlockMask;
         }
         else
             limit = upto + firstSize - 4;
@@ -89,13 +89,13 @@ internal sealed class ByteSliceReader : DataInput
     public void NextSlice()
     {
         // Skip to our next slice
-        int nextIndex = (int)BitUtil.VH_LE_INT.Get(buffer, limit);
-        level = ByteSlicePool.NEXT_LEVEL_ARRAY[level];
-        int newSize = ByteSlicePool.LEVEL_SIZE_ARRAY[level];
-        bufferUpto = nextIndex / ByteBlockPool.BYTE_BLOCK_SIZE;
-        bufferOffset = bufferUpto * ByteBlockPool.BYTE_BLOCK_SIZE;
+        int nextIndex = (int)BitUtil.VhLeInt.Get(buffer, limit);
+        level = ByteSlicePool.NextLevelArray[level];
+        int newSize = ByteSlicePool.LevelSizeArray[level];
+        bufferUpto = nextIndex / ByteBlockPool.ByteBlockSize;
+        bufferOffset = bufferUpto * ByteBlockPool.ByteBlockSize;
         buffer = pool.GetBuffer(bufferUpto);
-        upto = nextIndex & ByteBlockPool.BYTE_BLOCK_MASK;
+        upto = nextIndex & ByteBlockPool.ByteBlockMask;
         // Ahead of Java: #17162, as above
         if (endIndex - nextIndex <= newSize)
         {

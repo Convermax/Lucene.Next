@@ -22,7 +22,7 @@ internal abstract class NativeAccess
     /// </summary>
     public static Optional<NativeAccess> GetImplementation()
     {
-        if (Constants.LINUX || Constants.MAC_OS_X)
+        if (Constants.Linux || Constants.MacOsX)
         {
             return PosixNativeAccess.GetInstance();
         }

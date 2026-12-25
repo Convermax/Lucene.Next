@@ -54,9 +54,9 @@ internal class OffsetIntervalsSource : IntervalsSource
                 return -1;
             }
 
-            if (pos == NO_MORE_INTERVALS)
+            if (pos == NoMoreIntervals)
             {
-                return NO_MORE_INTERVALS;
+                return NoMoreIntervals;
             }
 
             return Math.Max(0, pos - 1);
@@ -155,7 +155,7 @@ internal class OffsetIntervalsSource : IntervalsSource
 
     public override void Visit(string field, QueryVisitor visitor)
     {
-        @in.Visit(field, visitor.GetSubVisitor(Occur.MUST, new IntervalQuery(field, this)));
+        @in.Visit(field, visitor.GetSubVisitor(Occur.Must, new IntervalQuery(field, this)));
     }
 
     public override int MinExtent()

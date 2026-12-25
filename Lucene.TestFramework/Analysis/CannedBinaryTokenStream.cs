@@ -37,7 +37,7 @@ public sealed class CannedBinaryTokenStream : TokenStream
     private readonly IPositionIncrementAttribute posIncrAtt;
     private readonly IPositionLengthAttribute posLengthAtt;
     private readonly IOffsetAttribute offsetAtt;
-    public CannedBinaryTokenStream(params BinaryToken[] tokens) : base(Token.TOKEN_ATTRIBUTE_FACTORY)
+    public CannedBinaryTokenStream(params BinaryToken[] tokens) : base(Token.TokenAttributeFactory)
     {
         this.tokens = tokens;
         if (Asserts.Enabled && !(termAtt == GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute))))

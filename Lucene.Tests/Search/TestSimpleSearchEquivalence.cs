@@ -17,8 +17,8 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
         Term t2 = RandomTerm();
         TermQuery q1 = new TermQuery(t1);
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new TermQuery(t1), Occur.SHOULD);
-        q2.Add(new TermQuery(t2), Occur.SHOULD);
+        q2.Add(new TermQuery(t1), Occur.Should);
+        q2.Add(new TermQuery(t2), Occur.Should);
         AssertSubsetOf(q1, q2.Build());
     }
 
@@ -31,8 +31,8 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
         Term t2 = RandomTerm();
         TermQuery q1 = new TermQuery(t1);
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new TermQuery(t1), Occur.MUST);
-        q2.Add(new TermQuery(t2), Occur.SHOULD);
+        q2.Add(new TermQuery(t1), Occur.Must);
+        q2.Add(new TermQuery(t2), Occur.Should);
         AssertSubsetOf(q1, q2.Build());
     }
 
@@ -44,8 +44,8 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
         Term t1 = RandomTerm();
         Term t2 = RandomTerm();
         BooleanQuery.Builder q1 = new BooleanQuery.Builder();
-        q1.Add(new TermQuery(t1), Occur.MUST);
-        q1.Add(new TermQuery(t2), Occur.MUST_NOT);
+        q1.Add(new TermQuery(t1), Occur.Must);
+        q1.Add(new TermQuery(t2), Occur.MustNot);
         TermQuery q2 = new TermQuery(t1);
         AssertSubsetOf(q1.Build(), q2);
     }
@@ -58,11 +58,11 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
         Term t1 = RandomTerm();
         Term t2 = RandomTerm();
         BooleanQuery.Builder q1 = new BooleanQuery.Builder();
-        q1.Add(new TermQuery(t1), Occur.SHOULD);
-        q1.Add(new TermQuery(t2), Occur.SHOULD);
+        q1.Add(new TermQuery(t1), Occur.Should);
+        q1.Add(new TermQuery(t2), Occur.Should);
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new TermQuery(t1), Occur.SHOULD);
-        q2.Add(new TermQuery(t2), Occur.SHOULD);
+        q2.Add(new TermQuery(t1), Occur.Should);
+        q2.Add(new TermQuery(t2), Occur.Should);
         AssertSubsetOf(q1.Build(), q2.Build());
     }
 
@@ -74,8 +74,8 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
         Term t1 = RandomTerm();
         Term t2 = RandomTerm();
         BooleanQuery.Builder q1 = new BooleanQuery.Builder();
-        q1.Add(new TermQuery(t1), Occur.SHOULD);
-        q1.Add(new TermQuery(t2), Occur.SHOULD);
+        q1.Add(new TermQuery(t1), Occur.Should);
+        q1.Add(new TermQuery(t2), Occur.Should);
         DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(t1), new TermQuery(t2)), 0.5F);
         AssertSameSet(q1.Build(), q2);
     }
@@ -89,8 +89,8 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
         Term t2 = RandomTerm();
         PhraseQuery q1 = new PhraseQuery(t1.Field(), t1.Bytes(), t2.Bytes());
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new TermQuery(t1), Occur.MUST);
-        q2.Add(new TermQuery(t2), Occur.MUST);
+        q2.Add(new TermQuery(t1), Occur.Must);
+        q2.Add(new TermQuery(t2), Occur.Must);
         AssertSubsetOf(q1, q2.Build());
     }
 
@@ -106,8 +106,8 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
         builder.Add(t2, 2);
         PhraseQuery q1 = builder.Build();
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new TermQuery(t1), Occur.MUST);
-        q2.Add(new TermQuery(t2), Occur.MUST);
+        q2.Add(new TermQuery(t1), Occur.Must);
+        q2.Add(new TermQuery(t2), Occur.Must);
         AssertSubsetOf(q1, q2.Build());
     }
 
@@ -188,8 +188,8 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
         while (t1.Equals(t2));
         PhraseQuery q1 = new PhraseQuery(int.MaxValue, t1.Field(), t1.Bytes(), t2.Bytes());
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new TermQuery(t1), Occur.MUST);
-        q2.Add(new TermQuery(t2), Occur.MUST);
+        q2.Add(new TermQuery(t1), Occur.Must);
+        q2.Add(new TermQuery(t2), Occur.Must);
         AssertSameSet(q1, q2.Build());
     }
 
@@ -242,7 +242,7 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
         float boost2 = Random().NextFloat();
         // Applying boost2 over the term or boolean query should have the same effect
         Query q1 = new BoostQuery(tq, boost2);
-        Query q2 = new BooleanQuery.Builder().Add(tq, Occur.MUST).Add(tq, Occur.FILTER).Build();
+        Query q2 = new BooleanQuery.Builder().Add(tq, Occur.Must).Add(tq, Occur.Filter).Build();
         q2 = new BoostQuery(q2, boost2);
         AssertSameScores(q1, q2);
     }
@@ -254,8 +254,8 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
         AssertEquals(t1.Field(), t2.Field());
         SynonymQuery q1 = new SynonymQuery.Builder(t1.Field()).AddTerm(t1).AddTerm(t2).Build();
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new TermQuery(t1), Occur.SHOULD);
-        q2.Add(new TermQuery(t2), Occur.SHOULD);
+        q2.Add(new TermQuery(t1), Occur.Should);
+        q2.Add(new TermQuery(t2), Occur.Should);
         AssertSameSet(q1, q2.Build());
     }
 }

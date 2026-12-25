@@ -54,13 +54,13 @@ public class ExtendableQueryParser : QueryParser
     /// <summary>
     /// Default empty extensions instance
     /// </summary>
-    private static readonly Extensions DEFAULT_EXTENSION = new Extensions();
+    private static readonly Extensions DefaultExtension = new Extensions();
     /// <summary>
     /// Creates a new <see cref="Lucene.QueryParsers.Ext.ExtendableQueryParser"/> instance
     /// </summary>
     /// <param name="f">the default query field</param>
     /// <param name="a">the analyzer used to find terms in a query string</param>
-    public ExtendableQueryParser(string f, Analyzer a) : this(f, a, DEFAULT_EXTENSION)
+    public ExtendableQueryParser(string f, Analyzer a) : this(f, a, DefaultExtension)
     {
     }
 

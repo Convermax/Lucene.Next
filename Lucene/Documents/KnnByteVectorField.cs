@@ -29,13 +29,13 @@ public class KnnByteVectorField : Field
             throw new ArgumentException("cannot index an empty vector");
         }
 
-        if (similarityFunction == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(v) == true)
+        if (similarityFunction == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVector(v) == true)
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }
 
         FieldType type = new FieldType();
-        type.SetVectorAttributes(dimension, VectorEncoding.BYTE, similarityFunction);
+        type.SetVectorAttributes(dimension, VectorEncoding.Byte, similarityFunction);
         type.Freeze();
         return type;
     }
@@ -61,7 +61,7 @@ public class KnnByteVectorField : Field
     public static FieldType CreateFieldType(int dimension, VectorSimilarityFunction similarityFunction)
     {
         FieldType type = new FieldType();
-        type.SetVectorAttributes(dimension, VectorEncoding.BYTE, similarityFunction);
+        type.SetVectorAttributes(dimension, VectorEncoding.Byte, similarityFunction);
         type.Freeze();
         return type;
     }
@@ -69,7 +69,7 @@ public class KnnByteVectorField : Field
     /// <summary>
     /// Creates a numeric vector field. Fields are single-valued: each document has either one value or
     /// no value. Vectors of a single field share the same dimension and similarity function. Note that
-    /// some vector similarities (like <c>VectorSimilarityFunction.DOT_PRODUCT</c>) require values to
+    /// some vector similarities (like <c>VectorSimilarityFunction.DotProduct</c>) require values to
     /// be constant-length.
     /// </summary>
     /// <param name="name">field name</param>
@@ -92,7 +92,7 @@ public class KnnByteVectorField : Field
     /// <param name="vector">value</param>
     /// <exception cref="ArgumentException">if any parameter is null, or the vector is empty or has
     ///     dimension &gt; 1024.</exception>
-    public KnnByteVectorField(string name, byte[] vector) : this(name, vector, VectorSimilarityFunction.EUCLIDEAN)
+    public KnnByteVectorField(string name, byte[] vector) : this(name, vector, VectorSimilarityFunction.Euclidean)
     {
     }
 
@@ -107,9 +107,9 @@ public class KnnByteVectorField : Field
     ///     dimension &gt; 1024.</exception>
     public KnnByteVectorField(string name, byte[] vector, FieldType fieldType) : base(name, fieldType)
     {
-        if (fieldType.VectorEncoding() != VectorEncoding.BYTE)
+        if (fieldType.VectorEncoding() != VectorEncoding.Byte)
         {
-            throw new ArgumentException("Attempt to create a vector for field " + name + " using byte[] but the field encoding is " + fieldType.VectorEncoding());
+            throw new ArgumentException("Attempt to create a vector for field " + name + " using byte[] but the field encoding is " + fieldType.VectorEncoding().Name());
         }
 
         Objects.RequireNonNull(vector, "vector value must not be null");
@@ -118,7 +118,7 @@ public class KnnByteVectorField : Field
             throw new ArgumentException("The number of vector dimensions does not match the field type");
         }
 
-        if (fieldType.VectorSimilarityFunction() == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(vector) == true)
+        if (fieldType.VectorSimilarityFunction() == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVector(vector) == true)
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }
@@ -150,7 +150,7 @@ public class KnnByteVectorField : Field
             throw new ArgumentException("value length " + value.Length + " must match field dimension " + type.VectorDimension());
         }
 
-        if (type.VectorSimilarityFunction() == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(value))
+        if (type.VectorSimilarityFunction() == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVector(value))
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }

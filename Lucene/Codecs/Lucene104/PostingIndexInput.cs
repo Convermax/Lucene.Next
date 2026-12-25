@@ -10,13 +10,13 @@ namespace Lucene.Codecs.Lucene104;
 /// </summary>
 public sealed class PostingIndexInput
 {
-    private static readonly VectorizationProvider VECTORIZATION_PROVIDER = VectorizationProvider.GetInstance();
+    private static readonly VectorizationProvider vectorizationProvider = VectorizationProvider.GetInstance();
     public readonly ForUtil forUtil;
     private readonly PostingDecodingUtil postingDecodingUtil;
     public PostingIndexInput(IndexInput @in, ForUtil forUtil)
     {
         this.forUtil = forUtil;
-        this.postingDecodingUtil = VECTORIZATION_PROVIDER.NewPostingDecodingUtil(@in);
+        this.postingDecodingUtil = vectorizationProvider.NewPostingDecodingUtil(@in);
     }
 
     /// <summary>

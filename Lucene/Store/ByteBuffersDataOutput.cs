@@ -7,15 +7,15 @@ namespace Lucene.Store;
 /// </summary>
 public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
 {
-    private static readonly ByteBuffer EMPTY = ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
-    private static readonly byte[] EMPTY_BYTE_ARRAY = new byte[0]
+    private static readonly ByteBuffer Empty = ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
+    private static readonly byte[] EmptyByteArray = new byte[0]
     {
     };
-    public static readonly IntFunction<ByteBuffer> ALLOCATE_BB_ON_HEAP = size => ByteBuffer.Wrap(new byte[size]);
+    public static readonly IntFunction<ByteBuffer> AllocateBbOnHeap = size => ByteBuffer.Wrap(new byte[size]);
     /// <summary>
     /// A singleton instance of "no-reuse" buffer strategy.
     /// </summary>
-    public static readonly Action<ByteBuffer> NO_REUSE = (_) =>
+    public static readonly Action<ByteBuffer> NoReuse = (_) =>
     {
         throw new Exception("reset() is not allowed on this buffer.");
     };
@@ -58,25 +58,25 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// <summary>
     /// Default <c>minBitsPerBlock</c>
     /// </summary>
-    public static readonly int DEFAULT_MIN_BITS_PER_BLOCK = 10;
+    public static readonly int DefaultMinBitsPerBlock = 10;
     //   64 MB
     /// <summary>
     /// Default <c>maxBitsPerBlock</c>
     /// </summary>
-    public static readonly int DEFAULT_MAX_BITS_PER_BLOCK = 26;
+    public static readonly int DefaultMaxBitsPerBlock = 26;
     /// <summary>
     /// Smallest <c>minBitsPerBlock</c> allowed
     /// </summary>
-    public static readonly int LIMIT_MIN_BITS_PER_BLOCK = 1;
+    public static readonly int LimitMinBitsPerBlock = 1;
     /// <summary>
     /// Largest <c>maxBitsPerBlock</c> allowed
     /// </summary>
-    public static readonly int LIMIT_MAX_BITS_PER_BLOCK = 31;
+    public static readonly int LimitMaxBitsPerBlock = 31;
     /// <summary>
     /// Maximum number of blocks at the current <c>BlockBits</c> block size before we increase the
     /// block size (and thus decrease the number of blocks).
     /// </summary>
-    internal static readonly int MAX_BLOCKS_BEFORE_BLOCK_EXPANSION = 100;
+    internal static readonly int MaxBlocksBeforeBlockExpansion = 100;
     /// <summary>
     /// Maximum block size: <c>2^bits</c>.
     /// </summary>
@@ -104,7 +104,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// <summary>
     /// The current-or-next write block.
     /// </summary>
-    private ByteBuffer currentBlock = EMPTY;
+    private ByteBuffer currentBlock = Empty;
     /// <summary>
     /// <para>
     /// Create a new output, suitable for writing a file of around <c>expectedSize</c> bytes.
@@ -115,14 +115,14 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// </para>
     /// </summary>
     /// <param name="expectedSize">estimated size of the output file</param>
-    public ByteBuffersDataOutput(long expectedSize) : this(ComputeBlockSizeBitsFor(expectedSize), DEFAULT_MAX_BITS_PER_BLOCK, ALLOCATE_BB_ON_HEAP, NO_REUSE)
+    public ByteBuffersDataOutput(long expectedSize) : this(ComputeBlockSizeBitsFor(expectedSize), DefaultMaxBitsPerBlock, AllocateBbOnHeap, NoReuse)
     {
     }
 
     /// <summary>
     /// Creates a new output with all defaults.
     /// </summary>
-    public ByteBuffersDataOutput() : this(DEFAULT_MIN_BITS_PER_BLOCK, DEFAULT_MAX_BITS_PER_BLOCK, ALLOCATE_BB_ON_HEAP, NO_REUSE)
+    public ByteBuffersDataOutput() : this(DefaultMinBitsPerBlock, DefaultMaxBitsPerBlock, AllocateBbOnHeap, NoReuse)
     {
     }
 
@@ -135,19 +135,19 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// <param name = "blockReuse">block recycler</param>
     public ByteBuffersDataOutput(int minBitsPerBlock, int maxBitsPerBlock, IntFunction<ByteBuffer> blockAllocate, Action<ByteBuffer> blockReuse)
     {
-        if (minBitsPerBlock < LIMIT_MIN_BITS_PER_BLOCK)
+        if (minBitsPerBlock < LimitMinBitsPerBlock)
         {
-            throw new ArgumentException(String.Format(Locale.ROOT, "minBitsPerBlock ({0}) too small, must be at least {1}", minBitsPerBlock, LIMIT_MIN_BITS_PER_BLOCK));
+            throw new ArgumentException(String.Format(Locale.Root, "minBitsPerBlock ({0}) too small, must be at least {1}", minBitsPerBlock, LimitMinBitsPerBlock));
         }
 
-        if (maxBitsPerBlock > LIMIT_MAX_BITS_PER_BLOCK)
+        if (maxBitsPerBlock > LimitMaxBitsPerBlock)
         {
-            throw new ArgumentException(String.Format(Locale.ROOT, "maxBitsPerBlock ({0}) too large, must not exceed {1}", maxBitsPerBlock, LIMIT_MAX_BITS_PER_BLOCK));
+            throw new ArgumentException(String.Format(Locale.Root, "maxBitsPerBlock ({0}) too large, must not exceed {1}", maxBitsPerBlock, LimitMaxBitsPerBlock));
         }
 
         if (minBitsPerBlock > maxBitsPerBlock)
         {
-            throw new ArgumentException(String.Format(Locale.ROOT, "minBitsPerBlock ({0}) cannot exceed maxBitsPerBlock ({1})", minBitsPerBlock, maxBitsPerBlock));
+            throw new ArgumentException(String.Format(Locale.Root, "minBitsPerBlock ({0}) cannot exceed maxBitsPerBlock ({1})", minBitsPerBlock, maxBitsPerBlock));
         }
 
         this.maxBitsPerBlock = maxBitsPerBlock;
@@ -221,7 +221,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
         List<ByteBuffer> result = new List<ByteBuffer>(Math.Max(blocks.Count, 1));
         if (blocks.IsEmpty())
         {
-            result.Add(EMPTY);
+            result.Add(Empty);
         }
         else
         {
@@ -256,7 +256,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
         List<ByteBuffer> result = new List<ByteBuffer>(Math.Max(blocks.Count, 1));
         if (blocks.IsEmpty())
         {
-            result.Add(EMPTY);
+            result.Add(Empty);
         }
         else
         {
@@ -293,7 +293,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     {
         if (blocks.Count == 0)
         {
-            return EMPTY_BYTE_ARRAY;
+            return EmptyByteArray;
         }
 
         // We could try to detect single-block, array-based ByteBuffer here
@@ -386,7 +386,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "{0:N0} bytes, block size: {1:N0}, blocks: {2:N0}", Size(), BlockSize(), blocks.Count);
+        return String.Format(Locale.Root, "{0:N0} bytes, block size: {1:N0}, blocks: {2:N0}", Size(), BlockSize(), blocks.Count);
     }
 
     public override void WriteShort(short v)
@@ -446,7 +446,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
         }
     }
 
-    private static readonly int MAX_CHARS_PER_WINDOW = 1024;
+    private static readonly int MaxCharsPerWindow = 1024;
     public override void WriteString(string v)
     {
         try
@@ -457,7 +457,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
             // byte,
             // so we can encode directly and backfill the length without computing the UTF-8 byte count
             // upfront.
-            if (charCount <= UnicodeUtil.MAX_CHARS_FOR_1_BYTE_VINT && currentBlock.HasArray && currentBlock.Remaining >= 1 + charCount * UnicodeUtil.MAX_UTF8_BYTES_PER_CHAR)
+            if (charCount <= UnicodeUtil.MaxCharsFor1ByteVint && currentBlock.HasArray && currentBlock.Remaining >= 1 + charCount * UnicodeUtil.MaxUtf8BytesPerChar)
             {
                 byte[] array = currentBlock.Array;
                 int startingPos = currentBlock.Position;
@@ -517,7 +517,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     {
         // Return a rough estimation for allocated blocks. Note that we do not make
         // any special distinction for direct memory buffers.
-        if (Asserts.Enabled && !(ramBytesUsed == blocks.Stream().MapToLong(v => v.Capacity).Sum() + (long)blocks.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF))
+        if (Asserts.Enabled && !(ramBytesUsed == blocks.Stream().MapToLong(v => v.Capacity).Sum() + (long)blocks.Count * RamUsageEstimator.NumBytesObjectRef))
             throw new InvalidOperationException("ramBytesUsed==blocks.Stream().MapToLong(ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
         return ramBytesUsed;
     }
@@ -534,14 +534,14 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// </summary>
     public void Reset()
     {
-        if (blockReuse != NO_REUSE)
+        if (blockReuse != NoReuse)
         {
             blocks.ForEach(blockReuse);
         }
 
         blocks.Clear();
         ramBytesUsed = 0;
-        currentBlock = EMPTY;
+        currentBlock = Empty;
     }
 
     // TODO: perhaps we can move it out to an utility class (as a supplier of preconfigured
@@ -549,8 +549,8 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// <returns>Returns a new <see cref="Lucene.Store.ByteBuffersDataOutput"/> with the <see cref="Reset()"/> capability.</returns>
     public static ByteBuffersDataOutput NewResettableInstance()
     {
-        ByteBuffersDataOutput.ByteBufferRecycler reuser = new ByteBuffersDataOutput.ByteBufferRecycler(ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP);
-        return new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, reuser.Allocate, reuser.Reuse);
+        ByteBuffersDataOutput.ByteBufferRecycler reuser = new ByteBuffersDataOutput.ByteBufferRecycler(ByteBuffersDataOutput.AllocateBbOnHeap);
+        return new ByteBuffersDataOutput(ByteBuffersDataOutput.DefaultMinBitsPerBlock, ByteBuffersDataOutput.DefaultMaxBitsPerBlock, reuser.Allocate, reuser.Reuse);
     }
 
     private int BlockSize()
@@ -560,7 +560,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
 
     private void AppendBlock()
     {
-        if (blocks.Count >= MAX_BLOCKS_BEFORE_BLOCK_EXPANSION && blockBits < maxBitsPerBlock)
+        if (blocks.Count >= MaxBlocksBeforeBlockExpansion && blockBits < maxBitsPerBlock)
         {
             RewriteToBlockSize(blockBits + 1);
             if (blocks.GetLast().HasRemaining)
@@ -574,7 +574,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
         if (Asserts.Enabled && !(currentBlock.Capacity == requiredBlockSize))
             throw new InvalidOperationException("currentBlock.Capacity()==requiredBlockSize");
         blocks.Add(currentBlock);
-        ramBytesUsed += RamUsageEstimator.NUM_BYTES_OBJECT_REF + currentBlock.Capacity;
+        ramBytesUsed += RamUsageEstimator.NumBytesObjectRef + currentBlock.Capacity;
     }
 
     private void RewriteToBlockSize(int targetBlockBits)
@@ -584,13 +584,13 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
         // We copy over data blocks to an output with one-larger block bit size.
         // We also discard references to blocks as we're copying to allow GC to
         // clean up partial results in case of memory pressure.
-        ByteBuffersDataOutput cloned = new ByteBuffersDataOutput(targetBlockBits, targetBlockBits, blockAllocate, NO_REUSE);
+        ByteBuffersDataOutput cloned = new ByteBuffersDataOutput(targetBlockBits, targetBlockBits, blockAllocate, NoReuse);
         ByteBuffer block;
         while ((block = blocks.PollFirst()) != null)
         {
             block.Flip();
             cloned.WriteBytes(block);
-            if (blockReuse != NO_REUSE)
+            if (blockReuse != NoReuse)
             {
                 blockReuse.Accept(block);
             }
@@ -605,15 +605,15 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
 
     private static int ComputeBlockSizeBitsFor(long bytes)
     {
-        long powerOfTwo = BitUtil.NextHighestPowerOfTwo(bytes / MAX_BLOCKS_BEFORE_BLOCK_EXPANSION);
+        long powerOfTwo = BitUtil.NextHighestPowerOfTwo(bytes / MaxBlocksBeforeBlockExpansion);
         if (powerOfTwo == 0)
         {
-            return DEFAULT_MIN_BITS_PER_BLOCK;
+            return DefaultMinBitsPerBlock;
         }
 
         int blockBits = LongUtils.NumberOfTrailingZeros(powerOfTwo);
-        blockBits = Math.Min(blockBits, DEFAULT_MAX_BITS_PER_BLOCK);
-        blockBits = Math.Max(blockBits, DEFAULT_MIN_BITS_PER_BLOCK);
+        blockBits = Math.Min(blockBits, DefaultMaxBitsPerBlock);
+        blockBits = Math.Max(blockBits, DefaultMinBitsPerBlock);
         return blockBits;
     }
 
@@ -622,12 +622,12 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// </summary>
     private void WriteLongString(int byteLen, string s)
     {
-        byte[] buf = new byte[Math.Min(byteLen, UnicodeUtil.MAX_UTF8_BYTES_PER_CHAR * MAX_CHARS_PER_WINDOW)];
+        byte[] buf = new byte[Math.Min(byteLen, UnicodeUtil.MaxUtf8BytesPerChar * MaxCharsPerWindow)];
         for (int i = 0, end = s.Length; i < end;)
         {
-            // do one fewer chars than MAX_CHARS_PER_WINDOW in case we run into an unpaired surrogate
+            // do one fewer chars than MaxCharsPerWindow in case we run into an unpaired surrogate
             // below and need to increase the step to cover the lower surrogate as well
-            int step = Math.Min(end - i, MAX_CHARS_PER_WINDOW - 1);
+            int step = Math.Min(end - i, MaxCharsPerWindow - 1);
             if (i + step < end && Char.IsHighSurrogate(s.CharAt(i + step - 1)))
             {
                 // Ahead of Java: #17204, only if it is a pair: otherwise the step may end in the middle of the next one

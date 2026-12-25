@@ -4,7 +4,7 @@ namespace Lucene.Util;
 
 /// <summary>
 /// Represents long[], as a slice (offset + length) into an existing long[]. The <c>Longs</c>
-/// member should never be null; use <c>EMPTY_LONGS</c> if necessary.
+/// member should never be null; use <c>EmptyLongs</c> if necessary.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class LongsRef : IComparable<LongsRef>, ICloneable
@@ -12,7 +12,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// <summary>
     /// An empty long array for convenience
     /// </summary>
-    public static readonly long[] EMPTY_LONGS = new long[0];
+    public static readonly long[] EmptyLongs = new long[0];
     /// <summary>
     /// The contents of the LongsRef. Should never be <c>null</c>.
     /// </summary>
@@ -26,11 +26,11 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// </summary>
     public int length;
     /// <summary>
-    /// Create a LongsRef with <see cref="EMPTY_LONGS"/>
+    /// Create a LongsRef with <see cref="EmptyLongs"/>
     /// </summary>
     public LongsRef()
     {
-        longs = EMPTY_LONGS;
+        longs = EmptyLongs;
     }
 
     /// <summary>

@@ -68,9 +68,9 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
     {
         this.fieldInfo = fieldInfo;
         indexOptions = fieldInfo.GetIndexOptions();
-        writeFreqs = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
-        writePositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        writeOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        writeFreqs = indexOptions.Subsumes(IndexOptions.DocsAndFreqs);
+        writePositions = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+        writeOffsets = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         writePayloads = fieldInfo.HasPayloads();
         if (writeFreqs == false)
         {
@@ -78,28 +78,28 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
         }
         else if (writePositions == false)
         {
-            enumFlags = PostingsEnum.FREQS;
+            enumFlags = PostingsEnum.Freqs;
         }
         else if (writeOffsets == false)
         {
             if (writePayloads)
             {
-                enumFlags = PostingsEnum.PAYLOADS;
+                enumFlags = PostingsEnum.Payloads;
             }
             else
             {
-                enumFlags = PostingsEnum.POSITIONS;
+                enumFlags = PostingsEnum.Positions;
             }
         }
         else
         {
             if (writePayloads)
             {
-                enumFlags = PostingsEnum.PAYLOADS | PostingsEnum.OFFSETS;
+                enumFlags = PostingsEnum.Payloads | PostingsEnum.Offsets;
             }
             else
             {
-                enumFlags = PostingsEnum.OFFSETS;
+                enumFlags = PostingsEnum.Offsets;
             }
         }
     }
@@ -125,7 +125,7 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
         while (true)
         {
             int docID = postingsEnum.NextDoc();
-            if (docID == PostingsEnum.NO_MORE_DOCS)
+            if (docID == PostingsEnum.NoMoreDocs)
             {
                 break;
             }

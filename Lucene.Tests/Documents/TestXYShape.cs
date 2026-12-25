@@ -11,7 +11,7 @@ namespace Lucene.Documents;
 
 public class TestXYShape : LuceneTestCase
 {
-    private static readonly string FIELDNAME = "field";
+    private static readonly string Fieldname = "field";
     private static void AddPolygonsToDoc(string field, Document doc, XYPolygon polygon)
     {
         Field[] fields = XYShape.CreateIndexableFields(field, polygon);
@@ -32,7 +32,7 @@ public class TestXYShape : LuceneTestCase
 
     private Query NewRectQuery(string field, float minX, float maxX, float minY, float maxY)
     {
-        return XYShape.NewBoxQuery(field, QueryRelation.INTERSECTS, minX, maxX, minY, maxY);
+        return XYShape.NewBoxQuery(field, QueryRelation.Intersects, minX, maxX, minY, maxY);
     }
 
     /// <summary>
@@ -46,7 +46,7 @@ public class TestXYShape : LuceneTestCase
         // add a random polygon document
         XYPolygon p = ShapeTestUtil.CreateRegularPolygon(0, 90, AtLeast(1000000), numVertices);
         Document document = new Document();
-        AddPolygonsToDoc(FIELDNAME, document, p);
+        AddPolygonsToDoc(Fieldname, document, p);
         writer.AddDocument(document);
         // add a line document
         document = new Document();
@@ -60,7 +60,7 @@ public class TestXYShape : LuceneTestCase
         }
 
         XYLine l = new XYLine(x, y);
-        AddLineToDoc(FIELDNAME, document, l);
+        AddLineToDoc(Fieldname, document, l);
         writer.AddDocument(document);
         /// <summary>
         /// ////// search /////
@@ -73,16 +73,16 @@ public class TestXYShape : LuceneTestCase
         float minY = Math.Min(y[0], y[1]);
         float maxX = Math.Max(x[0], x[1]);
         float maxY = Math.Max(y[0], y[1]);
-        Query q = NewRectQuery(FIELDNAME, minX, maxX, minY, maxY);
+        Query q = NewRectQuery(Fieldname, minX, maxX, minY, maxY);
         AssertEquals(2, searcher.Count(q));
         // search a disjoint bbox
-        q = NewRectQuery(FIELDNAME, p.minX - 1F, p.minX + 1F, p.minY - 1F, p.minY + 1F);
+        q = NewRectQuery(Fieldname, p.minX - 1F, p.minX + 1F, p.minY - 1F, p.minY + 1F);
         AssertEquals(0, searcher.Count(q));
         // search w/ an intersecting polygon
-        q = XYShape.NewPolygonQuery(FIELDNAME, QueryRelation.INTERSECTS, new XYPolygon(new float[] { minX, minX, maxX, maxX, minX }, new float[] { minY, maxY, maxY, minY, minY }));
+        q = XYShape.NewPolygonQuery(Fieldname, QueryRelation.Intersects, new XYPolygon(new float[] { minX, minX, maxX, maxX, minX }, new float[] { minY, maxY, maxY, minY, minY }));
         AssertEquals(2, searcher.Count(q));
         // search w/ an intersecting line
-        q = XYShape.NewLineQuery(FIELDNAME, QueryRelation.INTERSECTS, new XYLine(new float[] { minX, minX, maxX, maxX }, new float[] { minY, maxY, maxY, minY }));
+        q = XYShape.NewLineQuery(Fieldname, QueryRelation.Intersects, new XYLine(new float[] { minX, minX, maxX, maxX }, new float[] { minY, maxY, maxY, minY }));
         AssertEquals(2, searcher.Count(q));
         IOUtils.Dispose(reader, dir);
     }
@@ -118,7 +118,7 @@ public class TestXYShape : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(random, dir);
         // add the polygon to the index
         Document document = new Document();
-        AddPolygonsToDoc(FIELDNAME, document, p);
+        AddPolygonsToDoc(Fieldname, document, p);
         writer.AddDocument(document);
         /// <summary>
         /// ////// search /////
@@ -127,13 +127,13 @@ public class TestXYShape : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
         // Query by itself should match
-        Query q = NewRectQuery(FIELDNAME, r2.minX, r2.maxX, r2.minY, r2.maxY);
+        Query q = NewRectQuery(Fieldname, r2.minX, r2.maxX, r2.minY, r2.maxY);
         AssertEquals(1, searcher.Count(q));
         // r1 contains r2, intersects should match
-        q = NewRectQuery(FIELDNAME, r1.minX, r1.maxX, r1.minY, r1.maxY);
+        q = NewRectQuery(Fieldname, r1.minX, r1.maxX, r1.minY, r1.maxY);
         AssertEquals(1, searcher.Count(q));
         // r1 contains r2, WITHIN should match
-        q = XYShape.NewBoxQuery(FIELDNAME, QueryRelation.WITHIN, r1.minX, r1.maxX, r1.minY, r1.maxY);
+        q = XYShape.NewBoxQuery(Fieldname, QueryRelation.Within, r1.minX, r1.maxX, r1.minY, r1.maxY);
         AssertEquals(1, searcher.Count(q));
         IOUtils.Dispose(reader, dir);
     }
@@ -145,7 +145,7 @@ public class TestXYShape : LuceneTestCase
         Document document = new Document();
         float pX = ShapeTestUtil.NextFloat(Random());
         float py = ShapeTestUtil.NextFloat(Random());
-        Field[] fields = XYShape.CreateIndexableFields(FIELDNAME, pX, py);
+        Field[] fields = XYShape.CreateIndexableFields(Fieldname, pX, py);
         foreach (Field f in fields)
         {
             document.Add(f);
@@ -173,11 +173,11 @@ public class TestXYShape : LuceneTestCase
             expectedDisjoint = 1;
         }
 
-        Query q = XYShape.NewDistanceQuery(FIELDNAME, QueryRelation.INTERSECTS, circle);
+        Query q = XYShape.NewDistanceQuery(Fieldname, QueryRelation.Intersects, circle);
         AssertEquals(expected, s.Count(q));
-        q = XYShape.NewDistanceQuery(FIELDNAME, QueryRelation.WITHIN, circle);
+        q = XYShape.NewDistanceQuery(Fieldname, QueryRelation.Within, circle);
         AssertEquals(expected, s.Count(q));
-        q = XYShape.NewDistanceQuery(FIELDNAME, QueryRelation.DISJOINT, circle);
+        q = XYShape.NewDistanceQuery(Fieldname, QueryRelation.Disjoint, circle);
         AssertEquals(expectedDisjoint, s.Count(q));
         IOUtils.Dispose(r, dir);
     }
@@ -204,7 +204,7 @@ public class TestXYShape : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document document = new Document();
-        AddPolygonsToDoc(FIELDNAME, document, polygon);
+        AddPolygonsToDoc(Fieldname, document, polygon);
         writer.AddDocument(document);
         /// <summary>
         /// //// search
@@ -218,7 +218,7 @@ public class TestXYShape : LuceneTestCase
             new XYPoint(4, 4)
         };
         // geometries within the polygon
-        Query q = XYShape.NewGeometryQuery(FIELDNAME, QueryRelation.CONTAINS, geometries);
+        Query q = XYShape.NewGeometryQuery(Fieldname, QueryRelation.Contains, geometries);
         TopDocs topDocs = s.Search(q, 1);
         AssertEquals(1, topDocs.scoreDocs.Length);
         AssertEquals(1.0, topDocs.scoreDocs[0].score, 0.0);
@@ -230,9 +230,9 @@ public class TestXYShape : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         XYPolygon polygon = new XYPolygon(new float[] { -132, 132, 132, -132, -132 }, new float[] { -64, -64, 64, 64, -64 });
-        Field[] polygonFields = XYShape.CreateIndexableFields(FIELDNAME, polygon);
+        Field[] polygonFields = XYShape.CreateIndexableFields(Fieldname, polygon);
         // POINT(5, 5) inside the indexed polygon
-        Field[] pointFields = XYShape.CreateIndexableFields(FIELDNAME, 5, 5);
+        Field[] pointFields = XYShape.CreateIndexableFields(Fieldname, 5, 5);
         int numDocs = Random().NextInt(1000);
         // index the same multi geometry many times
         for (int i = 0; i < numDocs; i++)
@@ -267,13 +267,13 @@ public class TestXYShape : LuceneTestCase
         // but the point is
         // inside the query as well, hence the result is 0.
         XYPolygon polygonQuery = new XYPolygon(new float[] { 4, 6, 6, 4, 4 }, new float[] { 4, 4, 6, 6, 4 });
-        Query query = XYShape.NewGeometryQuery(FIELDNAME, QueryRelation.CONTAINS, polygonQuery);
+        Query query = XYShape.NewGeometryQuery(Fieldname, QueryRelation.Contains, polygonQuery);
         AssertEquals(0, searcher.Count(query));
         XYRectangle rectangle = new XYRectangle(4, 6, 4, 6);
-        query = XYShape.NewGeometryQuery(FIELDNAME, QueryRelation.CONTAINS, rectangle);
+        query = XYShape.NewGeometryQuery(Fieldname, QueryRelation.Contains, rectangle);
         AssertEquals(0, searcher.Count(query));
         XYCircle circle = new XYCircle(5, 5, 1);
-        query = XYShape.NewGeometryQuery(FIELDNAME, QueryRelation.CONTAINS, circle);
+        query = XYShape.NewGeometryQuery(Fieldname, QueryRelation.Contains, circle);
         AssertEquals(0, searcher.Count(query));
         IOUtils.Dispose(w, reader, dir);
     }

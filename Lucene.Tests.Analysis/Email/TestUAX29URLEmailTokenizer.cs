@@ -93,7 +93,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             UAX29URLEmailTokenizer tokenizer = new UAX29URLEmailTokenizer(NewAttributeFactory());
-            tokenizer.SetMaxTokenLength(UAX29URLEmailTokenizer.MAX_TOKEN_LENGTH_LIMIT); // Tokenize arbitrary length URLs
+            tokenizer.SetMaxTokenLength(UAX29URLEmailTokenizer.MaxTokenLengthLimit); // Tokenize arbitrary length URLs
             TokenFilter filter = new URLFilter(tokenizer);
             return new TokenStreamComponents(tokenizer, filter);
         }
@@ -131,7 +131,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
             bool isTokenAvailable = false;
             while (input.IncrementToken())
             {
-                if (typeAtt.Type() == UAX29URLEmailTokenizer.TOKEN_TYPES[UAX29URLEmailTokenizer.URL])
+                if (typeAtt.Type() == UAX29URLEmailTokenizer.TokenTypes[UAX29URLEmailTokenizer.Url])
                 {
                     isTokenAvailable = true;
                     break;
@@ -158,7 +158,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
             bool isTokenAvailable = false;
             while (input.IncrementToken())
             {
-                if (typeAtt.Type() == UAX29URLEmailTokenizer.TOKEN_TYPES[UAX29URLEmailTokenizer.EMAIL])
+                if (typeAtt.Type() == UAX29URLEmailTokenizer.TokenTypes[UAX29URLEmailTokenizer.Email])
                 {
                     isTokenAvailable = true;
                     break;
@@ -627,7 +627,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        CheckRandomData(Random(), a, 200 * RANDOM_MULTIPLIER);
+        CheckRandomData(Random(), a, 200 * RandomMultiplier);
     }
 
     /// <summary>
@@ -636,7 +636,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
     public virtual void TestRandomHugeStrings()
     {
         Random random = Random();
-        CheckRandomData(random, a, 3 * RANDOM_MULTIPLIER, 8192);
+        CheckRandomData(random, a, 3 * RandomMultiplier, 8192);
     }
 
     public virtual void TestExampleURLs()

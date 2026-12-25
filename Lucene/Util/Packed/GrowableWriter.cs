@@ -67,7 +67,7 @@ public class GrowableWriter : PackedInts.Mutable
             throw new InvalidOperationException("bitsRequired>current.GetBitsPerValue()");
         int valueCount = Size();
         PackedInts.Mutable next = PackedInts.GetMutable(valueCount, bitsRequired, acceptableOverheadRatio);
-        PackedInts.Copy(current, 0, next, 0, valueCount, PackedInts.DEFAULT_BUFFER_SIZE);
+        PackedInts.Copy(current, 0, next, 0, valueCount, PackedInts.DefaultBufferSize);
         current = next;
         currentMask = Mask(current.GetBitsPerValue());
     }
@@ -87,7 +87,7 @@ public class GrowableWriter : PackedInts.Mutable
     {
         GrowableWriter next = new GrowableWriter(GetBitsPerValue(), newSize, acceptableOverheadRatio);
         int limit = Math.Min(Size(), newSize);
-        PackedInts.Copy(current, 0, next, 0, limit, PackedInts.DEFAULT_BUFFER_SIZE);
+        PackedInts.Copy(current, 0, next, 0, limit, PackedInts.DefaultBufferSize);
         return next;
     }
 
@@ -120,7 +120,7 @@ public class GrowableWriter : PackedInts.Mutable
 
     public override long RamBytesUsed()
     {
-        return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + sizeof(long) + sizeof(float)) + current.RamBytesUsed();
+        return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + sizeof(long) + sizeof(float)) + current.RamBytesUsed();
     }
 
     public new long this[int index]

@@ -47,8 +47,8 @@ public class TestSpanSearchEquivalence : SearchEquivalenceTestBase
         Term t1 = RandomTerm();
         Term t2 = RandomTerm();
         BooleanQuery.Builder q1 = new BooleanQuery.Builder();
-        q1.Add(new TermQuery(t1), Occur.SHOULD);
-        q1.Add(new TermQuery(t2), Occur.SHOULD);
+        q1.Add(new TermQuery(t1), Occur.Should);
+        q1.Add(new TermQuery(t2), Occur.Should);
         SpanQuery q2 = SpanQuery(new SpanOrQuery(SpanQuery(new SpanTermQuery(t1)), SpanQuery(new SpanTermQuery(t2))));
         AssertSameSet(q1.Build(), q2);
     }
@@ -65,8 +65,8 @@ public class TestSpanSearchEquivalence : SearchEquivalenceTestBase
         SpanQuery near1 = SpanQuery(new SpanNearQuery(new SpanQuery[] { SpanQuery(new SpanTermQuery(t1)), SpanQuery(new SpanTermQuery(t2)) }, 10, Random().NextBoolean()));
         SpanQuery near2 = SpanQuery(new SpanNearQuery(new SpanQuery[] { SpanQuery(new SpanTermQuery(t3)), SpanQuery(new SpanTermQuery(t4)) }, 10, Random().NextBoolean()));
         BooleanQuery.Builder q1 = new BooleanQuery.Builder();
-        q1.Add(near1, Occur.SHOULD);
-        q1.Add(near2, Occur.SHOULD);
+        q1.Add(near1, Occur.Should);
+        q1.Add(near2, Occur.Should);
         SpanQuery q2 = SpanQuery(new SpanOrQuery(near1, near2));
         AssertSameSet(q1.Build(), q2);
     }
@@ -166,8 +166,8 @@ public class TestSpanSearchEquivalence : SearchEquivalenceTestBase
         };
         SpanQuery q1 = SpanQuery(new SpanNearQuery(subquery, int.MaxValue, false));
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new TermQuery(t1), Occur.MUST);
-        q2.Add(new TermQuery(t2), Occur.MUST);
+        q2.Add(new TermQuery(t1), Occur.Must);
+        q2.Add(new TermQuery(t2), Occur.Must);
         AssertSameSet(q1, q2.Build());
     }
 

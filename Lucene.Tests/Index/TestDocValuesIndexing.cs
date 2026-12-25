@@ -14,7 +14,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Directory d1 = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d1);
         Document doc = new Document();
-        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        doc.Add(NewStringField("id", "1", Field.Store.Yes));
         doc.Add(new NumericDocValuesField("dv", 1));
         w.AddDocument(doc);
         DirectoryReader r1 = w.GetReader();
@@ -22,7 +22,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Directory d2 = NewDirectory();
         w = new RandomIndexWriter(Random(), d2);
         doc = new Document();
-        doc.Add(NewStringField("id", "2", Field.Store.YES));
+        doc.Add(NewStringField("id", "2", Field.Store.Yes));
         doc.Add(new NumericDocValuesField("dv", 2));
         w.AddDocument(doc);
         DirectoryReader r2 = w.GetReader();
@@ -158,14 +158,14 @@ public class TestDocValuesIndexing : LuceneTestCase
         {
             Document doc = new Document();
             doc.Add(new NumericDocValuesField("dv", i));
-            doc.Add(new TextField("docId", "" + i, Field.Store.YES));
+            doc.Add(new TextField("docId", "" + i, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
         DirectoryReader r = DirectoryReader.Open(writer);
         FieldInfos fi = FieldInfos.GetMergedFieldInfos(r);
         FieldInfo dvInfo = fi.FieldInfo("dv");
-        AssertTrue(dvInfo.GetDocValuesType() != DocValuesType.NONE);
+        AssertTrue(dvInfo.GetDocValuesType() != DocValuesType.None);
         NumericDocValues dv = MultiDocValues.GetNumericValues(r, "dv");
         StoredFields storedFields = r.StoredFields();
         for (int i = 0; i < 50; i++)
@@ -392,7 +392,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         w.AddDocument(doc);
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetOpenMode(OpenMode.CREATE);
+        iwc.SetOpenMode(OpenMode.Create);
         w = new IndexWriter(dir, iwc);
         doc = new Document();
         w.AddDocument(doc);
@@ -429,7 +429,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         w.Dispose();
         Document doc2 = new Document();
         IndexWriter w2 = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        doc2.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc2.Add(new StringField("foo", "bar", Field.Store.No));
         doc2.Add(new BinaryDocValuesField("foo", NewBytesRef("foo")));
         // NOTE: this case follows a different code path inside
         // DefaultIndexingChain/FieldInfos, because the field (foo)
@@ -453,7 +453,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         w.Dispose();
         Document doc2 = new Document();
         IndexWriter w2 = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        doc2.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc2.Add(new StringField("foo", "bar", Field.Store.No));
         doc2.Add(new BinaryDocValuesField("foo", NewBytesRef("foo")));
         // NOTE: this case follows a different code path inside
         // DefaultIndexingChain/FieldInfos, because the field (foo)
@@ -678,7 +678,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         writer.AddDocument(doc);
         writer.Dispose();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetOpenMode(OpenMode.CREATE);
+        conf.SetOpenMode(OpenMode.Create);
         writer = new IndexWriter(dir, conf);
         doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
@@ -796,7 +796,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
-        doc.Add(new StringField("f", "mock-value", Field.Store.NO));
+        doc.Add(new StringField("f", "mock-value", Field.Store.No));
         doc.Add(new NumericDocValuesField("f", 5));
         writer.AddDocument(doc);
         writer.Commit();
@@ -817,8 +817,8 @@ public class TestDocValuesIndexing : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        FieldType ft = new FieldType(StringField.TYPE_NOT_STORED);
-        ft.SetDocValuesType(DocValuesType.SORTED);
+        FieldType ft = new FieldType(StringField.TypeNotStored);
+        ft.SetDocValuesType(DocValuesType.Sorted);
         ft.Freeze();
         Field field = new AnonymousField("test", new BytesRef("value"), ft);
         doc.Add(field);

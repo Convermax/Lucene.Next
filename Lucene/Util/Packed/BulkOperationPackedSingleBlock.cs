@@ -1,11 +1,11 @@
 namespace Lucene.Util.Packed;
 
 /// <summary>
-/// Non-specialized <see cref="BulkOperation"/> for <see cref="Lucene.Util.Packed.PackedInts.Format.PACKED_SINGLE_BLOCK"/>.
+/// Non-specialized <see cref="BulkOperation"/> for <see cref="Lucene.Util.Packed.PackedInts.Format.PackedSingleBlock"/>.
 /// </summary>
 internal sealed class BulkOperationPackedSingleBlock : BulkOperation
 {
-    private static readonly int BLOCK_COUNT = 1;
+    private static readonly int BlockCount = 1;
     private readonly int bitsPerValue;
     private readonly int valueCount;
     private readonly long mask;
@@ -18,12 +18,12 @@ internal sealed class BulkOperationPackedSingleBlock : BulkOperation
 
     public override int LongBlockCount()
     {
-        return BLOCK_COUNT;
+        return BlockCount;
     }
 
     public override int ByteBlockCount()
     {
-        return BLOCK_COUNT * 8;
+        return BlockCount * 8;
     }
 
     public override int LongValueCount()

@@ -182,7 +182,7 @@ public abstract class KnnVectorValues
         {
             if (doc >= this.pclass.Size() - 1)
             {
-                return doc = NO_MORE_DOCS;
+                return doc = NoMoreDocs;
             }
             else
             {
@@ -194,7 +194,7 @@ public abstract class KnnVectorValues
         {
             if (target >= this.pclass.Size())
             {
-                return doc = NO_MORE_DOCS;
+                return doc = NoMoreDocs;
             }
 
             return doc = target;
@@ -236,9 +236,9 @@ public abstract class KnnVectorValues
 
         public override int NextDoc()
         {
-            if (DocID() == NO_MORE_DOCS)
+            if (DocID() == NoMoreDocs)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
 
             ord++;
@@ -281,9 +281,9 @@ public abstract class KnnVectorValues
                 return -1;
             }
 
-            if (ord == NO_MORE_DOCS)
+            if (ord == NoMoreDocs)
             {
-                return NO_MORE_DOCS;
+                return NoMoreDocs;
             }
 
             return this.pclass.OrdToDoc(ord);
@@ -298,7 +298,7 @@ public abstract class KnnVectorValues
         {
             if (ord >= this.pclass.Size() - 1)
             {
-                ord = NO_MORE_DOCS;
+                ord = NoMoreDocs;
             }
             else
             {

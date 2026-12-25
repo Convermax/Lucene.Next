@@ -28,7 +28,7 @@ public class TestLatLonDocValuesQueries : BaseGeoPointTestCase
 
     protected override Query NewGeometryQuery(string field, params LatLonGeometry[] geometry)
     {
-        return LatLonDocValuesField.NewSlowGeometryQuery(field, ShapeField.QueryRelation.INTERSECTS, geometry);
+        return LatLonDocValuesField.NewSlowGeometryQuery(field, ShapeField.QueryRelation.Intersects, geometry);
     }
 
     protected override double QuantizeLat(double latRaw)

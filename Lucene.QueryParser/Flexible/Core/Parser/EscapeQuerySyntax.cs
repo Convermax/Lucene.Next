@@ -24,8 +24,8 @@ public interface IEscapeQuerySyntax
     /// </summary>
     public enum Type
     {
-        STRING,
-        NORMAL
+        String,
+        Normal
     }
 
     /// <summary>

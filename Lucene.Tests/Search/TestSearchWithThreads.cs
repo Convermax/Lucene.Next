@@ -11,13 +11,13 @@ public class TestSearchWithThreads : LuceneTestCase
 {
     public virtual void Test()
     {
-        int numThreads = TEST_NIGHTLY ? 5 : 2;
-        int numSearches = TEST_NIGHTLY ? AtLeast(2000) : AtLeast(500);
-        int numDocs = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(200);
+        int numThreads = TestNightly ? 5 : 2;
+        int numSearches = TestNightly ? AtLeast(2000) : AtLeast(500);
+        int numDocs = TestNightly ? AtLeast(10000) : AtLeast(200);
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        Field body = NewTextField("body", "", Field.Store.NO);
+        Field body = NewTextField("body", "", Field.Store.No);
         doc.Add(body);
         StringBuilder sb = new StringBuilder();
         for (int docCount = 0; docCount < numDocs; docCount++)
@@ -57,7 +57,7 @@ public class TestSearchWithThreads : LuceneTestCase
             t.Join();
         }
 
-        if (VERBOSE)
+        if (Verbose)
             JavaSystem.Out.Println(numThreads + " threads did " + netSearch.Get() + " searches");
         r.Dispose();
         dir.Dispose();

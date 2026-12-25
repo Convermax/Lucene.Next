@@ -106,7 +106,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// </summary>
     private Automaton NaiveLev1(string s)
     {
-        return Operations.Determinize(Operations.Union(ListUtils.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        return Operations.Determinize(Operations.Union(ListUtils.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s))), Operations.DefaultDeterminizeWorkLimit);
     }
 
     /// <summary>
@@ -115,7 +115,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// </summary>
     private Automaton NaiveLev1T(string s)
     {
-        return Operations.Determinize(Operations.Union(ListUtils.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s), TranspositionsOf(s))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        return Operations.Determinize(Operations.Union(ListUtils.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s), TranspositionsOf(s))), Operations.DefaultDeterminizeWorkLimit);
     }
 
     /// <summary>

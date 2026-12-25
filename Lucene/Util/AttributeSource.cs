@@ -47,9 +47,9 @@ public class AttributeSource
     private readonly State[] currentState;
     private readonly AttributeFactory factory;
     /// <summary>
-    /// An AttributeSource using the default attribute factory <see cref="AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY"/>.
+    /// An AttributeSource using the default attribute factory <see cref="AttributeFactory.DefaultAttributeFactory"/>.
     /// </summary>
-    public AttributeSource() : this(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY)
+    public AttributeSource() : this(AttributeFactory.DefaultAttributeFactory)
     {
     }
 

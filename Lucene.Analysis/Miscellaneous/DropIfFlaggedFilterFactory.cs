@@ -27,7 +27,7 @@ public sealed class DropIfFlaggedFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "dropIfFlagged";
+    public static readonly string Name = "dropIfFlagged";
     private readonly int dropFlags;
     /// <summary>
     /// Initialize this factory via a set of key-value pairs.

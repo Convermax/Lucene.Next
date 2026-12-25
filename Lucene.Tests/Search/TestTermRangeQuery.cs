@@ -60,7 +60,7 @@ public class TestTermRangeQuery : LuceneTestCase
         foreach (string category in categories)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("category", category, Field.Store.YES));
+            doc.Add(NewStringField("category", category, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -93,7 +93,7 @@ public class TestTermRangeQuery : LuceneTestCase
         foreach (string category in categories)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("category", category, Field.Store.YES));
+            doc.Add(NewStringField("category", category, Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -272,12 +272,12 @@ public class TestTermRangeQuery : LuceneTestCase
 
     private void InitializeIndex(string[] values)
     {
-        InitializeIndex(values, new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
+        InitializeIndex(values, new MockAnalyzer(Random(), MockTokenizer.Whitespace, false));
     }
 
     private void InitializeIndex(string[] values, Analyzer analyzer)
     {
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Create));
         for (int i = 0; i < values.Length; i++)
         {
             InsertDoc(writer, values[i]);
@@ -289,7 +289,7 @@ public class TestTermRangeQuery : LuceneTestCase
     // shouldnt create an analyzer for every doc?
     private void AddDoc(string content)
     {
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetOpenMode(OpenMode.APPEND));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)).SetOpenMode(OpenMode.Append));
         InsertDoc(writer, content);
         writer.Dispose();
     }
@@ -297,8 +297,8 @@ public class TestTermRangeQuery : LuceneTestCase
     private void InsertDoc(IndexWriter writer, string content)
     {
         Document doc = new Document();
-        doc.Add(NewStringField("id", "id" + docCount, Field.Store.YES));
-        doc.Add(NewTextField("content", content, Field.Store.NO));
+        doc.Add(NewStringField("id", "id" + docCount, Field.Store.Yes));
+        doc.Add(NewTextField("content", content, Field.Store.No));
         writer.AddDocument(doc);
         docCount++;
     }

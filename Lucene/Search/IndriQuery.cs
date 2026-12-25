@@ -22,7 +22,7 @@ public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
         int i = 0;
         foreach (BooleanClause c in this)
         {
-            buffer.Append(c.occur.ToString());
+            buffer.Append(c.occur.Name());
             Query subQuery = c.query;
             if (subQuery is BooleanQuery)
             {

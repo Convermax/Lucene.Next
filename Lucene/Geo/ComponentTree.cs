@@ -15,9 +15,9 @@ namespace Lucene.Geo;
 /// </summary>
 internal sealed class ComponentTree : IComponent2D
 {
-    private static readonly IComparer<IComponent2D> X_COMPARATOR = Comparator.ComparingDouble<IComponent2D>(v => v.GetMinX()).ThenComparingDouble<IComponent2D>(v => v.GetMaxX());
-    private static readonly IComparer<IComponent2D> Y_COMPARATOR = Comparator.ComparingDouble<IComponent2D>(v => v.GetMinY()).ThenComparingDouble<IComponent2D>(v => v.GetMaxY());
-    private static readonly bool ROOT_SPLITX = false;
+    private static readonly IComparer<IComponent2D> XComparator = Comparator.ComparingDouble<IComponent2D>(v => v.GetMinX()).ThenComparingDouble<IComponent2D>(v => v.GetMaxX());
+    private static readonly IComparer<IComponent2D> YComparator = Comparator.ComparingDouble<IComponent2D>(v => v.GetMinY()).ThenComparingDouble<IComponent2D>(v => v.GetMaxY());
+    private static readonly bool RootSplitx = false;
     /// <summary>
     /// minimum Y of this geometry's bounding box area
     /// </summary>
@@ -74,7 +74,7 @@ internal sealed class ComponentTree : IComponent2D
 
     public bool Contains(double x, double y)
     {
-        return Contains(x, y, ROOT_SPLITX);
+        return Contains(x, y, RootSplitx);
     }
 
     private bool Contains(double x, double y, bool splitX)
@@ -105,7 +105,7 @@ internal sealed class ComponentTree : IComponent2D
 
     public bool IntersectsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
     {
-        return IntersectsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, ROOT_SPLITX);
+        return IntersectsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, RootSplitx);
     }
 
     private bool IntersectsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, bool splitX)
@@ -136,7 +136,7 @@ internal sealed class ComponentTree : IComponent2D
 
     public bool IntersectsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY)
     {
-        return IntersectsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, ROOT_SPLITX);
+        return IntersectsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, RootSplitx);
     }
 
     private bool IntersectsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY, bool splitX)
@@ -167,7 +167,7 @@ internal sealed class ComponentTree : IComponent2D
 
     public bool ContainsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
     {
-        return ContainsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, ROOT_SPLITX);
+        return ContainsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, RootSplitx);
     }
 
     private bool ContainsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, bool splitX)
@@ -198,7 +198,7 @@ internal sealed class ComponentTree : IComponent2D
 
     public bool ContainsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY)
     {
-        return ContainsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, ROOT_SPLITX);
+        return ContainsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, RootSplitx);
     }
 
     private bool ContainsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY, bool splitX)
@@ -259,7 +259,7 @@ internal sealed class ComponentTree : IComponent2D
 
     public PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
     {
-        return Relate(minX, maxX, minY, maxY, ROOT_SPLITX);
+        return Relate(minX, maxX, minY, maxY, RootSplitx);
     }
 
     private PointValues.Relation Relate(double minX, double maxX, double minY, double maxY, bool splitX)
@@ -267,7 +267,7 @@ internal sealed class ComponentTree : IComponent2D
         if (minY <= this.maxY && minX <= this.maxX)
         {
             PointValues.Relation relation = component.Relate(minX, maxX, minY, maxY);
-            if (relation != Relation.CELL_OUTSIDE_QUERY)
+            if (relation != Relation.CellOutsideQuery)
             {
                 return relation;
             }
@@ -275,7 +275,7 @@ internal sealed class ComponentTree : IComponent2D
             if (left != null)
             {
                 relation = left.Relate(minX, maxX, minY, maxY, !splitX);
-                if (relation != Relation.CELL_OUTSIDE_QUERY)
+                if (relation != Relation.CellOutsideQuery)
                 {
                     return relation;
                 }
@@ -288,7 +288,7 @@ internal sealed class ComponentTree : IComponent2D
             }
         }
 
-        return Relation.CELL_OUTSIDE_QUERY;
+        return Relation.CellOutsideQuery;
     }
 
     /// <summary>
@@ -301,7 +301,7 @@ internal sealed class ComponentTree : IComponent2D
             return components[0];
         }
 
-        ComponentTree root = CreateTree(components, 0, components.Length - 1, ROOT_SPLITX);
+        ComponentTree root = CreateTree(components, 0, components.Length - 1, RootSplitx);
         // pull up min values for the root node so it contains a consistent bounding box
         foreach (IComponent2D component in components)
         {
@@ -327,11 +327,11 @@ internal sealed class ComponentTree : IComponent2D
         {
             if (splitX)
             {
-                ArrayUtil.Select(components, low, high + 1, mid, X_COMPARATOR);
+                ArrayUtil.Select(components, low, high + 1, mid, XComparator);
             }
             else
             {
-                ArrayUtil.Select(components, low, high + 1, mid, Y_COMPARATOR);
+                ArrayUtil.Select(components, low, high + 1, mid, YComparator);
             }
         }
 

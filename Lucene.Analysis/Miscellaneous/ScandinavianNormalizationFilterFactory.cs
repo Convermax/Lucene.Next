@@ -21,7 +21,7 @@ public class ScandinavianNormalizationFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "scandinavianNormalization";
+    public static readonly string Name = "scandinavianNormalization";
     public ScandinavianNormalizationFilterFactory(Dictionary<string, string> args) : base(args)
     {
         if (!args.IsEmpty())

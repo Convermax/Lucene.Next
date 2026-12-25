@@ -17,14 +17,14 @@ public class TestFilterIndexInput : TestIndexInput
             Random random = Random();
             Directory dir = NewDirectory();
             IndexOutput os = dir.CreateOutput("foo", NewIOContext(random));
-            os.WriteBytes(READ_TEST_BYTES, READ_TEST_BYTES.Length);
+            os.WriteBytes(ReadTestBytes, ReadTestBytes.Length);
             os.Dispose();
             IndexInput @is = new FilterIndexInput("wrapped foo", dir.OpenInput("foo", NewIOContext(random)));
             CheckReads(@is, typeof(IOException));
             CheckSeeksAndSkips(@is, random);
             @is.Dispose();
             os = dir.CreateOutput("bar", NewIOContext(random));
-            os.WriteBytes(RANDOM_TEST_BYTES, RANDOM_TEST_BYTES.Length);
+            os.WriteBytes(RandomTestBytes, RandomTestBytes.Length);
             os.Dispose();
             @is = new FilterIndexInput("wrapped bar", dir.OpenInput("bar", NewIOContext(random)));
             CheckRandomReads(@is);
@@ -66,8 +66,8 @@ public class TestFilterIndexInput : TestIndexInput
     public virtual void TestUnwrap()
     {
         Directory dir = FSDirectory.Open(CreateTempDir());
-        IndexOutput ignored = dir.CreateOutput("test", IOContext.DEFAULT);
-        IndexInput indexInput = dir.OpenInput("test", IOContext.DEFAULT);
+        IndexOutput ignored = dir.CreateOutput("test", IOContext.Default);
+        IndexInput indexInput = dir.OpenInput("test", IOContext.Default);
         FilterIndexInput filterIndexInput = new FilterIndexInput("wrapper of test", indexInput);
         AssertEquals(indexInput, filterIndexInput.GetDelegate());
         AssertEquals(indexInput, FilterIndexInput.Unwrap(filterIndexInput));

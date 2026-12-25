@@ -16,13 +16,13 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
     private readonly int maxBufferedBlocks;
     private int freeBlocks = 0;
     private readonly Counter bytesUsed;
-    public static readonly int DEFAULT_BUFFERED_BLOCKS = 64;
+    public static readonly int DefaultBufferedBlocks = 64;
     /// <summary>
     /// Creates a new <see cref="Lucene.Util.RecyclingByteBlockAllocator"/>
     /// </summary>
     /// <param name="maxBufferedBlocks">maximum number of buffered byte block</param>
     /// <param name="bytesUsed"><see cref="Counter"/> reference counting internally allocated bytes</param>
-    public RecyclingByteBlockAllocator(int maxBufferedBlocks, Counter bytesUsed) : base(ByteBlockPool.BYTE_BLOCK_SIZE)
+    public RecyclingByteBlockAllocator(int maxBufferedBlocks, Counter bytesUsed) : base(ByteBlockPool.ByteBlockSize)
     {
         freeByteBlocks = new byte[maxBufferedBlocks][];
         this.maxBufferedBlocks = maxBufferedBlocks;
@@ -38,10 +38,10 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
     }
 
     /// <summary>
-    /// Creates a new <see cref="Lucene.Util.RecyclingByteBlockAllocator"/> with a block size of <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/>, upper buffered docs limit of <see cref="DEFAULT_BUFFERED_BLOCKS"/>
-    /// (<see cref="DEFAULT_BUFFERED_BLOCKS"/>).
+    /// Creates a new <see cref="Lucene.Util.RecyclingByteBlockAllocator"/> with a block size of <see cref="ByteBlockPool.ByteBlockSize"/>, upper buffered docs limit of <see cref="DefaultBufferedBlocks"/>
+    /// (<see cref="DefaultBufferedBlocks"/>).
     /// </summary>
-    public RecyclingByteBlockAllocator() : this(DEFAULT_BUFFERED_BLOCKS, Counter.NewCounter(false))
+    public RecyclingByteBlockAllocator() : this(DefaultBufferedBlocks, Counter.NewCounter(false))
     {
     }
 
@@ -64,7 +64,7 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
         int size = freeBlocks + numBlocks;
         if (size >= freeByteBlocks.Length)
         {
-            byte[][] newBlocks = new byte[ArrayUtil.Oversize(size, RamUsageEstimator.NUM_BYTES_OBJECT_REF)][];
+            byte[][] newBlocks = new byte[ArrayUtil.Oversize(size, RamUsageEstimator.NumBytesObjectRef)][];
             Array.Copy(freeByteBlocks, 0, newBlocks, 0, freeBlocks);
             freeByteBlocks = newBlocks;
         }

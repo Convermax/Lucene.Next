@@ -7,7 +7,7 @@ public class TestXYMultiLineShapeQueries : BaseXYShapeTestCase
 {
     protected override ShapeType GetShapeType()
     {
-        return ShapeType.LINE;
+        return ShapeType.Line;
     }
 
     protected override XYLine[] NextShape()
@@ -37,21 +37,21 @@ public class TestXYMultiLineShapeQueries : BaseXYShapeTestCase
 
     protected override Validator GetValidator()
     {
-        return new MultiLineValidator(ENCODER);
+        return new MultiLineValidator(encoder);
     }
 
     protected class MultiLineValidator : Validator
     {
-        internal TestXYLineShapeQueries.LineValidator LINEVALIDATOR;
+        internal TestXYLineShapeQueries.LineValidator Linevalidator;
         internal MultiLineValidator(Encoder encoder) : base(encoder)
         {
-            LINEVALIDATOR = new TestXYLineShapeQueries.LineValidator(encoder);
+            Linevalidator = new TestXYLineShapeQueries.LineValidator(encoder);
         }
 
         public override Validator SetRelation(ShapeField.QueryRelation relation)
         {
             base.SetRelation(relation);
-            LINEVALIDATOR.queryRelation = relation;
+            Linevalidator.queryRelation = relation;
             return this;
         }
 
@@ -60,26 +60,26 @@ public class TestXYMultiLineShapeQueries : BaseXYShapeTestCase
             XYLine[] lines = (XYLine[])shape;
             foreach (XYLine l in lines)
             {
-                bool b = LINEVALIDATOR.TestComponentQuery(query, l);
-                if (b == true && queryRelation == ShapeField.QueryRelation.INTERSECTS)
+                bool b = Linevalidator.TestComponentQuery(query, l);
+                if (b == true && queryRelation == ShapeField.QueryRelation.Intersects)
                 {
                     return true;
                 }
-                else if (b == true && queryRelation == QueryRelation.CONTAINS)
+                else if (b == true && queryRelation == QueryRelation.Contains)
                 {
                     return true;
                 }
-                else if (b == false && queryRelation == ShapeField.QueryRelation.DISJOINT)
+                else if (b == false && queryRelation == ShapeField.QueryRelation.Disjoint)
                 {
                     return false;
                 }
-                else if (b == false && queryRelation == ShapeField.QueryRelation.WITHIN)
+                else if (b == false && queryRelation == ShapeField.QueryRelation.Within)
                 {
                     return false;
                 }
             }
 
-            return queryRelation != ShapeField.QueryRelation.INTERSECTS && queryRelation != QueryRelation.CONTAINS;
+            return queryRelation != ShapeField.QueryRelation.Intersects && queryRelation != QueryRelation.Contains;
         }
     }
 

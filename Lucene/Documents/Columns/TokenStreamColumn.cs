@@ -25,9 +25,9 @@ public abstract class TokenStreamColumn : Column
     /// <exception cref="ArgumentException">if <c>fieldType</c> is not indexed or not tokenized</exception>
     protected TokenStreamColumn(string name, IIndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
     {
-        if (fieldType.IndexOptions == IndexOptions.NONE || fieldType.IsTokenized == false)
+        if (fieldType.IndexOptions == IndexOptions.None || fieldType.IsTokenized == false)
         {
-            throw new ArgumentException("TokenStreamColumn \"" + name + "\" requires fieldType.indexOptions() != NONE and fieldType.tokenized() == true; got" + " indexOptions=" + fieldType.IndexOptions + ", tokenized=" + fieldType.IsTokenized);
+            throw new ArgumentException("TokenStreamColumn \"" + name + "\" requires fieldType.indexOptions() != NONE and fieldType.tokenized() == true; got" + " indexOptions=" + fieldType.IndexOptions.Name() + ", tokenized=" + fieldType.IsTokenized);
         }
     }
 

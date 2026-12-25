@@ -8,7 +8,7 @@ public interface ITypeAttribute : Lucene.Util.IAttribute
     /// <summary>
     /// the default type
     /// </summary>
-    public static readonly string DEFAULT_TYPE = "word";
+    public static readonly string DefaultType = "word";
     /// <summary>
     /// Returns this Token's lexical type. Defaults to "word".
     /// </summary>

@@ -34,7 +34,7 @@ public class GetTermInfo
     public static void DoGetTermInfo(Directory dir, Term term)
     {
         IndexReader reader = DirectoryReader.Open(dir);
-        JavaSystem.Out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t doc freq = %,d \n", term.Field(), term.Text(), reader.TotalTermFreq(term), reader.DocFreq(term));
+        JavaSystem.Out.Printf(Locale.Root, "%s:%s \t totalTF = %,d \t doc freq = %,d \n", term.Field(), term.Text(), reader.TotalTermFreq(term), reader.DocFreq(term));
     }
 
     private static void Usage()

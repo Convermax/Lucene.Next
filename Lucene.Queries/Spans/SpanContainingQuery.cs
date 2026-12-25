@@ -67,11 +67,11 @@ public sealed class SpanContainingQuery : SpanContainQuery
                 oneExhaustedInCurrentDoc = false;
                 if (Asserts.Enabled && !(littleSpans.StartPosition() == -1))
                     throw new InvalidOperationException("littleSpans.StartPosition()==-1");
-                while (bigSpans.NextStartPosition() != NO_MORE_POSITIONS)
+                while (bigSpans.NextStartPosition() != NoMorePositions)
                 {
                     while (littleSpans.StartPosition() < bigSpans.StartPosition())
                     {
-                        if (littleSpans.NextStartPosition() == NO_MORE_POSITIONS)
+                        if (littleSpans.NextStartPosition() == NoMorePositions)
                         {
                             oneExhaustedInCurrentDoc = true;
                             return false;
@@ -97,14 +97,14 @@ public sealed class SpanContainingQuery : SpanContainQuery
                     return bigSpans.StartPosition();
                 }
 
-                while (bigSpans.NextStartPosition() != NO_MORE_POSITIONS)
+                while (bigSpans.NextStartPosition() != NoMorePositions)
                 {
                     while (littleSpans.StartPosition() < bigSpans.StartPosition())
                     {
-                        if (littleSpans.NextStartPosition() == NO_MORE_POSITIONS)
+                        if (littleSpans.NextStartPosition() == NoMorePositions)
                         {
                             oneExhaustedInCurrentDoc = true;
-                            return NO_MORE_POSITIONS;
+                            return NoMorePositions;
                         }
                     }
 
@@ -115,7 +115,7 @@ public sealed class SpanContainingQuery : SpanContainQuery
                 }
 
                 oneExhaustedInCurrentDoc = true;
-                return NO_MORE_POSITIONS;
+                return NoMorePositions;
             }
         }
 
@@ -126,7 +126,7 @@ public sealed class SpanContainingQuery : SpanContainQuery
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
-            Spans spans = GetSpans(context, Postings.POSITIONS);
+            Spans spans = GetSpans(context, Postings.Positions);
             if (spans == null)
             {
                 return null;

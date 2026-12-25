@@ -87,11 +87,11 @@ public sealed class FunctionScoreQuery : Query
         ScoreMode sm;
         if (scoreMode.NeedsScores() && source.NeedsScores())
         {
-            sm = ScoreMode.COMPLETE;
+            sm = ScoreMode.Complete;
         }
         else
         {
-            sm = ScoreMode.COMPLETE_NO_SCORES;
+            sm = ScoreMode.CompleteNoScores;
         }
 
         Weight inner = @in.CreateWeight(searcher, sm, 1F);
@@ -116,7 +116,7 @@ public sealed class FunctionScoreQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        @in.Visit(visitor.GetSubVisitor(Occur.MUST, this));
+        @in.Visit(visitor.GetSubVisitor(Occur.Must, this));
     }
 
     public override string ToString(string field)

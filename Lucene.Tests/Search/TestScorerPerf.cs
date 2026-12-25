@@ -76,7 +76,7 @@ public class TestScorerPerf : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.CompleteNoScores;
         }
     }
 
@@ -139,7 +139,7 @@ public class TestScorerPerf : LuceneTestCase
     {
         FixedBitSet rnd = sets[Random().NextInt(sets.Length)];
         Query q = new BitSetQuery(rnd);
-        bq.Add(q, Occur.MUST);
+        bq.Add(q, Occur.Must);
         if (validate)
         {
             if (result == null)
@@ -194,7 +194,7 @@ public class TestScorerPerf : LuceneTestCase
                     result = AddClause(sets, bq, result);
                 }
 
-                oq.Add(bq.Build(), Occur.MUST);
+                oq.Add(bq.Build(), Occur.Must);
             }
 
             CountingHitCollector hc = s.Search(oq.Build(), new CountingHitCollectorManager());
@@ -205,7 +205,7 @@ public class TestScorerPerf : LuceneTestCase
             }
         }
 
-        if (VERBOSE)
+        if (Verbose)
         {
             JavaSystem.Out.Println("Average number of matches=" + (nMatches / iter));
         }
@@ -224,7 +224,7 @@ public class TestScorerPerf : LuceneTestCase
                 IndexSearcher s = NewSearcher(r);
                 s.SetQueryCache(null);
                 FixedBitSet[] sets = RandBitSets(AtLeast(1000), AtLeast(10));
-                int iterations = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(500);
+                int iterations = TestNightly ? AtLeast(10000) : AtLeast(500);
                 DoConjunctions(s, sets, iterations, AtLeast(5));
                 DoNestedConjunctions(s, sets, iterations, AtLeast(3), AtLeast(3));
             }

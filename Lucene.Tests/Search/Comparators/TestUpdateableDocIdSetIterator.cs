@@ -16,7 +16,7 @@ public class TestUpdateableDocIdSetIterator : LuceneTestCase
         @in.Advance(14);
         iterator.Update(@in);
         AssertEquals(14, iterator.NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.NextDoc());
     }
 
     public virtual void TestAdvance()
@@ -30,7 +30,7 @@ public class TestUpdateableDocIdSetIterator : LuceneTestCase
         @in.Advance(15);
         iterator.Update(@in);
         AssertEquals(15, iterator.Advance(15));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.Advance(20));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.Advance(20));
     }
 
     public virtual void TestIntoBitSet()
@@ -56,7 +56,7 @@ public class TestUpdateableDocIdSetIterator : LuceneTestCase
         iterator.Update(@in);
         bitSet.Clear();
         iterator.IntoBitSet(30, bitSet, 10);
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.DocID());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.DocID());
         expected.Clear();
         expected.Set(13, 15);
         AssertEquals(expected, bitSet);

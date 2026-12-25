@@ -20,9 +20,9 @@ public class TestSimilarityProvider : LuceneTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(sim);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, iwc);
         Document doc = new Document();
-        Field field = NewTextField("foo", "", Field.Store.NO);
+        Field field = NewTextField("foo", "", Field.Store.No);
         doc.Add(field);
-        Field field2 = NewTextField("bar", "", Field.Store.NO);
+        Field field2 = NewTextField("bar", "", Field.Store.No);
         doc.Add(field2);
         field.SetStringValue("quick brown fox");
         field2.SetStringValue("quick brown fox");

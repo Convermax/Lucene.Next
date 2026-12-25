@@ -12,7 +12,7 @@ public class TestSimpleTextKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
     protected override VectorEncoding RandomVectorEncoding()
     {
-        return Random().NextBoolean() ? VectorEncoding.FLOAT32 : VectorEncoding.FLOAT16;
+        return Random().NextBoolean() ? VectorEncoding.Float32 : VectorEncoding.Float16;
     }
 
     public override void TestRandomBytes()

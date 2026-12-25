@@ -385,7 +385,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
-        doc.Add(new StringField("foo", "abc", Field.Store.NO));
+        doc.Add(new StringField("foo", "abc", Field.Store.No));
         iw.AddDocument(doc);
         IndexReader reader = iw.GetReader();
         IndexSearcher searcher = NewSearcher(reader);

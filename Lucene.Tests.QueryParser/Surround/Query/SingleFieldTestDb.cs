@@ -22,7 +22,7 @@ public class SingleFieldTestDb
             for (int j = 0; j < docs.Length; j++)
             {
                 Document d = new Document();
-                d.Add(new TextField(fieldName, docs[j], Field.Store.NO));
+                d.Add(new TextField(fieldName, docs[j], Field.Store.No));
                 writer.AddDocument(d);
             }
 

@@ -13,15 +13,15 @@ namespace Lucene.Geo;
 /// </summary>
 public class SimpleWKTShapeParser
 {
-    public static readonly string EMPTY = "EMPTY";
-    public static readonly string SPACE = " ";
-    public static readonly string LPAREN = "(";
-    public static readonly string RPAREN = ")";
-    public static readonly string COMMA = ",";
-    public static readonly string NAN = "NaN";
-    private static readonly string NUMBER = "<NUMBER>";
-    private static readonly string EOF = "END-OF-STREAM";
-    private static readonly string EOL = "END-OF-LINE";
+    public static readonly string Empty = "EMPTY";
+    public static readonly string Space = " ";
+    public static readonly string Lparen = "(";
+    public static readonly string Rparen = ")";
+    public static readonly string Comma = ",";
+    public static readonly string Nan = "NaN";
+    private static readonly string NumberName = "<NUMBER>";
+    private static readonly string Eof = "END-OF-STREAM";
+    private static readonly string Eol = "END-OF-LINE";
     // no instance
     private SimpleWKTShapeParser()
     {
@@ -60,34 +60,34 @@ public class SimpleWKTShapeParser
     private static object ParseGeometry(StreamTokenizer stream, ShapeType? shapeType)
     {
         ShapeType type = ShapeTypeUtils.ForName(NextWord(stream));
-        if (shapeType != null && shapeType != ShapeType.GEOMETRYCOLLECTION)
+        if (shapeType != null && shapeType != ShapeType.Geometrycollection)
         {
             if (type.WktName().Equals(shapeType.WktName()) == false)
             {
-                throw new ParseException("Expected geometry type: [" + shapeType + "], but found: [" + type + "]", stream.LineNumber);
+                throw new ParseException("Expected geometry type: [" + shapeType?.Name() + "], but found: [" + type.Name() + "]", stream.LineNumber);
             }
         }
 
         switch (type)
         {
-            case ShapeType.POINT:
+            case ShapeType.Point:
                 return ParsePoint(stream);
-            case ShapeType.MULTIPOINT:
+            case ShapeType.Multipoint:
                 return ParseMultiPoint(stream);
-            case ShapeType.LINESTRING:
+            case ShapeType.Linestring:
                 return ParseLine(stream);
-            case ShapeType.MULTILINESTRING:
+            case ShapeType.Multilinestring:
                 return ParseMultiLine(stream);
-            case ShapeType.POLYGON:
+            case ShapeType.Polygon:
                 return ParsePolygon(stream);
-            case ShapeType.MULTIPOLYGON:
+            case ShapeType.Multipolygon:
                 return ParseMultiPolygon(stream);
-            case ShapeType.ENVELOPE:
+            case ShapeType.Envelope:
                 return ParseBBox(stream);
-            case ShapeType.GEOMETRYCOLLECTION:
+            case ShapeType.Geometrycollection:
                 return ParseGeometryCollection(stream);
             default:
-                throw new ArgumentException("Unknown geometry type: " + type);
+                throw new ArgumentException("Unknown geometry type: " + type.Name());
         }
     }
 
@@ -96,7 +96,7 @@ public class SimpleWKTShapeParser
     /// </summary>
     private static double[] ParsePoint(StreamTokenizer stream)
     {
-        if (NextEmptyOrOpen(stream).Equals(EMPTY))
+        if (NextEmptyOrOpen(stream).Equals(Empty))
         {
             return null;
         }
@@ -121,28 +121,28 @@ public class SimpleWKTShapeParser
     private static void ParseCoordinates(StreamTokenizer stream, List<double> lats, List<double> lons)
     {
         bool isOpenParen = false;
-        if (IsNumberNext(stream) || (isOpenParen = NextWord(stream).Equals(LPAREN)))
+        if (IsNumberNext(stream) || (isOpenParen = NextWord(stream).Equals(Lparen)))
         {
             ParseCoordinate(stream, lats, lons);
         }
 
-        while (NextCloserOrComma(stream).Equals(COMMA))
+        while (NextCloserOrComma(stream).Equals(Comma))
         {
             isOpenParen = false;
-            if (IsNumberNext(stream) || (isOpenParen = NextWord(stream).Equals(LPAREN)))
+            if (IsNumberNext(stream) || (isOpenParen = NextWord(stream).Equals(Lparen)))
             {
                 ParseCoordinate(stream, lats, lons);
             }
 
-            if (isOpenParen && NextCloser(stream).Equals(RPAREN) == false)
+            if (isOpenParen && NextCloser(stream).Equals(Rparen) == false)
             {
-                throw new ParseException("expected: [" + RPAREN + "] but found: [" + TokenString(stream) + "]", stream.LineNumber);
+                throw new ParseException("expected: [" + Rparen + "] but found: [" + TokenString(stream) + "]", stream.LineNumber);
             }
         }
 
-        if (isOpenParen && NextCloser(stream).Equals(RPAREN) == false)
+        if (isOpenParen && NextCloser(stream).Equals(Rparen) == false)
         {
-            throw new ParseException("expected: [" + RPAREN + "] but found: [" + TokenString(stream) + "]", stream.LineNumber);
+            throw new ParseException("expected: [" + Rparen + "] but found: [" + TokenString(stream) + "]", stream.LineNumber);
         }
     }
 
@@ -165,7 +165,7 @@ public class SimpleWKTShapeParser
     private static double[][] ParseMultiPoint(StreamTokenizer stream)
     {
         string token = NextEmptyOrOpen(stream);
-        if (token.Equals(EMPTY))
+        if (token.Equals(Empty))
         {
             return null;
         }
@@ -192,7 +192,7 @@ public class SimpleWKTShapeParser
     private static Line ParseLine(StreamTokenizer stream)
     {
         string token = NextEmptyOrOpen(stream);
-        if (token.Equals(EMPTY))
+        if (token.Equals(Empty))
         {
             return null;
         }
@@ -209,14 +209,14 @@ public class SimpleWKTShapeParser
     private static Line[] ParseMultiLine(StreamTokenizer stream)
     {
         string token = NextEmptyOrOpen(stream);
-        if (token.Equals(EMPTY))
+        if (token.Equals(Empty))
         {
             return null;
         }
 
         List<Line> lines = new List<Line>();
         lines.Add(ParseLine(stream));
-        while (NextCloserOrComma(stream).Equals(COMMA))
+        while (NextCloserOrComma(stream).Equals(Comma))
         {
             lines.Add(ParseLine(stream));
         }
@@ -240,7 +240,7 @@ public class SimpleWKTShapeParser
     /// </summary>
     private static Polygon ParsePolygon(StreamTokenizer stream)
     {
-        if (NextEmptyOrOpen(stream).Equals(EMPTY))
+        if (NextEmptyOrOpen(stream).Equals(Empty))
         {
             return null;
         }
@@ -250,7 +250,7 @@ public class SimpleWKTShapeParser
         List<double> lons = new List<double>();
         ParseCoordinates(stream, lats, lons);
         List<Polygon> holes = new List<Polygon>();
-        while (NextCloserOrComma(stream).Equals(COMMA))
+        while (NextCloserOrComma(stream).Equals(Comma))
         {
             holes.Add(ParsePolygonHole(stream));
         }
@@ -269,14 +269,14 @@ public class SimpleWKTShapeParser
     private static Polygon[] ParseMultiPolygon(StreamTokenizer stream)
     {
         string token = NextEmptyOrOpen(stream);
-        if (token.Equals(EMPTY))
+        if (token.Equals(Empty))
         {
             return null;
         }
 
         List<Polygon> polygons = new List<Polygon>();
         polygons.Add(ParsePolygon(stream));
-        while (NextCloserOrComma(stream).Equals(COMMA))
+        while (NextCloserOrComma(stream).Equals(Comma))
         {
             polygons.Add(ParsePolygon(stream));
         }
@@ -289,7 +289,7 @@ public class SimpleWKTShapeParser
     /// </summary>
     private static Rectangle ParseBBox(StreamTokenizer stream)
     {
-        if (NextEmptyOrOpen(stream).Equals(EMPTY))
+        if (NextEmptyOrOpen(stream).Equals(Empty))
         {
             return null;
         }
@@ -310,14 +310,14 @@ public class SimpleWKTShapeParser
     /// </summary>
     private static object[] ParseGeometryCollection(StreamTokenizer stream)
     {
-        if (NextEmptyOrOpen(stream).Equals(EMPTY))
+        if (NextEmptyOrOpen(stream).Equals(Empty))
         {
             return null;
         }
 
         List<object> geometries = new List<object>();
-        geometries.Add(ParseGeometry(stream, ShapeType.GEOMETRYCOLLECTION));
-        while (NextCloserOrComma(stream).Equals(COMMA))
+        geometries.Add(ParseGeometry(stream, ShapeType.Geometrycollection));
+        while (NextCloserOrComma(stream).Equals(Comma))
         {
             geometries.Add(ParseGeometry(stream, null));
         }
@@ -334,13 +334,13 @@ public class SimpleWKTShapeParser
         {
             case StreamTokenizer.TokenType_Word:
                 string word = stream.StringValue;
-                return word.EqualsIgnoreCase(EMPTY) ? EMPTY : word;
+                return word.EqualsIgnoreCase(Empty) ? Empty : word;
             case '(':
-                return LPAREN;
+                return Lparen;
             case ')':
-                return RPAREN;
+                return Rparen;
             case ',':
-                return COMMA;
+                return Comma;
         }
 
         throw new ParseException("expected word but found: " + TokenString(stream), stream.LineNumber);
@@ -353,7 +353,7 @@ public class SimpleWKTShapeParser
     {
         if (stream.NextToken() == StreamTokenizer.TokenType_Word)
         {
-            if (stream.StringValue.EqualsIgnoreCase(NAN))
+            if (stream.StringValue.EqualsIgnoreCase(Nan))
             {
                 return double.NaN;
             }
@@ -383,11 +383,11 @@ public class SimpleWKTShapeParser
             case StreamTokenizer.TokenType_Word:
                 return stream.StringValue;
             case StreamTokenizer.TokenType_EndOfStream:
-                return EOF;
+                return Eof;
             case StreamTokenizer.TokenType_EndOfLine:
-                return EOL;
+                return Eol;
             case StreamTokenizer.TokenType_Number:
-                return NUMBER;
+                return NumberName;
         }
 
         return "'" + (char)stream.TokenType + "'";
@@ -409,12 +409,12 @@ public class SimpleWKTShapeParser
     private static string NextEmptyOrOpen(StreamTokenizer stream)
     {
         string next = NextWord(stream);
-        if (next.Equals(EMPTY) || next.Equals(LPAREN))
+        if (next.Equals(Empty) || next.Equals(Lparen))
         {
             return next;
         }
 
-        throw new ParseException("expected " + EMPTY + " or " + LPAREN + " but found: " + TokenString(stream), stream.LineNumber);
+        throw new ParseException("expected " + Empty + " or " + Lparen + " but found: " + TokenString(stream), stream.LineNumber);
     }
 
     /// <summary>
@@ -422,12 +422,12 @@ public class SimpleWKTShapeParser
     /// </summary>
     private static string NextCloser(StreamTokenizer stream)
     {
-        if (NextWord(stream).Equals(RPAREN))
+        if (NextWord(stream).Equals(Rparen))
         {
-            return RPAREN;
+            return Rparen;
         }
 
-        throw new ParseException("expected " + RPAREN + " but found: " + TokenString(stream), stream.LineNumber);
+        throw new ParseException("expected " + Rparen + " but found: " + TokenString(stream), stream.LineNumber);
     }
 
     /// <summary>
@@ -435,12 +435,12 @@ public class SimpleWKTShapeParser
     /// </summary>
     private static string NextComma(StreamTokenizer stream)
     {
-        if (NextWord(stream).Equals(COMMA))
+        if (NextWord(stream).Equals(Comma))
         {
-            return COMMA;
+            return Comma;
         }
 
-        throw new ParseException("expected " + COMMA + " but found: " + TokenString(stream), stream.LineNumber);
+        throw new ParseException("expected " + Comma + " but found: " + TokenString(stream), stream.LineNumber);
     }
 
     /// <summary>
@@ -448,12 +448,12 @@ public class SimpleWKTShapeParser
     /// </summary>
     private static string NextOpener(StreamTokenizer stream)
     {
-        if (NextWord(stream).Equals(LPAREN))
+        if (NextWord(stream).Equals(Lparen))
         {
-            return LPAREN;
+            return Lparen;
         }
 
-        throw new ParseException("expected " + LPAREN + " but found: " + TokenString(stream), stream.LineNumber);
+        throw new ParseException("expected " + Lparen + " but found: " + TokenString(stream), stream.LineNumber);
     }
 
     /// <summary>
@@ -462,12 +462,12 @@ public class SimpleWKTShapeParser
     private static string NextCloserOrComma(StreamTokenizer stream)
     {
         string token = NextWord(stream);
-        if (token.Equals(COMMA) || token.Equals(RPAREN))
+        if (token.Equals(Comma) || token.Equals(Rparen))
         {
             return token;
         }
 
-        throw new ParseException("expected " + COMMA + " or " + RPAREN + " but found: " + TokenString(stream), stream.LineNumber);
+        throw new ParseException("expected " + Comma + " or " + Rparen + " but found: " + TokenString(stream), stream.LineNumber);
     }
 
     /// <summary>
@@ -487,23 +487,23 @@ public class SimpleWKTShapeParser
     public enum ShapeType
     {
         // POINT("point")
-        POINT,
+        Point,
         // MULTIPOINT("multipoint")
-        MULTIPOINT,
+        Multipoint,
         // LINESTRING("linestring")
-        LINESTRING,
+        Linestring,
         // MULTILINESTRING("multilinestring")
-        MULTILINESTRING,
+        Multilinestring,
         // POLYGON("polygon")
-        POLYGON,
+        Polygon,
         // MULTIPOLYGON("multipolygon")
-        MULTIPOLYGON,
+        Multipolygon,
         // GEOMETRYCOLLECTION("geometrycollection")
-        GEOMETRYCOLLECTION,
+        Geometrycollection,
         // not part of the actual WKB spec
         // // not part of the actual WKB spec
         // ENVELOPE("envelope")
-        ENVELOPE
+        Envelope
     }
 }
 
@@ -511,17 +511,17 @@ public static class ShapeTypeUtils
 {
     private static Dictionary<SimpleWKTShapeParser.ShapeType, string> shapeNameMap = new Dictionary<SimpleWKTShapeParser.ShapeType, string>
     {
-        { SimpleWKTShapeParser.ShapeType.POINT, "point" },
-        { SimpleWKTShapeParser.ShapeType.MULTIPOINT, "multipoint" },
-        { SimpleWKTShapeParser.ShapeType.LINESTRING, "linestring" },
-        { SimpleWKTShapeParser.ShapeType.MULTILINESTRING, "multilinestring" },
-        { SimpleWKTShapeParser.ShapeType.POLYGON, "polygon" },
-        { SimpleWKTShapeParser.ShapeType.MULTIPOLYGON, "multipolygon" },
-        { SimpleWKTShapeParser.ShapeType.GEOMETRYCOLLECTION, "geometrycollection" },
-        { SimpleWKTShapeParser.ShapeType.ENVELOPE, "envelope" }
+        { SimpleWKTShapeParser.ShapeType.Point, "point" },
+        { SimpleWKTShapeParser.ShapeType.Multipoint, "multipoint" },
+        { SimpleWKTShapeParser.ShapeType.Linestring, "linestring" },
+        { SimpleWKTShapeParser.ShapeType.Multilinestring, "multilinestring" },
+        { SimpleWKTShapeParser.ShapeType.Polygon, "polygon" },
+        { SimpleWKTShapeParser.ShapeType.Multipolygon, "multipolygon" },
+        { SimpleWKTShapeParser.ShapeType.Geometrycollection, "geometrycollection" },
+        { SimpleWKTShapeParser.ShapeType.Envelope, "envelope" }
     };
     private static Dictionary<string, SimpleWKTShapeParser.ShapeType> shapeTypeMap = shapeNameMap.ToDictionary(kv => kv.Value, kv => kv.Key);
-    private const string BBOX = "BBOX";
+    private const string Bbox = "BBOX";
 
     public static string Typename(this SimpleWKTShapeParser.ShapeType type)
     {
@@ -532,7 +532,7 @@ public static class ShapeTypeUtils
     //  */
     public static string WktName(this SimpleWKTShapeParser.ShapeType? type)
     {
-        return type == SimpleWKTShapeParser.ShapeType.ENVELOPE ? BBOX : Typename(type.Value);
+        return type == SimpleWKTShapeParser.ShapeType.Envelope ? Bbox : Typename(type.Value);
     }
 
     public static string WktName(this SimpleWKTShapeParser.ShapeType type)
@@ -542,7 +542,7 @@ public static class ShapeTypeUtils
 
     public static SimpleWKTShapeParser.ShapeType ForName(string shapename)
     {
-        string typename = shapename.ToLowerCase(Locale.ROOT);
+        string typename = shapename.ToLowerCase(Locale.Root);
         if (shapeTypeMap.TryGetValue(typename, out var value))
         {
             return value;

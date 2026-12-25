@@ -10,8 +10,8 @@ public sealed class StandardAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Default maximum allowed token length
     /// </summary>
-    public static readonly int DEFAULT_MAX_TOKEN_LENGTH = 255;
-    private int maxTokenLength = DEFAULT_MAX_TOKEN_LENGTH;
+    public static readonly int DefaultMaxTokenLength = 255;
+    private int maxTokenLength = DefaultMaxTokenLength;
     /// <summary>
     /// Builds an analyzer with the given stop words.
     /// </summary>
@@ -23,7 +23,7 @@ public sealed class StandardAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with no stop words.
     /// </summary>
-    public StandardAnalyzer() : this(CharArraySet.EMPTY_SET)
+    public StandardAnalyzer() : this(CharArraySet.EmptySet)
     {
     }
 
@@ -40,7 +40,7 @@ public sealed class StandardAnalyzer : StopwordAnalyzerBase
     /// Set the max allowed token length. Tokens larger than this will be chopped up at this token
     /// length and emitted as multiple tokens. If you need to skip such large tokens, you could
     /// increase this max length, and then use <c>LengthFilter</c> to remove long tokens. The default
-    /// is <see cref="Lucene.Analysis.Standard.StandardAnalyzer.DEFAULT_MAX_TOKEN_LENGTH"/>.
+    /// is <see cref="Lucene.Analysis.Standard.StandardAnalyzer.DefaultMaxTokenLength"/>.
     /// </summary>
     public void SetMaxTokenLength(int length)
     {

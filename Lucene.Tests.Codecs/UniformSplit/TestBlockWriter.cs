@@ -85,6 +85,6 @@ public class TestBlockWriter : LuceneTestCase
 
     private static FieldInfo GetMockFieldInfo(string fieldName, int number)
     {
-        return new FieldInfo(fieldName, number, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
+        return new FieldInfo(fieldName, number, false, false, true, IndexOptions.DocsAndFreqsAndPositionsAndOffsets, DocValuesType.None, DocValuesSkipIndexType.None, -1, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
     }
 }

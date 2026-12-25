@@ -17,26 +17,26 @@ internal class NorwegianLightStemmer
     /// <summary>
     /// Constant to remove Bokmål-specific endings
     /// </summary>
-    internal static readonly int BOKMAAL = 1;
+    internal static readonly int Bokmaal = 1;
     /// <summary>
     /// Constant to remove Nynorsk-specific endings
     /// </summary>
-    internal static readonly int NYNORSK = 2;
+    internal static readonly int Nynorsk = 2;
     internal readonly bool useBokmaal;
     internal readonly bool useNynorsk;
     /// <summary>
     /// Creates a new NorwegianLightStemmer
     /// </summary>
-    /// <param name="flags">set to <see cref="BOKMAAL"/>, <see cref="NYNORSK"/>, or both.</param>
+    /// <param name="flags">set to <see cref="Bokmaal"/>, <see cref="Nynorsk"/>, or both.</param>
     internal NorwegianLightStemmer(int flags)
     {
-        if (flags <= 0 || flags > BOKMAAL + NYNORSK)
+        if (flags <= 0 || flags > Bokmaal + Nynorsk)
         {
             throw new ArgumentException("invalid flags");
         }
 
-        useBokmaal = (flags & BOKMAAL) != 0;
-        useNynorsk = (flags & NYNORSK) != 0;
+        useBokmaal = (flags & Bokmaal) != 0;
+        useNynorsk = (flags & Nynorsk) != 0;
     }
 
     internal virtual int Stem(char[] s, int len)

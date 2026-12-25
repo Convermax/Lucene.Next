@@ -138,7 +138,7 @@ public class TokenStreamToDot
         @out.Println();
     }
 
-    private static readonly string FONT_NAME = "Helvetica";
+    private static readonly string FontName = "Helvetica";
     /// <summary>
     /// Override to customize.
     /// </summary>
@@ -150,8 +150,8 @@ public class TokenStreamToDot
         @out.Println("  size = \"34.4,16.5\";");
         // out.println("  // try to fill paper");
         // out.println("  ratio = fill;");
-        @out.Println("  edge [ fontname=\"" + FONT_NAME + "\" fontcolor=\"red\" color=\"#606060\" ]");
-        @out.Println("  node [ style=\"filled\" fillcolor=\"#e8e8f0\" shape=\"Mrecord\" fontname=\"" + FONT_NAME + "\" ]");
+        @out.Println("  edge [ fontname=\"" + FontName + "\" fontcolor=\"red\" color=\"#606060\" ]");
+        @out.Println("  node [ style=\"filled\" fillcolor=\"#e8e8f0\" shape=\"Mrecord\" fontname=\"" + FontName + "\" ]");
         @out.Println();
     }
 

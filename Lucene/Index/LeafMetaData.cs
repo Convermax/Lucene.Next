@@ -12,7 +12,7 @@ namespace Lucene.Index;
 /// <param name="sort">the order in which documents from this index are sorted, or <c>null</c> if documents
 ///     are in no particular order.</param>
 /// <param name="hasBlocks">Returns <c>true</c> iff this index contains blocks created with <see cref="IndexWriter.AddDocument(IEnumerable{IIndexableField})"/> or it's corresponding update methods with at least 2 or
-///     more documents per call. Note: This property was not recorded before <see cref="Lucene.Util.Version">LUCENE_9_9_0</see> this method will return false for all leaves written before <see cref="Lucene.Util.Version">LUCENE_9_9_0</see></param>
+///     more documents per call. Note: This property was not recorded before <see cref="Lucene.Util.Version">Lucene9_9_0</see> this method will return false for all leaves written before <see cref="Lucene.Util.Version">Lucene9_9_0</see></param>
 /// <remarks>
 /// <para>This API is experimental and might change in incompatible ways in the next release.</para>
 /// <para>See <c>IndexWriter.UpdateDocuments(Term, ColumnBatch)</c></para>
@@ -26,7 +26,7 @@ public record LeafMetaData(int createdVersionMajor, Version minVersion, Sort sor
     /// </summary>
     protected override void Validate()
     {
-        if (createdVersionMajor > Version.LATEST.major)
+        if (createdVersionMajor > Version.Latest.major)
         {
             throw new ArgumentException("createdVersionMajor is in the future: " + createdVersionMajor);
         }

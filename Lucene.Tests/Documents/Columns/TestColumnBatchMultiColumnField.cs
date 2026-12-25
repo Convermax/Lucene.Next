@@ -15,7 +15,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
     private static FieldType InvertedType()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.DOCS);
+        type.SetIndexOptions(IndexOptions.Docs);
         type.SetTokenized(false);
         type.SetOmitNorms(true);
         type.Freeze();
@@ -37,7 +37,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
     {
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         return iwc;
     }
 
@@ -83,7 +83,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
             NewBytesRef("alpha"),
             NewBytesRef("beta")
         };
-        w.AddBatch(SimpleBatch(2, new ArrayLongColumn("x", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 42L, 99L }), new ArrayBinaryColumn("x", InvertedType(), new int[] { 0, 1 }, tokens)));
+        w.AddBatch(SimpleBatch(2, new ArrayLongColumn("x", NumericDocValuesField.Type, new int[] { 0, 1 }, new long[] { 42L, 99L }), new ArrayBinaryColumn("x", InvertedType(), new int[] { 0, 1 }, tokens)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
@@ -145,7 +145,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         FieldType pointType = new FieldType();
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
-        w.AddBatch(SimpleBatch(2, new ArrayLongColumn("n", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 7L, 8L }), new ArrayLongColumn("n", pointType, LongColumn.NumericKindEnum.INT, new int[] { 0, 1 }, new long[] { 7L, 8L })));
+        w.AddBatch(SimpleBatch(2, new ArrayLongColumn("n", NumericDocValuesField.Type, new int[] { 0, 1 }, new long[] { 7L, 8L }), new ArrayLongColumn("n", pointType, LongColumn.NumericKindEnum.Int, new int[] { 0, 1 }, new long[] { 7L, 8L })));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
@@ -168,7 +168,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
+        FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.Euclidean);
         float[][] vectors = new[]
         {
             new[]
@@ -182,7 +182,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
                 4F
             }
         };
-        w.AddBatch(SimpleBatch(2, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 11L, 22L }), new ArrayFloatVectorColumn("v", vectorType, new int[] { 0, 1 }, vectors)));
+        w.AddBatch(SimpleBatch(2, new ArrayLongColumn("v", NumericDocValuesField.Type, new int[] { 0, 1 }, new long[] { 11L, 22L }), new ArrayFloatVectorColumn("v", vectorType, new int[] { 0, 1 }, vectors)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         NumericDocValues dv = leaf.GetNumericDocValues("v");
@@ -200,7 +200,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
             AssertArrayEquals(vectors[i], fvv.VectorValue(it.Index()), 0F);
         }
 
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -252,7 +252,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         // composing storedBinaryType() + invertedType() in a batch.
         FieldType combined = new FieldType();
         combined.SetStored(true);
-        combined.SetIndexOptions(IndexOptions.DOCS);
+        combined.SetIndexOptions(IndexOptions.Docs);
         combined.SetTokenized(false);
         combined.SetOmitNorms(true);
         combined.Freeze();
@@ -297,7 +297,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("x", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("x", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 2L }))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("x", NumericDocValuesField.Type, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("x", NumericDocValuesField.Type, new int[] { 0 }, new long[] { 2L }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -309,7 +309,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         FieldType pointType = new FieldType();
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
-        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.INT, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.INT, new int[] { 0 }, new long[] { 2L }))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.Int, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.Int, new int[] { 0 }, new long[] { 2L }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -318,7 +318,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
+        FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.Euclidean);
         ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayFloatVectorColumn("v", vectorType, new int[] { 0 }, new float[][] { new[] { 1F, 2F } }), new ArrayFloatVectorColumn("v", vectorType, new int[] { 0 }, new float[][] { new[] { 3F, 4F } }))));
         w.Dispose();
         dir.Dispose();

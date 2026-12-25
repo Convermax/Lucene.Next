@@ -13,12 +13,12 @@ namespace Lucene.Queries.Mlt;
 
 public class TestMoreLikeThis : LuceneTestCase
 {
-    private static readonly string SHOP_TYPE = "type";
-    private static readonly string FOR_SALE = "weSell";
-    private static readonly string NOT_FOR_SALE = "weDontSell";
-    private static readonly int MIN_DOC_FREQ = 0;
-    private static readonly int MIN_WORD_LEN = 1;
-    private static readonly int MIN_TERM_FREQ = 1;
+    private static readonly string ShopType = "type";
+    private static readonly string ForSale = "weSell";
+    private static readonly string NotForSale = "weDontSell";
+    private static readonly int MinDocFreq = 0;
+    private static readonly int MinWordLen = 1;
+    private static readonly int MinTermFreq = 1;
     private Directory directory;
     private IndexReader reader;
     private IndexSearcher searcher;
@@ -46,18 +46,18 @@ public class TestMoreLikeThis : LuceneTestCase
         reader = writer.GetReader();
         writer.Dispose();
         searcher = NewSearcher(reader);
-        analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        analyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         mlt = this.GetDefaultMoreLikeThis(reader);
     }
 
     private MoreLikeThis GetDefaultMoreLikeThis(IndexReader reader)
     {
         MoreLikeThis mlt = new MoreLikeThis(reader);
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         mlt.SetAnalyzer(analyzer);
-        mlt.SetMinDocFreq(MIN_DOC_FREQ);
-        mlt.SetMinTermFreq(MIN_TERM_FREQ);
-        mlt.SetMinWordLen(MIN_WORD_LEN);
+        mlt.SetMinDocFreq(MinDocFreq);
+        mlt.SetMinTermFreq(MinTermFreq);
+        mlt.SetMinWordLen(MinWordLen);
         return mlt;
     }
 
@@ -72,7 +72,7 @@ public class TestMoreLikeThis : LuceneTestCase
     private void AddDoc(RandomIndexWriter writer, string fieldName, string text)
     {
         Document doc = new Document();
-        doc.Add(NewTextField(fieldName, text, Field.Store.YES));
+        doc.Add(NewTextField(fieldName, text, Field.Store.Yes));
         writer.AddDocument(doc);
     }
 
@@ -81,7 +81,7 @@ public class TestMoreLikeThis : LuceneTestCase
         Document doc = new Document();
         foreach (string text in texts)
         {
-            doc.Add(NewTextField(fieldName, text, Field.Store.YES));
+            doc.Add(NewTextField(fieldName, text, Field.Store.Yes));
         }
 
         writer.AddDocument(doc);
@@ -95,22 +95,22 @@ public class TestMoreLikeThis : LuceneTestCase
         for (int i = 0; i < 1980; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("text", "filler", Field.Store.YES));
+            doc.Add(NewTextField("text", "filler", Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
         for (int i = 0; i < 18; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("one_percent", "all", Field.Store.YES));
+            doc.Add(NewTextField("one_percent", "all", Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
         for (int i = 0; i < 2; i++)
         {
             Document doc = new Document();
-            doc.Add(NewTextField("one_percent", "all", Field.Store.YES));
-            doc.Add(NewTextField("one_percent", "tenth", Field.Store.YES));
+            doc.Add(NewTextField("one_percent", "all", Field.Store.Yes));
+            doc.Add(NewTextField("one_percent", "tenth", Field.Store.Yes));
             writer.AddDocument(doc);
         }
 
@@ -118,7 +118,7 @@ public class TestMoreLikeThis : LuceneTestCase
         writer.Dispose();
         // setup MLT query
         MoreLikeThis mlt = new MoreLikeThis(reader);
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         mlt.SetAnalyzer(analyzer);
         mlt.SetMaxQueryTerms(3);
         mlt.SetMinDocFreq(1);
@@ -195,7 +195,7 @@ public class TestMoreLikeThis : LuceneTestCase
     // LUCENE-5725
     public virtual void TestMultiValues()
     {
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Keyword, false);
         mlt.SetAnalyzer(analyzer);
         mlt.SetFieldNames(new string[] { "text" });
         BooleanQuery query = (BooleanQuery)mlt.Like("text", new StringReader("lucene"), new StringReader("lucene release"), new StringReader("apache"), new StringReader("apache lucene"));
@@ -374,15 +374,15 @@ public class TestMoreLikeThis : LuceneTestCase
     private int AddShopDoc(RandomIndexWriter writer, string type, string[] weSell, string[] weDontSell)
     {
         Document doc = new Document();
-        doc.Add(NewTextField(SHOP_TYPE, type, Field.Store.YES));
+        doc.Add(NewTextField(ShopType, type, Field.Store.Yes));
         foreach (string item in weSell)
         {
-            doc.Add(NewTextField(FOR_SALE, item, Field.Store.YES));
+            doc.Add(NewTextField(ForSale, item, Field.Store.Yes));
         }
 
         foreach (string item in weDontSell)
         {
-            doc.Add(NewTextField(NOT_FOR_SALE, item, Field.Store.YES));
+            doc.Add(NewTextField(NotForSale, item, Field.Store.Yes));
         }
 
         writer.AddDocument(doc);
@@ -394,7 +394,7 @@ public class TestMoreLikeThis : LuceneTestCase
     {
         IndexReader reader = null;
         Directory dir = NewDirectory();
-        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         try
         {
             int maxQueryTerms = 25;
@@ -457,20 +457,20 @@ public class TestMoreLikeThis : LuceneTestCase
             // setup MLT query
             MoreLikeThis mlt = this.GetDefaultMoreLikeThis(reader);
             mlt.SetMaxQueryTerms(maxQueryTerms);
-            mlt.SetFieldNames(new string[] { FOR_SALE, NOT_FOR_SALE });
+            mlt.SetFieldNames(new string[] { ForSale, NotForSale });
             // perform MLT query
             BooleanQuery query = (BooleanQuery)mlt.Like(inputDocId);
             ICollection<BooleanClause> clauses = query.Clauses();
             ICollection<BooleanClause> expectedClothesShopClauses = new List<BooleanClause>();
             foreach (string itemForSale in clothesShopItemForSale)
             {
-                BooleanClause booleanClause = new BooleanClause(new TermQuery(new Term(FOR_SALE, itemForSale)), Occur.SHOULD);
+                BooleanClause booleanClause = new BooleanClause(new TermQuery(new Term(ForSale, itemForSale)), Occur.Should);
                 expectedClothesShopClauses.Add(booleanClause);
             }
 
             foreach (string itemNotForSale in clothesShopItemNotForSale)
             {
-                BooleanClause booleanClause = new BooleanClause(new TermQuery(new Term(NOT_FOR_SALE, itemNotForSale)), Occur.SHOULD);
+                BooleanClause booleanClause = new BooleanClause(new TermQuery(new Term(NotForSale, itemNotForSale)), Occur.Should);
                 expectedClothesShopClauses.Add(booleanClause);
             }
 
@@ -503,7 +503,7 @@ public class TestMoreLikeThis : LuceneTestCase
         double boost1 = ((BooleanQuery)mlt.Like("text", new StringReader("lucene|1 release|1"))).Clauses().Stream().Map(v => v.query).Map(v => (BoostQuery)v).Filter((x) => ((TermQuery)x.GetQuery()).GetTerm().Text().Equals("lucene")).MapToDouble(v => v.GetBoost()).Sum();
         // mlt should use the custom frequencies provided by the analyzer so "lucene|10" should be
         // boosted more than "lucene|1"
-        AssertTrue(String.Format(Locale.ROOT, "{0} should be grater than {1}", boost10, boost1), boost10 > boost1);
+        AssertTrue(String.Format(Locale.Root, "{0} should be grater than {1}", boost10, boost1), boost10 > boost1);
     } // TODO: add tests for the MoreLikeThisQuery
 
     private sealed class AnonymousTokenFilter : TokenFilter
@@ -545,8 +545,8 @@ public class TestMoreLikeThis : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false, 100);
-            MockTokenFilter filter = new MockTokenFilter(tokenizer, MockTokenFilter.EMPTY_STOPSET);
+            MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.Whitespace, false, 100);
+            MockTokenFilter filter = new MockTokenFilter(tokenizer, MockTokenFilter.EmptyStopset);
             return new TokenStreamComponents(tokenizer, AddCustomTokenFilter(filter));
         }
 

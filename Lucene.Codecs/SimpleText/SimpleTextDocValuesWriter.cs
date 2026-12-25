@@ -10,33 +10,33 @@ namespace Lucene.Codecs.SimpleText;
 
 internal class SimpleTextDocValuesWriter : DocValuesConsumer
 {
-    internal static readonly BytesRef END = new BytesRef("END");
-    internal static readonly BytesRef FIELD = new BytesRef("field ");
-    internal static readonly BytesRef TYPE = new BytesRef("  type ");
-    internal static readonly BytesRef DOCCOUNT = new BytesRef("  doccount ");
+    internal static readonly BytesRef End = new BytesRef("END");
+    internal static readonly BytesRef field = new BytesRef("field ");
+    internal static readonly BytesRef type = new BytesRef("  type ");
+    internal static readonly BytesRef Doccount = new BytesRef("  doccount ");
     // used for numerics
     // for deltas
-    internal static readonly BytesRef ORIGIN = new BytesRef("  origin ");
-    internal static readonly BytesRef MINVALUE = new BytesRef("  minvalue ");
-    internal static readonly BytesRef MAXVALUE = new BytesRef("  maxvalue ");
-    internal static readonly BytesRef MAXVALUECOUNT = new BytesRef("  maxvaluecount ");
-    internal static readonly BytesRef PATTERN = new BytesRef("  pattern ");
+    internal static readonly BytesRef Origin = new BytesRef("  origin ");
+    internal static readonly BytesRef Minvalue = new BytesRef("  minvalue ");
+    internal static readonly BytesRef Maxvalue = new BytesRef("  maxvalue ");
+    internal static readonly BytesRef Maxvaluecount = new BytesRef("  maxvaluecount ");
+    internal static readonly BytesRef Pattern = new BytesRef("  pattern ");
     // used for bytes
-    internal static readonly BytesRef LENGTH = new BytesRef("length ");
-    internal static readonly BytesRef MAXLENGTH = new BytesRef("  maxlength ");
+    internal static readonly BytesRef Length = new BytesRef("length ");
+    internal static readonly BytesRef Maxlength = new BytesRef("  maxlength ");
     // used for sorted bytes
-    internal static readonly BytesRef NUMVALUES = new BytesRef("  numvalues ");
-    internal static readonly BytesRef ORDPATTERN = new BytesRef("  ordpattern ");
+    internal static readonly BytesRef Numvalues = new BytesRef("  numvalues ");
+    internal static readonly BytesRef Ordpattern = new BytesRef("  ordpattern ");
     // used for skip data
-    internal static readonly BytesRef SKIP_DATA = new BytesRef("  skipdata");
-    internal static readonly BytesRef SKIP_INTERVAL = new BytesRef("    interval");
-    internal static readonly BytesRef SKIP_MIN_DOC_ID = new BytesRef("      minDocID ");
-    internal static readonly BytesRef SKIP_MAX_DOC_ID = new BytesRef("      maxDocID ");
-    internal static readonly BytesRef SKIP_MIN_VALUE = new BytesRef("      minValue ");
-    internal static readonly BytesRef SKIP_MAX_VALUE = new BytesRef("      maxValue ");
-    internal static readonly BytesRef SKIP_DOC_COUNT = new BytesRef("      docCount ");
-    internal static readonly BytesRef SKIP_END = new BytesRef("  skipend");
-    internal static readonly int SKIP_INTERVAL_SIZE = 8;
+    internal static readonly BytesRef SkipData = new BytesRef("  skipdata");
+    internal static readonly BytesRef skipInterval = new BytesRef("    interval");
+    internal static readonly BytesRef SkipMinDocId = new BytesRef("      minDocID ");
+    internal static readonly BytesRef SkipMaxDocId = new BytesRef("      maxDocID ");
+    internal static readonly BytesRef SkipMinValue = new BytesRef("      minValue ");
+    internal static readonly BytesRef SkipMaxValue = new BytesRef("      maxValue ");
+    internal static readonly BytesRef SkipDocCount = new BytesRef("      docCount ");
+    internal static readonly BytesRef SkipEnd = new BytesRef("  skipend");
+    internal static readonly int SkipIntervalSize = 8;
     internal IndexOutput data;
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal readonly int numDocs;
@@ -63,9 +63,9 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     {
         if (Asserts.Enabled && !FieldSeen(field.name))
             throw new InvalidOperationException("FieldSeen(field.name)");
-        if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.NUMERIC || field.HasNorms()))
+        if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.Numeric || field.HasNorms()))
             throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.NUMERIC||field.HasNorms()");
-        WriteFieldEntry(field, DocValuesType.NUMERIC);
+        WriteFieldEntry(field, DocValuesType.Numeric);
         // first pass to find min/max and accumulate skip intervals
         long minValue = long.MaxValue;
         long maxValue = long.MinValue;
@@ -77,7 +77,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         int intervalMaxDocID = -1;
         long intervalMinValue = long.MaxValue;
         long intervalMaxValue = long.MinValue;
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
             long v = values.LongValue();
             minValue = Math.Min(minValue, v);
@@ -92,7 +92,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             intervalMinValue = Math.Min(intervalMinValue, v);
             intervalMaxValue = Math.Max(intervalMaxValue, v);
             intervalDocCount++;
-            if (intervalDocCount == SKIP_INTERVAL_SIZE)
+            if (intervalDocCount == SkipIntervalSize)
             {
                 skipIntervals.Add(new SkipInterval(intervalMinDocID, intervalMaxDocID, intervalMinValue, intervalMaxValue, intervalDocCount));
                 intervalDocCount = 0;
@@ -107,16 +107,16 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         // write absolute min and max for skipper
-        SimpleTextUtil.Write(data, MINVALUE);
+        SimpleTextUtil.Write(data, Minvalue);
         SimpleTextUtil.Write(data, Convert.ToString(minValue, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
-        SimpleTextUtil.Write(data, MAXVALUE);
+        SimpleTextUtil.Write(data, Maxvalue);
         SimpleTextUtil.Write(data, Convert.ToString(maxValue, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
-        SimpleTextUtil.Write(data, DOCCOUNT);
+        SimpleTextUtil.Write(data, Doccount);
         SimpleTextUtil.Write(data, Convert.ToString(numValues, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
-        SimpleTextUtil.Write(data, MAXVALUECOUNT);
+        SimpleTextUtil.Write(data, Maxvaluecount);
         SimpleTextUtil.Write(data, Convert.ToString(numValues == 0 ? 0 : 1, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
         if (numValues != numDocs)
@@ -126,7 +126,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         // write our minimum value to the .dat, all entries are deltas from that
-        SimpleTextUtil.Write(data, ORIGIN);
+        SimpleTextUtil.Write(data, Origin);
         SimpleTextUtil.Write(data, Convert.ToString(minValue, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
         // build up our fixed-width "simple text packed ints"
@@ -142,11 +142,11 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         // write our pattern to the .dat
-        SimpleTextUtil.Write(data, PATTERN);
+        SimpleTextUtil.Write(data, Pattern);
         SimpleTextUtil.Write(data, sb.ToString(), scratch);
         SimpleTextUtil.WriteNewline(data);
         string patternString = sb.ToString();
-        DecimalFormat encoder = new DecimalFormat(patternString, new DecimalFormatSymbols(Locale.ROOT));
+        DecimalFormat encoder = new DecimalFormat(patternString, new DecimalFormatSymbols(Locale.Root));
         int numDocsWritten = 0;
         // second pass to write the values
         values = valuesProducer.GetNumeric(field);
@@ -192,9 +192,9 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     {
         if (Asserts.Enabled && !FieldSeen(field.name))
             throw new InvalidOperationException("FieldSeen(field.name)");
-        if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.BINARY))
+        if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.Binary))
             throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.BINARY");
-        WriteFieldEntry(field, DocValuesType.BINARY);
+        WriteFieldEntry(field, DocValuesType.Binary);
         DoAddBinaryField(field, valuesProducer);
     }
 
@@ -208,20 +208,20 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         int maxLength = 0;
         BinaryDocValues values = valuesProducer.GetBinary(field);
         int docCount = 0;
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
             ++docCount;
             maxLength = Math.Max(maxLength, values.BinaryValue().ToString().Length);
         }
 
-        SimpleTextUtil.Write(data, DOCCOUNT);
+        SimpleTextUtil.Write(data, Doccount);
         SimpleTextUtil.Write(data, Convert.ToString(docCount, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
-        SimpleTextUtil.Write(data, MAXVALUECOUNT);
+        SimpleTextUtil.Write(data, Maxvaluecount);
         SimpleTextUtil.Write(data, Convert.ToString(maxValueCount == -1 ? (docCount == 0 ? 0 : 1) : maxValueCount, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
         // write maxLength
-        SimpleTextUtil.Write(data, MAXLENGTH);
+        SimpleTextUtil.Write(data, Maxlength);
         SimpleTextUtil.Write(data, Convert.ToString(maxLength, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
         int maxBytesLength = Convert.ToString(maxLength, CultureInfo.InvariantCulture).Length;
@@ -232,10 +232,10 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         // write our pattern for encoding lengths
-        SimpleTextUtil.Write(data, PATTERN);
+        SimpleTextUtil.Write(data, Pattern);
         SimpleTextUtil.Write(data, sb.ToString(), scratch);
         SimpleTextUtil.WriteNewline(data);
-        DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.ROOT));
+        DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.Root));
         values = valuesProducer.GetBinary(field);
         int numDocsWritten = 0;
         for (int i = 0; i < numDocs; ++i)
@@ -250,7 +250,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             string stringVal = values.DocID() == i ? values.BinaryValue().ToString() : null;
             // write length
             int length = stringVal == null ? 0 : stringVal.Length;
-            SimpleTextUtil.Write(data, LENGTH);
+            SimpleTextUtil.Write(data, Length);
             SimpleTextUtil.Write(data, encoder.Format(length), scratch);
             SimpleTextUtil.WriteNewline(data);
             // write bytes as hex array
@@ -287,9 +287,9 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     {
         if (Asserts.Enabled && !FieldSeen(field.name))
             throw new InvalidOperationException("FieldSeen(field.name)");
-        if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SORTED))
+        if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.Sorted))
             throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED");
-        WriteFieldEntry(field, DocValuesType.SORTED);
+        WriteFieldEntry(field, DocValuesType.Sorted);
         int docCount = 0;
         IList<SkipInterval> skipIntervals = new List<SkipInterval>();
         int intervalDocCount = 0;
@@ -298,7 +298,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         long intervalMinValue = long.MaxValue;
         long intervalMaxValue = long.MinValue;
         SortedDocValues values = valuesProducer.GetSorted(field);
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
             ++docCount;
             int ord = values.OrdValue();
@@ -311,7 +311,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             intervalMinValue = Math.Min(intervalMinValue, ord);
             intervalMaxValue = Math.Max(intervalMaxValue, ord);
             intervalDocCount++;
-            if (intervalDocCount == SKIP_INTERVAL_SIZE)
+            if (intervalDocCount == SkipIntervalSize)
             {
                 skipIntervals.Add(new SkipInterval(intervalMinDocID, intervalMaxDocID, intervalMinValue, intervalMaxValue, intervalDocCount));
                 intervalDocCount = 0;
@@ -325,10 +325,10 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             skipIntervals.Add(new SkipInterval(intervalMinDocID, intervalMaxDocID, intervalMinValue, intervalMaxValue, intervalDocCount));
         }
 
-        SimpleTextUtil.Write(data, DOCCOUNT);
+        SimpleTextUtil.Write(data, Doccount);
         SimpleTextUtil.Write(data, Convert.ToString(docCount, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
-        SimpleTextUtil.Write(data, MAXVALUECOUNT);
+        SimpleTextUtil.Write(data, Maxvaluecount);
         SimpleTextUtil.Write(data, Convert.ToString(docCount == 0 ? 0 : 1, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
         int valueCount = 0;
@@ -341,11 +341,11 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         // write numValues
-        SimpleTextUtil.Write(data, NUMVALUES);
+        SimpleTextUtil.Write(data, Numvalues);
         SimpleTextUtil.Write(data, Convert.ToString(valueCount, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
         // write maxLength
-        SimpleTextUtil.Write(data, MAXLENGTH);
+        SimpleTextUtil.Write(data, Maxlength);
         SimpleTextUtil.Write(data, Convert.ToString(maxLength, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
         int maxBytesLength = Convert.ToString(maxLength, CultureInfo.InvariantCulture).Length;
@@ -356,10 +356,10 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         // write our pattern for encoding lengths
-        SimpleTextUtil.Write(data, PATTERN);
+        SimpleTextUtil.Write(data, Pattern);
         SimpleTextUtil.Write(data, sb.ToString(), scratch);
         SimpleTextUtil.WriteNewline(data);
-        DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.ROOT));
+        DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.Root));
         int maxOrdBytes = Convert.ToString(valueCount + 1L, CultureInfo.InvariantCulture).Length;
         sb.SetLength(0);
         for (int i = 0; i < maxOrdBytes; i++)
@@ -368,17 +368,17 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         // write our pattern for ords
-        SimpleTextUtil.Write(data, ORDPATTERN);
+        SimpleTextUtil.Write(data, Ordpattern);
         SimpleTextUtil.Write(data, sb.ToString(), scratch);
         SimpleTextUtil.WriteNewline(data);
-        DecimalFormat ordEncoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.ROOT));
+        DecimalFormat ordEncoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.Root));
         // for asserts:
         int valuesSeen = 0;
         terms = valuesProducer.GetSorted(field).TermsEnum();
         for (BytesRef value = terms.Next(); value != null; value = terms.Next())
         {
             // write length
-            SimpleTextUtil.Write(data, LENGTH);
+            SimpleTextUtil.Write(data, Length);
             SimpleTextUtil.Write(data, encoder.Format(value.length), scratch);
             SimpleTextUtil.WriteNewline(data);
             // write bytes -- don't use SimpleText.write
@@ -425,9 +425,9 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     {
         if (Asserts.Enabled && !FieldSeen(field.name))
             throw new InvalidOperationException("FieldSeen(field.name)");
-        if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SORTED_NUMERIC))
+        if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SortedNumeric))
             throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED_NUMERIC");
-        WriteFieldEntry(field, DocValuesType.SORTED_NUMERIC);
+        WriteFieldEntry(field, DocValuesType.SortedNumeric);
         long minValue = long.MaxValue;
         long maxValue = long.MinValue;
         int maxValueCount = 0;
@@ -438,7 +438,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         long intervalMinValue = long.MaxValue;
         long intervalMaxValue = long.MinValue;
         SortedNumericDocValues values = valuesProducer.GetSortedNumeric(field);
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
             int valueCount = values.DocValueCount();
             maxValueCount = Math.Max(maxValueCount, valueCount);
@@ -458,7 +458,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             }
 
             intervalDocCount++;
-            if (intervalDocCount == SKIP_INTERVAL_SIZE)
+            if (intervalDocCount == SkipIntervalSize)
             {
                 skipIntervals.Add(new SkipInterval(intervalMinDocID, intervalMaxDocID, intervalMinValue, intervalMaxValue, intervalDocCount));
                 intervalDocCount = 0;
@@ -473,10 +473,10 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         // write absolute min and max for skipper
-        SimpleTextUtil.Write(data, MINVALUE);
+        SimpleTextUtil.Write(data, Minvalue);
         SimpleTextUtil.Write(data, Convert.ToString(minValue, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
-        SimpleTextUtil.Write(data, MAXVALUE);
+        SimpleTextUtil.Write(data, Maxvalue);
         SimpleTextUtil.Write(data, Convert.ToString(maxValue, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
         DoAddBinaryField(field, new AnonymousEmptyDocValuesProducer(valuesProducer), maxValueCount);
@@ -524,7 +524,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         internal BytesRef binaryValue;
         private void SetCurrentDoc()
         {
-            if (DocID() == NO_MORE_DOCS)
+            if (DocID() == NoMoreDocs)
             {
                 return;
             }
@@ -575,9 +575,9 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     {
         if (Asserts.Enabled && !FieldSeen(field.name))
             throw new InvalidOperationException("FieldSeen(field.name)");
-        if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SORTED_SET))
+        if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SortedSet))
             throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED_SET");
-        WriteFieldEntry(field, DocValuesType.SORTED_SET);
+        WriteFieldEntry(field, DocValuesType.SortedSet);
         int docCount = 0;
         int maxValueCount = 0;
         IList<SkipInterval> skipIntervals = new List<SkipInterval>();
@@ -587,7 +587,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         long intervalMinValue = long.MaxValue;
         long intervalMaxValue = long.MinValue;
         SortedSetDocValues values = valuesProducer.GetSortedSet(field);
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
             ++docCount;
             int docValueCount = values.DocValueCount();
@@ -606,7 +606,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             }
 
             intervalDocCount++;
-            if (intervalDocCount == SKIP_INTERVAL_SIZE)
+            if (intervalDocCount == SkipIntervalSize)
             {
                 skipIntervals.Add(new SkipInterval(intervalMinDocID, intervalMaxDocID, intervalMinValue, intervalMaxValue, intervalDocCount));
                 intervalDocCount = 0;
@@ -620,10 +620,10 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             skipIntervals.Add(new SkipInterval(intervalMinDocID, intervalMaxDocID, intervalMinValue, intervalMaxValue, intervalDocCount));
         }
 
-        SimpleTextUtil.Write(data, DOCCOUNT);
+        SimpleTextUtil.Write(data, Doccount);
         SimpleTextUtil.Write(data, Convert.ToString(docCount, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
-        SimpleTextUtil.Write(data, MAXVALUECOUNT);
+        SimpleTextUtil.Write(data, Maxvaluecount);
         SimpleTextUtil.Write(data, Convert.ToString(maxValueCount, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
         long valueCount = 0;
@@ -636,11 +636,11 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         // write numValues
-        SimpleTextUtil.Write(data, NUMVALUES);
+        SimpleTextUtil.Write(data, Numvalues);
         SimpleTextUtil.Write(data, Convert.ToString(valueCount, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
         // write maxLength
-        SimpleTextUtil.Write(data, MAXLENGTH);
+        SimpleTextUtil.Write(data, Maxlength);
         SimpleTextUtil.Write(data, Convert.ToString(maxLength, CultureInfo.InvariantCulture), scratch);
         SimpleTextUtil.WriteNewline(data);
         int maxBytesLength = Convert.ToString(maxLength, CultureInfo.InvariantCulture).Length;
@@ -651,16 +651,16 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         // write our pattern for encoding lengths
-        SimpleTextUtil.Write(data, PATTERN);
+        SimpleTextUtil.Write(data, Pattern);
         SimpleTextUtil.Write(data, sb.ToString(), scratch);
         SimpleTextUtil.WriteNewline(data);
-        DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.ROOT));
+        DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.Root));
         // compute ord pattern: this is funny, we encode all values for all docs to find the maximum
         // length
         int maxOrdListLength = 0;
         StringBuilder sb2 = new StringBuilder();
         values = valuesProducer.GetSortedSet(field);
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
             sb2.SetLength(0);
             for (int i = 0; i < values.DocValueCount(); i++)
@@ -683,7 +683,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         // write our pattern for ord lists
-        SimpleTextUtil.Write(data, ORDPATTERN);
+        SimpleTextUtil.Write(data, Ordpattern);
         SimpleTextUtil.Write(data, sb2.ToString(), scratch);
         SimpleTextUtil.WriteNewline(data);
         // for asserts:
@@ -692,7 +692,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         for (BytesRef value = terms.Next(); value != null; value = terms.Next())
         {
             // write length
-            SimpleTextUtil.Write(data, LENGTH);
+            SimpleTextUtil.Write(data, Length);
             SimpleTextUtil.Write(data, encoder.Format(value.length), scratch);
             SimpleTextUtil.WriteNewline(data);
             // write bytes -- don't use SimpleText.write
@@ -757,30 +757,30 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
     private void WriteSkipData(IList<SkipInterval> intervals)
     {
-        SimpleTextUtil.Write(data, SKIP_DATA);
+        SimpleTextUtil.Write(data, SkipData);
         SimpleTextUtil.WriteNewline(data);
         foreach (SkipInterval interval in intervals)
         {
-            SimpleTextUtil.Write(data, SKIP_INTERVAL);
+            SimpleTextUtil.Write(data, skipInterval);
             SimpleTextUtil.WriteNewline(data);
-            SimpleTextUtil.Write(data, SKIP_MIN_DOC_ID);
+            SimpleTextUtil.Write(data, SkipMinDocId);
             SimpleTextUtil.Write(data, Convert.ToString(interval.minDocID, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(data);
-            SimpleTextUtil.Write(data, SKIP_MAX_DOC_ID);
+            SimpleTextUtil.Write(data, SkipMaxDocId);
             SimpleTextUtil.Write(data, Convert.ToString(interval.maxDocID, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(data);
-            SimpleTextUtil.Write(data, SKIP_MIN_VALUE);
+            SimpleTextUtil.Write(data, SkipMinValue);
             SimpleTextUtil.Write(data, Convert.ToString(interval.minValue, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(data);
-            SimpleTextUtil.Write(data, SKIP_MAX_VALUE);
+            SimpleTextUtil.Write(data, SkipMaxValue);
             SimpleTextUtil.Write(data, Convert.ToString(interval.maxValue, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(data);
-            SimpleTextUtil.Write(data, SKIP_DOC_COUNT);
+            SimpleTextUtil.Write(data, SkipDocCount);
             SimpleTextUtil.Write(data, Convert.ToString(interval.docCount, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(data);
         }
 
-        SimpleTextUtil.Write(data, SKIP_END);
+        SimpleTextUtil.Write(data, SkipEnd);
         SimpleTextUtil.WriteNewline(data);
     }
 
@@ -789,11 +789,11 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     /// </summary>
     private void WriteFieldEntry(FieldInfo field, DocValuesType type)
     {
-        SimpleTextUtil.Write(data, FIELD);
+        SimpleTextUtil.Write(data, SimpleTextDocValuesWriter.field);
         SimpleTextUtil.Write(data, field.name, scratch);
         SimpleTextUtil.WriteNewline(data);
-        SimpleTextUtil.Write(data, TYPE);
-        SimpleTextUtil.Write(data, type.ToString(), scratch);
+        SimpleTextUtil.Write(data, SimpleTextDocValuesWriter.type);
+        SimpleTextUtil.Write(data, type.Name(), scratch);
         SimpleTextUtil.WriteNewline(data);
     }
 
@@ -808,7 +808,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
                     if (Asserts.Enabled && !(!fieldsSeen.IsEmpty()))
                         throw new InvalidOperationException("!fieldsSeen.IsEmpty()");
                     // TODO: sheisty to do this here?
-                    SimpleTextUtil.Write(data, END);
+                    SimpleTextUtil.Write(data, End);
                     SimpleTextUtil.WriteNewline(data);
                     SimpleTextUtil.WriteChecksum(data, scratch);
                 }

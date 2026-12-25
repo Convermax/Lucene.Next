@@ -18,25 +18,25 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
 {
     private int numDocsWritten = 0;
     private IndexOutput @out;
-    internal static readonly string FIELDS_EXTENSION = "fld";
-    internal static readonly BytesRef TYPE_STRING = new BytesRef("string");
-    internal static readonly BytesRef TYPE_BINARY = new BytesRef("binary");
-    internal static readonly BytesRef TYPE_INT = new BytesRef("int");
-    internal static readonly BytesRef TYPE_LONG = new BytesRef("long");
-    internal static readonly BytesRef TYPE_FLOAT = new BytesRef("float");
-    internal static readonly BytesRef TYPE_DOUBLE = new BytesRef("double");
-    internal static readonly BytesRef END = new BytesRef("END");
-    internal static readonly BytesRef DOC = new BytesRef("doc ");
-    internal static readonly BytesRef FIELD = new BytesRef("  field ");
-    internal static readonly BytesRef NAME = new BytesRef("    name ");
-    internal static readonly BytesRef TYPE = new BytesRef("    type ");
-    internal static readonly BytesRef VALUE = new BytesRef("    value ");
+    internal static readonly string FieldsExtension = "fld";
+    internal static readonly BytesRef TypeString = new BytesRef("string");
+    internal static readonly BytesRef TypeBinary = new BytesRef("binary");
+    internal static readonly BytesRef TypeInt = new BytesRef("int");
+    internal static readonly BytesRef TypeLong = new BytesRef("long");
+    internal static readonly BytesRef TypeFloat = new BytesRef("float");
+    internal static readonly BytesRef TypeDouble = new BytesRef("double");
+    internal static readonly BytesRef End = new BytesRef("END");
+    internal static readonly BytesRef Doc = new BytesRef("doc ");
+    internal static readonly BytesRef field = new BytesRef("  field ");
+    internal static readonly BytesRef Name = new BytesRef("    name ");
+    internal static readonly BytesRef type = new BytesRef("    type ");
+    internal static readonly BytesRef value = new BytesRef("    value ");
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
     public SimpleTextStoredFieldsWriter(Directory directory, string segment, IOContext context)
     {
         try
         {
-            @out = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, "", FIELDS_EXTENSION), context);
+            @out = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, "", FieldsExtension), context);
         }
         catch (Exception t)
         {
@@ -47,7 +47,7 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
 
     public override void StartDocument()
     {
-        Write(DOC);
+        Write(Doc);
         Write(Convert.ToString(numDocsWritten, CultureInfo.InvariantCulture));
         NewLine();
         numDocsWritten++;
@@ -56,10 +56,10 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, int value)
     {
         WriteField(info);
-        Write(TYPE);
-        Write(TYPE_INT);
+        Write(type);
+        Write(TypeInt);
         NewLine();
-        Write(VALUE);
+        Write(SimpleTextStoredFieldsWriter.value);
         Write(Convert.ToString(value, CultureInfo.InvariantCulture));
         NewLine();
     }
@@ -67,10 +67,10 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, long value)
     {
         WriteField(info);
-        Write(TYPE);
-        Write(TYPE_LONG);
+        Write(type);
+        Write(TypeLong);
         NewLine();
-        Write(VALUE);
+        Write(SimpleTextStoredFieldsWriter.value);
         Write(Convert.ToString(value, CultureInfo.InvariantCulture));
         NewLine();
     }
@@ -78,10 +78,10 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, float value)
     {
         WriteField(info);
-        Write(TYPE);
-        Write(TYPE_FLOAT);
+        Write(type);
+        Write(TypeFloat);
         NewLine();
-        Write(VALUE);
+        Write(SimpleTextStoredFieldsWriter.value);
         Write(Convert.ToString(value, CultureInfo.InvariantCulture));
         NewLine();
     }
@@ -89,10 +89,10 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, double value)
     {
         WriteField(info);
-        Write(TYPE);
-        Write(TYPE_DOUBLE);
+        Write(type);
+        Write(TypeDouble);
         NewLine();
-        Write(VALUE);
+        Write(SimpleTextStoredFieldsWriter.value);
         Write(Convert.ToString(value, CultureInfo.InvariantCulture));
         NewLine();
     }
@@ -100,10 +100,10 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, BytesRef value)
     {
         WriteField(info);
-        Write(TYPE);
-        Write(TYPE_BINARY);
+        Write(type);
+        Write(TypeBinary);
         NewLine();
-        Write(VALUE);
+        Write(SimpleTextStoredFieldsWriter.value);
         Write(value);
         NewLine();
     }
@@ -111,20 +111,20 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, string value)
     {
         WriteField(info);
-        Write(TYPE);
-        Write(TYPE_STRING);
+        Write(type);
+        Write(TypeString);
         NewLine();
-        Write(VALUE);
+        Write(SimpleTextStoredFieldsWriter.value);
         Write(value);
         NewLine();
     }
 
     private void WriteField(FieldInfo info)
     {
-        Write(FIELD);
+        Write(field);
         Write(Convert.ToString(info.number, CultureInfo.InvariantCulture));
         NewLine();
-        Write(NAME);
+        Write(Name);
         Write(info.name);
         NewLine();
     }
@@ -136,7 +136,7 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
             throw new Exception("mergeFields produced an invalid result: docCount is " + numDocs + " but only saw " + numDocsWritten + " file=" + @out.ToString() + "; now aborting this merge to prevent index corruption");
         }
 
-        Write(END);
+        Write(End);
         NewLine();
         SimpleTextUtil.WriteChecksum(@out, scratch);
     }

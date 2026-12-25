@@ -16,13 +16,13 @@ public sealed class ClassicAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Default maximum allowed token length
     /// </summary>
-    public static readonly int DEFAULT_MAX_TOKEN_LENGTH = 255;
-    private int maxTokenLength = DEFAULT_MAX_TOKEN_LENGTH;
+    public static readonly int DefaultMaxTokenLength = 255;
+    private int maxTokenLength = DefaultMaxTokenLength;
     /// <summary>
     /// An unmodifiable set containing some common English words that are usually not useful for
     /// searching.
     /// </summary>
-    public static readonly CharArraySet STOP_WORDS_SET = EnglishAnalyzer.ENGLISH_STOP_WORDS_SET;
+    public static readonly CharArraySet StopWordsSet = EnglishAnalyzer.EnglishStopWordsSet;
     /// <summary>
     /// Builds an analyzer with the given stop words.
     /// </summary>
@@ -32,9 +32,9 @@ public sealed class ClassicAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words (<see cref="STOP_WORDS_SET"/>).
+    /// Builds an analyzer with the default stop words (<see cref="StopWordsSet"/>).
     /// </summary>
-    public ClassicAnalyzer() : this(STOP_WORDS_SET)
+    public ClassicAnalyzer() : this(StopWordsSet)
     {
     }
 

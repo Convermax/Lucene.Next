@@ -5,9 +5,9 @@ namespace Lucene.Util;
 
 public class TestLiveDocs : LuceneTestCase
 {
-    private static readonly double[] DELETE_RATES = new double[] { 0, 0.001, 0.01, 0.05, 0.2, 0.5, 1.0 };
-    private static readonly double[] CANDIDATE_RATES = new double[] { 0, 0.001, 0.01, 0.5, 1.0 };
-    private static readonly int[] WINDOWS = new int[] { 64, 128, 1024, 2048, 4096 };
+    private static readonly double[] DeleteRates = new double[] { 0, 0.001, 0.01, 0.05, 0.2, 0.5, 1.0 };
+    private static readonly double[] CandidateRates = new double[] { 0, 0.001, 0.01, 0.5, 1.0 };
+    private static readonly int[] Windows = new int[] { 64, 128, 1024, 2048, 4096 };
 
     public virtual void TestSparseLiveDocsBasic()
     {
@@ -71,7 +71,7 @@ public class TestLiveDocs : LuceneTestCase
         // WHEN
         DocIdSetIterator it = liveDocs.DeletedDocsIterator();
         IList<int> iteratedDocs = new List<int>();
-        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
             iteratedDocs.Add(doc);
         }
@@ -109,7 +109,7 @@ public class TestLiveDocs : LuceneTestCase
         // WHEN
         DocIdSetIterator it = liveDocs.DeletedDocsIterator();
         IList<int> iteratedDocs = new List<int>();
-        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
             iteratedDocs.Add(doc);
         }
@@ -167,7 +167,7 @@ public class TestLiveDocs : LuceneTestCase
             denseDoc = denseIt.NextDoc();
             AssertEquals("Iterators should return same documents", sparseDoc, denseDoc);
         }
-        while (sparseDoc != DocIdSetIterator.NO_MORE_DOCS);
+        while (sparseDoc != DocIdSetIterator.NoMoreDocs);
     }
 
     public virtual void TestEmptyIterator()
@@ -183,8 +183,8 @@ public class TestLiveDocs : LuceneTestCase
         DocIdSetIterator sparseIt = sparse.DeletedDocsIterator();
         DocIdSetIterator denseIt = dense.DeletedDocsIterator();
         // THEN
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, sparseIt.NextDoc());
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, denseIt.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, sparseIt.NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, denseIt.NextDoc());
     }
 
     public virtual void TestIteratorAdvance()
@@ -205,7 +205,7 @@ public class TestLiveDocs : LuceneTestCase
         AssertEquals(20, it.Advance(15));
         AssertEquals(30, it.NextDoc());
         AssertEquals(50, it.Advance(45));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.Advance(1000));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.Advance(1000));
     }
 
     public virtual void TestRandomDeletions()
@@ -265,8 +265,8 @@ public class TestLiveDocs : LuceneTestCase
         long sparseBytes = sparse.RamBytesUsed();
         long denseBytes = dense.RamBytesUsed();
         // THEN
-        AssertTrue("Sparse should use less memory than dense for 0.1% deletions (sparse=" + sparseBytes + ", dense=" + denseBytes + ", ratio=" + String.Format(Locale.ROOT, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes);
-        AssertTrue("Sparse should use significantly less memory (< 50%) for very sparse deletions (ratio=" + String.Format(Locale.ROOT, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes / 2);
+        AssertTrue("Sparse should use less memory than dense for 0.1% deletions (sparse=" + sparseBytes + ", dense=" + denseBytes + ", ratio=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes);
+        AssertTrue("Sparse should use significantly less memory (< 50%) for very sparse deletions (ratio=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes / 2);
     }
 
     public virtual void TestWrappingExistingBitSets()
@@ -404,7 +404,7 @@ public class TestLiveDocs : LuceneTestCase
             denseDoc = denseIt.NextDoc();
             AssertEquals("Live iterators should return same documents", sparseDoc, denseDoc);
         }
-        while (sparseDoc != DocIdSetIterator.NO_MORE_DOCS);
+        while (sparseDoc != DocIdSetIterator.NoMoreDocs);
     }
 
     public virtual void TestLiveIteratorFullIteration()
@@ -450,7 +450,7 @@ public class TestLiveDocs : LuceneTestCase
         AssertEquals(12, it.NextDoc());
         AssertEquals(21, it.Advance(20));
         AssertEquals(500, it.Advance(500));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.Advance(1000));
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.Advance(1000));
     }
 
     public virtual void TestRandomDeletionsLiveIterator()
@@ -488,7 +488,7 @@ public class TestLiveDocs : LuceneTestCase
     private IList<int> CollectDocs(DocIdSetIterator it)
     {
         IList<int> docs = new List<int>();
-        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
             docs.Add(doc);
         }
@@ -590,7 +590,7 @@ public class TestLiveDocs : LuceneTestCase
         sparseIt.Advance(maxDoc - 1000);
         AssertEquals(maxDoc - 1000, sparseIt.DocID());
         AssertTrue("Sparse should use less memory than dense for 0.1% deletions (sparse=" + sparseBytes + ", dense=" + denseBytes + ")", sparseBytes < denseBytes);
-        AssertTrue("Sparse should use significantly less memory (<50%) for very sparse deletions (ratio=" + String.Format(Locale.ROOT, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes / 2);
+        AssertTrue("Sparse should use significantly less memory (<50%) for very sparse deletions (ratio=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes / 2);
     }
 
     public virtual void TestFirstAndLastDocDeletion()
@@ -633,8 +633,8 @@ public class TestLiveDocs : LuceneTestCase
         {
             // GIVEN
             int maxDoc = TestUtil.NextInt(Random(), 1, 20000);
-            double deleteRate = DELETE_RATES[Random().NextInt(DELETE_RATES.Length)];
-            double candidateRate = CANDIDATE_RATES[Random().NextInt(CANDIDATE_RATES.Length)];
+            double deleteRate = DeleteRates[Random().NextInt(DeleteRates.Length)];
+            double candidateRate = CandidateRates[Random().NextInt(CandidateRates.Length)];
             FixedBitSet deleted = RandomBitSet(maxDoc, deleteRate);
             FixedBitSet candidates = RandomBitSet(maxDoc, candidateRate);
 
@@ -660,12 +660,12 @@ public class TestLiveDocs : LuceneTestCase
         {
             // GIVEN
             int maxDoc = TestUtil.NextInt(Random(), 1, 20000);
-            double deleteRate = DELETE_RATES[Random().NextInt(DELETE_RATES.Length)];
+            double deleteRate = DeleteRates[Random().NextInt(DeleteRates.Length)];
             FixedBitSet deleted = RandomBitSet(maxDoc, deleteRate);
 
             foreach (ILiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
             {
-                foreach (int window in WINDOWS)
+                foreach (int window in Windows)
                 {
                     foreach (int offset in WindowOffsets(maxDoc, window))
                     {
@@ -725,8 +725,8 @@ public class TestLiveDocs : LuceneTestCase
         {
             // GIVEN
             int maxDoc = TestUtil.NextInt(Random(), 1, 20000);
-            double deleteRate = DELETE_RATES[Random().NextInt(DELETE_RATES.Length)];
-            double candidateRate = CANDIDATE_RATES[Random().NextInt(CANDIDATE_RATES.Length)];
+            double deleteRate = DeleteRates[Random().NextInt(DeleteRates.Length)];
+            double candidateRate = CandidateRates[Random().NextInt(CandidateRates.Length)];
             FixedBitSet deleted = RandomBitSet(maxDoc, deleteRate);
             FixedBitSet before = RandomBitSet(maxDoc, candidateRate);
 
@@ -825,7 +825,7 @@ public class TestLiveDocs : LuceneTestCase
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc + padding);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc + padding);
         fixedSet.Set(0, maxDoc);
-        for (int doc = deleted.NextSetBit(0); doc != DocIdSetIterator.NO_MORE_DOCS; doc = doc + 1 >= maxDoc ? DocIdSetIterator.NO_MORE_DOCS : deleted.NextSetBit(doc + 1))
+        for (int doc = deleted.NextSetBit(0); doc != DocIdSetIterator.NoMoreDocs; doc = doc + 1 >= maxDoc ? DocIdSetIterator.NoMoreDocs : deleted.NextSetBit(doc + 1))
         {
             sparseSet.Set(doc);
             fixedSet.Clear(doc);

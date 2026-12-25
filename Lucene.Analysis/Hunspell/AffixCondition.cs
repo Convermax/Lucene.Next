@@ -1,7 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Lucene.Util.Automaton;
-using static Lucene.Analysis.Hunspell.AffixKind;
 
 namespace Lucene.Analysis.Hunspell;
 
@@ -14,8 +13,8 @@ namespace Lucene.Analysis.Hunspell;
 /// </summary>
 internal interface IAffixCondition
 {
-    public static string ALWAYS_TRUE_KEY = ".*";
-    public static IAffixCondition ALWAYS_TRUE = new AnonymousAffixCondition();
+    public static string AlwaysTrueKey = ".*";
+    public static IAffixCondition AlwaysTrue = new AnonymousAffixCondition();
     private class AnonymousAffixCondition : IAffixCondition
     {
         public bool AcceptsStem(string stem)
@@ -29,7 +28,7 @@ internal interface IAffixCondition
         }
     }
 
-    public static IAffixCondition ALWAYS_FALSE = new AnonymousAffixCondition1();
+    public static IAffixCondition AlwaysFalse = new AnonymousAffixCondition1();
     private class AnonymousAffixCondition1 : IAffixCondition
     {
         public bool AcceptsStem(string stem)
@@ -53,15 +52,15 @@ internal interface IAffixCondition
     ///     removed</returns>
     bool AcceptsStem(char[] word, int offset, int length);
     /// <returns>a key used to deduplicate same condition+strip+kind triples. For trivial conditions
-    ///     that need no check, <see cref="ALWAYS_TRUE_KEY"/> is returned.</returns>
+    ///     that need no check, <see cref="AlwaysTrueKey"/> is returned.</returns>
     static string UniqueKey(AffixKind kind, string strip, string condition)
     {
-        if (".".Equals(condition) || kind == PREFIX && strip.StartsWith(condition, StringComparison.Ordinal) || kind == SUFFIX && strip.EndsWith(condition, StringComparison.Ordinal) && !IsRegexp(condition))
+        if (".".Equals(condition) || kind == AffixKind.Prefix && strip.StartsWith(condition, StringComparison.Ordinal) || kind == AffixKind.Suffix && strip.EndsWith(condition, StringComparison.Ordinal) && !IsRegexp(condition))
         {
-            return ALWAYS_TRUE_KEY;
+            return AlwaysTrueKey;
         }
 
-        return condition + " " + kind + " " + strip;
+        return condition + " " + kind.Name() + " " + strip;
     }
 
     /// <summary>
@@ -72,17 +71,17 @@ internal interface IAffixCondition
     {
         if (!IsRegexp(condition))
         {
-            if (kind == SUFFIX && condition.EndsWith(strip, StringComparison.Ordinal))
+            if (kind == AffixKind.Suffix && condition.EndsWith(strip, StringComparison.Ordinal))
             {
                 return SubstringCondition(kind, condition.Substring(0, condition.Length - strip.Length));
             }
 
-            if (kind == PREFIX && condition.StartsWith(strip, StringComparison.Ordinal))
+            if (kind == AffixKind.Prefix && condition.StartsWith(strip, StringComparison.Ordinal))
             {
                 return SubstringCondition(kind, condition.Substring(strip.Length));
             }
 
-            return ALWAYS_FALSE;
+            return AlwaysFalse;
         }
 
         int lastBracket = condition.LastIndexOf('[');
@@ -97,16 +96,16 @@ internal interface IAffixCondition
             int conditionChars = CountCharPatterns(condition);
             if (conditionChars <= strip.Length)
             {
-                string regex = kind == PREFIX ? ".*" + condition : condition + ".*";
-                return strip.Matches(regex) ? ALWAYS_TRUE : ALWAYS_FALSE;
+                string regex = kind == AffixKind.Prefix ? ".*" + condition : condition + ".*";
+                return strip.Matches(regex) ? AlwaysTrue : AlwaysFalse;
             }
 
-            if (kind == PREFIX)
+            if (kind == AffixKind.Prefix)
             {
                 int subsplit = SkipCharPatterns(condition, strip.Length);
                 if (!strip.Matches(condition.Substring(0, subsplit)))
                 {
-                    return ALWAYS_FALSE;
+                    return AlwaysFalse;
                 }
 
                 return RegexpCondition(kind, condition.Substring(subsplit), conditionChars - strip.Length);
@@ -115,14 +114,14 @@ internal interface IAffixCondition
             int split = SkipCharPatterns(condition, conditionChars - strip.Length);
             if (!strip.Matches(condition.Substring(split)))
             {
-                return ALWAYS_FALSE;
+                return AlwaysFalse;
             }
 
             return RegexpCondition(kind, condition.Substring(0, split), conditionChars - strip.Length);
         }
         catch (Exception e) when (e is PatternSyntaxException or RegexParseException)
         {
-            return ALWAYS_FALSE;
+            return AlwaysFalse;
         }
         catch (Exception e)
         {
@@ -167,7 +166,7 @@ internal interface IAffixCondition
 
     private static IAffixCondition SubstringCondition(AffixKind kind, string stemCondition)
     {
-        bool forSuffix = kind == AffixKind.SUFFIX;
+        bool forSuffix = kind == AffixKind.Suffix;
         int condLength = stemCondition.Length;
         return new DummyAffixCondition((word, offset, length) =>
         {
@@ -191,8 +190,8 @@ internal interface IAffixCondition
 
     private static IAffixCondition RegexpCondition(AffixKind kind, string condition, int charCount)
     {
-        bool forSuffix = kind == AffixKind.SUFFIX;
-        CharacterRunAutomaton automaton = new CharacterRunAutomaton(Operations.Determinize(new RegExp(EscapeDash(condition), RegExp.NONE).ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+        bool forSuffix = kind == AffixKind.Suffix;
+        CharacterRunAutomaton automaton = new CharacterRunAutomaton(Operations.Determinize(new RegExp(EscapeDash(condition), RegExp.None).ToAutomaton(), Operations.DefaultDeterminizeWorkLimit));
         return new DummyAffixCondition((word, offset, length) => length >= charCount && automaton.Run(word, forSuffix ? offset + length - charCount : offset, charCount));
     }
 

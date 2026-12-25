@@ -19,7 +19,7 @@ public sealed class KeywordRepeatFilterFactory : TokenFilterFactory
     /// <summary>
     /// SPI name
     /// </summary>
-    public static readonly string NAME = "keywordRepeat";
+    public static readonly string Name = "keywordRepeat";
     /// <summary>
     /// Creates a new KeywordRepeatFilterFactory
     /// </summary>
